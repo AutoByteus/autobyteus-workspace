@@ -15,6 +15,8 @@ export type FakeNetworkRelay = Readonly<{
   asked: string[];
   /** CONNECTs refused for a wrong or missing credential. */
   refusedCredentials(): number;
+  /** Ends every open tunnel (a caller keeps its tunnels and reuses them): the next request opens a new one. */
+  closeTunnels(): void;
   close(): Promise<void>;
 }>;
 
@@ -61,6 +63,7 @@ export const startFakeNetworkRelay = async (input: Readonly<{
     credential,
     asked,
     refusedCredentials: () => refused,
+    closeTunnels: () => { for (const socket of open) socket.destroy(); },
     close: async () => {
       for (const socket of open) socket.destroy();
       await new Promise<void>((resolve) => server.close(() => resolve()));
