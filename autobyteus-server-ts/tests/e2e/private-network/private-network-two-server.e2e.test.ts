@@ -34,7 +34,9 @@ import { thisPlatform } from "../../../src/extensions/domain/extension-descripti
  *   credential the node never issued 401; 502 while the extension cannot answer; 409 without a provider.
  * - PN-03 `POST /rest/remote/info` and FoundNodes (AC-003): not visible → B is not found and its info is Fastify's exact
  *   404 over the private network; Visible on → found by A (mine) and A by B (someone else's), the machine without a node
- *   left out; info answers only on the network the node is visible on; Visible off → gone at the next look.
+ *   left out; info answers only on the network the node is visible on (not on its own port); "Visible on my local
+ *   network" is refused while the node does not accept its local network; Visible off → gone at the next look. Nothing
+ *   here announces on the real local network (the local switch is never turned on; see the gated mDNS integration test).
  * - PN-04 one click over the private network (contract §3 case 1, DS-3): a grant for A's node and machine; both records
  *   keep the other's machine and the address the network gives; signed requests both ways through each relay.
  * - PN-05 NAS-47: A's own key presented from another machine is refused; from machine-a it is taken.
@@ -327,18 +329,17 @@ describe.skipIf(process.platform === "win32")("Private Network between two real 
     expect(relayA.asked).not.toContain("100.64.0.8:8000");
     expect(relayA.asked).not.toContain(`${IP.a}:8000`);
 
-    // Visible on the local network: the node must accept its local network first (contract §4b); then info answers on
-    // its own port, and not over the private network once that switch is off.
+    // "Visible on my local network" needs the node to accept its local network first (contract §4b): refused before that,
+    // and nothing is announced. The switch is not turned on here: B's real announcer would publish the production type
+    // `_autobyteus._tcp` on the real local network of whatever computer runs the suite, where any AutoByteus node browsing
+    // would list it. Info's local answer is covered in-process (node-info.test.ts), real announcing with a test-only type
+    // by the gated local-network-mdns.integration.test.ts.
     expect(errorOf(await b.gqlRaw("mutation{ setNodeVisibility(localNetwork: true){ localNetwork } }"))?.code).toBe("LOCAL_NETWORK_NOT_ALLOWED");
-    const network = (await (await fetch(`${b.baseUrl}/rest/remote-access/network`)).json() as Json).network;
-    await fetch(`${b.baseUrl}/rest/remote-access/network/local-networks/${encodeURIComponent(network.localNetwork.networkId)}`,
-      { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ allowed: true }) });
-    await visible(b, { privateNetwork: false, localNetwork: true });
-    expect(await infoOverTcp()).toEqual({ status: 200, body: { nodeId: b.nodeId, name: bName.name } });
-    expect(await infoOverNetwork()).toEqual({ status: 404, body: FASTIFY_404 });
-    // Visible off: gone from Found at the next look.
+    expect((await b.gql("query{ nodeVisibility{ privateNetwork localNetwork } }")).nodeVisibility).toEqual({ privateNetwork: true, localNetwork: false });
+    // Visible off: gone from Found at the next look, and info over the private network is Fastify's 404 again.
+    await visible(b, { privateNetwork: false });
     expect((await found(a)).nodes).toEqual([]);
-    await visible(b, { localNetwork: false });
+    expect(await infoOverNetwork()).toEqual({ status: 404, body: FASTIFY_404 });
     expect(await infoOverTcp()).toEqual({ status: 404, body: FASTIFY_404 });
   }, 120_000);
 
