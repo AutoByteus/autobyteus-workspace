@@ -8,6 +8,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code reviewer, code-review-report.md, CRR-002 (slice T-3) | SR-001 (+ decision (b), CR-001/CR-002 decisions), ARCH-REV-004, IR-001, IR-002, CRR-001, CRR-002 | N/A | Pass / 95% |
 | API-REV-002 | Code reviewer, code-review-report-t4.md, CRR-005 (slice T-4) | SR-001, ARCH-REV-004, IR-003, IR-004, CRR-004, CRR-005 (T-3 test review CRR-003 Pass) | Pass / 95% (T-3) | Pass / 95% (T-4) |
+| API-REV-003 | Code reviewer, api-e2e-test-review-report-t4.md, CRR-006 (T-4 test review, Fail: T4-TR-001) | CRR-006 | Pass / 95% (T-4) | Pass / 95% (T-4) |
 
 ## Revision Entries
 
@@ -41,3 +42,18 @@ None (T-3 round passed; its test review CRR-003 passed; the label note was fixed
 
 - Current result: Pass, 95%.
 - Remaining risks: the real AutoByteus Network program, Tailscale sign-in, real machine list and tailnet transport, mDNS across two computers and the Electron PAC (PoC 2a, T-2, T-5, T-6). Observation for T-6: the Nodes API gives no reason value for "Private Network is off" on a private-network peer.
+
+### API-REV-003 — T-4 test review fix (CRR-006, T4-TR-001)
+
+- Trigger: `/code_reviewer`, `api-e2e-test-review-report-t4.md` (CRR-006, Fail, one Local Fix for API/E2E).
+- T4-TR-001: PN-03 allowed B's local network and turned "Visible on my local network" on; B's real `LocalNetworkAnnouncer` then published the production type `_autobyteus._tcp` with this computer's name on the real LAN, in an ungated test of the whole E2E suite.
+- Fix (option (a) of the review): the block that allowed the local network and turned the switch on is removed. Kept: the `LOCAL_NETWORK_NOT_ALLOWED` refusal (nothing announced) and a check that the local switch stays off. "Visible off → gone at the next look" now uses the private switch, ungated. Info's local answer stays covered by `node-info.test.ts`; real announcing with a test-only type by the gated `local-network-mdns.integration.test.ts`. No product change (DESIGN.md rule 11).
+- Rerun: the whole file at 00b867adf5 + the fix: gated 8/8, ungated 7 + 1 skipped; server typecheck PASS at baseline.
+
+#### Prior Failure Resolution
+
+| Prior Reference | Classification | Resolution | Cases |
+| --- | --- | --- | --- |
+| T4-TR-001 (CRR-006) | Local Fix (API/E2E test code) | block removed; refusal check kept | API-T4-01 (PN-03…PN-08 rerun) |
+
+- Current result: Pass, 95%.

@@ -28,3 +28,4 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-27 12:59 | API-T4-05 | Started | — | fresh clone at 1bd18104ff; frozen install; build:electron:mac; verify steps |
 | 2026-11-27 12:59 | API-T4-09 | Completed | Pass | run 45990822513 success on all five targets |
 | 2026-11-27 13:06 | API-T4-05 | Completed | Pass | frozen install; build exit 0, typecheck PASS; Prisma + terminal runtime verify PASS |
+| 2026-11-27 13:13 | API-T4-01 | Completed | Pass | CRR-006 T4-TR-001 fix: PN-03 never turns the local switch on; rerun gated 8/8, ungated 7+1 skipped; typecheck PASS |

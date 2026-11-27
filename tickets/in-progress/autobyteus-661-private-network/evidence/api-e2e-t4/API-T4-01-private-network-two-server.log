@@ -36,3 +36,18 @@ AssertionError: expected 9 to be greater than 9
 [typecheck] server tests (tsconfig.tests.json): 972 errors, exit 2, 28.7s
 [typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
 [typecheck] PASS
+
+## T4-TR-001 fix (CRR-006): PN-03 no longer allows the local network or turns 'Visible on my local network' on (that made B's real announcer publish _autobyteus._tcp on the real LAN). Kept: LOCAL_NETWORK_NOT_ALLOWED (nothing announced) and nodeVisibility localNetwork false; 'Visible off → gone' now via the private switch.
+# Rerun at 00b867adf5 + the fix (clone /tmp/661-api/clone5), 2026-11-27 13:13:51
+## gated
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a secon
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's b
+     ✓ PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through 
+      Tests  8 passed (8)
+## ungated
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a secon
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's b
+      Tests  7 passed | 1 skipped (8)
+## server typecheck
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS
