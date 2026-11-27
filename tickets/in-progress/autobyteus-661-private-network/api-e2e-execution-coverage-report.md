@@ -1,4 +1,123 @@
-# API/E2E Execution Coverage Report — autobyteus-661, build slice T-3 (node keys, one pairing model, migration)
+# API/E2E Execution Coverage Report — autobyteus-661
+
+Latest result: **Round 2, slice T-4** (below). Round 1 (slice T-3) follows it unchanged.
+
+# Round 2 — slice T-4 (private-network identity, discovery, relay route)
+
+## Round
+
+- Coverage investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md) § Round 2.
+- Revision: `API-REV-002` ([api-e2e-revision-record.md](api-e2e-revision-record.md)); progress log [api-e2e-test-progress.md](api-e2e-test-progress.md).
+- Trigger: `/code_reviewer`, `code-review-report-t4.md` CRR-005 Pass. Prior round: API-REV-001 (T-3), Pass; its test review (CRR-003) Pass, label note fixed in d68bd559e1.
+- **Commit under test: 1bd18104ff** (reviewed T-4 head), in API/E2E's own clone `/tmp/661-api/clone4`.
+- Deviations: none. My own test's setup errors were fixed and are recorded in the case rows.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-661-private-network/tickets/in-progress/autobyteus-661-private-network/evidence/api-e2e-t4/`.
+
+## Routing Classification
+
+- `Large` / `High`; input route `Reviewed`; output: `/code_reviewer` for proportional test-code review (one new e2e file, one helper member).
+
+## Tested Builds And Environments
+
+| Env ID | Commit | Platform | Build | Settings |
+| --- | --- | --- | --- | --- |
+| T4-ENV-1 | 1bd18104ff | macOS 26 arm64 | clone, frozen install, `prepare:source`, server `build`, `test:integration:prepare`; Node 22.23.1 | `env -i PATH HOME=<temp> TMPDIR`; two built servers on 127.0.0.1, each with its own data root; a catalog the test signs and serves; stand-in relays per node |
+| T4-ENV-2 | 1bd18104ff | GitHub runners | `release-desktop.yml` build-only | five desktop targets |
+| T4-ENV-3 | 1bd18104ff | fresh clone | frozen install, `build:electron:mac -- --arm64` | release env of TESTING.md |
+
+## Cases
+
+| Case ID | Criteria | Boundary | Command Or Steps | Env | Result | Evidence | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-T4-R1 | T-4 behavior | units, typechecks, Windows pipe, gated mDNS, two-server | Reused IMP-T4-01…10 | — | Pass (reused) | handoff Checks Run | IMP-T4-05 "Run 45976524880 at a40c8b4766: 7/7"; IMP-T4-07 "61/61"; IMP-T4-10 whole unit 9227 tests (1 pre-existing sandbox expiry failure, FU-661-04) | unit reused: 9aa7ee17ff and 1bd18104ff after IMP-T4-10 are test type/indent only |
+| API-T4-01 | NAS-47, NAS-54, AC-003, REQ-003/004/005, contract §1 `provides`, §2 `info`, §3 (both cases) over the private network, §4, DS-3, DS-6 | two real servers, real caller sockets, gate, role, Found, connector, every sender | `env -i … [RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=…/agy-failure-cli.mjs] pnpm -C autobyteus-server-ts exec vitest run tests/e2e/private-network/private-network-two-server.e2e.test.ts --no-watch` | T4-ENV-1 | Pass | `API-T4-01-private-network-two-server.log` | gated "Tests  8 passed (8)"; ungated "7 passed \| 1 skipped"; server typecheck "[typecheck] PASS" at baseline | see the case list below; runs 1–2 failed in my test only (stand-in folder; Phone Access off; tunnel reuse) |
+| API-T4-02 | REQ-018, AC-013 (this computer) | real multicast DNS | `env -i … RUN_LOCAL_NETWORK_MDNS=1 … local-network-mdns.integration.test.ts` | T4-ENV-1 | Pass | `API-T4-02-local-mdns.log` | "✓ AC-013 announced: found with its name, node ID and address; switched off: gone" | two computers: PoC 2a |
+| API-T4-03 | gate, admission (TESTING) | every server E2E route | `env -i … pnpm test:e2e` | T4-ENV-1 | Pass | `API-T4-03-server-e2e.log` | "Test Files  130 passed \| 176 skipped (306)", "Tests  587 passed" | includes both new e2e files |
+| API-T4-04 | owners' inputs | server integration | `pnpm -C autobyteus-server-ts test:integration` | T4-ENV-1 | Pass | `API-T4-04-server-integration.log` | "Test Files  93 passed", "Tests  534 passed" | |
+| API-T4-05 | build inputs | fresh-start build | fresh clone at 1bd18104ff, `pnpm install --frozen-lockfile`, `build:electron:mac -- --arm64`, verify steps | T4-ENV-3 | Pass | `API-T4-05-fresh-start-build.log` | "Lockfile is up to date, resolution step is skipped"; "[typecheck] PASS"; "build exit 0"; "prisma verify: PASS"; "terminal runtime verify: PASS" | |
+| API-T4-09 | new dependencies in every desktop package | release runners | `pnpm release:test --ref codex/autobyteus-661-private-network` (run 45990822513) | T4-ENV-2 | Pass | `API-T4-09-build-only-release.log` | "conclusion success"; macOS ARM64, macOS Intel x64, Windows x64, Linux x64, Linux ARM64: success | nothing pushed by API/E2E |
+
+API-T4-01 cases (three real processes: two nodes and the test; the stand-in role and relays as described in the file header):
+
+| Case | What it proves | Key assertions |
+| --- | --- | --- |
+| PN-01 | `provides` and `ctx.privateNetwork` in a real node; one provider per role | each provider's `ctx.privateNetwork` = `{callerSocketPath: <data>/private-network/caller.sock, nodePort}`, the socket exists; a second provider installs `enabled: false`; On → `EXTENSION_ROLE_TAKEN`; the first stays On |
+| PN-02 | NAS-54 on a running node | owner 200 `{port, credential}` of its relay, `cache-control` has `no-store`; a phone credential (Phone Access on, pairing session, exchange) 403; an unknown credential 401; the extension's `relay` failing → 502; provider Off → 409 `PRIVATE_NETWORK_NOT_SET_UP` |
+| PN-03 | AC-003, REQ-005, contract §2/§4 | not visible: `info` over the private network = `{"message":"Route POST:/rest/remote/info not found","error":"Not Found","statusCode":404}` and Found empty; Visible on: A finds B `mine: true` with its machine, B finds A `mine: false` (account bob@…); the machine without AutoByteus asked and left out, the offline one not asked, never itself; visible on the private network only: the TCP port answers 404; local visibility refused `LOCAL_NETWORK_NOT_ALLOWED` until the local network is allowed, then the TCP port answers and the private network 404; off → gone at the next look |
+| PN-04 | contract §3 case 1, DS-3, DS-6 | grant for A's node and machine; both records keep machine, private address, account; B probes A back through B's relay; after closing tunnels, A's and B's signed availability/offers each open a tunnel through their own relay; no relay credential refused |
+| PN-05 | NAS-47 | A's own key via another machine's relay → 401 `NODE_CREDENTIAL_INVALID`; the same request via A's relay → 200; on B's TCP port (no caller) → 401 |
+| PN-06 | DS-6 "never direct" | relay failing or provider Off: `{available:false, refusalCode:"PEER_UNREACHABLE", unreachableReason:null}` and no CONNECT made |
+| PN-07 | contract §3 case 2 | Unpair removes B's record through the relay (signed `unpaired`); Pair → B's pending shows A's private address, `machine-a` and the account; Accept → both `teammate` with machines; signed both ways |
+| PN-08 (gated) | DS-6 every sender | `delegate_task` A→B (packet on B; A's relay opened a tunnel), `send_message_to` B→A (B's relay), A's `/ws/peer-run` view of B's run (snapshot; A's relay); each step after closing the tunnels |
+
+## Acceptance-Criteria Proof (T-4)
+
+| Criterion | Critical | Proven By | Result | Note |
+| --- | --- | --- | --- | --- |
+| REQ-003 / AC-002 (node part): only handed-over connections carry a caller; a request without it is not a private-network caller | Yes | PN-03, PN-05 (TCP vs caller socket), API-T4-R1 (listener, Windows pipe) | Proven (node part) | the program's listener and real tailnet: PoC 2a |
+| REQ-004 / AC-003: Found; Visible off removes it | Yes | PN-03 | Proven (with the stand-in machine list) | real machine list and who-is: PoC 2a |
+| REQ-005: Visible off by default, no discovery answer | Yes | PN-03 | Proven | |
+| NAS-47 (contract §5 machine rule) | Yes | PN-05 | Proven | |
+| NAS-54 (relay route) | Yes | PN-02 | Proven | |
+| DS-3 pairing over the private network (both cases) | Yes | PN-04, PN-07 | Proven | |
+| DS-6 every sender through the relay, never direct | Yes | PN-04, PN-06, PN-08 | Proven | |
+| Stage 1 contract `provides`, `ctx.privateNetwork`, one provider per role | Yes | PN-01 | Proven | |
+| REQ-018 / AC-013 | Yes | API-T4-02 (this computer) | Proven here; two computers: PoC 2a | |
+| AC-001, AC-009, AC-010, AC-012 | — | — | Not in T-4 | T-1/T-2/T-5/T-6 |
+
+## Validation Confidence Scorecard (T-4)
+
+| Category | Post-Repository | Final | Supports | Residual |
+| --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 85% | 95% | API-T4-01…05, 09 | real program (PoC) |
+| Changed-boundary execution directness | 80% | 95% | real nodes, sockets, gate, extension manager, connector | the program's side is a stand-in by necessity |
+| Cross-boundary integration realism and mock gap | 75% | 95% | three processes; every sender across them | no real tailnet |
+| Environment, configuration, identity, and fixture fidelity | 85% | 95% | real catalog install, real credentials (owner, phone), Phone Access, local-network allow | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 85% | 96% | 401/403/409/502, role taken, never-direct, Unpair through the relay | — |
+| User-surface, browser, desktop-shell | N/A | N/A | no T-4 UI (T-6) | — |
+| Durable regression coverage quality and relevance | 80% | 95% | new e2e in the whole suite (ungated cases run there) | PN-08 gated on the scripted runtime |
+
+- Overall post-repository: 82%; final: 95% (simple average of six applicable categories). Every critical criterion proven at the node's boundary: `Yes`. No category below 90%.
+
+## Broader Validation Decision (T-4)
+
+- `Required` (executed): `Worker or Distributed` (two servers with stand-in network relays and caller sockets), `Lifecycle` (extension install/On/Off/remove).
+
+## Durable Coverage Changed (T-4)
+
+| Path | Change | Cases |
+| --- | --- | --- |
+| `autobyteus-server-ts/tests/e2e/private-network/private-network-two-server.e2e.test.ts` | Added | API-T4-01 (also inside API-T4-03) |
+| `autobyteus-server-ts/tests/helpers/fake-network-relay.ts` | Updated (`closeTunnels()`) | API-T4-01 |
+
+## Dependencies Mocked Or Emulated (T-4)
+
+| Dependency | Method | Limitation |
+| --- | --- | --- |
+| AutoByteus Network program (role answers) | an installed `provides: private-network` extension whose actions read a test-written file | the program's states, sign-in, real machine list: PoC 2a |
+| The program's inbound listener and outbound relay | `fake-network-relay.ts`: CONNECT relay writing the caller line into the other node's caller socket | real tailnet transport: PoC 2a |
+
+## Observations (not findings)
+
+- Without a relay the Nodes API answers `PEER_UNREACHABLE` with `unreachableReason: null`; the connector's reason ("this node's Private Network is not on") reaches agents' tool answers, not the window. T-6's Manage Nodes may need a reason value to word "Private Network is off" for a paired node (for the Solution Designer / T-6).
+- A wrong machine with the right key, and a private-network record's key on the TCP port, both get the generic 401 `NODE_CREDENTIAL_INVALID` (no hint to a caller), as NA-9 refusals are.
+
+## Temporary Methods And Cleanup (T-4)
+
+| Item | Cleanup | Result |
+| --- | --- | --- |
+| nodes, relays, catalog server, temp roots | the test's own `afterAll` | removed |
+| clone `/tmp/661-api/clone4`, fresh clone | `rm -rf` after the round | removed |
+
+## Latest Authoritative Result (T-4)
+
+- Result: `Pass`
+- Next recipient: `/code_reviewer`.
+
+---
+
+# Round 1 — slice T-3 (kept as recorded)
+
 
 ## Round
 

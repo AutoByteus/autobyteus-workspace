@@ -94,3 +94,48 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 ## Investigation Decision
 
 - Proceed: `Yes`. Durable coverage: `Yes` (one new file). Reroute: `No`.
+
+---
+
+# Round 2 — slice T-4 (private-network identity, discovery, relay route)
+
+- Trigger: `/code_reviewer`, `code-review-report-t4.md` (CRR-005, Pass); handoff `implementation-handoff-t4.md` (IR-003, IR-004); module doc `autobyteus-server-ts/docs/modules/private_network.md`.
+- **Commit under test: 1bd18104ff** (reviewed T-4 head, pushed by implementation). Runs in API/E2E's own clone `/tmp/661-api/clone4`.
+- Basis: REQ-003…REQ-005, REQ-010 (relay route), REQ-018; AC-002, AC-003, AC-013 (two-computer parts: PoC 2a); contract §1 (`visible`, `visibleOnLocalNetwork`, `provides`), §2 `info`, §4, §4b, §5 machine rule; NAS-47, NAS-54; design DS-2, DS-3, DS-6 (relay half), DS-8, AR-003, AR-005.
+- The real AutoByteus Network program does not exist (T-1, T-2, T-5). Its two faces are played by stand-ins: the role through an installed `provides: private-network` extension (its actions answer from a test-written file), and the program's relay and listener hand-over through `tests/helpers/fake-network-relay.ts` (CONNECT relay that writes the caller line into the other node's real caller socket). Everything else is the product.
+
+## Changed Surface (T-4)
+
+| Surface | Changed boundary | Repository evidence before this round | Gap closed here |
+| --- | --- | --- | --- |
+| Admission / gate | marked private-network connections; caller to the verifier | listener, gate and NAS-47 unit tests; Windows runner 7/7 | two running nodes, real caller sockets, a foreign machine with the right key (PN-05) |
+| Extensions | `provides`, `ctx.privateNetwork`, one provider per role | extension unit tests | install through a real node's catalog and manager; second provider (PN-01) |
+| Routes | `POST /rest/remote/info` (exempt), `GET /rest/private-network/relay` (owner) | node-info unit tests (inject) | over a real caller socket vs the TCP port; phone/unknown/502/409 on a running node (PN-02, PN-03) |
+| Outbound | connector relay dispatcher for every sender | peer-connector unit (CONNECT stand-in) | pairing, availability, offers, delegation, messages and the run-view upgrade between two processes (PN-04, PN-07, PN-08) |
+| Discovery | FoundNodes, local DNS-SD | found-nodes unit, gated mDNS on this Mac | Found through real servers (PN-03); gated mDNS rerun |
+| Build | `undici`, `bonjour-service` in the lockfile; new workflow | — | fresh-start build; build-only release run (all five desktop targets bundle the new dependencies) |
+
+## Planned Cases (T-4)
+
+| Case ID | Criteria | Kind | Command Or Steps | Why |
+| --- | --- | --- | --- | --- |
+| API-T4-R1 | T-4 behavior | Reused | IMP-T4-01…10 (typechecks, whole unit at 168b42bb24, integration, Windows run 45976524880, gated mDNS, two-server 61/61) | ran on the reviewed code; whole unit carries FU-661-04 (pre-existing) |
+| API-T4-01 | NAS-47, NAS-54, AC-003, REQ-003/004/005, contract §1/§2/§3/§4, DS-3, DS-6 | Durable (new) | `tests/e2e/private-network/private-network-two-server.e2e.test.ts` PN-01…PN-08 (PN-08 gated on the scripted AGY runtime) | no two-server private-network e2e existed |
+| API-T4-02 | REQ-018, AC-013 (this computer) | Existing Test (gated) | `RUN_LOCAL_NETWORK_MDNS=1 … local-network-mdns.integration.test.ts` | real multicast here; two computers are PoC 2a |
+| API-T4-03 | gate, admission (TESTING) | Existing Test | whole `pnpm test:e2e` | the node's request gate and admission changed |
+| API-T4-04 | owners' inputs | Existing Test | `test:integration` | the extension host and manager changed in 168b42bb24 after IMP-T4-04 |
+| API-T4-05 | build inputs | Journey | fresh clone at 1bd18104ff, frozen install, `build:electron:mac -- --arm64`, verify steps | lockfile, `package.json`, `.github/workflows/**`, `generated/graphql.ts` changed |
+| API-T4-09 | build inputs, packaging | Journey | `pnpm release:test --ref codex/autobyteus-661-private-network` (run 45990822513 at 1bd18104ff) | new runtime dependencies bundled for every desktop target |
+
+## Durable Coverage (T-4)
+
+- Add: `autobyteus-server-ts/tests/e2e/private-network/private-network-two-server.e2e.test.ts`.
+- Update: `autobyteus-server-ts/tests/helpers/fake-network-relay.ts` gains `closeTunnels()` (a caller keeps and reuses tunnels; the e2e closes them before each measured step so a step must open its own).
+
+## Not Tested (T-4)
+
+| Behavior | Reason | User-only? |
+| --- | --- | --- |
+| The real program: Tailscale sign-in, listener, relay credential, machines and who-is, shared machines | T-1/T-2/T-5 (PoC 2a) | No |
+| mDNS across two computers, Electron PAC through the relay route | PoC 2a; T-6 | No |
+| Windows named pipe | reused: run 45976524880 (windows-2022) | No |

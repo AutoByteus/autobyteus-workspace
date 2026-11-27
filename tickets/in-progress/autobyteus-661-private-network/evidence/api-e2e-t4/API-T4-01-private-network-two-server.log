@@ -1,0 +1,38 @@
+# API-T4-01 Private Network between two real servers (stand-in program) — autobyteus-661 T-4
+# File: autobyteus-server-ts/tests/e2e/private-network/private-network-two-server.e2e.test.ts (new) + tests/helpers/fake-network-relay.ts closeTunnels() (new member)
+# Clone /tmp/661-api/clone4 at 1bd18104ff (reviewed T-4 head) + these two files; server built; Node v22.23.1; 2026-11-27
+# Gated (PN-08): env -i PATH HOME=<temp> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<clone>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/private-network/private-network-two-server.e2e.test.ts --no-watch
+
+## run 1: my setup error (the stand-in file written before its folder existed)
+Error: ENOENT: no such file or directory, open '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/pn2s-Cx5PSf/a/standin.json'
+      Tests  8 skipped (8)
+## run 2: 5 pass, 3 fail in my test (PN-02: Phone Access off by default, so no pairing session; PN-04/PN-08: the relay counts CONNECT tunnels and the connector reuses an open tunnel, so a later request adds none). Fixes: Phone Access turned on by its owner route; closeTunnels() before each measured step.
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused O
+     × PN-02 NAS-54: the relay route gives the owner {port, credential} with no-store; a phone 403, an unknown credential 401; 502 while the extension cannot a
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the
+     × PN-04 contract §3 case 1, DS-3, DS-6: one click over the private network; both records keep the other's machine and private address; signed requests bo
+     ✓ PN-05 NAS-47: A's own key presented from another machine is refused; the same request from machine-a is taken 10ms
+     ✓ PN-06 DS-6: a machine record is unavailable with the reason while this node has no relay, and is never reached directly 23ms
+     ✓ PN-07 contract §3 case 2 over the private network: Unpair tells the other node through the relay; Pair → B's owner sees the machine and its account 
+     × PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) 1496ms
+TypeError: Cannot read properties of undefined (reading 'pairingCode')
+AssertionError: expected [] to include '100.64.0.1:8000'
+AssertionError: expected 9 to be greater than 9
+      Tests  3 failed | 5 passed (8)
+## run 3: 8/8 (then PN-05/PN-06 tightened to the exact answers seen: 401 NODE_CREDENTIAL_INVALID; PEER_UNREACHABLE with unreachableReason null)
+## run 4, gated (final):
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts (8 tests) 9732ms
+     ✓ PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN)  344ms
+     ✓ PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404  4702ms
+     ✓ PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY)  1489ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+## run 4, ungated:
+ Test Files  1 passed (1)
+      Tests  7 passed | 1 skipped (8)
+
+## server typecheck with the new files
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 8.8s
+[typecheck] server tests (tsconfig.tests.json): 972 errors, exit 2, 28.7s
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS

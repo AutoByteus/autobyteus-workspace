@@ -18,3 +18,13 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-27 11:01 | API-07 | Completed | Pass | demo answers all 259 operations; spec 8/8 on rerun (first run: no .nuxt yet); phone bundle rebuilt |
 | 2026-11-27 11:01 | API-08 | Started | — | fresh clone /tmp/661-api/fresh at b59628b4bf; frozen install; build:electron:mac --arm64; verify steps |
 | 2026-11-27 11:09 | API-08 | Completed | Pass | frozen install; build exit 0, typecheck PASS; Prisma + terminal runtime verify PASS |
+| 2026-11-27 11:26 | T-4 setup | Completed | — | round 2 (slice T-4): clone /tmp/661-api/clone4 at 1bd18104ff, frozen install, prepare:source, build, test:integration:prepare |
+| 2026-11-27 11:29 | API-T4-09 | Started | — | build-only release run 45990822513 on the pushed head 1bd18104ff (pushed by implementation; nothing pushed by me) |
+| 2026-11-27 11:50 | API-T4-01 | Completed | Pass | new private-network two-server e2e: gated 8/8, ungated 7 + 1 skipped (runs 1–2: my test's setup and assertions, fixed); server typecheck PASS at baseline |
+| 2026-11-27 11:52 | API-T4-02 | Completed | Pass | gated real mDNS 1/1 |
+| 2026-11-27 11:53 | API-T4-03 | Started | — | whole server E2E at 1bd18104ff + new files; /tmp/661-api/t4-e2e-full.log |
+| 2026-11-27 12:56 | API-T4-03 | Completed | Pass | 130 files passed, 587 tests |
+| 2026-11-27 12:59 | API-T4-04 | Completed | Pass | integration 93 files / 534 tests |
+| 2026-11-27 12:59 | API-T4-05 | Started | — | fresh clone at 1bd18104ff; frozen install; build:electron:mac; verify steps |
+| 2026-11-27 12:59 | API-T4-09 | Completed | Pass | run 45990822513 success on all five targets |
+| 2026-11-27 13:06 | API-T4-05 | Completed | Pass | frozen install; build exit 0, typecheck PASS; Prisma + terminal runtime verify PASS |

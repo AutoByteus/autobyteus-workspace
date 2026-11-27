@@ -1,0 +1,5 @@
+# API-T4-02 gated real mDNS on this Mac (REQ-018, AC-013; two computers are PoC 2a)
+# env -i … RUN_LOCAL_NETWORK_MDNS=1 pnpm exec vitest run tests/integration/private-network/local-network-mdns.integration.test.ts (clone at 1bd18104ff); 2026-11-27
+ ✓ tests/integration/private-network/local-network-mdns.integration.test.ts (1 test) 2314ms
+     ✓ AC-013 announced: found with its name, node ID and address; switched off: gone  2313ms
+      Tests  1 passed (1)
