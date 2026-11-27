@@ -29,3 +29,11 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-27 12:59 | API-T4-09 | Completed | Pass | run 45990822513 success on all five targets |
 | 2026-11-27 13:06 | API-T4-05 | Completed | Pass | frozen install; build exit 0, typecheck PASS; Prisma + terminal runtime verify PASS |
 | 2026-11-27 13:13 | API-T4-01 | Completed | Pass | CRR-006 T4-TR-001 fix: PN-03 never turns the local switch on; rerun gated 8/8, ungated 7+1 skipped; typecheck PASS |
+| 2026-11-27 15:14 | T-2 setup | Completed | — | round 3 (slice T-2): clone /tmp/661-api/t2/net at autobyteus-network 290a655; README build; separate testcontrol harness (probe) |
+| 2026-11-27 15:15 | API-T2-01 | Completed | Pass | vet, gofmt, go test ./... (program 21.8 s) |
+| 2026-11-27 15:19 | API-T2-02 | Completed | Pass | built binary B-01…B-14 run 2: 55/55 (run 1: my B-08c check compared JSON-escaped text) |
+| 2026-11-27 15:21 | API-T2-03 | Completed | Pass | auth key K-01…K-06: 8/8 (TS_AUTHKEY in env ignored; no key in --verbose log) |
+| 2026-11-27 15:22 | API-T2-05 | Started | — | node clone /tmp/661-api/clone5 at 0fffb7cabf, frozen install, prepare:source, build |
+| 2026-11-27 15:33 | API-T2-05 | Completed | Pass | two real servers + real program R-01…R-07: 7/7 on a fresh network (run 1: 6/7, my R-04 expected B's code; the asker gets PEER_PAIRING_REFUSED as PRQ-05 defines) |
+| 2026-11-27 15:45 | API-T2-04 | Completed | Pass | five tagged builds; no logtail uploader linked; amd64 has tlsdial's host constant (O-2); notices 2395 lines |
+| 2026-11-27 15:50 | API-T2-06 | Completed | Pass | cmd/autobyteus-network/main_test.go + program_test online; native + amd64 pass; three mutations caught; committed 4d0d80b (local); all packages ok at 4d0d80b |

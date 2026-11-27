@@ -139,3 +139,62 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 | The real program: Tailscale sign-in, listener, relay credential, machines and who-is, shared machines | T-1/T-2/T-5 (PoC 2a) | No |
 | mDNS across two computers, Electron PAC through the relay route | PoC 2a; T-6 | No |
 | Windows named pipe | reused: run 45976524880 (windows-2022) | No |
+
+---
+
+# Round 3 — slice T-2 (the AutoByteus Network program)
+
+- Trigger: `/code_reviewer`, `code-review-report-t2.md` (CRR-008, Pass, no findings); handoff `implementation-handoff-t2.md` (IR-005).
+- **Commit under test: autobyteus-network 290a655** (branch `codex/autobyteus-661-network-program`). Runs in API/E2E's own clone `/tmp/661-api/t2/net`. The node side is a built server at 0fffb7cabf (its product code is the reviewed T-4 head 1bd18104ff) in a separate clone `/tmp/661-api/clone5`.
+- Basis:
+  - the program's README (the interface contract for T-5);
+  - design DS-2 (listener and hand-over), DS-6/DS-7 (relay), AR-005, and the role actions;
+  - `pairing-contract.md` §1 (`<ip>:8000`) and §4;
+  - accepted at CRR-004/005: port 8000 and the relay user `autobyteus`.
+- Real Tailscale is PoC 2a (T-1); everything here runs against Tailscale's testcontrol, DERP and STUN on 127.0.0.1.
+- What is new in this round: the testcontrol now runs in **a separate process** (probe `serve_test.go`), so the **built binary** (README build command, `-tags ts_omit_logtail`) can be driven as the server part will drive it, including by two real nodes.
+
+## Changed Surface (T-2)
+
+| Surface | Boundary | Repository evidence before this round | Gap closed here |
+| --- | --- | --- | --- |
+| Process: flags, exit codes, signals, stdin/stdout | the server part ↔ the binary | none (`cmd/` had no tests; `program.Run` was tested in-process) | the built binary as a process (B-01, B-09…B-14, K-01…K-06); durable `cmd/autobyteus-network/main_test.go` |
+| Hand-over on `<ip>:8000` | tailnet peer → caller socket → node | handover_test (unit), program_test (in-process) | a separate process; the exact caller line; agreement with `machines` (B-05); no node behind the socket (B-08); real nodes (R-*) |
+| Relay | node/desktop → 127.0.0.1 proxy → tailnet | relay_test (unit), program_test | the only TCP listener of the process; 407/403 matrix on the binary; nothing reaches loopback; IPv6; a closed port (B-02e, B-07) |
+| Membership states and memory | the binary ↔ control | state_test, program_test | restart rejoins, leave forgets, expiry, `TS_AUTHKEY` ignored in a real process environment (B-10, B-12, B-13, K-01) |
+| Privacy | the build | handoff T2-04 (`go version -m`) | which symbols are linked: `logtail.(*Logger).upload` absent from tagged builds on all five targets; `--verbose` log carries no key (K-06) |
+| Whole system | node A → A's program relay → B's program :8000 → B's caller socket → B's gate | T-4 PN-* with stand-ins | R-01…R-07 with the real program, started by an extension from `ctx.privateNetwork` |
+
+## Planned Cases (T-2)
+
+| Case ID | Criteria | Kind | Command Or Steps | Why |
+| --- | --- | --- | --- | --- |
+| API-T2-R1 | T-2 behavior | Reused | T2-01…T2-08 (vet, tests ×3, race, five builds, notices, gitleaks, CI 46012466184) | ran on 290a655 |
+| API-T2-01 | repository checks | Existing Test | `go vet`, `gofmt -l`, `go test ./... -count=1`, `-race` in API/E2E's clone | rerun independently |
+| API-T2-02 | DS-2, DS-6/7, role actions, README process contract | Probe | `binary-cases.mjs` against a separate testcontrol process (B-01…B-14) | the binary as a process |
+| API-T2-03 | `useAuthKey`, secrets, env keys ignored | Probe | `authkey-cases.mjs` on a network that requires a key, binary started with `TS_AUTHKEY`, `TS_AUTH_KEY` and `--verbose` | the process environment |
+| API-T2-04 | five platforms, privacy, notices | Journey | five release builds, `go version -m`, `go tool nm`, `tools/notices` | the build tag is the privacy guarantee |
+| API-T2-05 | the whole system (reviewer's "most useful next") | Probe | `pn-real-program.probe.e2e.test.ts`: two built servers, each with an extension that starts the real program; program X | the node's gate and records fed by the real program |
+| API-T2-06 | durable process tests | Durable (new) | `cmd/autobyteus-network/main_test.go`; program_test `AllOnline` | no process-level test existed |
+
+## Durable Coverage (T-2)
+
+- Add `cmd/autobyteus-network/main_test.go` to the program's repository. It builds the program with the release flags and covers:
+  - flags and exit codes;
+  - auth keys in the environment ignored;
+  - the key absent from stdout and from the `--verbose` log;
+  - stdout carrying only JSON lines;
+  - exit 0 on stdin closed and on SIGTERM;
+  - a restart rejoining by itself;
+  - the release build tagged, with no logtail uploader linked.
+- Update `internal/program/program_test.go`: the test control runs with `AllOnline`, and the peer must be reported `online`. The old comment said testcontrol has no Online; v1.106.1 has `AllOnline`.
+- Not durable, on purpose: the two-node + real-program probe. It spans two repositories and a testcontrol process. Its durable home is T-5 (the extension's server part starts the program), where the same harness applies.
+
+## Not Tested (T-2)
+
+| Behavior | Reason | User-only? |
+| --- | --- | --- |
+| Real Tailscale: sign-in page, approval, ACLs, real `Online`, DERP across the internet, shared-in machines (`sharedBy`, account agreement) | PoC 2a (T-1); testcontrol cannot share machines | No |
+| An unknown caller on :8000 | a real network names every peer; covered by `handover_test` (never dialed) | No |
+| The new cmd test on Windows | not runnable on this Mac; vetted for windows; runs in CI at the next push | No |
+| The `unreachable` state (20 s grace) | needs the control to vanish for 20 s; judgment constant (C-04), PoC checks 2 and 8 | No |

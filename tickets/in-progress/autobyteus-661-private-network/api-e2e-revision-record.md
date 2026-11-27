@@ -9,6 +9,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-001 | Code reviewer, code-review-report.md, CRR-002 (slice T-3) | SR-001 (+ decision (b), CR-001/CR-002 decisions), ARCH-REV-004, IR-001, IR-002, CRR-001, CRR-002 | N/A | Pass / 95% |
 | API-REV-002 | Code reviewer, code-review-report-t4.md, CRR-005 (slice T-4) | SR-001, ARCH-REV-004, IR-003, IR-004, CRR-004, CRR-005 (T-3 test review CRR-003 Pass) | Pass / 95% (T-3) | Pass / 95% (T-4) |
 | API-REV-003 | Code reviewer, api-e2e-test-review-report-t4.md, CRR-006 (T-4 test review, Fail: T4-TR-001) | CRR-006 | Pass / 95% (T-4) | Pass / 95% (T-4) |
+| API-REV-004 | Code reviewer, code-review-report-t2.md, CRR-008 (slice T-2, the AutoByteus Network program) | IR-005, CRR-008 | Pass / 95% (T-4) | Pass / 93% (T-2) |
 
 ## Revision Entries
 
@@ -57,3 +58,28 @@ None (T-3 round passed; its test review CRR-003 passed; the label note was fixed
 | T4-TR-001 (CRR-006) | Local Fix (API/E2E test code) | block removed; refusal check kept | API-T4-01 (PN-03…PN-08 rerun) |
 
 - Current result: Pass, 95%.
+
+### API-REV-004 — slice T-2 (the AutoByteus Network program) at autobyteus-network 290a655
+
+- Trigger: `/code_reviewer`, `code-review-report-t2.md` (CRR-008, Pass, no findings).
+- Commit under test: autobyteus-network 290a655 (API/E2E's clone). Node side: built server at 0fffb7cabf (product: reviewed T-4 head 1bd18104ff).
+- Coverage changes, in the program's repository, commit 4d0d80b (local, not pushed):
+  - new `cmd/autobyteus-network/main_test.go`: the built program as a process;
+  - `internal/program/program_test.go` asserts `online` (`AllOnline`).
+- Cases:
+  - API-T2-01…06 and API-T2-R1;
+  - the binary probe B-01…B-14 (55/55);
+  - the auth-key probe K-01…K-06 (8/8);
+  - the whole-system probe R-01…R-07 (7/7) with two real servers and the real program.
+- Environment: Tailscale's testcontrol, DERP and STUN in a separate process (probe harness); the README build command.
+
+#### Prior Failure Resolution
+
+None (T-4 rounds passed; the T4-TR-001 fix awaits its short re-review).
+
+- Current result: Pass, 93%.
+- Remaining risks:
+  - real Tailscale and shared-in machines (PoC 2a, check 3);
+  - the Windows run of the new cmd test (next CI);
+  - C-02 for plain local builds.
+- Observations O-1…O-4: README "IPv4" wording vs the IPv6 caller line; `log.tailscale.com` in amd64 builds is tlsdial's comparison, not an upload; `AllOnline` for T-5 tests; a closed port gives 502.

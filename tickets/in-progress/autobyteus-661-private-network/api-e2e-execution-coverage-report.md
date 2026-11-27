@@ -1,6 +1,163 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 2, slice T-4** (below). Round 1 (slice T-3) follows it unchanged.
+Latest result: **Round 3, slice T-2** (below). Rounds 2 (T-4) and 1 (T-3) follow it unchanged.
+
+# Round 3 — slice T-2 (the AutoByteus Network program)
+
+## Round
+
+- Coverage investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md) § Round 3.
+- Revision: `API-REV-004` ([api-e2e-revision-record.md](api-e2e-revision-record.md)); progress log [api-e2e-test-progress.md](api-e2e-test-progress.md).
+- Trigger: `/code_reviewer`, `code-review-report-t2.md` CRR-008, Pass, no findings.
+- **Commit under test: autobyteus-network 290a655**, in API/E2E's clone `/tmp/661-api/t2/net`.
+  - Durable tests added as **4d0d80b**, committed on `codex/autobyteus-661-network-program` in `/Users/normy/autobyteus_org/autobyteus-network`. **Not pushed:** origin is still at 290a655.
+- Node side: built server at 0fffb7cabf (product = reviewed T-4 head 1bd18104ff), clone `/tmp/661-api/clone5`.
+- Binary under test: `CGO_ENABLED=0 go build -trimpath -tags ts_omit_logtail` (the README command). Go 1.27.4, tsnet v1.106.1.
+- Evidence: `evidence/api-e2e-t2/`. Probes: `probes/api-e2e-t2/`.
+- Deviations: none. Three of my own probe or test errors were fixed; they are recorded in the case rows.
+
+## Routing Classification
+
+- `Large` / `High`; input route `Reviewed`; output: `/code_reviewer` for test-code review (one new Go test file, one changed test).
+
+## Tested Builds And Environments
+
+| Env ID | Commit | Platform | Build | Settings |
+| --- | --- | --- | --- | --- |
+| T2-ENV-1 | 290a655 (+ 4d0d80b) | macOS 26 arm64 | README command | testcontrol + DERP + STUN on 127.0.0.1 in a **separate process** (probe `serve_test.go`, `ABN_E2E_SERVE`). Options: `ONLINE` (`AllOnline`), `SAMEUSER` (`AllNodesSameUser`), `AUTHKEY` (`RequireAuthKey`); sign-in by link completed through the admin endpoint. |
+| T2-ENV-2 | node 0fffb7cabf | macOS 26 arm64 | frozen install, `prepare:source`, server `build`; Node 22.23.1 | `env -i PATH HOME=<temp> TMPDIR`. Two built servers on 127.0.0.1, each with a signed-catalog extension `provides: private-network` whose server part **starts the real binary** with `ctx.privateNetwork.callerSocketPath` and forwards `status`/`machines`/`relay`. |
+| T2-ENV-3 | 290a655 | cross-compile | five release targets | `go version -m`, `go tool nm` |
+
+## Cases
+
+| Case ID | Criteria | Boundary | Command Or Steps | Env | Result | Evidence | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-T2-R1 | T-2 behavior | unit, program, CI | Reused T2-01…08 | — | Pass (reused) | handoff | CI 46012466184: ubuntu-24.04, macos-15, windows-2022 and the build job all ✓ (checked with `gh run view`) | |
+| API-T2-01 | repository checks | the program's tests | `go vet ./...`; `gofmt -l .`; `go test ./... -count=1`; `go test -race ./cmd/... ./internal/...` | T2-ENV-1 | Pass | `go-test-run1.log`, `go-full-run.log`, `go-head-run.log` | "VET-OK", "gofmt: []", every package `ok`, "RACE-EXIT 0"; at 4d0d80b all `ok` | |
+| API-T2-02 | DS-2, DS-6/7, role actions, the README's process contract | the built binary ↔ stdin/stdout, relay, caller socket, separate control | `node binary-cases.mjs <net>` (B-01…B-14) | T2-ENV-1 | Pass | `binary-run2.log` | "SUMMARY 55/55 pass" | run 1: 54/55, my B-08c check compared JSON-escaped text; fixed |
+| API-T2-03 | `useAuthKey`, secrets, env keys | binary with `TS_AUTHKEY`/`TS_AUTH_KEY` and `--verbose` | `node authkey-cases.mjs <net> <key>` (K-01…K-06) | T2-ENV-1 (`AUTHKEY`) | Pass | `authkey-run1.log` | "SUMMARY 8/8 pass" | |
+| API-T2-04 | five platforms, privacy, notices | builds | `go-full.sh` (builds, `go version -m`), `go tool nm`, `tools/notices` | T2-ENV-3 | Pass | `go-full-run.log`, `cmd-test-checks.log` | all five "tagged:1". `logtail.(*Logger).upload`/`uploading` in no tagged build (present in a plain build). Notices: 2395 lines, Tailscale's BSD notice present. | amd64 builds contain the string `log.tailscale.com`: see O-2 |
+| API-T2-05 | whole system: DS-2, DS-3, DS-6, NAS-47, NAS-54, AC-003 | node A → A's program relay → tailnet → B's program :8000 → B's caller socket → B's gate, records, Found | `env -i … ABN_NET_DIR ABN_BIN vitest run pn-real-program.probe.e2e.test.ts` (R-01…R-07) | T2-ENV-1 (`ONLINE SAMEUSER`) + T2-ENV-2 | Pass | `real-run2.log` | "Tests  7 passed (7)" | run 1: 6/7; my R-04 expected B's code, but the asker gets `PEER_PAIRING_REFUSED` with B's message (as T-3's PRQ-05 defines); fixed and rerun on a fresh network |
+| API-T2-06 | durable process tests | built binary in CI | `go test ./cmd/... ./internal/program/` natively and with `GOARCH=amd64`; `GOOS=windows/linux go vet`; mutations | T2-ENV-1 | Pass | `cmd-test-checks.log` | native and amd64 `--- PASS`. Mutations: env keys taken → FAIL "with a key in the environment: joined, 1 machines registered"; no tag → FAIL "is made with -tags ts_omit_logtail"; tag check bypassed → FAIL "links Tailscale's log uploader". | my first version searched for the host string and would have failed on amd64 (O-2); replaced before commit |
+
+### API-T2-02 (built binary, B-01…B-14)
+
+| Case | Proves | Key observation |
+| --- | --- | --- |
+| B-01 | flags and exit codes | `--version` → `dev`, exit 0. No flags or a bad port → exit 2, the reason on stderr, stdout empty. An unmakeable state folder → exit 1. |
+| B-02 | start | First line `{"event":"ready","result":{"version":"dev"}}`. `notJoined`, no machine; `machines` `[]`. The relay is there from the start (43-character credential). **The only TCP listener is `127.0.0.1:<relay>`** (`lsof`). State folder 0700. |
+| B-03 | sign-in by link | The link `http://127.0.0.1:<control>/auth/…` appears in one stdout line only, never on stderr. Joined: `{name, ip 100.64.0.1, id TESTCTRL…, account user-1@…}`. A second sign-in → `ALREADY_JOINED`. `status` and `machines` events sent. `membership.json` 0600. |
+| B-04 | `machines` | A's list has B with B's own status id, ip, name and account, `online: true`, no `sharedBy`; A leaves itself out. The ids are the control's StableIDs. |
+| B-05 | hand-over (CONNECT) | B's node gets exactly `AUTOBYTEUS-CALLER {"machine":"TESTCTRL00000001","account":"user-1@fake-control.example.net","ip":"100.64.0.1"}\n`, then the request bytes unchanged. That machine is the id B's own `machines` gives for A, and the account agrees. |
+| B-06 | absolute form | `GET http://100.64.0.2:8000/rest/remote/info?x=1` through the relay reaches the node as origin-form with the caller line. It carries no `Proxy-Authorization`, no `Proxy-Connection` and no `X-Forwarded-*`; other headers are kept. |
+| B-07 | relay rules | Without a credential: 407 with `Proxy-Authenticate: Basic realm="AutoByteus Network"`. Wrong password, other user, Bearer, or absolute form without a credential: 407. With the credential, **403** for every target outside the private network: `127.0.0.1`, `localhost`, 192.168/10/172.16, 8.8.8.8, `example.com`, the MagicDNS short and full names, 100.128.0.1, 100.63.255.255, `::1`, `fd7a:115c:a1e1::1`, `::ffff:127.0.0.1`, `0.0.0.0`; the same in absolute form. **A loopback sink got 0 requests.** CONNECT to B's `fd7a:115c:a1e0:…` is handed over. A port nothing listens on → 502. |
+| B-08 | no node behind the caller socket | The tunnel opens (200) and closes with no bytes; B logs "the node's caller socket could not be reached". The node comes back → handed over again with no restart. |
+| B-09 | protocol | Not JSON → `BAD_REQUEST`, the program keeps running. `UNKNOWN_ACTION`. `useAuthKey` with no input or `""` → `AUTH_KEY_INVALID`. `version`. 20 concurrent requests all answered. |
+| B-10 | restart | Stdin closed → exit 0. stdout carried only JSON lines. A restart rejoins by itself with the same machine id and a **new credential**; the old credential gets 407; the hand-over works again. |
+| B-11 | signals | SIGTERM → exit 0; SIGINT → exit 0. |
+| B-12 | expiry | The control expires every node → `expired` ("This machine's sign-in has expired. Sign in again."). |
+| B-13 | leave | `notJoined`; `machines` `[]`; a new sign-in link; a restart after leaving stays `notJoined`. |
+| B-14 | stop | Both stop with exit 0; only JSON lines on stdout. |
+
+### API-T2-03 (auth key, K-01…K-06)
+
+- K-01: started with `TS_AUTHKEY` and `TS_AUTH_KEY` set to the network's valid key. After 10 s it is still `notJoined`, and the control registered no machine.
+- K-02: "not a key" → `AUTH_KEY_INVALID`.
+- K-03: a refused key → `AUTH_KEY_REFUSED` in 1.7 s; a `status` asked meanwhile was answered in 195 ms.
+- K-04: the key → the reply is the status, `joined`.
+- K-05: the key again → `ALREADY_JOINED`.
+- K-06: neither key (valid or refused) appears in stdout or in the 51 KB `--verbose` stderr log.
+
+### API-T2-05 (two real servers + the real program, R-01…R-07)
+
+| Case | Proves | Key assertions |
+| --- | --- | --- |
+| R-01 | extension → program | Each extension started the binary with `ctx.privateNetwork` = `{callerSocketPath: <data>/private-network/caller.sock, nodePort}`. `GET /rest/private-network/relay` gives the program's live relay (credential of 43 URL-safe characters); that relay answers 407 without the credential. Found state `joined`. |
+| R-02 | AC-003, contract §2/§4 over the real program | Not visible: `info` through A's real relay to `B:8000` gets Fastify's exact 404. Visible: `{nodeId, name}`, and the TCP port still 404. A finds B: `address http://<B ip>:8000`, `mine: true`, `machine {id: <B StableID>, name: abx-node-b, account, sharedBy: null}`. B finds A. X (no node) is left out. Visible off → gone, 404. |
+| R-03 | DS-3 one click | A grant for A's node and A's **real** machine id. Paired: both records keep the other's real machine id, private address and account (the hand-over's). Availability both ways true, with no reason. |
+| R-04 | grant machine binding with the real caller line | A grant made for machine X, presented by A (the program names machine A) → the asker gets `PEER_PAIRING_REFUSED` "This pairing grant is not valid here. Pair again."; B keeps no record |
+| R-05 | contract §3 case 2 | Pair → B's pending request shows A's real machine, private address and account → Accept; both records; availability both ways |
+| R-06 | NAS-47 with real identity | A's key through program X's relay (the hand-over names X) → 401 `NODE_CREDENTIAL_INVALID`; through A's relay → 200; on B's TCP port → 401 |
+| R-07 | lifecycle | Extension Off → the program stops (its relay port refuses connections) → `PEER_UNREACHABLE`. On → the program starts again, rejoins by itself, with a new credential; reachable both ways again. |
+
+## Acceptance-Criteria Proof (T-2)
+
+| Criterion | Critical | Proven By | Result | Note |
+| --- | --- | --- | --- | --- |
+| DS-2: every connection on `<ip>:8000` reaches the node with the caller the network proved | Yes | B-05, B-07f, B-08, R-02…R-06 | Proven on testcontrol | real tailnet: PoC 2a; unknown caller: unit |
+| Machine identity agrees across hand-over, `machines`, `status` (the node's records) | Yes | B-04, B-05b, R-03, R-05 | Proven (normal machines) | shared-in machines: PoC check 3 |
+| DS-6/DS-7: 127.0.0.1 only; per-start credential; 407 challenge; private literals only; CONNECT and absolute form | Yes | B-02e, B-06, B-07, B-10d/e, R-01 | Proven | |
+| Role actions and states: status, machines, relay, signIn, useAuthKey, leave | Yes | B-02…B-04, B-12, B-13, K-01…K-05 | Proven (testcontrol) | `waitingApproval` reused from program_test; `unreachable` not exercised (C-04) |
+| Secrets never logged or echoed (sign-in link, auth key) | Yes | B-03b/c, K-06, durable cmd test | Proven | |
+| No log upload (`ts_omit_logtail`) | Yes | API-T2-04, durable `TestReleaseBuildHasNoLogUpload` | Proven for the README/CI/release builds | a plain `go build` links the uploader (C-02 recommendation stands) |
+| Process contract (exit codes, stdin closed, signals, stdout JSON only, env keys cleared) | Yes | B-01, B-09…B-14, K-01, durable cmd tests | Proven | |
+| AR-005: five platforms | Yes | API-T2-04, API-T2-R1 (CI windows pipes) | Proven (build; Windows run in CI) | |
+| T-4 node with the real program (reviewer's request) | Yes | API-T2-05 | Proven on testcontrol | |
+
+## Validation Confidence Scorecard (T-2)
+
+| Category | Post-Repository | Final | Supports | Residual |
+| --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 85% | 95% | API-T2-01…06 | real Tailscale (PoC) |
+| Changed-boundary execution directness | 80% | 96% | the built binary as a process; the real program inside real nodes | — |
+| Cross-boundary integration realism and mock gap | 70% | 91% | four processes (control, two programs, two nodes, X) over real DERP/STUN on loopback | testcontrol, not Tailscale's service |
+| Environment, configuration, identity, and fixture fidelity | 80% | 90% | README build; clean env for nodes; real StableIDs and logins | testcontrol accounts; no shared machines |
+| Failure, edge-case, lifecycle, and recovery evidence | 85% | 95% | 407/403 matrix, no node, closed port, restart, signals, expiry, leave, extension Off/On | `unreachable` not exercised |
+| User-surface, browser, desktop-shell | N/A | N/A | no T-2 UI (T-6 uses the relay) | — |
+| Durable regression coverage quality and relevance | 85% | 92% | process tests with mutation proof; `online` asserted | the whole-system probe is not durable (home: T-5) |
+
+- Overall post-repository: 81%; **final: 93%** (simple average of the six applicable categories). Every critical criterion is proven at the program's boundary: `Yes`. No category is below 90%.
+
+## Broader Validation Decision (T-2)
+
+- `Required` (executed): `Worker or Distributed` (separate control process, multiple programs and nodes), `Lifecycle` (process start/stop/restart; extension Off/On), `Security boundary` (relay credential and target rule, loopback sink).
+
+## Durable Coverage Changed (T-2)
+
+| Path (autobyteus-network) | Change | Cases |
+| --- | --- | --- |
+| `cmd/autobyteus-network/main_test.go` | Added: `TestFlagsAndExitCodes`, `TestReleaseBuildHasNoLogUpload`, `TestTheProcessAgainstTheTestNetwork` | API-T2-06 |
+| `internal/program/program_test.go` | `AllOnline`; the peer must be `online` | API-T2-06 |
+
+Commit 4d0d80b, local only; CI runs it on Windows at the next push.
+
+## Dependencies Mocked Or Emulated (T-2)
+
+| Dependency | Method | Limitation |
+| --- | --- | --- |
+| Tailscale coordination, DERP, STUN | Tailscale's own `testcontrol` + `RunDERPAndSTUN` on 127.0.0.1, in a separate process | no real sign-in page, ACLs, shared machines, internet paths: PoC 2a |
+| The extension's server part (T-5) | a minimal server part in the probe that starts the binary and forwards three actions | T-5's real part (states, events, sign-in UI) not built yet |
+
+## Observations (not findings)
+
+- **O-1, README wording.** The README says the caller line carries "the caller's private IPv4". A connection made to a machine's `fd7a:115c:a1e0::/48` address carries the caller's IPv6 instead (B-07f: `"ip":"fd7a:115c:a1e0:ab12:4843:cd96:6240:1"`).
+  - The node only checks that `ip` is text of 64 characters or fewer (`private-network-listener.ts:35`), so nothing breaks.
+  - The README could say "private address", or the program could always name the IPv4.
+  - For implementation or the Solution Designer.
+- **O-2, auditing the binary.** The tagged **amd64** builds contain the string `log.tailscale.com` and the arm64 builds do not.
+  - The string comes from `net/tlsdial/tlsdial.go:118` (`dialedHost == "log.tailscale.com" && hostinfo.IsNATLabGuestVM()`), a host comparison, not an upload.
+  - The uploader is not linked in any tagged build.
+  - Anyone checking the privacy claim with `strings` would get a false alarm; the durable test checks symbols instead.
+- **O-3, testing T-5 with testcontrol.** testcontrol reports no `Online` unless `AllOnline` is set, and FoundNodes skips offline machines, so Found stays empty. Set `AllOnline`.
+- **O-4.** CONNECT to a private address on a port nothing listens on → 502 (the tunnel is refused before it opens).
+
+## Temporary Methods And Cleanup (T-2)
+
+| Item | Cleanup | Result |
+| --- | --- | --- |
+| testcontrol processes (`tn1`…`tn4`) | stop files | stopped |
+| programs, stand-in nodes, nodes, catalog | the probes' own cleanup / `afterAll` | stopped, temp roots removed |
+| `internal/e2enet/serve_test.go` (probe harness) | never committed to the program's repository; copied to `probes/api-e2e-t2/` | — |
+| clones `/tmp/661-api/t2`, `/tmp/661-api/clone5` | remove after the round | removed at the end of the round |
+
+## Latest Authoritative Result (T-2)
+
+- Result: `Pass`, 93%.
+- Next recipient: `/code_reviewer` (test-code review of 4d0d80b).
+- Residual risks: real Tailscale (PoC 2a, T-1); shared-in machine account agreement (PoC check 3); the new cmd test's Windows run (next CI); C-02 for plain local builds; tsnet pin v1.106.1 (an update needs these tests and the PoC again).
+
+---
+
 
 # Round 2 — slice T-4 (private-network identity, discovery, relay route)
 

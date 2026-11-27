@@ -1,0 +1,8 @@
+ok  	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	14.262s
+?   	github.com/AutoByteus/autobyteus-network/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-network/internal/control	1.420s
+ok  	github.com/AutoByteus/autobyteus-network/internal/handover	0.714s
+ok  	github.com/AutoByteus/autobyteus-network/internal/membership	0.442s
+ok  	github.com/AutoByteus/autobyteus-network/internal/program	21.830s
+ok  	github.com/AutoByteus/autobyteus-network/internal/relay	1.381s
+?   	github.com/AutoByteus/autobyteus-network/tools/notices	[no test files]
