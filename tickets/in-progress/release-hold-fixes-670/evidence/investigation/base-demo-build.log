@@ -1,0 +1,49 @@
+
+> autobyteus@1.5.15-beta.3 build:mobile-web /Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web
+> node ./scripts/build-mobile-web.mjs --demo
+
+
+> autobyteus@1.5.15-beta.3 generate /Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web
+> nuxt generate
+
+┌  Building Nuxt for production...
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+│
+●  Nitro preset: static
+
+ WARN  Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ℹ Building client...
+ℹ vite v7.3.7 building client environment for production...
+ℹ transforming...
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ℹ ✓ 1351 modules transformed.
+
+ ERROR  ✗ Build failed in 5.78s
+
+│
+■  Nuxt build error: Error: [commonjs--resolver] Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+ ELIFECYCLE  Command failed with exit code 1.
+file:///Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/scripts/build-mobile-web.mjs:54
+    reject(new Error(`Command failed (${code}): ${executable} ${args.join(' ')}`))
+           ^
+
+Error: Command failed (1): pnpm generate
+    at ChildProcess.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/scripts/build-mobile-web.mjs:54:12)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5)
+
+Node.js v22.23.1
+ ELIFECYCLE  Command failed with exit code 1.

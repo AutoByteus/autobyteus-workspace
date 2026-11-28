@@ -1,0 +1,5 @@
+# Follow-ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, investigation-notes.md | `autobyteus-web/electron/server/__tests__/PortOwnerInspectorFaults.spec.ts` "enforces the real 1000ms subprocess deadline and reaps only its owned child" reads the child's pid from a receipt the child writes. Under heavy load (load average 113–122) even its shell child had not run its first line before the real 1000 ms deadline killed it, so the receipt was missing (`ENOENT`) and the test failed | `evidence/investigation/base-test-electron.log`; alone 3 of 3 pass | Load-dependent, not a product defect; making it robust changes the test's design. This ticket is a no-behavior-change fix of two named items | No | Make the deadline test independent of the child's own start-up, for example by taking the child's pid from the spawn (a test hook on the inspector's child) and asserting it is gone, while keeping the real 1000 ms deadline | |
