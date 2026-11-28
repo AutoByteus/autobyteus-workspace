@@ -33,6 +33,9 @@
 //                  recover without a reload (the design remembers a failure for the session); after a reload, the picture.
 //   P-003 C-3 (held)  The phone: the first read of the agents' pictures (GetAgentDefinitionAvatars) fails; the rows show
 //                  the fallback; recorded whether they recover by themselves or after a definition change; after a reload, the picture.
+//   R-001 AC-001, CR-001  Replace and update, rendered: Hub Manager's picture replaced in place by other bytes of the same
+//                  size with the same whole-second time; a new version; the open desktop (Agents page, Workspaces tree) and
+//                  the paired phone show the new picture without a reload (the phone: one authorized fetch, a new object URL).
 //   Optional --installed-app <AutoByteus.app>: E-001 AC-004  the installed `file://` window on a copy of this data root
 //                  (`pnpm isolated-app start --app … --data-root …`): pictures load from the node, not `file:///rest/…`.
 //
@@ -724,6 +727,87 @@ const main = async () => {
       afterChange, recoveredByChange: afterChange?.state === 'picture', afterReload };
     assert(afterFailure?.state === 'fallback', 'a failed read shows the fallback (initials), nothing broken', details);
     assert(afterReload?.state === 'picture' && afterReload.drawn, 'after a reload the picture shows', details);
+    return details;
+  });
+
+  await runCase('R-001', 'Replace and update, rendered (AC-001, CR-001): a picture replaced by other bytes of the same size and the same whole-second time gets a new version; the open desktop and phone show the new picture without a reload', async () => {
+    const file = path.join(studio, 'agents', 'hub', 'avatar.png');
+    const hubPath = `/rest/definition-avatars/agent/${encodeURIComponent(ids['Hub Manager'])}`;
+    const address = async () => byName((await definitions()).agentDefinitions, 'Hub Manager').avatarUrl;
+    // The current picture at a whole-second time (as tar keeps it); wait until the node has read it at that time.
+    const time = new Date(Math.floor(Date.now() / 1000) * 1000 - 60_000);
+    await fsp.utimes(file, time, time);
+    await sleep(2_000);
+    const before = await address();
+    const oldBytes = await fsp.readFile(file);
+    // Other bytes of exactly the old size: a different synthetic picture, padded after its end chunk if shorter.
+    let replacement = null;
+    for (const [letter, colour] of [['W', 'red'], ['S', 'pink'], ['C', 'blue'], ['R', 'gold'], ['L', 'teal']]) {
+      const candidate = syntheticPng(letter, COLOURS[colour]);
+      if (candidate.length <= oldBytes.length) { replacement = Buffer.concat([candidate, Buffer.alloc(oldBytes.length - candidate.length)]); break; }
+    }
+    assert(replacement && replacement.length === oldBytes.length && !replacement.equals(oldBytes), 'a same-size replacement', { old: oldBytes.length });
+
+    // The desktop (Agents catalog and Workspaces tree) and the paired phone, open before the change.
+    const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+    await attachToBrowserContext(desktopContext);
+    const desk = await desktopContext.newPage(); watchPage(desk, 'desktop-r001'); casePage = desk;
+    await desk.goto(`${stack.frontendUrl}/agents`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await nuxtReady(desk);
+    const deskHub = async () => (await avatarsOn(desk)).filter((a) => (a.src ?? '').includes(hubPath));
+    await waitFor('the desktop shows the hub picture', async () => (await deskHub()).some((a) => a.drawn), 60_000);
+    const deskBefore = await deskHub();
+    const phoneOrigin = `http://${PHONE_HOST}:${stack.port}`;
+    const pairing = await rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: phoneOrigin, serverName: 'Avatar Probe Node', trustedPrivateHttpAcknowledged: true });
+    assert(pairing.status === 201 && pairing.body.mobileUrl, 'pairing session', pairing.status);
+    const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'en-US' });
+    const phone = await phoneContext.newPage(); watchPage(phone, 'phone-r001');
+    await phone.goto(pairing.body.mobileUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await phone.locator('[data-testid="mobile-pair-button"]').click({ timeout: 60_000 });
+    await phone.locator('[data-testid="mobile-run-tree"]').waitFor({ timeout: 60_000 });
+    const phoneHub = () => phone.evaluate(async (name) => {
+      const row = [...document.querySelectorAll('[data-testid^="mobile-run-row-"]')].find((r) => r.querySelector('[data-testid="mobile-run-name"]')?.textContent.trim() === name);
+      const img = row?.querySelector('[data-test="definition-avatar"] img');
+      if (!img) return row ? { state: row.querySelector('[data-test="definition-avatar"]')?.getAttribute('data-avatar-state') ?? null, src: null } : null;
+      let bytes = null;
+      try { bytes = btoa(String.fromCharCode(...new Uint8Array(await (await fetch(img.src)).arrayBuffer()))); } catch { bytes = null; }
+      return { state: row.querySelector('[data-test="definition-avatar"]').getAttribute('data-avatar-state'), src: img.getAttribute('src'), drawn: img.complete && img.naturalWidth > 0, bytes };
+    }, 'Hub Manager');
+    let phoneBefore = null;
+    await waitFor('the phone shows the hub picture', async () => (phoneBefore = await phoneHub())?.drawn, 60_000);
+    const mark = requestLog.length;
+
+    // Replace: other bytes, the same size, the same whole-second time (in place, as an editor or a time-keeping copy does).
+    await fsp.writeFile(file, replacement);
+    await fsp.utimes(file, time, time);
+    PICTURES[file] = replacement;
+    const stat = await fsp.stat(file);
+    const after = await waitFor('a new version', async () => { const url = await address(); return url !== before ? url : null; }, 30_000).catch(() => null);
+    const newSearch = after ? new URL(after, 'http://x').search : '(none)';
+    let deskAfter = [];
+    await waitFor('the desktop shows the new version without a reload', async () => { deskAfter = await deskHub(); return deskAfter.length > 0 && deskAfter.every((a) => a.src.includes(newSearch) && a.drawn); }, 30_000).catch(() => undefined);
+    let phoneAfter = null;
+    await waitFor('the phone shows a new picture without a reload', async () => (phoneAfter = await phoneHub())?.drawn && phoneAfter.src !== phoneBefore.src, 30_000).catch(() => undefined);
+    await shot(desk, 'desktop-1440x900-r001-after-replace');
+    await shot(phone, 'phone-390x844-r001-after-replace');
+    const sent = after ? await fetchPicture(after) : null;
+    const phoneFetches = requestLog.slice(mark).filter((r) => r.page === 'phone-r001' && r.url.includes(hubPath))
+      .map((r) => ({ search: new URL(r.url).search, authorization: r.headers.authorization ? r.headers.authorization.replace(/^Bearer .+$/, 'Bearer <phone credential>') : null }));
+    await phoneContext.close(); await desktopContext.close();
+    const details = {
+      file: { oldSize: oldBytes.length, newSize: stat.size, mtimeMs: stat.mtimeMs, wholeSecond: stat.mtimeMs % 1000 === 0 },
+      before, after, routeSendsNewBytes: sent?.bytes.equals(replacement) ?? false,
+      desktop: { before: deskBefore.map((a) => ({ src: a.src.replace(/:\d+\//, ':<port>/'), box: a.box })), after: deskAfter.map((a) => ({ src: a.src.replace(/:\d+\//, ':<port>/'), drawn: a.drawn, box: a.box })) },
+      phone: { beforeObjectUrl: phoneBefore.src?.startsWith('blob:') ? 'blob:<1>' : phoneBefore.src, afterObjectUrlChanged: Boolean(phoneAfter?.src && phoneAfter.src !== phoneBefore.src),
+        afterIsBlob: Boolean(phoneAfter?.src?.startsWith('blob:')), drawn: phoneAfter?.drawn ?? false,
+        showsNewBytes: phoneAfter?.bytes === replacement.toString('base64'), showedOldBytesBefore: phoneBefore.bytes === oldBytes.toString('base64'), fetchesAfterChange: phoneFetches },
+    };
+    assert(details.file.newSize === details.file.oldSize && details.file.wholeSecond, 'the replacement has the old size and a whole-second time', details);
+    assert(after && after !== before && after.startsWith(hubPath), 'a new version for other bytes of the same size and time', details);
+    assert(details.routeSendsNewBytes, 'the route sends the new bytes at the new version', details);
+    assert(deskAfter.length > 0 && deskAfter.every((a) => a.src.includes(newSearch) && a.drawn), 'desktop: every hub picture shows the new version, drawn, without a reload', details);
+    assert(details.phone.showedOldBytesBefore && details.phone.afterObjectUrlChanged && details.phone.afterIsBlob && details.phone.showsNewBytes, 'phone: a new object URL with the new bytes, without a reload', details);
+    assert(phoneFetches.length === 1 && phoneFetches[0].search === newSearch && phoneFetches[0].authorization === 'Bearer <phone credential>', 'phone: one fetch of the new address, credential in the header', details);
     return details;
   });
 

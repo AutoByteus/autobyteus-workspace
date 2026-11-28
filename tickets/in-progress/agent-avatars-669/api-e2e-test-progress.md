@@ -23,3 +23,17 @@ Ticket autobyteus-669 (agent-avatars-669), round 1, code head `950061c296` (revi
 | 17:38 | API-015 | Completed: Pass | rerun with the desktop peer row scrolled into view for its screenshot; cleanup clean |
 | 17:39 | API-003b | Completed: Pass | `test:integration:prepare`, then the 4 files with HOME `/private/tmp/…`: 4 files, 16 tests passed. The 3 build folders the prepare made were removed |
 | 17:40 | — | Checkpoint | server typecheck: production 0; tests at baseline (972 in 299 files), none from the new spec |
+
+## Round 2 — IR-002 (fix `da2500e220`), CRR-003 Pass (`d7fd95d6c5`)
+
+| Time (2026-11-28) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 18:00 | API-019 | Started | AV-02 with the pinned time ×10 and with natural timing ×3 (a temporary copy without the pin, removed after) |
+| 18:02 | API-019 | Completed: Pass | pinned 10 of 10, natural 3 of 3 (each 2 of 2 tests) |
+| 18:03 | — | Checkpoint | server rebuilt from `d7fd95d6c5` (the probe runs `dist/app.js`), exit 0 |
+| 18:03 | API-020 | Started | `definition-avatars-probe.mjs` with the new R-001 (rendered same-size, same-time replace), without `--installed-app` (its bundled server predates the fix) |
+| 18:06 | API-020 | Completed: Pass | 10 of 10. R-001: `?v=6978db30d5b2` → `?v=665fd6c71713` at 253 bytes and a whole-second mtime; the open desktop card and the phone row show the new picture without a reload; the phone: one fetch of the new address with the Bearer header, a new object URL holding the new bytes |
+| 18:07 | API-021 | Started | R-001 against IR-001's cache code (`definition-avatar-file.ts` from `befbfcd154`), server rebuilt |
+| 18:10 | API-021 | Completed: Pass (old vs new) | on the old cache: R-001 Fail, no new version; the desktop keeps the old address and the phone its old object URL, with no fetch. Source restored (`git checkout`), server rebuilt 18:11 |
+| 18:11 | API-022 | Started | the server unit suite; the server e2e `agent-definitions` folder |
+| 18:23 | API-022 | Completed: Pass | server unit 1117 files, 9309 tests passed (`definition-avatar-file.test.ts` 17); server e2e `agent-definitions` 8 files passed, 1 skipped, 37 tests passed |

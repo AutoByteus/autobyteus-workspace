@@ -33,6 +33,7 @@
 | AC-005 | probe P-001; server route spec | the phone's fetch log; 403 for a peer |
 | C-3 (held) | **new** probe P-002 (a failed picture fetch) and P-003 (a failed first read of the agents' pictures) | measured: recovery without a reload, after a definition change, after a reload |
 | AC-006, AC-007 | suites; doc check | server unit, web, server e2e; the docs named in AC-007 |
+| AC-001 replace, rendered (round 2, CR-001) | **new** probe R-001 | Hub Manager's picture replaced in place by other bytes of the same size with the same whole-second time, while the desktop and the paired phone are open: a new version, the new picture on both without a reload, one authorized phone fetch, a new object URL |
 
 ## Environment
 

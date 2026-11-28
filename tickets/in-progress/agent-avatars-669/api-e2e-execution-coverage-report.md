@@ -3,14 +3,16 @@
 ## Round
 
 - Coverage investigation: `tickets/in-progress/agent-avatars-669/api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `tickets/in-progress/agent-avatars-669/api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `tickets/in-progress/agent-avatars-669/api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `tickets/in-progress/agent-avatars-669/api-e2e-test-progress.md`
-- Round and trigger: round 1; IR-001 (code `950061c296`), code review CRR-001 Pass (`f1d6c89356`).
-- Prior round reviewed: none.
+- Round and trigger: round 2; IR-002 (the CR-001 fix `da2500e220`, docs `fd7cf43cea`), delta review CRR-003 Pass (`d7fd95d6c5`). Round 1: IR-001 at `950061c296` (API-REV-001, Fail on F-1).
+- Prior round reviewed: round 1. Changed since: `definition-avatar-file.ts` (the cache reuses a hash only while size, mtime, ctime and inode are unchanged) and its unit spec. Round 2 reran AV-02 (pinned ×10, natural ×3), the whole probe with a new rendered replace case R-001 (and R-001 on the old cache), the server unit suite and the server e2e `agent-definitions` folder (API-019…022). Round 1's web suite, MSP-121, E-001 and the doc check stand: the fix touches none of their code.
 - Deviations from the plan:
   - The new GitHub e2e spec passed alone (API-004, first run), then failed in the whole suite. The cause was F-1, not
     the load. AV-02 now pins the replacement's time, so the failure is deterministic.
   - D-003 failed once in my harness (a glyph the probe does not draw) and passed after the fix (API-012).
+  - Round 2 ran the probe without `--installed-app`: the installed app bundles a server built before the fix, and E-001
+    checks only where pictures load from (API-010 stands).
 - Evidence folder: `tickets/in-progress/agent-avatars-669/evidence/api-e2e/`
 
 ## Routing Classification
@@ -18,9 +20,9 @@
 - Task size: `Large`
 - Architectural risk: `High`
 - Input route: `Reviewed`
-- Failure route: `Code Review` (failure-origin review of F-1)
-- Proportional test-code review decision: `Required` (with the failure-origin review: one new server e2e spec, four new
-  probe cases, one new phone-probe module)
+- Successful-output route: `Code Review` (proportional test-code review); round 1's failure route took F-1 to failure-origin review (CRR-002)
+- Proportional test-code review decision: `Required` (one new server e2e spec, five new probe cases, one new phone-probe
+  module)
 
 ## Tested Builds And Environments
 
@@ -30,6 +32,7 @@
 | ENV-2 | same, plus my test edits | macOS arm64, headless Chrome | `definition-avatars-probe.mjs`: the worktree's built node on a temp data root and HOME, scripted AGY CLI, `nuxt dev`, the phone bundle at `/mobile` (phone host `192.168.77.69` mapped to 127.0.0.1) | desktop 1440×900, phone 390×844 |
 | ENV-3 | same | macOS arm64 | the installed app `electron-dist/mac-arm64/AutoByteus.app` (built 16:08 from this worktree, after the last product-code commit), an isolated instance on a copy of the probe's data root | `file://` window, 1440×900 |
 | ENV-4 | same | macOS arm64, headless Chrome | `mobile-shell-probe.mjs --cases=MSP-121`: probe nodes alpha and beta (paired peers), the phone bundle, `nuxt dev` | phone 390×844, desktop 1440×900 |
+| ENV-5 | `d7fd95d6c5` (code `da2500e220`), plus my test edits | macOS arm64, Node 22, headless Chrome | as ENV-1 and ENV-2, server rebuilt from this commit; for API-021, `definition-avatar-file.ts` from `befbfcd154` (IR-001), restored after | as ENV-2 |
 
 ## Cases
 
@@ -54,12 +57,16 @@
 | API-016 | AC-005 (peer 403) | route | `definition-avatars.test.ts` "refuses a peer node's credential (403) and a request without one (401)" in API-001 | ENV-1 | Pass | `API-001-003-suites/server-unit-summary.txt` | `✓ … definition-avatars.test.ts (9 tests)` | the probe process sends the owner credential on every loopback request, so the stack cannot send a peer's |
 | API-017 | AC-007 | docs | read `autobyteus-server-ts/docs/modules/agent_packages.md` "Package Pictures", `agent_definition.md` "Avatar", `autobyteus-web/docs/agent_management.md` "Avatars" | — | Pass | (this row) | the four names, 1 MiB, signature, one candidate, `DEFINITION_AVATAR_IGNORED`, the route and its access; `avatarUrl` / `userAvatarUrl` and the input rule; the order and the fallback | |
 | API-018 | — | server typecheck | `pnpm -C autobyteus-server-ts typecheck` | ENV-1 | Pass | (this row) | `production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)` | the new spec adds none |
+| API-019 | AC-001, CR-001 | GitHub import and update (fake GitHub) | AV-02: the durable spec (pinned time) ×10; a temporary copy without the pin ×3 | ENV-5 | Pass | `API-019-round2/av02-reruns.txt` | `av-pinned-1…10: Tests 2 passed (2)`, `av-natural-1…3: Tests 2 passed (2)` | F-1's reproduction now green |
+| API-020 | AC-001, AC-004, AC-005, CR-001 | desktop `nuxt dev` 1440×900 and phone 390×844, open during the change | new probe R-001: Hub Manager's picture replaced in place by other bytes of the same size (253) with the same whole-second time; no page reload. The whole probe reran (A-001…P-003: 9 Pass) | ENV-5 | Pass | `API-019-round2/definition-avatars-probe-r2.json`, `desktop-1440x900-r001-after-replace.png`, `phone-390x844-r001-after-replace.png` | `?v=6978db30d5b2` → `?v=665fd6c71713`; `routeSendsNewBytes: true`; desktop 64×64 card `…/hub?v=665fd6c71713`, drawn; phone `afterObjectUrlChanged: true`, `showsNewBytes: true` (old bytes before), `fetchesAfterChange: [{"search": "?v=665fd6c71713", "authorization": "Bearer <phone credential>"}]` | screenshots: the red W replaces the green M on both. Desktop console: a `nuxt dev` dependency re-optimization (504 Outdated Optimize Dep, page reloaded) on first load, a dev-server artifact |
+| API-021 | CR-001 (old vs new) | as API-020 | R-001 with IR-001's `definition-avatar-file.ts` (server rebuilt), then restored and rebuilt | ENV-5 | Pass (R-001 Fail on the old cache, as required) | `API-019-round2/probe-r001-on-ir001-cache.json` | `"after": null` (no new version), desktop still `?v=6978db30d5b2`, phone `afterObjectUrlChanged: false`, `fetchesAfterChange: []` | the rendered case tells the fix apart |
+| API-022 | AC-001, AC-006 | server unit suite; server e2e `agent-definitions` | `pnpm -C autobyteus-server-ts test:unit`; `vitest run tests/e2e/agent-definitions` | ENV-5 | Pass | `API-019-round2/server-unit-r2.txt`, `server-e2e-agent-definitions-r2.txt` | `9309 passed`, `definition-avatar-file.test.ts (17 tests)`; e2e `8 passed`, `37 passed` | |
 
 ## Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical | Proven By | Result | Notes |
 | --- | --- | --- | --- | --- |
-| AC-001 | Yes | API-004, API-005, API-006 | **Not proven (F-1)** | import works from GitHub, local and Git-clone-shaped packages, for agent, team and org. Replacing a picture and updating fails when the replacement has the same size and the same whole-second time: the version stays and clients keep the old picture |
+| AC-001 | Yes | API-004, API-005, API-006, API-019, API-020, API-021 | Proven (round 2) | import from GitHub, local and Git-clone-shaped packages, for agent, team and org; a replaced picture gives a new version and shows on the open desktop and phone, also at the same size and whole-second time (F-1 resolved; R-001 fails on the old cache) |
 | AC-002 | Yes | API-001, API-004, API-005 | Proven | end to end: 2 MiB PNG, text named `avatar.png` and `avatar.jpg`, one log line each, the definition loads, fallback. A text named `avatar.webp` and two candidates: the reader's unit spec |
 | AC-003 | Yes | API-004 (AV-02 up to the address check), API-007, API-011, API-012 | Proven | upload, reset, remove; no package file → fallback |
 | AC-004 | Yes | API-008, API-009, API-010, API-015 | Proven | desktop, installed window, phone; 20 copies, one picture; a peer row falls back |
@@ -67,7 +74,10 @@
 | AC-006 | Yes | API-001, API-002, API-011, API-012 | Proven | the setting and its reset; saving other fields keeps the user's picture (C-2) |
 | AC-007 | No | API-017 | Proven | |
 
-## Failure F-1
+## Failure F-1 (round 1; resolved in round 2)
+
+- **Resolution:** `da2500e220` (CR-001, Local Fix with N-3's signal refined to size, mtime, ctime and inode).
+  API-019…022 prove it. The shared user-file ETag's same weakness is FU-002 (the code reviewer's), outside this ticket.
 
 - **What:** a package update that replaces `avatar.*` with a file of the same size and the same modification time keeps
   the old address version. The route then answers the old ETag (`"<size>-<mtime>"`) with the new bytes, so a client
@@ -95,15 +105,16 @@
 | File | Change |
 | --- | --- |
 | `autobyteus-server-ts/tests/e2e/agent-definitions/definition-avatars-github.e2e.test.ts` | new: AV-01, AV-02 (fake GitHub, two revisions; PNG, WebP, JPEG; the user's picture across an update, reset, a removed and two invalid pictures; F-1's pinned time) |
-| `autobyteus-web/tests/e2e/definition-avatars-probe.mjs` | D-002 (agent editor), D-003 (team editor), P-002 (failed picture fetch), P-003 (failed first read); header lines |
+| `autobyteus-web/tests/e2e/definition-avatars-probe.mjs` | D-002 (agent editor), D-003 (team editor), P-002 (failed picture fetch), P-003 (failed first read), R-001 (round 2: rendered same-size, same-time replace); header lines |
 | `autobyteus-web/tests/e2e/mobile-definition-avatar-cases.mjs` | new: MSP-121 (a peer row's fallback, phone and desktop) |
 | `autobyteus-web/tests/e2e/mobile-shell-probe.mjs` | imports and runs the module after 541's cases; header line |
 
 ## Confidence
 
-- Result: **Fail** (F-1). Confidence in this result: **93%**.
-- F-1 is deterministic with the time pinned, and the route's 304 shows the user-visible effect.
+- Result: **Pass**. Confidence: **95%**.
+- F-1 is resolved: its reproduction (AV-02, pinned) is green 10 of 10, and the rendered R-001 shows the new picture on the
+  open desktop and phone. R-001 fails on the old cache, so the case can tell the fix apart.
 - Every other criterion is proven on real surfaces: desktop, the installed window, the phone, and a real peer pair.
 - What lowers confidence:
-  - the effect in a real browser after a same-second update was inferred from the route's headers, not rendered;
+  - E-001 (installed window) ran on round 1's build; the fix is server-side cache logic that E-001 does not exercise;
   - C-3's behaviour is measured, not judged: CRR-001 holds it as by design.

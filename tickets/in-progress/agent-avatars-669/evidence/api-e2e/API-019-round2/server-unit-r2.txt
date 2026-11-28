@@ -1,0 +1,7 @@
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts (7 tests) 63ms
+ ✓ tests/unit/api/rest/definition-avatars.test.ts (9 tests) 59ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts (17 tests) 23ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts (18 tests) 4ms
+ Test Files  1117 passed | 5 skipped (1122)
+      Tests  9309 passed | 9 skipped (9318)
+   Duration  701.27s (transform 16.16s, setup 21.93s, import 275.40s, tests 312.49s, environment 540ms)

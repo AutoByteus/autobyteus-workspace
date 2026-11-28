@@ -1,0 +1,11 @@
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 9394ms
+ ✓ tests/e2e/agent-definitions/agent-semantic-memory.e2e.test.ts (10 tests | 7 skipped) 427ms
+ ✓ tests/e2e/agent-definitions/definition-avatars-github.e2e.test.ts (2 tests) 384ms
+ ✓ tests/e2e/agent-definitions/agent-packages-graphql.e2e.test.ts (8 tests) 288ms
+ ✓ tests/e2e/agent-definitions/agent-package-private-skills.e2e.test.ts (6 tests) 226ms
+ ✓ tests/e2e/agent-definitions/agent-definitions-graphql.e2e.test.ts (7 tests) 154ms
+ ✓ tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts (1 test) 142ms
+ ✓ tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts (2 tests) 100ms
+ ↓ tests/e2e/agent-definitions/internal-agents.e2e.test.ts (5 tests | 5 skipped)
+ Test Files  8 passed | 1 skipped (9)
+      Tests  37 passed | 14 skipped (51)
