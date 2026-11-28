@@ -1,0 +1,3 @@
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.

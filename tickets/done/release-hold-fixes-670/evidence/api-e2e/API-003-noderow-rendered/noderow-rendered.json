@@ -1,0 +1,58 @@
+{
+  "url": "http://127.0.0.1:<port>",
+  "presets": {
+    "default": {
+      "text": "sandbox",
+      "classes": [
+        "text-[0.6875rem]",
+        "text-amber-700"
+      ],
+      "fontSize": "11px",
+      "rootFontSize": "16px",
+      "rootStyle": "100%",
+      "preset": "default",
+      "nameFontSize": "14px",
+      "box": {
+        "width": 57.2,
+        "height": 20
+      },
+      "rowHeight": 103
+    },
+    "large": {
+      "text": "sandbox",
+      "classes": [
+        "text-[0.6875rem]",
+        "text-amber-700"
+      ],
+      "fontSize": "12.375px",
+      "rootFontSize": "18px",
+      "rootStyle": "112.5%",
+      "preset": "large",
+      "nameFontSize": "15.75px",
+      "box": {
+        "width": 63.7,
+        "height": 22.5
+      },
+      "rowHeight": 116
+    },
+    "extra-large": {
+      "text": "sandbox",
+      "classes": [
+        "text-[0.6875rem]",
+        "text-amber-700"
+      ],
+      "fontSize": "13.75px",
+      "rootFontSize": "20px",
+      "rootStyle": "125%",
+      "preset": "extra-large",
+      "nameFontSize": "17.5px",
+      "box": {
+        "width": 70.1,
+        "height": 25
+      },
+      "rowHeight": 129
+    }
+  },
+  "errors": [],
+  "frontendStopped": true
+}

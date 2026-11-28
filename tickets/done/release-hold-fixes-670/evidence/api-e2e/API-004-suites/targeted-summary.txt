@@ -1,0 +1,7 @@
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 92ms
+ ✓ tests/integration/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 8ms
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (19 tests) 104ms
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  20:00:39
+   Duration  6.63s (transform 3.50s, setup 11.69s, collect 218ms, tests 204ms, environment 427ms, prepare 315ms)

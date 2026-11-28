@@ -1,0 +1,63 @@
+// autobyteus-670 AC-001 / REQ-001 (API/E2E, not durable): the fresh clone's phone demo build (dist-mobile-demo/public),
+// served statically at 390×844: the phone's run list loads; a route to the desktop Settings' model routing does not render
+// its panel (the `desktopSettings` gate), and no `SetUsageLimitSwitchEnabled` is ever executed.
+// Usage: node demo-phone-gate.mjs <worktree with playwright-core> <demo public dir> <output dir>
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+
+const [worktree, publicDir, outputDir] = process.argv.slice(2);
+const require = createRequire(path.join(worktree, 'autobyteus-web', 'package.json'));
+const { chromium } = require('playwright-core');
+fs.mkdirSync(outputDir, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const port = await new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port: p } = s.address(); s.close(() => resolve(p)); }); });
+const server = spawn('python3', ['-I', '-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', publicDir], { stdio: 'ignore', detached: true });
+const base = `http://127.0.0.1:${port}`;
+const result = { requests: [], errors: [] };
+let browser;
+try {
+  for (let i = 0; i < 40 && !(await fetch(base).then((r) => r.ok, () => false)); i += 1) await sleep(250);
+  browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'en-US' });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => result.errors.push(`pageerror ${e.message}`.slice(0, 200)));
+  page.on('request', (r) => { const body = r.postData() ?? ''; if (/graphql/i.test(r.url()) || body.includes('mutation')) result.requests.push({ url: r.url().replace(/:\d+/, ':<port>'), op: (body.match(/"operationName":"(\w+)"/) ?? [])[1] ?? null }); });
+  // Every operation the demo executes goes through its in-page handler: record each operation name it sees.
+  await context.addInitScript(() => {
+    window.__ops = [];
+    const orig = window.fetch;
+    window.fetch = async (...args) => { try { const b = args[1]?.body; if (typeof b === 'string') { const m = b.match(/"operationName":"(\w+)"/); if (m) window.__ops.push(m[1]); } } catch {} return orig(...args); };
+  });
+  await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await sleep(5_000);
+  result.start = { url: page.url().replace(/:\d+/, ':<port>'), runTree: await page.locator('[data-testid="mobile-run-tree"]').count(), rows: await page.locator('[data-test="mobile-run-row"]').count() };
+  await page.screenshot({ path: path.join(outputDir, 'demo-phone-390x844-start.png') });
+  // Try the desktop Settings' model routing on the phone: by the router, and by the address.
+  const pushed = await page.evaluate(async () => {
+    const router = document.querySelector('#__nuxt')?.__vue_app__?.config.globalProperties.$router;
+    if (!router) return { router: false };
+    try { await router.push({ path: '/settings', query: { section: 'model-routing' } }); } catch (e) { return { router: true, error: String(e) }; }
+    return { router: true, path: router.currentRoute.value.fullPath };
+  });
+  await sleep(3_000);
+  result.afterRouterPush = { pushed, url: page.url().replace(/:\d+/, ':<port>'), panel: await page.locator('[data-testid="settings-model-routing-panel"]').count(),
+    switch: await page.locator('[data-testid="model-routing-switch"]').count(), text: (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 240) };
+  await page.screenshot({ path: path.join(outputDir, 'demo-phone-390x844-settings-push.png') });
+  await page.goto(`${base}/settings?section=model-routing`, { waitUntil: 'domcontentloaded', timeout: 60_000 }).catch(() => undefined);
+  await sleep(4_000);
+  result.afterAddress = { url: page.url().replace(/:\d+/, ':<port>'), panel: await page.locator('[data-testid="settings-model-routing-panel"]').count(),
+    switch: await page.locator('[data-testid="model-routing-switch"]').count(), text: (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 240) };
+  await page.screenshot({ path: path.join(outputDir, 'demo-phone-390x844-settings-address.png') });
+  result.opsSeen = await page.evaluate(() => [...new Set(window.__ops ?? [])]);
+  result.sentUsageLimitSwitch = result.opsSeen.includes('SetUsageLimitSwitchEnabled') || result.requests.some((r) => r.op === 'SetUsageLimitSwitchEnabled');
+} catch (error) {
+  result.error = error.message;
+} finally {
+  if (browser) await browser.close().catch(() => undefined);
+  try { process.kill(-server.pid, 'SIGTERM'); } catch { try { server.kill(); } catch {} }
+  fs.writeFileSync(path.join(outputDir, 'demo-phone-gate.json'), `${JSON.stringify(result, null, 2)}\n`);
+  console.log(JSON.stringify(result, null, 2));
+}

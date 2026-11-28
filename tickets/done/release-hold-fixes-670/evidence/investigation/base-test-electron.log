@@ -1,0 +1,111 @@
+
+> autobyteus@1.5.15-beta.3 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670/autobyteus-web/electron
+
+Downloading Electron binary...
+ ✓ updater/__tests__/appUpdateNotificationRecord.spec.ts (19 tests) 30ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts (32 tests) 48ms
+ ✓ browser/__tests__/browser-shell-controller.spec.ts (12 tests) 10ms
+ ✓ browser/__tests__/browser-tab-manager.spec.ts (14 tests) 77ms
+ ✓ updater/__tests__/appUpdaterAutomaticMac.spec.ts (17 tests) 56ms
+ ✓ updater/__tests__/appUpdaterAutomatic.spec.ts (23 tests) 81ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (16 tests) 172ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (19 tests) 5ms
+ ✓ server/services/__tests__/AppDataService.spec.ts (13 tests) 7ms
+ ✓ __tests__/nodeRegistryStore.spec.ts (9 tests) 8ms
+ ✓ local-file-protocol/__tests__/local-file-response.spec.ts (12 tests) 89ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 19ms
+ ✓ updater/__tests__/appUpdaterAutoCheck.spec.ts (9 tests) 26ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 72ms
+ ✓ nodeAutoUpdate/__tests__/decideNodeAutoUpdate.spec.ts (36 tests) 5ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 7ms
+ ✓ updater/__tests__/appUpdateCheckSchedule.spec.ts (9 tests) 21ms
+ ✓ local-file-protocol/__tests__/local-file-protocol.spec.ts (6 tests) 8ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (5 tests) 13ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+ ✓ shell/__tests__/workspace-shell-window.spec.ts (4 tests) 5ms
+ ✓ nodeAccess/__tests__/nodeConnectService.spec.ts (4 tests) 7ms
+ ✓ browser/__tests__/browser-file-document-request.spec.ts (25 tests) 3ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateRecord.spec.ts (10 tests) 12ms
+ ✓ updater/__tests__/appUpdater.spec.ts (46 tests) 1320ms
+ ✓ browser/__tests__/browser-tab-page-operations.spec.ts (4 tests) 9ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (9 tests) 90ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 137ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (7 tests) 419ms
+   ✓ nodeUpdateClient (C1) > gives up on a node that does not answer within the timeout (real fetch)  415ms
+ ✓ browser/__tests__/browser-view-factory.spec.ts (3 tests) 4ms
+ ✓ application/__tests__/managedUpdateSession.spec.ts (31 tests) 1762ms
+ ✓ browser/__tests__/browser-session-profile.spec.ts (3 tests) 3ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 8ms
+ ✓ browser/__tests__/browser-runtime.spec.ts (1 test) 3ms
+ ✓ updater/__tests__/disabledAppUpdater.spec.ts (3 tests) 3ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (2 tests) 7ms
+ ✓ shell/__tests__/workspace-shell-window-registry.spec.ts (3 tests) 3ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts (3 tests) 3ms
+ ✓ __tests__/logger.spec.ts (4 tests) 120ms
+ ✓ nodeAccess/__tests__/nodeCredentialAttacher.spec.ts (4 tests) 3ms
+ ✓ application/__tests__/ApplicationShutdown.spec.ts (5 tests) 6ms
+ ✓ launch-profile/__tests__/e2eDataRootSafety.spec.ts (3 tests) 8ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 8ms
+ ✓ updater/__tests__/appUpdateChannelStore.spec.ts (9 tests) 11ms
+ ✓ updater/__tests__/electronUpdaterCachedDownload.spec.ts (1 test) 12ms
+ ✓ nodeAccess/__tests__/nodeCredentialStore.spec.ts (3 tests) 6ms
+ ✓ __tests__/preload.spec.ts (5 tests) 27ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 109ms
+ ✓ updater/__tests__/appUpdateErrorClassifier.spec.ts (4 tests) 10ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdateIpc.spec.ts (4 tests) 21ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 546ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  338ms
+ ✓ updater/__tests__/appUpdateAutomaticStore.spec.ts (4 tests) 17ms
+ ✓ browser/__tests__/browser-tab-observers.spec.ts (1 test) 2ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1943ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1942ms
+ ✓ updater/__tests__/appReleasePage.spec.ts (3 tests) 6ms
+ ✓ browser/__tests__/browser-screenshot-artifact-writer.spec.ts (2 tests) 12ms
+ ✓ browser/__tests__/register-browser-shell-ipc-handlers.spec.ts (2 tests) 3ms
+ ✓ __tests__/localFileValidation.spec.ts (1 test) 4ms
+ ✓ server/__tests__/prismaSqliteUrl.spec.ts (3 tests) 2ms
+ ✓ launch-profile/__tests__/e2eLaunchPreflight.spec.ts (1 test) 14ms
+ ✓ __tests__/appDataPaths.spec.ts (1 test) 1ms
+ ❯ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests | 1 failed) 4117ms
+   ✓ actual advisory inspector faults > missing diagnostic binary returns unavailable without obscuring the conflict 14ms
+   ✓ actual advisory inspector faults > permission-denied executable returns unavailable 8ms
+   × actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child 1011ms
+     → ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/port-owner-fault-W6i1lg/child-pid'
+   ✓ actual advisory inspector faults > rejects over-32KiB output rather than publishing a truncated owner  918ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "" does not fabricate an owner  323ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "unstructured text" does not fabricate an owner 289ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p0\ncnode\n" does not fabricate an owner 279ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "pNaN\ncnode\n" does not fabricate an owner 281ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner 286ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner  318ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  389ms
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":276,"size":{"width":2560,"height":1800},"tabId":"adb622"},{"id":"AC-001","ok":true,"ms":160,"size":{"width":2560,"height":1800},"tabId":"adb622"},{"id":"AC-005","ok":true,"ms":373,"size":{"width":2560,"height":8000},"tabId":"adb622","boundsBefore":{"x":0,"y":0,"width":1280,"height":900},"boundsAfter":{"x":0,"y":0,"width":1280,"height":900}},{"id":"AC-003","ok":true,"ms":141,"size":{"width":810,"height":1800},"tabId":"23aa91","viewportBefore":[980,2176],"viewportAfter":[980,2176]},{"id":"AC-004","ok":true,"ms":161,"size":{"width":2560,"height":1800},"tabId":"90837d","attachedWhileShown":true,"attachedWhileMinimized":false},{"id":"AC-004-restored","ok":true,"ms":64,"size":{"width":2560,"height":1800},"tabId":"90837d","attachedAfterRestore":true}]}
+ ✓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests) 10109ms
+ ✓ browser/__tests__/browser-file-document-request.electron.spec.ts (4 tests) 11955ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+Error: ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/port-owner-fault-W6i1lg/child-pid'
+ ❯ server/__tests__/PortOwnerInspectorFaults.spec.ts:81:24
+     79|     expect(signalSpy).not.toHaveBeenCalled()
+     80|     signalSpy.mockRestore()
+     81|     const pid = Number(readFileSync(receipt, 'utf8'))
+       |                        ^
+     82|     expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining…
+     83|     // Restore guard for the shared sentinel checks; no production cal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 64 passed (65)
+      Tests  1 failed | 542 passed (543)
+   Start at  19:33:22
+   Duration  14.18s (transform 1.44s, setup 0ms, collect 4.49s, tests 33.63s, environment 20ms, prepare 3.93s)
+
+ ELIFECYCLE  Command failed with exit code 1.

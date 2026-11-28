@@ -1,0 +1,13 @@
+19:50:55
+checked out ecb92cbbc2
+v22.23.1
+10.28.2
+install 0
+19:52:22
+prepare-demo-web 0
+19:52:52
+bundle files naming SetUsageLimitSwitchEnabled: 2
+autobyteus-ios/DemoWeb/index.html
+?? autobyteus-application-sdk-contracts/dist/
+
+[exited with code 0]
