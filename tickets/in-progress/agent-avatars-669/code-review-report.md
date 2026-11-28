@@ -11,7 +11,8 @@
 - Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-002 Pass; N-1…N-5). It is untracked and was left as found.
 - Implementation Handoff / Revision Record: `implementation-handoff.md`, `implementation-revision-record.md` (IR-001)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1 (code tested `950061c296`, API/E2E commit `befbfcd154`, reproduction AV-02). Round 1 below stays as recorded.
+- Current Code Review Revision ID: `CRR-003`. Round 3 is a `Targeted Delta Review` of `15ce70a640..fd7cf43cea` (IR-002, the fix `da2500e220`).
+- Previous: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1 (code tested `950061c296`, API/E2E commit `befbfcd154`, reproduction AV-02). Round 1 below stays as recorded.
 - Previous: `CRR-001`
 - Current Review Round: `2`
 - Review Scope: `Full Review` of `ea787a37b1..950061c296` (code commits `785fa286a9`…`8a185cc850`)
@@ -107,6 +108,22 @@ Yes, done in the change: `agent_packages.md`, `agent_definition.md`, the web doc
 
 - Overall: 9.3 / 10. Every category is ≥ 9.2. Separation of concerns is 9.2, for C-4's forms at the limit.
 
+## Round 3 Delta Verification (CRR-003)
+
+**CR-001 is Resolved.**
+
+- **The fix (`definition-avatar-file.ts`):** `contentByPath` keeps a `FileIdentity` (size, `mtimeMs`, `ctimeMs`, `ino`, all from one `lstat`). `sameIdentity` gates the reuse, and the comment states why size and mtime alone are not enough.
+- **The unit spec, rewritten to N-3's purpose:**
+  - "untouched": a spy on `open` stays at 1 across two reads, with an equal result;
+  - "replaced": a same-size file is renamed over the old one, and its whole-second time restored (`utimes`; the test checks that the size and mtime are equal), then the new hash and a new version.
+- **Evidence (IMP-004):**
+  - the new case fails on `950061c296`'s source (1 of 17) and passes with the fix (17 of 17);
+  - AV-02 with the pinned time fails on `950061c296` and passes 2 of 2 in each of 3 runs;
+  - the server unit suite passes, 9309.
+  - Re-run by me: `agent-package-definitions` and the route, 11 files and 154 tests passed.
+- **The refinement is recorded** in the handoff's S-1 (N-3's signal is size, mtime, ctime and inode). FU-002 is untouched.
+- **Result:** Pass.
+
 ## Round 2 Failure-Origin Finding (CRR-002)
 
 ### CR-001 (F-1): a package picture replaced with one of the same size and the same whole second keeps its old version
@@ -152,6 +169,11 @@ None added.
 
 ## Latest Authoritative Result
 
+- Review Decision: `Pass` (round 3, CRR-003). CR-001 is resolved.
+- Review Entry Point: `Implementation Review` (Targeted Delta Review)
+- Score Summary: 9.3 / 10.
+- Recommended Recipient: `/api_e2e_engineer`. Rerun AV-02 (pinned and natural timing), then the test-code review.
+- Round 2 result (CRR-002, superseded):
 - Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix` (a stronger cache identity; N-3's purpose kept and recorded).
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (AV-02), then the test-code review.

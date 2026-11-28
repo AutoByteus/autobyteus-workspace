@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002), Targeted Delta | Fail | Pass | CR-001 (resolved) |
 
 ## Revision Entries
 
@@ -69,3 +70,37 @@ None (CRR-001 had no findings).
 - Remaining risks or uncertainty:
   - FU-002 (the shared ETag);
   - C-3, measured by API/E2E (P-002, P-003) as held.
+
+### CRR-003: targeted delta review of IR-002 (Pass)
+
+- Canonical review report updated: `tickets/in-progress/agent-avatars-669/code-review-report.md` ("Round 3 Delta Verification")
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` of `15ce70a640..fd7cf43cea` (`definition-avatar-file.ts` and its unit spec)
+- Triggering role, report path, and finding or scenario IDs: implementation engineer, `implementation-handoff.md` (IR-002); CR-001
+- Relevant solution revision IDs: SR-002
+- Relevant architecture-review revision IDs: ARCH-REV-002 (N-3)
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-002)
+- Current authoritative result: Pass, 9.3 / 10
+- What changed in the review result and why:
+  - The cache identity is size, mtime, ctime and inode from one `lstat`.
+  - The N-3 spec now states the purpose (untouched: not read again; replaced with the same size and time: read again), red on IR-001 and green now.
+  - AV-02 with the pinned time is green (IMP-004).
+  - My re-run: 154 tests passed.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (CRR-002) | Resolved | IR-002 `da2500e220` | IMP-004 (the unit case 1/17 red on IR-001, 17/17 green; AV-02 pinned 2/2 green in 3 runs); my re-run, 154 passed |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: runtime correctness back to 9.3.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty:
+  - FU-002 (the shared ETag);
+  - C-3 (measured);
+  - C-4 (forms at the size limit).
