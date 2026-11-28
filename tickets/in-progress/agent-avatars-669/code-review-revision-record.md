@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002), Targeted Delta | Fail | Pass | CR-001 (resolved) |
 | CRR-004 | `api-e2e-test-review-report.md` | API/E2E test-code review (API-REV-002 Pass) | Pass (CRR-003) | Pass | None |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review, round 2 (IR-003, delivery DR-002's Local Fix) | Pass (CRR-004) | Pass | None |
 
 ## Revision Entries
 
@@ -141,3 +142,32 @@ None.
   - C-3 (measured);
   - C-4 (forms at the size limit);
   - E-001 not rerun (the installed app bundles a pre-fix server; that case checks only the load source).
+
+### CRR-005: test-code review of IR-003 (Pass)
+
+- Canonical review report updated: `tickets/in-progress/agent-avatars-669/api-e2e-test-review-report.md` ("Round 2")
+- Review entry point and round: test-code review, round 2
+- Review scope: `N/A` (test review) of `893fd31d9c` (`org-container-stored.integration.test.ts`, case F-1)
+- Triggering role, report path, and finding or scenario IDs: implementation engineer (IR-003, on delivery DR-002's request); IMP-005
+- Relevant solution revision IDs: SR-002
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: DR-001, DR-002
+- Prior authoritative result: Pass (CRR-004)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The integration case's expected shape follows S-4, with the real fixture IDs; its intent (the leaving tag; the row shows only while the unit runs) is unchanged.
+  - The whole integration suite is green (IMP-005); I re-ran the file, 9/9.
+  - No API/E2E rerun is needed.
+- **Review gap I own:** CRR-001 did not grep the integration tests that pin the changed record shape.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer` (DR-003)
+- Remaining risks or uncertainty: as in CRR-004.

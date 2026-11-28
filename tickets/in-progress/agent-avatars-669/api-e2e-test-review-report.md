@@ -2,14 +2,14 @@
 
 ## Review Meta
 
-- Review Round: 1
+- Review Round: 2 (round 1, CRR-004, reviewed API/E2E's cases). Round 2 reviews IR-003, a test-only Local Fix delivery asked for in DR-002 (commit `893fd31d9c`, on delivery's `eda8b29c13`).
 - Trigger: API/E2E round 2 (API-REV-002, commit `1dd884ba3f`) Pass on IR-002. The durable test changes are from `befbfcd154` (round 1) and `1dd884ba3f` (R-001).
 - Requirements / Investigation / Solution Revision Record / Design Spec: read as context (SR-002)
 - Architecture Review Revision Record: read only; it is untracked
 - Implementation Revision Record: IR-001, IR-002
 - Original Code Review Report: `code-review-report.md` (CRR-003 Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
+- Current Code Review Revision ID: `CRR-005` (round 1: CRR-004)
 - Coverage Investigation / Execution Coverage Report / API/E2E Revision Record: read (API-REV-001 Fail, API-REV-002 Pass)
 - API/E2E Result: Pass (round 2)
 - Final Validation Confidence: 95%
@@ -49,9 +49,20 @@ Notes: none needing action. The minor `nuxt dev` dependency re-optimization relo
 
 None added. FU-001 (on the base) and FU-002 (the shared ETag) are in `follow-ups.md`.
 
+## Round 2 (CRR-005): IR-003, the stored Org container's integration case
+
+- **Change:** `autobyteus-server-ts/tests/integration/agent-org-execution/org-container-stored.integration.test.ts`, case F-1. It pinned each Team-unit member of `ownTreeOf` as exactly `{ address, agentRunId[, leaving] }`. S-4 adds `definitionId`, so the case (and so the whole integration suite) failed. The expected members now carry the fixture's real definition IDs, the leaving member's too.
+- **Intent kept:** `leaving` is still tagged, and the `rows(true)`/`rows(false)` checks of the row showing only while the unit runs are untouched. The case now also pins S-4 for a leaving member.
+- **Evidence (IMP-005):** the whole integration suite went from 1 failed and 533 passed (only this case) to 534 passed in 93 files, with the skipped ones as before. No other integration test reads `ownTreeOf` or `rowsOf`.
+- **Re-run by me:** the file, 9/9 passed.
+- **API/E2E rerun:** not needed. The change is test-only, and S-4's behavior was already proven by API/E2E's e2e run trees.
+- **Review gap I own:** CRR-001 re-ran unit suites only. When a shared record shape changes (S-4), the integration tests that pin that shape exactly should be grepped too.
+- **Result:** Pass.
+
 ## Latest Authoritative Result
 
-- Result: `Pass`
+- Result: `Pass` (round 2, CRR-005)
+- Round 1 result: `Pass` (CRR-004)
 - Changed durable test paths reviewed:
   - `definition-avatars-github.e2e.test.ts`;
   - `definition-avatars-probe.mjs` (D-002, D-003, P-002, P-003, R-001);
