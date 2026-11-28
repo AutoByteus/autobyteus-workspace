@@ -37,3 +37,13 @@ Ticket autobyteus-669 (agent-avatars-669), round 1, code head `950061c296` (revi
 | 18:10 | API-021 | Completed: Pass (old vs new) | on the old cache: R-001 Fail, no new version; the desktop keeps the old address and the phone its old object URL, with no fetch. Source restored (`git checkout`), server rebuilt 18:11 |
 | 18:11 | API-022 | Started | the server unit suite; the server e2e `agent-definitions` folder |
 | 18:23 | API-022 | Completed: Pass | server unit 1117 files, 9309 tests passed (`definition-avatar-file.test.ts` 17); server e2e `agent-definitions` 8 files passed, 1 skipped, 37 tests passed |
+
+## Round 3 — Delivery's evidence request (DR-001): fresh-start build of the final head and E-001 on its app
+
+| Time (2026-11-28) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 18:27 | API-023 | Started | `git clone --no-local <worktree> /tmp/api669/fresh`, checkout `221ade5034` (product code = `da2500e220`); Node v22.23.1, pnpm 10.28.2 |
+| 18:29 | API-023 | Checkpoint | `pnpm install --frozen-lockfile` alone: exit 0 |
+| 18:34 | API-023 | Completed: Pass | `build:electron:mac -- --arm64` (job env, `CSC_IDENTITY_AUTO_DISCOVERY=false`): exit 0; guards, literal audit, typecheck (production 0, tests at baseline 85), smoke checks, unsigned DMG and zip. "Verify bundled Prisma" exit 0; "Verify packaged terminal runtime" (with the Electron spawn probe) exit 0. No tracked file modified by the build. The packaged `definition-avatar-file.js` has the size, mtime, ctime and inode check |
+| 18:34 | API-024 | Started | `definition-avatars-probe.mjs --installed-app /tmp/api669/fresh/…/AutoByteus.app` from the worktree |
+| 18:37 | API-024 | Completed: Pass | 11 of 11; E-001: the fresh app's `file://` window, 26 pictures, every one from `http://127.0.0.1:<port>/rest/definition-avatars/…` (hub at R-001's `?v=665fd6c71713`); cleanup clean |

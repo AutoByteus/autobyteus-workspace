@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer, `code-review-report.md` CRR-001 Pass, round 1 | SR-002, IR-001, CRR-001 | N/A | Fail / 93% |
 | API-REV-002 | Code Reviewer, CRR-003 delta Pass (IR-002), round 2 | CRR-002 (CR-001), IR-002, CRR-003 | Fail / 93% | Pass / 95% |
+| API-REV-003 | Delivery Engineer, DR-001 evidence request, round 3 | CRR-004, DR-001 | Pass / 95% | Pass / 96% |
 
 ## Revision Entries
 
@@ -70,3 +71,25 @@ None.
 - Recommended owner: `/code_reviewer` (proportional test-code review).
 - Remaining risks: E-001 ran on round 1's installed build (the fix is server-side cache logic it does not exercise); C-3
   as CRR-001 holds it.
+
+### API-REV-003 — Fresh-start build of the final head; E-001 on its app
+
+- Triggering role, report path and round: Delivery Engineer, DR-001 (evidence requested before finalization), round 3,
+  head `221ade5034` (product code `da2500e220`).
+- Triggering finding or case IDs: the TESTING.md "Fresh-start build" rule (contract packages' `src/`/`dist/` and
+  `autobyteus-web/generated/graphql.ts` changed) had no evidence; E-001 had run on a build from before the CR-001 fix.
+- Related revision IDs: CRR-004, DR-001.
+- Coverage decisions or durable test paths changed: none.
+- Cases: API-023 (fresh clone, frozen install, the release job's macOS ARM64 build, its two verify steps), API-024 (the
+  probe with the fresh app: 11 of 11, E-001 on IR-002's packaged server).
+
+#### Prior Failure Resolution
+
+None in this round.
+
+- Canonical artifacts and sections updated: execution report, progress log, `evidence/api-e2e/API-023-fresh-start/`.
+- Prior result and confidence: Pass, 95%.
+- Current result and confidence: Pass, 96%.
+- New or remaining failure IDs: none in scope; FU-001, FU-002 as before.
+- Recommended owner: the Delivery Engineer resumes (this was its request; no test code changed).
+- Remaining risks: signing, notarization, macOS x64, Windows, Linux and the Docker image are not tested (the runner's).

@@ -3,9 +3,10 @@
 ## Round
 
 - Coverage investigation: `tickets/in-progress/agent-avatars-669/api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `tickets/in-progress/agent-avatars-669/api-e2e-revision-record.md`, `API-REV-002`
+- API/E2E revision record and current revision ID: `tickets/in-progress/agent-avatars-669/api-e2e-revision-record.md`, `API-REV-003`
 - Test progress log: `tickets/in-progress/agent-avatars-669/api-e2e-test-progress.md`
 - Round and trigger: round 2; IR-002 (the CR-001 fix `da2500e220`, docs `fd7cf43cea`), delta review CRR-003 Pass (`d7fd95d6c5`). Round 1: IR-001 at `950061c296` (API-REV-001, Fail on F-1).
+- Round 3 (Delivery's DR-001 evidence request): the fresh-start build of the final head `221ade5034` (TESTING.md "Fresh-start build": the ticket changes contract packages' `src/` and `dist/` and `autobyteus-web/generated/graphql.ts`), and E-001 on the app it produced (API-023, API-024).
 - Prior round reviewed: round 1. Changed since: `definition-avatar-file.ts` (the cache reuses a hash only while size, mtime, ctime and inode are unchanged) and its unit spec. Round 2 reran AV-02 (pinned ×10, natural ×3), the whole probe with a new rendered replace case R-001 (and R-001 on the old cache), the server unit suite and the server e2e `agent-definitions` folder (API-019…022). Round 1's web suite, MSP-121, E-001 and the doc check stand: the fix touches none of their code.
 - Deviations from the plan:
   - The new GitHub e2e spec passed alone (API-004, first run), then failed in the whole suite. The cause was F-1, not
@@ -33,6 +34,7 @@
 | ENV-3 | same | macOS arm64 | the installed app `electron-dist/mac-arm64/AutoByteus.app` (built 16:08 from this worktree, after the last product-code commit), an isolated instance on a copy of the probe's data root | `file://` window, 1440×900 |
 | ENV-4 | same | macOS arm64, headless Chrome | `mobile-shell-probe.mjs --cases=MSP-121`: probe nodes alpha and beta (paired peers), the phone bundle, `nuxt dev` | phone 390×844, desktop 1440×900 |
 | ENV-5 | `d7fd95d6c5` (code `da2500e220`), plus my test edits | macOS arm64, Node 22, headless Chrome | as ENV-1 and ENV-2, server rebuilt from this commit; for API-021, `definition-avatar-file.ts` from `befbfcd154` (IR-001), restored after | as ENV-2 |
+| ENV-6 | `221ade5034` (product code `da2500e220`), fresh clone | macOS arm64 (Apple silicon), Node v22.23.1, pnpm 10.28.2 | `git clone --no-local` to `/tmp/api669/fresh`, `pnpm install --frozen-lockfile` alone, the release job's macOS ARM64 build command; its app for E-001 | unsigned (`CSC_IDENTITY_AUTO_DISCOVERY=false`), `GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace` |
 
 ## Cases
 
@@ -61,6 +63,8 @@
 | API-020 | AC-001, AC-004, AC-005, CR-001 | desktop `nuxt dev` 1440×900 and phone 390×844, open during the change | new probe R-001: Hub Manager's picture replaced in place by other bytes of the same size (253) with the same whole-second time; no page reload. The whole probe reran (A-001…P-003: 9 Pass) | ENV-5 | Pass | `API-019-round2/definition-avatars-probe-r2.json`, `desktop-1440x900-r001-after-replace.png`, `phone-390x844-r001-after-replace.png` | `?v=6978db30d5b2` → `?v=665fd6c71713`; `routeSendsNewBytes: true`; desktop 64×64 card `…/hub?v=665fd6c71713`, drawn; phone `afterObjectUrlChanged: true`, `showsNewBytes: true` (old bytes before), `fetchesAfterChange: [{"search": "?v=665fd6c71713", "authorization": "Bearer <phone credential>"}]` | screenshots: the red W replaces the green M on both. Desktop console: a `nuxt dev` dependency re-optimization (504 Outdated Optimize Dep, page reloaded) on first load, a dev-server artifact |
 | API-021 | CR-001 (old vs new) | as API-020 | R-001 with IR-001's `definition-avatar-file.ts` (server rebuilt), then restored and rebuilt | ENV-5 | Pass (R-001 Fail on the old cache, as required) | `API-019-round2/probe-r001-on-ir001-cache.json` | `"after": null` (no new version), desktop still `?v=6978db30d5b2`, phone `afterObjectUrlChanged: false`, `fetchesAfterChange: []` | the rendered case tells the fix apart |
 | API-022 | AC-001, AC-006 | server unit suite; server e2e `agent-definitions` | `pnpm -C autobyteus-server-ts test:unit`; `vitest run tests/e2e/agent-definitions` | ENV-5 | Pass | `API-019-round2/server-unit-r2.txt`, `server-e2e-agent-definitions-r2.txt` | `9309 passed`, `definition-avatar-file.test.ts (17 tests)`; e2e `8 passed`, `37 passed` | |
+| API-023 | AC-006 (build), TESTING.md "Fresh-start build" | release build of the final head | fresh clone of `221ade5034`; `pnpm install --frozen-lockfile`; `cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64`; then the job's "Verify bundled Prisma ARM64 engine target" and "Verify packaged terminal runtime ARM64" from the clone's root | ENV-6 | Pass | `API-023-fresh-start/fresh-build-steps.txt`, `build-electron-mac-arm64.log`, `verify-prisma.log`, `verify-terminal.log` | `install 0`, `build 0`, `verify-prisma 0`, `verify-terminal 0`; `[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`; `[terminal-runtime] ok: node-pty spawn probe`; no tracked file changed by the build (the committed contract `dist/` and `generated/graphql.ts` are current); the packaged `definition-avatar-file.js` holds `ctimeMs === stat.ctimeMs && cached.ino === stat.ino` | not tested: signing, notarization (the runner's secrets), macOS x64, Windows, Linux, the server Docker image |
+| API-024 | AC-004, CR-001 (packaged) | the installed `file://` window of the fresh build | `definition-avatars-probe.mjs --installed-app /tmp/api669/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app` (from the worktree; E-001 runs the app's own bundled server on a copy of the probe's data root) | ENV-6, ENV-5 | Pass | `API-023-fresh-start/definition-avatars-probe-fresh-app.json`, `installed-1440x900-*.png` | 11 of 11; E-001 `"pictures": 26`, sources only `http://127.0.0.1:<port>/rest/definition-avatars/…` (none `file:///rest/…`), Hub Manager at R-001's replaced `?v=665fd6c71713`; no desktop browser errors; cleanup clean | re-confirms E-001 on IR-002's packaged server (API-010 ran round 1's build) |
 
 ## Acceptance-Criteria Proof
 
@@ -69,9 +73,9 @@
 | AC-001 | Yes | API-004, API-005, API-006, API-019, API-020, API-021 | Proven (round 2) | import from GitHub, local and Git-clone-shaped packages, for agent, team and org; a replaced picture gives a new version and shows on the open desktop and phone, also at the same size and whole-second time (F-1 resolved; R-001 fails on the old cache) |
 | AC-002 | Yes | API-001, API-004, API-005 | Proven | end to end: 2 MiB PNG, text named `avatar.png` and `avatar.jpg`, one log line each, the definition loads, fallback. A text named `avatar.webp` and two candidates: the reader's unit spec |
 | AC-003 | Yes | API-004 (AV-02 up to the address check), API-007, API-011, API-012 | Proven | upload, reset, remove; no package file → fallback |
-| AC-004 | Yes | API-008, API-009, API-010, API-015 | Proven | desktop, installed window, phone; 20 copies, one picture; a peer row falls back |
+| AC-004 | Yes | API-008, API-009, API-010, API-015, API-024 | Proven | desktop, installed window, phone; 20 copies, one picture; a peer row falls back |
 | AC-005 | Yes | API-009, API-016 | Proven | header, not address; 20 rows one fetch; peer 403 |
-| AC-006 | Yes | API-001, API-002, API-011, API-012 | Proven | the setting and its reset; saving other fields keeps the user's picture (C-2) |
+| AC-006 | Yes | API-001, API-002, API-011, API-012, API-023 | Proven | the setting and its reset; saving other fields keeps the user's picture (C-2) |
 | AC-007 | No | API-017 | Proven | |
 
 ## Failure F-1 (round 1; resolved in round 2)
@@ -111,10 +115,10 @@
 
 ## Confidence
 
-- Result: **Pass**. Confidence: **95%**.
+- Result: **Pass**. Confidence: **96%** (round 3 adds the fresh-start build and E-001 on its app).
 - F-1 is resolved: its reproduction (AV-02, pinned) is green 10 of 10, and the rendered R-001 shows the new picture on the
   open desktop and phone. R-001 fails on the old cache, so the case can tell the fix apart.
 - Every other criterion is proven on real surfaces: desktop, the installed window, the phone, and a real peer pair.
 - What lowers confidence:
-  - E-001 (installed window) ran on round 1's build; the fix is server-side cache logic that E-001 does not exercise;
+  - the fresh-start build covers macOS ARM64 only; signing, notarization and the other platforms need the runner (API-023);
   - C-3's behaviour is measured, not judged: CRR-001 holds it as by design.
