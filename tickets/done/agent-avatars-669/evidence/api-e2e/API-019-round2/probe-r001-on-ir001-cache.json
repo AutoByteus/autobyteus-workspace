@@ -1,0 +1,67 @@
+{
+ "note": "definition-avatars-probe on IR-001 cache code (definition-avatar-file.ts from befbfcd154, everything else da2500e220); source restored after",
+ "cases": {
+  "A-001": "Pass",
+  "A-002": "Pass",
+  "A-003": "Pass",
+  "D-001": "Pass",
+  "P-001": "Pass",
+  "D-002": "Pass",
+  "D-003": "Pass",
+  "P-002": "Pass",
+  "P-003": "Pass",
+  "R-001": "Fail"
+ },
+ "R-001": {
+  "result": "Fail",
+  "description": "Replace and update, rendered (AC-001, CR-001): a picture replaced by other bytes of the same size and the same whole-second time gets a new version; the open desktop and phone show the new picture without a reload",
+  "ms": 94082,
+  "message": "a new version for other bytes of the same size and time",
+  "details": {
+   "file": {
+    "oldSize": 253,
+    "newSize": 253,
+    "mtimeMs": 1795885696000,
+    "wholeSecond": true
+   },
+   "before": "/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+   "after": null,
+   "routeSendsNewBytes": false,
+   "desktop": {
+    "before": [
+     {
+      "src": "http://127.0.0.1:<port>/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+      "box": {
+       "width": 64,
+       "height": 64
+      }
+     }
+    ],
+    "after": [
+     {
+      "src": "http://127.0.0.1:<port>/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+      "drawn": true,
+      "box": {
+       "width": 64,
+       "height": 64
+      }
+     }
+    ]
+   },
+   "phone": {
+    "beforeObjectUrl": "blob:<1>",
+    "afterObjectUrlChanged": false,
+    "afterIsBlob": true,
+    "drawn": true,
+    "showsNewBytes": false,
+    "showedOldBytesBefore": true,
+    "fetchesAfterChange": []
+   }
+  }
+ },
+ "cleanup": {
+  "frontend": "terminated",
+  "backend": "terminated",
+  "root": "removed"
+ }
+}

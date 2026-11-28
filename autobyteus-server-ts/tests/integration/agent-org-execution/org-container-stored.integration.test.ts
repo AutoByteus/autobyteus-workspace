@@ -116,8 +116,10 @@ describe("A stored Org container (contract §1–§4, §8; design R-5)", () => {
     await new TeamRunExecutionTreeStore().write(setDir, { ...setTree, rootTeam: { ...setTree.rootTeam, members: [designer!], formerMembers: [{ ...reviewer!, leaving: true }] } } as never);
     const reader = new RunOwnAgentsReader(memoryDir);
     expect(await reader.ownTreeOf({ rootSubjectKind: "agent_org", rootRunId: "sdd_org_1" })).toMatchObject({ parts: expect.arrayContaining([
-      expect.objectContaining({ teamRunId: "set_team_1", members: [{ address: `${P}/solution_designer`, agentRunId: "solution_designer_1" },
-        { address: `${P}/architecture_reviewer`, agentRunId: "architecture_reviewer_1", leaving: true }] })]) });
+      // Each member names its definition (autobyteus-669 S-4), the leaving one too.
+      expect.objectContaining({ teamRunId: "set_team_1", members: [
+        { address: `${P}/solution_designer`, agentRunId: "solution_designer_1", definitionId: "team-local-agent:software-engineering-team:solution-designer" },
+        { address: `${P}/architecture_reviewer`, agentRunId: "architecture_reviewer_1", definitionId: "team-local-agent:software-engineering-team:architecture-reviewer", leaving: true }] })]) });
     const rows = async (live: boolean) => (await new RunTreeView({ tree: { collaborationTreeOf: () => ({ rows: () => [] }) } as never, ownTreeOf: (run) => reader.ownTreeOf(run),
       projection: {} as never, isLiveTeamRun: () => live }).rowsOf({ rootSubjectKind: "agent_org", rootRunId: "sdd_org_1" }))
       .filter((row) => row.kind === "team_member" && row.openTarget?.agentRunId === "architecture_reviewer_1");

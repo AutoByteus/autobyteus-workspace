@@ -1,0 +1,9 @@
+### phone-probe: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-121 --output-dir=/tmp/del669/phone
+
+> autobyteus@1.5.15-beta.3 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/agent-avatars-669/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-121 --output-dir=/tmp/del669/phone
+
+[mobile-shell] MSP-121 …
+[mobile-shell] MSP-121 Pass
+mobile-shell probe: Pass
+exit 0
