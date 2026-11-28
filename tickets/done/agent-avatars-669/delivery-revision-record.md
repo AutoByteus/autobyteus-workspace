@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | code reviewer: ready for delivery after the test-code review CRR-004 `Pass` (2026-11-28), reviewed route, Large / High | N/A | **Evidence requested from API/E2E**: no fresh-start build of a change to the contract packages' tracked `src/` and `dist/`; docs sync, verification reruns, archive and finalization not started | `delivery-revision-record.md` |
 | DR-002 | API/E2E: the DR-001 evidence delivered (API-REV-003, 96 %: the fresh-start build of the final head and E-001 on its app, both `Pass`) | DR-001 `Evidence requested` | **Blocked**: delivery's reruns on the final tree found one failing existing test, caused by the ticket (a Local Fix); docs sync partly done; archive and finalization not started | `delivery-revision-record.md`, `evidence/delivery/` |
+| DR-003 | code reviewer: ready for delivery to resume after IR-003 (a test-only Local Fix, CRR-005 `Pass`) (2026-11-28) | DR-002 `Blocked` | **Delivered**: the whole integration suite green, the demo build run (it fails on a base operation: FU-001, urgent), docs corrected, ticket archived and finalized, no release | `docs-sync-report.md`, `handoff-summary.md`, `release-notes.md`, `release-deployment-report.md`, `follow-ups.md`, `evidence/delivery/` |
 
 ## Revision Entries
 
@@ -50,3 +51,20 @@
 - `autobyteus-web/docs/agent_execution_architecture.md`: the team group glyph is the fallback of `DefinitionAvatar`; a Team's picture shows on every row of it.
 - `autobyteus-web/docs/remote_access.md`: the phone's run list rows show the definition's picture (a peer's row the fallback; the credential in the header, once per address).
 - `autobyteus-web/docs/agent_management.md`: a failed read of a kind's pictures stays on the fallbacks until the next announcement, save or reset, or a reload (C-3).
+
+### DR-003 — Third delivery round, delivered
+
+- Delivery round and trigger: the code reviewer's message that IR-003 (`893fd31d9c`, the Local Fix of DR-002, test only) passed the test-code review (CRR-005) and delivery resumes; the review docs are `2c0d8d5364`.
+- Triggering upstream report, verification, or evidence: `api-e2e-test-review-report.md` (CRR-005, "Round 2"), `evidence/implementation/IMP-005-integration-test-shape.md` (the whole integration suite from 1 failed to 534 passed in 93 files), `code-review-revision-record.md` (the reviewer's own gap: his CRR-001 re-ran unit suites only).
+- Prior authoritative result: DR-002 `Blocked`
+- Current authoritative result: `Delivered`. Verification, docs sync, handoff summary, release notes, archive and finalization are done; the finalization commits are in the Finalization Record of `release-deployment-report.md`.
+- Docs sync report: `docs-sync-report.md` (`Updated`: the cache identity, the route's access, the team and org definition docs, the architecture doc's team glyph, the phone's rows, the failed-read behavior)
+- Handoff summary: `handoff-summary.md` (`Updated`)
+- Release/publication/deployment report: `release-deployment-report.md` (complete; `No release`)
+- Integration and post-integration verification: `origin/personal` still `ea787a37b1`; the product code equals `da2500e220`, and IR-003 changed one test file. Delivery reran the server typecheck (baseline) and the whole server integration suite (`93 passed | 21 skipped`, `534 passed`; DR-002: 1 failed). It also ran `pnpm -C autobyteus-web build:mobile-web --demo`, the demo build TESTING.md names the authority for changed GraphQL operations and `demo/**`: **exit 1**, `compiled but neither answered nor listed as unreachable: SetUsageLimitSwitchEnabled` (autobyteus-646, on the base, not in `v1.5.15-beta.3`; the file and the demo lists are not this ticket's; its own operations are answered). `release-ios.yml` runs that build twice, so the next iOS release or build-only run from this base fails there. Delivery marked FU-001 urgent and added the evidence (`DEL-08`). The other DR-002 results stand.
+- Verification (evidence judgement or user check) and finalization state: `Sufficient`; AC-001 to AC-007 `Proven`; no accepted unverified risk; no user check.
+- Terminal return to the Solution Designer: `Delivery Completed` after the record commit's push and the cleanup
+- Terminal return message/reference: the `send_message_to` message to `/solution_designer`
+- Why this baseline was recorded: the ticket's third and last delivery round.
+- Next recipient/action: the Solution Designer verifies the receipt and sends the follow-ups (`follow-ups.md`: FU-001 urgent, FU-002).
+- Remaining blockers, rollback concerns, or untested scope: none blocking. FU-001 must be fixed before a release or a build-only iOS run; C-3 (phone fallbacks after a failed read), C-4 (three form files at the size limit), signing and the other operating systems. Rollback: revert the finalization merge.

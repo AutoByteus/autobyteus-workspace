@@ -1,4 +1,4 @@
-# Delivery evidence — autobyteus-669 (agent-avatars-669), round DR-002 (blocked)
+# Delivery evidence — autobyteus-669 (agent-avatars-669), rounds DR-002 (blocked) and DR-003 (delivered)
 
 Checks the Delivery Engineer ran on the ticket branch at `72caadebba` (`origin/personal` `ea787a37b1` had not moved: no merge), 2026-11-28.
 macOS, Node v22.23.1, headless Chrome. API/E2E's evidence is in `../api-e2e/` (rounds 1 and 2, and the DR-001 request, `API-023-fresh-start/`),
@@ -19,3 +19,15 @@ the implementation's in `../implementation/`.
 | `DEL-07-phone-probe/` | the phone's peer-row case | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-121` | `"result": "Pass"`, a peer's run row shows the fallback on phone and desktop |
 
 The fresh-start build and the installed-window case E-001 on the final head are API/E2E's (`../api-e2e/API-023-fresh-start/`): `build:electron:mac -- --arm64` from a fresh clone exit 0 with typecheck, guards and the literal audit passing, the Prisma and terminal-runtime verify steps exit 0, and E-001 with 26 pictures all from `http://127.0.0.1:<port>/rest/definition-avatars/…`.
+
+## Round DR-003 (after IR-003, `893fd31d9c`: the Local Fix, a test-only change)
+
+Delivery reran what the change can affect, on the ticket branch at `2c0d8d5364` (`origin/personal` still `ea787a37b1`; the product code is unchanged since `da2500e220`).
+
+| File / folder | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-09-server-typecheck-dr003.log` | the server typecheck (it covers test files) | `pnpm -C autobyteus-server-ts typecheck` | `production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)`, `PASS` |
+| `DEL-09-server-integration-whole-dr003.log` | the whole server integration suite, after IR-003 rewrote `org-container-stored.integration.test.ts` F-1 to S-4's member shape | `pnpm -C autobyteus-server-ts test:integration:prepare`; `test:integration` | `Test Files 93 passed \| 21 skipped (114)`, `Tests 534 passed \| 71 skipped (605)` (DR-002: 1 failed, 533 passed) |
+| `DEL-08-demo-build-fails-on-base-operation.log` | the demo build, which TESTING.md names the authority for changed GraphQL operations and `demo/**` | `pnpm -C autobyteus-web build:mobile-web --demo` | exit 1: `The demo build's operations are not all answered: compiled but neither answered nor listed as unreachable: SetUsageLimitSwitchEnabled`. The operation is autobyteus-646's (`ffa2041c20`, not in `v1.5.15-beta.3`), in files this ticket does not touch; this ticket's demo edits only replaced `avatarUrl: null` placeholders and added its operations, which are answered. `release-ios.yml` runs this build twice, so the next iOS release or build-only run from this base fails there: FU-001, now marked urgent |
+
+Not rerun, with the reason: everything else of DR-002's table (the contract suites, the whole server unit suite, the web suite, the e2e `agent-definitions` folder, the rebuilds, the ticket's probe, MSP-121): the change is a test-only edit to one integration test, and the product code is unchanged. The generated `dist-mobile-demo/` of the demo build was removed.
