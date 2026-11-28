@@ -38,3 +38,15 @@
   green now (AV-02 3 of 3). Server typecheck at baseline; server unit suite 9309 passed.
 - Not changed: the shared user-file ETag (FU-002, the Solution Designer's).
 - Classification unchanged: Large / High. No Design Impact. Next: `/code_reviewer` (targeted delta review).
+
+## IR-003 (2026-11-28) — Local Fix from delivery DR-002 (test code)
+
+- Trigger: delivery found one failing existing integration test. `org-container-stored.integration.test.ts` F-1 pinned
+  a Team unit's members without S-4's `definitionId`.
+- Change: the test's expected members are now the approved shape, with the fixture's definition IDs. Its intent is kept:
+  `leaving` is tagged, and the row shows only while the unit runs.
+- Evidence: `evidence/implementation/IMP-005-integration-test-shape.md`. The whole server integration suite was 1 failed
+  (reproduced) and is now 534 passed.
+- Route: the code reviewer's proportional test-code review; API/E2E need not rerun unless the reviewer says so. Then
+  delivery resumes (DR-003). Not pushed: delivery pushes at finalization.
+

@@ -15,6 +15,10 @@ Paths are relative to the ticket folder `<worktree>/tickets/in-progress/agent-av
 
 ## Summary
 
+**IR-003 (test code only, from delivery DR-002):** `org-container-stored.integration.test.ts` F-1 now expects S-4's member
+shape (`definitionId`). The whole server integration suite passes (IMP-005). Next: the code reviewer's test-code review,
+then delivery DR-003.
+
 **Implementation Complete, IR-002** (Local Fix CR-001 from CRR-002). Ready for a targeted delta code review, then
 API/E2E (AV-02), then the test-code review. This is not runtime acceptance or delivery.
 
