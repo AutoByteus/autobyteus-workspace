@@ -1,0 +1,75 @@
+// autobyteus-670 AC-002 (API/E2E, not durable): the Nodes page's real NodeRow with a sandbox peer, rendered by `nuxt dev`
+// of the worktree, at the three desktop Text sizes. The peer is put into the peer store (the page appends a peer that is not
+// in the desktop's list as its own row, DEC-706). Measures the label's computed font-size and the root's.
+// Usage: node noderow-rendered.mjs <worktree> <output dir>
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+
+const [worktree, outputDir] = process.argv.slice(2);
+const webDir = path.join(worktree, 'autobyteus-web');
+const require = createRequire(path.join(webDir, 'package.json'));
+const { chromium } = require('playwright-core');
+fs.mkdirSync(outputDir, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const port = await new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port: p } = s.address(); s.close(() => resolve(p)); }); });
+const url = `http://127.0.0.1:${port}`;
+const log = fs.createWriteStream(path.join(outputDir, 'frontend.log'));
+const nuxt = spawn('pnpm', ['exec', 'nuxi', 'dev', '--host', '127.0.0.1', '--port', String(port)], { cwd: webDir, detached: true,
+  env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, NODE_ENV: 'development', NUXT_TELEMETRY_DISABLED: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+nuxt.stdout.pipe(log); nuxt.stderr.pipe(log);
+const result = { url: url.replace(/:\d+$/, ':<port>'), presets: {}, errors: [] };
+let browser;
+try {
+  for (let i = 0; i < 600; i += 1) { if (await fetch(url).then((r) => r.ok, () => false)) break; await sleep(500); }
+  browser = await chromium.launch({ headless: true, executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+  // A first load lets nuxt dev finish optimizing its dependencies (it reloads once).
+  { const warm = await browser.newPage(); await warm.goto(`${url}/nodes`, { waitUntil: 'domcontentloaded', timeout: 240_000 }); await sleep(8_000); await warm.close(); }
+  for (const preset of ['default', 'large', 'extra-large']) {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: 'en-US' });
+    await context.addInitScript((p) => { localStorage.setItem('autobyteus.display.app-font-size', p); localStorage.setItem('autobyteus.localization.preference-mode', 'en'); }, preset);
+    const page = await context.newPage();
+    page.on('pageerror', (e) => result.errors.push({ preset, line: `pageerror ${e.message}`.slice(0, 200) }));
+    await page.goto(`${url}/nodes`, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+    await page.waitForFunction(() => Boolean(document.querySelector('#__nuxt')?.__vue_app__?.config.globalProperties.$pinia), null, { timeout: 120_000 });
+    await sleep(3_000);
+    const label = page.locator('[data-testid^="node-sandbox-label-"]').first();
+    for (let attempt = 0; attempt < 10 && !(await label.count()); attempt += 1) {
+      await page.evaluate(() => {
+        const store = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('remoteCollaborationStore');
+        if (store && !store.peers.some((p) => p.nodeId === 'node-sbx-670')) {
+          store.peers = [...store.peers, { nodeId: 'node-sbx-670', name: 'sbx_0a1b2c3d4e', baseUrl: 'http://127.0.0.1:1', addedAt: new Date().toISOString(), paired: true, role: 'sandbox' }];
+        }
+      });
+      await sleep(1_000);
+    }
+    const measured = await label.evaluate((el) => {
+      const row = el.closest('li') ?? el.parentElement;
+      const name = el.previousElementSibling;
+      return {
+        text: el.textContent.trim(), classes: [...el.classList].filter((c) => c.startsWith('text-')),
+        fontSize: getComputedStyle(el).fontSize, rootFontSize: getComputedStyle(document.documentElement).fontSize,
+        rootStyle: document.documentElement.style.fontSize, preset: document.documentElement.getAttribute('data-app-font-size'),
+        nameFontSize: name ? getComputedStyle(name).fontSize : null,
+        box: (({ width, height }) => ({ width: Math.round(width * 10) / 10, height: Math.round(height * 10) / 10 }))(el.getBoundingClientRect()),
+        rowHeight: row ? Math.round(row.getBoundingClientRect().height) : null,
+      };
+    }).catch((e) => ({ error: e.message }));
+    await label.scrollIntoViewIfNeeded().catch(() => undefined);
+    await page.screenshot({ path: path.join(outputDir, `nodes-1440x900-${preset}.png`) });
+    result.presets[preset] = measured;
+    await context.close();
+  }
+} catch (error) {
+  result.error = error.message;
+} finally {
+  if (browser) await browser.close().catch(() => undefined);
+  try { process.kill(-nuxt.pid, 'SIGTERM'); } catch { /* gone */ }
+  await sleep(2_000);
+  try { process.kill(-nuxt.pid, 'SIGKILL'); } catch { /* gone */ }
+  result.frontendStopped = true;
+  fs.writeFileSync(path.join(outputDir, 'noderow-rendered.json'), `${JSON.stringify(result, null, 2)}\n`);
+  console.log(JSON.stringify(result, null, 2));
+}

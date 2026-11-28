@@ -1,0 +1,5 @@
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 4554ms
+ Test Files  65 passed (65)
+      Tests  543 passed (543)
+   Start at  20:06:23
+   Duration  10.86s (transform 1.14s, setup 0ms, collect 3.92s, tests 27.23s, environment 6ms, prepare 3.40s)

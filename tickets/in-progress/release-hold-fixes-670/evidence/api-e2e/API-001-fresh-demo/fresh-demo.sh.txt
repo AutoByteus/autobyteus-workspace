@@ -1,0 +1,14 @@
+#!/bin/bash
+set -u
+WT=/Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670
+CLONE=/tmp/api670/fresh
+LOG=/tmp/api670/logs
+rm -rf "$CLONE"; date +%H:%M:%S
+git clone --no-local "$WT" "$CLONE" > "$LOG/clone.log" 2>&1 || { echo "clone failed"; exit 1; }
+cd "$CLONE" && git checkout -q "$1" && echo "checked out $(git rev-parse --short HEAD)"
+node --version; pnpm --version
+pnpm install --frozen-lockfile > "$LOG/install.log" 2>&1; echo "install $?"; date +%H:%M:%S
+autobyteus-ios/scripts/prepare-demo-web.sh --build > "$LOG/prepare-demo-web.log" 2>&1; echo "prepare-demo-web $?"; date +%H:%M:%S
+grep -rl "SetUsageLimitSwitchEnabled" autobyteus-web/dist-mobile-demo/public 2>/dev/null | wc -l | sed 's/^ */bundle files naming SetUsageLimitSwitchEnabled: /'
+ls autobyteus-ios/DemoWeb/index.html 2>&1
+git status --short | head
