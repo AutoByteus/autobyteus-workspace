@@ -143,3 +143,16 @@ Revert the finalization merge on `personal`. Nothing persisted changes shape: de
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Ticket branch `codex/agent-avatars-669`: committed (tip `ebb4e57587`) and pushed to `origin` with the explicit refspec `HEAD:refs/heads/codex/agent-avatars-669` (`fd7cf43cea..ebb4e57587`; the remote copy was at implementation's `fd7cf43cea`, and API/E2E's, the code reviewer's and delivery's earlier local commits went up with this push). Secret Gate on `origin/personal..HEAD` before the push: `PASS`, 25 commits.
+- Target refreshed before the merge: `git fetch origin personal` showed `ea787a37b1`, which the ticket branch already contained (the base never moved); no re-integration and no re-verification were needed.
+- Merge: on `finalize/agent-avatars-669` (from `origin/personal` `ea787a37b1`), `git merge --no-ff codex/agent-avatars-669` = `54208c82c4` (parents `ea787a37b1` and `ebb4e57587`; the merged tree equals the ticket branch's tree, `20f89f4216`). Secret Gate on the merged state: `PASS`, 26 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`) on the archived tree: passed (106 708 tracked files).
+- Push: `git push origin HEAD:personal` `ea787a37b1..54208c82c4`; `origin/personal` = `54208c82c4` afterwards.
+- Release: none (no tag, no version bump, no pipeline).
+- This record: committed on `finalize/agent-avatars-669` and pushed to `origin/personal` as the commit that follows `54208c82c4`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: `git worktree remove --force /Users/normy/autobyteus_org/autobyteus-worktrees/agent-avatars-669` (only git-ignored and untracked build output remains), `git worktree prune`, delete the local branches `finalize/agent-avatars-669` and `codex/agent-avatars-669`, and delete delivery's own `/tmp/del669` and `/tmp/del669b` and `/tmp/del669-*.txt`. Remote branch: `Not required` (the repository keeps pushed `codex/*` branches). API/E2E keeps `/tmp/api669` (including the fresh clone `/tmp/api669/fresh`) until the Solution Designer asks. The result is in the terminal message.
