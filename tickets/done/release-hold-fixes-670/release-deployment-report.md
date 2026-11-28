@@ -115,3 +115,16 @@ Revert the finalization merge on `personal`. Nothing persisted changes shape. Re
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Ticket branch `codex/release-hold-fixes-670`: committed (tip `c92ef1fe81`) and pushed to `origin` with the explicit refspec `HEAD:refs/heads/codex/release-hold-fixes-670` (`fe695dce73..c92ef1fe81`; an earlier push, `ecb92cbbc2..fe695dce73`, put the branch on the remote for the build-only CI run). Secret Gate on `origin/personal..HEAD` before each push: `PASS` (4 commits, then 5).
+- Target refreshed before the merge: `git fetch origin personal` showed `730ccd18bb`, which the ticket branch already contained (the base never moved); no re-integration and no re-verification were needed.
+- Merge: on `finalize/release-hold-fixes-670` (from `origin/personal` `730ccd18bb`), `git merge --no-ff codex/release-hold-fixes-670` = `7c43abb1b3` (parents `730ccd18bb` and `c92ef1fe81`; the merged tree equals the ticket branch's tree, `906c36049f`). Secret Gate on the merged state: `PASS`, 6 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`) on the archived tree: passed (106 761 tracked files).
+- Push: `git push origin HEAD:personal` `730ccd18bb..7c43abb1b3`; `origin/personal` = `7c43abb1b3` afterwards.
+- Release: none (no tag, no version bump, no pipeline). The only pipeline run was the build-only `release-ios.yml` run `46179653081` (nothing published).
+- This record: committed on `finalize/release-hold-fixes-670` and pushed to `origin/personal` as the commit that follows `7c43abb1b3`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: `git worktree remove --force /Users/normy/autobyteus_org/autobyteus-worktrees/release-hold-fixes-670` (only git-ignored and untracked build output remains), `git worktree prune`, delete the local branches `finalize/release-hold-fixes-670` and `codex/release-hold-fixes-670`, and delete delivery's own `/tmp/del670` and `/tmp/del670-*.txt`. Remote branch: `Not required` (the repository keeps pushed `codex/*` branches). API/E2E keeps `/tmp/api670`.
