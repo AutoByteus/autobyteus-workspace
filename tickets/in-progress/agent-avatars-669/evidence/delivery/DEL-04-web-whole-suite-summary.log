@@ -1,0 +1,79 @@
+### web-whole: env NUXT_TEST=true pnpm -C autobyteus-web test:nuxt --run
+
+> autobyteus@1.5.15-beta.3 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/agent-avatars-669/autobyteus-web
+[...] full log not kept (the vitest summary, the two failure messages and the count of FAIL lines follow)
+lines containing ' FAIL ': 2
+ FAIL  scripts/__tests__/mobileBuildChecks.spec.ts > the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else
+AssertionError: expected { …(3) } to deeply equal { unanswered: [], stale: [], …(1) }
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "stale": [],[22m
+[32m-   "unanswered": [],[39m
+[31m+   "unanswered": [[39m
+[31m+     "SetUsageLimitSwitchEnabled",[39m
+[31m+   ],[39m
+[2m    "unexplained": [],[22m
+[2m  }[22m
+
+ ❯ scripts/__tests__/mobileBuildChecks.spec.ts:89:107
+     87|     const coverage = demoOperationCoverage(sourceOperations(webRoot), …
+     88|     // The names, so a failure says what to add to or remove from demo…
+     89|     expect({ unanswered: coverage.unanswered, stale: coverage.stale, u…
+       |                                                                                                           ^
+     90|     expect(coverage.compiled).toBeGreaterThan(200);
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/integration/app-font-size-fixed-px-audit.integration.test.ts > app font-size fixed-px audit > keeps the reviewed V1 typography perimeter free of fixed-px text sizing
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "components/settings/nodes/NodeRow.vue -> Tailwind arbitrary text-[Npx] @ line 39: class=\"flex-shrink-0 rounded bg-amber-50 px-1.5 text-[11px] font-medium leading-5 text-amber-700 ring-1 ring-inset ring-amber-200\"",[39m
+[31m+ ][39m
+
+ ❯ tests/integration/app-font-size-fixed-px-audit.integration.test.ts:124:22
+    122|     );
+    123| 
+    124|     expect(failures).toEqual([]);
+       |                      ^
+    125|   });
+    126| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 819 passed (821)
+      Tests  2 failed | 6399 passed (6401)
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "components/settings/nodes/NodeRow.vue -> Tailwind arbitrary text-[Npx] @ line 39: class=\"flex-shrink-0 rounded bg-amber-50 px-1.5 text-[11px] font-medium leading-5 text-amber-700 ring-1 ring-inset ring-amber-200\"",[39m
+[31m+ ][39m
+
+ ❯ tests/integration/app-font-size-fixed-px-audit.integration.test.ts:124:22
+    122|     );
+    123| 
+    124|     expect(failures).toEqual([]);
+       |                      ^
+    125|   });
+    126| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 819 passed (821)
+      Tests  2 failed | 6399 passed (6401)
+   Start at  18:53:40
+   Duration  262.22s (transform 28.12s, setup 1736.51s, collect 166.84s, tests 89.86s, environment 140.06s, prepare 88.03s)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

@@ -674,7 +674,10 @@ ordinary tree-row style: no border or tint at rest, `gray-50` hover, a 2px
 row. A transient task-Team row uses an unboxed 16px `slate-500` filled
 people-group icon (`heroicons:user-group-20-solid`) and a semibold name. Team
 identity uses this group glyph regardless of configured or delegated
-role; existing image-first Team avatars remain unchanged. Project/Temp Task Team
+role, as the fallback of the one avatar component (`DefinitionAvatar`): where the
+Team's definition has a picture, every row of it (member, delegated, a copy among
+many) shows that one picture in the same slot (autobyteus-669; see
+[Avatars](./agent_management.md#avatars)); existing image-first Team avatars remain unchanged. Project/Temp Task Team
 workers and Memory Team groups use the same glyph, retaining their existing sizes
 and Memory task-role boxes/colors. Unrelated capability icons, including the model
 Fast/service-tier bolt, are unchanged. A transient task-Agent shows the member marker (solid

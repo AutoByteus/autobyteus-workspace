@@ -122,6 +122,8 @@ instructions.
 
 The example is canonical output. Normal Org reads permit omitted `avatarUrl`,
 normalizing it to null without source writes; explicit null means the same thing.
+A null `avatarUrl` is no configured image, not no picture: an `avatar.*` file in the
+org's folder, or the user's own picture, still shows (see [Agent Packages](./agent_packages.md#package-pictures)).
 A supplied string is preserved and malformed non-null values remain rejected.
 The same input reader serves the provider, admission and owned-source index, so
 an omitted parent image does not hide otherwise valid owned Agents or Teams.

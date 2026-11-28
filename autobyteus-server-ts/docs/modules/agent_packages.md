@@ -147,7 +147,13 @@ for every kind (`readDefinitionAvatar` in
 - the picture is read with the definition, never copied or stored; its
   SHA-256 is part of the definition's fingerprint, so replacing, adding or
   removing it reloads that definition and announces its list, like a changed
-  definition file. An unchanged file (same size and time) is not read again.
+  definition file. A file is not read again while its identity is unchanged:
+  its size, modification time, change time and inode, all from one `lstat`.
+  Size and modification time alone are not enough: `tar` and other
+  time-preserving tools replace a file with one of the same size and the same
+  whole-second time, which would keep the old hash and so the old address
+  version (autobyteus-669 CR-001); a replacement always changes the change time,
+  which no tool can set, and normally the inode.
 
 The node serves it at `GET /rest/definition-avatars/<kind>/<id>?v=<version>`
 (`kind` is `agent`, `agent_team` or `agent_org`; `version` is the first 12 hex

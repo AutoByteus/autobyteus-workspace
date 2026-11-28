@@ -1,0 +1,496 @@
+{
+  "probe": "definition-avatars",
+  "head": "72caadebba",
+  "startedAt": "2026-11-28T18:02:27.788Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "A-001": {
+      "result": "Pass",
+      "description": "Imported packages: each definition's avatarUrl is its package picture; the route sends its bytes; a broken picture is ignored and logged",
+      "ms": 70,
+      "details": {
+        "checked": [
+          {
+            "name": "Story Writer",
+            "id": "writer",
+            "avatarUrl": "/rest/definition-avatars/agent/writer?v=6f0596b0176f",
+            "status": 200,
+            "type": "image/png",
+            "bytes": 255
+          },
+          {
+            "name": "Hub Manager",
+            "id": "hub",
+            "avatarUrl": "/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+            "status": 200,
+            "type": "image/png",
+            "bytes": 253
+          },
+          {
+            "name": "Crew Lead",
+            "id": "team-local-agent:crew:lead",
+            "avatarUrl": "/rest/definition-avatars/agent/team-local-agent%3Acrew%3Alead?v=4a5cd84ca8fa",
+            "status": 200,
+            "type": "image/png",
+            "bytes": 243
+          },
+          {
+            "name": "Clone Reviewer",
+            "id": "reviewer",
+            "avatarUrl": "/rest/definition-avatars/agent/reviewer?v=6d84b4e14f70",
+            "status": 200,
+            "type": "image/png",
+            "bytes": 250
+          },
+          {
+            "name": "Crew",
+            "id": "crew",
+            "avatarUrl": "/rest/definition-avatars/agent_team/crew?v=c5ffc4f8172a",
+            "status": 200,
+            "type": "image/png",
+            "bytes": 246
+          },
+          {
+            "name": "Story Studio",
+            "id": "studio",
+            "avatarUrl": "/rest/definition-avatars/agent_org/studio?v=ae394efbb575",
+            "status": 200,
+            "type": "image/png",
+            "bytes": 244
+          }
+        ],
+        "broken": {
+          "name": "Broken Picture",
+          "avatarUrl": null
+        },
+        "log": [
+          "DEFINITION_AVATAR_IGNORED: the picture in <probe-root>/packages/avatar-studio-pack/agents/broken is ignored: avatar.png is not a PNG picture."
+        ]
+      }
+    },
+    "A-002": {
+      "result": "Pass",
+      "description": "A replaced picture: the watcher (agent) and a package reload (team) give a new version and the new bytes",
+      "ms": 33,
+      "details": {
+        "agent": {
+          "before": "/rest/definition-avatars/agent/writer?v=6f0596b0176f",
+          "after": "/rest/definition-avatars/agent/writer?v=11d8d7e4c988",
+          "oldAddressStatus": 200,
+          "oldAddressSendsCurrentFile": true
+        },
+        "team": {
+          "before": "/rest/definition-avatars/agent_team/crew?v=c5ffc4f8172a",
+          "after": "/rest/definition-avatars/agent_team/crew?v=d62c83fc0017",
+          "via": "reloadAgentPackage"
+        }
+      }
+    },
+    "A-003": {
+      "result": "Pass",
+      "description": "The user's own picture wins; the package's address saved as the user's clears it; null clears",
+      "ms": 48,
+      "details": {
+        "upload": "/rest/files/images/35bc8f47-979e-49ec-98e1-8cc2bd1455cc.png",
+        "mine": {
+          "id": "reviewer",
+          "avatarUrl": "/rest/files/images/35bc8f47-979e-49ec-98e1-8cc2bd1455cc.png",
+          "userAvatarUrl": "/rest/files/images/35bc8f47-979e-49ec-98e1-8cc2bd1455cc.png",
+          "personalSettings": [
+            "AVATAR"
+          ]
+        },
+        "packageAddress": "/rest/definition-avatars/agent/reviewer?v=6d84b4e14f70",
+        "afterPinningPackageAddress": {
+          "id": "reviewer",
+          "avatarUrl": "/rest/definition-avatars/agent/reviewer?v=6d84b4e14f70",
+          "userAvatarUrl": null,
+          "personalSettings": []
+        },
+        "afterNull": {
+          "id": "reviewer",
+          "avatarUrl": "/rest/definition-avatars/agent/reviewer?v=6d84b4e14f70",
+          "userAvatarUrl": null,
+          "personalSettings": []
+        }
+      }
+    },
+    "D-001": {
+      "result": "Pass",
+      "description": "Desktop (nuxt dev, 1440×900): every surface shows the definitions' pictures in their slots; 20 copies, one picture",
+      "ms": 32998,
+      "details": {
+        "summary": {
+          "agents-catalog": {
+            "pictures": 3,
+            "fallbacks": 2,
+            "sizes": [
+              "64x64"
+            ]
+          },
+          "teams-catalog": {
+            "pictures": 1,
+            "fallbacks": 0,
+            "sizes": [
+              "64x64"
+            ]
+          },
+          "orgs-catalog": {
+            "pictures": 1,
+            "fallbacks": 0,
+            "sizes": [
+              "64x64"
+            ]
+          },
+          "team-detail": {
+            "pictures": 1,
+            "fallbacks": 0,
+            "sizes": [
+              "64x64"
+            ]
+          },
+          "workspaces-tree": {
+            "pictures": 22,
+            "fallbacks": 0,
+            "sizes": [
+              "20x20",
+              "16x16"
+            ]
+          },
+          "agent-editor": {
+            "pictures": 0,
+            "fallbacks": 0,
+            "sizes": []
+          },
+          "conversation": {
+            "pictures": 4,
+            "fallbacks": 0,
+            "sizes": [
+              "20x20",
+              "32x32",
+              "36x36"
+            ]
+          },
+          "runs-view": {
+            "pictures": 27,
+            "fallbacks": 0,
+            "sizes": [
+              "20x20",
+              "16x16",
+              "32x32",
+              "36x36"
+            ]
+          }
+        },
+        "copies": {
+          "count": 20,
+          "distinctSources": [
+            "http://127.0.0.1:55452/rest/definition-avatars/agent_team/crew?v=d62c83fc0017"
+          ]
+        },
+        "editor": {
+          "caption": 1,
+          "remove": 0,
+          "preview": "picture"
+        }
+      }
+    },
+    "P-001": {
+      "result": "Pass",
+      "description": "Phone (390×844): 20 rows of one team, one picture fetch per address, credential in the Authorization header only",
+      "ms": 7566,
+      "details": {
+        "rows": 25,
+        "pictureRows": 25,
+        "copyRows": 20,
+        "distinctObjectUrls": 3,
+        "fetchesPerAddress": {
+          "/rest/definition-avatars/agent/hub?v=6978db30d5b2": 1,
+          "/rest/definition-avatars/agent/writer?v=11d8d7e4c988": 1,
+          "/rest/definition-avatars/agent_team/crew?v=d62c83fc0017": 1
+        },
+        "fetches": [
+          {
+            "path": "/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+            "origin": "http://192.168.77.69:<port>",
+            "authorization": "Bearer <phone credential>"
+          },
+          {
+            "path": "/rest/definition-avatars/agent/writer?v=11d8d7e4c988",
+            "origin": "http://192.168.77.69:<port>",
+            "authorization": "Bearer <phone credential>"
+          },
+          {
+            "path": "/rest/definition-avatars/agent_team/crew?v=d62c83fc0017",
+            "origin": "http://192.168.77.69:<port>",
+            "authorization": "Bearer <phone credential>"
+          }
+        ]
+      }
+    },
+    "D-002": {
+      "result": "Pass",
+      "description": "Desktop agent editor (AC-003, AC-006): upload then save shows the user's picture; saving another field keeps it; Remove then save shows the package's again",
+      "ms": 16513,
+      "details": {
+        "before": {
+          "avatarUrl": "/rest/definition-avatars/agent/writer?v=11d8d7e4c988",
+          "userAvatarUrl": null
+        },
+        "afterUpload": {
+          "avatarUrl": "/rest/files/images/e09da627-5d13-4fff-8228-b920d48302d9.png",
+          "userAvatarUrl": "/rest/files/images/e09da627-5d13-4fff-8228-b920d48302d9.png",
+          "personal": [
+            "AVATAR"
+          ]
+        },
+        "reopenedWithUserPicture": {
+          "caption": 0,
+          "remove": 1
+        },
+        "afterOtherField": {
+          "description": "Story Writer (probe) (edited)",
+          "avatarUrl": "/rest/files/images/e09da627-5d13-4fff-8228-b920d48302d9.png",
+          "userAvatarUrl": "/rest/files/images/e09da627-5d13-4fff-8228-b920d48302d9.png"
+        },
+        "afterRemove": {
+          "avatarUrl": "/rest/definition-avatars/agent/writer?v=11d8d7e4c988",
+          "userAvatarUrl": null,
+          "personal": []
+        },
+        "refill": {
+          "preview": {
+            "state": "picture",
+            "src": "http://127.0.0.1:55452/rest/definition-avatars/agent/writer?v=11d8d7e4c988"
+          },
+          "caption": 1,
+          "remove": 0
+        }
+      }
+    },
+    "D-003": {
+      "result": "Pass",
+      "description": "Desktop team editor (AC-003, AC-006, CRR-001 C-2): upload then save; saving another field keeps the user's picture; Remove then save shows the package's again",
+      "ms": 16244,
+      "details": {
+        "before": {
+          "avatarUrl": "/rest/definition-avatars/agent_team/crew?v=d62c83fc0017",
+          "userAvatarUrl": null
+        },
+        "initial": {
+          "preview": {
+            "state": "picture",
+            "src": "http://127.0.0.1:55452/rest/definition-avatars/agent_team/crew?v=d62c83fc0017"
+          },
+          "caption": 1,
+          "remove": 0
+        },
+        "afterUpload": {
+          "avatarUrl": "/rest/files/images/04dee416-2d9f-4bae-ac43-bed5a1f6f405.png",
+          "userAvatarUrl": "/rest/files/images/04dee416-2d9f-4bae-ac43-bed5a1f6f405.png"
+        },
+        "reopened": {
+          "caption": 0,
+          "remove": 1
+        },
+        "afterOtherField": {
+          "description": "Crew team (probe) (edited)",
+          "avatarUrl": "/rest/files/images/04dee416-2d9f-4bae-ac43-bed5a1f6f405.png",
+          "userAvatarUrl": "/rest/files/images/04dee416-2d9f-4bae-ac43-bed5a1f6f405.png"
+        },
+        "afterRemove": {
+          "avatarUrl": "/rest/definition-avatars/agent_team/crew?v=d62c83fc0017",
+          "userAvatarUrl": null
+        },
+        "refill": {
+          "preview": {
+            "state": "picture",
+            "src": "http://127.0.0.1:55452/rest/definition-avatars/agent_team/crew?v=d62c83fc0017"
+          },
+          "caption": 1,
+          "remove": 0
+        }
+      }
+    },
+    "P-002": {
+      "result": "Pass",
+      "description": "Phone (CRR-001 C-3, held): the first fetch of a picture fails once; its rows show the fallback; whether they recover without a reload; after a reload, the picture",
+      "ms": 18213,
+      "details": {
+        "failedFetches": 1,
+        "afterFailure": {
+          "state": "fallback",
+          "drawn": false
+        },
+        "after15s": {
+          "state": "fallback",
+          "drawn": false
+        },
+        "afterReload": {
+          "state": "picture",
+          "drawn": true
+        },
+        "recoveredWithoutReload": false
+      }
+    },
+    "P-003": {
+      "result": "Pass",
+      "description": "Phone (CRR-001 C-3, held): the first read of the agents' pictures fails once; the rows show the fallback; whether a definition change or only a reload brings them back",
+      "ms": 18601,
+      "details": {
+        "failedReads": 1,
+        "reads": 4,
+        "readsAfterChange": 2,
+        "afterFailure": {
+          "state": "fallback",
+          "drawn": false
+        },
+        "teamPictureAfterFailure": true,
+        "after15s": {
+          "state": "fallback",
+          "drawn": false
+        },
+        "recoveredWithoutChange": false,
+        "afterChange": {
+          "state": "picture",
+          "drawn": true
+        },
+        "recoveredByChange": true,
+        "afterReload": {
+          "state": "picture",
+          "drawn": true
+        }
+      }
+    },
+    "R-001": {
+      "result": "Pass",
+      "description": "Replace and update, rendered (AC-001, CR-001): a picture replaced by other bytes of the same size and the same whole-second time gets a new version; the open desktop and phone show the new picture without a reload",
+      "ms": 3792,
+      "details": {
+        "file": {
+          "oldSize": 253,
+          "newSize": 253,
+          "mtimeMs": 1795889018000,
+          "wholeSecond": true
+        },
+        "before": "/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+        "after": "/rest/definition-avatars/agent/hub?v=665fd6c71713",
+        "routeSendsNewBytes": true,
+        "desktop": {
+          "before": [
+            {
+              "src": "http://127.0.0.1:<port>/rest/definition-avatars/agent/hub?v=6978db30d5b2",
+              "box": {
+                "width": 64,
+                "height": 64
+              }
+            }
+          ],
+          "after": [
+            {
+              "src": "http://127.0.0.1:<port>/rest/definition-avatars/agent/hub?v=665fd6c71713",
+              "drawn": true,
+              "box": {
+                "width": 64,
+                "height": 64
+              }
+            }
+          ]
+        },
+        "phone": {
+          "beforeObjectUrl": "blob:<1>",
+          "afterObjectUrlChanged": true,
+          "afterIsBlob": true,
+          "drawn": true,
+          "showsNewBytes": true,
+          "showedOldBytesBefore": true,
+          "fetchesAfterChange": [
+            {
+              "search": "?v=665fd6c71713",
+              "authorization": "Bearer <phone credential>"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "frontend": "terminated",
+    "backend": "terminated",
+    "root": "removed"
+  },
+  "browserErrors": [
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone-c3",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone-c3",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone-c3",
+      "line": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "phone-c3",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone-c3",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone-c3",
+      "line": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "page": "phone-r001",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone-r001",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "data": {
+    "writerRuns": 6,
+    "hub": "hub_manager_a6cddd5ad7e44d9893bf86938c289024",
+    "copies": [
+      "crew_aed125aa721e4c3f9a1531a3e2ad69fe",
+      "crew_1dbcee69c53a41479a83c73be6c04718",
+      "crew_f42a4e8e5ec2405d984a9353a2f2a2ce",
+      "crew_dbdf32d51cd54f208a972432ca397550",
+      "crew_a317d7b0473441008a4fe33c971fe39d",
+      "crew_9940dc4780304e4e9480acd2d3610add",
+      "crew_a658787d5c7b4ad299eeaded5efc4afc",
+      "crew_2c64a61be44e49c2af58032bb3a7002b",
+      "crew_6b30ad80bb034c9a83a0cc4423bfa580",
+      "crew_fe94bbd8250644a899e3418f9d23b693",
+      "crew_8b094878a397481f8a9f4dd7460ced95",
+      "crew_4ae9a0e28b4e4f2a83668bc58b72675f",
+      "crew_82f7487adf5244d1bb3bd763ab46113c",
+      "crew_fa7460f1f3ba46ee9e3c9102948a3253",
+      "crew_688649fd798043b097473a43f3fc5970",
+      "crew_6da11c4a0dca496f9f0a185b4fba668e",
+      "crew_775a9d9db13d4151a70a32d6d4eec8f8",
+      "crew_ba220bfd0b014f9ca69a7dea4a27f9a0",
+      "crew_f9c315c0dbf444f289cb660919549a62",
+      "crew_981e8dbfaaee4197966a266ea653225e"
+    ]
+  },
+  "finishedAt": "2026-11-28T18:04:43.926Z"
+}

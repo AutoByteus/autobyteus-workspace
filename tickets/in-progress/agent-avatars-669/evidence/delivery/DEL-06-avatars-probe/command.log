@@ -1,0 +1,23 @@
+### avatars-probe: node autobyteus-web/tests/e2e/definition-avatars-probe.mjs --output-dir /tmp/del669/avatars
+[2026-11-28T18:02:30.103Z] A-001 start: Imported packages: each definition's avatarUrl is its package picture; the route sends its bytes; a broken picture is ignored and logged
+[2026-11-28T18:02:30.174Z] A-001 Pass
+[2026-11-28T18:02:30.174Z] A-002 start: A replaced picture: the watcher (agent) and a package reload (team) give a new version and the new bytes
+[2026-11-28T18:02:30.207Z] A-002 Pass
+[2026-11-28T18:02:30.207Z] A-003 start: The user's own picture wins; the package's address saved as the user's clears it; null clears
+[2026-11-28T18:02:30.255Z] A-003 Pass
+[2026-11-28T18:02:48.333Z] D-001 start: Desktop (nuxt dev, 1440×900): every surface shows the definitions' pictures in their slots; 20 copies, one picture
+[2026-11-28T18:03:21.331Z] D-001 Pass
+[2026-11-28T18:03:21.332Z] P-001 start: Phone (390×844): 20 rows of one team, one picture fetch per address, credential in the Authorization header only
+[2026-11-28T18:03:28.898Z] P-001 Pass
+[2026-11-28T18:03:28.899Z] D-002 start: Desktop agent editor (AC-003, AC-006): upload then save shows the user's picture; saving another field keeps it; Remove then save shows the package's again
+[2026-11-28T18:03:45.412Z] D-002 Pass
+[2026-11-28T18:03:45.413Z] D-003 start: Desktop team editor (AC-003, AC-006, CRR-001 C-2): upload then save; saving another field keeps the user's picture; Remove then save shows the package's again
+[2026-11-28T18:04:01.658Z] D-003 Pass
+[2026-11-28T18:04:01.658Z] P-002 start: Phone (CRR-001 C-3, held): the first fetch of a picture fails once; its rows show the fallback; whether they recover without a reload; after a reload, the picture
+[2026-11-28T18:04:19.871Z] P-002 Pass
+[2026-11-28T18:04:19.872Z] P-003 start: Phone (CRR-001 C-3, held): the first read of the agents' pictures fails once; the rows show the fallback; whether a definition change or only a reload brings them back
+[2026-11-28T18:04:38.473Z] P-003 Pass
+[2026-11-28T18:04:38.473Z] R-001 start: Replace and update, rendered (AC-001, CR-001): a picture replaced by other bytes of the same size and the same whole-second time gets a new version; the open desktop and phone show the new picture without a reload
+[2026-11-28T18:04:42.265Z] R-001 Pass
+definition-avatars probe: 10 passed, 0 failed
+exit 0

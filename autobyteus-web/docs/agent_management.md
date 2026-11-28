@@ -269,7 +269,9 @@ for an org, also when a picture cannot be loaded.
   the rows that know only a definition ID (`avatarOf(kind, id)`): one light
   query per kind (`graphql/queries/definitionAvatarQueries.ts`) on its first
   use, read again when the definitions feed announces that kind and after this
-  window's own save or reset. Run-tree rows carry their own `definitionId`, so
+  window's own save or reset. A failed read leaves the last addresses (or none, so the
+  fallback shows) until the next announcement, save or reset, or a reload: an
+  aborted first read of a kind's pictures shows fallbacks that way, by design. Run-tree rows carry their own `definitionId`, so
   ten copies of one definition show its one picture; a peer node's row has none
   and shows the fallback.
 - The editors (`AgentDefinitionForm.vue`, `AgentTeamDefinitionForm.vue`,
