@@ -8,7 +8,8 @@
 - Design Review Report: `design-review-report.md` (ARCH-REV; AR-001). It is untracked and was left as found.
 - Implementation Handoff / Revision Record: IR-001
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1:
+- Current Code Review Revision ID: `CRR-003`. Round 3 is an `Implementation Review` of IR-002, a `Full Review` of the SR-004 delta `c6c4a8136b..f969808180` (code `7ceff600c2`, docs `21b0c560b3`), which also carries CR-001's fix. SR-004 is Medium / Low.
+- Previous: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1:
   - code tested: `7d1dc4bd50`;
   - API/E2E's commit: `d45e70e1f9`;
   - reproductions: BS-13 and CF-016.
@@ -85,6 +86,40 @@ Yes, done in the change (D-1).
 
 - Overall: 9.4 / 10; every category ≥ 9.3.
 
+## Round 3: the SR-004 Delta and CR-001 (CRR-003)
+
+**CR-001 is Resolved.**
+- `ProjectTaskContextStore.upload` re-throws `ContextFileDiskFullError` (with the unsupported-type error), so the route answers 507 `CONTEXT_FILE_DISK_FULL` in its `{error}` envelope.
+- The new store spec runs over the real store with an ENOSPC write stream; it fails on `7d1dc4bd50`.
+- BS-13 (a real 64 MiB volume) and CF-016 (rendered, en and zh-CN, and the Task editor) pass (IMP-004).
+
+**SR-004 matches the design:**
+- **S-1:** the settings module and its two predefined registrations are deleted. A stored key is now an ordinary custom row the owner can remove (unit and BS-03). No migration.
+- **S-2:**
+  - `ContextFileSizeLimits`, `contextFileMaxBytesFor`, `contextFileUploadCapBytes` and the audio/video type list are removed (no other reader);
+  - one constant, `CONTEXT_FILE_MULTIPART_FILE_SIZE = Number.POSITIVE_INFINITY`, is passed explicitly by both routes (AR-001);
+  - the composition comment names it.
+- **S-3:** the writer counts bytes only. The disk-full sink (backpressure, drain, cleanup, 507) is unchanged from IR-001. `ContextFileTooLargeError` and both 413s are removed.
+- **S-4:** `size-limits` is removed, and 404 for the owner and the phone (integration, BS-02, MSP-122).
+- **S-5:** the tools' local copies have no size check, and their text reads "same file types as the app; no size limit".
+- **Web:**
+  - the limits module, both pre-checks, `readSizeLimits` and `sizeLimits`, `too_large` and its keys, and the unused locale parameter are removed;
+  - `disk_full` stays;
+  - the demo's route is removed.
+- **Docs:** GLOSSARY, the pipeline doc (with a new anchor), `settings.md`, `chat.md` and `projects.md`.
+
+**Checks:**
+- **Removal sweep:** `git grep` of every removed name, route and key finds only docs and tests that assert their absence. The one leftover is API/E2E's CF-015 (`composer-context-file-removal-probe.mjs:903`), which still reads `size-limits` as JSON and runs only when named. The implementer left it for API/E2E.
+- **Tests:** the removed behavior's tests were removed, not loosened (rule 11), and AC-002 and AC-003 have new tests. Red on `7d1dc4bd50`: server 28 and web 22.
+- **Re-run by me:**
+  - server: `context-files`, `projects`, the settings service, the project-task tools and the integration file; 48 files and 643 tests passed;
+  - web: `utils/contextFiles`, `composables/projects`, `components/agentInput`, `services/projects` and `scripts/__tests__` (demo coverage); 33 files and 234 tests passed.
+- **Size:** every changed source file shrank. 58 files: +357, −1317.
+
+**Held note (not a finding):** with no limit, the tools' local copies (`importLocalFiles`) are more likely to meet a full disk. There the partial copy is removed (existing code), and the error reads "could not be copied" (`TASK_CONTEXT_FILE_UNAVAILABLE`) rather than naming the disk. REQ-005 and AC-005 scope the 507 to uploads, so this is outside this ticket. The Solution Designer may take it as a follow-up.
+
+**Result:** Pass.
+
 ## Round 2 Failure-Origin Finding (CRR-002)
 
 ### CR-001 (F-1): a full disk on the Project Task upload answers 400, not 507
@@ -122,6 +157,15 @@ None added. FU-001 (an electron load flake) and FU-002 (W-3's localization) are 
 
 ## Latest Authoritative Result
 
+- Review Decision: `Pass` (round 3, CRR-003). CR-001 is resolved, and the SR-004 delta passes.
+- Review Entry Point: `Implementation Review`
+- Score Summary: 9.4 / 10.
+- Recommended Recipient: `/api_e2e_engineer`:
+  - align CF-015 and MSP-123 (the set-limit half) to SR-004;
+  - rerun BS-11, BS-13 and CF-016;
+  - check AC-001…AC-006 as SR-004 restates them;
+  - then the test-code review.
+- Round 2 result (CRR-002, superseded):
 - Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix`, folded into the SR-004 implementation.
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Recommended Recipient: `/implementation_engineer`. Then the code review of the SR-004 implementation (a full review of the new delta), then API/E2E.

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002: SR-004 and CR-001) | Fail | Pass | CR-001 (resolved) |
 
 ## Revision Entries
 
@@ -67,3 +68,38 @@ None (CRR-001 had no findings).
 - Material score or classification changes: runtime correctness is below 9.2 until CR-001 is fixed.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: SR-004 changes the scope (no limit, no setting). The next code review covers its whole delta.
+
+### CRR-003: review of IR-002 (the SR-004 delta and CR-001): Pass
+
+- Canonical review report updated: `tickets/in-progress/context-file-limit-673/code-review-report.md` ("Round 3")
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Review` of the SR-004 delta `c6c4a8136b..f969808180`
+- Triggering role, report path, and finding or scenario IDs: implementation engineer, `implementation-handoff.md` (IR-002); SR-004; CR-001
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: as in `design-review-report.md`
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-002)
+- Current authoritative result: Pass, 9.4 / 10
+- What changed in the review result and why:
+  - CR-001 is fixed, with a real-store spec (BS-13 and CF-016 green).
+  - SR-004's removal is complete: no reader of any removed name, route or key remains outside tests asserting its absence, apart from API/E2E's CF-015.
+  - The explicit unbounded cap and the 507 are kept.
+  - Tests are removed, not loosened, and the new AC-002 and AC-003 tests are red on IR-001.
+  - My re-run: server 643 and web 234 tests passed.
+- Supported product scenario / material-premise basis changes: SR-004 restates the scope (no limit, no setting).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (CRR-002) | Resolved | IR-002 `7ceff600c2` | The real-store ENOSPC spec is red on `7d1dc4bd50`; BS-13 and CF-016 green (IMP-004); my re-run, 643 passed |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: runtime correctness back to 9.3+.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty:
+  - the local copies' full-disk message (a held note; a possible follow-up);
+  - CF-015 and MSP-123 to be aligned by API/E2E;
+  - BS-11 and BS-13 are macOS-only.
