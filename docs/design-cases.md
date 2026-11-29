@@ -321,6 +321,8 @@ Principle 1 (trace through the real dependency).
 
 - **Again in autobyteus-647 (CRR-001 F-1):** the design decided "empty file" from the 416's `Content-Range: bytes */0`. The phone page and the apps are same-origin and read it, and the web spec's fetch double returned readable headers. The desktop dev window (an `http://` origin) calls the node cross-origin, and the node's CORS exposes no headers, so it read `null` and still failed; the packaged `file://` window reads every header (measured in the same ticket), so the failure showed only in the dev window. Fix (SR-003): decide on the status of the `bytes=0-0` probe alone, which only an empty file can make unsatisfiable. Lesson: a response header is part of the premise only if every caller's origin can read it; list each surface's origin (desktop dev and `file://` are cross-origin to the node).
 
+- **Again in autobyteus-673 (ARCH-REV-001 AR-001):** the design said a null limit lets `request.file()` run with no `fileSize`, "so the part streams unbounded". `@fastify/multipart` registers its own default, the app's body limit (1 MiB here), and deep-merges per-request limits over it, so an omitted key keeps 1 MiB. A repository comment ("No plugin-wide limit") carried the same misreading. Fix (SR-002): the cap owner returns `Infinity` explicitly, every route passes it, and a spec runs through the real registered plugin. Lesson: an omitted option means the dependency's default, not "none". Read the dependency's registration code for what the default is.
+
 ### Case 22: A Guard That Reads "Active" Instead Of The Fact Ordered Before Release (autobyteus-460, ARCH-REV-001 AR-001)
 
 Principles 1 (several kinds) and 13 (one owner for a sequence).

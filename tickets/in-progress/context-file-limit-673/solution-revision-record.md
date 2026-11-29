@@ -14,3 +14,14 @@
 - Data contract: nullable limits and a new 507 code; no stored-data change.
 - Status: requirements Approved within the direction (the founder told in one line); design Ready.
 - Classification: `Medium` / `High`. Routing: architecture review.
+
+## SR-002 (2026-11-29)
+
+- Trigger: ARCH-REV-001 failed (AR-001 blocking).
+- AR-001: "no cap" as an omitted multipart limit falls back to @fastify/multipart's registered default, the app's body limit (1 MiB). That would have refused every file over 1 MiB.
+  - S-2: the cap owner returns `Infinity` for no cap, and every route passes it explicitly.
+  - S-6: the wrong "No plugin-wide limit" comment is corrected.
+  - A spec goes through the real plugin.
+- N-1…N-3 adopted in Guidance.
+- Requirements unchanged. Classification still `Medium` / `High`. Routing: architecture review.
+- Design case: Case 21 gains this ticket (an omitted option read as "none").
