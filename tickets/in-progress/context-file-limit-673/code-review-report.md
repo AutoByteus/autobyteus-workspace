@@ -8,8 +8,14 @@
 - Design Review Report: `design-review-report.md` (ARCH-REV; AR-001). It is untracked and was left as found.
 - Implementation Handoff / Revision Record: IR-001
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
+- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1:
+  - code tested: `7d1dc4bd50`;
+  - API/E2E's commit: `d45e70e1f9`;
+  - reproductions: BS-13 and CF-016.
+
+  SR-004 (`82693fcd0b`, no limit and no setting) has meanwhile been issued and is being implemented. Round 1 below stays as recorded.
+- Previous: `CRR-001`
+- Current Review Round: `2`
 - Review Scope: `Full Review` of `8625dd2787..7d1dc4bd50` (code `4d18558ce1`, docs `bb2c369118`)
 - Trigger: implementation engineer, IR-001, Medium / High
 
@@ -79,9 +85,28 @@ Yes, done in the change (D-1).
 
 - Overall: 9.4 / 10; every category ≥ 9.3.
 
+## Round 2 Failure-Origin Finding (CRR-002)
+
+### CR-001 (F-1): a full disk on the Project Task upload answers 400, not 507
+
+- **Severity:** Medium. REQ-005 ("composer and Project Task uploads alike") fails for Project Tasks: the Task editor shows only "Couldn't attach doc-100m.pdf.", because its client types 413, 415 and 507 only. No partial file is left, so the cleanup itself holds.
+- **Where (as tested, `7d1dc4bd50`):** `autobyteus-server-ts/src/projects/context/project-task-context-store.ts:58-63`. The catch around `writeContextFileUpload` re-throws only `ContextFileTooLargeError` and `UnsupportedContextFileTypeError`, and wraps everything else, `ContextFileDiskFullError` included, as `ProjectError("TASK_CONTEXT_INVALID")`. So the route's 507 mapping (`project-task-context-files.ts`) is never reached.
+- **Why the specs passed:** the integration case "full disk answers 507 in its own envelope" mocks `project-task-context-drafts.js`, so the real store is never in that path.
+- **Evidence:**
+  - BS-13: a real 64 MiB HFS+ volume gives `expected 400 to be 507`, with the body `TASK_CONTEXT_INVALID` "The node has no free disk space for this file.";
+  - CF-016: the rendered Task editor got `taskUploads: [400]` and the generic line;
+  - API/E2E's diagnosis: re-throwing `ContextFileDiskFullError` there made BS-11 and BS-13 pass.
+- **Review gap I own:** CRR-001 checked each route's mapping and the writer, but not the store's catch between them, which re-types errors. Lesson: trace a new error type from where it is thrown to the HTTP answer through every intermediate catch.
+- **Required action (Local Fix, implementation):**
+  - Re-throw `ContextFileDiskFullError` from the store's catch, as the SR-004 rewrite in progress already does (I saw it in the working tree).
+  - Add a store-level spec over the real `ProjectTaskContextStore` with a writer that fails with ENOSPC. The route then answers 507 `CONTEXT_FILE_DISK_FULL` in its `{error}` envelope, and no file is left.
+  - BS-13 and CF-016 must be green.
+  - Fold it into the SR-004 implementation round.
+- **Not affected:** the composer route's 507 (BS-11, the localized en and zh-CN lines), large uploads (BS-10, CF-015, MSP-123's first half) and the docs.
+
 ## Findings
 
-None.
+Round 1: none. Round 2: CR-001 (above).
 
 ## Follow-ups
 
@@ -97,6 +122,10 @@ None added. FU-001 (an electron load flake) and FU-002 (W-3's localization) are 
 
 ## Latest Authoritative Result
 
+- Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix`, folded into the SR-004 implementation.
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Recommended Recipient: `/implementation_engineer`. Then the code review of the SR-004 implementation (a full review of the new delta), then API/E2E.
+- Round 1 result (CRR-001, superseded):
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Score Summary: 9.4 / 10
