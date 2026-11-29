@@ -1,0 +1,7 @@
+### r2-e2e-others: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts tests/e2e/runtime/agy-context-files-transport.e2e.test.ts tests/e2e/app-data-migrations tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+16:15  up 8 days,  2:32, 9 users, load averages: 3.87 9.51 13.48
+ Test Files  12 passed | 8 skipped (20)
+      Tests  30 passed | 84 skipped (114)
+   Start at  16:15:06
+   Duration  218.50s (transform 6.72s, setup 420ms, import 15.51s, tests 200.66s, environment 1ms)
+exit 0

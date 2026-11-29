@@ -1,4 +1,4 @@
-# Delivery evidence — autobyteus-673 (context-file-limit-673), round DR-001 (blocked)
+# Delivery evidence — autobyteus-673 (context-file-limit-673), rounds DR-001 (blocked) and DR-002 (delivered)
 
 Checks the Delivery Engineer ran on the ticket branch at `bd59328878` (`origin/personal` `8625dd2787` had not moved: no merge), 2026-11-29.
 macOS arm64, Node v22.23.1, pnpm 10.28.2; one heavy command at a time, in one chain; load average 3–5 throughout, so no result is load-dependent.
@@ -18,4 +18,17 @@ API/E2E's evidence is in `../api-e2e/` (API-001 to API-008), the implementation'
 
 Not run, with the reason: the whole Electron suite (no Electron file changed), the contract packages' own suites (none changed), the built-server e2e with its two gates (API/E2E's API-006: `11 passed`, the same code), the browser and phone probes (API/E2E's API-007, the same code).
 
-The failure is a `Local Fix` for implementation: the case's expectation is the behavior the founder removed. TESTING.md rule 11 (removed behavior's tests are removed, not loosened) applies; the same file's `exact` case (line 667, "exactly 25 MiB is accepted") is the case that stays, and `huge` can join it as an accepted file.
+The failure is a `Local Fix` for implementation: the case's expectation is the behavior the founder removed. DESIGN.md rule 11 (removed behavior's tests are removed, not loosened) applies; the same file's `exact` case (line 667, "exactly 25 MiB is accepted") is the case that stays, and `huge` can join it as an accepted file.
+
+## Round DR-002 (after IR-003, `d106c8e634`: the Local Fix, test only; CRR-005 `Pass`, `74f39ddefc`)
+
+Delivery reran what the fix can affect, on the ticket branch at `74f39ddefc` (`origin/personal` still `8625dd2787`; the product code is unchanged since `7ceff600c2`). The change is one e2e case (`project-task-boundaries.e2e.test.ts` CTX-E2E-002: the "over 25 MiB" row removed, `exact` and `huge` both copied whole) and a comment in a writer unit spec. Load average 3–9; no result is load-dependent.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-10-server-typecheck-dr002.log` | the server typecheck (it covers test files) | `pnpm -C autobyteus-server-ts typecheck` | `production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)`, `exit 0` |
+| `DEL-11-server-e2e-folders-dr002.log` | the two e2e folders the ticket touches, whole, the folders DR-001 failed on | `pnpm -C autobyteus-server-ts exec vitest run tests/e2e/context-files tests/e2e/projects` | `Test Files 8 passed \| 35 skipped (43)`, `Tests 58 passed \| 145 skipped (203)`, `exit 0` (DR-001: 1 failed, 57 passed; the skipped ones are behind their gates, which API/E2E ran: API-006) |
+| `DEL-12-server-e2e-other-context-file-files-dr002.log` | every other e2e file that touches context files or the upload and tool routes (a search of `tests/e2e` for `context-files`, `context_files`, `task-context-drafts`, `importLocalFiles`, `ContextFile`), since the ticket had missed one | `vitest run` on `memory-sync/memory-sync-large-files`, `runtime/context-file-startup-recovery`, `runtime/context-file-storage-runtime`, `runtime/agy-context-files-transport`, `app-data-migrations` (3 files), `remote-collaboration/remote-delegation-two-server` | `Test Files 12 passed \| 8 skipped (20)`, `Tests 30 passed \| 84 skipped (114)`, `exit 0`. `agy-context-files-live` is a live-provider suite and was not run |
+| `DEL-13-server-unit-context-files-projects-dr002.log` | the unit folders of the changed writer spec and of the Project Task tools | `vitest run tests/unit/context-files tests/unit/projects` | `Test Files 39 passed`, `Tests 421 passed`, `exit 0` |
+
+Not rerun, with the reason: DR-001's whole server unit, integration and web suites, both guards, the literal audit, the demo coverage spec and the demo build (the fix changes no product code and no web file; `DEL-01` to `DEL-09` are on the same product code); `check:contract-dist` (no contract package changed); the web typecheck (no web file changed).

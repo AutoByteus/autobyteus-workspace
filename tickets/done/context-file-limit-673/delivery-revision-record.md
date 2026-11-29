@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | code reviewer: ready for delivery after the test-code review CRR-004 `Pass` (2026-11-29), reviewed route, `Medium` / `High` | N/A | **Blocked**: delivery's reruns on the final tree found one failing existing e2e case, caused by the ticket (a Local Fix); sent to implementation. Docs sync reviewed (no edit needed so far), archive and finalization not started | `delivery-revision-record.md`, `evidence/delivery/` |
+| DR-002 | code reviewer: ready for delivery to resume after IR-003 (a test-only Local Fix, CRR-005 `Pass`) (2026-11-29) | DR-001 `Blocked` | **Delivered**: both e2e folders and every other context-file e2e file green, docs synced (one rule added to `TESTING.md`), ticket archived and finalized, no release | `docs-sync-report.md`, `handoff-summary.md`, `release-notes.md`, `release-deployment-report.md`, `follow-ups.md`, `evidence/delivery/` |
 
 ## Revision Entries
 
@@ -23,5 +24,21 @@
 - Terminal return to the Solution Designer: `Not yet eligible`
 - Terminal return message/reference: N/A
 - Why this baseline was recorded: delivery's first round stopped at verification, before any finalization.
-- Next recipient/action: `/implementation_engineer` (handoff rule "code or packaging Local Fix"): remove the `huge` case from CTX-E2E-002 (TESTING.md rule 11), keep `exact` (accepted at 25 MiB), and assert `huge` is accepted; run the whole `tests/e2e/projects` and `tests/e2e/context-files` folders. Delivery resumes (reruns of what the fix touches, docs sync, handoff summary, archive, finalization) as `DR-002`.
+- Next recipient/action: `/implementation_engineer` (handoff rule "code or packaging Local Fix"): remove the `huge` case from CTX-E2E-002 (DESIGN.md rule 11), keep `exact` (accepted at 25 MiB), and assert `huge` is accepted; run the whole `tests/e2e/projects` and `tests/e2e/context-files` folders. Delivery resumes (reruns of what the fix touches, docs sync, handoff summary, archive, finalization) as `DR-002`.
 - Remaining blockers, rollback concerns, or untested scope: the Local Fix above. Held, for the final message: the tools' local copy on a full disk reads "could not be copied" without naming the disk (the code reviewer's held note, outside REQ-005's uploads scope; the partial copy is removed); FU-001 (`read_file` on huge files) and FU-002 (server setting descriptions are English for every setting; the code reviewer's message calls FU-002 likely moot after SR-004, but the row concerns every server setting, so it still stands) in `follow-ups.md`; the full-disk proofs are macOS-only and gated (`hdiutil`).
+
+### DR-002 — Second delivery round: delivered
+
+- Delivery round and trigger: the code reviewer's message that the IR-003 test-code review passed (CRR-005, `74f39ddefc`; IR-003 `d106c8e634`, test only, on delivery's checkpoint `76e153d58e`). Delivery resumed on the unchanged product code: `origin/personal` was still `8625dd2787`, and no product file had changed since `7ceff600c2`.
+- Triggering upstream report, verification, or evidence: `api-e2e-test-review-report.md` "Round 2" (CRR-005 `Pass`), `code-review-revision-record.md`, `evidence/implementation/IMP-005-ctx-e2e-002.md` (the fix, its search for the same pin by behavior as well as by name, and both folders 58 passed). Delivery read the diff itself: CTX-E2E-002 no longer lists the "over 25 MiB" refusal; its end now copies `exact` (25 MiB) and `huge` (25 MiB + 1) whole and asserts their saved sizes; one comment in the writer spec is corrected.
+- Prior authoritative result: DR-001 `Blocked`
+- Current authoritative result: `Delivered`. Docs sync, handoff summary, release notes and the release/deployment report are written; the ticket is archived and finalized (the Finalization Record in `release-deployment-report.md`).
+- Docs sync report: `Updated` (the ticket's own doc edits checked against the code and kept; **one rule added to `TESTING.md`** by delivery, committed on its own as `docs(testing)`, `a788e0cf9d`)
+- Handoff summary: `Updated`
+- Release/publication/deployment report: `Updated`
+- Integration and post-integration verification: `origin/personal` `8625dd2787` is still the ticket branch's merge base: nothing to integrate. Reruns on `74f39ddefc` (`evidence/delivery/`): the server typecheck at baseline (`972 in 299 files`, 0 production errors); `tests/e2e/context-files` and `tests/e2e/projects` whole, `Tests 58 passed | 145 skipped` (DR-001: 1 failed, 57 passed); every other e2e file that touches context files (a search of `tests/e2e` for the routes and tools: memory-sync large files, the runtime context-file startup, storage and AGY transport files, the three app-data-migration files, the two-server remote delegation) `Tests 30 passed | 84 skipped`; the unit folders `tests/unit/context-files` and `tests/unit/projects` 421 passed. DR-001's whole server unit, integration and web suites, guards, demo coverage and demo build were not rerun: the fix changes no product and no web file.
+- Verification (evidence judgement or user check) and finalization state: evidence judged `Sufficient` (see the DR-001 entry and `handoff-summary.md`). Nothing needs the user's check. Finalization: see the Finalization Record in `release-deployment-report.md`.
+- Terminal return to the Solution Designer: `Eligible` after the finalization record's push and the cleanup.
+- Why this baseline was recorded: the round that closed the ticket.
+- Next recipient/action: `/solution_designer` (`Delivery Completed`, by `get_handoff_rules`).
+- Remaining blockers, rollback concerns, or untested scope: none blocking. Held, for the final message: the tools' local copy on a full disk reads "could not be copied" without naming the disk; FU-001 (`read_file` on huge files) and FU-002 (server setting descriptions in English); the full-disk proofs are macOS-only and gated; a physical phone was not used.
