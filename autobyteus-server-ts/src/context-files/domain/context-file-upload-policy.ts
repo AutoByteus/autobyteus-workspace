@@ -33,20 +33,12 @@ export const allowedMimeTypes = new Set([
   "video/webm",
 ]);
 
-/** The per-type size limits of a context file, in bytes (see GLOSSARY.md "Context Files"). */
-export interface ContextFileSizeLimits { audioVideoMaxBytes: number; otherFileMaxBytes: number }
-
-/** The accepted audio and video types: the files the audio/video limit covers. */
-export const audioVideoContextFileMimeTypes: readonly string[] = [...allowedMimeTypes]
-  .filter((mimeType) => mimeType.startsWith("audio/") || mimeType.startsWith("video/"));
-
-/** The size limit that applies to a file of this type. */
-export const contextFileMaxBytesFor = (mimeType: string, limits: ContextFileSizeLimits): number =>
-  audioVideoContextFileMimeTypes.includes(mimeType) ? limits.audioVideoMaxBytes : limits.otherFileMaxBytes;
-
-/** The multipart cap of an upload route: the larger limit; the writer enforces the file's own limit. */
-export const contextFileUploadCapBytes = (limits: ContextFileSizeLimits): number =>
-  Math.max(limits.audioVideoMaxBytes, limits.otherFileMaxBytes);
+/**
+ * The multipart file-size limit of a context-file upload route: none (autobyteus-673 SR-004, no size limit; the node's
+ * free disk is the bound). Every multipart route passes it explicitly as `request.file({ limits: { fileSize } })` and
+ * never omits it: `@fastify/multipart` otherwise caps a file at the app's body limit, 1 MiB (AR-001).
+ */
+export const CONTEXT_FILE_MULTIPART_FILE_SIZE = Number.POSITIVE_INFINITY;
 
 /** The accepted MIME type of a local file, from its extension; null when the app does not accept that type. */
 export const contextFileMimeTypeForPath = (filePath: string): string | null => {

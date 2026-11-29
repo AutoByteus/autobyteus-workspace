@@ -51,10 +51,7 @@ class Socket {
   emit(message: unknown) { this.onmessage?.({ data: JSON.stringify(message) }) }
 }
 
-vi.mock('~/services/api', () => ({ default: {
-  post: mocks.post,
-  get: async () => ({ data: { otherFileMaxBytes: 25 * 1024 * 1024, audioVideoMaxBytes: 2048 * 1024 * 1024, audioVideoMimeTypes: ['video/mp4'] } }),
-} }))
+vi.mock('~/services/api', () => ({ default: { post: mocks.post } }))
 
 const mounted: ReturnType<typeof mount>[] = []
 let activeView: ReturnType<typeof taskBearingView>

@@ -1,0 +1,218 @@
+{
+  "startedAt": "2026-11-29T12:17:57.716Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 64764,
+      "nodeId": "srv_GpfyCdC0HS5EDZ68T-VSDSuo8n4q7xNQ",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 64763,
+      "nodeId": "srv_m6GOMZK-ujAViVsTMJu4795P-MPDED-T",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "eta": {
+      "port": 64938,
+      "nodeId": "srv_zuiGgsyoqjJ7qVsxqKk2x9dc3b640Si9",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_394ee76c9a71406985c7c103c9f30b72",
+    "writerRun": "release_notes_writer_df36b5dfc2004a1ba82235a97d707d24",
+    "squadRun": "docs_review_team_07a905e9383446a6925950b57f274096",
+    "reviewer": "release_notes_writer_175cd39ffc77412189f22eca2622ca41",
+    "memberDelegated": "fact_checker_6646ca87b7784eaa93e1e0a65be63abb",
+    "remoteAgentRun": "publisher_473fe60fa29647a7bdd6b91681c8b5f8",
+    "remoteTeamRun": "studio_team_c79a3c22442b4b95a9e3ae1dd0547f6a",
+    "plain": [
+      "fact_checker_044b3bad90134e16a9ae9ce0fa8f436e",
+      "fact_checker_63cece3b430840449dfa3fe4590e288e",
+      "fact_checker_fafc33196dd249669f1b6bfe8f58f090"
+    ],
+    "org": "delivery_org_8bc0c08d0872445b94b7a7f46f88a3f4",
+    "orgPlanner": "release_notes_writer_0907da898d534ac1b46b5c2385070dd0",
+    "reviewOrg": "review_org_25d105b837fb4f56886dd274dafb74ec",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_5f9b78dd9a3b4fcd97cd388c9379fb8c",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_d134a5f5b23f42aba6040bbddb949c08",
+    "deliveryLead": "fact_checker_90c0813f8a364e879d616840cdca33ef",
+    "deliveryMate": "release_notes_writer_f7479389ba504f0ca10c24356bd4f6c2",
+    "leadDelegated": "changelog_helper_6349fa21ce594255bc1228abbf9eab1f",
+    "approver": "approver_b99a6ac15a2e41b38a1523774332470c",
+    "taskA": "launch-fa11a4-1",
+    "taskB": "launch-fa11a4-2"
+  },
+  "browserErrors": [
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-54",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 413 (Payload Too Large)",
+      "known": true,
+      "cause": "the node's 413 of the stale-limits upload, provoked on purpose"
+    },
+    {
+      "case": "MSP-55",
+      "line": "phone-eta console: Context file upload failed for 'drop-clip.mp4': ContextFileUploadError: Context file upload failed: interrupted\n    at E1 (http://192.168.77.40:64961/mobile/_nuxt/t-rnEkfM.js:1068:2474)\n    at Proxy.uploadAttachment (http://192.168.77.40:64961/mobile/_nuxt/t-rnEkfM.js:1068:3788)\n    at async http://192.168.77.40:64961/mobile/_nuxt/C1MAAgMZ.js:2:5620\n    at async Promise.all (index 0)\n    at async z (http://192.168.77.40:64961/mobile/_nuxt/C1MAAgMZ.js:2:5377)\n    at async Qe (http://192.168.77.40:64961/mobile/_nuxt/C1MAAgMZ.js:2:16383)",
+      "known": true,
+      "cause": "the link reset of the interrupted-upload case, provoked on purpose"
+    },
+    {
+      "case": "MSP-55",
+      "line": "phone-eta console: Failed to load resource: net::ERR_CONNECTION_RESET",
+      "known": true,
+      "cause": "the link reset of the interrupted-upload case, provoked on purpose"
+    }
+  ],
+  "failedRequests": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-53": "Pass",
+      "MSP-54": "Pass",
+      "MSP-55": "Pass",
+      "MSP-122": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-29T12:19:15.077Z",
+  "cases": {
+    "MSP-53": {
+      "result": "Pass",
+      "seconds": 0.8,
+      "fileType": "video/mp4",
+      "percentagesSeen": [
+        0,
+        5
+      ],
+      "sendBlockedWhileUploading": true,
+      "uploadStatuses": [
+        200
+      ],
+      "draftSize": 27262976,
+      "finalSize": 27262976,
+      "referenceFilesLine": [
+        "<eta data dir>/memory/agents/size_checker_5cfdd7d9275340029a6c8b47c8f12703/context_files/ctx_027f3ee8d3cf__video-26mib.mp4"
+      ],
+      "agentOpenedWholeFileSha256Matches": true,
+      "pathInAgentInput": true
+    },
+    "MSP-54": {
+      "result": "Pass",
+      "seconds": 1,
+      "firstPick": {
+        "lines": [
+          "\u65e0\u6cd5\u9644\u52a0 big-clip.mp4\uff1a\u6587\u4ef6\u8d85\u8fc7\u6b64\u8282\u70b9\u8bbe\u7f6e\u7684 3 MB \u9650\u5236\uff08\u8bbe\u7f6e \u2192 \u670d\u52a1\u5668\u8bbe\u7f6e\uff09\u3002",
+          "\u65e0\u6cd5\u9644\u52a0 big-spec.pdf\uff1a\u6587\u4ef6\u8d85\u8fc7\u6b64\u8282\u70b9\u8bbe\u7f6e\u7684 1 MB \u9650\u5236\uff08\u8bbe\u7f6e \u2192 \u670d\u52a1\u5668\u8bbe\u7f6e\uff09\u3002"
+        ],
+        "refusedUploads": 0,
+        "limitReads": 1
+      },
+      "afterRaise": {
+        "uploads": [
+          200
+        ],
+        "lines": []
+      },
+      "staleRead": {
+        "sent": [
+          413
+        ],
+        "refused": [
+          "\u65e0\u6cd5\u9644\u52a0 big-clip.mp4\uff1a\u6587\u4ef6\u8d85\u8fc7\u6b64\u8282\u70b9\u8bbe\u7f6e\u7684 3 MB \u9650\u5236\uff08\u8bbe\u7f6e \u2192 \u670d\u52a1\u5668\u8bbe\u7f6e\uff09\u3002"
+        ]
+      }
+    },
+    "MSP-55": {
+      "result": "Pass",
+      "seconds": 3.6,
+      "cancelLabel": "\u53d6\u6d88\u4e0a\u4f20 drop-clip.mp4",
+      "cancelLines": [],
+      "cancelUploadRequests": 1,
+      "dropLines": [
+        "\u65e0\u6cd5\u9644\u52a0 drop-clip.mp4\uff1a\u4e0a\u4f20\u4e2d\u65ad\uff0c\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5\u3002"
+      ],
+      "draftFilesAfterDrop": 0,
+      "itemAfterDrop": 0,
+      "sendUsable": true
+    },
+    "MSP-122": {
+      "result": "Pass",
+      "seconds": 5,
+      "uploadStatuses": [
+        200,
+        200
+      ],
+      "addresses": [
+        "<phone origin>/rest/context-files/upload",
+        "<phone origin>/rest/context-files/upload"
+      ],
+      "authorizationHeaders": [
+        "Bearer <phone credential>",
+        "Bearer <phone credential>"
+      ],
+      "draftSizes": [
+        [
+          "large-deck-600mib.pptx",
+          629145600
+        ],
+        [
+          "large-film-3gib.mp4",
+          3221225472
+        ]
+      ],
+      "nodeRssMiB": {
+        "baseline": 324,
+        "peak": 332
+      },
+      "errorLines": [],
+      "draftsLeft": 0
+    }
+  }
+}

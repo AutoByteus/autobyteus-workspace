@@ -19,7 +19,7 @@ import { contextFileFailureMessage } from '~/utils/contextFiles/contextFileFailu
 
 const props = defineProps<{ lines: ContextAttachmentComposerErrorLine[] }>();
 
-const { t, resolvedLocale } = useLocalization();
+const { t } = useLocalization();
 const KEYS = 'agentInput.components.agentInput.ContextFilePathInputArea';
 
 /** One localized sentence per line; the composer already grouped the failures. Never any server text. */
@@ -31,7 +31,7 @@ const messages = computed((): string[] =>
       case 'remove_failed':
         return t(`${KEYS}.remove_failed`, { name: line.fileNames.join(', ') });
       default:
-        return contextFileFailureMessage(line.group, t, resolvedLocale.value);
+        return contextFileFailureMessage(line.group, t);
     }
   }),
 );

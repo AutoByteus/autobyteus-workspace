@@ -1,0 +1,125 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+ RUN  v4.1.12 ~/autobyteus_org/autobyteus-worktrees/context-file-limit-673/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:~/autobyteus_org/autobyteus-worktrees/context-file-limit-673/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+stdout | tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts > context-file size limits on the built server (default settings: no limit; autobyteus-673) > BS-10: a 600 MiB .pptx and a 3 GiB video stream through within bounded memory and are stored whole
+BS-10 deck.pptx 600 MiB accepted in 1 s: server RSS baseline 340 MiB, peak 340 MiB over 7 samples
+stdout | tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts > context-file size limits on the built server (default settings: no limit; autobyteus-673) > BS-10: a 600 MiB .pptx and a 3 GiB video stream through within bounded memory and are stored whole
+BS-10 film.mp4 3072 MiB accepted in 4 s: server RSS baseline 340 MiB, peak 341 MiB over 30 samples
+ ❯ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts (13 tests | 1 failed) 24238ms
+     ✓ BS-01: the limits come from the environment; at the limit is accepted and one byte over is refused with the limit in bytes 74ms
+     ✓ BS-02: the owner and a paired phone read the limits and upload; a forged credential is refused 49ms
+     ✓ BS-04: invalid values are refused on save and change nothing 23ms
+     ✓ BS-05: an unsupported type is refused 415; a dropped connection leaves no file and the node keeps serving 8ms
+     ✓ BS-06: a large draft is read back whole at its locator 23ms
+     ✓ BS-03: a setting changed through GraphQL applies to the next upload with no restart 37ms
+     ✓ BS-07: /upload-file still refuses above 25 MiB 22ms
+     ✓ BS-08: size-limits answers null for both types; a 40 MiB .pptx is accepted and stored whole 79ms
+     ✓ BS-09: a limit an owner sets applies (99 MiB accepted, 101 MiB refused); saved empty, no limit, with no restart 269ms
+     ✓ BS-12: the Project Task context upload has no limit by default (40 MiB stored whole); a set limit refuses in its envelope; saved empty, no limit 198ms
+     ✓ BS-10: a 600 MiB .pptx and a 3 GiB video stream through within bounded memory and are stored whole  5199ms
+     ✓ BS-11: a 100 MiB document on a 64 MiB data volume answers 507 CONTEXT_FILE_DISK_FULL, leaves nothing, and the node keeps serving  3071ms
+     × BS-13: on the same full volume a Project Task context draft answers 507 in its envelope, keeps nothing, and then accepts a small file 195ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts > context-file uploads on a full disk (built server; autobyteus-673) > BS-13: on the same full volume a Project Task context draft answers 507 in its envelope, keeps nothing, and then accepts a small file
+AssertionError: expected 400 to be 507 // Object.is equality
+- Expected
++ Received
+- 507
++ 400
+ ❯ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts:464:25
+    462|     const draft = await projectDraft(url, target!.runtimeRoot, "BS-13 …
+    463|     const full = await streamUpload(server!.port, { urlPath: draft.upl…
+    464|     expect(full.status).toBe(507);
+       |                         ^
+    465|     expect(full.json).toEqual({ error: { code: "CONTEXT_FILE_DISK_FULL…
+    466|     expect(draftContextFiles(draft.draftDir)).toEqual([]);
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  14:01:04
+   Duration  24.72s (transform 53ms, setup 51ms, import 29ms, tests 24.24s, environment 0ms)

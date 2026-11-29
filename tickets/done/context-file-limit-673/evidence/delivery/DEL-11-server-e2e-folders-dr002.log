@@ -1,0 +1,7 @@
+### r2-e2e-folders: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/context-files tests/e2e/projects
+16:12  up 8 days,  2:30, 9 users, load averages: 5.95 12.94 15.20
+ Test Files  8 passed | 35 skipped (43)
+      Tests  58 passed | 145 skipped (203)
+   Start at  16:12:50
+   Duration  135.92s (transform 7.74s, setup 874ms, import 69.52s, tests 61.67s, environment 2ms)
+exit 0

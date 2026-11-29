@@ -12,7 +12,6 @@ import { ContextFileUploadError } from '~/utils/contextFiles/contextFileUploadFa
 
 const uploadStoreMock = vi.hoisted(() => ({
   isUploading: false,
-  readSizeLimits: vi.fn(),
   uploadAttachment: vi.fn(),
   deleteDraftAttachment: vi.fn(),
 }));
@@ -101,7 +100,6 @@ describe('useContextAttachmentComposer draft removal', () => {
 });
 
 const MB = 1024 * 1024;
-const limits = { otherFileMaxBytes: 25 * MB, audioVideoMaxBytes: 2048 * MB, audioVideoMimeTypes: ['video/mp4'] };
 const draftOwner: DraftContextFileOwnerDescriptor = { kind: 'agent_draft', draftRunId: 'temp-agent-1' };
 const fileOf = (name: string, type: string, size = 10) => {
   const file = new File(['x'], name, { type });
@@ -115,77 +113,52 @@ const uploaded = (name: string) => createUploadedContextAttachment({
 });
 const newTarget = () => reactive({ key: 'target-1', subject: null, attachments: [] as ContextAttachment[], draftOwner });
 
-describe('useContextAttachmentComposer uploads: limits, progress, cancel', () => {
+describe('useContextAttachmentComposer uploads: progress, cancel, failures', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    uploadStoreMock.readSizeLimits.mockResolvedValue(limits);
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
-  it('refuses an over-limit file before sending any byte, and uploads the others (AC-005)', async () => {
+  // autobyteus-673 SR-004 (REQ-001): no size limit and no limits read; every picked file is sent.
+  it('sends every picked file whatever its size, reading no limits first', async () => {
     const target = newTarget();
     const composer = mountComposer(target);
-    uploadStoreMock.uploadAttachment.mockResolvedValue(uploaded('ok.mp4'));
+    uploadStoreMock.uploadAttachment.mockImplementation(async ({ file }: { file: File }) => uploaded(file.name));
 
-    await composer.uploadFiles([fileOf('huge.mp4', 'video/mp4', 2049 * MB), fileOf('ok.mp4', 'video/mp4', 300 * MB)]);
+    await composer.uploadFiles([fileOf('film.mp4', 'video/mp4', 3 * 1024 * MB), fileOf('deck.pdf', 'application/pdf', 600 * MB)]);
 
-    expect(uploadStoreMock.readSizeLimits).toHaveBeenCalledTimes(1);
-    expect(uploadStoreMock.uploadAttachment).toHaveBeenCalledTimes(1);
-    expect(uploadStoreMock.uploadAttachment.mock.calls[0]![0].file.name).toBe('ok.mp4');
-    expect(target.attachments.map((a) => a.type)).toEqual(['Video']);
-    expect(composer.attachmentErrorLines.value).toEqual([{
-      kind: 'upload_failed',
-      group: { key: `too_large:${2048 * MB}`, failure: { reason: 'too_large', maxBytes: 2048 * MB }, fileNames: ['huge.mp4'] },
-    }]);
-  });
-
-  it('accepts a file exactly at its limit and refuses one byte more, each by its own type', async () => {
-    const composer = mountComposer(newTarget());
-    uploadStoreMock.uploadAttachment.mockResolvedValue(uploaded('x.mp4'));
-    await composer.uploadFiles([fileOf('at.mp4', 'video/mp4', 2048 * MB), fileOf('at.pdf', 'application/pdf', 25 * MB)]);
-    expect(uploadStoreMock.uploadAttachment).toHaveBeenCalledTimes(2);
+    expect(uploadStoreMock.uploadAttachment.mock.calls.map(([call]) => call.file.name)).toEqual(['film.mp4', 'deck.pdf']);
+    expect(target.attachments).toHaveLength(2);
     expect(composer.attachmentErrorLines.value).toEqual([]);
-
-    uploadStoreMock.uploadAttachment.mockClear();
-    await composer.uploadFiles([fileOf('over.mp4', 'video/mp4', 2048 * MB + 1), fileOf('over.pdf', 'application/pdf', 25 * MB + 1), fileOf('mystery', '', 26 * MB)]);
-    expect(uploadStoreMock.uploadAttachment).not.toHaveBeenCalled();
   });
 
-  it('groups size failures by limit and every other failure by reason, one line each (AC-005, AR-002)', async () => {
+  it('groups failures by reason, one line each (AC-005, AR-002)', async () => {
     const composer = mountComposer(newTarget());
     uploadStoreMock.uploadAttachment.mockImplementation(async ({ file }: { file: File }) => {
       if (file.name === 'tool.exe') throw new ContextFileUploadError({ reason: 'unsupported_type' });
-      if (file.name === 'late.mp4') throw new ContextFileUploadError({ reason: 'too_large', maxBytes: 500 * MB }); // the server's limit was lowered (AC-006)
-      if (file.name === 'a.png' || file.name === 'b.png') throw new Error('Uploaded file is too large.');
+      if (file.name === 'a.mp4' || file.name === 'c.mp4') throw new ContextFileUploadError({ reason: 'disk_full' });
+      if (file.name === 'a.png' || file.name === 'b.png') throw new Error('Upload failed.');
       throw new Error('unexpected');
     });
     await composer.uploadFiles([
-      fileOf('a.mp4', 'video/mp4', 3000 * MB), fileOf('b.pdf', 'application/pdf', 30 * MB), fileOf('c.mp4', 'video/mp4', 4000 * MB),
-      fileOf('tool.exe', 'application/octet-stream'), fileOf('late.mp4', 'video/mp4'), fileOf('a.png', 'image/png'), fileOf('b.png', 'image/png'),
+      fileOf('a.mp4', 'video/mp4'), fileOf('tool.exe', 'application/octet-stream'), fileOf('c.mp4', 'video/mp4'),
+      fileOf('a.png', 'image/png'), fileOf('b.png', 'image/png'),
     ]);
 
     expect(composer.attachmentErrorLines.value.map((line) => line.kind === 'upload_failed' ? [line.group.key, line.group.fileNames] : line.kind)).toEqual([
-      [`too_large:${2048 * MB}`, ['a.mp4', 'c.mp4']],
-      [`too_large:${25 * MB}`, ['b.pdf']],
+      ['disk_full', ['a.mp4', 'c.mp4']],
       ['unsupported_type', ['tool.exe']],
-      [`too_large:${500 * MB}`, ['late.mp4']],
       ['other', ['a.png', 'b.png']],
     ]);
     // The raw error goes to the console only.
     expect(console.error).toHaveBeenCalled();
   });
 
-  it('maps a lost connection to "interrupted" and a failed limits read to a failure per picked file', async () => {
+  it('maps a lost connection to "interrupted"', async () => {
     const composer = mountComposer(newTarget());
     uploadStoreMock.uploadAttachment.mockRejectedValue(new ContextFileUploadError({ reason: 'interrupted' }));
     await composer.uploadFiles([fileOf('a.mp4', 'video/mp4')]);
     expect(composer.attachmentErrorLines.value).toMatchObject([{ kind: 'upload_failed', group: { key: 'interrupted', fileNames: ['a.mp4'] } }]);
-
-    uploadStoreMock.uploadAttachment.mockClear();
-    uploadStoreMock.readSizeLimits.mockRejectedValue(new ContextFileUploadError({ reason: 'interrupted' }));
-    await composer.uploadFiles([fileOf('b.mp4', 'video/mp4'), fileOf('c.pdf', 'application/pdf')]);
-    expect(uploadStoreMock.uploadAttachment).not.toHaveBeenCalled();
-    expect(composer.attachmentErrorLines.value).toMatchObject([{ group: { key: 'interrupted', fileNames: ['b.mp4', 'c.pdf'] } }]);
   });
 
   it('shows progress on the uploading item and clears the item when done', async () => {

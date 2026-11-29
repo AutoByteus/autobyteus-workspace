@@ -1,7 +1,6 @@
 import { ref, computed, onBeforeUnmount, watch } from 'vue'
 import { createProjectTaskContextClient } from '~/services/projects/projectTaskContextClient'
 import { useLocalization } from '~/composables/useLocalization'
-import { contextFileMaxBytesFor } from '~/utils/contextFiles/contextFileSizeLimits'
 import { failureOfUploadError, groupContextFileFailures, type ContextFileUploadFailure } from '~/utils/contextFiles/contextFileUploadFailure'
 import { contextFileFailureMessage } from '~/utils/contextFiles/contextFileFailureMessage'
 import { useProjectTaskStore } from '~/stores/projectTaskStore'
@@ -49,27 +48,15 @@ export function useProjectTaskDraft(projectId: string, saved?: ProjectTask, init
   /** The same localized reasons as the message composer; the server's own text is never shown. */
   const localization = useLocalization()
   const uploadFailureMessage = (failures: Array<{fileName: string; failure: ContextFileUploadFailure}>) =>
-    groupContextFileFailures(failures).map((group) => contextFileFailureMessage(group, localization.t, localization.resolvedLocale.value)).join(' ')
+    groupContextFileFailures(failures).map((group) => contextFileFailureMessage(group, localization.t)).join(' ')
   const addFiles = async (incoming: File[]) => {
     if (blocked.value || !current() || !incoming.length) return
     pending.value = true; error.value = ''
     const failures: Array<{fileName: string; failure: ContextFileUploadFailure}> = []
     try {
-      let accepted = incoming
-      try {
-        // One read of the node's limits per pick; a file over its limit is refused before any byte is sent.
-        const limits = await client.sizeLimits()
-        accepted = incoming.filter((file) => {
-          const maxBytes = contextFileMaxBytesFor(file, limits)
-          if (file.size > maxBytes) failures.push({fileName: file.name, failure: {reason: 'too_large', maxBytes}})
-          return file.size <= maxBytes
-        })
-      } catch (e) {
-        if (current()) { console.error('Task context limits request failed.', e); error.value = uploadFailureMessage(incoming.map((file) => ({fileName: file.name, failure: failureOfUploadError(e)}))) }
-        return
-      }
-      const id = accepted.length ? await ensureDraft() : undefined
-      for (const file of accepted) {
+      // No size limit (autobyteus-673 SR-004): every picked file is sent; the node's free disk is the bound (507).
+      const id = await ensureDraft()
+      for (const file of incoming) {
         if (!current()) break
         let uploaded: ProjectTaskContextFile
         try { uploaded = await client.upload(id!, file) }
