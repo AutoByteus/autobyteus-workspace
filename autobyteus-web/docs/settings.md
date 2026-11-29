@@ -216,35 +216,6 @@ anything and refuses a larger file; this node enforces it again on every piece. 
 [GLOSSARY.md](../../GLOSSARY.md) "Received Files". It is an ordinary predefined server setting, set like the context
 file limits below.
 
-## Server Settings: Context File Size Limits
-
-A context file (a file attached to a message or a Project Task) has **no size limit unless the node's
-owner sets one** (autobyteus-673): documents, images, audio and video of any size attach, on the
-desktop and on the phone. Two node settings set a limit; terms are in [GLOSSARY.md](../../GLOSSARY.md)
-"Context Files".
-
-| Setting | Applies to | Default | Allowed |
-| --- | --- | --- | --- |
-| `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB` | audio and video files (the audio/video limit) | none (no limit) | whole MiB, 1–10240, or empty |
-| `AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB` | every other accepted file, images and documents included (the other-file limit) | none (no limit) | whole MiB, 1–1024, or empty |
-
-- They are ordinary predefined server settings: set them as environment variables or in Settings ->
-  Server Settings. A predefined setting that has no value is not listed, so on a node that never set
-  them the owner adds each key with the advanced list's new-setting row; once it has a value it is
-  listed with its description. Saving it **empty** means no limit again (the row cannot be removed).
-  The server refuses an invalid value on save; an invalid value that is already present means no
-  limit, and the node logs it once.
-- A refusal names the limit and where to change it: "over the 25 MB limit set on this node
-  (Settings → Server Settings)".
-- A change applies to the next upload on that node without a restart; the composer reads the
-  limits at each pick (`GET /rest/context-files/size-limits`), so it needs no reload either.
-- With no limit, an upload shares the node's disk with the node's own data (its database, memory and
-  runs). A full disk refuses the file with "The node has no free disk space for this file" (`507
-  CONTEXT_FILE_DISK_FULL`) and leaves nothing behind. Set a limit to cap what one file may take.
-  Draft uploads of any size are removed after 24 hours if never sent.
-- The native AutoByteus runtime does not send a local media file larger than 25 MiB inline in a
-  model request, whatever these limits are; the agent opens it from its path.
-
 ## Server Settings: Claude Runtime
 
 Settings -> Server Settings -> Basics contains a node-bound **Claude runtime**
