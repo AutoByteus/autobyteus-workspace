@@ -200,9 +200,9 @@
 //   MSP-121 autobyteus-669 REQ-004, DEC-006  A peer node's run shows the fallback avatar, though this node has a picture
 //                  for a definition of the same ID: the PTM's row of beta's Publisher run, on the phone and the desktop
 //                  Workspaces tree: `mobile-definition-avatar-cases.mjs` (after 541's cases, before MSP-13).
-//   MSP-123 autobyteus-673 S-5, REQ-001, REQ-002, REQ-004  The Project Task Manager's real `create_task` copies a local 600 MiB
-//                  `.pptx` into a Task under the default settings; a set 10 MiB limit refuses an 11 MiB file with the limit and
-//                  "Settings → Server Settings" in the agent's text; saved empty, it copies: `mobile-task-context-tool-cases.mjs`.
+//   MSP-123 autobyteus-673 SR-004 REQ-001, REQ-002  The Project Task Manager's real `create_task` copies a local 600 MiB
+//                  `.pptx` into a Task whole; with both removed size keys stored at 1 MiB (ordinary removable rows) an 11 MiB
+//                  `.pdf` and a 3 MiB `.mp4` are copied too: `mobile-task-context-tool-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -2655,7 +2655,7 @@ const runCases = async () => {
   await runTeamStreamRecoveryCases({ runCase, page, stack, alpha, sel, toList, openRow, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
   // autobyteus-669: a peer node's run shows the fallback avatar on the phone and the desktop (`mobile-definition-avatar-cases.mjs`), before MSP-13.
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
-  // autobyteus-673: the Project Task tools' local context copies have no size limit unless set (`mobile-task-context-tool-cases.mjs`), before MSP-13.
+  // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
 
   await runCase('MSP-13', async () => {

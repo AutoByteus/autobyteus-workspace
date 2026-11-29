@@ -1,27 +1,25 @@
-// The Project Task tools' local context copies have no size limit unless the node's owner sets one (autobyteus-673 S-5,
-// REQ-001, REQ-002, REQ-004). A case of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs`
-// (`--cases=MSP-123` runs only it), on the probe's own node alpha: its Project Task Manager calls the real `create_task`
-// tool through the scripted AGY CLI (`stack.agentCall`), with `context_files` naming local files.
+// The Project Task tools' local context copies have no size limit and no setting (autobyteus-673 SR-004: REQ-001,
+// REQ-002). A case of `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` (`--cases=MSP-123`
+// runs only it), on the probe's own node alpha: its Project Task Manager calls the real `create_task` tool through the
+// scripted AGY CLI (`stack.agentCall`), with `context_files` naming local files.
 //
-//   MSP-123 S-5, REQ-001, REQ-002, REQ-004  Default settings: a local 600 MiB `.pptx` (sparse, synthesized) is copied into a
-//                  new Task whole (its stored size). With the other-file limit set to 10 MiB, an 11 MiB `.pdf` is refused,
-//                  and the agent reads "is larger than the 10 MiB limit set on this node for its file type (Settings →
-//                  Server Settings)."; no Task is created for it. Saved empty again, the same file is copied. The source
-//                  files and the copies are removed at the end; the limit is left empty.
+//   MSP-123 REQ-001, REQ-002  A local 600 MiB `.pptx` (sparse, synthesized) is copied into a new Task whole (its stored
+//                  size). With both removed keys (`AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB`,
+//                  `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB`) stored at 1 MiB, they change nothing: an 11 MiB `.pdf` and a
+//                  3 MiB `.mp4` are copied too, and no answer names a limit. The keys are deleted and the source files and the
+//                  copies removed at the end.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { ownerHeaders } from './fixtures/probe-node-access.mjs';
 
 const MiB = 1024 * 1024;
-const OTHER_KEY = 'AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB';
+const OLD_KEYS = ['AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB', 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB'];
 
-/** @param probe `runCase`, `stack` (`ptm`, `project`, `agentCall`), `alpha`, `root`, `waitFor`, `assert`, `selected`. */
+/** @param probe `runCase`, `stack` (`ptm`, `project`, `agentCall`), `alpha`, `root`, `assert`, `selected`. */
 export const runTaskContextToolCases = async ({ runCase, stack, alpha, root, assert, selected }) => {
   if (selected && !selected.has('MSP-123')) return;
   await runCase('MSP-123', async () => {
     const sources = path.join(root, 'msp-123-sources');
     await fs.mkdir(sources, { recursive: true });
-    const setOther = (value) => alpha.gql('mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}', { k: OTHER_KEY, v: value });
     const tasksDir = path.join(alpha.dataDir, 'projects', stack.project, 'tasks');
     /** The stored context files of every Task in the project: `{ task, file, size }`. */
     const storedCopies = async () => {
@@ -36,44 +34,38 @@ export const runTaskContextToolCases = async ({ runCase, stack, alpha, root, ass
       }
       return out;
     };
-    /** The Task key the tool acknowledges (`taskId` in its answer is the key), or null. */
-    const taskIdOf = (text) => /taskId\\*"\s*:\s*\\*"([^"\\]+)/.exec(String(text ?? ''))?.[1] ?? null; // escaped or not, as `pickId`
+    /** The Task key the tool acknowledges (`taskId` in its answer is the key), escaped or not, as `pickId` reads it. */
+    const taskIdOf = (text) => /taskId\\*"\s*:\s*\\*"([^"\\]+)/.exec(String(text ?? ''))?.[1] ?? null;
     const sparse = async (name, bytes) => { const file = path.join(sources, name); const handle = await fs.open(file, 'w'); await handle.truncate(bytes); await handle.close(); return file; };
+    const copiesNamed = async (pattern) => (await storedCopies()).filter((c) => pattern.test(c.file)).map(({ file, size }) => ({ file, size }));
     try {
-      const limits = await (await fetch(`${alpha.baseUrl}/rest/context-files/size-limits`, { headers: ownerHeaders() })).json().catch(() => null);
       const deck = await sparse('quarterly-deck.pptx', 600 * MiB);
-      const before = await storedCopies();
       const created = await stack.agentCall(stack.ptm, 'create_task', { project_id: stack.project, title: 'MSP-123 big deck', description: 'Read the attached deck.', context_files: [deck] });
-      const bigTask = taskIdOf(created);
-      const afterBig = (await storedCopies()).filter((c) => !before.some((b) => b.task === c.task && b.file === c.file) && /__quarterly-deck\.pptx$/.test(c.file));
-      // A set limit: an 11 MiB document is refused with the agent-facing text, and no Task is made for it.
-      await setOther('10');
+      const deckTask = taskIdOf(created);
+      const deckCopies = await copiesNamed(/__quarterly-deck\.pptx$/);
+      // The removed keys, stored at 1 MiB on the node: ordinary rows that nothing reads.
+      for (const key of OLD_KEYS) await alpha.gql('mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}', { k: key, v: '1' });
+      const storedOldKeys = (await alpha.gql('query{getServerSettings{key value isDeletable}}')).getServerSettings.filter((row) => OLD_KEYS.includes(row.key));
       const doc = await sparse('eleven.pdf', 11 * MiB);
-      const tasksBeforeRefusal = (await fs.readdir(tasksDir).catch(() => [])).length;
-      const refused = await stack.agentCall(stack.ptm, 'create_task', { project_id: stack.project, title: 'MSP-123 over the limit', description: 'Read the attached file.', context_files: [doc] });
-      const tasksAfterRefusal = (await fs.readdir(tasksDir).catch(() => [])).length;
-      // Saved empty: no limit again, with no restart.
-      await setOther('');
-      const accepted = await stack.agentCall(stack.ptm, 'create_task', { project_id: stack.project, title: 'MSP-123 after empty', description: 'Read the attached file.', context_files: [doc] });
-      const docTask = taskIdOf(accepted);
-      const afterEmpty = (await storedCopies()).filter((c) => /__eleven\.pdf$/.test(c.file));
+      const clip = await sparse('three.mp4', 3 * MiB);
+      const withKeys = await stack.agentCall(stack.ptm, 'create_task', { project_id: stack.project, title: 'MSP-123 with the old keys', description: 'Read the attached files.', context_files: [doc, clip] });
+      const keysTask = taskIdOf(withKeys);
+      const keyCopies = await copiesNamed(/__(eleven\.pdf|three\.mp4)$/);
       const details = {
-        publishedLimits: limits && { otherFileMaxBytes: limits.otherFileMaxBytes, audioVideoMaxBytes: limits.audioVideoMaxBytes },
-        defaultCopy: { taskId: bigTask, stored: afterBig.map(({ file, size }) => ({ file, size })) },
-        refusal: { text: String(refused).slice(0, 400), tasksBefore: tasksBeforeRefusal, tasksAfter: tasksAfterRefusal },
-        afterEmpty: { taskId: docTask, stored: afterEmpty.map(({ file, size }) => ({ file, size })) },
+        defaultCopy: { taskKey: deckTask, stored: deckCopies },
+        oldKeys: { rows: storedOldKeys, taskKey: keysTask, copies: keyCopies, answerNamingALimit: /limit|Settings/i.test(String(withKeys)) ? String(withKeys).slice(0, 300) : null },
       };
-      assert(limits?.otherFileMaxBytes === null && limits?.audioVideoMaxBytes === null, 'alpha runs on the default settings (no limits)', details);
-      assert(bigTask && afterBig.length === 1 && afterBig[0].size === 600 * MiB, 'default settings: the 600 MiB local file is copied into the Task whole', details);
-      assert(/is larger than the 10 MiB limit set on this node for its file type \(Settings → Server Settings\)\./.test(String(refused)) && !taskIdOf(refused), 'a set limit: the agent reads the limit and where to change it; no Task', details);
-      assert(tasksAfterRefusal === tasksBeforeRefusal, 'no Task folder for the refused call', details);
-      assert(docTask && afterEmpty.length === 1 && afterEmpty[0].size === 11 * MiB, 'saved empty: the same file is copied, no restart', details);
+      assert(deckTask && deckCopies.length === 1 && deckCopies[0].size === 600 * MiB, 'the 600 MiB local file is copied into the Task whole', details);
+      assert(storedOldKeys.length === 2 && storedOldKeys.every((row) => row.value === '1' && row.isDeletable), 'the old keys are stored as ordinary removable rows', details);
+      assert(keysTask && keyCopies.length === 2 && keyCopies.some((c) => /eleven\.pdf$/.test(c.file) && c.size === 11 * MiB) && keyCopies.some((c) => /three\.mp4$/.test(c.file) && c.size === 3 * MiB),
+        'with the old keys at 1 MiB, an 11 MiB document and a 3 MiB video are copied', details);
+      assert(details.oldKeys.answerNamingALimit === null, 'no answer names a limit or Settings', details);
       return details;
     } finally {
-      await setOther('').catch(() => undefined);
+      for (const key of OLD_KEYS) await alpha.gql('mutation($k:String!){deleteServerSetting(key:$k)}', { k: key }).catch(() => undefined);
       await fs.rm(sources, { recursive: true, force: true });
       // The copies of this case (the 600 MiB one above all) leave the node's disk; the Tasks stay as records.
-      for (const copy of (await storedCopies()).filter((c) => /quarterly-deck|eleven/.test(c.file))) {
+      for (const copy of (await storedCopies()).filter((c) => /__(quarterly-deck\.pptx|eleven\.pdf|three\.mp4)$/.test(c.file))) {
         await fs.rm(path.join(tasksDir, copy.task, 'context', copy.file), { force: true });
       }
     }

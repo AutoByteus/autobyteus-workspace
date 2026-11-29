@@ -1,0 +1,186 @@
+{
+  "startedAt": "2026-11-29T14:13:53.180Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "CF-013": {
+      "result": "Pass",
+      "description": "No size limit: no limits read; progress and cancel on a throttled upload; retry attaches",
+      "details": {
+        "progressSeen": 1,
+        "stored": [
+          "ctx_bcf9db7c6875__clip-big.mp4"
+        ],
+        "uploadRequests": 3,
+        "sizeLimitRequests": 0,
+        "net": [
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "status": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/rest/drafts/agent-runs/release_notes_writer_04ba_50d5d1991509442d96f4564a02442502/context-files/ctx_bcf9db7c6875__clip-big.mp4",
+            "status": 204
+          }
+        ]
+      }
+    },
+    "CF-014": {
+      "result": "Pass",
+      "description": "Server Settings page: an old size key is an ordinary custom row and changes nothing; the open composer sends both files (zh-CN)",
+      "details": {
+        "listedAtStart": false,
+        "row": "AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB Custom user-defined setting ",
+        "removable": true,
+        "sent": 2,
+        "lines": []
+      }
+    },
+    "CF-015": {
+      "result": "Pass",
+      "description": "Default settings: a 600 MiB .pptx and a 3 GiB .mp4 attach from the desktop composer, streamed (autobyteus-673 AC-001)",
+      "details": {
+        "sizeLimitsRoute": 404,
+        "storedOldKeys": [
+          {
+            "key": "AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB",
+            "value": "1",
+            "isDeletable": true
+          },
+          {
+            "key": "AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB",
+            "value": "1",
+            "isDeletable": true
+          }
+        ],
+        "sizeLimitRequests": 0,
+        "seconds": 5,
+        "line": null,
+        "stored": [
+          {
+            "file": "ctx_5d24a0529b47__film-3g.mp4",
+            "size": 3221225472
+          },
+          {
+            "file": "ctx_c9e7db7159f1__deck-600m.pptx",
+            "size": 629145600
+          }
+        ],
+        "uploads": [
+          {
+            "status": 200,
+            "failed": null
+          },
+          {
+            "status": 200,
+            "failed": null
+          }
+        ],
+        "backendRss": {
+          "baselineMiB": 312,
+          "peakMiB": 411,
+          "samples": 46
+        },
+        "errors": []
+      }
+    },
+    "CF-016": {
+      "result": "Pass",
+      "description": "A real full disk (64 MiB volume): the composer (en, zh-CN) and the Task editor show the disk-full line; nothing left (autobyteus-673 AC-005)",
+      "details": {
+        "enLine": "Couldn't attach doc-100m.pdf: the node has no free disk space for this file.",
+        "enUpload": {
+          "method": "POST",
+          "path": "/rest/context-files/upload",
+          "status": 507
+        },
+        "enCount": 0,
+        "leftOnVolume": [],
+        "zhLine": "无法附加 doc-100m.pdf：节点没有足够的磁盘空间存放此文件。",
+        "taskLine": "Couldn't attach doc-100m.pdf: the node has no free disk space for this file.",
+        "taskUploads": [
+          507
+        ],
+        "taskLeft": []
+      }
+    }
+  },
+  "cleanup": {
+    "cf016Images": [
+      {
+        "mountPoint": "projects/project_556b967e-b88d-4ef9-b1b1-0bb09fd2a231/drafts"
+      },
+      {
+        "mountPoint": "draft_context_files"
+      }
+    ],
+    "browser": "closed",
+    "frontend": {
+      "pid": 11018,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 10965,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:50980",
+    "frontendUrl": "http://127.0.0.1:50981",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/composer-context-file-removal-B6lhjt"
+  },
+  "world": {
+    "names": {
+      "manager": "Manager 04ba",
+      "worker": "Release Notes Writer 04ba",
+      "helper": "Fact Checker 04ba",
+      "squad": "Docs Review Team 04ba",
+      "team": "Delivery Team 04ba",
+      "org": "Delivery Org 04ba"
+    },
+    "agentRoot": "manager_04ba_e9c8191a715f46c3958a566ad66790d8",
+    "agentCopy": "release_notes_writer_04ba_50d5d1991509442d96f4564a02442502",
+    "teamCopy": {
+      "teamRunId": "docs_review_team_04ba_127986d887fd4df5954223a385e18e4d",
+      "members": [
+        {
+          "address": "/reviewer",
+          "agentRunId": "release_notes_writer_04ba_73a8cf400eda46cd82d5f2f88f5d440a"
+        },
+        {
+          "address": "/editor",
+          "agentRunId": "fact_checker_04ba_9d67b448746948809c59c80511a77c33"
+        }
+      ]
+    },
+    "teamCopyCoordinator": {
+      "address": "/reviewer",
+      "agentRunId": "release_notes_writer_04ba_73a8cf400eda46cd82d5f2f88f5d440a"
+    },
+    "teamRoot": "delivery_team_04ba_f97633236a9f45f4a9e131b269cac188",
+    "orgRoot": "delivery_org_04ba_c542337abcfb4226ae16170416921e61",
+    "orgManager": "manager_04ba_c5c9e0aebd704c72875da57ed078da7e",
+    "orgSquad": "docs_review_team_04ba_6c2dfe632bde418fa2bae001c09926dc",
+    "orgSquadMember": "release_notes_writer_04ba_89b95f7eaa4d4151b924c5e7b9dcd89d",
+    "orgTask": "release_notes_writer_04ba_84527cdaa731402590a86bce3b178e5e",
+    "workspaceFile": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/composer-context-file-removal-B6lhjt/workspace/release-checklist.md"
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Pass",
+  "finishedAt": "2026-11-29T14:14:49.419Z"
+}

@@ -23,9 +23,11 @@
 //   CF-014 the Server Settings page: an old size key added with the advanced list's "new setting" row is an ordinary custom
 //          row (with Remove); the open composer still sends the 6 MiB video and the 2 MiB document (zh-CN, no line); the row
 //          is removed again (autobyteus-673 AC-002).
-//   CF-015 (run only when named in --cases; writes 3.6 GiB) autobyteus-673 AC-001: the default settings (no limit): a 600 MiB
-//          `.pptx` and a 3 GiB `.mp4` (sparse, synthesized) picked with `+` on a delegated agent's composer attach with no
-//          size line; two uploads, each 200; the drafts hold every byte; the node's RSS is sampled while they stream.
+//   CF-015 (run only when named in --cases; writes 3.6 GiB) autobyteus-673 AC-001…AC-003 (SR-004: no size limit, no
+//          setting): `size-limits` answers 404; both removed keys stored at 1 MiB are ordinary removable rows that change
+//          nothing: a 600 MiB `.pptx` and a 3 GiB `.mp4` (sparse, synthesized) picked with `+` on a delegated agent's
+//          composer attach with no line and no `size-limits` request; two uploads, each 200; the drafts hold every byte;
+//          the node's RSS is sampled while they stream. The keys are deleted at the end.
 //          Checks for 8 GiB of free disk first; Clear All removes the drafts.
 //   CF-016 (macOS, run only when named in --cases) autobyteus-673 AC-005 on a real full disk: a 64 MiB disk image mounted over
 //          the node's composer draft root: a 100 MiB `.pdf` gives the line "Couldn't attach doc-100m.pdf: the node has no
@@ -898,10 +900,16 @@ const filesWithSizes = async (dir) => {
   return out;
 };
 
-/** CF-015: the default settings take a 600 MiB document and a 3 GiB video from the desktop composer (autobyteus-673 AC-001). */
+/**
+ * CF-015: no size limit (autobyteus-673 SR-004): a 600 MiB document and a 3 GiB video attach from the desktop composer, with
+ * both removed keys stored at 1 MiB on the node (they change nothing, AC-002) and no `size-limits` request (AC-003).
+ */
 const largeFilesDefaultSettings = async () => {
-  const limits = await (await fetch(`${stack.backendUrl}/rest/context-files/size-limits`)).json();
-  assert(limits.otherFileMaxBytes === null && limits.audioVideoMaxBytes === null, 'the node runs on the default settings (no limits)', limits);
+  const OLD_KEYS = ['AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB', 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB'];
+  const sizeLimitsRoute = (await fetch(`${stack.backendUrl}/rest/context-files/size-limits`)).status;
+  assert(sizeLimitsRoute === 404, 'the node publishes no size limits (the route is gone)', { sizeLimitsRoute });
+  for (const key of OLD_KEYS) await gql('mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}', { k: key, v: '1' });
+  const storedOldKeys = (await gql('query{getServerSettings{key value isDeletable}}')).getServerSettings.filter((row) => OLD_KEYS.includes(row.key));
   const free = freeBytes(stack.dataRoot);
   assert(free > 8192 * MiB, 'free disk for 3.6 GiB of drafts', { freeMiB: Math.round(free / MiB) });
   const files = [['deck-600m.pptx', 600 * MiB], ['film-3g.mp4', 3072 * MiB]];
@@ -928,8 +936,11 @@ const largeFilesDefaultSettings = async () => {
     await waitCount(tray, 0, 'large files cleared');
     await until('large drafts removed', async () => (await listDir(dir)).length === 0, 60000);
     const peak = Math.max(baseline, ...rss.samples);
-    const details = { limits, seconds, line, stored, uploads: uploadsSeen,
+    const sizeLimitRequests = net.filter((n) => n.path === '/rest/context-files/size-limits').length;
+    const details = { sizeLimitsRoute, storedOldKeys, sizeLimitRequests, seconds, line, stored, uploads: uploadsSeen,
       backendRss: { baselineMiB: Math.round(baseline / MiB), peakMiB: Math.round(peak / MiB), samples: rss.samples.length }, errors };
+    assert(storedOldKeys.length === 2 && storedOldKeys.every((row) => row.value === '1' && row.isDeletable), 'the old keys are stored as ordinary removable rows', details);
+    assert(sizeLimitRequests === 0, 'the composer asks the node for no size limits', details);
     assert(line === null, 'no size or other line', details);
     assert(uploadsSeen.length === 2 && uploadsSeen.every((u) => u.status === 200), 'two uploads, each 200', details);
     assert(stored.length === 2 && stored.some((f) => /deck-600m\.pptx$/.test(f.file) && f.size === 600 * MiB) && stored.some((f) => /film-3g\.mp4$/.test(f.file) && f.size === 3072 * MiB), 'the drafts hold every byte', details);
@@ -939,6 +950,7 @@ const largeFilesDefaultSettings = async () => {
   } finally {
     await context.close();
     for (const [name] of files) await fsp.rm(path.join(outputDir, name), { force: true });
+    for (const key of OLD_KEYS) await gql('mutation($k:String!){deleteServerSetting(key:$k)}', { k: key }).catch(() => undefined);
   }
 };
 

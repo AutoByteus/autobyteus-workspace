@@ -1,0 +1,18 @@
+15:12
+15:12  up 8 days,  1:30, 9 users, load averages: 5.00 10.34 15.98
+/dev/disk3s1   1.8Ti   1.5Ti   312Gi    83%     29M  3.3G    1%   /System/Volumes/Data
+prebuild 0
+build 0
+mobile 0
+15:13
+built-server 0
+15:13
+0
+desktop 0
+15:14
+0
+phone 0
+15:16
+15:16  up 8 days,  1:33, 9 users, load averages: 3.94 7.41 13.57
+
+[exited with code 0]

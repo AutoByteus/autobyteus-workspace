@@ -17,3 +17,15 @@ Ticket autobyteus-673 (context-file-limit-673), round 1, code head `7d1dc4bd50` 
 | 14:06 | API-005 | Started | typechecks, server unit, server integration, web suite |
 | 14:27 | API-005 | Completed: Pass | 9315 / 530 / 6405 passed; typechecks at baseline |
 | 14:28 | — | Checkpoint | SR-004 (`82693fcd0b`) announced by the implementation engineer: no limit and no setting; round 1 committed as IR-001's result |
+
+## Round 2 — IR-002 (SR-004, CR-001), CRR-003 Pass (`f1e88b96ad`)
+
+| Time (2026-11-29) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 15:10 | — | Checkpoint | CF-015 and MSP-123 aligned to SR-004; doc check: docs and tool texts say "no size limit" |
+| 15:12 | — | Checkpoint | server `prebuild`, `build`, `build:mobile-web`: exit 0; load 5 |
+| 15:13 | API-006 | Completed: Pass | built-server E2E 11/11 with both gates; BS-13 (F-1) passes; BS-10 RSS 333 → 342 MiB |
+| 15:14 | API-007 | Completed: Pass (desktop) | CF-013…CF-016; CF-016's Task editor 507 with the disk-full line; CF-015 404, old keys inert, 3.6 GiB in 5 s |
+| 15:16 | API-007 | Completed: Pass (phone) | MSP-53, 55, 122, 123; `size-limits` 404 and no reads; cleanup clean |
+| 15:16 | API-008 | Started | typechecks, server unit, integration, web |
+| 15:37 | API-008 | Completed: Pass | 9292 / 523 / 6384 passed; typechecks at baseline |
