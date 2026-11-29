@@ -32,3 +32,19 @@
 - DEC-004: an empty value saves as "no limit"; REQ-002 and AC-002 say so. Rejected: deletable predefined rows (a shared-service change that drops their metadata) and `.env` only.
 - W-3 deviation accepted: setting descriptions are server-side English for every setting; zh-CN would need a new mechanism (FU-002).
 - Within the direction, user informed. Classification unchanged (`Medium` / `High`); the reviewed design is refined, with no new risk surface. Sent to `/implementation_engineer`.
+
+## SR-004 (2026-11-29)
+
+- Trigger: the founder in this conversation, in his own words: "In general I don't need this limitation", in reply to the owner-settable limit and how to return to no limit.
+- Requirements: renewed approval by the founder.
+  - REQ-002 now says no setting.
+  - REQ-003: no pre-check and no `size-limits` route.
+  - REQ-004 withdrawn.
+  - AC-002, AC-003 and AC-004 rewritten.
+  - DEC-005 recorded; DEC-004 superseded.
+- Design:
+  - the settings, the per-type limits, `ContextFileTooLargeError`, the 413, the `size-limits` route, the web pre-check and its messages are removed;
+  - kept: the explicit unbounded multipart limit (AR-001), the 507 for disk full and the corrected comment.
+- Stored data: none changed. A stored or environment value of the removed keys is ignored, and Settings lists a stored one as a removable custom row.
+- FU-002 (setting description localization) no longer touches this ticket; it stays as a general follow-up.
+- Classification: `Medium` / `Low`. It is a removal; the risk surface was reviewed in ARCH-REV-002 and the server part is built. Routing: direct implementation, to the implementation engineer already building it.
