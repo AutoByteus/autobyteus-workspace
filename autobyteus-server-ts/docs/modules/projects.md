@@ -709,8 +709,8 @@ Project-only boundary; local paths never travel on those GraphQL commands.
 - The app's upload policy applies: the type, taken from the file extension,
   must be on the app's allowlist (so `.ts`, `.js`, `.yaml`, `.sh`, `.py` and
   files without an extension are rejected), and each file is within the size limit of its
-  type: the audio/video limit (default 2048 MiB) for audio and video, the other-file limit
-  (default 25 MiB) for everything else (see the
+  type when the node's owner set one: the audio/video limit for audio and video, the other-file
+  limit for everything else; by default there is none (see the
   [context-file size limits](../FILE_RENDERING_AND_MEDIA_PIPELINE.md#context-file-size-limits)).
 - All or nothing: if any entry is invalid, the call fails, naming the path, and
   changes nothing (no Task created, no text/status change, no DONE closure, no
@@ -1243,8 +1243,8 @@ Uploads use the neutral policy and writer in
 `services/context-file-upload-writer.ts`, shared with existing run uploads:
 - MIME allowlist and a per-type maximum (audio/video limit, other-file limit; node settings, see
   [context-file size limits](../FILE_RENDERING_AND_MEDIA_PIPELINE.md#context-file-size-limits));
-  the upload route answers `413`/`415` with
-  `{error: {code: "CONTEXT_FILE_TOO_LARGE" | "CONTEXT_FILE_TYPE_UNSUPPORTED", message, maxBytes?}}`;
+  the upload route answers `413`/`415`/`507` with
+  `{error: {code: "CONTEXT_FILE_TOO_LARGE" | "CONTEXT_FILE_TYPE_UNSUPPORTED" | "CONTEXT_FILE_DISK_FULL", message, maxBytes?}}`;
 - safe generated names and exclusive writes;
 - rejection of truncated multipart uploads;
 - descendant symlinks and traversal fail closed. A configured root symlink is

@@ -444,13 +444,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   `context_files`. The agent gets its absolute path under `Reference files:`.
 - **Audio/video limit:** the largest accepted size of a context file whose
   type is audio or video (`audioVideoMaxBytes`; node setting
-  `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB`, default 2048 MiB). The types it
-  covers are published as `audioVideoMimeTypes`.
+  `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB`). There is none unless the
+  node's owner sets one (`null`). The types it covers are published as
+  `audioVideoMimeTypes`.
 - **Other-file limit:** the largest accepted size of every other accepted
   context file, images and documents included (`otherFileMaxBytes`; node
-  setting `AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB`, default 25 MiB).
+  setting `AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB`). There is none unless the
+  node's owner sets one (`null`).
 - **Context-file size limits:** the two limits together, as a node publishes
-  them at `GET /rest/context-files/size-limits`. Context-file limits never use
+  them at `GET /rest/context-files/size-limits` (`null` for no limit). With
+  no limit the node's free disk is the bound: a full disk refuses the file
+  (`CONTEXT_FILE_DISK_FULL`) and leaves nothing. Context-file limits never use
   the word *media*: media means image, audio and video (media default models,
   media storage, the native runtime's media input).
 
