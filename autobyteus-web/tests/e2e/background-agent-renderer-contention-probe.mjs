@@ -166,10 +166,8 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', colorScheme: 'light' });
   await context.grantPermissions(['microphone'], { origin: baseUrl });
   await context.route('**/rest/health', async (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
-  // A paste reads the node's context-file size limits first (generous: nothing is refused), then uploads; the upload is
-  // held open (the delayed upload the paste scenarios measure the placeholder against) until the context closes.
-  await context.route('**/rest/context-files/size-limits', async (route) => route.fulfill({ status: 200, contentType: 'application/json',
-    body: JSON.stringify({ otherFileMaxBytes: 100 * 1024 * 1024, audioVideoMaxBytes: 1024 * 1024 * 1024, audioVideoMimeTypes: [] }) }));
+  // A paste uploads (no size limit, autobyteus-673); the upload is held open (the delayed upload the paste scenarios
+  // measure the placeholder against) until the context closes.
   await context.route('**/rest/context-files/upload', () => undefined);
   await context.route('**/graphql', async (route) => {
     const request = route.request();

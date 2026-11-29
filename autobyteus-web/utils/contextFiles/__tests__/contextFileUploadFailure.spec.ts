@@ -8,7 +8,6 @@ import {
   groupContextFileFailures,
 } from '../contextFileUploadFailure';
 
-const MB = 1024 * 1024;
 const axiosFailure = (status: number | undefined, data?: unknown) => {
   const error = new AxiosError('Request failed');
   if (status !== undefined) error.response = { status, data, statusText: '', headers: {}, config: {} as never };
@@ -16,8 +15,7 @@ const axiosFailure = (status: number | undefined, data?: unknown) => {
 };
 
 describe('context-file upload failures', () => {
-  it('maps a refusal to one reason: size with its limit, type, no response, anything else', () => {
-    expect(contextFileUploadFailureFor({ status: 413, code: 'CONTEXT_FILE_TOO_LARGE', maxBytes: 25 * MB })).toEqual({ reason: 'too_large', maxBytes: 25 * MB });
+  it('maps a refusal to one reason: type, a full disk, no response, anything else (no size refusal, autobyteus-673)', () => {
     expect(contextFileUploadFailureFor({ status: 415, code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' })).toEqual({ reason: 'unsupported_type' });
     // autobyteus-673 REQ-005: a full disk on the node.
     expect(contextFileUploadFailureFor({ status: 507, code: 'CONTEXT_FILE_DISK_FULL' })).toEqual({ reason: 'disk_full' });
@@ -25,18 +23,14 @@ describe('context-file upload failures', () => {
     expect(contextFileUploadFailureFor({})).toEqual({ reason: 'interrupted' });
     for (const input of [
       { status: 413 }, // a proxy's own 413 carries no code
-      { status: 413, code: 'CONTEXT_FILE_TOO_LARGE' }, // no limit to name
-      { status: 413, code: 'CONTEXT_FILE_TOO_LARGE', maxBytes: 'big' },
-      { status: 400, code: 'CONTEXT_FILE_TOO_LARGE', maxBytes: 1 },
+      { status: 413, code: 'CONTEXT_FILE_TOO_LARGE' }, // the node sends none any more: an old node's refusal is generic
       { status: 500 },
     ]) {
       expect(contextFileUploadFailureFor(input)).toEqual({ reason: 'other' });
     }
   });
 
-  it('translates the composer transport error (top-level code and maxBytes) and a lost connection', () => {
-    expect(contextFileUploadErrorFromAxios(axiosFailure(413, { code: 'CONTEXT_FILE_TOO_LARGE', detail: 'x', maxBytes: 5 * MB })).failure)
-      .toEqual({ reason: 'too_large', maxBytes: 5 * MB });
+  it('translates the composer transport error (top-level code) and a lost connection', () => {
     expect(contextFileUploadErrorFromAxios(axiosFailure(415, { code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' })).failure).toEqual({ reason: 'unsupported_type' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(507, { code: 'CONTEXT_FILE_DISK_FULL', detail: 'x' })).failure).toEqual({ reason: 'disk_full' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(undefined)).failure).toEqual({ reason: 'interrupted' });
@@ -50,18 +44,16 @@ describe('context-file upload failures', () => {
     expect(failureOfUploadError('x')).toEqual({ reason: 'other' });
   });
 
-  it('groups by reason and, for size, by limit, in first-failure order', () => {
+  it('groups by reason in first-failure order', () => {
     const groups = groupContextFileFailures([
-      { fileName: 'a.mp4', failure: { reason: 'too_large', maxBytes: 2048 * MB } },
-      { fileName: 'b.pdf', failure: { reason: 'too_large', maxBytes: 25 * MB } },
+      { fileName: 'a.mp4', failure: { reason: 'disk_full' } },
       { fileName: 'c.exe', failure: { reason: 'unsupported_type' } },
-      { fileName: 'd.mp4', failure: { reason: 'too_large', maxBytes: 2048 * MB } },
+      { fileName: 'd.mp4', failure: { reason: 'disk_full' } },
       { fileName: 'e.png', failure: { reason: 'other' } },
       { fileName: 'f.png', failure: { reason: 'other' } },
     ]);
     expect(groups.map((g) => [g.key, g.fileNames])).toEqual([
-      [`too_large:${2048 * MB}`, ['a.mp4', 'd.mp4']],
-      [`too_large:${25 * MB}`, ['b.pdf']],
+      ['disk_full', ['a.mp4', 'd.mp4']],
       ['unsupported_type', ['c.exe']],
       ['other', ['e.png', 'f.png']],
     ]);

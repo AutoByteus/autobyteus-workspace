@@ -1,7 +1,6 @@
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { fetchWithRemoteAccessCredential, getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport'
 import type { ProjectTaskContextFile } from '~/types/project'
-import { parseContextFileSizeLimits, type ContextFileSizeLimits } from '~/utils/contextFiles/contextFileSizeLimits'
 import { ContextFileUploadError, contextFileUploadFailureFor } from '~/utils/contextFiles/contextFileUploadFailure'
 const segment = (value: string) => {
   if (!value || value === '.' || value === '..' || /[\\/\0]/.test(value)) throw new Error('Invalid Task context identity.')
@@ -32,10 +31,10 @@ export function createProjectTaskContextClient(projectId: string, taskId?: strin
     const response = await fetchWithRemoteAccessCredential(url, init, credential)
     if (!response.ok) {
       const body = await response.json().catch(() => ({}))
-      // Only the upload route answers 413 / 415 / 507 (a full disk, autobyteus-673): its typed refusals, in this route
-      // group's `{error}` envelope.
-      if (response.status === 413 || response.status === 415 || response.status === 507) {
-        throw new ContextFileUploadError(contextFileUploadFailureFor({status: response.status, code: body.error?.code, maxBytes: body.error?.maxBytes}))
+      // Only the upload route answers 415 / 507 (a full disk, autobyteus-673): its typed refusals, in this route group's
+      // `{error}` envelope.
+      if (response.status === 415 || response.status === 507) {
+        throw new ContextFileUploadError(contextFileUploadFailureFor({status: response.status, code: body.error?.code}))
       }
       throw new Error(body.error?.message || body.detail || 'Task context request failed.')
     }
@@ -44,11 +43,6 @@ export function createProjectTaskContextClient(projectId: string, taskId?: strin
   return {
     current,
     begin: async (): Promise<{draftId: string}> => (await request(drafts, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(taskId ? {taskId} : {})})).json(),
-    /** The node's current context-file limits (the same read the message composer makes). */
-    sizeLimits: async (): Promise<ContextFileSizeLimits> => {
-      try { return parseContextFileSizeLimits(await (await request(`${base}/context-files/size-limits`)).json()) }
-      catch (e) { throw asUploadError(e) }
-    },
     /** Throws `ContextFileUploadError` for every failure of the transfer itself. */
     upload: async (id: string, file: File): Promise<ProjectTaskContextFile> => {
       const body = new FormData(); body.append('file', file)

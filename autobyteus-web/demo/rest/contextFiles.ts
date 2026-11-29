@@ -1,13 +1,11 @@
 /**
- * The demo node's context file routes (autobyteus-279), as the node answers them (`context-files.ts`): the size limits, a
- * draft upload, the finalize of a message's drafts, and each draft's or final file's read; a draft can be deleted.
+ * The demo node's context file routes (autobyteus-279), as the node answers them (`context-files.ts`): a draft upload, the
+ * finalize of a message's drafts, and each draft's or final file's read; a draft can be deleted.
  */
 import type { DemoDraftOwner, DemoFinalOwner } from '../world/contextFiles';
 import type { DemoWorld } from '../world/DemoWorld';
 import type { DemoRestRoute } from './index';
 
-/** The demo node publishes the node's default: no limit for either type (autobyteus-673). */
-const AUDIO_VIDEO_MIME_TYPES = ['audio/mpeg', 'audio/wav', 'audio/mp4', 'video/mp4', 'video/quicktime', 'video/webm'];
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 const detail = (message: string, status: number) => json({ detail: message }, status);
@@ -30,8 +28,6 @@ const fileResponse = (world: DemoWorld, url: URL): Response => {
 const isFinalFile = (pathname: string): boolean => /^\/rest\/(runs\/[^/]+|team-runs\/[^/]+\/agent-runs\/[^/]+|agent-org-runs\/[^/]+\/agent-runs\/[^/]+)\/context-files\/[^/]+$/.test(pathname);
 
 export const contextFileRoutes: DemoRestRoute[] = [
-  { method: 'GET', match: (url) => url.pathname === '/rest/context-files/size-limits',
-    answer: () => json({ otherFileMaxBytes: null, audioVideoMaxBytes: null, audioVideoMimeTypes: AUDIO_VIDEO_MIME_TYPES }) },
   {
     method: 'POST', match: (url) => url.pathname === '/rest/context-files/upload',
     answer: async (_url, request, world) => {

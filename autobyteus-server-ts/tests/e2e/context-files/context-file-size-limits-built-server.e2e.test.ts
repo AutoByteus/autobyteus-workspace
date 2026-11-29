@@ -1,31 +1,25 @@
-// Context-file size limits on the built production server (autobyteus-workspace-6): the real `dist/app.js`, its real
-// multipart registration, node-access gate and settings storage, over real HTTP. The in-process integration test
-// (`tests/integration/api/rest/context-file-size-limits.integration.test.ts`) covers the policy with a hand-built Fastify
+// Context-file uploads on the built production server with no size limit (autobyteus-673 SR-004): the real `dist/app.js`,
+// its real multipart registration, node-access gate and settings storage, over real HTTP. The in-process integration test
+// (`tests/integration/api/rest/context-file-size-limits.integration.test.ts`) covers the routes with a hand-built Fastify
 // app; this file covers what only the production composition shows.
 //
-// Cases (small limits through the settings, so the default run is cheap):
-//   BS-01 limits from the environment at process start; at-limit accepted and one byte over refused (413, `maxBytes`),
-//         for a video and for a document; nothing left on disk after a refusal (AC-001..003, REQ-001, REQ-004)
-//   BS-02 `GET /rest/context-files/size-limits` for the owner credential and a paired phone credential; a forged
-//         credential is refused; the phone credential uploads a video (QR-004)
-//   BS-03 a setting changed through GraphQL applies to the next upload with no restart, in the answer of
-//         `size-limits` and in the upload; an upload the earlier limit allowed is now refused (the limit lowered after
-//         the client read it, AC-004, AC-006)
-//   BS-04 invalid values are refused on save and change nothing (AC-004)
+// Cases (a node started with both old size keys set to 1 in its environment):
+//   BS-01 the old keys change nothing: a 40 MiB document and a 9 MiB video are accepted and stored whole (AC-002)
+//   BS-02 `GET /rest/context-files/size-limits` is gone (404) for the owner and a paired phone credential; the phone
+//         credential uploads; a forged credential is refused (AC-003, QR-004)
+//   BS-03 a value saved for an old key through GraphQL is an ordinary custom setting (deletable) and changes nothing: a
+//         40 MiB document is still accepted (AC-002)
 //   BS-05 an unsupported type is refused 415; a connection dropped mid-body leaves no file and the node still serves
 //         (AC-008, QR-002)
 //   BS-06 a large draft is read back whole, with the sent SHA-256, at its locator (finalize and the agent's path are
 //         proven by the phone journey MSP-53, which sends the message)
 //   BS-07 `/upload-file` still refuses above 25 MiB (AC-013)
-// autobyteus-673, a node with the default settings (no limit unless an owner sets one):
-//   BS-08 `size-limits` answers null for both types; a 40 MiB `.pptx`-typed file is accepted and stored whole (the real
-//         composition's multipart registration: an omitted route cap would stop it at 1 MiB, AR-001)
-//   BS-09 an owner sets the other-file limit to 100 MiB through GraphQL: 99 MiB accepted, 101 MiB refused 413; the
-//         setting saved empty, 101 MiB is accepted, with no restart (AC-002, DEC-004)
-//   BS-12 the Project Task context upload (`/rest/projects/:id/task-context-drafts/:draft/context-files`) under the
-//         default settings: a 40 MiB `.pptx` is accepted and stored whole in the draft (its own route cap, AR-001); a set
-//         limit refuses in the route's `{error:{code,maxBytes}}` envelope, and saved empty it accepts again (autobyteus-673
-//         API/E2E: AC-001, AC-002 on the second upload route)
+// A node with the default settings:
+//   BS-08 a 40 MiB `.pptx`-typed file is accepted and stored whole (the real composition's multipart registration: an
+//         omitted route limit would stop it at 1 MiB, AR-001)
+//   BS-12 the Project Task context upload (`/rest/projects/:id/task-context-drafts/:draft/context-files`): a 40 MiB `.pptx`
+//         is accepted and stored whole in the draft (its own route limit, AR-001; autobyteus-673 API/E2E: AC-001 on the
+//         second upload route)
 // Gated: RUN_LARGE_CONTEXT_FILE_E2E=1 adds
 //   BS-10 under the default settings a 600 MiB `.pptx`-typed file and a 3 GiB video stream through; the server's RSS
 //         stays bounded (sampled every 50 ms) and each stored file has the sent size and SHA-256 (autobyteus-673
@@ -202,13 +196,13 @@ const pairPhone = async (server: RunningServer): Promise<string> => {
   return credential as string;
 };
 
-describe("context-file size limits on the built server (small limits)", () => {
+describe("context-file uploads on the built server (old size keys set; no size limit)", () => {
   let server: RunningServer;
   let target: Target;
   let url: string;
 
   beforeAll(async () => {
-    ({ server, target } = await start("ctx-limits", { [VIDEO_KEY]: "8", [OTHER_KEY]: "2" }));
+    ({ server, target } = await start("ctx-limits", { [VIDEO_KEY]: "1", [OTHER_KEY]: "1" }));
     url = `http://127.0.0.1:${server.port}`;
   }, 180_000);
 
@@ -218,55 +212,35 @@ describe("context-file size limits on the built server (small limits)", () => {
     owned.clear();
   }, 60_000);
 
-  it("BS-01: the limits come from the environment; at the limit is accepted and one byte over is refused with the limit in bytes", async () => {
-    const limits = await getJson(`${url}/rest/context-files/size-limits`);
-    expect(limits.status).toBe(200);
-    expect(limits.json).toMatchObject({ otherFileMaxBytes: 2 * MiB, audioVideoMaxBytes: 8 * MiB });
-    expect(limits.json.audioVideoMimeTypes).toContain("video/mp4");
-
-    const atLimit = await streamUpload(server.port, { bytes: 8 * MiB });
-    expect(atLimit.status).toBe(200);
-    expect(atLimit.json).toMatchObject({ phase: "draft", displayName: "clip.mp4" });
-    const stored = draftFiles(target.runtimeRoot);
-    expect(stored).toHaveLength(1);
-    expect(fs.statSync(stored[0]!).size).toBe(8 * MiB);
-    for (const file of stored) fs.rmSync(file);
-
-    const videoOver = await streamUpload(server.port, { bytes: 8 * MiB + 1 });
-    expect(videoOver.status).toBe(413);
-    expect(videoOver.json).toMatchObject({ code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 8 * MiB });
-    const pdf = await streamUpload(server.port, { bytes: 2 * MiB, filename: "spec.pdf", type: "application/pdf" });
+  it("BS-01: the old size keys in the environment change nothing: a 40 MiB document and a 9 MiB video are stored whole", async () => {
+    const pdf = await streamUpload(server.port, { bytes: 40 * MiB, filename: "spec.pdf", type: "application/pdf" });
     expect(pdf.status).toBe(200);
+    const video = await streamUpload(server.port, { bytes: 9 * MiB });
+    expect(video.status).toBe(200);
+    expect(video.json).toMatchObject({ phase: "draft", displayName: "clip.mp4" });
+    expect(draftFiles(target.runtimeRoot).map((f) => fs.statSync(f).size).sort((a, b) => a - b)).toEqual([9 * MiB, 40 * MiB]);
     for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
-    const pdfOver = await streamUpload(server.port, { bytes: 2 * MiB + 1, filename: "spec.pdf", type: "application/pdf" });
-    expect(pdfOver.status).toBe(413);
-    expect(pdfOver.json).toMatchObject({ code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 2 * MiB });
-    expect(draftFiles(target.runtimeRoot)).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 
-  it("BS-02: the owner and a paired phone read the limits and upload; a forged credential is refused", async () => {
+  it("BS-02: size-limits is gone (404) for the owner and a paired phone; the phone uploads; a forged credential is refused", async () => {
+    expect((await getJson(`${url}/rest/context-files/size-limits`)).status).toBe(404);
     const phone = await pairPhone(server);
     const phoneHeaders = { authorization: `Bearer ${phone}` };
-    const asPhone = await getJson(`${url}/rest/context-files/size-limits`, phoneHeaders);
-    expect(asPhone.status).toBe(200);
-    expect(asPhone.json).toMatchObject({ otherFileMaxBytes: 2 * MiB, audioVideoMaxBytes: 8 * MiB });
-    const forged = await getJson(`${url}/rest/context-files/size-limits`, { authorization: `Bearer ${phone.slice(0, -4)}xxxx` });
-    expect([401, 403]).toContain(forged.status);
-    const upload = await streamUpload(server.port, { bytes: 3 * MiB, headers: phoneHeaders });
+    expect((await getJson(`${url}/rest/context-files/size-limits`, phoneHeaders)).status).toBe(404);
+    const upload = await streamUpload(server.port, { bytes: 12 * MiB, headers: phoneHeaders });
     expect(upload.status).toBe(200);
-    const over = await streamUpload(server.port, { bytes: 8 * MiB + 1, headers: phoneHeaders });
-    expect(over.status).toBe(413);
+    const forged = await streamUpload(server.port, { bytes: MiB, headers: { authorization: `Bearer ${phone.slice(0, -4)}xxxx` } });
+    expect([401, 403]).toContain(forged.status);
     for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
   }, 60_000);
 
-  it("BS-04: invalid values are refused on save and change nothing", async () => {
-    for (const bad of ["0", "abc", "10241", "-5", "1.5"]) {
-      const message = await setSetting(url, VIDEO_KEY, bad);
-      expect(message.toLowerCase(), `value ${bad}`).toMatch(/must be|invalid|whole number/);
-    }
-    expect((await getJson(`${url}/rest/context-files/size-limits`)).json.audioVideoMaxBytes).toBe(8 * MiB);
-    expect(await setSetting(url, OTHER_KEY, "1025")).toMatch(/must be|invalid|whole number/i);
-    expect((await getJson(`${url}/rest/context-files/size-limits`)).json.otherFileMaxBytes).toBe(2 * MiB);
+  it("BS-03: a value saved for an old key is an ordinary deletable setting and changes nothing", async () => {
+    expect(await setSetting(url, OTHER_KEY, "1")).toMatch(/updated|saved|success/i);
+    const settings = (await executeGraphql<{ getServerSettings: Array<{ key: string; value: string; isDeletable: boolean }> }>(url,
+      "query { getServerSettings { key value isDeletable } }")).getServerSettings;
+    expect(settings.find((setting) => setting.key === OTHER_KEY)).toMatchObject({ value: "1", isDeletable: true });
+    expect((await streamUpload(server.port, { bytes: 40 * MiB, filename: "after.pdf", type: "application/pdf" })).status).toBe(200);
+    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
   }, 60_000);
 
   it("BS-05: an unsupported type is refused 415; a dropped connection leaves no file and the node keeps serving", async () => {
@@ -293,24 +267,6 @@ describe("context-file size limits on the built server (small limits)", () => {
     for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
   }, 60_000);
 
-  it("BS-03: a setting changed through GraphQL applies to the next upload with no restart", async () => {
-    const before = await streamUpload(server.port, { bytes: 8 * MiB });
-    expect(before.status).toBe(200);
-    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
-    expect(await setSetting(url, VIDEO_KEY, "4")).toMatch(/updated|saved|success/i);
-    const limits = await getJson(`${url}/rest/context-files/size-limits`);
-    expect(limits.json.audioVideoMaxBytes).toBe(4 * MiB);
-    const after = await streamUpload(server.port, { bytes: 8 * MiB });
-    expect(after.status).toBe(413);
-    expect(after.json).toMatchObject({ code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 4 * MiB });
-    expect(draftFiles(target.runtimeRoot)).toEqual([]);
-    const fits = await streamUpload(server.port, { bytes: 4 * MiB });
-    expect(fits.status).toBe(200);
-    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
-    await setSetting(url, VIDEO_KEY, "30");
-    expect((await getJson(`${url}/rest/context-files/size-limits`)).json.audioVideoMaxBytes).toBe(30 * MiB);
-  }, 60_000);
-
   it("BS-07: /upload-file still refuses above 25 MiB", async () => {
     const over = await streamUpload(server.port, { urlPath: "/rest/upload-file", bytes: 26 * MiB, filename: "avatar.png", type: "image/png" });
     expect(over.status).toBe(413);
@@ -319,7 +275,7 @@ describe("context-file size limits on the built server (small limits)", () => {
   }, 60_000);
 });
 
-describe("context-file size limits on the built server (default settings: no limit; autobyteus-673)", () => {
+describe("context-file uploads on the built server (default settings; autobyteus-673)", () => {
   let server: RunningServer;
   let target: Target;
   let url: string;
@@ -335,10 +291,7 @@ describe("context-file size limits on the built server (default settings: no lim
     owned.clear();
   }, 120_000);
 
-  it("BS-08: size-limits answers null for both types; a 40 MiB .pptx is accepted and stored whole", async () => {
-    const limits = await getJson(`${url}/rest/context-files/size-limits`);
-    expect(limits.status).toBe(200);
-    expect(limits.json).toMatchObject({ otherFileMaxBytes: null, audioVideoMaxBytes: null });
+  it("BS-08: a 40 MiB .pptx is accepted and stored whole", async () => {
     const deck = await streamUpload(server.port, { bytes: 40 * MiB, filename: "deck.pptx", type: PPTX, hash: true });
     expect(deck.status).toBe(200);
     const stored = draftFiles(target.runtimeRoot);
@@ -346,22 +299,7 @@ describe("context-file size limits on the built server (default settings: no lim
     for (const file of stored) fs.rmSync(file);
   }, 120_000);
 
-  it("BS-09: a limit an owner sets applies (99 MiB accepted, 101 MiB refused); saved empty, no limit, with no restart", async () => {
-    expect(await setSetting(url, OTHER_KEY, "100")).toMatch(/updated|saved|success/i);
-    expect((await getJson(`${url}/rest/context-files/size-limits`)).json).toMatchObject({ otherFileMaxBytes: 100 * MiB, audioVideoMaxBytes: null });
-    expect((await streamUpload(server.port, { bytes: 99 * MiB, filename: "a.pptx", type: PPTX })).status).toBe(200);
-    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
-    const over = await streamUpload(server.port, { bytes: 101 * MiB, filename: "b.pptx", type: PPTX });
-    expect(over.status).toBe(413);
-    expect(over.json).toMatchObject({ code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 100 * MiB });
-    expect(draftFiles(target.runtimeRoot)).toEqual([]);
-    expect(await setSetting(url, OTHER_KEY, "")).toMatch(/updated|saved|success/i);
-    expect((await getJson(`${url}/rest/context-files/size-limits`)).json.otherFileMaxBytes).toBeNull();
-    expect((await streamUpload(server.port, { bytes: 101 * MiB, filename: "c.pptx", type: PPTX })).status).toBe(200);
-    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
-  }, 240_000);
-
-  it("BS-12: the Project Task context upload has no limit by default (40 MiB stored whole); a set limit refuses in its envelope; saved empty, no limit", async () => {
+  it("BS-12: the Project Task context upload has no limit (40 MiB stored whole)", async () => {
     const draft = await projectDraft(url, target.runtimeRoot, "BS-12 Project");
     const deck = await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 40 * MiB, filename: "deck.pptx", type: PPTX, hash: true });
     expect(deck.status, deck.body.slice(0, 300)).toBe(200);
@@ -369,14 +307,6 @@ describe("context-file size limits on the built server (default settings: no lim
     expect(stored.map((f) => f.size)).toEqual([40 * MiB]);
     const storedHash = createHash("sha256").update(fs.readFileSync(path.join(draft.draftDir, stored[0]!.file))).digest("hex");
     expect(storedHash).toBe(deck.sha256);
-    expect(await setSetting(url, OTHER_KEY, "10")).toMatch(/updated|saved|success/i);
-    expect((await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 9 * MiB, filename: "nine.pptx", type: PPTX })).status).toBe(200);
-    const over = await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 11 * MiB, filename: "eleven.pptx", type: PPTX });
-    expect(over.status).toBe(413);
-    expect(over.json).toMatchObject({ error: { code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 10 * MiB } });
-    expect(draftContextFiles(draft.draftDir).map((f) => f.size).sort((a, b) => a - b)).toEqual([9 * MiB, 40 * MiB]);
-    expect(await setSetting(url, OTHER_KEY, "")).toMatch(/updated|saved|success/i);
-    expect((await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 11 * MiB, filename: "eleven.pptx", type: PPTX })).status).toBe(200);
     const discarded = await fetch(`${url}${draft.uploadPath.replace(/\/context-files$/, "")}`, { method: "DELETE" });
     expect(discarded.status).toBe(204);
     expect(draftContextFiles(draft.draftDir)).toEqual([]);

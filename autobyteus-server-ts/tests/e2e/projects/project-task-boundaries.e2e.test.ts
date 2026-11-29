@@ -277,9 +277,10 @@ describe("Project Task production HTTP boundaries", () => {
     const rejected = await draft(projectId); const unsupported = await upload(projectId, rejected.draftId, "bad", "application/x-executable", "bad.exe");
     expect(unsupported.status).toBe(415);
     expect(await unsupported.json()).toMatchObject({ error: { code: "CONTEXT_FILE_TYPE_UNSUPPORTED" } });
-    const oversized = await upload(projectId, rejected.draftId, "x".repeat(25 * 1024 * 1024 + 1));
-    expect(oversized.status).toBe(413);
-    expect(await oversized.json()).toMatchObject({ error: { code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 25 * 1024 * 1024 } });
+    // No size limit (autobyteus-673 SR-004): a file over the old 25 MiB default is accepted.
+    const large = await upload(projectId, rejected.draftId, "x".repeat(25 * 1024 * 1024 + 1));
+    expect(large.status).toBe(200);
+    expect(await large.json()).toMatchObject({ sizeBytes: 25 * 1024 * 1024 + 1 });
     expect(await list(projectId)).toHaveLength(2);
     await gql("mutation($i:DeleteProjectTaskInput!){deleteProjectTask(input:$i)}", { i: { projectId, taskId: task.taskId } });
     expect((await fetch(`${origin}${updated.contextFiles[0]!.locator}`)).status).toBe(404);

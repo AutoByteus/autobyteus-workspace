@@ -1,10 +1,9 @@
 import fs from "node:fs";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { getProjectTaskContextDrafts } from "../../projects/services/project-task-context-drafts.js";
-import { ContextFileDiskFullError, ContextFileTooLargeError, UnsupportedContextFileTypeError } from "../../context-files/domain/context-file-upload-errors.js";
-import { contextFileUploadCapBytes } from "../../context-files/domain/context-file-upload-policy.js";
+import { ContextFileDiskFullError, UnsupportedContextFileTypeError } from "../../context-files/domain/context-file-upload-errors.js";
+import { CONTEXT_FILE_MULTIPART_FILE_SIZE } from "../../context-files/domain/context-file-upload-policy.js";
 import { discardUploadedFile } from "../../context-files/services/context-file-upload-writer.js";
-import { resolveContextFileSizeLimits } from "../../config/context-file-size-limit-settings.js";
 import { ProjectError } from "../../projects/domain/project-errors.js";
 import type { ProjectTaskContextFile } from "../../projects/domain/project-task-context.js";
 const sendFile = (reply: FastifyReply, {filePath, file}: {filePath: string; file: ProjectTaskContextFile}) => {
@@ -17,7 +16,6 @@ const sendFile = (reply: FastifyReply, {filePath, file}: {filePath: string; file
 const guarded = async (reply: FastifyReply, operation: () => Promise<unknown>) => {
   try { return await operation(); }
   catch (e) {
-    if (e instanceof ContextFileTooLargeError) return reply.code(413).send({error: {code: "CONTEXT_FILE_TOO_LARGE", message: e.message, maxBytes: e.maxBytes}});
     if (e instanceof UnsupportedContextFileTypeError) return reply.code(415).send({error: {code: "CONTEXT_FILE_TYPE_UNSUPPORTED", message: e.message}});
     if (e instanceof ContextFileDiskFullError) return reply.code(507).send({error: {code: "CONTEXT_FILE_DISK_FULL", message: e.message}});
     if (e instanceof ProjectError) return reply.code(["PROJECT_NOT_FOUND", "TASK_NOT_FOUND", "TASK_CONTEXT_NOT_FOUND"].includes(e.code) ? 404 : 400).send({error: {code: e.code, message: e.message}});
@@ -37,10 +35,10 @@ export async function registerProjectTaskContextRoutes(app: FastifyInstance): Pr
     return reply.send(await service.beginContextDraft(r.params.projectId, taskId));
   }));
   app.post<{Params: DraftParams}>(files, async (r, reply) => guarded(reply, async () => {
-    const limits = resolveContextFileSizeLimits();
-    const file = await r.file({limits: {fileSize: contextFileUploadCapBytes(limits)}});
+    // No size limit (autobyteus-673 SR-004); the limit is passed explicitly, never omitted (AR-001).
+    const file = await r.file({limits: {fileSize: CONTEXT_FILE_MULTIPART_FILE_SIZE}});
     if (!file) return reply.code(400).send({detail: "No file uploaded."});
-    try { return reply.send(await service.uploadContextFile(r.params.projectId, r.params.draftId, file, limits)); }
+    try { return reply.send(await service.uploadContextFile(r.params.projectId, r.params.draftId, file)); }
     catch (e) { await discardUploadedFile(file); throw e; }
   }));
   app.get<{Params: DraftParams}>(`${files}/:storedFilename`, async (r, reply) => guarded(reply, async () =>

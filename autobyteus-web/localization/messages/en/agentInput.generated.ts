@@ -19,7 +19,6 @@ const messages = {
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_files': 'Upload files',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_interrupted': 'Couldn\'t attach {{name}}: the upload was interrupted. Check your connection and try again.',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_progress': '{{percent}}%',
-  'agentInput.components.agentInput.ContextFilePathInputArea.upload_too_large': 'Couldn\'t attach {{name}}: over the {{limit}} limit set on this node (Settings → Server Settings).',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_unsupported_type': 'Couldn\'t attach {{name}}: this file type isn\'t supported.',
   'agentInput.components.agentInput.ContextFilePathInputArea.uploads_unavailable': 'This agent can\'t receive uploaded files right now.',
   'agentInput.components.agentInput.GroupedSelect.auto_execute_tools': 'Auto-execute Tools',

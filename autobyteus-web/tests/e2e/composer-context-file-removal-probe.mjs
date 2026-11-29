@@ -17,13 +17,12 @@
 //          a nested Org team member and an Org task agent (regressions).
 //   CF-007 pasting another composer's draft URL clones it; removing the clone never deletes the source.
 //   CF-008 an injected DELETE / upload 5xx shows an error naming the file, keeps the item; the retry clears it.
-//   CF-013 context-file size limits (autobyteus-workspace-6): over-limit files are refused before any upload request, one
-//          localized line per limit; a real throttled upload shows progress and its cancel leaves nothing on the node,
-//          an unthrottled retry attaches the 6 MiB video. (The node's limits are answered by a route stub in part A only.)
-//   CF-014 the Server Settings page (advanced list; a setting with no value is not listed, so the owner adds it with the list's
-//          "new setting" row): an invalid audio/video limit is refused and changes nothing, also as an edit of its row; saved
-//          limits (3 MB / 1 MB) apply to the next pick of an already open composer with no reload, as zh-CN lines naming each
-//          limit; the defaults are restored through the rows.
+//   CF-013 uploads with no size limit (autobyteus-673 SR-004): the composer reads no limits (no `size-limits` request); a
+//          real throttled upload shows progress and its cancel leaves nothing on the node; an unthrottled retry attaches the
+//          6 MiB video.
+//   CF-014 the Server Settings page: an old size key added with the advanced list's "new setting" row is an ordinary custom
+//          row (with Remove); the open composer still sends the 6 MiB video and the 2 MiB document (zh-CN, no line); the row
+//          is removed again (autobyteus-673 AC-002).
 //   CF-015 (run only when named in --cases; writes 3.6 GiB) autobyteus-673 AC-001: the default settings (no limit): a 600 MiB
 //          `.pptx` and a 3 GiB `.mp4` (sparse, synthesized) picked with `+` on a delegated agent's composer attach with no
 //          size line; two uploads, each 200; the drafts hold every byte; the node's RSS is sampled while they stream.
@@ -780,7 +779,7 @@ const injectedFailures = async () => {
   } finally { await context.close(); }
 };
 
-/** CF-013: size limits, progress and cancel (autobyteus-workspace-6; AC-005, AC-007, AC-001). */
+/** CF-013: uploads with no size limit, progress and cancel (autobyteus-workspace-6 AC-007, AC-001; autobyteus-673 AC-003). */
 const sizeLimitsProgressCancel = async () => {
   const { page, errors, context, net } = await newPage();
   try {
@@ -788,18 +787,7 @@ const sizeLimitsProgressCancel = async () => {
     const tray = centerTray(page);
     const dir = copyOwnDir(world.agentCopy);
     const uploads = () => net.filter((n) => n.method === 'POST' && n.path === '/rest/context-files/upload');
-    // A: the node publishes small limits (stubbed): both files are refused before any upload request.
-    await page.route('**/rest/context-files/size-limits', (route) => route.fulfill({ status: 200, contentType: 'application/json',
-      headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({ otherFileMaxBytes: 1024 * 1024, audioVideoMaxBytes: 2 * 1024 * 1024, audioVideoMimeTypes: ['video/mp4'] }) }));
-    await pickFiles(page, tray, ['clip-big.mp4', 'doc-big.pdf']);
-    const refused = await until('over-limit lines', async () => { const t = await errorText(tray); return t && /clip-big/.test(t) && /doc-big/.test(t) ? t : null; }, 10000);
-    assert(refused.split('\n').map((l) => l.trim()).filter(Boolean).length === 2, 'expected one line per limit', { refused });
-    assert(/Couldn't attach clip-big\.mp4: over the 2 MB limit set on this node \(Settings → Server Settings\)\./.test(refused) && /Couldn't attach doc-big\.pdf: over the 1 MB limit set on this node \(Settings → Server Settings\)\./.test(refused), 'over-limit messages', { refused });
-    assert(uploads().length === 0 && (await trayCount(tray)) === 0 && (await listDir(dir)).length === 0, 'an over-limit file was sent or kept');
-    await shot(page, 'size-limit-refused');
-    await page.unroute('**/rest/context-files/size-limits');
-    // B: the node's real limits (none, the default since autobyteus-673); a throttled upload of the 6 MiB video shows progress, and cancel stops it.
+    // B: no size limit (autobyteus-673): a throttled upload of the 6 MiB video shows progress, and cancel stops it.
     const cdp = await context.newCDPSession(page);
     await cdp.send('Network.enable');
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: 400 * 1024 });
@@ -828,16 +816,16 @@ const sizeLimitsProgressCancel = async () => {
     await shot(page, 'upload-attached');
     await clearAll(tray).click();
     await waitCount(tray, 0, 'cleanup');
+    // AC-003: the composer requests no limits.
+    assert(!net.some((n) => n.path === '/rest/context-files/size-limits'), 'the composer requested size-limits');
     assert(errors.length === 0, 'browser errors', errors);
-    return { refused, progressSeen: pct, stored, uploadRequests: uploads().length, net };
+    return { progressSeen: pct, stored, uploadRequests: uploads().length, sizeLimitRequests: 0, net };
   } finally { await context.close(); }
 };
 
-/** CF-014: the node's limits changed on the Server Settings page apply to the next pick of an open composer (autobyteus-workspace-6; AC-004, AC-005; REQ-002, REQ-005). */
+/** CF-014: an old size key is an ordinary custom setting and changes nothing (autobyteus-673 SR-004, AC-002). */
 const settingsChangeApplies = async () => {
-  const VIDEO = 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB';
   const OTHER = 'AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB';
-  const limits = async () => (await (await fetch(`${stack.backendUrl}/rest/context-files/size-limits`)).json());
   const composer = await newPage();
   const settings = await newPage();
   try {
@@ -851,82 +839,39 @@ const settingsChangeApplies = async () => {
     const clearAllZh = (tray) => tray.getByRole('button', { name: /全部清除/ });
     await openAgentCopy(page);
     const tray = centerTray(page);
-    const before = await limits();
-    // The default is no limit (autobyteus-673): the node publishes null for both.
-    assert(before.audioVideoMaxBytes === null && before.otherFileMaxBytes === null, 'the node starts with no limits', before);
-    // The composer is open and has picked once, so it has read the default limits.
-    await pickZh(['spec-a.txt']);
-    await waitCount(tray, 1, 'first pick under the default limits');
-    await clearAllZh(tray).click();
-    await waitCount(tray, 0, 'first pick cleared');
-    // The owner changes the limits on the Server Settings page (advanced list).
+    // The owner adds the old key on the Server Settings page (advanced list, "new setting" row).
     const sp = settings.page;
     await sp.goto(`${stack.frontendUrl}/settings?section=server-settings&mode=advanced`, { waitUntil: 'networkidle', timeout: 120000 });
+    await sp.locator('tbody tr:last-child input').first().waitFor({ state: 'visible', timeout: 60000 });
     const field = (key) => sp.locator(`[data-testid="server-setting-value-${key}"]`);
-    const save = (key) => sp.locator(`[data-testid="server-setting-save-${key}"]`);
-    await sp.locator('tbody tr:last-child input').first().waitFor({ state: 'visible', timeout: 60000 }).catch(async (error) => {
-      await shot(sp, 'settings-page-not-ready');
-      error.details = { url: sp.url(), keys: (await sp.locator('[data-testid^="server-setting-value-"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))).slice(0, 80),
-        text: (await sp.locator('body').innerText().catch(() => '')).slice(0, 600) };
-      throw error;
-    });
-    const notice = () => sp.locator('div.fixed.bottom-4.right-4').first();
-    // The settings have no value on a node that never set them, and the list shows only settings that have a value (the same rule as
-    // every predefined setting): the owner adds them with the list's "new setting" row, which is the path exercised here.
-    const listedAtStart = { video: (await field(VIDEO).count()) > 0, other: (await field(OTHER).count()) > 0 };
+    const remove = (key) => sp.locator(`[data-testid="server-setting-remove-${key}"]`);
+    const listedAtStart = (await field(OTHER).count()) > 0;
     const addRow = sp.locator('tbody tr:last-child');
-    const addSetting = async (key, value) => {
-      await addRow.locator('input').nth(0).fill(key);
-      await addRow.locator('input').nth(1).fill(value);
-      await addRow.locator('button').click();
-    };
-    await addSetting(VIDEO, 'abc');
-    const refusal = await until('the refusal notice', async () => { const t = await notice().innerText().catch(() => ''); return /whole number|must be/i.test(t) ? t : null; }, 15000);
-    await shot(sp, 'settings-invalid-refused');
-    assert((await limits()).audioVideoMaxBytes === null, 'an invalid value changed the limit', await limits());
-    assert((await field(VIDEO).count()) === 0, 'an invalid value was stored and listed');
-    await addRow.locator('input').nth(0).fill(''); await addRow.locator('input').nth(1).fill('');
-    // Valid values are saved and the settings appear in the list.
-    await addSetting(VIDEO, '3');
-    await field(VIDEO).waitFor({ state: 'visible', timeout: 20000 });
-    await until('the node reports 3 MiB', async () => (await limits()).audioVideoMaxBytes === 3 * 1024 * 1024, 10000);
-    await addSetting(OTHER, '1');
+    await addRow.locator('input').nth(0).fill(OTHER);
+    await addRow.locator('input').nth(1).fill('1');
+    await addRow.locator('button').click();
     await field(OTHER).waitFor({ state: 'visible', timeout: 20000 });
-    await until('the node reports 1 MiB', async () => (await limits()).otherFileMaxBytes === 1024 * 1024, 15000);
-    const listed = { video: await field(VIDEO).inputValue(), other: await field(OTHER).inputValue(),
-      videoDescription: (await sp.locator('tr', { has: field(VIDEO) }).innerText()).replace(/\s+/g, ' ').slice(0, 200) };
-    await shot(sp, 'settings-saved');
-    // An invalid edit of the listed row is refused too, and the stored value stays.
-    await field(VIDEO).fill('10241');
-    await save(VIDEO).click();
-    const editRefusal = await until('the edit refusal notice', async () => { const t = await notice().innerText().catch(() => ''); return /whole number|must be/i.test(t) ? t : null; }, 15000);
-    assert((await limits()).audioVideoMaxBytes === 3 * 1024 * 1024, 'an invalid edit changed the limit', await limits());
-    // The open composer, with no reload, now refuses by the new limits in zh-CN (6 MiB video over 3 MiB, 2 MiB PDF over 1 MiB).
+    const row = (await sp.locator('tr', { has: field(OTHER) }).innerText()).replace(/\s+/g, ' ').slice(0, 200);
+    const removable = (await remove(OTHER).count()) === 1;
+    await shot(sp, 'settings-old-key-custom-row');
+    // The open composer, with no reload, sends both files: the key changes nothing.
     const uploadsBefore = uploads(composer.net).length;
     await pickZh(['clip-big.mp4', 'doc-big.pdf']);
-    const lines = await until('the two zh-CN lines', async () => { const all = (await tray.locator('[data-testid="context-file-error-line"]').allInnerTexts()).map((t) => t.trim()).filter(Boolean); return all.length === 2 ? all : null; }, 15000);
-    await shot(page, 'settings-composer-zh-CN-refused');
-    assert(lines.includes('无法附加 clip-big.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。') && lines.includes('无法附加 doc-big.pdf：文件超过此节点设置的 1 MB 限制（设置 → 服务器设置）。'), 'zh-CN lines with the new limits', { lines });
-    assert(uploads(composer.net).length === uploadsBefore && (await trayCount(tray)) === 0, 'an over-limit file was sent or kept', { lines });
-    // No limit comes back through the same page: each field saved empty (autobyteus-673 DEC-004).
-    await field(VIDEO).fill('');
-    await save(VIDEO).click();
-    await until('the audio/video row saved empty', async () => (await limits()).audioVideoMaxBytes === null, 15000);
-    await field(OTHER).fill('');
-    await save(OTHER).click();
-    await until('no limits again', async () => { const l = await limits(); return l.audioVideoMaxBytes === null && l.otherFileMaxBytes === null; }, 15000);
-    await shot(sp, 'settings-saved-empty');
-    // The composer, with no reload, now sends the same over-limit files (no pre-check for a null limit).
-    const uploadsBeforeUnlimited = uploads(composer.net).length;
-    await pickZh(['clip-big.mp4', 'doc-big.pdf']);
-    await waitCount(tray, 2, 'both files attached with no limit');
-    assert(uploads(composer.net).length === uploadsBeforeUnlimited + 2, 'both files were sent with no limit', { sent: uploads(composer.net).length - uploadsBeforeUnlimited });
+    await waitCount(tray, 2, 'both files attached with the old key set');
+    const lines = (await tray.locator('[data-testid="context-file-error-line"]').allInnerTexts()).map((t) => t.trim()).filter(Boolean);
+    await shot(page, 'settings-old-key-composer-zh-CN-attached');
+    const sent = uploads(composer.net).length - uploadsBefore;
     await clearAllZh(tray).click();
-    await waitCount(tray, 0, 'the unlimited pick cleared');
-    // The settings store logs each refused save to the console (the two invalid saves above); nothing else may be logged.
-    const refusedSaves = settings.errors.filter((e) => /^Failed to update server setting AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB: Error: Audio\/video size limit must be a whole number of MiB from 1 through 10240\./.test(e));
-    assert(composer.errors.length === 0 && refusedSaves.length === 2 && settings.errors.length === 2, 'browser errors', { composer: composer.errors, settings: settings.errors });
-    return { listedAtStart, refusal: refusal.trim(), editRefusal: editRefusal.trim(), listed, lines };
+    await waitCount(tray, 0, 'the pick cleared');
+    // The row is removed like any custom setting.
+    await remove(OTHER).click();
+    await until('the row removed', async () => (await field(OTHER).count()) === 0, 15000);
+    assert(!listedAtStart, 'the old key was listed before it was added', { listedAtStart });
+    assert(removable && /Custom user-defined setting/i.test(row), 'the old key is an ordinary custom row with Remove', { row, removable });
+    assert(sent === 2 && lines.length === 0, 'both files were sent with no line', { sent, lines });
+    assert(!composer.net.some((n) => n.path === '/rest/context-files/size-limits'), 'the composer requested size-limits');
+    assert(composer.errors.length === 0 && settings.errors.length === 0, 'browser errors', { composer: composer.errors, settings: settings.errors });
+    return { listedAtStart, row, removable, sent, lines };
   } finally { await composer.context.close(); await settings.context.close(); }
 };
 
@@ -1173,8 +1118,8 @@ const CASES = {
   'CF-006': ['Regressions: Manager, New chat, Team members, Org direct member, Org team member, Org task agent', regressions],
   'CF-007': ['Pasted foreign draft URL is cloned; removing it keeps the source', foreignDraftClone],
   'CF-008': ['Injected DELETE/upload failure: visible error naming the file, item kept, retry clears', injectedFailures],
-  'CF-013': ['Size limits: over-limit refused before upload; progress and cancel on a throttled upload; retry attaches', sizeLimitsProgressCancel],
-  'CF-014': ['Server Settings page: invalid limit refused, saved limits apply to the open composer\'s next pick (zh-CN), no reload', settingsChangeApplies],
+  'CF-013': ['No size limit: no limits read; progress and cancel on a throttled upload; retry attaches', sizeLimitsProgressCancel],
+  'CF-014': ['Server Settings page: an old size key is an ordinary custom row and changes nothing; the open composer sends both files (zh-CN)', settingsChangeApplies],
   'CF-015': ['Default settings: a 600 MiB .pptx and a 3 GiB .mp4 attach from the desktop composer, streamed (autobyteus-673 AC-001)', largeFilesDefaultSettings],
   'CF-016': ['A real full disk (64 MiB volume): the composer (en, zh-CN) and the Task editor show the disk-full line; nothing left (autobyteus-673 AC-005)', diskFullRendered],
   'CF-011': ['+ on the Manager run → New chat → attach → send: temp-chat draft finalized, agent-final file readable',

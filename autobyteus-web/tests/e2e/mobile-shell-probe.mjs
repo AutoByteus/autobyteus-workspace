@@ -161,12 +161,12 @@
 //                  indentation, line numbers and highlighting stay, nothing scrolls sideways; Toggle Word Wrap turns it off
 //                  and on again; a wrapped file is edited and saved, and the file on disk holds exactly the edits:
 //                  `mobile-file-word-wrap-cases.mjs` (on alpha, after the code-wrap cases).
-//   MSP-53…55 autobyteus-workspace-6  Context-file size limits on the phone, in zh-CN: a 26 MiB video (above the old 25 MiB
-//                  limit) attaches with a visible percentage, Send blocked meanwhile, and is sent (draft and final file whole on
-//                  the node); over-limit picks are refused before any upload as one line per limit, the same pick attaches
-//                  after the limits were raised with no reload, and a stale read of the limits gets the node's 413 as the same
-//                  line; cancel mid-upload leaves no message and no draft, a network drop shows the interrupted line and leaves
-//                  no draft: `mobile-context-file-size-cases.mjs` (its own node eta).
+//   MSP-53, MSP-55, MSP-122 autobyteus-workspace-6, autobyteus-673  Context files on the phone, in zh-CN, with no size
+//                  limit: a 26 MiB video attaches with a visible percentage, Send blocked meanwhile, and is sent (draft and final
+//                  file whole on the node); cancel mid-upload leaves no message and no draft, a network drop shows the
+//                  interrupted line and leaves no draft; a 600 MiB `.pptx` and a 3 GiB `.mp4` attach with no limits read
+//                  (MSP-54, the size-limit refusals, was removed with the limit): `mobile-context-file-size-cases.mjs` (its own
+//                  node eta).
 //   MSP-75 autobyteus-526  A native run restarted twice (each time with a background build running), on the phone in
 //                  Europe/Berlin: live and after a reload, every input and reply once and one reminder card per restart, its
 //                  time in the viewer's zone; the agent got UTC. MSP-76, MSP-77 (SR-002): a Team's coordinator and an Org's

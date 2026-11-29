@@ -2,11 +2,9 @@ import fs from "node:fs";
 import { finished, pipeline } from "node:stream/promises";
 import { Transform, Writable } from "node:stream";
 import type { MultipartFile } from "@fastify/multipart";
+import { allowedMimeTypes } from "../domain/context-file-upload-policy.js";
 import {
-  allowedMimeTypes, contextFileMaxBytesFor, type ContextFileSizeLimits,
-} from "../domain/context-file-upload-policy.js";
-import {
-  ContextFileDiskFullError, ContextFileTooLargeError, UnsupportedContextFileTypeError, isDiskFullError,
+  ContextFileDiskFullError, UnsupportedContextFileTypeError, isDiskFullError,
 } from "../domain/context-file-upload-errors.js";
 
 /** Reads the rest of an upload and throws it away; a route calls it before every refusal after `request.file()`, so the connection can finish. */
@@ -16,24 +14,15 @@ export async function discardUploadedFile(file: MultipartFile): Promise<void> {
 }
 
 /**
- * Neutral, exclusive byte writer. Ownership and names are supplied by the caller. The file's own limit comes from
- * its type (none when null); a file over it is read to its end and discarded (not cut off: an undrained request keeps
- * the connection busy), then removed, and refused with `ContextFileTooLargeError`. A write the disk has no room for
- * is handled the same way: the rest of the file is read and discarded, the partial file removed, and the upload fails
- * with `ContextFileDiskFullError` (autobyteus-673 S-3).
+ * Neutral, exclusive byte writer. Ownership and names are supplied by the caller. There is no size limit (autobyteus-673
+ * SR-004): the node's free disk is the bound. A write the disk has no room for reads the rest of the file and discards
+ * it (not cut off: an undrained request keeps the connection busy), removes the partial file, and fails with
+ * `ContextFileDiskFullError`.
  */
-export async function writeContextFileUpload(
-  file: MultipartFile, filePath: string, limits: ContextFileSizeLimits,
-): Promise<number> {
+export async function writeContextFileUpload(file: MultipartFile, filePath: string): Promise<number> {
   if (!allowedMimeTypes.has(file.mimetype)) throw new UnsupportedContextFileTypeError(file.mimetype);
-  const maxBytes = contextFileMaxBytesFor(file.mimetype, limits);
   let bytes = 0;
-  let overLimit = false;
-  const limit = new Transform({ transform(chunk, _encoding, callback) {
-    bytes += chunk.length;
-    if (maxBytes !== null && bytes > maxBytes) overLimit = true;
-    if (overLimit) callback(); else callback(null, chunk);
-  }});
+  const count = new Transform({ transform(chunk, _encoding, callback) { bytes += chunk.length; callback(null, chunk); } });
   let created = false;
   const output = fs.createWriteStream(filePath, { flags: "wx" });
   output.on("open", () => { created = true; });
@@ -56,9 +45,8 @@ export async function writeContextFileUpload(
     },
   });
   try {
-    await pipeline(file.file, limit, sink);
+    await pipeline(file.file, count, sink);
     if (diskFull) throw new ContextFileDiskFullError(String((diskFull as NodeJS.ErrnoException).code));
-    if (overLimit || (maxBytes !== null && file.file.truncated)) throw new ContextFileTooLargeError(maxBytes!);
     return bytes;
   } catch (error) {
     output.destroy();

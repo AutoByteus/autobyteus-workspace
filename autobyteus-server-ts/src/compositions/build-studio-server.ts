@@ -451,7 +451,7 @@ export const buildStudioServer = async (input: {
       await registerMcpGatewayRoutes(app, { accessGate: currentNodeAccess.mcpGatewayAccess });
       // The plugin's own file limit is the app's body limit, 1 MiB (`@fastify/multipart` uses `bodyLimit` when no
       // `limits.fileSize` is given). So each multipart route must pass its own `request.file({ limits: { fileSize } })`:
-      // the context-file routes pass `contextFileUploadCapBytes` (Infinity for no cap), the avatar route 25 MiB.
+      // the context-file routes pass `CONTEXT_FILE_MULTIPART_FILE_SIZE` (Infinity: no cap), the avatar route 25 MiB.
       await app.register(multipart);
       await registerNodeAccessPlugin(app, currentNodeAccess.gate);
       await registerMobileWebStaticRoutes(app);

@@ -1,6 +1,7 @@
 // Context-file size limits, progress, cancel and interruption on the phone (autobyteus-workspace-6). Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after its other cases
-// (`--cases=MSP-53,MSP-54,MSP-55,MSP-122` runs only these).
+// (`--cases=MSP-53,MSP-55,MSP-122` runs only these; MSP-54, the size-limit refusals, was removed with the limit in
+// autobyteus-673 SR-004).
 //
 // Stack (owned by these cases, removed at their end, inside the probe's temp root):
 // - `eta`, one more node from this worktree's `autobyteus-server-ts/dist/app.js` with the probe's owner credential and
@@ -15,17 +16,11 @@
 //                  attaches; the page's `File.type` is `video/mp4`; the draft on the node has all 26 MiB; the message is sent
 //                  and its final file on the node has all 26 MiB; the agent's input (recorded by the scripted CLI) lists that
 //                  file's absolute path under `Reference files:` and the agent opened the whole file (SHA-256 equal).
-//   MSP-54 AC-004, AC-005, AC-006, REQ-005, REQ-006  Limits lowered through the node's settings (3 MiB audio/video, 1 MiB
-//                  other): a 4 MiB video and a 2 MiB PDF are refused before any upload request, as two zh-CN lines (one per
-//                  limit, each naming its file and limit); the same pick after the limits were raised (no reload) attaches the
-//                  video; with the node's limit lowered again and the phone's read of the limits answered stale (a route
-//                  answer for that one read, the limit as it was before), the file is sent and the node's 413 shows the same
-//                  zh-CN line with the node's limit; no draft is left on the node.
 //   MSP-55 AC-007, AC-008, REQ-007, REQ-008  Cancel mid-upload (paced by the forwarder): no message, the item is gone, no draft file on the
 //                  node, Send usable; the link reset mid-upload (a TCP forwarder in front of the node drops every connection): the zh-CN interrupted line, no
 //                  draft file on the node, Send usable after the network returns.
-//   MSP-122 autobyteus-673 AC-001, REQ-001  The default settings (both limits saved empty: none): a 600 MiB `.pptx` and a
-//                  3 GiB `.mp4` (sparse, synthesized) picked on the phone attach with no size line; each upload goes once, with
+//   MSP-122 autobyteus-673 AC-001, AC-003, REQ-001  No size limit: the phone reads no limits (`size-limits` is 404); a 600 MiB
+//                  `.pptx` and a 3 GiB `.mp4` (sparse, synthesized) picked on the phone attach with no line; each upload goes once, with
 //                  the phone credential in the Authorization header and no key in its address; the node's drafts hold every
 //                  byte; the node's RSS stays bounded while they stream. Checks for 9 GiB of free disk first; removes the
 //                  drafts and the source files at its end.
@@ -39,8 +34,6 @@ import net from 'node:net';
 const PHONE_HOST = '192.168.77.40';
 const MODEL = 'gemini-3.8-flash-low';
 const MiB = 1024 * 1024;
-const VIDEO_KEY = 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB';
-const OTHER_KEY = 'AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB';
 
 /** Every regular file under `dir` with its size. */
 const filesUnder = async (dir) => {
@@ -61,7 +54,7 @@ const filesUnder = async (dir) => {
 export const runContextFileSizeCases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact } = probe;
   const wants = id => !selected || selected.has(id);
-  if (!['MSP-53', 'MSP-54', 'MSP-55', 'MSP-122'].some(wants)) return;
+  if (!['MSP-53', 'MSP-55', 'MSP-122'].some(wants)) return;
   const shot = (page, name) => page.screenshot({ path: path.join(outputDir, `${name}.png`) }).catch(() => undefined);
 
   // The scripted AGY CLI's `context_files` case records each raw user input line and opens every absolute path listed as
@@ -115,16 +108,6 @@ export const runContextFileSizeCases = async (probe) => {
       socket.close();
     }
     await waitFor('the first echo', async () => (await conversationOf()).includes('SIZE-READY-WS6'), 60_000);
-    // The two settings are predefined (not deletable): "the default" (no limit, autobyteus-673 DEC-004) is saved empty.
-    const setLimits = async (video, other) => {
-      for (const [key, value] of [[VIDEO_KEY, video], [OTHER_KEY, other]]) {
-        assert(/successfully/i.test((await eta.gql('mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}', { k: key, v: value === null ? '' : String(value) })).updateServerSetting), `setting ${key}=${value}`);
-      }
-      const limits = (await eta.rest('GET', '/context-files/size-limits')).body;
-      const expected = (mib) => (mib === null ? null : mib * MiB);
-      assert(limits.audioVideoMaxBytes === expected(video) && limits.otherFileMaxBytes === expected(other), 'the node reports the limits just set', limits);
-      return limits;
-    };
     const files = path.join(outputDir, 'msp-53-55-files');
     await fs.mkdir(files, { recursive: true });
     const make = async (name, mib) => { const p = path.join(files, name); await fs.writeFile(p, Buffer.alloc(Math.round(mib * MiB), 5)); return p; };
@@ -137,22 +120,21 @@ export const runContextFileSizeCases = async (probe) => {
     const context = await phoneBrowser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'zh-CN', timezoneId: 'UTC' });
     await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'));
     const page = await context.newPage();
-    // A browser error is known only when it is the case's own refusal (the node's 413 of the upload route in MSP-54) or the
-    // browser's own favicon request at the origin root; anything else fails the probe.
+    // A browser error is known only when it is the browser's own favicon request at the origin root or MSP-55's provoked
+    // link reset; anything else fails the probe.
     page.on('console', (message) => {
       if (message.type() !== 'error') return;
       const line = redact(`phone-eta console: ${message.text()}`);
       const sourceUrl = message.location()?.url ?? '';
       const pathname = sourceUrl.startsWith(phoneOrigin) ? new URL(sourceUrl).pathname : '';
       const favicon = /status of 40[14] \((Unauthorized|Not Found)\)$/.test(line) && pathname === '/favicon.ico';
-      const refusal = currentCase === 'MSP-54' && /status of 413 \(Payload Too Large\)$/.test(line) && pathname === '/rest/context-files/upload';
       // MSP-55 resets the link on purpose: the browser logs the reset request, and the composer logs the failed upload's
       // technical detail to the console (REQ-006: raw text goes to the console, never to the UI). The same cut can end the
       // request as ERR_CONNECTION_RESET or ERR_SOCKET_NOT_CONNECTED, depending on where Chrome is in it (as the reconnect
       // cases record, mobile-live-reconnect-cases.mjs; autobyteus-609 REQ-G). Any other error still fails the probe.
       const drop = currentCase === 'MSP-55' && (/net::ERR_(CONNECTION_RESET|SOCKET_NOT_CONNECTED)$/.test(line) || /^phone-eta console: Context file upload failed for 'drop-clip\.mp4'/.test(line));
-      evidence.browserErrors.push({ case: currentCase, line, known: favicon || refusal || drop,
-        ...(favicon ? { cause: 'the browser\'s own favicon request at the origin root (/favicon.ico)' } : refusal ? { cause: 'the node\'s 413 of the stale-limits upload, provoked on purpose' }
+      evidence.browserErrors.push({ case: currentCase, line, known: favicon || drop,
+        ...(favicon ? { cause: 'the browser\'s own favicon request at the origin root (/favicon.ico)' }
           : drop ? { cause: 'the link reset of the interrupted-upload case, provoked on purpose' } : {}) });
     });
     page.on('pageerror', error => evidence.browserErrors.push({ case: currentCase, line: redact(`phone-eta pageerror ${error.message}`), known: false }));
@@ -190,7 +172,6 @@ export const runContextFileSizeCases = async (probe) => {
 
     await runCase('MSP-53', async () => {
       currentCase = 'MSP-53';
-      await setLimits(null, null);
       const from = Date.now();
       const video = await make('video-26mib.mp4', 26);
       await throttle(6 * MiB);
@@ -237,57 +218,8 @@ export const runContextFileSizeCases = async (probe) => {
       return details;
     });
 
-    await runCase('MSP-54', async () => {
-      currentCase = 'MSP-54';
-      await online();
-      await setLimits(3, 1);
-      const big = await make('big-clip.mp4', 4);
-      const spec = await make('big-spec.pdf', 2);
-      let from = Date.now();
-      await pick(big, spec);
-      await waitFor('two limit lines', async () => (await errorLines()).length >= 2, 15_000);
-      const lines = await errorLines();
-      await shot(page, 'MSP-54-over-limit-zh-CN');
-      const refusedUploads = uploadsSince(from).length;
-      const limitReads = limitReadsSince(from).length;
-      assert(lines.length === 2, 'one line per limit (AC-005)', { lines });
-      assert(lines.some(l => l === '无法附加 big-clip.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。') && lines.some(l => l === '无法附加 big-spec.pdf：文件超过此节点设置的 1 MB 限制（设置 → 服务器设置）。'),
-        'the zh-CN too-large lines name the file and its limit (AC-005)', { lines });
-      assert(refusedUploads === 0 && limitReads >= 1, 'no upload request was made, the limits were read at the pick (REQ-005)', { refusedUploads, limitReads });
-      assert((await conv.locator('button[title="big-clip.mp4"]').count()) === 0, 'no item was added');
-      // Raised without a reload: the next pick uses the new limit (AC-004).
-      await setLimits(8, 1);
-      from = Date.now();
-      await pick(big);
-      await waitFor('the 4 MiB video attached under the raised limit', async () => (await conv.locator('button[title="big-clip.mp4"]').count()) > 0 && (await progress.count()) === 0, 60_000);
-      const raised = { uploads: uploadsSince(from).map(u => u.status), lines: await errorLines() };
-      await shot(page, 'MSP-54-attached-after-raise');
-      assert(raised.uploads.length === 1 && raised.uploads[0] === 200 && raised.lines.length === 0, 'the video attaches after the limit was raised, no reload (AC-004)', raised);
-      await clearItems();
-      await waitFor('the draft removed', async () => (await filesUnder(draftDir)).length === 0, 15_000);
-      // Lowered again after the phone's read: the phone's read is answered with the earlier limit (AC-006).
-      await setLimits(3, 1);
-      await page.route('**/rest/context-files/size-limits', route => route.fulfill({ status: 200, contentType: 'application/json',
-        headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify({ otherFileMaxBytes: 1 * MiB, audioVideoMaxBytes: 8 * MiB, audioVideoMimeTypes: ['video/mp4'] }) }));
-      from = Date.now();
-      await pick(big);
-      await waitFor('the node refusal line', async () => (await errorLines()).length >= 1, 60_000);
-      const refused = await errorLines();
-      await shot(page, 'MSP-54-server-413-zh-CN');
-      await page.unroute('**/rest/context-files/size-limits');
-      const sent = uploadsSince(from);
-      const left = await filesUnder(draftDir);
-      assert(sent.length === 1 && sent[0].status === 413, 'the stale phone sent the file and the node answered 413 (AC-006)', { sent: sent.map(u => u.status), refused });
-      assert(refused.length === 1 && refused[0] === '无法附加 big-clip.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。', 'the same zh-CN line, with the node\'s limit (AC-006)', { refused });
-      assert(left.length === 0, 'no draft left on the node after the refusal (QR-002)', { left });
-      await setLimits(null, null);
-      return { firstPick: { lines, refusedUploads, limitReads }, afterRaise: raised, staleRead: { sent: sent.map(u => u.status), refused } };
-    });
-
     await runCase('MSP-55', async () => {
       currentCase = 'MSP-55';
-      await setLimits(null, null);
       await clearItems();
       const clip = await make('drop-clip.mp4', 12);
       // Cancel.
@@ -346,7 +278,6 @@ export const runContextFileSizeCases = async (probe) => {
       online();
       const stat = await fs.statfs(outputDir);
       assert(stat.bavail * stat.bsize > 9 * 1024 * MiB, 'at least 9 GiB of free disk for the node\'s drafts', { freeGiB: (stat.bavail * stat.bsize) / (1024 * MiB) });
-      await setLimits(null, null);
       // Sparse, synthesized files: the names and types of the founder's case, never his documents.
       const sparse = async (name, bytes) => { const p = path.join(files, name); await fs.writeFile(p, ''); await fs.truncate(p, bytes); return p; };
       const deck = await sparse('large-deck-600mib.pptx', 600 * MiB);
@@ -379,7 +310,10 @@ export const runContextFileSizeCases = async (probe) => {
       await waitFor('the node removed the drafts', async () => (await filesUnder(draftDir)).filter(f => /large-/.test(f.path)).length === 0, 60_000).catch(() => undefined);
       for (const p of [deck, film]) await fs.rm(p, { force: true });
       details.draftsLeft = (await filesUnder(draftDir)).filter(f => /large-/.test(f.path)).length;
-      assert(lines.length === 0, 'no size (or other) line for either file (REQ-001)', details);
+      details.sizeLimitReads = limitReadsSince(from).length;
+      details.sizeLimitsStatus = (await eta.rest('GET', '/context-files/size-limits')).status;
+      assert(details.sizeLimitReads === 0 && details.sizeLimitsStatus === 404, 'the phone reads no limits; size-limits is gone (AC-003)', details);
+      assert(lines.length === 0, 'no line for either file (REQ-001)', details);
       assert(uploads.length === 2 && uploads.every(u => u.status === 200), 'two uploads, each answered 200', details);
       assert(credentialHeaders.every(h => h && /^Bearer \S+$/.test(h)) && addresses.every(a => !/token|credential|access_token/i.test(a)), 'the phone credential in the Authorization header, never in the address', details);
       assert(JSON.stringify(details.draftSizes) === JSON.stringify([['large-deck-600mib.pptx', 600 * MiB], ['large-film-3gib.mp4', 3072 * MiB]]), 'the node holds both drafts whole (AC-001)', details);

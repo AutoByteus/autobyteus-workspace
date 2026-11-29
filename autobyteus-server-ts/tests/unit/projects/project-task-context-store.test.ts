@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import type { MultipartFile } from "@fastify/multipart";
+import fsSync from "node:fs";
 import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
 import { ProjectStore } from "../../../src/projects/stores/project-store.js";
 import { ProjectService } from "../../../src/projects/services/project-service.js";
@@ -12,10 +13,9 @@ import { ProjectTaskContextStore } from "../../../src/projects/context/project-t
 import { ProjectsLayout } from "../../../src/projects/stores/projects-layout.js";
 import { CONTEXT_FILE_DRAFT_TTL_MS } from "../../../src/context-files/domain/context-file-upload-policy.js";
 import { withTaskRunResources } from "../../helpers/task-run-resources.js";
-import { UnsupportedContextFileTypeError } from "../../../src/context-files/domain/context-file-upload-errors.js";
-import { defaultContextFileSizeLimits, setContextFileSizeLimits } from "../../helpers/context-file-size-limits.js";
-const upload = (text = "hello", mimetype = "text/plain", truncated = false): MultipartFile => ({
-  filename: "note.txt", mimetype, file: Object.assign(Readable.from([Buffer.from(text)]), {truncated}),
+import { ContextFileDiskFullError, UnsupportedContextFileTypeError } from "../../../src/context-files/domain/context-file-upload-errors.js";
+const upload = (text = "hello", mimetype = "text/plain"): MultipartFile => ({
+  filename: "note.txt", mimetype, file: Object.assign(Readable.from([Buffer.from(text)]), {truncated: false}),
 }) as unknown as MultipartFile;
 describe("Task-owned context transaction", () => {
   let root: string, layout: ProjectsLayout, store: ProjectStore, context: ProjectTaskContextStore, projects: ProjectService, tasks: ProjectTaskService, drafts: ProjectTaskContextDrafts, projectId: string;
@@ -32,10 +32,28 @@ describe("Task-owned context transaction", () => {
   afterEach(async () => { vi.restoreAllMocks(); await fs.rm(root, {recursive: true, force: true}); });
   const save = async () => {
     const draft = await drafts.beginContextDraft(projectId);
-    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload(), defaultContextFileSizeLimits);
+    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload());
     const task = await tasks.createTask({projectId, title: "Saved", description: "Saved", contextDraft: {draftId: draft.draftId, storedFilenames: [file.storedFilename]}});
     return {task, draft, file};
   };
+  // autobyteus-673: a full disk reaches the route as its own error (507), not as TASK_CONTEXT_INVALID, and leaves no file.
+  it("passes a full disk through as ContextFileDiskFullError and keeps no part of the file in the draft", async () => {
+    const draft = await drafts.beginContextDraft(projectId);
+    const createWriteStream = fsSync.createWriteStream.bind(fsSync);
+    vi.spyOn(fsSync, "createWriteStream").mockImplementation(((filePath: string, options: unknown) => {
+      const stream = createWriteStream(filePath, options as never);
+      const full = Object.assign(new Error("ENOSPC: no space left on device, write"), {code: "ENOSPC"});
+      stream._write = (_chunk, _encoding, callback) => callback(full);
+      stream._writev = (_chunks, callback) => callback(full);
+      return stream;
+    }) as never);
+    const error = await drafts.uploadContextFile(projectId, draft.draftId, upload("no room")).catch((e) => e);
+    expect(error).toBeInstanceOf(ContextFileDiskFullError);
+    vi.restoreAllMocks();
+    const dir = layout.draftDir(projectId, draft.draftId);
+    expect((await fs.readdir(dir)).filter((name) => name.startsWith("ctx_"))).toEqual([]);
+  });
+
   it("copies real bytes, persists metadata only, projects restart references and retains on Done", async () => {
     const {task} = await save();
     const file = task.contextFiles[0]!;
@@ -52,7 +70,7 @@ describe("Task-owned context transaction", () => {
   it("Cancel touches only draft copies; explicit edit removal deletes saved copies after commit", async () => {
     const {task} = await save();
     const draft = await drafts.beginContextDraft(projectId, task.taskId);
-    await drafts.uploadContextFile(projectId, draft.draftId, upload("discard"), defaultContextFileSizeLimits);
+    await drafts.uploadContextFile(projectId, draft.draftId, upload("discard"));
     await drafts.discardContextDraft(projectId, draft.draftId);
     const saved = task.contextFiles[0]!;
     expect(await fs.readFile(saved.localPath!, "utf8")).toBe("hello");
@@ -66,11 +84,9 @@ describe("Task-owned context transaction", () => {
     await expect(drafts.readSavedContextFile(projectId, other.taskId, file.storedFilename)).rejects.toMatchObject({code: "TASK_CONTEXT_NOT_FOUND"});
     await expect(drafts.readSavedContextFile(projectId, task.taskId, "../note.txt")).rejects.toMatchObject({code: "TASK_CONTEXT_NOT_FOUND"});
     const draft = await drafts.beginContextDraft(projectId, other.taskId);
-    const added = await drafts.uploadContextFile(projectId, draft.draftId, upload(), defaultContextFileSizeLimits);
+    const added = await drafts.uploadContextFile(projectId, draft.draftId, upload());
     await expect(tasks.updateTask({projectId, taskId: task.taskId, contextChanges: {draftId: draft.draftId, addStoredFilenames: [added.storedFilename]}})).rejects.toMatchObject({code: "TASK_CONTEXT_INVALID"});
-    await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "application/octet-stream"), defaultContextFileSizeLimits)).rejects.toBeInstanceOf(UnsupportedContextFileTypeError);
-    // A multipart-truncated upload happens only under a limit an owner set (autobyteus-673: none by default).
-    await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "text/plain", true), setContextFileSizeLimits)).rejects.toMatchObject({maxBytes: setContextFileSizeLimits.otherFileMaxBytes});
+    await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "application/octet-stream"))).rejects.toBeInstanceOf(UnsupportedContextFileTypeError);
     await fs.writeFile(path.join(root, "outside.txt"), "outside");
     await fs.unlink(file.localPath!); await fs.symlink(path.join(root, "outside.txt"), file.localPath!);
     await expect(drafts.readSavedContextFile(projectId, task.taskId, file.storedFilename)).rejects.toMatchObject({code: "TASK_CONTEXT_NOT_FOUND"});
@@ -79,7 +95,7 @@ describe("Task-owned context transaction", () => {
   it("preserves old bytes and original drafts after failure before metadata rename", async () => {
     const {task} = await save(); const old = task.contextFiles[0]!;
     const draft = await drafts.beginContextDraft(projectId, task.taskId);
-    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload("new"), defaultContextFileSizeLimits);
+    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload("new"));
     let commits = 0;
     const rename = vi.spyOn(fs, "rename");
     rename.mockImplementation(async (from, to) => { if (String(to) === layout.taskFile(projectId, task.taskId) && ++commits === 2) throw new Error("precommit failure"); return originalRename(from, to); });
@@ -92,7 +108,7 @@ describe("Task-owned context transaction", () => {
   });
   it("returns proven committed metadata even when subsequent lock finalization fails", async () => {
     const draft = await drafts.beginContextDraft(projectId);
-    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload("committed bytes"), defaultContextFileSizeLimits);
+    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload("committed bytes"));
     const originalUnlink = fs.unlink.bind(fs);
     const unlink = vi.spyOn(fs, "unlink").mockImplementation(async (file) => {
       if (String(file).endsWith(`${path.sep}task.json.lock`)) throw new Error("release failure");
@@ -106,7 +122,7 @@ describe("Task-owned context transaction", () => {
   it("expires draft files but never TTL-expires saved references", async () => {
     const {task} = await save(); const saved = task.contextFiles[0]!;
     const draft = await drafts.beginContextDraft(projectId, task.taskId);
-    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload(), defaultContextFileSizeLimits);
+    const file = await drafts.uploadContextFile(projectId, draft.draftId, upload());
     const draftPath = (await drafts.readDraftContextFile(projectId, draft.draftId, file.storedFilename)).filePath;
     const old = new Date(Date.now() - CONTEXT_FILE_DRAFT_TTL_MS - 1000);
     await fs.utimes(draftPath, old, old); await fs.utimes(saved.localPath!, old, old);

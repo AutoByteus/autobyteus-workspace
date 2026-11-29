@@ -301,6 +301,19 @@ describe("ServerSettingsService", () => {
     expect(mockConfig.setDurably).not.toHaveBeenCalled();
   });
 
+  // autobyteus-673 SR-004 (AC-002): the context-file size settings are gone; a stored value is an ordinary removable row.
+  it.each(["AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB", "AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB"])(
+    "lists a leftover %s value as an ordinary deletable custom setting (no size-limit setting is predefined)", (leftoverKey) => {
+      mockConfig.getConfigData.mockReturnValue({ [leftoverKey]: "25" });
+      mockConfig.delete.mockImplementation(() => undefined);
+      const service = new ServerSettingsService();
+      expect(service.getAvailableSettings().find((item) => item.key === leftoverKey)).toMatchObject({
+        value: "25", description: "Custom user-defined setting", isEditable: true, isDeletable: true,
+      });
+      expect(service.deleteSetting(leftoverKey)[0]).toBe(true);
+      expect(mockConfig.delete).toHaveBeenCalledWith(leftoverKey);
+    });
+
   it("lists a leftover remote AutoByteus host value as an ordinary deletable custom setting", () => {
     const leftoverKey = "AUTOBYTEUS_LLM_SERVER_HOSTS";
     mockConfig.getConfigData.mockReturnValue({ [leftoverKey]: "https://remote-llm.example.invalid:8000" });

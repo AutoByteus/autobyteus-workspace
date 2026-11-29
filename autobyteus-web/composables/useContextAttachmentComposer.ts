@@ -14,7 +14,6 @@ import type { DraftContextFileOwnerDescriptor } from '~/utils/contextFiles/conte
 import { resolveContextAttachmentUrl } from '~/utils/contextFiles/contextAttachmentUrl';
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport';
 import { createRandomId } from '~/utils/randomId';
-import { contextFileMaxBytesFor } from '~/utils/contextFiles/contextFileSizeLimits';
 import {
   ContextFileUploadError,
   failureOfUploadError,
@@ -153,7 +152,7 @@ export function useContextAttachmentComposer<TSubject>(options: {
   ): void => {
     for (const failure of failures) {
       const reason = failureOfUploadError(failure.error).reason;
-      if (reason === 'too_large' || reason === 'unsupported_type') continue;
+      if (reason === 'unsupported_type') continue;
       console.error(`Context file ${kind === 'upload_failed' ? 'upload' : 'removal'} failed for '${failure.fileName}':`, failure.error);
     }
     setAttachmentError(
@@ -345,27 +344,9 @@ export function useContextAttachmentComposer<TSubject>(options: {
     const draftOwner = target.draftOwner;
     const failedUploads: Array<{ fileName: string; error: unknown }> = [];
 
-    // One read of the node's current limits per pick; a file over its limit is refused here, before any byte is sent.
-    let uploadable = files;
-    try {
-      const limits = await contextFileUploadStore.readSizeLimits();
-      uploadable = [];
-      for (const file of files) {
-        const maxBytes = contextFileMaxBytesFor(file, limits);
-        // No limit (null): no pre-check; the node stays the authority.
-        if (maxBytes !== null && file.size > maxBytes) {
-          failedUploads.push({ fileName: file.name, error: new ContextFileUploadError({ reason: 'too_large', maxBytes }) });
-        } else {
-          uploadable.push(file);
-        }
-      }
-    } catch (error) {
-      reportFailure(target, 'upload_failed', files.map((file) => ({ fileName: file.name, error })));
-      return;
-    }
-
+    // No size limit (autobyteus-673 SR-004): every picked file is sent; the node's free disk is the bound (507).
     await Promise.all(
-      uploadable.map(async (file) => {
+      files.map(async (file) => {
         const type = inferContextAttachmentType(file);
         const key = buildUploadKey();
         const previewUrl = type === 'Image' ? URL.createObjectURL(file) : null;
