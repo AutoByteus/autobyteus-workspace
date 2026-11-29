@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 1
+- Review Round: 2 (round 1, CRR-004, reviewed API/E2E's cases). Round 2 reviews IR-003, a test-only Local Fix delivery asked for in DR-001 (commit `d106c8e634`, on delivery's `76e153d58e`).
 - Trigger: API/E2E round 2 (API-REV-002, commit `eae7623e82`) Pass on IR-002 (SR-004 and CR-001). The durable test changes are:
   - `d45e70e1f9` (round 1: BS-12, BS-13, CF-015, CF-016, MSP-123);
   - IR-002's edits to them (`7ceff600c2`);
@@ -10,7 +10,7 @@
 - Requirements / Design / Implementation records: read as context (SR-004; IR-001, IR-002)
 - Original Code Review Report: `code-review-report.md` (CRR-003 Pass)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
+- Current Code Review Revision ID: `CRR-005` (round 1: CRR-004)
 - Coverage Investigation / Execution Coverage Report / API/E2E Revision Record: read (API-REV-001 Fail, API-REV-002 Pass)
 - API/E2E Result: Pass, 96%
 - Prior unresolved test-review findings: none
@@ -45,9 +45,20 @@ None.
 
 None added. The held note (a tool's local copy on a full disk reads "could not be copied") stays with the Solution Designer.
 
+## Round 2 (CRR-005): IR-003, CTX-E2E-002
+
+- **Change:** `autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts`, CTX-E2E-002. It still listed `["over 25 MiB", huge, "TASK_CONTEXT_INVALID"]` among the tool's invalid cases, which SR-004 removed. That row is gone (rule 11), and the other invalid cases are untouched.
+- **The case now proves REQ-001 on the tool path:** the native tool attaches the old 25 MiB and one byte over it in one call, and the Task saves 26214400 and 26214401 bytes, `text/plain`. The fixture is renamed `oldLimit`. A stale "over-limit" comment in the writer spec is corrected.
+- **The search for the same pin (IMP-005):** server unit, integration, e2e and gated tests, `src`, `autobyteus-ts` tests, and the web specs and probes. The patterns covered `25 MiB`, `too_large`, `TOO_LARGE`, `MAX_MB`, `size-limits`, `maxBytes`, and the old texts. The remaining hits are intended (the new-behavior checks, the avatar route's own 25 MiB, unrelated limits).
+- **Evidence:** both e2e folders (`context-files`, `projects`) pass, 58 tests with the gated ones skipped; delivery's run had 1 failure.
+- **Re-run by me:** the boundaries e2e and the writer spec, 2 files and 26 tests passed.
+- **Review gap I own:** CRR-003's removal sweep searched symbol and route names, not behavior pins like a "25 MiB" refusal in an e2e case list. Its tool path (S-5) was reviewed in code, not by running the projects e2e folder.
+- **Result:** Pass.
+
 ## Latest Authoritative Result
 
-- Result: `Pass`
+- Result: `Pass` (round 2, CRR-005)
+- Round 1 result: `Pass` (CRR-004)
 - Changed durable test paths reviewed: the built-server e2e (BS-12, BS-13), the composer probe (CF-015, CF-016), and `mobile-task-context-tool-cases.mjs` (MSP-123) with its registration
 - Unresolved finding IDs: None
 - Recommended Recipient: `/delivery_engineer`

@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002: SR-004 and CR-001) | Fail | Pass | CR-001 (resolved) |
 | CRR-004 | `api-e2e-test-review-report.md` | API/E2E test-code review (API-REV-002 Pass) | Pass (CRR-003) | Pass | None |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review, round 2 (IR-003, delivery DR-001's Local Fix) | Pass (CRR-004) | Pass | None |
 
 ## Revision Entries
 
@@ -133,3 +134,32 @@ None.
 - Remaining risks or uncertainty:
   - the full-disk proof is macOS-only;
   - the local-copy message note stays with the Solution Designer.
+
+### CRR-005: test-code review of IR-003 (Pass)
+
+- Canonical review report updated: `tickets/in-progress/context-file-limit-673/api-e2e-test-review-report.md` ("Round 2")
+- Review entry point and round: test-code review, round 2
+- Review scope: `N/A` (test review) of `d106c8e634` (`project-task-boundaries.e2e.test.ts` CTX-E2E-002; a writer-spec comment)
+- Triggering role, report path, and finding or scenario IDs: implementation engineer (IR-003, on delivery DR-001's request); IMP-005
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: as in `design-review-report.md`
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass (CRR-004)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The stale refusal row is removed (rule 11), and the case now proves no limit on the tool path (25 MiB and 25 MiB + 1 copied whole).
+  - The implementer searched the whole tree for the same pin, by behavior as well as name.
+  - My re-run: 26 tests passed.
+- **Review gap I own:** CRR-003 swept names but not behavior pins in e2e case lists, and did not run the projects e2e folder.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer` (DR-002)
+- Remaining risks or uncertainty: as in CRR-004.
