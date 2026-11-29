@@ -19,3 +19,24 @@
   - `IMP-002-checks.md`;
   - `IMP-003-e2e-and-probes.md`, with its JSON and screenshots.
 - Classification unchanged: Medium / High. Next: `/code_reviewer`.
+
+## IR-002 (2026-11-29) — SR-004 and Local Fix CR-001
+
+- **Trigger:**
+  - SR-004 (`82693fcd0b`, the founder: "In general I don't need this limitation"): no size limit and no setting.
+  - CRR-002 CR-001 (API/E2E F-1, `d45e70e1f9`): a full disk on the Project Task upload answered 400.
+- **SR-004:**
+  - removed: the settings, the per-type limits, the 413s, the tools' size checks, the `size-limits` route, and the web
+    limits, pre-checks and `too_large`;
+  - kept: one explicit `CONTEXT_FILE_MULTIPART_FILE_SIZE = Infinity`, the 507 and its drain, and `disk_full`;
+  - texts and docs as SR-004 says;
+  - tests of the removed behavior removed (rule 11); AC-002 and AC-003 cases added.
+- **CR-001:** the store re-throws `ContextFileDiskFullError`; a new store-level spec over the real store. BS-13 and
+  CF-016 pass on a real full volume.
+- **One slip, caught and fixed before the commit:** my CF-014 rewrite first removed API/E2E's helpers that sat between
+  CF-014 and CF-015 (`sparseFile`, `freeBytes`, `sampleRss`, `filesWithSizes`). CF-016 then failed with "sparseFile is
+  not defined". I restored them verbatim from `d45e70e1f9`. A diff against their commit shows only my intended hunks.
+- **Evidence:** `evidence/implementation/IMP-004-sr004-and-cr001.md`, its JSON and screenshots.
+- **Classification:** SR-004 Medium / Low. Next: `/code_reviewer`, for the whole SR-004 delta (CR-001's origin), as the
+  reviewer asked.
+

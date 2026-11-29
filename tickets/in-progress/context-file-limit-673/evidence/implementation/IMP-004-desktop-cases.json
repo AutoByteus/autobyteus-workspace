@@ -1,0 +1,69 @@
+{
+  "cases": {
+    "CF-013": {
+      "result": "Pass",
+      "description": "No size limit: no limits read; progress and cancel on a throttled upload; retry attaches",
+      "details": {
+        "progressSeen": 1,
+        "stored": [
+          "ctx_94f9deaa7085__clip-big.mp4"
+        ],
+        "uploadRequests": 3,
+        "sizeLimitRequests": 0,
+        "net": [
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "status": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/rest/drafts/agent-runs/release_notes_writer_b95c_8bec5bf7b0d648eb9ee21e71be267397/context-files/ctx_94f9deaa7085__clip-big.mp4",
+            "status": 204
+          }
+        ]
+      }
+    },
+    "CF-014": {
+      "result": "Pass",
+      "description": "Server Settings page: an old size key is an ordinary custom row and changes nothing; the open composer sends both files (zh-CN)",
+      "details": {
+        "listedAtStart": false,
+        "row": "AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB Custom user-defined setting ",
+        "removable": true,
+        "sent": 2,
+        "lines": []
+      }
+    },
+    "CF-016": {
+      "result": "Pass",
+      "description": "A real full disk (64 MiB volume): the composer (en, zh-CN) and the Task editor show the disk-full line; nothing left (autobyteus-673 AC-005)",
+      "details": {
+        "enLine": "Couldn't attach doc-100m.pdf: the node has no free disk space for this file.",
+        "enUpload": {
+          "method": "POST",
+          "path": "/rest/context-files/upload",
+          "status": 507
+        },
+        "enCount": 0,
+        "leftOnVolume": [],
+        "zhLine": "\u65e0\u6cd5\u9644\u52a0 doc-100m.pdf\uff1a\u8282\u70b9\u6ca1\u6709\u8db3\u591f\u7684\u78c1\u76d8\u7a7a\u95f4\u5b58\u653e\u6b64\u6587\u4ef6\u3002",
+        "taskLine": "Couldn't attach doc-100m.pdf: the node has no free disk space for this file.",
+        "taskUploads": [
+          507
+        ],
+        "taskLeft": []
+      }
+    }
+  }
+}

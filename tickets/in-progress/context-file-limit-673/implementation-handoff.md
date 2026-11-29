@@ -13,7 +13,46 @@ Paths are relative to the ticket folder `<worktree>/tickets/in-progress/context-
 
 ## Summary
 
-**Implementation Complete, IR-001.** Ready for code review; this is not runtime acceptance or delivery.
+**Implementation Complete, IR-002.** This round is SR-004 (the founder: no size limit and no setting) plus Local Fix
+CR-001 (CRR-002, from API/E2E F-1). Ready for code review of the whole SR-004 delta, as the reviewer asked; this is not
+runtime acceptance or delivery. **IR-002 supersedes the IR-001 description below wherever they differ.** The sections
+after this summary describe IR-001 (limits that an owner could set) and are kept for history.
+
+**IR-002 in brief.** Evidence: `evidence/implementation/IMP-004-sr004-and-cr001.md`.
+- **Removed:**
+  - the two size settings (module and registrations);
+  - `ContextFileSizeLimits`, `contextFileMaxBytesFor`, `contextFileUploadCapBytes`, `ContextFileTooLargeError` and both
+    413s;
+  - the tools' size checks;
+  - `GET /rest/context-files/size-limits` (now 404);
+  - the web limits module, both pre-checks, `readSizeLimits` and `sizeLimits`, the `too_large` reason and its message;
+  - the demo's `size-limits` route;
+  - the "Context File Size Limits" docs section.
+- **Kept:**
+  - `CONTEXT_FILE_MULTIPART_FILE_SIZE = Number.POSITIVE_INFINITY`, passed explicitly by both routes (AR-001);
+  - the 507 with its drain and cleanup;
+  - the composition comment;
+  - the web `disk_full` reason and message.
+- **Texts:**
+  - the tools read "Same file types as the app; no size limit";
+  - the docs and GLOSSARY read "no size limit; the node's free disk is the bound; a full disk answers 507";
+  - a stored value of an old key is an ordinary removable custom setting.
+- **CR-001:** `ProjectTaskContextStore.upload` re-throws `ContextFileDiskFullError`, so the Project Task route answers
+  507 instead of 400 `TASK_CONTEXT_INVALID`. There is a new store spec over the real store with an ENOSPC write. BS-13
+  and CF-016 are green.
+- **Tests of the removed behavior were removed (rule 11).** These cases were added: AC-002 (either key set: still
+  accepted; not predefined) and AC-003 (404; nothing requests the route).
+- **Validation:**
+  - red against `7d1dc4bd50`: server 28 and web 22 cases fail there;
+  - server unit 9292 passed; whole integration 532; built-server E2E 11 of 11 with both gates; web nuxt 6384;
+    electron 543;
+  - guards, audit, contract-dist and the demo coverage check pass;
+  - phone MSP-53/55/122 and desktop CF-013/014/016 pass.
+- **For API/E2E:**
+  - CF-015 (theirs) still asserts null `size-limits` and needs that line changed;
+  - MSP-123's set-limit half, as they said.
+- **Classification:** SR-004 is Medium / Low. CR-001 came from the code reviewer, who asked that the next code review
+  cover SR-004's whole delta, so this goes to `/code_reviewer`.
 
 A context file has no size limit unless the node's owner sets one, on the desktop and the phone:
 - the published limits say so with `null`;
