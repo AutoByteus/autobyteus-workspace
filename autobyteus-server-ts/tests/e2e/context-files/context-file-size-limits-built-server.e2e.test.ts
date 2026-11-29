@@ -22,6 +22,10 @@
 //         composition's multipart registration: an omitted route cap would stop it at 1 MiB, AR-001)
 //   BS-09 an owner sets the other-file limit to 100 MiB through GraphQL: 99 MiB accepted, 101 MiB refused 413; the
 //         setting saved empty, 101 MiB is accepted, with no restart (AC-002, DEC-004)
+//   BS-12 the Project Task context upload (`/rest/projects/:id/task-context-drafts/:draft/context-files`) under the
+//         default settings: a 40 MiB `.pptx` is accepted and stored whole in the draft (its own route cap, AR-001); a set
+//         limit refuses in the route's `{error:{code,maxBytes}}` envelope, and saved empty it accepts again (autobyteus-673
+//         API/E2E: AC-001, AC-002 on the second upload route)
 // Gated: RUN_LARGE_CONTEXT_FILE_E2E=1 adds
 //   BS-10 under the default settings a 600 MiB `.pptx`-typed file and a 3 GiB video stream through; the server's RSS
 //         stays bounded (sampled every 50 ms) and each stored file has the sent size and SHA-256 (autobyteus-673
@@ -29,6 +33,9 @@
 // Gated: RUN_DISK_FULL_CONTEXT_FILE_E2E=1 on macOS adds
 //   BS-11 the node's data folder on a 64 MiB disk image (hdiutil): a 100 MiB document answers 507
 //         `CONTEXT_FILE_DISK_FULL`, nothing is left, and the node then accepts a small file (autobyteus-673 AC-005).
+//   BS-13 the same volume, a Project Task context draft: a 100 MiB document answers 507 in the route's
+//         `{error:{code,message}}` envelope, the draft keeps no part of it, and a small file is then accepted
+//         (autobyteus-673 API/E2E: AC-005 on the second upload route).
 // Run (clean environment, built server current):
 //   pnpm -C autobyteus-server-ts build
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -146,6 +153,37 @@ const setSetting = async (url: string, key: string, value: string) =>
   (await executeGraphql<{ updateServerSetting: string }>(url,
     `mutation($key:String!,$value:String!){ updateServerSetting(key:$key,value:$value) }`, { key, value })).updateServerSetting;
 const PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+/** Every file under `dir`, recursively, with its size (a missing folder is empty). */
+const filesUnder = (dir: string): Array<{ file: string; size: number }> => {
+  const found: Array<{ file: string; size: number }> = [];
+  const walk = (d: string) => {
+    let entries: fs.Dirent[] = [];
+    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) walk(full); else found.push({ file: path.relative(dir, full), size: fs.statSync(full).size });
+    }
+  };
+  walk(dir);
+  return found;
+};
+/** A Project and a Task context draft on `url`: the upload path and the draft's folder under the data root. */
+const projectDraft = async (url: string, runtimeRoot: string, name: string) => {
+  const projectId = (await executeGraphql<{ createProject: { projectId: string } }>(url,
+    `mutation($i:CreateProjectInput!){ createProject(input:$i){ projectId } }`, { i: { name } })).createProject.projectId;
+  const begun = await fetch(`${url}/rest/projects/${encodeURIComponent(projectId)}/task-context-drafts`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+  expect(begun.status).toBe(200);
+  const { draftId } = await begun.json() as { draftId: string };
+  expect(typeof draftId).toBe("string");
+  return {
+    projectId, draftId,
+    uploadPath: `/rest/projects/${encodeURIComponent(projectId)}/task-context-drafts/${encodeURIComponent(draftId)}/context-files`,
+    draftDir: path.join(runtimeRoot, "projects", projectId, "drafts", draftId),
+  };
+};
+/** The draft's stored context files (not its manifest). */
+const draftContextFiles = (draftDir: string) => filesUnder(draftDir).filter((f) => !/(^|\/)manifest\.json$/.test(f.file));
 /** Free bytes on the volume holding `dir`. */
 const freeBytes = (dir: string): number => { const stat = fs.statfsSync(dir); return stat.bavail * stat.bsize; };
 
@@ -323,6 +361,27 @@ describe("context-file size limits on the built server (default settings: no lim
     for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
   }, 240_000);
 
+  it("BS-12: the Project Task context upload has no limit by default (40 MiB stored whole); a set limit refuses in its envelope; saved empty, no limit", async () => {
+    const draft = await projectDraft(url, target.runtimeRoot, "BS-12 Project");
+    const deck = await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 40 * MiB, filename: "deck.pptx", type: PPTX, hash: true });
+    expect(deck.status, deck.body.slice(0, 300)).toBe(200);
+    const stored = draftContextFiles(draft.draftDir);
+    expect(stored.map((f) => f.size)).toEqual([40 * MiB]);
+    const storedHash = createHash("sha256").update(fs.readFileSync(path.join(draft.draftDir, stored[0]!.file))).digest("hex");
+    expect(storedHash).toBe(deck.sha256);
+    expect(await setSetting(url, OTHER_KEY, "10")).toMatch(/updated|saved|success/i);
+    expect((await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 9 * MiB, filename: "nine.pptx", type: PPTX })).status).toBe(200);
+    const over = await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 11 * MiB, filename: "eleven.pptx", type: PPTX });
+    expect(over.status).toBe(413);
+    expect(over.json).toMatchObject({ error: { code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 10 * MiB } });
+    expect(draftContextFiles(draft.draftDir).map((f) => f.size).sort((a, b) => a - b)).toEqual([9 * MiB, 40 * MiB]);
+    expect(await setSetting(url, OTHER_KEY, "")).toMatch(/updated|saved|success/i);
+    expect((await streamUpload(server.port, { urlPath: draft.uploadPath, bytes: 11 * MiB, filename: "eleven.pptx", type: PPTX })).status).toBe(200);
+    const discarded = await fetch(`${url}${draft.uploadPath.replace(/\/context-files$/, "")}`, { method: "DELETE" });
+    expect(discarded.status).toBe(204);
+    expect(draftContextFiles(draft.draftDir)).toEqual([]);
+  }, 240_000);
+
   const sampleRss = (pid: number) => {
     const samples: number[] = [];
     const timer = setInterval(() => {
@@ -395,5 +454,19 @@ describe.skipIf(process.platform !== "darwin" || !process.env.RUN_DISK_FULL_CONT
     const small = await streamUpload(server.port, { bytes: MiB, filename: "small.pdf", type: "application/pdf" });
     expect(small.status).toBe(200);
     expect((await getJson(`http://127.0.0.1:${server.port}/rest/health`)).status).toBe(200);
+  }, 300_000);
+
+  it("BS-13: on the same full volume a Project Task context draft answers 507 in its envelope, keeps nothing, and then accepts a small file", async () => {
+    expect(server, "BS-11 started the node on the volume").toBeTruthy();
+    const url = `http://127.0.0.1:${server!.port}`;
+    const draft = await projectDraft(url, target!.runtimeRoot, "BS-13 Project");
+    const full = await streamUpload(server!.port, { urlPath: draft.uploadPath, bytes: 100 * MiB, filename: "big.pdf", type: "application/pdf" });
+    expect(full.status, full.body.slice(0, 400)).toBe(507);
+    expect(full.json).toEqual({ error: { code: "CONTEXT_FILE_DISK_FULL", message: "The node has no free disk space for this file." } });
+    expect(draftContextFiles(draft.draftDir)).toEqual([]);
+    const small = await streamUpload(server!.port, { urlPath: draft.uploadPath, bytes: MiB, filename: "small.pdf", type: "application/pdf" });
+    expect(small.status).toBe(200);
+    expect(draftContextFiles(draft.draftDir).map((f) => f.size)).toEqual([MiB]);
+    expect((await getJson(`${url}/rest/health`)).status).toBe(200);
   }, 300_000);
 });
