@@ -155,7 +155,15 @@ describe('Task draft ordinary authoring lifetime', () => {
       expect(client.upload).toHaveBeenCalledTimes(1)
       expect(client.upload.mock.calls[0][1].name).toBe('ok.mp4')
       expect(draft.files.value).toEqual([file])
-      expect(draft.error.value).toBe('无法附加 a.mp4：文件超过 2 GB 大小限制。 无法附加 b.pdf：文件超过 25 MB 大小限制。')
+      expect(draft.error.value).toBe('无法附加 a.mp4：文件超过此节点设置的 2 GB 限制（设置 → 服务器设置）。 无法附加 b.pdf：文件超过此节点设置的 25 MB 限制（设置 → 服务器设置）。')
+      wrapper.unmount()
+    })
+    it('no limit set (null): uploads a file of any size, with no message (autobyteus-673)', async () => {
+      client.sizeLimits.mockResolvedValue({otherFileMaxBytes: null, audioVideoMaxBytes: null, audioVideoMimeTypes: ['video/mp4']})
+      const {wrapper, draft} = setup()
+      await draft.addFiles([sized('film.mp4', 'video/mp4', 3 * 1024 * MB), sized('deck.pdf', 'application/pdf', 600 * MB)])
+      expect(client.upload).toHaveBeenCalledTimes(2)
+      expect(draft.error.value).toBeFalsy()
       wrapper.unmount()
     })
     it('starts no draft when every file is refused', async () => {
@@ -163,11 +171,11 @@ describe('Task draft ordinary authoring lifetime', () => {
       await draft.addFiles([sized('a.pdf', 'application/pdf', 30 * MB)])
       expect(client.begin).not.toHaveBeenCalled()
       expect(client.upload).not.toHaveBeenCalled()
-      expect(draft.error.value).toBe("Couldn't attach a.pdf: over the 25 MB size limit.")
+      expect(draft.error.value).toBe("Couldn't attach a.pdf: over the 25 MB limit set on this node (Settings → Server Settings).")
       wrapper.unmount()
     })
     it.each([
-      [new ContextFileUploadError({reason: 'too_large', maxBytes: 1572864000}), "Couldn't attach a.txt: over the 1.5 GB size limit."],
+      [new ContextFileUploadError({reason: 'too_large', maxBytes: 1572864000}), "Couldn't attach a.txt: over the 1.5 GB limit set on this node (Settings → Server Settings)."],
       [new ContextFileUploadError({reason: 'unsupported_type'}), "Couldn't attach a.txt: this file type isn't supported."],
       [new ContextFileUploadError({reason: 'interrupted'}), "Couldn't attach a.txt: the upload was interrupted. Check your connection and try again."],
       [new Error('Task context request failed.'), "Couldn't attach a.txt."],

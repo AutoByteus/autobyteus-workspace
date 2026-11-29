@@ -1,6 +1,9 @@
 // Context-file upload limits over real HTTP (autobyteus-workspace-6): per-type limits, typed refusals, the size-limits
 // read, the writer's drain of an over-limit file, and cleanup after refusal and abort.
-// The multipart plugin is registered without limits, as `build-studio-server.ts` does; each route passes its own.
+// The multipart plugin is registered without limits, as `build-studio-server.ts` does: its own file limit is then the
+// app's body limit, 1 MiB, so each route must pass its own `limits.fileSize` (Infinity for no cap; autobyteus-673 AR-001).
+// autobyteus-673: no limit unless an owner sets one: 2 MiB and 40 MiB documents under the default settings, a set cap
+// at 100 MiB (99 accepted, 101 refused) and unset again, null published limits, and a full disk (507) on both routes.
 // Cases: P1 (26 MiB video accepted by default), AC-002/003 at-limit and one-over for both file kinds on both read paths
 // (multipart truncation and the writer's drain), setting override without restart (AC-004), the 415 refusal, owner-field
 // errors, abort (P3), memory (AC-015), the Project Task route mapping (AC-012), `/upload-file` unchanged (AC-013).
@@ -44,6 +47,20 @@ import {
   CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY, CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY,
 } from "../../../../src/config/context-file-size-limit-settings.js";
 import { MiB } from "../../../helpers/context-file-size-limits.js";
+
+/** Makes the next context-file write find the disk full after its first bytes (the file exists, then ENOSPC). */
+const diskFullAfterFirstWrite = () => {
+  const createWriteStream = fs.createWriteStream.bind(fs);
+  return vi.spyOn(fs, "createWriteStream").mockImplementation(((filePath: string, options: unknown) => {
+    const stream = createWriteStream(filePath, options as never);
+    const write = stream._write.bind(stream);
+    let writes = 0;
+    const full = Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" });
+    stream._write = (chunk, encoding, callback) => { writes += 1; if (writes > 1) callback(full); else write(chunk, encoding, callback); };
+    stream._writev = (_chunks, callback) => callback(full);
+    return stream;
+  }) as never);
+};
 
 const boundary = "----limits-boundary";
 const draftOwner = { kind: "agent_draft", draftRunId: "draft-limits" };
@@ -108,7 +125,36 @@ describe("context-file upload limits over real HTTP", () => {
     await app.register(registerProjectTaskContextRoutes, { prefix: "/rest" });
     await app.listen({ port: 0 }); port = (app.server.address() as { port: number }).port;
   });
-  afterEach(async () => { await app.close().catch(() => undefined); fs.rmSync(tempDir, { recursive: true, force: true }); });
+  afterEach(async () => { vi.restoreAllMocks(); await app.close().catch(() => undefined); fs.rmSync(tempDir, { recursive: true, force: true }); });
+
+  // autobyteus-673 AR-001 (REQ-001): through the registered plugin, under the default settings (no limit). With the
+  // route's cap omitted the plugin would stop each file at 1 MiB; with Infinity both files are stored whole.
+  it.each([
+    ["a 2 MiB document", 2 * MiB, "deck.pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+    ["a 40 MiB document", 40 * MiB, "report.pdf", "application/pdf"],
+  ])("default settings: %s is accepted and its bytes are on disk (autobyteus-673 AR-001)", async (_name, bytes, filename, type) => {
+    const result = await upload({ bytes, filename, type });
+    expect(result.status).toBe(200);
+    expect(draftFiles().map((f) => fs.statSync(f).size)).toEqual([bytes]);
+  }, 60_000);
+
+  it("a set cap of 100 MiB accepts 99 MiB and refuses 101 MiB; unset again, 101 MiB is accepted without a restart (AC-002)", async () => {
+    set(undefined, 100);
+    expect((await upload({ bytes: 99 * MiB, filename: "a.pdf", type: "application/pdf" })).status).toBe(200);
+    const over = await upload({ bytes: 101 * MiB, filename: "b.pdf", type: "application/pdf" });
+    expect(over).toMatchObject({ status: 413, json: { code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 100 * MiB } });
+    expect(draftFiles().map((f) => fs.statSync(f).size)).toEqual([99 * MiB]);
+    set();
+    expect((await upload({ bytes: 101 * MiB, filename: "c.pdf", type: "application/pdf" })).status).toBe(200);
+    expect(draftFiles().map((f) => fs.statSync(f).size).sort((a, b) => a - b)).toEqual([99 * MiB, 101 * MiB]);
+  }, 120_000);
+
+  it("a full disk answers 507 CONTEXT_FILE_DISK_FULL and leaves no file (autobyteus-673 AC-005)", async () => {
+    diskFullAfterFirstWrite();
+    const result = await upload({ bytes: 8 * MiB, filename: "full.pdf", type: "application/pdf" });
+    expect(result).toMatchObject({ status: 507, json: { code: "CONTEXT_FILE_DISK_FULL", detail: "The node has no free disk space for this file." } });
+    expect(draftFiles()).toEqual([]);
+  }, 60_000);
 
   it("P1: a 26 MiB video is accepted with the default limits and stored whole (AC-001, AC-002)", async () => {
     const result = await upload({ bytes: 26 * MiB });
@@ -117,7 +163,8 @@ describe("context-file upload limits over real HTTP", () => {
     expect(draftFiles().map((f) => fs.statSync(f).size)).toEqual([26 * MiB]);
   }, 60_000);
 
-  it("a 26 MiB document is refused with 413 CONTEXT_FILE_TOO_LARGE and the 25 MiB limit, nothing left, closes promptly (AC-003, P4/P5)", async () => {
+  it("a 26 MiB document is refused with 413 CONTEXT_FILE_TOO_LARGE and the 25 MiB limit set, nothing left, closes promptly (AC-003, P4/P5)", async () => {
+    set(undefined, 25);
     const result = await upload({ bytes: 26 * MiB, filename: "report.pdf", type: "application/pdf" });
     expect(result.status).toBe(413);
     expect(result.json).toEqual({ code: "CONTEXT_FILE_TOO_LARGE", detail: "Uploaded file is too large.", maxBytes: 25 * MiB });
@@ -190,14 +237,16 @@ describe("context-file upload limits over real HTTP", () => {
     expect((peak - base) / MiB).toBeLessThan(150);
   }, 120_000);
 
-  it("GET /context-files/size-limits publishes the current limits and the audio/video types (AC-004, AC-005)", async () => {
+  it("GET /context-files/size-limits publishes the current limits (null for none) and the audio/video types (AC-004, AC-005; autobyteus-673 AC-003)", async () => {
     const read = async () => (await app.inject({ method: "GET", url: "/rest/context-files/size-limits" })).json();
     const first = await read();
-    expect(first).toEqual({ otherFileMaxBytes: 25 * MiB, audioVideoMaxBytes: 2048 * MiB, audioVideoMimeTypes: expect.any(Array) });
+    expect(first).toEqual({ otherFileMaxBytes: null, audioVideoMaxBytes: null, audioVideoMimeTypes: expect.any(Array) });
     expect(first.audioVideoMimeTypes).toEqual(expect.arrayContaining(["video/mp4", "video/quicktime", "audio/mpeg"]));
     expect(first.audioVideoMimeTypes).not.toContain("image/png");
     set(100, 30);
     expect(await read()).toMatchObject({ otherFileMaxBytes: 30 * MiB, audioVideoMaxBytes: 100 * MiB });
+    set(undefined, 30);
+    expect(await read()).toMatchObject({ otherFileMaxBytes: 30 * MiB, audioVideoMaxBytes: null });
   });
 
   describe("Project Task upload route (AC-012)", () => {
@@ -206,12 +255,22 @@ describe("context-file upload limits over real HTTP", () => {
 
     it("accepts a 26 MiB video and answers 413 / 415 in its own error envelope, closing promptly", async () => {
       expect((await taskUpload({ bytes: 26 * MiB })).status).toBe(200);
+      set(undefined, 25);
       const tooLarge = await taskUpload({ bytes: 26 * MiB, filename: "a.pdf", type: "application/pdf" });
       expect(tooLarge).toMatchObject({ status: 413, json: { error: { code: "CONTEXT_FILE_TOO_LARGE", message: expect.any(String), maxBytes: 25 * MiB } } });
       const unsupported = await taskUpload({ bytes: 5 * MiB, filename: "a.exe", type: "application/octet-stream" });
       expect(unsupported).toMatchObject({ status: 415, json: { error: { code: "CONTEXT_FILE_TYPE_UNSUPPORTED" } } });
       expect(filesUnder(projectTaskUploads.dir)).toHaveLength(1);
       await expectPromptClose();
+    }, 60_000);
+
+    it("default settings: a 26 MiB document is accepted; a full disk answers 507 in its own envelope and leaves no file (autobyteus-673)", async () => {
+      expect((await taskUpload({ bytes: 26 * MiB, filename: "a.pdf", type: "application/pdf" })).status).toBe(200);
+      expect(filesUnder(projectTaskUploads.dir).map((f) => fs.statSync(f).size)).toEqual([26 * MiB]);
+      diskFullAfterFirstWrite();
+      const full = await taskUpload({ bytes: 8 * MiB, filename: "full.pdf", type: "application/pdf" });
+      expect(full).toMatchObject({ status: 507, json: { error: { code: "CONTEXT_FILE_DISK_FULL", message: "The node has no free disk space for this file." } } });
+      expect(filesUnder(projectTaskUploads.dir)).toHaveLength(1);
     }, 60_000);
   });
 });

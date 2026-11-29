@@ -32,8 +32,9 @@ export function createProjectTaskContextClient(projectId: string, taskId?: strin
     const response = await fetchWithRemoteAccessCredential(url, init, credential)
     if (!response.ok) {
       const body = await response.json().catch(() => ({}))
-      // Only the upload route answers 413 / 415: its typed refusals, in this route group's `{error}` envelope.
-      if (response.status === 413 || response.status === 415) {
+      // Only the upload route answers 413 / 415 / 507 (a full disk, autobyteus-673): its typed refusals, in this route
+      // group's `{error}` envelope.
+      if (response.status === 413 || response.status === 415 || response.status === 507) {
         throw new ContextFileUploadError(contextFileUploadFailureFor({status: response.status, code: body.error?.code, maxBytes: body.error?.maxBytes}))
       }
       throw new Error(body.error?.message || body.detail || 'Task context request failed.')

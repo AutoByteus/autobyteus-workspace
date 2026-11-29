@@ -13,3 +13,15 @@ export class UnsupportedContextFileTypeError extends Error {
     this.name = "UnsupportedContextFileTypeError";
   }
 }
+
+/** An upload the node's disk had no room for (`ENOSPC`, or a full quota `EDQUOT`); its partial file is removed. */
+export class ContextFileDiskFullError extends Error {
+  constructor(readonly causeCode: string) {
+    super("The node has no free disk space for this file.");
+    this.name = "ContextFileDiskFullError";
+  }
+}
+
+/** Whether a write failed because the disk (or the user's quota) is full. */
+export const isDiskFullError = (error: unknown): boolean =>
+  ["ENOSPC", "EDQUOT"].includes(String((error as NodeJS.ErrnoException | null)?.code ?? ""));

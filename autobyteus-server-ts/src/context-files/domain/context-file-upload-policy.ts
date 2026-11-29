@@ -33,20 +33,26 @@ export const allowedMimeTypes = new Set([
   "video/webm",
 ]);
 
-/** The per-type size limits of a context file, in bytes (see GLOSSARY.md "Context Files"). */
-export interface ContextFileSizeLimits { audioVideoMaxBytes: number; otherFileMaxBytes: number }
+/** The per-type size limits of a context file, in bytes; null is no limit (see GLOSSARY.md "Context Files"). */
+export interface ContextFileSizeLimits { audioVideoMaxBytes: number | null; otherFileMaxBytes: number | null }
 
 /** The accepted audio and video types: the files the audio/video limit covers. */
 export const audioVideoContextFileMimeTypes: readonly string[] = [...allowedMimeTypes]
   .filter((mimeType) => mimeType.startsWith("audio/") || mimeType.startsWith("video/"));
 
-/** The size limit that applies to a file of this type. */
-export const contextFileMaxBytesFor = (mimeType: string, limits: ContextFileSizeLimits): number =>
+/** The size limit that applies to a file of this type; null when none applies. */
+export const contextFileMaxBytesFor = (mimeType: string, limits: ContextFileSizeLimits): number | null =>
   audioVideoContextFileMimeTypes.includes(mimeType) ? limits.audioVideoMaxBytes : limits.otherFileMaxBytes;
 
-/** The multipart cap of an upload route: the larger limit; the writer enforces the file's own limit. */
+/**
+ * The multipart cap of an upload route: the larger limit, or `Number.POSITIVE_INFINITY` when either type has none; the
+ * writer enforces the file's own limit. Every multipart route passes it as `request.file({ limits: { fileSize } })`,
+ * never omitting it: `@fastify/multipart` otherwise caps a file at the app's body limit, 1 MiB (autobyteus-673 AR-001).
+ */
 export const contextFileUploadCapBytes = (limits: ContextFileSizeLimits): number =>
-  Math.max(limits.audioVideoMaxBytes, limits.otherFileMaxBytes);
+  limits.audioVideoMaxBytes === null || limits.otherFileMaxBytes === null
+    ? Number.POSITIVE_INFINITY
+    : Math.max(limits.audioVideoMaxBytes, limits.otherFileMaxBytes);
 
 /** The accepted MIME type of a local file, from its extension; null when the app does not accept that type. */
 export const contextFileMimeTypeForPath = (filePath: string): string | null => {

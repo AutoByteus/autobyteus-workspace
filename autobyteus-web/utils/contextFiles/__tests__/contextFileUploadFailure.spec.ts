@@ -19,6 +19,9 @@ describe('context-file upload failures', () => {
   it('maps a refusal to one reason: size with its limit, type, no response, anything else', () => {
     expect(contextFileUploadFailureFor({ status: 413, code: 'CONTEXT_FILE_TOO_LARGE', maxBytes: 25 * MB })).toEqual({ reason: 'too_large', maxBytes: 25 * MB });
     expect(contextFileUploadFailureFor({ status: 415, code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' })).toEqual({ reason: 'unsupported_type' });
+    // autobyteus-673 REQ-005: a full disk on the node.
+    expect(contextFileUploadFailureFor({ status: 507, code: 'CONTEXT_FILE_DISK_FULL' })).toEqual({ reason: 'disk_full' });
+    expect(contextFileUploadFailureFor({ status: 507 })).toEqual({ reason: 'other' });
     expect(contextFileUploadFailureFor({})).toEqual({ reason: 'interrupted' });
     for (const input of [
       { status: 413 }, // a proxy's own 413 carries no code
@@ -35,6 +38,7 @@ describe('context-file upload failures', () => {
     expect(contextFileUploadErrorFromAxios(axiosFailure(413, { code: 'CONTEXT_FILE_TOO_LARGE', detail: 'x', maxBytes: 5 * MB })).failure)
       .toEqual({ reason: 'too_large', maxBytes: 5 * MB });
     expect(contextFileUploadErrorFromAxios(axiosFailure(415, { code: 'CONTEXT_FILE_TYPE_UNSUPPORTED' })).failure).toEqual({ reason: 'unsupported_type' });
+    expect(contextFileUploadErrorFromAxios(axiosFailure(507, { code: 'CONTEXT_FILE_DISK_FULL', detail: 'x' })).failure).toEqual({ reason: 'disk_full' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(undefined)).failure).toEqual({ reason: 'interrupted' });
     expect(contextFileUploadErrorFromAxios(axiosFailure(400, { detail: 'owner is required.' })).failure).toEqual({ reason: 'other' });
     expect(contextFileUploadErrorFromAxios(new Error('boom')).failure).toEqual({ reason: 'other' });

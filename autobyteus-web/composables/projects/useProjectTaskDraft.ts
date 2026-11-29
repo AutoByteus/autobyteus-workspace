@@ -61,6 +61,8 @@ export function useProjectTaskDraft(projectId: string, saved?: ProjectTask, init
         const limits = await client.sizeLimits()
         accepted = incoming.filter((file) => {
           const maxBytes = contextFileMaxBytesFor(file, limits)
+          // No limit (null): no pre-check; the node stays the authority.
+          if (maxBytes === null) return true
           if (file.size > maxBytes) failures.push({fileName: file.name, failure: {reason: 'too_large', maxBytes}})
           return file.size <= maxBytes
         })

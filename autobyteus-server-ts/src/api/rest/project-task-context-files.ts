@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { getProjectTaskContextDrafts } from "../../projects/services/project-task-context-drafts.js";
-import { ContextFileTooLargeError, UnsupportedContextFileTypeError } from "../../context-files/domain/context-file-upload-errors.js";
+import { ContextFileDiskFullError, ContextFileTooLargeError, UnsupportedContextFileTypeError } from "../../context-files/domain/context-file-upload-errors.js";
 import { contextFileUploadCapBytes } from "../../context-files/domain/context-file-upload-policy.js";
 import { discardUploadedFile } from "../../context-files/services/context-file-upload-writer.js";
 import { resolveContextFileSizeLimits } from "../../config/context-file-size-limit-settings.js";
@@ -19,6 +19,7 @@ const guarded = async (reply: FastifyReply, operation: () => Promise<unknown>) =
   catch (e) {
     if (e instanceof ContextFileTooLargeError) return reply.code(413).send({error: {code: "CONTEXT_FILE_TOO_LARGE", message: e.message, maxBytes: e.maxBytes}});
     if (e instanceof UnsupportedContextFileTypeError) return reply.code(415).send({error: {code: "CONTEXT_FILE_TYPE_UNSUPPORTED", message: e.message}});
+    if (e instanceof ContextFileDiskFullError) return reply.code(507).send({error: {code: "CONTEXT_FILE_DISK_FULL", message: e.message}});
     if (e instanceof ProjectError) return reply.code(["PROJECT_NOT_FOUND", "TASK_NOT_FOUND", "TASK_CONTEXT_NOT_FOUND"].includes(e.code) ? 404 : 400).send({error: {code: e.code, message: e.message}});
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return reply.code(404).send({detail: "Task context was not found."});
     console.error("Task context operation failed.", e);

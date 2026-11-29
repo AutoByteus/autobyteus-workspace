@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const settings = vi.hoisted(() => ({ values: new Map<string, string>() }));
 vi.mock("../../../src/config/app-config-provider.js", () => ({
@@ -18,11 +18,23 @@ import {
 
 const MiB = 1024 * 1024;
 
-describe("context-file size limit settings (AC-004)", () => {
-  afterEach(() => settings.values.clear());
+describe("context-file size limit settings (AC-004; autobyteus-673 REQ-002)", () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => { warn = vi.spyOn(console, "warn").mockImplementation(() => undefined); });
+  afterEach(() => { settings.values.clear(); warn.mockRestore(); });
 
-  it("defaults to 25 MiB for other files and 2048 MiB for audio and video", () => {
-    expect(resolveContextFileSizeLimits()).toEqual({ otherFileMaxBytes: 25 * MiB, audioVideoMaxBytes: 2048 * MiB });
+  it("has no default: unset (or blank) means no limit for either type, logging nothing", () => {
+    expect(resolveContextFileSizeLimits()).toEqual({ otherFileMaxBytes: null, audioVideoMaxBytes: null });
+    settings.values.set(OTHER, "  "); settings.values.set(AUDIO_VIDEO, "");
+    expect(resolveContextFileSizeLimits()).toEqual({ otherFileMaxBytes: null, audioVideoMaxBytes: null });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("a set limit applies; unset again (no stored value) means no limit, without a restart (AC-002)", () => {
+    settings.values.set(OTHER, "100");
+    expect(resolveContextFileSizeLimits()).toEqual({ otherFileMaxBytes: 100 * MiB, audioVideoMaxBytes: null });
+    settings.values.delete(OTHER);
+    expect(resolveContextFileSizeLimits().otherFileMaxBytes).toBeNull();
   });
 
   it("reads a changed value at the next call (no restart)", () => {
@@ -32,14 +44,26 @@ describe("context-file size limit settings (AC-004)", () => {
     expect(resolveContextFileSizeLimits().audioVideoMaxBytes).toBe(600 * MiB);
   });
 
-  it.each(["abc", "0", "-5", "1.5", "", "10241", "1e3", "5 GB"])("ignores the invalid audio/video value %j and uses the default", (raw) => {
+  it.each(["abc", "0", "-5", "1.5", "10241", "1e3", "5 GB"])("ignores the invalid audio/video value %j: no limit", (raw) => {
     settings.values.set(AUDIO_VIDEO, raw);
-    expect(resolveContextFileSizeLimits().audioVideoMaxBytes).toBe(2048 * MiB);
+    expect(resolveContextFileSizeLimits().audioVideoMaxBytes).toBeNull();
   });
 
-  it.each(["abc", "0", "1025", "2.5"])("ignores the invalid other-file value %j and uses the default", (raw) => {
+  it.each(["abc", "0", "1025", "2.5"])("ignores the invalid other-file value %j: no limit", (raw) => {
     settings.values.set(OTHER, raw);
-    expect(resolveContextFileSizeLimits().otherFileMaxBytes).toBe(25 * MiB);
+    expect(resolveContextFileSizeLimits().otherFileMaxBytes).toBeNull();
+  });
+
+  it("logs an invalid stored value once per distinct value, naming the key and that no limit applies", () => {
+    settings.values.set(OTHER, "twenty");
+    for (let i = 0; i < 3; i++) resolveContextFileSizeLimits();
+    settings.values.set(OTHER, "zero");
+    resolveContextFileSizeLimits(); resolveContextFileSizeLimits();
+    const lines = warn.mock.calls.map((call: unknown[]) => String(call[0])).filter((line: string) => line.includes(OTHER));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toContain('"twenty"');
+    expect(lines[0]).toContain("no other-file size limit applies");
+    expect(lines[1]).toContain('"zero"');
   });
 
   it("accepts the range ends and trims whitespace", () => {
@@ -55,10 +79,20 @@ describe("context-file size limit settings (AC-004)", () => {
     expect(normalizeContextFileOtherMaxMbForPersistence("1025")[0]).toBe(false);
     expect(normalizeContextFileOtherMaxMbForPersistence("0")[0]).toBe(false);
   });
+
+  it("saves a blank value as empty: no limit (autobyteus-673 DEC-004)", () => {
+    for (const blank of ["", "  "]) {
+      expect(normalizeContextFileOtherMaxMbForPersistence(blank)).toEqual([true, ""]);
+      expect(normalizeContextFileAudioVideoMaxMbForPersistence(blank)).toEqual([true, ""]);
+    }
+    settings.values.set(OTHER, "");
+    expect(resolveContextFileSizeLimits().otherFileMaxBytes).toBeNull();
+  });
 });
 
 describe("context-file size policy", () => {
   const limits = { audioVideoMaxBytes: 2000, otherFileMaxBytes: 100 };
+  const none = { audioVideoMaxBytes: null, otherFileMaxBytes: null };
 
   it("applies the audio/video limit to exactly the accepted audio and video types", () => {
     expect(audioVideoContextFileMimeTypes).toEqual(expect.arrayContaining(["video/mp4", "video/quicktime", "audio/mpeg", "audio/wav"]));
@@ -72,5 +106,14 @@ describe("context-file size policy", () => {
   it("caps the multipart read at the larger limit", () => {
     expect(contextFileUploadCapBytes(limits)).toBe(2000);
     expect(contextFileUploadCapBytes({ audioVideoMaxBytes: 50, otherFileMaxBytes: 100 })).toBe(100);
+  });
+
+  it("a type with no limit has none; the multipart cap is Infinity (a number) when either type has none (autobyteus-673 S-2)", () => {
+    expect(contextFileMaxBytesFor("video/mp4", none)).toBeNull();
+    expect(contextFileMaxBytesFor("application/pdf", none)).toBeNull();
+    expect(contextFileMaxBytesFor("application/pdf", { audioVideoMaxBytes: null, otherFileMaxBytes: 100 })).toBe(100);
+    expect(contextFileUploadCapBytes(none)).toBe(Number.POSITIVE_INFINITY);
+    expect(contextFileUploadCapBytes({ audioVideoMaxBytes: null, otherFileMaxBytes: 100 })).toBe(Number.POSITIVE_INFINITY);
+    expect(contextFileUploadCapBytes({ audioVideoMaxBytes: 2000, otherFileMaxBytes: null })).toBe(Number.POSITIVE_INFINITY);
   });
 });

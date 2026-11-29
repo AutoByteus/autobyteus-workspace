@@ -229,14 +229,14 @@ export class ServerSettingsService {
 
     this.registerPredefinedSetting(
       CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY,
-      "Largest audio or video file a user can attach, in MiB. Applies to the next upload. Default: 2048 (2 GiB); allowed range 1 to 10240.",
+      "Largest audio or video file a user can attach, in MiB. Leave empty for no limit; an invalid value means no limit. Applies to the next upload. Allowed range 1 to 10240.",
       true,
       { normalizeForPersistence: normalizeContextFileAudioVideoMaxMbForPersistence },
     );
 
     this.registerPredefinedSetting(
       CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY,
-      "Largest image, document or other non-audio/video file a user can attach, in MiB. Applies to the next upload. Default: 25; allowed range 1 to 1024.",
+      "Largest image, document or other non-audio/video file a user can attach, in MiB. Leave empty for no limit; an invalid value means no limit. Applies to the next upload. Allowed range 1 to 1024.",
       true,
       { normalizeForPersistence: normalizeContextFileOtherMaxMbForPersistence },
     );

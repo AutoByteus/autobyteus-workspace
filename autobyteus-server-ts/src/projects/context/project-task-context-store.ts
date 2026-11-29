@@ -19,7 +19,13 @@ interface LocalContextSource { sourcePath: string; displayName: string; mimeType
 const missing = (): never => { throw new ProjectError("TASK_CONTEXT_NOT_FOUND", "Task context was not found."); };
 const invalidSource = (sourcePath: string, reason: string) => new ProjectError("TASK_CONTEXT_INVALID", `Context file '${sourcePath}' ${reason}`);
 const unavailableSource = (sourcePath: string, reason: string) => new ProjectError("TASK_CONTEXT_FILE_UNAVAILABLE", `Context file '${sourcePath}' ${reason}`);
-const tooLarge = (sourcePath: string, maxBytes: number) => invalidSource(sourcePath, `is larger than the ${maxBytes / (1024 * 1024)} MiB limit for its file type.`);
+const tooLarge = (sourcePath: string, maxBytes: number) => invalidSource(sourcePath,
+  `is larger than the ${maxBytes / (1024 * 1024)} MiB limit set on this node for its file type (Settings → Server Settings).`);
+/** Refuses a file over its type's limit; a type with no limit (null) takes any size (autobyteus-673 S-5). */
+const checkSize = (sourcePath: string, size: number, mimeType: string, limits: ContextFileSizeLimits): void => {
+  const maxBytes = contextFileMaxBytesFor(mimeType, limits);
+  if (maxBytes !== null && size > maxBytes) throw tooLarge(sourcePath, maxBytes);
+};
 /** Same rule as delegate_task reference files: a normalized absolute path naming an existing, readable regular file. */
 const localContextSource = async (sourcePath: string, limits: ContextFileSizeLimits): Promise<LocalContextSource> => {
   if (!path.isAbsolute(sourcePath) || path.normalize(sourcePath) !== sourcePath) throw invalidSource(sourcePath, "must be a normalized absolute path.");
@@ -28,7 +34,7 @@ const localContextSource = async (sourcePath: string, limits: ContextFileSizeLim
   await fs.access(sourcePath, constants.R_OK).catch(() => { throw unavailableSource(sourcePath, "is not readable."); });
   const mimeType = contextFileMimeTypeForPath(sourcePath);
   if (!mimeType) throw invalidSource(sourcePath, "has a file type the app does not accept as context.");
-  if (stat.size > contextFileMaxBytesFor(mimeType, limits)) throw tooLarge(sourcePath, contextFileMaxBytesFor(mimeType, limits));
+  checkSize(sourcePath, stat.size, mimeType, limits);
   return { sourcePath, displayName: path.basename(sourcePath), mimeType };
 };
 export class ProjectTaskContextStore {
@@ -148,7 +154,7 @@ export class ProjectTaskContextStore {
         await this.layout.regular(targetPath);
         // The copied size is authoritative: a source may change between validation and copy.
         const { size } = await fs.stat(targetPath);
-        if (size > contextFileMaxBytesFor(source.mimeType, limits)) throw tooLarge(source.sourcePath, contextFileMaxBytesFor(source.mimeType, limits));
+        checkSize(source.sourcePath, size, source.mimeType, limits);
         await fs.utimes(targetPath, new Date(), new Date());
         files.push({ storedFilename, displayName: source.displayName, mimeType: source.mimeType, sizeBytes: size });
       }

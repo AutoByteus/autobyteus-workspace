@@ -785,7 +785,7 @@ const sizeLimitsProgressCancel = async () => {
     await pickFiles(page, tray, ['clip-big.mp4', 'doc-big.pdf']);
     const refused = await until('over-limit lines', async () => { const t = await errorText(tray); return t && /clip-big/.test(t) && /doc-big/.test(t) ? t : null; }, 10000);
     assert(refused.split('\n').map((l) => l.trim()).filter(Boolean).length === 2, 'expected one line per limit', { refused });
-    assert(/Couldn't attach clip-big\.mp4: over the 2 MB size limit\./.test(refused) && /Couldn't attach doc-big\.pdf: over the 1 MB size limit\./.test(refused), 'over-limit messages', { refused });
+    assert(/Couldn't attach clip-big\.mp4: over the 2 MB limit set on this node \(Settings → Server Settings\)\./.test(refused) && /Couldn't attach doc-big\.pdf: over the 1 MB limit set on this node \(Settings → Server Settings\)\./.test(refused), 'over-limit messages', { refused });
     assert(uploads().length === 0 && (await trayCount(tray)) === 0 && (await listDir(dir)).length === 0, 'an over-limit file was sent or kept');
     await shot(page, 'size-limit-refused');
     await page.unroute('**/rest/context-files/size-limits');
@@ -842,7 +842,8 @@ const settingsChangeApplies = async () => {
     await openAgentCopy(page);
     const tray = centerTray(page);
     const before = await limits();
-    assert(before.audioVideoMaxBytes === 2048 * 1024 * 1024 && before.otherFileMaxBytes === 25 * 1024 * 1024, 'the node starts on the default limits', before);
+    // The default is no limit (autobyteus-673): the node publishes null for both.
+    assert(before.audioVideoMaxBytes === null && before.otherFileMaxBytes === null, 'the node starts with no limits', before);
     // The composer is open and has picked once, so it has read the default limits.
     await pickZh(['spec-a.txt']);
     await waitCount(tray, 1, 'first pick under the default limits');
@@ -872,7 +873,7 @@ const settingsChangeApplies = async () => {
     await addSetting(VIDEO, 'abc');
     const refusal = await until('the refusal notice', async () => { const t = await notice().innerText().catch(() => ''); return /whole number|must be/i.test(t) ? t : null; }, 15000);
     await shot(sp, 'settings-invalid-refused');
-    assert((await limits()).audioVideoMaxBytes === 2048 * 1024 * 1024, 'an invalid value changed the limit', await limits());
+    assert((await limits()).audioVideoMaxBytes === null, 'an invalid value changed the limit', await limits());
     assert((await field(VIDEO).count()) === 0, 'an invalid value was stored and listed');
     await addRow.locator('input').nth(0).fill(''); await addRow.locator('input').nth(1).fill('');
     // Valid values are saved and the settings appear in the list.
@@ -895,15 +896,23 @@ const settingsChangeApplies = async () => {
     await pickZh(['clip-big.mp4', 'doc-big.pdf']);
     const lines = await until('the two zh-CN lines', async () => { const all = (await tray.locator('[data-testid="context-file-error-line"]').allInnerTexts()).map((t) => t.trim()).filter(Boolean); return all.length === 2 ? all : null; }, 15000);
     await shot(page, 'settings-composer-zh-CN-refused');
-    assert(lines.includes('无法附加 clip-big.mp4：文件超过 3 MB 大小限制。') && lines.includes('无法附加 doc-big.pdf：文件超过 1 MB 大小限制。'), 'zh-CN lines with the new limits', { lines });
+    assert(lines.includes('无法附加 clip-big.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。') && lines.includes('无法附加 doc-big.pdf：文件超过此节点设置的 1 MB 限制（设置 → 服务器设置）。'), 'zh-CN lines with the new limits', { lines });
     assert(uploads(composer.net).length === uploadsBefore && (await trayCount(tray)) === 0, 'an over-limit file was sent or kept', { lines });
-    // The defaults come back through the same page.
-    await field(VIDEO).fill('2048');
+    // No limit comes back through the same page: each field saved empty (autobyteus-673 DEC-004).
+    await field(VIDEO).fill('');
     await save(VIDEO).click();
-    await until('the audio/video row saved', async () => (await limits()).audioVideoMaxBytes === 2048 * 1024 * 1024, 15000);
-    await field(OTHER).fill('25');
+    await until('the audio/video row saved empty', async () => (await limits()).audioVideoMaxBytes === null, 15000);
+    await field(OTHER).fill('');
     await save(OTHER).click();
-    await until('the defaults are back', async () => { const l = await limits(); return l.audioVideoMaxBytes === 2048 * 1024 * 1024 && l.otherFileMaxBytes === 25 * 1024 * 1024; }, 15000);
+    await until('no limits again', async () => { const l = await limits(); return l.audioVideoMaxBytes === null && l.otherFileMaxBytes === null; }, 15000);
+    await shot(sp, 'settings-saved-empty');
+    // The composer, with no reload, now sends the same over-limit files (no pre-check for a null limit).
+    const uploadsBeforeUnlimited = uploads(composer.net).length;
+    await pickZh(['clip-big.mp4', 'doc-big.pdf']);
+    await waitCount(tray, 2, 'both files attached with no limit');
+    assert(uploads(composer.net).length === uploadsBeforeUnlimited + 2, 'both files were sent with no limit', { sent: uploads(composer.net).length - uploadsBeforeUnlimited });
+    await clearAllZh(tray).click();
+    await waitCount(tray, 0, 'the unlimited pick cleared');
     // The settings store logs each refused save to the console (the two invalid saves above); nothing else may be logged.
     const refusedSaves = settings.errors.filter((e) => /^Failed to update server setting AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB: Error: Audio\/video size limit must be a whole number of MiB from 1 through 10240\./.test(e));
     assert(composer.errors.length === 0 && refusedSaves.length === 2 && settings.errors.length === 2, 'browser errors', { composer: composer.errors, settings: settings.errors });

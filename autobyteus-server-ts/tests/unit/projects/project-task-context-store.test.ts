@@ -13,7 +13,7 @@ import { ProjectsLayout } from "../../../src/projects/stores/projects-layout.js"
 import { CONTEXT_FILE_DRAFT_TTL_MS } from "../../../src/context-files/domain/context-file-upload-policy.js";
 import { withTaskRunResources } from "../../helpers/task-run-resources.js";
 import { UnsupportedContextFileTypeError } from "../../../src/context-files/domain/context-file-upload-errors.js";
-import { defaultContextFileSizeLimits } from "../../helpers/context-file-size-limits.js";
+import { defaultContextFileSizeLimits, setContextFileSizeLimits } from "../../helpers/context-file-size-limits.js";
 const upload = (text = "hello", mimetype = "text/plain", truncated = false): MultipartFile => ({
   filename: "note.txt", mimetype, file: Object.assign(Readable.from([Buffer.from(text)]), {truncated}),
 }) as unknown as MultipartFile;
@@ -69,7 +69,8 @@ describe("Task-owned context transaction", () => {
     const added = await drafts.uploadContextFile(projectId, draft.draftId, upload(), defaultContextFileSizeLimits);
     await expect(tasks.updateTask({projectId, taskId: task.taskId, contextChanges: {draftId: draft.draftId, addStoredFilenames: [added.storedFilename]}})).rejects.toMatchObject({code: "TASK_CONTEXT_INVALID"});
     await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "application/octet-stream"), defaultContextFileSizeLimits)).rejects.toBeInstanceOf(UnsupportedContextFileTypeError);
-    await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "text/plain", true), defaultContextFileSizeLimits)).rejects.toMatchObject({maxBytes: defaultContextFileSizeLimits.otherFileMaxBytes});
+    // A multipart-truncated upload happens only under a limit an owner set (autobyteus-673: none by default).
+    await expect(drafts.uploadContextFile(projectId, draft.draftId, upload("x", "text/plain", true), setContextFileSizeLimits)).rejects.toMatchObject({maxBytes: setContextFileSizeLimits.otherFileMaxBytes});
     await fs.writeFile(path.join(root, "outside.txt"), "outside");
     await fs.unlink(file.localPath!); await fs.symlink(path.join(root, "outside.txt"), file.localPath!);
     await expect(drafts.readSavedContextFile(projectId, task.taskId, file.storedFilename)).rejects.toMatchObject({code: "TASK_CONTEXT_NOT_FOUND"});

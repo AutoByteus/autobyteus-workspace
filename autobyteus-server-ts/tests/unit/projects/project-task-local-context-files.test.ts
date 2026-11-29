@@ -15,8 +15,13 @@ import { ProjectTaskContextStore } from "../../../src/projects/context/project-t
 import { contextFileMimeTypeForPath } from "../../../src/context-files/domain/context-file-upload-policy.js";
 import { defaultContextFileSizeLimits, MiB } from "../../helpers/context-file-size-limits.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
-import { CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY } from "../../../src/config/context-file-size-limit-settings.js";
+import { CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY, CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY } from "../../../src/config/context-file-size-limit-settings.js";
+/** An other-file limit an owner set (autobyteus-673: there is none by default). */
 const OTHER_FILE_LIMIT = 25 * MiB;
+const withOtherFileLimit = async (run: () => Promise<void>): Promise<void> => {
+  appConfigProvider.config.set(CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY, "25");
+  try { await run(); } finally { appConfigProvider.config.set(CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY, ""); }
+};
 import { createRootExecutionIdentity } from "../../../src/agent-collaboration/execution/domain/root-execution-identity.js";
 import type { TaskExecutionReleaseRequest } from "../../../src/agent-collaboration/execution/task/task-execution-resource-port.js";
 import { withTaskRunResources } from "../../helpers/task-run-resources.js";
@@ -71,8 +76,14 @@ describe("Project Task local context files", () => {
     const view = await tasks.createTaskWithLocalContextFiles({ projectId, title: "Video", description: "Video", localContextFiles: [video] });
     expect(view.contextFiles[0]).toMatchObject({ displayName: "clip.mp4", mimeType: "video/mp4", sizeBytes: 26 * MiB });
     const pdf = path.join(sources, "big.pdf"); await fs.writeFile(pdf, ""); await fs.truncate(pdf, 26 * MiB);
-    await expect(tasks.createTaskWithLocalContextFiles({ projectId, title: "Pdf", description: "Pdf", localContextFiles: [pdf] }))
-      .rejects.toMatchObject({ code: "TASK_CONTEXT_INVALID", message: expect.stringMatching(/big\.pdf' is larger than the 25 MiB limit/) });
+    // No limit unless an owner sets one (autobyteus-673 REQ-001): the 26 MiB document is copied.
+    const unlimited = await tasks.createTaskWithLocalContextFiles({ projectId, title: "Pdf", description: "Pdf", localContextFiles: [pdf] });
+    expect(unlimited.contextFiles[0]).toMatchObject({ displayName: "big.pdf", sizeBytes: 26 * MiB });
+    await withOtherFileLimit(async () => {
+      await expect(tasks.createTaskWithLocalContextFiles({ projectId, title: "Pdf", description: "Pdf", localContextFiles: [pdf] }))
+        .rejects.toMatchObject({ code: "TASK_CONTEXT_INVALID",
+          message: expect.stringMatching(/big\.pdf' is larger than the 25 MiB limit set on this node for its file type \(Settings → Server Settings\)/) });
+    });
     // The audio/video limit is a node setting read for each operation (here lowered to 10 MiB).
     appConfigProvider.config.set(CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY, "10");
     try {
@@ -126,7 +137,7 @@ describe("Project Task local context files", () => {
     ["an unsupported type", (dir: string) => path.join(dir, "code.ts"), "TASK_CONTEXT_INVALID"],
     ["extensionless", (dir: string) => path.join(dir, "README"), "TASK_CONTEXT_INVALID"],
     ["larger than 25 MiB", (dir: string) => path.join(dir, "huge.txt"), "TASK_CONTEXT_INVALID"],
-  ])("rejects a create whose second file is %s, naming the path and creating nothing (AC-005)", async (_case, bad, code) => {
+  ])("rejects a create whose second file is %s, naming the path and creating nothing (AC-005)", async (_case, bad, code) => withOtherFileLimit(async () => {
     const good = await source("notes.md");
     await fs.mkdir(path.join(sources, "folder.md"));
     await source("code.ts"); await source("README");
@@ -136,7 +147,7 @@ describe("Project Task local context files", () => {
     expect(error).toMatchObject({ code, message: expect.stringContaining(`'${badPath}'`) });
     expect(await tasks.listTasks(projectId)).toEqual([]);
     expect(await taskDirs()).toEqual([]);
-  });
+  }));
 
   it("rejects a duplicate path within one call and an unreadable file (AC-005)", async () => {
     const good = await source("notes.md");
@@ -177,8 +188,8 @@ describe("Project Task local context files", () => {
       await originalCopyFile(from, to, mode);
       await fs.truncate(String(to), OTHER_FILE_LIMIT + 1);
     });
-    await expect(tasks.updateTaskById({ taskId: view.taskId, localContextFiles: [log] }))
-      .rejects.toMatchObject({ code: "TASK_CONTEXT_INVALID", message: expect.stringContaining(log) });
+    await withOtherFileLimit(() => expect(tasks.updateTaskById({ taskId: view.taskId, localContextFiles: [log] }))
+      .rejects.toMatchObject({ code: "TASK_CONTEXT_INVALID", message: expect.stringContaining(log) }));
     expect(await contextEntries(view.taskId)).toEqual([view.contextFiles[0]!.storedFilename]);
   });
 

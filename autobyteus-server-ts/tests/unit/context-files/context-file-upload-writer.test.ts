@@ -1,11 +1,14 @@
 import fs from "node:fs/promises";
+import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MultipartFile } from "@fastify/multipart";
 import { writeContextFileUpload, discardUploadedFile } from "../../../src/context-files/services/context-file-upload-writer.js";
-import { ContextFileTooLargeError, UnsupportedContextFileTypeError } from "../../../src/context-files/domain/context-file-upload-errors.js";
+import {
+  ContextFileDiskFullError, ContextFileTooLargeError, UnsupportedContextFileTypeError,
+} from "../../../src/context-files/domain/context-file-upload-errors.js";
 import type { ContextFileSizeLimits } from "../../../src/context-files/domain/context-file-upload-policy.js";
 
 // Small limits keep the boundary cases fast; the classification and the typed errors are what is under test.
@@ -14,7 +17,7 @@ const limits: ContextFileSizeLimits = { audioVideoMaxBytes: 1000, otherFileMaxBy
 describe("Neutral context byte writer (per-type limits)", () => {
   let dir: string;
   beforeEach(async () => { dir = await fs.mkdtemp(path.join(os.tmpdir(), "context-writer-unit-")); });
-  afterEach(async () => { await fs.rm(dir, { recursive: true, force: true }); });
+  afterEach(async () => { vi.restoreAllMocks(); await fs.rm(dir, { recursive: true, force: true }); });
   const input = (bytes: number, mimetype: string, truncated = false) => {
     const stream = Object.assign(Readable.from([Buffer.alloc(bytes)]), { truncated });
     return { file: { filename: "f", mimetype, file: stream } as unknown as MultipartFile, stream };
@@ -69,6 +72,47 @@ describe("Neutral context byte writer (per-type limits)", () => {
     await writeContextFileUpload(input(5, "text/plain").file, target, limits);
     await expect(writeContextFileUpload(input(1, "text/plain").file, target, limits)).rejects.toMatchObject({ code: "EEXIST" });
     expect((await fs.stat(target)).size).toBe(5);
+  });
+
+  // autobyteus-673 S-3 (REQ-001): a type with no limit (null) is written whatever its size.
+  it("writes a file of any size when its type has no limit", async () => {
+    const none: ContextFileSizeLimits = { audioVideoMaxBytes: null, otherFileMaxBytes: null };
+    const target = path.join(dir, "large.pdf");
+    expect(await writeContextFileUpload(input(5_000, "application/pdf").file, target, none)).toBe(5_000);
+    expect((await fs.stat(target)).size).toBe(5_000);
+    // One type limited, the other not: each file still has its own rule.
+    const mixed: ContextFileSizeLimits = { audioVideoMaxBytes: null, otherFileMaxBytes: 100 };
+    expect(await writeContextFileUpload(input(5_000, "video/mp4").file, path.join(dir, "v.mp4"), mixed)).toBe(5_000);
+    await expect(writeContextFileUpload(input(101, "application/pdf").file, path.join(dir, "d.pdf"), mixed)).rejects.toMatchObject({ maxBytes: 100 });
+  });
+
+  // autobyteus-673 S-3 (REQ-005, AC-005): a full disk is its own typed error, and the partial file is removed.
+  it.each(["ENOSPC", "EDQUOT"])("a write failing with %s gives ContextFileDiskFullError, reads the rest to its end and leaves no file", async (code) => {
+    const createWriteStream = fsSync.createWriteStream.bind(fsSync);
+    vi.spyOn(fsSync, "createWriteStream").mockImplementation(((filePath: string, options: unknown) => {
+      // The real file is created and its first bytes written; the next write finds the disk full.
+      const stream = createWriteStream(filePath, options as never);
+      const write = stream._write.bind(stream);
+      let written = 0;
+      const full = Object.assign(new Error(`${code}: no space left on device, write`), { code });
+      stream._write = (chunk, encoding, callback) => {
+        written += chunk.length;
+        if (written > 64) { callback(full); return; }
+        write(chunk, encoding, callback);
+      };
+      stream._writev = (_chunks, callback) => callback(full);
+      return stream;
+    }) as never);
+    const target = path.join(dir, "full.pdf");
+    const stream = Object.assign(Readable.from([Buffer.alloc(50), Buffer.alloc(50), Buffer.alloc(50)]), { truncated: false });
+    const file = { filename: "f", mimetype: "application/pdf", file: stream } as unknown as MultipartFile;
+    const refused = await writeContextFileUpload(file, target, { audioVideoMaxBytes: null, otherFileMaxBytes: null }).catch((e) => e);
+    expect(refused).toBeInstanceOf(ContextFileDiskFullError);
+    expect(refused).toMatchObject({ causeCode: code, message: "The node has no free disk space for this file." });
+    // Drained like an over-limit file (not cut off): the request can finish and the reply be read.
+    expect(stream.readableEnded).toBe(true);
+    expect(stream.errored).toBeNull();
+    await gone(target);
   });
 
   it("discardUploadedFile reads a part to its end and tolerates a part that is already gone", async () => {

@@ -19,6 +19,8 @@ export const contextFileFailureMessage = (
       });
     case 'unsupported_type':
       return translate(`${KEYS}.upload_unsupported_type`, { name });
+    case 'disk_full':
+      return translate(`${KEYS}.upload_disk_full`, { name });
     case 'interrupted':
       return translate(`${KEYS}.upload_interrupted`, { name });
     default:

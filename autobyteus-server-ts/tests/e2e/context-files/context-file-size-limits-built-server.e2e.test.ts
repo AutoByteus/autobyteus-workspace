@@ -17,11 +17,18 @@
 //   BS-06 a large draft is read back whole, with the sent SHA-256, at its locator (finalize and the agent's path are
 //         proven by the phone journey MSP-53, which sends the message)
 //   BS-07 `/upload-file` still refuses above 25 MiB (AC-013)
+// autobyteus-673, a node with the default settings (no limit unless an owner sets one):
+//   BS-08 `size-limits` answers null for both types; a 40 MiB `.pptx`-typed file is accepted and stored whole (the real
+//         composition's multipart registration: an omitted route cap would stop it at 1 MiB, AR-001)
+//   BS-09 an owner sets the other-file limit to 100 MiB through GraphQL: 99 MiB accepted, 101 MiB refused 413; the
+//         setting saved empty, 101 MiB is accepted, with no restart (AC-002, DEC-004)
 // Gated: RUN_LARGE_CONTEXT_FILE_E2E=1 adds
-//   BS-10 a video of LARGE_CONTEXT_FILE_E2E_MIB (default 1536) MiB under the default limits streams; the server's RSS
-//         stays bounded (sampled every 50 ms), the stored file has the sent size and SHA-256; a video 1 MiB over
-//         2 GiB is refused 413 with `maxBytes` 2147483648 and leaves nothing (AC-001, AC-015, QR-001). Needs ~4 GiB of
-//         free disk under `tests/.tmp`; takes about a minute.
+//   BS-10 under the default settings a 600 MiB `.pptx`-typed file and a 3 GiB video stream through; the server's RSS
+//         stays bounded (sampled every 50 ms) and each stored file has the sent size and SHA-256 (autobyteus-673
+//         AC-001). Checks for 4 GiB of free disk under `tests/.tmp` first and removes each file after; a few minutes.
+// Gated: RUN_DISK_FULL_CONTEXT_FILE_E2E=1 on macOS adds
+//   BS-11 the node's data folder on a 64 MiB disk image (hdiutil): a 100 MiB document answers 507
+//         `CONTEXT_FILE_DISK_FULL`, nothing is left, and the node then accepts a small file (autobyteus-673 AC-005).
 // Run (clean environment, built server current):
 //   pnpm -C autobyteus-server-ts build
 //   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
@@ -138,6 +145,9 @@ const getJson = async (url: string, headers: Record<string, string> = {}) => {
 const setSetting = async (url: string, key: string, value: string) =>
   (await executeGraphql<{ updateServerSetting: string }>(url,
     `mutation($key:String!,$value:String!){ updateServerSetting(key:$key,value:$value) }`, { key, value })).updateServerSetting;
+const PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+/** Free bytes on the volume holding `dir`. */
+const freeBytes = (dir: string): number => { const stat = fs.statfsSync(dir); return stat.bavail * stat.bsize; };
 
 const pairPhone = async (server: RunningServer): Promise<string> => {
   const base = `http://127.0.0.1:${server.port}`;
@@ -271,13 +281,14 @@ describe("context-file size limits on the built server (small limits)", () => {
   }, 60_000);
 });
 
-describe.skipIf(!process.env.RUN_LARGE_CONTEXT_FILE_E2E)("context-file size limits on the built server (default limits, large bodies)", () => {
+describe("context-file size limits on the built server (default settings: no limit; autobyteus-673)", () => {
   let server: RunningServer;
   let target: Target;
-  const largeMiB = Number(process.env.LARGE_CONTEXT_FILE_E2E_MIB ?? "1536");
+  let url: string;
 
   beforeAll(async () => {
-    ({ server, target } = await start("ctx-large", {}));
+    ({ server, target } = await start("ctx-default", {}));
+    url = `http://127.0.0.1:${server.port}`;
   }, 180_000);
 
   afterAll(async () => {
@@ -285,6 +296,32 @@ describe.skipIf(!process.env.RUN_LARGE_CONTEXT_FILE_E2E)("context-file size limi
     for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot, t.database);
     owned.clear();
   }, 120_000);
+
+  it("BS-08: size-limits answers null for both types; a 40 MiB .pptx is accepted and stored whole", async () => {
+    const limits = await getJson(`${url}/rest/context-files/size-limits`);
+    expect(limits.status).toBe(200);
+    expect(limits.json).toMatchObject({ otherFileMaxBytes: null, audioVideoMaxBytes: null });
+    const deck = await streamUpload(server.port, { bytes: 40 * MiB, filename: "deck.pptx", type: PPTX, hash: true });
+    expect(deck.status).toBe(200);
+    const stored = draftFiles(target.runtimeRoot);
+    expect(stored.map((f) => fs.statSync(f).size)).toEqual([40 * MiB]);
+    for (const file of stored) fs.rmSync(file);
+  }, 120_000);
+
+  it("BS-09: a limit an owner sets applies (99 MiB accepted, 101 MiB refused); saved empty, no limit, with no restart", async () => {
+    expect(await setSetting(url, OTHER_KEY, "100")).toMatch(/updated|saved|success/i);
+    expect((await getJson(`${url}/rest/context-files/size-limits`)).json).toMatchObject({ otherFileMaxBytes: 100 * MiB, audioVideoMaxBytes: null });
+    expect((await streamUpload(server.port, { bytes: 99 * MiB, filename: "a.pptx", type: PPTX })).status).toBe(200);
+    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
+    const over = await streamUpload(server.port, { bytes: 101 * MiB, filename: "b.pptx", type: PPTX });
+    expect(over.status).toBe(413);
+    expect(over.json).toMatchObject({ code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 100 * MiB });
+    expect(draftFiles(target.runtimeRoot)).toEqual([]);
+    expect(await setSetting(url, OTHER_KEY, "")).toMatch(/updated|saved|success/i);
+    expect((await getJson(`${url}/rest/context-files/size-limits`)).json.otherFileMaxBytes).toBeNull();
+    expect((await streamUpload(server.port, { bytes: 101 * MiB, filename: "c.pptx", type: PPTX })).status).toBe(200);
+    for (const file of draftFiles(target.runtimeRoot)) fs.rmSync(file);
+  }, 240_000);
 
   const sampleRss = (pid: number) => {
     const samples: number[] = [];
@@ -294,36 +331,69 @@ describe.skipIf(!process.env.RUN_LARGE_CONTEXT_FILE_E2E)("context-file size limi
     return { samples, stop: () => clearInterval(timer) };
   };
 
-  it("BS-10: a large video streams within bounded memory and is stored whole; a video over 2 GiB is refused and leaves nothing", async () => {
-    const limits = await getJson(`http://127.0.0.1:${server.port}/rest/context-files/size-limits`);
-    expect(limits.json.audioVideoMaxBytes).toBe(2048 * MiB);
+  it.skipIf(!process.env.RUN_LARGE_CONTEXT_FILE_E2E)("BS-10: a 600 MiB .pptx and a 3 GiB video stream through within bounded memory and are stored whole", async () => {
+    const free = freeBytes(target.runtimeRoot);
+    expect(free, "free disk under tests/.tmp").toBeGreaterThan(4096 * MiB);
     const pid = server.child.pid!;
     const baseline = Number((await run("ps", ["-o", "rss=", "-p", String(pid)])).stdout.trim()) * 1024;
-    const rss = sampleRss(pid);
-    const accepted = await streamUpload(server.port, { bytes: largeMiB * MiB, filename: "large.mp4", hash: true });
-    rss.stop();
-    expect(accepted.status).toBe(200);
-    const stored = draftFiles(target.runtimeRoot);
-    expect(stored).toHaveLength(1);
-    expect(fs.statSync(stored[0]!).size).toBe(largeMiB * MiB);
-    const storedHash = createHash("sha256");
-    await new Promise<void>((resolve, reject) => fs.createReadStream(stored[0]!).on("data", (d) => storedHash.update(d)).on("end", () => resolve()).on("error", reject));
-    expect(storedHash.digest("hex")).toBe(accepted.sha256);
-    const peak = Math.max(...rss.samples, baseline);
-    console.info(`BS-10 accepted ${largeMiB} MiB: server RSS baseline ${(baseline / MiB).toFixed(0)} MiB, peak ${(peak / MiB).toFixed(0)} MiB over ${rss.samples.length} samples`);
-    expect(rss.samples.length).toBeGreaterThan(3);
-    expect(peak - baseline).toBeLessThan(400 * MiB);
-    fs.rmSync(stored[0]!);
-
-    const rssOver = sampleRss(pid);
-    const over = await streamUpload(server.port, { bytes: 2048 * MiB + MiB, filename: "toolarge.mp4" });
-    rssOver.stop();
-    expect(over.status).toBe(413);
-    expect(over.json).toMatchObject({ code: "CONTEXT_FILE_TOO_LARGE", maxBytes: 2048 * MiB });
+    for (const [bytes, filename, type] of [[600 * MiB, "deck.pptx", PPTX], [3072 * MiB, "film.mp4", "video/mp4"]] as const) {
+      const rss = sampleRss(pid);
+      const started = Date.now();
+      const accepted = await streamUpload(server.port, { bytes, filename, type, hash: true });
+      rss.stop();
+      expect(accepted.status, filename).toBe(200);
+      const stored = draftFiles(target.runtimeRoot);
+      try {
+        expect(stored.map((f) => fs.statSync(f).size)).toEqual([bytes]);
+        const storedHash = createHash("sha256");
+        await new Promise<void>((resolve, reject) => fs.createReadStream(stored[0]!).on("data", (d) => storedHash.update(d)).on("end", () => resolve()).on("error", reject));
+        expect(storedHash.digest("hex")).toBe(accepted.sha256);
+      } finally { for (const file of stored) fs.rmSync(file, { force: true }); }
+      const peak = Math.max(...rss.samples, baseline);
+      console.info(`BS-10 ${filename} ${(bytes / MiB).toFixed(0)} MiB accepted in ${((Date.now() - started) / 1000).toFixed(0)} s: server RSS baseline ${(baseline / MiB).toFixed(0)} MiB, peak ${(peak / MiB).toFixed(0)} MiB over ${rss.samples.length} samples`);
+      expect(rss.samples.length).toBeGreaterThan(3);
+      expect(peak - baseline).toBeLessThan(400 * MiB);
+    }
     expect(draftFiles(target.runtimeRoot)).toEqual([]);
-    const peakOver = Math.max(...rssOver.samples, baseline);
-    console.info(`BS-10 refused 2 GiB + 1 MiB: server RSS peak ${(peakOver / MiB).toFixed(0)} MiB`);
-    expect(peakOver - baseline).toBeLessThan(400 * MiB);
+    expect((await getJson(`${url}/rest/health`)).status).toBe(200);
+  }, 1_800_000);
+});
+
+describe.skipIf(process.platform !== "darwin" || !process.env.RUN_DISK_FULL_CONTEXT_FILE_E2E)("context-file uploads on a full disk (built server; autobyteus-673)", () => {
+  let server: RunningServer | undefined;
+  let target: (Target & { isolatedHome: string }) | undefined;
+  let image = "";
+  let mountPoint = "";
+
+  afterAll(async () => {
+    await server?.stop();
+    if (mountPoint) await run("hdiutil", ["detach", mountPoint, "-force"]).catch(() => undefined);
+    if (image) fs.rmSync(path.dirname(image), { recursive: true, force: true });
+    for (const t of owned) await removeOwnedTestRuntime(t.runtimeRoot, t.database).catch(() => undefined);
+    owned.clear();
+  }, 120_000);
+
+  it("BS-11: a 100 MiB document on a 64 MiB data volume answers 507 CONTEXT_FILE_DISK_FULL, leaves nothing, and the node keeps serving", async () => {
+    target = makeTarget("ctx-diskfull");
+    image = path.join(path.dirname(target.runtimeRoot), `ctx-diskfull-image-${process.pid}`, "volume.dmg");
+    fs.mkdirSync(path.dirname(image), { recursive: true });
+    await run("hdiutil", ["create", "-size", "64m", "-fs", "HFS+", "-volname", "ctxfull", "-layout", "NONE", image]);
+    // The node's data folder is the mounted volume (inside the test runtime folder, so the harness accepts it).
+    mountPoint = target.runtimeRoot;
+    fs.mkdirSync(mountPoint, { recursive: true });
+    await run("hdiutil", ["attach", image, "-nobrowse", "-mountpoint", mountPoint]);
+    fs.mkdirSync(target.isolatedHome, { recursive: true, mode: 0o700 }); // the mount hides the one made before
+    server = await startBuiltTestServer({
+      runtimeRoot: target.runtimeRoot,
+      databaseUrlOverride: target.database.databaseUrl,
+      environment: createSanitizedTestEnvironment({ HOME: target.isolatedHome }),
+    });
+    const full = await streamUpload(server.port, { bytes: 100 * MiB, filename: "big.pdf", type: "application/pdf" });
+    expect(full.status).toBe(507);
+    expect(full.json).toMatchObject({ code: "CONTEXT_FILE_DISK_FULL", detail: "The node has no free disk space for this file." });
+    expect(draftFiles(target.runtimeRoot)).toEqual([]);
+    const small = await streamUpload(server.port, { bytes: MiB, filename: "small.pdf", type: "application/pdf" });
+    expect(small.status).toBe(200);
     expect((await getJson(`http://127.0.0.1:${server.port}/rest/health`)).status).toBe(200);
-  }, 900_000);
+  }, 300_000);
 });

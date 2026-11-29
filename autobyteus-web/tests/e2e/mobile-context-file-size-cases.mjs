@@ -1,10 +1,10 @@
 // Context-file size limits, progress, cancel and interruption on the phone (autobyteus-workspace-6). Cases of
 // `pnpm -C autobyteus-web test:e2e:mobile-shell`, run by `mobile-shell-probe.mjs` after its other cases
-// (`--cases=MSP-53,MSP-54,MSP-55` runs only these).
+// (`--cases=MSP-53,MSP-54,MSP-55,MSP-122` runs only these).
 //
 // Stack (owned by these cases, removed at their end, inside the probe's temp root):
 // - `eta`, one more node from this worktree's `autobyteus-server-ts/dist/app.js` with the probe's owner credential and
-//   the scripted AGY CLI, default limits (audio/video 2048 MiB, other 25 MiB). One "Size Checker" run.
+//   the scripted AGY CLI, default settings (no limit unless set, autobyteus-673). One "Size Checker" run.
 // - A phone on the production phone bundle eta serves at /mobile, in a headless Chrome of its own that maps
 //   192.168.77.40 to 127.0.0.1, paired through Phone Access, 390×844, UI language zh-CN (the stored language preference).
 //   Every request, its status and the upload requests are recorded.
@@ -24,6 +24,11 @@
 //   MSP-55 AC-007, AC-008, REQ-007, REQ-008  Cancel mid-upload (paced by the forwarder): no message, the item is gone, no draft file on the
 //                  node, Send usable; the link reset mid-upload (a TCP forwarder in front of the node drops every connection): the zh-CN interrupted line, no
 //                  draft file on the node, Send usable after the network returns.
+//   MSP-122 autobyteus-673 AC-001, REQ-001  The default settings (both limits saved empty: none): a 600 MiB `.pptx` and a
+//                  3 GiB `.mp4` (sparse, synthesized) picked on the phone attach with no size line; each upload goes once, with
+//                  the phone credential in the Authorization header and no key in its address; the node's drafts hold every
+//                  byte; the node's RSS stays bounded while they stream. Checks for 9 GiB of free disk first; removes the
+//                  drafts and the source files at its end.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
@@ -56,7 +61,7 @@ const filesUnder = async (dir) => {
 export const runContextFileSizeCases = async (probe) => {
   const { runCase, serverAt, freePort, chromium, executablePath, outputDir, evidence, selected, sleep, waitFor, assert, redact } = probe;
   const wants = id => !selected || selected.has(id);
-  if (!['MSP-53', 'MSP-54', 'MSP-55'].some(wants)) return;
+  if (!['MSP-53', 'MSP-54', 'MSP-55', 'MSP-122'].some(wants)) return;
   const shot = (page, name) => page.screenshot({ path: path.join(outputDir, `${name}.png`) }).catch(() => undefined);
 
   // The scripted AGY CLI's `context_files` case records each raw user input line and opens every absolute path listed as
@@ -110,13 +115,14 @@ export const runContextFileSizeCases = async (probe) => {
       socket.close();
     }
     await waitFor('the first echo', async () => (await conversationOf()).includes('SIZE-READY-WS6'), 60_000);
-    // The two settings are predefined (not deletable), so "the defaults" are written back as values: 2048 and 25.
+    // The two settings are predefined (not deletable): "the default" (no limit, autobyteus-673 DEC-004) is saved empty.
     const setLimits = async (video, other) => {
-      for (const [key, value] of [[VIDEO_KEY, video ?? 2048], [OTHER_KEY, other ?? 25]]) {
-        assert(/successfully/i.test((await eta.gql('mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}', { k: key, v: String(value) })).updateServerSetting), `setting ${key}=${value}`);
+      for (const [key, value] of [[VIDEO_KEY, video], [OTHER_KEY, other]]) {
+        assert(/successfully/i.test((await eta.gql('mutation($k:String!,$v:String!){updateServerSetting(key:$k,value:$v)}', { k: key, v: value === null ? '' : String(value) })).updateServerSetting), `setting ${key}=${value}`);
       }
       const limits = (await eta.rest('GET', '/context-files/size-limits')).body;
-      assert(limits.audioVideoMaxBytes === (video ?? 2048) * MiB && limits.otherFileMaxBytes === (other ?? 25) * MiB, 'the node reports the limits just set', limits);
+      const expected = (mib) => (mib === null ? null : mib * MiB);
+      assert(limits.audioVideoMaxBytes === expected(video) && limits.otherFileMaxBytes === expected(other), 'the node reports the limits just set', limits);
       return limits;
     };
     const files = path.join(outputDir, 'msp-53-55-files');
@@ -245,7 +251,7 @@ export const runContextFileSizeCases = async (probe) => {
       const refusedUploads = uploadsSince(from).length;
       const limitReads = limitReadsSince(from).length;
       assert(lines.length === 2, 'one line per limit (AC-005)', { lines });
-      assert(lines.some(l => l === '无法附加 big-clip.mp4：文件超过 3 MB 大小限制。') && lines.some(l => l === '无法附加 big-spec.pdf：文件超过 1 MB 大小限制。'),
+      assert(lines.some(l => l === '无法附加 big-clip.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。') && lines.some(l => l === '无法附加 big-spec.pdf：文件超过此节点设置的 1 MB 限制（设置 → 服务器设置）。'),
         'the zh-CN too-large lines name the file and its limit (AC-005)', { lines });
       assert(refusedUploads === 0 && limitReads >= 1, 'no upload request was made, the limits were read at the pick (REQ-005)', { refusedUploads, limitReads });
       assert((await conv.locator('button[title="big-clip.mp4"]').count()) === 0, 'no item was added');
@@ -273,7 +279,7 @@ export const runContextFileSizeCases = async (probe) => {
       const sent = uploadsSince(from);
       const left = await filesUnder(draftDir);
       assert(sent.length === 1 && sent[0].status === 413, 'the stale phone sent the file and the node answered 413 (AC-006)', { sent: sent.map(u => u.status), refused });
-      assert(refused.length === 1 && refused[0] === '无法附加 big-clip.mp4：文件超过 3 MB 大小限制。', 'the same zh-CN line, with the node\'s limit (AC-006)', { refused });
+      assert(refused.length === 1 && refused[0] === '无法附加 big-clip.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。', 'the same zh-CN line, with the node\'s limit (AC-006)', { refused });
       assert(left.length === 0, 'no draft left on the node after the refusal (QR-002)', { left });
       await setLimits(null, null);
       return { firstPick: { lines, refusedUploads, limitReads }, afterRaise: raised, staleRead: { sent: sent.map(u => u.status), refused } };
@@ -331,6 +337,53 @@ export const runContextFileSizeCases = async (probe) => {
       assert(dropLines.length === 1 && dropLines[0] === '无法附加 drop-clip.mp4：上传中断，请检查网络后重试。', 'the dropped network shows the zh-CN interrupted line naming the file (AC-008)', details);
       assert(leftAfterDrop.length === 0 && itemAfterDrop === 0, 'no draft file on the node and no item after the drop (AC-008, QR-002)', details);
       assert(sendUsable, 'Send is usable after the drop', details);
+      return details;
+    });
+
+    await runCase('MSP-122', async () => {
+      currentCase = 'MSP-122';
+      await clearItems();
+      online();
+      const stat = await fs.statfs(outputDir);
+      assert(stat.bavail * stat.bsize > 9 * 1024 * MiB, 'at least 9 GiB of free disk for the node\'s drafts', { freeGiB: (stat.bavail * stat.bsize) / (1024 * MiB) });
+      await setLimits(null, null);
+      // Sparse, synthesized files: the names and types of the founder's case, never his documents.
+      const sparse = async (name, bytes) => { const p = path.join(files, name); await fs.writeFile(p, ''); await fs.truncate(p, bytes); return p; };
+      const deck = await sparse('large-deck-600mib.pptx', 600 * MiB);
+      const film = await sparse('large-film-3gib.mp4', 3072 * MiB);
+      const pid = eta.child.pid;
+      const rssOf = async () => { const { execFile } = await import('node:child_process'); return new Promise((resolve) => execFile('ps', ['-o', 'rss=', '-p', String(pid)], (e, out) => resolve(e ? 0 : Number(String(out).trim()) * 1024))); };
+      const baseline = await rssOf();
+      let peak = baseline;
+      const sampler = setInterval(() => { void rssOf().then((v) => { if (v > peak) peak = v; }); }, 100);
+      const from = Date.now();
+      const started = Date.now();
+      try {
+        await pick(deck, film);
+        await waitFor('both large files attached', async () => (await conv.locator('button[title="large-deck-600mib.pptx"]').count()) > 0
+          && (await conv.locator('button[title="large-film-3gib.mp4"]').count()) > 0 && (await progress.count()) === 0, 900_000);
+      } finally { clearInterval(sampler); }
+      const seconds = (Date.now() - started) / 1000;
+      await shot(page, 'MSP-122-attached');
+      const lines = await errorLines();
+      const uploads = uploadsSince(from);
+      const credentialHeaders = uploads.map(u => u.request.headers().authorization ?? null);
+      const addresses = uploads.map(u => u.request.url().replace(phoneOrigin, '<phone origin>'));
+      const drafts = (await filesUnder(draftDir)).filter(f => /large-(deck-600mib\.pptx|film-3gib\.mp4)$/.test(f.path));
+      const details = { seconds: Math.round(seconds), uploadStatuses: uploads.map(u => u.status), addresses,
+        authorizationHeaders: credentialHeaders.map(h => (h && /^Bearer \S+$/.test(h) ? 'Bearer <phone credential>' : h)),
+        draftSizes: drafts.map(d => [path.basename(d.path).replace(/^ctx_[a-f0-9]+__/, ''), d.size]).sort(),
+        nodeRssMiB: { baseline: Math.round(baseline / MiB), peak: Math.round(peak / MiB) }, errorLines: lines };
+      // The drafts are removed through the composer (its remove deletes the node's draft), then the sources.
+      await clearItems();
+      await waitFor('the node removed the drafts', async () => (await filesUnder(draftDir)).filter(f => /large-/.test(f.path)).length === 0, 60_000).catch(() => undefined);
+      for (const p of [deck, film]) await fs.rm(p, { force: true });
+      details.draftsLeft = (await filesUnder(draftDir)).filter(f => /large-/.test(f.path)).length;
+      assert(lines.length === 0, 'no size (or other) line for either file (REQ-001)', details);
+      assert(uploads.length === 2 && uploads.every(u => u.status === 200), 'two uploads, each answered 200', details);
+      assert(credentialHeaders.every(h => h && /^Bearer \S+$/.test(h)) && addresses.every(a => !/token|credential|access_token/i.test(a)), 'the phone credential in the Authorization header, never in the address', details);
+      assert(JSON.stringify(details.draftSizes) === JSON.stringify([['large-deck-600mib.pptx', 600 * MiB], ['large-film-3gib.mp4', 3072 * MiB]]), 'the node holds both drafts whole (AC-001)', details);
+      assert(peak - baseline < 400 * MiB, 'the node streamed them: RSS grew by less than 400 MiB', details);
       return details;
     });
   } finally {

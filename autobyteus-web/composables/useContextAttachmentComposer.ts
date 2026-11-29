@@ -352,7 +352,8 @@ export function useContextAttachmentComposer<TSubject>(options: {
       uploadable = [];
       for (const file of files) {
         const maxBytes = contextFileMaxBytesFor(file, limits);
-        if (file.size > maxBytes) {
+        // No limit (null): no pre-check; the node stays the authority.
+        if (maxBytes !== null && file.size > maxBytes) {
           failedUploads.push({ fileName: file.name, error: new ContextFileUploadError({ reason: 'too_large', maxBytes }) });
         } else {
           uploadable.push(file);

@@ -710,9 +710,23 @@ describe('ContextFilePathInputArea', () => {
 
         await pasteFiles(wrapper, ['VID_1.mp4', 'VID_2.mp4', 'VID_3.mp4'].map((name) => fileOfSize(name, 'video/mp4', 3 * 1024 * MB)));
 
-        expect(errorLines(wrapper)).toEqual(['无法附加 VID_1.mp4, VID_2.mp4, VID_3.mp4：文件超过 2 GB 大小限制。']);
+        expect(errorLines(wrapper)).toEqual(['无法附加 VID_1.mp4, VID_2.mp4, VID_3.mp4：文件超过此节点设置的 2 GB 限制（设置 → 服务器设置）。']);
         expect(contextFileUploadStoreMock.uploadAttachment).not.toHaveBeenCalled();
         expect(wrapper.text()).not.toContain('Uploaded file is too large');
+      });
+
+      // autobyteus-673 REQ-001, AC-003: with no limit set (null) the composer sends any size; the node decides.
+      it('no limit set: a 3 GB video and a 600 MB document are sent, with no size message', async () => {
+        contextFileUploadStoreMock.readSizeLimits.mockResolvedValue({ otherFileMaxBytes: null, audioVideoMaxBytes: null, audioVideoMimeTypes: ['video/mp4'] });
+        contextFileUploadStoreMock.uploadAttachment.mockImplementation(({ file }: { file: File }) =>
+          Promise.resolve(collaborationDraft(`ctx_big__${file.name}`, file.name)));
+        selectDelegatedChild('agent_run_task_agent');
+        const wrapper = mountComposer();
+
+        await pasteFiles(wrapper, [fileOfSize('film.mp4', 'video/mp4', 3 * 1024 * MB), fileOfSize('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 600 * MB)]);
+
+        expect(contextFileUploadStoreMock.uploadAttachment).toHaveBeenCalledTimes(2);
+        expect(errorLines(wrapper)).toEqual([]);
       });
 
       it('English: files over different limits get one message per limit, each with its own limit', async () => {
@@ -722,8 +736,8 @@ describe('ContextFilePathInputArea', () => {
         await pasteFiles(wrapper, [fileOfSize('a.mp4', 'video/mp4', 3 * 1024 * MB), fileOfSize('b.pdf', 'application/pdf', 30 * MB)]);
 
         expect(errorLines(wrapper)).toEqual([
-          "Couldn't attach a.mp4: over the 2 GB size limit.",
-          "Couldn't attach b.pdf: over the 25 MB size limit.",
+          "Couldn't attach a.mp4: over the 2 GB limit set on this node (Settings → Server Settings).",
+          "Couldn't attach b.pdf: over the 25 MB limit set on this node (Settings → Server Settings).",
         ]);
         expect(contextFileUploadStoreMock.uploadAttachment).not.toHaveBeenCalled();
       });
@@ -736,13 +750,14 @@ describe('ContextFilePathInputArea', () => {
 
         await pasteFiles(wrapper, [fileOfSize('a.mp4', 'video/mp4', 100 * MB)]);
 
-        expect(errorLines(wrapper)).toEqual(["Couldn't attach a.mp4: over the 1.5 GB size limit."]);
+        expect(errorLines(wrapper)).toEqual(["Couldn't attach a.mp4: over the 1.5 GB limit set on this node (Settings → Server Settings)."]);
       });
 
       it.each([
         [{ reason: 'unsupported_type' }, "Couldn't attach a.exe: this file type isn't supported."],
         [{ reason: 'interrupted' }, "Couldn't attach a.exe: the upload was interrupted. Check your connection and try again."],
         [{ reason: 'other' }, "Couldn't attach a.exe."],
+        [{ reason: 'disk_full' }, "Couldn't attach a.exe: the node has no free disk space for this file."],
       ] as const)('shows the %j failure as a localized line without any server text (AC-009)', async (failure, expected) => {
         selectDelegatedChild('agent_run_task_agent');
         const error = Object.assign(new ContextFileUploadError(failure), { response: { data: { detail: 'Unsupported file type: x' } } });
