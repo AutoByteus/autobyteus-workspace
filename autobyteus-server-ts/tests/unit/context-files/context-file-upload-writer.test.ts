@@ -64,7 +64,7 @@ describe("Neutral context byte writer (no size limit; autobyteus-673 SR-004)", (
     const refused = await writeContextFileUpload(file, target).catch((e) => e);
     expect(refused).toBeInstanceOf(ContextFileDiskFullError);
     expect(refused).toMatchObject({ causeCode: code, message: "The node has no free disk space for this file." });
-    // Drained like an over-limit file (not cut off): the request can finish and the reply be read.
+    // Drained, not cut off: the request can finish and the reply be read.
     expect(stream.readableEnded).toBe(true);
     expect(stream.errored).toBeNull();
     await gone(target);

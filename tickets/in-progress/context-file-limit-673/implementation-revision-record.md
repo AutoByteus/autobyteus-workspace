@@ -40,3 +40,20 @@
 - **Classification:** SR-004 Medium / Low. Next: `/code_reviewer`, for the whole SR-004 delta (CR-001's origin), as the
   reviewer asked.
 
+## IR-003 (2026-11-29) — Local Fix from delivery DR-001 (test code)
+
+- Trigger: delivery found CTX-E2E-002 (`tests/e2e/projects/project-task-boundaries.e2e.test.ts`) still expecting the
+  Project Task tools to refuse a 25 MiB + 1 local file, a refusal SR-004 removed.
+- Change:
+  - the refusal row is removed (rule 11);
+  - the fixtures are renamed (`oldLimit`);
+  - the case now asserts that the old 25 MiB default and one byte over it are both copied whole;
+  - a stale comment in the writer spec is corrected.
+- Search for the same pin across the server tests (gated included), `autobyteus-ts`, and the web specs and probes: no
+  other stale case.
+- Evidence: `evidence/implementation/IMP-005-ctx-e2e-002.md`. `tests/e2e/context-files` and `tests/e2e/projects`,
+  whole: 58 passed, 145 skipped (gated).
+- Lesson: a removal's search must include every E2E folder. IR-002 ran `context-files` and the built server, not
+  `projects`, where the tool path is tested.
+- Route: the code reviewer's proportional test-code review; then delivery resumes as DR-002. Not pushed: delivery pushes.
+

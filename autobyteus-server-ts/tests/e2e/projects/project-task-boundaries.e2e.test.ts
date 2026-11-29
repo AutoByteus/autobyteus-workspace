@@ -607,9 +607,10 @@ describe("Project Task production HTTP boundaries", () => {
     const script = path.join(sources, "script.ts"); await fs.writeFile(script, "export {};\n");
     const extensionless = path.join(sources, "Makefile"); await fs.writeFile(extensionless, "all:\n");
     const exe = path.join(sources, "tool.exe"); await fs.writeFile(exe, "MZ");
-    const limit = 25 * 1024 * 1024;
-    const huge = path.join(sources, "huge.txt"); await fs.writeFile(huge, ""); await fs.truncate(huge, limit + 1);
-    const exact = path.join(sources, "exact.txt"); await fs.writeFile(exact, ""); await fs.truncate(exact, limit);
+    // The old 25 MiB default and one byte over it: there is no size limit any more (autobyteus-673 SR-004).
+    const oldLimit = 25 * 1024 * 1024;
+    const huge = path.join(sources, "huge.txt"); await fs.writeFile(huge, ""); await fs.truncate(huge, oldLimit + 1);
+    const exact = path.join(sources, "exact.txt"); await fs.writeFile(exact, ""); await fs.truncate(exact, oldLimit);
     const projectId = await createProject("Context file errors");
     const existing = await taskCall({ project_id: projectId, description: "Existing", context_files: [valid] });
     // A current-format open run resource: DONE + an invalid file must not close it.
@@ -640,7 +641,6 @@ describe("Project Task production HTTP boundaries", () => {
       ["unsupported .ts", script, "TASK_CONTEXT_INVALID"],
       ["unsupported .exe", exe, "TASK_CONTEXT_INVALID"],
       ["extensionless", extensionless, "TASK_CONTEXT_INVALID"],
-      ["over 25 MiB", huge, "TASK_CONTEXT_INVALID"],
     ];
     for (const [, bad, code] of fileCases) {
       await expectTaskError({ project_id: projectId, description: "Must not be created", context_files: [valid, bad] }, code, bad);
@@ -664,10 +664,12 @@ describe("Project Task production HTTP boundaries", () => {
     expect(await readOne(projectId, existing.taskId)).toMatchObject({ description: "Existing", status: "TODO" });
     expect((await list(projectId)).map(t => t.taskId)).toEqual([existingId]);
     expect(JSON.parse(await fs.readFile(resources, "utf8")).agentRunResources[0].closedAt).toBeNull();
-    // RU-005: exactly 25 MiB is accepted.
-    const atLimit = await nativeTaskCall({ task_id: existing.taskId, context_files: [exact] });
-    expect(atLimit.attachedContextFiles).toEqual([attached("exact.txt")]);
-    expect((await readOne(projectId, existing.taskId)).contextFiles[1]).toMatchObject({ displayName: "exact.txt", sizeBytes: limit, mimeType: "text/plain" });
+    // RU-005, autobyteus-673 REQ-001: no size limit: the old 25 MiB default and one byte over it are both copied whole.
+    const large = await nativeTaskCall({ task_id: existing.taskId, context_files: [exact, huge] });
+    expect(large.attachedContextFiles).toEqual([attached("exact.txt"), attached("huge.txt")]);
+    const saved = (await readOne(projectId, existing.taskId)).contextFiles;
+    expect(saved[1]).toMatchObject({ displayName: "exact.txt", sizeBytes: oldLimit, mimeType: "text/plain" });
+    expect(saved[2]).toMatchObject({ displayName: "huge.txt", sizeBytes: oldLimit + 1, mimeType: "text/plain" });
     await fs.chmod(unreadable, 0o600);
   }, 120000);
 

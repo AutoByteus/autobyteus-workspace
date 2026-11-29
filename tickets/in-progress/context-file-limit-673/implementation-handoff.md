@@ -13,6 +13,9 @@ Paths are relative to the ticket folder `<worktree>/tickets/in-progress/context-
 
 ## Summary
 
+**IR-003 (test code only, from delivery DR-001):** CTX-E2E-002 no longer expects the removed 25 MiB tool refusal; it
+asserts that 25 MiB and 25 MiB + 1 are copied whole. Both E2E folders, run whole: 58 passed (IMP-005).
+
 **Implementation Complete, IR-002.** This round is SR-004 (the founder: no size limit and no setting) plus Local Fix
 CR-001 (CRR-002, from API/E2E F-1). Ready for code review of the whole SR-004 delta, as the reviewer asked; this is not
 runtime acceptance or delivery. **IR-002 supersedes the IR-001 description below wherever they differ.** The sections
