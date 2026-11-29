@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (IR-002: SR-004 and CR-001) | Fail | Pass | CR-001 (resolved) |
+| CRR-004 | `api-e2e-test-review-report.md` | API/E2E test-code review (API-REV-002 Pass) | Pass (CRR-003) | Pass | None |
 
 ## Revision Entries
 
@@ -103,3 +104,32 @@ None (CRR-001 had no findings).
   - the local copies' full-disk message (a held note; a possible follow-up);
   - CF-015 and MSP-123 to be aligned by API/E2E;
   - BS-11 and BS-13 are macOS-only.
+
+### CRR-004: proportional review of the API/E2E test code (Pass)
+
+- Canonical review report updated: `tickets/in-progress/context-file-limit-673/api-e2e-test-review-report.md` (new)
+- Review entry point and round: API/E2E test-code review, round 1
+- Review scope: `N/A` (test review) of BS-12, BS-13, CF-015, CF-016 and MSP-123 (`d45e70e1f9`, IR-002's edits, `eae7623e82`)
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002 Pass, 96%)
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: as in `design-review-report.md`
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Pass (test code)
+- What changed in the review result and why:
+  - The cases prove SR-004 and CR-001 on real routes, surfaces and a real full filesystem.
+  - The set-limit cases are removed (rule 11), and the cleanup runs in `finally`.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - the full-disk proof is macOS-only;
+  - the local-copy message note stays with the Solution Designer.
