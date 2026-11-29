@@ -123,3 +123,16 @@ Revert the finalization merge on `personal`. Nothing persisted changes shape: a 
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Ticket branch `codex/context-file-limit-673`: committed (tip `f06b624e4e`) and pushed to `origin` with the explicit refspec `HEAD:refs/heads/codex/context-file-limit-673` (`f969808180..f06b624e4e`; the remote copy was at implementation's `f969808180`, and API/E2E's, the code reviewer's and delivery's local commits went up with this push). Secret Gate on `origin/personal..HEAD` before the push: `PASS`, 22 commits.
+- Target refreshed before the merge: `git fetch origin personal` showed `8625dd2787`, which the ticket branch already contained (the base never moved); no re-integration and no re-verification were needed.
+- Merge: on `finalize/context-file-limit-673` (from `origin/personal` `8625dd2787`), `git merge --no-ff codex/context-file-limit-673` = `970df995c0` (parents `8625dd2787` and `f06b624e4e`; the merged tree equals the ticket branch's tree, `bb18f9565a`). Secret Gate on the merged state: `PASS`, 23 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`) on the archived tree: passed (106 867 tracked files).
+- Push: `git push origin HEAD:personal` `8625dd2787..970df995c0`; `origin/personal` = `970df995c0` afterwards.
+- Release: none (no tag, no version bump, no pipeline).
+- This record: committed on `finalize/context-file-limit-673` and pushed to `origin/personal` as the commit that follows `970df995c0`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: `git worktree remove --force /Users/normy/autobyteus_org/autobyteus-worktrees/context-file-limit-673` (only git-ignored and untracked build output remains), `git worktree prune`, delete the local branches `finalize/context-file-limit-673` and `codex/context-file-limit-673`, and delete delivery's own `/tmp/del673` and `/tmp/del673-*.txt`. Remote branch: `Not required` (the repository keeps pushed `codex/*` branches). API/E2E keeps its own `/tmp` folders.
