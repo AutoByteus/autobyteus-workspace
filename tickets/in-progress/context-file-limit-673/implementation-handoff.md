@@ -25,7 +25,7 @@ A context file has no size limit unless the node's owner sets one, on the deskto
 | --- | --- |
 | `4d18558ce1` | Server S-1…S-6, web W-1…W-3, the specs, the built-server E2E, the phone case MSP-122, and the desktop probe's CF-013/CF-014 updates |
 | `bb2c369118` | Docs (D-1) |
-| the next commit | This handoff, the record and the evidence |
+| `ecc62f90a2` | This handoff, the record and the evidence |
 
 Revision: IR-001 in `implementation-revision-record.md`.
 

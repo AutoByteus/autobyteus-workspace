@@ -9,7 +9,7 @@
 - Commits:
   - `4d18558ce1`: code, specs and probes;
   - `bb2c369118`: docs;
-  - then the ticket files.
+  - `ecc62f90a2`: the ticket files.
 - Choices recorded in the handoff:
   - on a full disk the writer drains the upload (needed for the 507 to reach the client);
   - a real full-disk E2E (BS-11);
