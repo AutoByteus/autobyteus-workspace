@@ -119,7 +119,7 @@ const dirStatus = (dir: DirState, name: string): string => {
     case 'different': return t(k('dir.different'))
     case 'checking': return t(k('dir.checking'))
     case 'unreachable': return dir.cause && dir.cause !== 'unreachable'
-      ? `${t(k('dir.unreachable'))}. ${causeText(t, dir.cause, dir.host ?? '', dir.fromOther ? name : undefined)}`
+      ? `${t(k('dir.unreachable'))}. ${causeText(t, dir.cause, dir.host ?? '', dir.fromOther ? name : undefined, name)}`
       : t(k('dir.unreachable'))
   }
 }

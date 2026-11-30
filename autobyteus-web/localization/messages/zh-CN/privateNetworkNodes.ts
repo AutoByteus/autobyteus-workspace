@@ -3,6 +3,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 // 节点 → 管理节点：私有网络与本地网络（autobyteus-661，产品规格 private-network-661）。
 const privateNetworkNodesMessages = {
   'nodes.privateNetwork.title': "私有网络",
+  'nodes.privateNetwork.possiblyBlocked': "{{name}} 在你的私有网络上在线，但没有响应 AutoByteus。你的 tailnet 访问规则可能阻止了它。",
+  'nodes.privateNetwork.blockedAdvice': "请在 Tailscale 管理控制台的“Access controls”中允许你的机器互相访问。",
   'nodes.privateNetwork.setup.lead': "无需输入地址即可找到你的其他 AutoByteus 节点并与他人的节点配对。需要在本节点上安装私有网络扩展。",
   'nodes.privateNetwork.setup.action': "设置私有网络",
   'nodes.privateNetwork.on': "开",

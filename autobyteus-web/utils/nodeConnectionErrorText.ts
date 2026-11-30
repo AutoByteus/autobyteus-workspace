@@ -16,8 +16,11 @@ const hostOf = (address: string | undefined): string => {
  * The plain-words cause of a node that did not answer (one-nodes-tab REQ-707): "fetch failed" is never shown. A name
  * that cannot be found says from where when another node looked for it.
  */
-export const causeText = (t: Translate, cause: NodeProbeCause | undefined, host: string, fromNode?: string): string => {
+export const causeText = (t: Translate, cause: NodeProbeCause | undefined, host: string, fromNode?: string, name = ''): string => {
   switch (cause) {
+    // autobyteus-661 REQ-017: a peer on the private network, as the node classified it (possibly blocked is a guess).
+    case 'possiblyBlocked': return t('nodes.privateNetwork.possiblyBlocked', { name })
+    case 'offline': return t(k('cause.offline'), { name })
     // autobyteus-426 REQ-020: the node at the address refuses the name it was addressed by (its Host gate), as the node
     // or the desktop window read it (autobyteus-435 DEC-019).
     case 'host_refused': return t(k('cause.hostRefused'), { host: hostName(host) })

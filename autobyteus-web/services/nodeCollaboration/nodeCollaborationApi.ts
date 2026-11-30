@@ -64,7 +64,8 @@ export const createNodeCollaborationApi = (
       if (answer.available) return { available: true }
       const reason = answer.unreachableReason
       return { available: false, code: answer.refusalCode ?? 'PEER_UNREACHABLE',
-        ...(reason === 'refused' || reason === 'timeout' || reason === 'not_found' || reason === 'unreachable' ? { reason } : {}) }
+        ...(reason === 'refused' || reason === 'timeout' || reason === 'not_found' || reason === 'unreachable' || reason === 'possiblyBlocked' || reason === 'offline'
+          ? { reason } : {}) }
     },
   }
 }

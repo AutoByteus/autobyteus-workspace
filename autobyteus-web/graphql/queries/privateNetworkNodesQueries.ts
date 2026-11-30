@@ -8,6 +8,7 @@ export const GetPrivateNetworkOverview = gql`
       message
       machine { name ip id account }
       machines { name ip id account sharedBy online }
+      possiblyBlocked { nodeId name }
     }
   }
 `

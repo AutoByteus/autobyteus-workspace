@@ -3,6 +3,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 // Nodes → Manage Nodes: the private network and the local network (autobyteus-661, Product spec private-network-661).
 const privateNetworkNodesMessages = {
   'nodes.privateNetwork.title': "Private network",
+  'nodes.privateNetwork.possiblyBlocked': "{{name}} is online on your private network but doesn’t answer AutoByteus. Your tailnet’s access rules may block it.",
+  'nodes.privateNetwork.blockedAdvice': "In the Tailscale admin console, under Access controls, let your machines reach each other.",
   'nodes.privateNetwork.setup.lead': "Find your other AutoByteus nodes and pair with other people’s nodes without typing addresses. Needs the Private Network extension on this node.",
   'nodes.privateNetwork.setup.action': "Set up Private Network",
   'nodes.privateNetwork.on': "On",

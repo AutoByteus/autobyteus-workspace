@@ -28,7 +28,7 @@ type OfferAnswer = {
   } | null
 }
 
-const REASONS: readonly string[] = ['refused', 'timeout', 'not_found', 'unreachable']
+const REASONS: readonly string[] = ['refused', 'timeout', 'not_found', 'unreachable', 'possiblyBlocked', 'offline']
 const reasonOf = (reason: string | null | undefined): { reason?: NodeTransportReason } =>
   reason && REASONS.includes(reason) ? { reason: reason as NodeTransportReason } : {}
 

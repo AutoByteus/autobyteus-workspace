@@ -2921,6 +2921,12 @@ export enum PersonalSettingsBase {
   Package = 'PACKAGE'
 }
 
+export type PossiblyBlockedNodeGql = {
+  __typename?: 'PossiblyBlockedNodeGql';
+  name: Scalars['String']['output'];
+  nodeId: Scalars['String']['output'];
+};
+
 export type PrepareAgentRunResult = {
   __typename?: 'PrepareAgentRunResult';
   activationState?: Maybe<Scalars['String']['output']>;
@@ -2935,6 +2941,7 @@ export type PrivateNetworkGql = {
   machine?: Maybe<PrivateNetworkThisMachineGql>;
   machines: Array<PrivateNetworkMachineGql>;
   message: Scalars['String']['output'];
+  possiblyBlocked: Array<PossiblyBlockedNodeGql>;
   state: Scalars['String']['output'];
 };
 
@@ -6139,7 +6146,7 @@ export type ModelRoutingStatisticsQuery = { __typename?: 'Query', modelRoutingSt
 export type GetPrivateNetworkOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }> } };
+export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }>, possiblyBlocked: Array<{ __typename?: 'PossiblyBlockedNodeGql', nodeId: string, name: string }> } };
 
 export type GetNodeVisibilityQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -13865,6 +13872,10 @@ export const GetPrivateNetworkOverviewDocument = gql`
       account
       sharedBy
       online
+    }
+    possiblyBlocked {
+      nodeId
+      name
     }
   }
 }

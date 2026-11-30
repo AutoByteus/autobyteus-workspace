@@ -1,6 +1,7 @@
 import { Arg, Ctx, Field, Mutation, ObjectType, Query, Resolver } from "type-graphql";
 import { GraphQLError } from "graphql";
 import { getProcessPrivateNetwork } from "../../../compositions/private-network-composition.js";
+import { getProcessRemoteCollaboration } from "../../../remote-collaboration/remote-collaboration-services.js";
 import { NodeVisibilityError } from "../../../private-network/node-visibility.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
 
@@ -79,6 +80,13 @@ export class PrivateNetworkMachineGql {
   @Field(() => Boolean) online!: boolean;
 }
 
+/** A node this node controls or pairs with over the private network that is online there but does not answer (REQ-017). */
+@ObjectType()
+export class PossiblyBlockedNodeGql {
+  @Field(() => String) nodeId!: string;
+  @Field(() => String) name!: string;
+}
+
 /** The private network now: its state (`notSetUp` without the extension), this machine and the network's machines. */
 @ObjectType()
 export class PrivateNetworkGql {
@@ -86,6 +94,8 @@ export class PrivateNetworkGql {
   @Field(() => String) message!: string;
   @Field(() => PrivateNetworkThisMachineGql, { nullable: true }) machine!: PrivateNetworkThisMachineGql | null;
   @Field(() => [PrivateNetworkMachineGql]) machines!: PrivateNetworkMachineGql[];
+  /** autobyteus-661 REQ-017: peers whose machine is online but which did not answer through the relay when last asked (a guess). */
+  @Field(() => [PossiblyBlockedNodeGql]) possiblyBlocked!: PossiblyBlockedNodeGql[];
 }
 
 const requireOwner = (context: GraphqlRequestContext): void => {
@@ -112,6 +122,7 @@ export class PrivateNetworkResolver {
       state: overview.state, message: overview.message,
       machine: overview.machine ? { ...overview.machine } : null,
       machines: overview.machines.map((machine) => ({ ...machine })),
+      possiblyBlocked: overview.state === "joined" ? getProcessRemoteCollaboration().reachability.possiblyBlocked().map((node) => ({ ...node })) : [],
     };
   }
 

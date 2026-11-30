@@ -25,6 +25,8 @@ export interface PrivateNetworkOverview {
   message: string
   machine: { name: string; ip: string; id: string; account: string | null } | null
   machines: NetworkMachine[]
+  /** autobyteus-661 REQ-017: nodes online on the network that did not answer AutoByteus when last asked (a guess). */
+  possiblyBlocked?: { nodeId: string; name: string }[]
 }
 export interface FoundOnPrivateNetwork {
   nodeId: string
@@ -91,6 +93,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const ready = joined
   const thisMachine = computed(() => overview.value?.machine ?? null)
   const ownerAccount = computed(() => thisMachine.value?.account ?? null)
+  const possiblyBlocked = computed(() => (joined.value ? overview.value?.possiblyBlocked ?? [] : []))
   const networkLabel = computed(() => (ownerAccount.value ? `Tailscale · ${ownerAccount.value}` : 'Tailscale'))
   const machineOf = (id: string | null) => (id ? overview.value?.machines.find((machine) => machine.id === id) ?? null : null)
   /** "you" for the owner's own account; the account otherwise; '' when not known. */
@@ -291,7 +294,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
 
   return {
     overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, phases,
-    state, joined, ready, thisMachine, ownerAccount, networkLabel, machineOf, accountLabel, needsJoinFor, localAllowed, localAddress,
+    state, joined, ready, thisMachine, ownerAccount, networkLabel, possiblyBlocked, machineOf, accountLabel, needsJoinFor, localAllowed, localAddress,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow,

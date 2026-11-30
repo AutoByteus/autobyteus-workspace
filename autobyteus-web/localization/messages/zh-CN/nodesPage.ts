@@ -57,6 +57,7 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.line.fixTryAgain': '重试',
   'settings.components.settings.NodesPage.cause.refused': '该地址和端口没有应答。',
   'settings.components.settings.NodesPage.cause.timeout': '20 秒内没有应答。',
+  'settings.components.settings.NodesPage.cause.offline': '{{name}} 在你的私有网络上处于离线状态。',
   'settings.components.settings.NodesPage.cause.dns': '从这里找不到 {{host}}。',
   'settings.components.settings.NodesPage.cause.dnsFrom': '{{node}} 找不到 {{host}}。',
   'settings.components.settings.NodesPage.cause.notAutobyteus': '该地址有应答，但它不是 AutoByteus 节点。',

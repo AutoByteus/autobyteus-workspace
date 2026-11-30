@@ -116,6 +116,13 @@ describe('NodeRow', () => {
     expect(h.list.askAgain).toHaveBeenCalledWith(B)
   })
 
+  it('autobyteus-661 REQ-017: a peer online on the private network that does not answer says so as a guess; an offline one says offline', () => {
+    const blocked = mountRow(row(), settled({ reachable: false, out: { state: 'unreachable' }, line: { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: 'possiblyBlocked' } }))
+    expect(line(blocked)).toBe('Not reachable. studio is online on your private network but doesn’t answer AutoByteus. Your tailnet’s access rules may block it.Check again')
+    const offline = mountRow(row(), settled({ reachable: false, out: { state: 'unreachable' }, line: { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: 'offline' } }))
+    expect(line(offline)).toBe('Not reachable. studio is offline on your private network.Check again')
+  })
+
   it('VIS-015: a step not finished: amber line with its cause and Try again', async () => {
     const wrapper = mountRow(row(), settled({ out: { state: 'notRegisteredThere' }, offers: null,
       line: { kind: 'partial', tone: 'warn', fix: 'tryAgain', error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'refused' } } }))

@@ -40,6 +40,9 @@
         </p>
 
         <ExtensionCard v-for="item in store.items" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+          <template #before-page>
+            <PrivateNetworkBlockedNotice v-if="item.id === 'private-network'" />
+          </template>
           <template #after-page>
             <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
           </template>
@@ -61,6 +64,7 @@ import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ExtensionCard from '~/components/settings/extensions/ExtensionCard.vue';
 import ExtensionDialogs from '~/components/settings/extensions/ExtensionDialogs.vue';
 import VoiceMicrophonePanel from '~/components/settings/extensions/VoiceMicrophonePanel.vue';
+import PrivateNetworkBlockedNotice from '~/components/settings/extensions/PrivateNetworkBlockedNotice.vue';
 import { useLocalization } from '~/composables/useLocalization';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';

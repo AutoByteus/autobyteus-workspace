@@ -59,6 +59,11 @@ export const processPairingPrivateNetwork: PairingPrivateNetwork = Object.freeze
     const found = await processPrivateNetwork.role.machine(machine);
     return found ? found.account : undefined;
   },
+  machineOnline: async (machine: string) => {
+    if (!processPrivateNetwork) return undefined;
+    const found = await processPrivateNetwork.role.machine(machine);
+    return found ? found.online : undefined;
+  },
 });
 
 /** The process's private network, for the GraphQL resolvers (framework edge); it throws where none is composed. */

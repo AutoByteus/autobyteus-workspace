@@ -58,6 +58,7 @@ import {
 import { availableCollaboratorEntry, type AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { PeerIdentityProbe } from "../settings/peer-directory.js";
 import { transportFailureReason, type TransportFailureReason } from "./transport-failure-reason.js";
+import type { PeerUnreachableReason, PrivateNetworkReachability } from "./private-network-reachability.js";
 import { fetchOptionsOf, type PeerConnector } from "./peer-connector.js";
 import type { PeerRequestSigner } from "./peer-request-signer.js";
 
@@ -143,6 +144,9 @@ const refusalTargetOf = (value: unknown): RemoteRefusalTarget | undefined => {
 
 const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
+/** A guess, worded as one (REQ-017): an access rule drop looks like a dial timeout. */
+const POSSIBLY_BLOCKED_TEXT = "it is online on the private network but does not answer AutoByteus; the tailnet's access rules may block it";
+
 /** The plain cause of an identity probe that got no answer (the settings error the Nodes page words itself). */
 const PROBE_FAILURE_TEXT: Readonly<Record<TransportFailureReason, string>> = Object.freeze({
   refused: "nothing answers at that address and port",
@@ -171,6 +175,8 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     fetch?: FetchLike;
     /** The WebSocket client of observation streams (the runtime's `WebSocket` by default). */
     openWebSocket?: OpenWebSocket;
+    /** autobyteus-661 REQ-017: tells a private-network peer that does not answer apart (possibly blocked, offline). */
+    reachability?: PrivateNetworkReachability;
   }>) {}
 
   async findPeer(name: string): Promise<PeerNodeRef | PeerRefusal> {
@@ -444,7 +450,7 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     if (!peer) {
       return refusal(REMOTE_REFUSAL.PEER_NOT_REGISTERED, `The node of that run (${nodeId}) is no longer a registered peer of this node, so nothing was sent.`);
     }
-    const unreachable = (detail: string, reason?: TransportFailureReason) =>
+    const unreachable = (detail: string, reason?: PeerUnreachableReason) =>
       refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, detail), reason);
     let fromNodeId: string;
     try {
@@ -485,9 +491,13 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       if (!response.ok) return unreachable(`it answered HTTP ${response.status}`);
       answer = await response.json() as PeerAnswer;
     } catch (error) {
-      const reason = transportFailureReason(error);
-      return unreachable(reason === "timeout" ? `it ${timeoutText}` : messageOf(error), reason);
+      const transport = transportFailureReason(error);
+      const reason = this.dependencies.reachability ? await this.dependencies.reachability.classify(peer, transport) : transport;
+      if (reason === "possiblyBlocked") return unreachable(POSSIBLY_BLOCKED_TEXT, reason);
+      if (reason === "offline") return unreachable("it is offline on the private network", reason);
+      return unreachable(transport === "timeout" ? `it ${timeoutText}` : messageOf(error), reason);
     }
+    this.dependencies.reachability?.reached(peer.nodeId);
     if (!answer || typeof answer !== "object" || answer.nodeId !== peer.nodeId) return identityMismatch();
     if (answer.accepted !== true) {
       const code = typeof answer.code === "string" ? answer.code : REMOTE_REFUSAL.BAD_REQUEST;
@@ -531,5 +541,5 @@ const refusalRoutingOf = (answer: PeerAnswer): PeerRefusalRouting => {
   return { ...(modelRouting ? { modelRouting } : {}), ...(nonEmpty(answer.agentName) ? { agentName: answer.agentName } : {}) };
 };
 
-const refusal = (code: string, message: string, reason?: TransportFailureReason): PeerRefusal =>
+const refusal = (code: string, message: string, reason?: PeerUnreachableReason): PeerRefusal =>
   Object.freeze({ accepted: false as const, code, message, ...(reason ? { reason } : {}) });

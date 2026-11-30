@@ -57,6 +57,7 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.line.fixTryAgain': 'Try again',
   'settings.components.settings.NodesPage.cause.refused': 'Nothing answers at that address and port.',
   'settings.components.settings.NodesPage.cause.timeout': 'No answer within 20 seconds.',
+  'settings.components.settings.NodesPage.cause.offline': '{{name}} is offline on your private network.',
   'settings.components.settings.NodesPage.cause.dns': "{{host}} can't be found from here.",
   'settings.components.settings.NodesPage.cause.dnsFrom': "{{host}} can't be found from {{node}}.",
   'settings.components.settings.NodesPage.cause.notAutobyteus': "Something answers there, but it isn't an AutoByteus node.",

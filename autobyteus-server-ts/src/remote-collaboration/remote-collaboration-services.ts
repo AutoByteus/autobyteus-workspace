@@ -2,6 +2,7 @@ import { NodeCatalogPort } from "../agent-collaboration/collaborators/node-catal
 import { RemoteCollaborationSettingsError } from "./domain/remote-collaboration-settings-error.js";
 import { NodeIdentityNotMigratedError } from "../remote-access/services/node-identity-service.js";
 import { PeerClient } from "./channel/peer-client.js";
+import { PrivateNetworkReachability } from "./channel/private-network-reachability.js";
 import { PeerRelayClient } from "./channel/peer-relay-client.js";
 import type { ReceivedFilesHandler } from "./channel/peer-gateway.js";
 import {
@@ -46,6 +47,8 @@ export type RemoteCollaborationServices = Readonly<{
   peerRequestVerifier: NodeKeyPeerVerifier;
   /** autobyteus-581: a relayed node's provider calls to its relay node (C4). */
   peerRelays: PeerRelayClient;
+  /** autobyteus-661 REQ-017: the private-network peers that last looked blocked (the Private Network page's notice). */
+  reachability: PrivateNetworkReachability;
   /** Closes the connections to peers this node holds open (through the network relay); the server closes. */
   closeConnections(): Promise<void>;
 }>;
@@ -74,7 +77,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
   networkRelay?(): Promise<NetworkRelay>;
   /** autobyteus-661 DS-3: this node's private network as pairing reads it (read at use). */
   privateNetwork?: PairingPrivateNetwork;
-  handlers(services: Omit<RemoteCollaborationServices, "gateway" | "discovery" | "pairing" | "peerRequestVerifier" | "peerRelays" | "closeConnections">): Readonly<{
+  handlers(services: Omit<RemoteCollaborationServices, "gateway" | "discovery" | "pairing" | "peerRequestVerifier" | "peerRelays" | "reachability" | "closeConnections">): Readonly<{
     delegatedRuns: DelegatedRunHandler; messages: RemoteMessageHandler; availableAgents: AvailableAgentsHandler;
     runningAgents: RunningAgentsHandler; runViews: RemoteRunViewHandler; delegatedRunStates: DelegatedRunStatesHandler;
     peerRunMembers: PeerRunMembersHandler;
@@ -83,8 +86,11 @@ export const composeRemoteCollaboration = (input: Readonly<{
   const nodeKey = new NodeKey(input.config);
   const signer = new PeerRequestSigner({ key: nodeKey });
   const connector = new PeerConnector(input.networkRelay ? { networkRelay: input.networkRelay } : {});
+  // autobyteus-661 REQ-017: a private-network peer that does not answer is told apart (possibly blocked, offline).
+  const reachability = new PrivateNetworkReachability(input.privateNetwork?.machineOnline ?? null);
   let peers: PeerDirectory;
   const client = new PeerClient({
+    reachability,
     peers: {
       findByName: (name) => peers.findByName(name),
       findByNodeId: (nodeId) => peers.findByNodeId(nodeId),
@@ -120,7 +126,8 @@ export const composeRemoteCollaboration = (input: Readonly<{
   });
   const peerRequestVerifier = new NodeKeyPeerVerifier({ ownNodeId: input.ownNodeId, peerKey: (nodeId) => peers.peerKey(nodeId) });
   const peerRelays = new PeerRelayClient({ peers, signer, connector, ownNodeId: input.ownNodeId });
-  return Object.freeze({ ...services, gateway, discovery, pairing, peerRequestVerifier, peerRelays, closeConnections: () => connector.close() });
+  return Object.freeze({ ...services, gateway, discovery, pairing, peerRequestVerifier, peerRelays, reachability,
+    closeConnections: () => connector.close() });
 };
 
 let processServices: RemoteCollaborationServices | null = null;

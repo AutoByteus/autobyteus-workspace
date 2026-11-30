@@ -37,6 +37,8 @@ export type PairCaller = Readonly<{ machine: string; account: string | null }> |
 export type PairingPrivateNetwork = Readonly<{
   ownAddress(): Promise<string | null>;
   machineAccount(machine: string): Promise<string | null | undefined>;
+  /** autobyteus-661 REQ-017: whether the network lists the machine online; `undefined` when it does not list it. */
+  machineOnline?(machine: string): Promise<boolean | undefined>;
 }>;
 
 /** A pair request waiting for this node's owner (contract §1): who asks, and where the acceptance goes. */
