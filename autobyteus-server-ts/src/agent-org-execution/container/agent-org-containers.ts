@@ -163,11 +163,17 @@ export class AgentOrgContainers {
   }
 
   /** A stopped container's view parts: its stored file composed with its units' files (and any unit that is live). */
+  /**
+   * A stopped Org's view parts: its tree, and no statuses. The view carries statuses for a live Org's own agents only
+   * (the view contract, SR-083); a stopped Org's agents are offline. The composition fills an offline status for every
+   * agent a live Org has not heard from, which the contract refuses for a stopped Org: every stopped Org's inspection
+   * failed with "AgentOrg status identity mismatch." (autobyteus-654 L9; the phone could not open a stopped Org).
+   */
   async storedSnapshot(orgRunId: string): Promise<AgentOrgRunPackageSnapshot | null> {
     const file = await this.dependencies.manager.readStored(orgRunId);
     if (!file) return null;
     const composition = new OrgViewComposition({ stream: this.stream(orgRunId), file: () => file, units: this.dependencies.unitViews });
-    return composition.snapshot();
+    return Object.freeze({ ...(await composition.snapshot()), statuses: Object.freeze([]) });
   }
 
   private async start(container: AgentOrgContainer): Promise<LiveAgentOrgContainer> {

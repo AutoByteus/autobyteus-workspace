@@ -1,0 +1,51 @@
+# IMP-20 L9 the whole phone probe on the branch, then the red cases alone after each fix
+# command: env -i HOME=<mktemp> PATH=... node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --output-dir=/tmp/654-l9/run-N [--cases=...]; builds: pnpm -C autobyteus-server-ts build, pnpm -C autobyteus-web build:mobile-web
+# environment: macOS, node v22.23.1, Chrome headless, the probe's own nodes (alpha, beta, eta) and nuxt dev; isolated HOME; no keys (MSP-98, MSP-106, MSP-107 skipped by their live gates)
+# date: 2026-11-30
+## run-1: whole probe at a7ae203be2 (+ uncommitted M rem classes and P layouts hot-reloaded into its desktop dev server after it started)
+   118 cases, 110 Pass, 8 Fail
+   MSP-102 Fail: autobyteus-654 L7 live: "Tool execution interrupted." is a neutral note on the desktop Activity card and the phone detail, no error section
+   MSP-103 Fail: autobyteus-654 L7 read back: the member's stopped call is a neutral note on the desktop Activity card (loaded from the node) and the read-back phone's detail
+   MSP-17 Fail: Timed out waiting for the run screen of org:delivery_org_500c6ccadcfe4cb7b4973105984d22a2/agent:changelog_helper_e3d54806f71b428eb37939a4b4aa23c3
+   MSP-65 Fail: REQ-008 after the stop the phone stays on Settings with the rows open
+   MSP-82 Fail: The message "MSP-82-org-member-start" did not start a turn (a lost send)
+   MSP-87 Fail: Timed out waiting for Send enabled
+   MSP-121 Fail: desktop: the peer row shows the fallback
+   MSP-58 Fail: Timed out waiting for the run screen
+   L3/L4/L10 cases: MSP-44 Pass, MSP-45 Pass, MSP-46 Pass, MSP-61 Pass, MSP-92 Pass, MSP-100 Pass
+## run-2: the 8 red cases at a7ae203be2 + the L7 note fix, phone bundle rebuilt; openRow now records what the phone shows
+   8 cases, 2 Pass, 6 Fail
+   MSP-17 Fail: Timed out waiting for the run screen of org:delivery_org_3f45d19d15e44b29a223573aa05f81cd/agent:changelog_helper_63de17cc7ce046baa7991f0d90e2ee0d; the phone shows {"state":null,"query":"?pairing=…&rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_3f45d19d15e44b29a223573aa05f81cd&mode=history&memberAddress=/changelog_helper&agentRunId=changelog_helper_63de17cc7ce046baa7991f0d90e2ee0d","conversa
+   MSP-65 Fail: REQ-008 after the stop the phone stays on Settings with the rows open
+   MSP-82 Fail: The message "MSP-82-org-member-start" did not start a turn (a lost send)
+   MSP-87 Fail: Timed out waiting for Send enabled
+   MSP-121 Fail: desktop: the peer row shows the fallback
+   MSP-58 Fail: Timed out waiting for the run screen
+## run-3: MSP-17, MSP-58 with the phone's own open-failure warning recorded
+   2 cases, 0 Pass, 2 Fail
+   MSP-17 Fail: Timed out waiting for the run screen of org:delivery_org_761b12b739374d63afc2f64acb8c5900/agent:changelog_helper_f2a62253c4d24867808dcecc5c5b5827; the phone shows {"state":null,"query":"?pairing=…&rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_761b12b739374d63afc2f64acb8c5900&mode=history&memberAddress=/changelog_helper&agentRunId=changelog_helper_f2a62253c4d24867808dcecc5c5b5827","conversa
+   MSP-58 Fail: Timed out waiting for the run screen
+   open failure (MSP-17): [mobile] Failed to open run: ApolloError: [
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status identity mismatch.",
+    "path": []
+  },
+  {
+    "code": "custom",
+    "message": "AgentOrg status 
+## run-4: the Org cases after the stored-Org fix (server rebuilt)
+   6 cases, 4 Pass, 2 Fail
+   MSP-82 Fail: The message "MSP-82-org-member-start" did not start a turn (a lost send)
+   MSP-87 Fail: Timed out waiting for Send enabled
+## causes and outcomes
+   MSP-102, MSP-103 (new L7 checks): the desktop's live note read the stop's reason code ('interrupted'); the presentation now gives the node's sentence for any stop -> Pass (run-2)
+   MSP-17, MSP-58, MSP-65 (red on the base, 628 FU-002): product defect. A stopped Org's inspection failed on the server: AgentOrgContainers.storedSnapshot filled an offline status for every agent (since a3a6b227b1, 2026-11-22) and the view contract allows statuses for a live Org's own agents only, so the server's own parse refused it ('AgentOrg status identity mismatch.'); the phone could not open, inspect after Stop, or read a stopped Org. Fixed: the stored snapshot carries no statuses -> Pass (run-4)
+   MSP-61 (609 FU-006): stale case, fixed by L4 -> Pass (run-1)
+   MSP-121: Fail in run-1 only (the desktop found no peer row); Pass in run-4: not reproduced
+   MSP-82, MSP-87 (red on the base): product defect, left as follow-up FU-003. A fresh Org started by the phone's first message: the node accepts it and runs the turn (run status running, Stop offered), but the Org's view socket relays no live frame for 60 s (only its connect snapshot, run tree and the ack); MSP-82 sees no held turn, MSP-87 never sees the member idle again
