@@ -1,0 +1,18 @@
+41:    "codegen:check": "node ./scripts/codegen-local.mjs --check",
+07:33
+ 7:33  up 8 days, 17:50, 9 users, load averages: 268.46 181.08 140.41
+server-typecheck 0
+server-unit 0
+07:48
+server-integration 0
+web-typecheck 0
+codegen-check 0
+guard-web 0
+guard-l10n 0
+audit-l10n 0
+07:53
+web-nuxt 1
+08:06
+ 8:06  up 8 days, 18:24, 9 users, load averages: 460.67 393.50 264.08
+
+[exited with code 0]

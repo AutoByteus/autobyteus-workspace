@@ -1,0 +1,36 @@
+# IMP-05 history: which commit and first release carry the bug (REQ-005)
+# Steps: git log/grep over scripts/public/docker; git tag --contains; Date: 2026-11-30; Case: REQ-005
+## Get-UsedPorts ends with a bare $ports and Pick-Port calls .Contains/.Add, in every version
+=== 517a0bce53
+517a0bce53:scripts/public/docker/autobyteus-docker.ps1:186:function Get-UsedPorts {
+517a0bce53:scripts/public/docker/autobyteus-docker.ps1-198-  $ports
+517a0bce53:scripts/public/docker/autobyteus-docker.ps1-202-  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+=== 9076542c07
+9076542c07:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:102:function Get-UsedPorts {
+9076542c07:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-114-  $ports
+9076542c07:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-118-  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+=== 2575d870e8^
+2575d870e8^:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:115:function Get-UsedPorts {
+2575d870e8^:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-127-  $ports
+2575d870e8^:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-131-  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+=== 2575d870e8
+2575d870e8:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:115:function Get-UsedPorts {
+2575d870e8:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-127-  $ports
+2575d870e8:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-131-  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+=== a6fbab07eb
+a6fbab07eb:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:115:function Get-UsedPorts {
+a6fbab07eb:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-127-  $ports
+a6fbab07eb:scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1-131-  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+## the PowerShell launcher's first commit
+517a0bce53 2026-05-12 chore(ticket): checkpoint docker end user start flow
+## first release tag containing it
+v1.3.3
+v1.3.3 = 56bd1b1e60 2026-05-12 chore(release): bump workspace release version to 1.3.3
+## v1.3.2 had no PowerShell launcher (empty list):
+## 402 (2575d870e8) only removed the vnc/debug picks; Get-UsedPorts/Pick-Port unchanged
+-          if ($port) { [void]$ports.Add([int]$port) }
++          if ($property.Name -like '*Port' -and $property.Value) { [void]$ports.Add([int]$property.Value) }
+-      vnc = Pick-Port $used 5908
+-      debug = Pick-Port $used 9228
+-    vnc = Pick-Port $used $null
+-    debug = Pick-Port $used $null

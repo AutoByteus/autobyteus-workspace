@@ -41,8 +41,9 @@ Orchestrates:
   user message, clear the composer/staged files, set `isSending`, and later
   reconcile finalized attachment locators onto that same message rather than
   adding a duplicate
-- sending `SEND_MESSAGE` with a stable `message_id` and `dedupe_key`; do not
-  call `RestoreAgentRun` as a standalone send precondition
+- sending `SEND_MESSAGE` with a stable `message_id` and `dedupe_key`; there is no
+  separate restore call before a standalone send (the server has no GraphQL
+  restore: the `SEND_MESSAGE` restores a stopped run itself)
 
 ### 3) Streaming service + protocol
 A WebSocket client that:

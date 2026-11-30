@@ -30,6 +30,16 @@
             </li>
             <li class="w-full">
               <button
+                @click="activeSection = 'profile'"
+                data-testid="settings-nav-profile"
+                class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
+                :class="{ 'bg-gray-100 text-gray-900': activeSection === 'profile' }"
+              >
+                <span class="text-left">{{ $t('settings.page.sections.profile') }}</span>
+              </button>
+            </li>
+            <li class="w-full">
+              <button
                 @click="activeSection = 'api-keys'"
                 class="flex w-full items-center justify-start px-4 py-2 rounded-md transition-colors duration-200 text-gray-700 hover:bg-gray-100 hover:text-gray-900 group"
                 :class="{ 'bg-gray-100 text-gray-900': activeSection === 'api-keys' }"
@@ -237,6 +247,7 @@
       data-testid="settings-page-content"
     >
       <div class="h-full w-full flex flex-col">
+        <ProfileSettings v-if="activeSection === 'profile'" />
         <ProviderAPIKeyManager v-if="activeSection === 'api-keys'" />
         <AgentRuntimesManager v-if="activeSection === 'agent-runtimes'" />
         <ModelRoutingManager v-if="activeSection === 'model-routing'" />
@@ -274,6 +285,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import { useServerStore } from '~/stores/serverStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import ProfileSettings from '~/components/settings/profile/ProfileSettings.vue';
 import ProviderAPIKeyManager from '~/components/settings/ProviderAPIKeyManager.vue';
 import AgentRuntimesManager from '~/components/settings/agent-runtimes/AgentRuntimesManager.vue';
 import ModelRoutingManager from '~/components/settings/model-routing/ModelRoutingManager.vue';
@@ -297,6 +309,7 @@ definePageMeta({
 });
 
 type SettingsSection =
+  | 'profile'
   | 'api-keys'
   | 'agent-runtimes'
   | 'model-routing'
@@ -334,6 +347,7 @@ const {
   handleSeparatorKeydown,
 } = useSettingsNavigationResize();
 const validSections = new Set<SettingsSection>([
+  'profile',
   'api-keys',
   'agent-runtimes',
   'model-routing',

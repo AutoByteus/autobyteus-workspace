@@ -1,0 +1,142 @@
+# In-process suites: restoreStoppedAgentRun (AgentRunService.restoreAgentRun)
+# Steps: env -i PATH HOME LANG TMPDIR ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs <gates> pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch
+# Worktree: test-maintenance-546-round-b (base origin/personal 445f5f2c9f + Round B changes, uncommitted at run time); Date: 2026-11-30; Case: REQ-009
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/agy-failure-transport.e2e.test.ts
+  ✓ tests/e2e/runtime/agy-failure-transport.e2e.test.ts (25 tests | 1 skipped) 11876ms
+  ✓ retains native-image denial privacy without fabricating tool success  364ms
+  ✓ retains the existing credential-only terminal-error negative without fabricated completion  311ms
+  ✓ agent: supplied quota error survives actual public transport and normal next user turn  367ms
+  ✓ agent: supplied unfamiliar error survives actual public transport and normal next user turn  349ms
+  ✓ agent: supplied structured error survives actual public transport and normal next user turn  361ms
+  ✓ agent: supplied missing error survives actual public transport and normal next user turn  354ms
+  ✓ agent: supplied empty error survives actual public transport and normal next user turn  344ms
+  ✓ agent: supplied malformed error survives actual public transport and normal next user turn  342ms
+  ✓ agent: supplied credential error survives actual public transport and normal next user turn  358ms
+  ✓ team: supplied quota error survives actual public transport and normal next user turn  490ms
+  ✓ team: supplied unfamiliar error survives actual public transport and normal next user turn  494ms
+  ✓ team: supplied structured error survives actual public transport and normal next user turn  484ms
+  ✓ team: supplied missing error survives actual public transport and normal next user turn  488ms
+  ✓ team: supplied empty error survives actual public transport and normal next user turn  487ms
+  ✓ team: supplied malformed error survives actual public transport and normal next user turn  491ms
+  ✓ team: supplied credential error survives actual public transport and normal next user turn  481ms
+  ✓ org: supplied quota error survives actual public transport and normal next user turn  621ms
+  ✓ org: supplied unfamiliar error survives actual public transport and normal next user turn  595ms
+  ✓ org: supplied structured error survives actual public transport and normal next user turn  599ms
+  ✓ org: supplied missing error survives actual public transport and normal next user turn  593ms
+  ✓ org: supplied empty error survives actual public transport and normal next user turn  592ms
+  ✓ org: supplied malformed error survives actual public transport and normal next user turn  599ms
+  ✓ org: supplied credential error survives actual public transport and normal next user turn  583ms
+  ✓ restores a normally stopped failed Agent with the exact provider conversation and unchanged completed work  665ms
+  Test Files  1 passed (1)
+  Tests  24 passed | 1 skipped (25)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts
+  ✓ tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts (2 tests) 1888ms
+  ✓ E-001/E-003 standalone: images previewable during the turn, after terminate, and after restore with a new turn  964ms
+  ✓ E-002/E-004 Team member: images previewable during the turn and after the team run is terminated  591ms
+  Test Files  1 passed (1)
+  Tests  2 passed (2)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts
+  ✓ tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts (4 tests) 5698ms
+  ✓ E-001 captures complete typed first STARTED before terminal, then reopens without provider evidence  1314ms
+  ✓ E-002 retains the truthful summary and completion when the transcript holds no detail  848ms
+  ✓ E-002b records the full arguments of a step of a two-call planner response by its position  843ms
+  ✓ E-003 actually restores the bound conversation, captures future calls, and leaves old summary bytes unchanged  2246ms
+  Test Files  1 passed (1)
+  Tests  4 passed (4)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts
+  ✓ tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts (5 tests) 67089ms
+  ✓ ends the run's stdio server process when the run is terminated  857ms
+  ✓ leaves no stdio server process once a terminated run is deleted  812ms
+  ✓ gives a run woken right after termination a new, working stdio server process  1492ms
+  ✓ leaves another run's stdio server process and the gateway working when one run ends  1917ms
+  ✓ ends a delegated copy's stdio server process when the copy is shut down after the idle grace period  61268ms
+  Test Files  1 passed (1)
+  Tests  5 passed (5)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts
+  ✓ tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts (1 test) 1338ms
+  ✓ updates the open file per turn, writes the closed file once, and regenerates both after restore  879ms
+  Test Files  1 passed (1)
+  Tests  1 passed (1)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts
+  ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests) 19117ms
+  ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  672ms
+  ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2823ms
+  ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4440ms
+  ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1902ms
+  ✓ DCF-E2E-006 (DSN-002): a Team present in two packages is unavailable everywhere with DEFINITION_IDENTITY_DUPLICATED  496ms
+  ✓ DCF-E2E-009 (REQ-007, REQ-009, DSN-003, DSN-004): broken org-owned nodes keep their last good version and are listed on the owning Org  496ms
+  ✓ DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegation uses current definitions, through the real tools  5397ms
+  ✓ DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run keeps its definition across an edit and a removal; restore after stop reports not found  1496ms
+  Test Files  1 passed (1)
+  Tests  10 passed (10)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts
+  ✓ tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts (2 tests) 14024ms
+  ✓ OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once  10739ms
+  ✓ OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read  2553ms
+  Test Files  1 passed (1)
+  Tests  2 passed (2)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/run-history/large-run-activation-timing (+RUN_LARGE_RUN_ACTIVATION_TIMING=1).e2e.test.ts
+  ✓ tests/e2e/run-history/large-run-activation-timing.e2e.test.ts (1 test) 14105ms
+  ✓ records restore, stream-open and first-turn times for a small and a several-MB run  13787ms
+  Test Files  1 passed (1)
+  Tests  1 passed (1)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/autobyteus-native-tool-search (no gate).e2e.test.ts
+  ✓ tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 68090ms
+  ✓ NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools  7630ms
+  Test Files  1 passed (1)
+  Tests  1 passed (1)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/runtime/deepseek-harness-scripted-provider (RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1).e2e.test.ts
+  ✓ tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests) 45669ms
+  ✓ uses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)  8735ms
+  ✓ records each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)  2850ms
+  ✓ records a refused compaction call as a failed compaction with no rotation (AC-010 failure)  1862ms
+  ✓ keeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)  22666ms
+  ✓ measures the memory of several concurrent dsh processes (RSK-004)  8947ms
+  Test Files  1 passed (1)
+  Tests  6 passed (6)
+  ! Error in createAgentRun: AgentCreationError: RELAY_KEY_NOT_SET: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/delegation-forest-restore (collaboration-root-harness reopenRoot).e2e.test.ts
+  ✓ tests/e2e/projects/delegation-forest-restore.e2e.test.ts (3 tests) 14247ms
+  ✓ DF-1 Team root: a member delegates a task team that delegates a task team that delegates a task agent; restored after Stop  4183ms
+  ✓ DF-2 Agent root: the agent the user started heads the same forest; restored after Stop  3552ms
+  ✓ DF-3 Org root: the direct agent delegates a copy of the mounted team, which heads the forest; the mounted team is unchanged; restored after Stop  4289ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/closed-run-attachments (built-studio-roots restoreRoot).e2e.test.ts
+  ✓ tests/e2e/projects/closed-run-attachments.e2e.test.ts (1 test) 22067ms
+  ✓ CRA-1 a reference of a message with the closed run opens through the top run (also after a restart); the run's context file opens again once its Task is reopened  22027ms
+  Test Files  1 passed (1)
+  Tests  1 passed (1)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/run-history/open-task-tree-upgrade-startup (built-studio-roots restoreRoot).e2e.test.ts
+  ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests) 35591ms
+  ✓ OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it  22854ms
+  ✓ OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must  7378ms
+  ✓ OT-3 a Task record that cannot be read hides its run with a warning naming the Task; restored, the run is back  5318ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/delegated-copy-project-folder (built server; restore by message).e2e.test.ts
+  ✓ tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts (8 tests) 30877ms
+  ✓ DCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G  1006ms
+  ✓ DCF-02: a Team copy's default and every member run in F  1195ms
+  ✓ DCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G  1365ms
+  ✓ DCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder  966ms
+  ✓ DCF-05: with links F1 and F2 the copy runs in F1  660ms
+  ✓ DCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G  3593ms
+  ✓ DCF-08: an existing copy in G given a Task of P stays in G; a copy in F stays in F; after a real restart both keep their folder and wake there  18659ms
+  Test Files  1 passed (1)
+  Tests  8 passed (8)
+

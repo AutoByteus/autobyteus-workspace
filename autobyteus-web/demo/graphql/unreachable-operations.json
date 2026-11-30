@@ -206,6 +206,7 @@
     "SetExtensionEnabled": "extensions",
     "SetModelRouterLaunch": "settings",
     "SetModelRoutingEnabled": "settings",
+    "SetPersonAvatar": "settings",
     "SetSearchConfig": "settings",
     "SetUpdateCheckInterval": "settings",
     "SetUpdateChecksEnabled": "settings",

@@ -46,6 +46,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { asTaskExecutions, readRunTree } from './fixtures/run-tree.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -200,20 +201,35 @@ const inputFor = async (id) => {
   await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
   return (content) => socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: id, message_id: randomUUID(), dedupe_key: randomUUID(), content, context_file_paths: [], image_urls: [] } }));
 };
-/** The user's message to one copy through the hub's collaboration stream (as the app's composer sends it). */
+/**
+ * The user's message to one copy, as the app's composer sends it to an opened copy: through the copy's own Team stream (a
+ * delegated run is a run of its own since autobyteus-461; the hub's collaboration stream takes only the hub's own agents,
+ * and refused a copy's member with RUN_NOT_FOUND, autobyteus-546 A12). The hub's delegated Teams are read from its tree.
+ */
 const copyInputFor = async (hostId) => {
-  const socket = new WebSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent-collaboration/${hostId}`); sockets.push(socket);
-  const frames = []; socket.on('message', (raw) => frames.push(JSON.parse(String(raw))));
-  await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
-  await until('hub collaboration snapshot', () => frames.some((f) => f.type === 'ROOT_EXECUTION_VIEW_SNAPSHOT'), 120000);
+  const teams = asTaskExecutions(await readRunTree(gql, 'agent', hostId)).taskExecutions.filter((t) => t.teamRunId);
+  const frames = [];
+  const teamOf = new Map();
+  for (const team of teams) {
+    const socket = new WebSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent-team/${team.teamRunId}`); sockets.push(socket);
+    const own = []; socket.on('message', (raw) => { const frame = JSON.parse(String(raw)); own.push(frame); frames.push(frame); });
+    await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+    // Commands wait for the session, which CONNECTED announces (a send before it is refused SESSION_NOT_READY).
+    await until(`Team ${team.teamRunId} stream connected`, () => own.some((f) => f.type === 'CONNECTED'), 120000);
+    for (const member of team.members) teamOf.set(member.agentRunId, socket);
+  }
   const sendToCopy = (target, content) => {
+    const socket = teamOf.get(target);
+    if (!socket) { frames.push({ type: 'ERROR', payload: { message: `no delegated Team of the hub has the agent run ${target}` } }); return; }
     const messageId = `probe-${randomUUID()}`;
-    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { root_subject_kind: 'agent', root_run_id: hostId, target_agent_run_id: target,
-      command_id: randomUUID(), message_id: messageId, dedupe_key: `agent_run_input:probe:${messageId}`, content, context_file_paths: [], image_urls: [] } }));
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: target, message_id: messageId,
+      dedupe_key: `agent_run_input:probe:${messageId}`, content, context_file_paths: [], image_urls: [] } }));
   };
   sendToCopy.problems = () => frames.filter((f) => f.type === 'ERROR' || (f.payload && ['rejected', 'failed'].includes(f.payload.state)))
     .map((f) => JSON.stringify(f).slice(0, 400));
   sendToCopy.acks = () => frames.filter((f) => /ACK/i.test(f.type)).map((f) => JSON.stringify(f).slice(0, 300));
+  /** Every frame the copies' Team streams sent (their input states, statuses), as the server announced them. */
+  sendToCopy.frames = () => frames;
   return sendToCopy;
 };
 const viewFor = async (id) => (await gql('query($id:String!){agentRunCollaboration(runId:$id)}', { id })).agentRunCollaboration.root_agent;
@@ -275,15 +291,16 @@ const seed = async () => {
   }
   const otherTaskIds = [];
   for (let i = 0; i < 2; i++) { const taskId = await task(`Other hub Task ${i + 1}`); otherTaskIds.push(taskId); await delegate(sendOther, taskId, `other-${i + 1}`); }
-  const view = await viewFor(hostId);
-  const teams = view.execution_tree.taskExecutions.filter((t) => t.teamRunId);
+  // A run's delegated runs are read from its tree (`runTree`); its view carries its own parts only (autobyteus-461 SR-084;
+  // autobyteus-546 A12).
+  const delegatedTeams = async (runId) => asTaskExecutions(await readRunTree(gql, 'agent', runId)).taskExecutions.filter((t) => t.teamRunId);
+  const teams = await delegatedTeams(hostId);
   assert(teams.length === TEAMS && teams.every((t) => t.members.length === 6), `Expected ${TEAMS} six-member Teams`, teams.length);
   const tasks = await tasksFor(projectId);
   const teamRows = teams.map((t) => ({ teamRunId: t.teamRunId, taskId: tasks.find((x) => x.root?.teamRunId === t.teamRunId)?.taskId,
     coordinator: t.members.find((m) => m.agentRunId === tasks.find((x) => x.root?.teamRunId === t.teamRunId)?.root?.ingressAgentRunId) ?? t.members[0],
     members: t.members.map((m) => ({ address: m.address, agentRunId: m.agentRunId })) }));
-  const otherView = await viewFor(otherHostId);
-  const otherTeams = otherView.execution_tree.taskExecutions.filter((t) => t.teamRunId).map((t) => ({ teamRunId: t.teamRunId, members: t.members.map((m) => ({ address: m.address, agentRunId: m.agentRunId })) }));
+  const otherTeams = (await delegatedTeams(otherHostId)).map((t) => ({ teamRunId: t.teamRunId, members: t.members.map((m) => ({ address: m.address, agentRunId: m.agentRunId })) }));
 
   // A member conversation with a marker in two copies (the copy-open journey's target).
   const markers = [];
@@ -309,7 +326,8 @@ const seed = async () => {
   }
   // The hub's stored log (append-only message logs): sealed communication_messages_<6 digits>.jsonl files in order, then
   // communication_messages_active.jsonl; one message per complete line, each id once (as the server's MessageLog reads it).
-  const collaborationDir = path.join(stack.dataDir, 'memory', 'agents', hostId, 'collaboration');
+  // In the run's own folder: an Agent run keeps no collaboration folder since autobyteus-461 (§6; autobyteus-546 A12).
+  const collaborationDir = path.join(stack.dataDir, 'memory', 'agents', hostId);
   const hubLog = async () => {
     const names = (await fsp.readdir(collaborationDir).catch(() => [])).filter((n) => /^communication_messages_(\d{6}|active)\.jsonl$/.test(n))
       .sort((a, b) => (a.endsWith('_active.jsonl') ? 1 : 0) - (b.endsWith('_active.jsonl') ? 1 : 0) || a.localeCompare(b));
@@ -382,15 +400,16 @@ const storeState = (id = setup.hostId) => page.evaluate((id) => {
   return { selected: stores.get('agentSelection')?.selectedRunId, child: c?.selectedChild(id), target: target?.agentRunId ?? target?.context.state.runId,
     conversationId: target?.context.state.conversation.id, messageCount: messages.length,
     pending: messages.filter((m) => m.type === 'user' && m.pendingInput).map((m) => ({ text: String(m.text).slice(0, 80), state: m.pendingInput.state })),
-    error: c?.errors?.[id] ?? null, phase: c?.contextFor(id)?.phase ?? null, rows: c?.taskRows(id)?.length ?? null,
-    teams: c?.contextFor(id) ? c.contextFor(id).index.teams.size : null };
+    // The run's tree rows and its Team rows, as the run-tree store holds them (autobyteus-461; autobyteus-546 A12).
+    error: c?.errors?.[id] ?? null, phase: c?.contextFor(id)?.phase ?? null, rows: stores.get('runTree')?.rowsOf({ kind: 'agent', runId: id }).length ?? null,
+    teams: stores.get('runTree')?.rowsOf({ kind: 'agent', runId: id }).filter((row) => row.kind === 'team').length ?? null };
 }, id);
 const observe = async () => {
   page.__inflight = new Set();
   page.on('request', (r) => { if (r.url().endsWith('/graphql')) { page.__inflight.add(r); try { const body = r.postDataJSON(); requests.push({ at: Date.now(), operationName: body.operationName, variables: body.variables }); } catch { /* not JSON */ } } });
   for (const event of ['requestfinished', 'requestfailed']) page.on(event, (r) => page.__inflight.delete(r));
   page.on('pageerror', (e) => { errors.push(e.message); errorDetails.push({ at: Date.now(), message: e.message, stack: e.stack ?? null }); });
-  page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); errorDetails.push({ at: Date.now(), message: m.text(), location: m.location() }); } if (m.type() === 'warning' && m.text().includes('agentRunCollaboration')) warnings.push({ at: Date.now(), text: m.text() }); });
+  page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); errorDetails.push({ at: Date.now(), message: m.text(), location: m.location() }); } if (m.type() === 'warning' && (m.text().includes('agentRunCollaboration') || m.text().includes('[delegatedRuns]'))) warnings.push({ at: Date.now(), text: m.text() }); });
   page.on('websocket', (ws) => ws.on('framereceived', (f) => { try { const v = JSON.parse(String(f.payload)); frames.push({ at: Date.now(), url: ws.url(), type: v.type, kind: v.payload?.event?.kind }); } catch { /* protocol */ } }));
   const recordSockets = () => { if (window.__probeSockets) return; const Original = window.WebSocket; window.__probeSockets = [];
     window.WebSocket = class extends Original { constructor(...args) { super(...args); window.__probeSockets.push(this); } }; };
@@ -449,9 +468,10 @@ const CHILD_READY = `const t = p._s.get('activeContext')?.activeWorkspaceTarget;
 /** Whether the app has loaded a copy (its member loader marks it loaded for the hub's root; autobyteus-358 moved this
  * state from the hub context to the shared MemberLoader). Read through the Nuxt dev server's module, the instance the app
  * uses; a --desktop-instance build has no such module. */
-const copyLoadedInPage = async ({ host, id }) => {
+/** A copy's member conversation is loaded under its own Team run since autobyteus-461 (autobyteus-546 A12). */
+const copyLoadedInPage = async ({ teamRunId, id }) => {
   const { memberLoader } = await import('/_nuxt/services/runHydration/memberLoader.ts');
-  return memberLoader().isHydrated(`agent:${host}`, id);
+  return memberLoader().isHydrated(`agent_team:${teamRunId}`, id);
 };
 /** The hub's stored participant messages (its Messages tab's whole list), counted on the server over every page. */
 const hubMessageCount = async () => (await hostMessagesFor(setup.hostId)).length;
@@ -460,8 +480,8 @@ const hubFirstPageCount = async () => (await hostMessagesPage(setup.hostId)).mes
 /** Team-tab participant-list requests since `start`, by participant (large-runs-load-less). */
 const participantOps = (start) => requests.slice(start).filter((r) => r.operationName === 'CollaborationParticipantMessages')
   .reduce((m, r) => ({ ...m, [r.variables?.agentRunId ?? '-']: (m[r.variables?.agentRunId ?? '-'] || 0) + 1 }), {});
-const memberOps = (start, id) => opsSince(start, (r) => ['GetAgentRunCollaborationMemberProjection', 'GetAgentRunCollaborationMemberFileChanges', 'GetRunFileChanges'].includes(r.operationName) && (r.variables?.agentRunId === id || r.variables?.runId === id));
-const allMemberOps = (start) => opsSince(start, (r) => ['GetAgentRunCollaborationMemberProjection', 'GetAgentRunCollaborationMemberFileChanges'].includes(r.operationName) || (r.operationName === 'GetRunFileChanges' && r.variables?.runId !== setup.hostId));
+const memberOps = (start, id) => opsSince(start, (r) => ['GetTeamMemberRunProjection', 'GetTeamMemberFileChanges', 'GetRunFileChanges'].includes(r.operationName) && (r.variables?.agentRunId === id || r.variables?.runId === id));
+const allMemberOps = (start) => opsSince(start, (r) => ['GetTeamMemberRunProjection', 'GetTeamMemberFileChanges'].includes(r.operationName) || (r.operationName === 'GetRunFileChanges' && r.variables?.runId !== setup.hostId));
 const expandTeam = async (teamRunId, id = setup.hostId) => {
   const row = await teamRowFor(teamRunId, id);
   await row.waitFor({ timeout: 60000 });
@@ -539,16 +559,31 @@ const liveJourneys = async () => {
     await until('hub running', async () => (await viewFor(setup.hostId)).is_active === true, 60000);
     await sleep(3000);
   };
-  const statusOf = (id) => page.evaluate(({ host, id }) => {
+  // A copy is a member of a delegated Team, opened as its own run: its context is the Team's (autobyteus-461 rule 2;
+  // autobyteus-546 A12), found by the Team the probe delegated it in.
+  const teamOfMember = (id) => [...setup.teams, ...setup.otherTeams].find((t) => t.members.some((m) => m.agentRunId === id))?.teamRunId ?? null;
+  const statusOf = (id) => page.evaluate(({ host, id, teamRunId }) => {
     const p = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia;
     const target = p._s.get('activeContext')?.activeWorkspaceTarget;
-    const child = p._s.get('agentRunCollaboration').contextFor(host)?.listAgentContextEntries().find((e) => e.agentRunId === id);
+    const team = teamRunId ? p._s.get('agentTeamContexts')?.getTeamContextById(teamRunId) : null;
+    const child = team ? { context: team.view.getAgentContext(id) } : null;
     const row = document.querySelector(`[data-test="workspace-agent-run-task-tree"][data-run-id="${host}"] [data-test="workspace-team-transient-execution-row"][data-agent-run-id="${id}"]`);
     return { store: child?.context.state.currentStatus ?? null, target: target?.agentRunId === id ? target.context.state.currentStatus : null,
       row: /level \d+, ([^,]+),/.exec(row?.getAttribute('aria-label') ?? '')?.[1] ?? null,
       sameObject: target?.agentRunId === id ? target.context === child?.context : null };
-  }, { host: setup.hostId, id });
-  const serverStatusOf = async (id) => (await viewFor(setup.hostId)).agent_statuses?.find((s) => s.agent_run_id === id)?.status ?? null;
+  }, { host: setup.hostId, id, teamRunId: teamOfMember(id) });
+  // A copy's status as the server announces it on the copy's own Team stream (its snapshot, then AGENT_STATUS frames): a
+  // copy is a run of its own since autobyteus-461 and the hub's view no longer carries it (autobyteus-546 A12).
+  let statusFeed = null;
+  const serverStatusOf = async (id) => {
+    statusFeed ??= await copyInputFor(setup.hostId);
+    for (const frame of [...statusFeed.frames()].reverse()) {
+      if (frame.type === 'AGENT_STATUS' && frame.payload?.agent_run_id === id) return frame.payload.status ?? null;
+      const listed = Array.isArray(frame.payload?.agent_statuses) ? frame.payload.agent_statuses.find((entry) => entry.agent_run_id === id) : null;
+      if (listed) return listed.status ?? null;
+    }
+    return null;
+  };
   await runCase('L-001', 'Running large hub: hub row → copy rows and hub click → conversation (AC-003 running, QR-001/QR-002)', async () => {
     await ensureHubRunning();
     const t1 = await coldOpenWorkspace();
@@ -574,14 +609,15 @@ const liveJourneys = async () => {
     const taskId = (await gql('mutation($input:CreateProjectTaskInput!){createProjectTask(input:$input){taskId}}', { input: { projectId: setup.projectId, title: 'New live Engineering Task', description: 'New live Engineering Task' } })).createProjectTask.taskId;
     send(callTool('delegate_task', { recipient_address: `/${segment(TEAM)}`, task_id: taskId }));
     await until('new Team row appears', async () => (await teamRowsOf().count()) === teamsBefore + 1, 180000);
-    await until('opened copy reloaded once', async () => (memberOps(start, marker.agentRunId).GetAgentRunCollaborationMemberFileChanges ?? 0) >= 1, 60000).catch(() => {});
     await quiet(3000);
     await page.evaluate(() => { window.__stopMin = true; });
     const minMessages = await page.evaluate(() => window.__minMessages), lostTarget = await page.evaluate(() => window.__lostTarget ?? false);
     const after = await storeState();
     const ops = opsSince(start), member = memberOps(start, marker.agentRunId), all = allMemberOps(start);
     assert(after.target === marker.agentRunId && after.messageCount >= before.messageCount && minMessages > 0 && !lostTarget, 'Opened copy lost its conversation', { before, after, minMessages, lostTarget });
-    assert(member.GetAgentRunCollaborationMemberProjection === 1 && member.GetAgentRunCollaborationMemberFileChanges === 1, 'Expected exactly one projection and one artifact request for the opened copy', { member, all });
+    // An opened copy is a run of its own since autobyteus-461: a delegation on its hub does not reload it (before, the hub's
+    // republished view reloaded it once), and loads no other copy (autobyteus-546 A12).
+    assert(Object.keys(member).length === 0, 'The opened copy was reloaded after a delegation on its hub', { member, all });
     assert(JSON.stringify(all) === JSON.stringify(member), 'Requests for other copies', { member, all });
     // large-runs-load-less SR-004: the delegation's checkpoint reconnect refetches a loaded list at most once (only when a
     // message fell in the reconnect window), never every loaded list on every publication.
@@ -600,7 +636,7 @@ const liveJourneys = async () => {
     const text = `Live opened-copy send ${randomUUID().slice(0, 8)}`;
     await composerSend(text);
     await until('sent message shown', async () => (await page.locator('[data-test="workspace-center-pane"]').innerText()).includes(text), 30000);
-    await until('copy answered and stored', async () => { const c = JSON.stringify(await childProjection(setup.hostId, marker.address, marker.agentRunId, marker.teamRunId ?? null)); return c.includes(text) && c.slice(c.indexOf(text)).includes('OK'); }, 120000);
+    await until('copy answered and stored', async () => { const c = JSON.stringify(await childProjection(setup.hostId, marker.address, marker.agentRunId, marker.teamRunId ?? teamOfMember(marker.agentRunId))); return c.includes(text) && c.slice(c.indexOf(text)).includes('OK'); }, 120000);
     await until('answer shown', async () => { const t = await page.locator('[data-test="workspace-center-pane"]').innerText(); return t.slice(t.indexOf(text)).includes('OK'); }, 30000);
     return { text, state: await storeState(), status: await statusOf(marker.agentRunId), serverStatus: await serverStatusOf(marker.agentRunId) };
   });
@@ -613,19 +649,22 @@ const liveJourneys = async () => {
     await sleep(1500);
     const queuedText = `Queued while busy ${randomUUID().slice(0, 8)}`;
     toCopy(queuedTarget.agentRunId, queuedText);
-    await until('queued input state on the server', async () => JSON.stringify((await viewFor(setup.hostId)).agent_input_states ?? []).includes(queuedText), 30000);
-    const serverInputStates = ((await viewFor(setup.hostId)).agent_input_states ?? []).filter((s) => JSON.stringify(s).includes(queuedText));
+    // The copy's input state is its own Team run's, announced on that Team's stream (autobyteus-461; the hub's view no
+    // longer carries its copies' states, autobyteus-546 A12).
+    const queuedFrames = () => toCopy.frames().filter((f) => f.type === 'AGENT_INPUT_STATE' && JSON.stringify(f).includes(queuedText));
+    await until('queued input state on the server', async () => queuedFrames().length > 0, 30000);
+    const serverInputStates = queuedFrames();
     await coldOpenWorkspace();
     await runRow().click();
     await until('live snapshot after reload', async () => (await storeState()).phase === 'live', 120000);
     await expandTeam(setup.teams[5].teamRunId);
     const start = requests.length;
     await timedClick(memberRow(queuedTarget.agentRunId), CHILD_READY, { id: queuedTarget.agentRunId });
-    await until('copy loaded', async () => (memberOps(start, queuedTarget.agentRunId).GetAgentRunCollaborationMemberProjection ?? 0) >= 1, 30000);
+    await until('copy loaded', async () => (memberOps(start, queuedTarget.agentRunId).GetTeamMemberRunProjection ?? 0) >= 1, 30000);
     await quiet(1500);
     const after = await storeState();
     const centerText = await page.locator('[data-test="workspace-center-pane"]').innerText();
-    const hydrated = await page.evaluate(copyLoadedInPage, { host: setup.hostId, id: queuedTarget.agentRunId });
+    const hydrated = await page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(queuedTarget.agentRunId), id: queuedTarget.agentRunId });
     assert(hydrated && after.pending.some((p) => p.text.includes(queuedText) && p.state === 'queued') && centerText.includes(queuedText), 'Queued input not shown after opening', { after, hydrated, centerHasText: centerText.includes(queuedText) });
     await shot('live-queued-after-reload');
     return { serverInputStates, after: after.pending, hydrated, messageCount: after.messageCount, ops: memberOps(start, queuedTarget.agentRunId), status: await statusOf(queuedTarget.agentRunId) };
@@ -660,10 +699,10 @@ const liveJourneys = async () => {
       if (i === 1) void memberRow(target.agentRunId).click();
       await sleep(300);
     }
-    await until('burst processed (server)', async () => { const c = JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? null)); return texts.every((t) => c.includes(`ECHO:\\\"${t}`) || c.split(t).length > 2); }, 120000).catch(() => {});
+    await until('burst processed (server)', async () => { const c = JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? teamOfMember(target.agentRunId))); return texts.every((t) => c.includes(`ECHO:\\\"${t}`) || c.split(t).length > 2); }, 120000).catch(() => {});
     await quiet(2000);
     const host = setup.hostId, id = target.agentRunId;
-    const hydratedNow = () => page.evaluate(copyLoadedInPage, { host, id });
+    const hydratedNow = () => page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(id), id });
     let hydrated = await hydratedNow(), reselected = false;
     const firstOps = memberOps(start, id), loadWarnings = warnings.slice(warningsBefore);
     if (!hydrated) { // The policy: a failed load is logged and the next selection retries.
@@ -678,7 +717,8 @@ const liveJourneys = async () => {
   });
   await runCase('L-010', 'Opening a copy whose stored conversation is several MB: shown within QR-002 with one projection and one artifact request', async () => {
     await ensureHubRunning();
-    const team = setup.teams[1], target = team.members[3];
+    // A member carries no Team of its own (`runTree` rows): its Team is the copy's (autobyteus-546 A12).
+    const team = setup.teams[1], target = { ...team.members[3], teamRunId: team.teamRunId };
     const toCopy = await copyInputFor(setup.hostId);
     // --large-shape words (default): prose lines like a real report; unbroken: one 60 KB token per message.
     const words = 'the copy reviewed the change and wrote a detailed report about files tests and risks'.split(' ');
@@ -686,7 +726,7 @@ const liveJourneys = async () => {
       : Array.from({ length: 60 * 1024 / 6 }, (_, i) => words[i % words.length] + (i % 14 === 13 ? '\n' : ' ')).join('').slice(0, 60 * 1024);
     for (let i = 0; i < 20; i++) {
       toCopy(target.agentRunId, `Large ${i + 1} ECHO_INPUT ${chunk}`);
-      await until(`large turn ${i + 1} stored`, async () => JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? null)).includes(`Large ${i + 1} ECHO_INPUT`), 60000);
+      await until(`large turn ${i + 1} stored`, async () => JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? teamOfMember(target.agentRunId))).includes(`Large ${i + 1} ECHO_INPUT`), 60000);
     }
     await sleep(3000);
     const projection = target.teamRunId ? await gqlRaw('query($t:String!,$r:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$r){conversation activities}}', { t: target.teamRunId, r: target.agentRunId })
@@ -711,7 +751,7 @@ const liveJourneys = async () => {
     const result = { clickToStoreLoadedMs: large.loaded - large.click, clickToLastMessageInDomMs: large.shown - large.click,
       projectionBytes: projection.bytes, projectionServerMs: Number(projection.ms.toFixed(1)), ops, state: await storeState() };
     await shot(`${label}-large-copy-open`);
-    if (!label.startsWith('base')) assert(ops.GetAgentRunCollaborationMemberProjection === 1 && ops.GetAgentRunCollaborationMemberFileChanges === 1, 'Unexpected requests', result);
+    if (!label.startsWith('base')) assert(ops.GetTeamMemberRunProjection === 1 && ops.GetTeamMemberFileChanges === 1, 'Unexpected requests', result);
     if (getArg('large-shape', 'words') === 'unbroken') {
       // large-runs-load-less AC-007: the long-token messages still wrap, select (copy) whole and are found by find-in-page,
       // and the conversation ends scrolled to its latest message.
@@ -749,15 +789,17 @@ const liveJourneys = async () => {
     let failed = 0;
     const handler = async (route) => {
       let body = null; try { body = route.request().postDataJSON(); } catch { /* not JSON */ }
-      if (!failed && body?.operationName === 'GetAgentRunCollaborationMemberProjection' && body.variables?.agentRunId === target.agentRunId) { failed += 1; return route.abort('failed'); }
+      if (!failed && body?.operationName === 'GetTeamMemberRunProjection' && body.variables?.agentRunId === target.agentRunId) { failed += 1; return route.abort('failed'); }
       return route.continue();
     };
     await page.route('**/graphql', handler);
     const errorsBefore = errors.length, warningsBefore = warnings.length, start = requests.length;
-    const hydratedNow = (id) => page.evaluate(copyLoadedInPage, { host: setup.hostId, id });
+    const hydratedNow = (id) => page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(id), id });
     await expandTeam(team.teamRunId);
     step('team expanded'); await memberRow(target.agentRunId).click(); step('copy clicked');
-    await until('load failure logged', () => warnings.slice(warningsBefore).some((w) => w.text.includes(target.agentRunId) && w.text.includes(setup.hostId)), 30000);
+    // A copy is a run of its own since autobyteus-461: its failed open is logged with its own identity, its Team run
+    // (`[delegatedRuns] Could not open delegated run 'agent_team:<teamRunId>'`; autobyteus-546 A12).
+    await until('load failure logged', () => warnings.slice(warningsBefore).some((w) => w.text.includes(team.teamRunId)), 30000);
     await quiet(1000);
     const afterFailure = { hydrated: await hydratedNow(target.agentRunId), error: (await storeState()).error, target: (await storeState()).target };
     step('failure logged'); await page.unroute('**/graphql', handler);
@@ -773,7 +815,7 @@ const liveJourneys = async () => {
     const injected = errors.splice(errorsBefore).filter((e) => !/ERR_FAILED|Failed to fetch|NetworkError|Failed to load resource/i.test(e));
     errors.push(...injected);
     const logged = warnings.slice(warningsBefore).map((w) => w.text.slice(0, 300));
-    assert(failed === 1 && afterFailure.hydrated === false && !afterFailure.error && otherOk && retried.hydrated && retried.ops.GetAgentRunCollaborationMemberProjection === 1,
+    assert(failed === 1 && afterFailure.hydrated === false && !afterFailure.error && otherOk && retried.hydrated && retried.ops.GetTeamMemberRunProjection === 1,
       'Failure path differs', { failed, afterFailure, otherOk, retried, logged });
     return { injectedFailures: failed, logged, afterFailure, otherCopyOpened: otherOk, retried, firstOps: memberOps(start, target.agentRunId) };
   });
@@ -787,8 +829,8 @@ const liveJourneys = async () => {
     const ms = await timedClick(memberRow(target.agentRunId, setup.otherHostId), `const t = p._s.get('activeContext')?.activeWorkspaceTarget; return t?.agentRunId === arg && t.context.state.conversation.id === arg;`, target.agentRunId);
     await quiet(2000);
     const ops = memberOps(start, target.agentRunId);
-    assert((ops.GetAgentRunCollaborationMemberProjection ?? 0) >= 1 && (ops.GetAgentRunCollaborationMemberProjection ?? 0) <= 2, 'Unexpected load count', ops);
-    const hydrated = await page.evaluate(copyLoadedInPage, { host: setup.otherHostId, id: target.agentRunId });
+    assert((ops.GetTeamMemberRunProjection ?? 0) >= 1 && (ops.GetTeamMemberRunProjection ?? 0) <= 2, 'Unexpected load count', ops);
+    const hydrated = await page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(target.agentRunId), id: target.agentRunId });
     assert(hydrated === true, 'Copy did not end loaded', { hydrated, ops });
     return { clickToTargetMs: ms, ops, hydrated, selected: (await storeState(setup.otherHostId)).selected };
   });
@@ -848,7 +890,7 @@ const liveJourneys = async () => {
     const text = `Stopped hub send ${randomUUID().slice(0, 8)}`;
     await composerSend(text);
     await until('sent message shown', async () => (await page.locator('[data-test="workspace-center-pane"]').innerText()).includes(text), 30000);
-    await until('woken copy answered and stored', async () => { const c = JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? null)); return c.includes(text) && c.slice(c.indexOf(text)).includes('OK'); }, 180000);
+    await until('woken copy answered and stored', async () => { const c = JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? teamOfMember(target.agentRunId))); return c.includes(text) && c.slice(c.indexOf(text)).includes('OK'); }, 180000);
     await shot('stopped-hub-send');
     return { text, state: await storeState() };
   });

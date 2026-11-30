@@ -469,17 +469,6 @@ export enum AgentPackageUpdateStatus {
   UpToDate = 'UP_TO_DATE'
 }
 
-export type AgentRunCollaborationMemberProjectionPayload = {
-  __typename?: 'AgentRunCollaborationMemberProjectionPayload';
-  activities: Array<Scalars['JSON']['output']>;
-  agentRunId: Scalars['String']['output'];
-  conversation: Array<Scalars['JSON']['output']>;
-  hasEarlierActiveTraceEvents: Scalars['Boolean']['output'];
-  lastActivityAt?: Maybe<Scalars['String']['output']>;
-  memberAddress: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
-};
-
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   account: AgentRuntimeAccount;
@@ -2072,7 +2061,6 @@ export type Mutation = {
   resetAgentOrgPersonalSetting: AgentOrgDefinition;
   resetAgentPersonalSetting: AgentDefinition;
   resetAgentTeamPersonalSetting: AgentTeamDefinition;
-  restoreAgentRun: RestoreAgentRunResult;
   retryEmbeddingModel: Scalars['Boolean']['output'];
   revokeMemoryHubSourceCredential: MemoryHubCredentialSummaryGql;
   runAppDataMigration: AppDataMigrationMutationResult;
@@ -2087,6 +2075,7 @@ export type Mutation = {
   setModelRouterLaunch: Scalars['JSON']['output'];
   setModelRoutingEnabled: Scalars['JSON']['output'];
   setNodeVisibility: NodeVisibilityGql;
+  setPersonAvatar: PersonProfile;
   setSearchConfig: Scalars['String']['output'];
   setUpdateCheckInterval: UpdateAutomationSettings;
   setUpdateChecksEnabled: UpdateChecksCapability;
@@ -2582,11 +2571,6 @@ export type MutationResetAgentTeamPersonalSettingArgs = {
 };
 
 
-export type MutationRestoreAgentRunArgs = {
-  agentRunId: Scalars['String']['input'];
-};
-
-
 export type MutationRevokeMemoryHubSourceCredentialArgs = {
   credentialId: Scalars['String']['input'];
 };
@@ -2659,6 +2643,11 @@ export type MutationSetModelRoutingEnabledArgs = {
 export type MutationSetNodeVisibilityArgs = {
   localNetwork?: InputMaybe<Scalars['Boolean']['input']>;
   privateNetwork?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationSetPersonAvatarArgs = {
+  avatarUrl?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2909,6 +2898,11 @@ export type PendingPairRequestGql = {
   receivedAt: Scalars['String']['output'];
 };
 
+export type PersonProfile = {
+  __typename?: 'PersonProfile';
+  avatarUrl?: Maybe<Scalars['String']['output']>;
+};
+
 export enum PersonalSetting {
   Avatar = 'AVATAR',
   DefaultLaunchConfig = 'DEFAULT_LAUNCH_CONFIG',
@@ -3116,7 +3110,6 @@ export type Query = {
   agentOrgRunModelOptions: Array<AgentOrgRunModelOptionObject>;
   agentPackages: Array<AgentPackage>;
   agentRunCollaboration?: Maybe<Scalars['JSON']['output']>;
-  agentRunCollaborationMemberProjection: AgentRunCollaborationMemberProjectionPayload;
   agentRunModelOptions: RunModelOptionsObject;
   agentRuntimeSignInBrowserAvailable: Scalars['Boolean']['output'];
   agentRuntimes: Array<AgentRuntime>;
@@ -3210,6 +3203,7 @@ export type Query = {
   peerNodeOffer: PeerNodeOfferGql;
   peerNodes: Array<PeerNodeGql>;
   pendingPairRequests: Array<PendingPairRequestGql>;
+  personProfile: PersonProfile;
   previewMcpServerTools: Array<ToolDefinitionDetail>;
   privateNetwork: PrivateNetworkGql;
   project?: Maybe<Project>;
@@ -3279,13 +3273,6 @@ export type QueryAgentOrgRunModelOptionsArgs = {
 
 
 export type QueryAgentRunCollaborationArgs = {
-  runId: Scalars['String']['input'];
-};
-
-
-export type QueryAgentRunCollaborationMemberProjectionArgs = {
-  agentRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
   runId: Scalars['String']['input'];
 };
 
@@ -3808,13 +3795,6 @@ export type RemoveWorkspaceResultInfo = {
   success: Scalars['Boolean']['output'];
   workspaceId: Scalars['String']['output'];
   workspaceRootPath?: Maybe<Scalars['String']['output']>;
-};
-
-export type RestoreAgentRunResult = {
-  __typename?: 'RestoreAgentRunResult';
-  message: Scalars['String']['output'];
-  runId?: Maybe<Scalars['String']['output']>;
-  success: Scalars['Boolean']['output'];
 };
 
 export type RunFileChangeEntryObject = {
@@ -5506,6 +5486,13 @@ export type OpenModelRouterAgentMutationVariables = Exact<{ [key: string]: never
 
 export type OpenModelRouterAgentMutation = { __typename?: 'Mutation', openModelRouterAgent: string };
 
+export type SetPersonAvatarMutationVariables = Exact<{
+  avatarUrl?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type SetPersonAvatarMutation = { __typename?: 'Mutation', setPersonAvatar: { __typename?: 'PersonProfile', avatarUrl?: string | null } };
+
 export type SetNodeVisibilityMutationVariables = Exact<{
   privateNetwork?: InputMaybe<Scalars['Boolean']['input']>;
   localNetwork?: InputMaybe<Scalars['Boolean']['input']>;
@@ -6142,6 +6129,11 @@ export type ModelRoutingStatisticsQueryVariables = Exact<{
 
 
 export type ModelRoutingStatisticsQuery = { __typename?: 'Query', modelRoutingStatistics: any };
+
+export type GetPersonProfileQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPersonProfileQuery = { __typename?: 'Query', personProfile: { __typename?: 'PersonProfile', avatarUrl?: string | null } };
 
 export type GetPrivateNetworkOverviewQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -10490,6 +10482,35 @@ export function useOpenModelRouterAgentMutation(options: VueApolloComposable.Use
   return VueApolloComposable.useMutation<OpenModelRouterAgentMutation, OpenModelRouterAgentMutationVariables>(OpenModelRouterAgentDocument, options);
 }
 export type OpenModelRouterAgentMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<OpenModelRouterAgentMutation, OpenModelRouterAgentMutationVariables>;
+export const SetPersonAvatarDocument = gql`
+    mutation SetPersonAvatar($avatarUrl: String) {
+  setPersonAvatar(avatarUrl: $avatarUrl) {
+    avatarUrl
+  }
+}
+    `;
+
+/**
+ * __useSetPersonAvatarMutation__
+ *
+ * To run a mutation, you first call `useSetPersonAvatarMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useSetPersonAvatarMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useSetPersonAvatarMutation({
+ *   variables: {
+ *     avatarUrl: // value for 'avatarUrl'
+ *   },
+ * });
+ */
+export function useSetPersonAvatarMutation(options: VueApolloComposable.UseMutationOptions<SetPersonAvatarMutation, SetPersonAvatarMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetPersonAvatarMutation, SetPersonAvatarMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<SetPersonAvatarMutation, SetPersonAvatarMutationVariables>(SetPersonAvatarDocument, options);
+}
+export type SetPersonAvatarMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetPersonAvatarMutation, SetPersonAvatarMutationVariables>;
 export const SetNodeVisibilityDocument = gql`
     mutation SetNodeVisibility($privateNetwork: Boolean, $localNetwork: Boolean) {
   setNodeVisibility(privateNetwork: $privateNetwork, localNetwork: $localNetwork) {
@@ -13854,6 +13875,33 @@ export function useModelRoutingStatisticsLazyQuery(variables?: ModelRoutingStati
   return VueApolloComposable.useLazyQuery<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>(ModelRoutingStatisticsDocument, variables, options);
 }
 export type ModelRoutingStatisticsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>;
+export const GetPersonProfileDocument = gql`
+    query GetPersonProfile {
+  personProfile {
+    avatarUrl
+  }
+}
+    `;
+
+/**
+ * __useGetPersonProfileQuery__
+ *
+ * To run a query within a Vue component, call `useGetPersonProfileQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPersonProfileQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPersonProfileQuery();
+ */
+export function useGetPersonProfileQuery(options: VueApolloComposable.UseQueryOptions<GetPersonProfileQuery, GetPersonProfileQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPersonProfileQuery, GetPersonProfileQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPersonProfileQuery, GetPersonProfileQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPersonProfileQuery, GetPersonProfileQueryVariables>(GetPersonProfileDocument, {}, options);
+}
+export function useGetPersonProfileLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPersonProfileQuery, GetPersonProfileQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPersonProfileQuery, GetPersonProfileQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPersonProfileQuery, GetPersonProfileQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPersonProfileQuery, GetPersonProfileQueryVariables>(GetPersonProfileDocument, {}, options);
+}
+export type GetPersonProfileQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPersonProfileQuery, GetPersonProfileQueryVariables>;
 export const GetPrivateNetworkOverviewDocument = gql`
     query GetPrivateNetworkOverview {
   privateNetwork {

@@ -1,0 +1,148 @@
+# Projects suites: an agent root reads only itself and its delegated runs by their own runs (agent-root member read removed)
+# Steps: env -i PATH HOME LANG TMPDIR ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs <gates> pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch
+# Worktree: test-maintenance-546-round-b (base origin/personal 445f5f2c9f + Round B changes, uncommitted at run time); Date: 2026-11-30; Case: REQ-009
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts
+  ✓ standalone Agent root: @ resolves, described delegation creates a text-only ad-hoc Task, DONE by task_id closes and fences, stored, migration pending, delete  5139ms
+  ✓ Agent Team root: same journey through the Team stream (TASK_EXECUTIONS_CLOSED)  4062ms
+  × Agent Org root: same journey through the Org stream 33944ms
+  Test Files  1 failed (1)
+  Tests  1 failed | 2 passed (3)
+  ! Error: Timed out waiting for own ad-hoc Tasks deleted
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/collaboration-model-contract.e2e.test.ts
+  ✓ tests/e2e/projects/collaboration-model-contract.e2e.test.ts (3 tests) 8095ms
+  ✓ CM-E2E-1 Agent root: delegate an outside Agent then message its run ID; an outside address is not found and creates nothing, also for a Task-owned copy  1625ms
+  ✓ CM-E2E-2 Team root: delegating a teammate or the own Team is refused and starts nothing; an outside Agent is delegated and messaged by run ID  2020ms
+  ✓ CM-E2E-3 Org root: siblings are delegable; a mounted Team's member cannot delegate its teammate or its own mounted Team  3030ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/delegated-copy-model-change.e2e.test.ts
+  ✓ tests/e2e/projects/delegated-copy-model-change.e2e.test.ts (11 tests) 57285ms
+  ✓ DCM-001 / DCM-002 / DCM-003: a live Team run's agent and Team copies, then a stopped run's combined Save  5340ms
+  ✓ DCM-004: the standalone Agent root stops a copy, saves its choice and resumes it on that model  2070ms
+  ✓ DCM-005: the Org root: an agent copy and a Team copy are stopped, changed and resumed; an outside address is not found; the view publishes the choice; a later copy uses normal resolution  4471ms
+  ✓ DCM-006: Stop of a Team copy interrupts a member mid-turn and keeps its nested copy (a run of its own) and the PM and another copy running; a Team choice changes the default and each member keeps its own launch  17322m
+  ✓ DCM-008: one member of a Team copy gets its own model: it resumes on it in the same conversation while its teammates keep theirs; with a Team choice in the same Save, the member's own choice wins  4846ms
+  ✓ DCM-007: a copy woken while edited refuses the Save and keeps nothing; invalid settings are refused; the Team stream publishes the choice; a provider refusal at resume is visible and recoverable in the same conversatio
+  ✓ DCM-009: team root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4872ms
+  ✓ DCM-009: org root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  4801ms
+  ✓ DCM-009: agent root: a stopped agent copy switches its agent runtime; the next message archives exactly the AGY agent's records as one segment and starts Grok under one marker  5116ms
+  ✓ DCM-010: team root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1431ms
+  ✓ DCM-010: agent root: a stopped agent copy saved onto the Claude Agent SDK runtime follows the CLI's current model list; each refusal says what to do and saves nothing  1072ms
+  Test Files  1 passed (1)
+  Tests  11 passed (11)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts
+  ✓ tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests) 61736ms
+  ✓ in every root, catalog copies run each agent on its own usable default, fall back with notes, and reuse recorded values  32293ms
+  ✓ Agent root: with the root's model retired, an agent that needs the inherited layer cannot be delegated (the refusal says what to do, nothing added), and an outside message is not found; a usable own default still start
+  ✓ Agent and Team roots: an edited definition default leaves started copies on their recorded values through stop/restore; new copies use it (AC-008)  20084ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts
+  ✓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 skipped) 101108ms
+  ✓ in every root, a delegated copy starts only its coordinator; other members start on first work, through idle shutdown, DONE/reopen and a stopped root with a pre-fix saved tree  96553ms
+  ✓ Org root: a coordinator that cannot start fails delegate_task and starts no member (AC-004)  3004ms
+  Test Files  1 passed (1)
+  Tests  2 passed | 1 skipped (3)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/task-closure-root-visibility.e2e.test.ts
+  ✓ tests/e2e/projects/task-closure-root-visibility.e2e.test.ts (3 tests) 12978ms
+  ✓ standalone Agent root: live closed event before stop, snapshot, stored read, SCN-003, reopen + repeated DONE, Task delete  3908ms
+  ✓ Agent Team root: TASK_EXECUTIONS_CLOSED, snapshot, resume config, SCN-003, reopen + repeated DONE, Task delete  4394ms
+  ✓ Agent Org root: live closed event, snapshot, inspection and history item (SP-3), SCN-003, reopen + repeated DONE, Task delete  3871ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts
+  ✓ tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts (1 test) 167762ms
+  ✓ background copies outlive the grace period and are released one grace period after their step ends; quiet copies, DONE and the copy's own Stop are unchanged; the copy outlives its delegator's Stop  167240ms
+  Test Files  1 passed (1)
+  Tests  1 passed (1)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts
+  ✓ EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views  24627ms
+  ✓ EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner  27035ms
+  × EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner 9440ms
+  ✓ EXC-E2E-004 QR-001: DONE of the copy's Task and its next assignment as parallel tool calls in one Manager turn, both orders  164764ms
+  ✓ EXC-E2E-005 cross-root sender: a team run ID message names the coordinator; another root's copy is not assignable  3250ms
+  ↓ EXC-E2E-006 AC-009: a copy that never started (a real start failure) is refused as never started — no real-use trigger remains; unit-covered
+  ✓ EXC-E2E-007 AC-009: a copy whose saved conversation is gone is refused before any change  4229ms
+  ✓ TKD-AGY-001 Agent root: delegate_task by key in any case (recipient_address and target_agent_run_id) and by long ID, blocked Tasks delegated, 'a deleted Task', Temp tasks (task-keys AC-019, 022, 023, 027; REQ-019, 020)
+  ↓ EXC-E2E-008 real model (Claude Agent SDK) copy: after Task A is DONE, its follow-up Task B recalls Task A's conversation (AC-002)
+  Test Files  1 failed (1)
+  Tests  1 failed | 6 passed | 2 skipped (9)
+  ! AssertionError: expected { delegated: false, …(1) } to deeply equal { delegated: false, …(1) }
+  ! -   "message": "Only the agent that gave this task agent its most recent Task can give it a new one. Delegate Task existing-copy-org-631eb5e3-2 to a new task agent with recipient_address instead.",
+  ! +   "message": "exc_squad_1a3945_bed19759cb0d4947857616065bc4fe14 is not one of your task agents. Use a run id that delegate_task returned to you, or delegate to a new task agent with recipient_address.",
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts
+  ✓ tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts (7 tests | 1 skipped) 63401ms
+  ✓ CLS-E2E-001 standalone Agent root: CANCELLED closes and stops the worker, retry, refusals naming CANCELLED, DONE<->CANCELLED, reopen and reactivation, Temp task CANCELLED  10782ms
+  ✓ CLS-E2E-002 Agent Team root: the same CANCELLED journey through the Team stream (TASK_EXECUTIONS_CLOSED / _REOPENED)  10195ms
+  ✓ standalone Agent root: target_kind, refused while DONE, status-only reopen, helper and non-assigner refusals, Agent and Team copy reactivation, DONE cycle, deleted Task, ad hoc TODO  10415ms
+  ✓ Agent Team root: the same journey through the Team stream (TASK_EXECUTIONS_REOPENED); a teammate cannot reactivate  10691ms
+  ✓ Agent Org root: the same journey through the Org stream; an Org member cannot reactivate  9943ms
+  ✓ QR-001: a DONE from another root racing the assigner's reactivating message never leaves a DONE Task with an open entry  9004ms
+  Test Files  1 passed (1)
+  Tests  6 passed | 1 skipped (7)
+
+## RUN_AGY_FAILURE_E2E=1 tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts
+  ✓ tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts (3 tests) 56658ms
+  ✓ agent root: Task closure during and before a teammate message save; the root keeps working and restores its history  19338ms
+  ✓ team root: Task closure during and before a teammate message save; the root keeps working and restores its history  17800ms
+  ✓ org root: Task closure during and before a teammate message save; the root keeps working and restores its history  18273ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## rerun: projects/ad-hoc-task-delegation
+  ✓ standalone Agent root: @ resolves, described delegation creates a text-only ad-hoc Task, DONE by task_id closes and fences, stored, migration pending, delete  4659ms
+  ✓ Agent Team root: same journey through the Team stream (TASK_EXECUTIONS_CLOSED)  4640ms
+  × Agent Org root: same journey through the Org stream 33950ms
+  Test Files  1 failed (1)
+  Tests  1 failed | 2 passed (3)
+  ! Error: Timed out waiting for own ad-hoc Tasks deleted
+
+## rerun: projects/task-existing-copy-assignment
+  ✓ EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views  24402ms
+  ✓ EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner  26478ms
+  × EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner 8973ms
+  ✓ EXC-E2E-004 QR-001: DONE of the copy's Task and its next assignment as parallel tool calls in one Manager turn, both orders  146386ms
+  ✓ EXC-E2E-005 cross-root sender: a team run ID message names the coordinator; another root's copy is not assignable  2179ms
+  ↓ EXC-E2E-006 AC-009: a copy that never started (a real start failure) is refused as never started — no real-use trigger remains; unit-covered
+  ✓ EXC-E2E-007 AC-009: a copy whose saved conversation is gone is refused before any change  6150ms
+  ✓ TKD-AGY-001 Agent root: delegate_task by key in any case (recipient_address and target_agent_run_id) and by long ID, blocked Tasks delegated, 'a deleted Task', Temp tasks (task-keys AC-019, 022, 023, 027; REQ-019, 020)
+  ↓ EXC-E2E-008 real model (Claude Agent SDK) copy: after Task A is DONE, its follow-up Task B recalls Task A's conversation (AC-002)
+  Test Files  1 failed (1)
+  Tests  1 failed | 6 passed | 2 skipped (9)
+  ! AssertionError: expected { delegated: false, …(1) } to deeply equal { delegated: false, …(1) }
+  ! -   "message": "Only the agent that gave this task agent its most recent Task can give it a new one. Delegate Task existing-copy-org-5722923a-2 to a new task agent with recipient_address instead.",
+  ! +   "message": "exc_squad_953b91_ac324a0ee94e4dfaa80885046c799e3d is not one of your task agents. Use a run id that delegate_task returned to you, or delegate to a new task agent with recipient_address.",
+
+## BASE (changes stashed): projects/ad-hoc-task-delegation
+  ✓ standalone Agent root: @ resolves, described delegation creates a text-only ad-hoc Task, DONE by task_id closes and fences, stored, migration pending, delete  4880ms
+  ✓ Agent Team root: same journey through the Team stream (TASK_EXECUTIONS_CLOSED)  3930ms
+  × Agent Org root: same journey through the Org stream 33828ms
+  Test Files  1 failed (1)
+  Tests  1 failed | 2 passed (3)
+  ! Error: Timed out waiting for own ad-hoc Tasks deleted
+
+## BASE (changes stashed): projects/task-existing-copy-assignment
+  ✓ EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views  42999ms
+  ✓ EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner  43886ms
+  × EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner 14042ms
+  ✓ EXC-E2E-004 QR-001: DONE of the copy's Task and its next assignment as parallel tool calls in one Manager turn, both orders  215636ms
+  ✓ EXC-E2E-005 cross-root sender: a team run ID message names the coordinator; another root's copy is not assignable  1695ms
+  ↓ EXC-E2E-006 AC-009: a copy that never started (a real start failure) is refused as never started — no real-use trigger remains; unit-covered
+  ✓ EXC-E2E-007 AC-009: a copy whose saved conversation is gone is refused before any change  6177ms
+  ✓ TKD-AGY-001 Agent root: delegate_task by key in any case (recipient_address and target_agent_run_id) and by long ID, blocked Tasks delegated, 'a deleted Task', Temp tasks (task-keys AC-019, 022, 023, 027; REQ-019, 020)
+  ↓ EXC-E2E-008 real model (Claude Agent SDK) copy: after Task A is DONE, its follow-up Task B recalls Task A's conversation (AC-002)
+  Test Files  1 failed (1)
+  Tests  1 failed | 6 passed | 2 skipped (9)
+  ! AssertionError: expected { delegated: false, …(1) } to deeply equal { delegated: false, …(1) }
+  ! -   "message": "Only the agent that gave this task agent its most recent Task can give it a new one. Delegate Task existing-copy-org-56f14f76-2 to a new task agent with recipient_address instead.",
+  ! +   "message": "exc_squad_ea446e_53f9104e91864304852d3e458ab926e6 is not one of your task agents. Use a run id that delegate_task returned to you, or delegate to a new task agent with recipient_address.",
+

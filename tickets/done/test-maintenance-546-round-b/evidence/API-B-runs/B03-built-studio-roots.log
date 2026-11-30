@@ -1,0 +1,866 @@
+## B03-built-studio-roots  (14:53, load 55.42 53.30 59.09)  env: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:96185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts[2m > [22m[2mA top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY)[2m > [22m[2mOT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must
+[22m[39mOT-2 control: unreadable reads of the closed run after the Team tab: 2
+
+ [32m✓[39m tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 29732[2mms[22m[39m
+     [33m[2m✓[22m[39m OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it [33m 16240[2mms[22m[39m
+     [33m[2m✓[22m[39m OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must [33m 6609[2mms[22m[39m
+     [33m[2m✓[22m[39m OT-3 a Task record that cannot be read hides its run with a warning naming the Task; restored, the run is back [33m 6849[2mms[22m[39m
+(node:13738) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39m[2026-11-30T13:53:54.802Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 112 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Definition created successfully with ID: dcf-manager-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Definition created successfully with ID: dcf-mate-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Definition created successfully with ID: dcf-writer-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Definition created successfully with ID: dcf-checker-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Definition created successfully with ID: dcf-helper-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Team Definition created successfully with ID: dcf-squad-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent Team Definition created successfully with ID: dcf-root-team-86b2b2
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mCreated and registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAGY compaction detection off for run dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mAgent websocket attached for run dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a
+Created agent session 9d4fa33b-db94-484b-a3bd-bce98a8ea81e for run dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a
+Agent WebSocket connected: session=9d4fa33b-db94-484b-a3bd-bce98a8ea81e, run=dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mCreated and registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mAGY compaction detection off for run dcf_writer_86b2b2_a1bbf10954304f51a84b12a1b84e0445: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_writer_86b2b2_a1bbf10954304f51a84b12a1b84e0445/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mAGY compaction detection off for run dcf_writer_86b2b2_82258fc63b05403c89c76295edf9d8ce: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agent_teams/dcf_squad_86b2b2_74bace47307c4292bb8ca1fe37092daa/dcf_writer_86b2b2_82258fc63b05403c89c76295edf9d8ce/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mCreated agent session a6f70423-faad-49c5-ba21-eb73ef52a723 for run dcf_squad_86b2b2_74bace47307c4292bb8ca1fe37092daa
+Agent team websocket attached for team run dcf_squad_86b2b2_74bace47307c4292bb8ca1fe37092daa
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mAgent Team WebSocket connected: session=a6f70423-faad-49c5-ba21-eb73ef52a723, run=dcf_squad_86b2b2_74bace47307c4292bb8ca1fe37092daa
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mAGY compaction detection off for run dcf_checker_86b2b2_fb6e66169acb40919abbdf4c3ad3a900: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-02: a Team copy's default and every member run in F
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agent_teams/dcf_squad_86b2b2_74bace47307c4292bb8ca1fe37092daa/dcf_checker_86b2b2_fb6e66169acb40919abbdf4c3ad3a900/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mClosed agent session a6f70423-faad-49c5-ba21-eb73ef52a723
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mAGY compaction detection off for run dcf_writer_86b2b2_9c7dc51a29d84a35835891b6e0551ae6: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_writer_86b2b2_9c7dc51a29d84a35835891b6e0551ae6/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mAGY compaction detection off for run dcf_helper_86b2b2_fc8c99825b524bbcbc3d6e08ea7741ec: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_helper_86b2b2_fc8c99825b524bbcbc3d6e08ea7741ec/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mAGY compaction detection off for run dcf_checker_86b2b2_3883d5360db24c63acff89603b9ab18c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_checker_86b2b2_3883d5360db24c63acff89603b9ab18c/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mAGY compaction detection off for run dcf_helper_86b2b2_01b3323a407b45dca5adc6cf7d8318a2: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_helper_86b2b2_01b3323a407b45dca5adc6cf7d8318a2/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F1.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mCreated and registered workspace ID: agent_ws_c5ca996b887acd7d0b0a8aabf94166a1e29606474304b65ba93b067e64b1ffde
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F1.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mReusing registered workspace ID: agent_ws_c5ca996b887acd7d0b0a8aabf94166a1e29606474304b65ba93b067e64b1ffde
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mAGY compaction detection off for run dcf_writer_86b2b2_1f7a8dc55c184a098d3165a8c24fade4: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_writer_86b2b2_1f7a8dc55c184a098d3165a8c24fade4/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-05: with links F1 and F2 the copy runs in F1
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-06: a first link that does not exist, or is a file, refuses naming the Project and the folder; no Task entry, no copy
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-06: a first link that does not exist, or is a file, refuses naming the Project and the folder; no Task entry, no copy
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-06: a first link that does not exist, or is a file, refuses naming the Project and the folder; no Task entry, no copy
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-06: a first link that does not exist, or is a file, refuses naming the Project and the folder; no Task entry, no copy
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-06: a first link that does not exist, or is a file, refuses naming the Project and the folder; no Task entry, no copy
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-06: a first link that does not exist, or is a file, refuses naming the Project and the folder; no Task entry, no copy
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_433b66bb19a545a9b0f935c07d188e4a/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreated agent session e8695165-37a7-4821-9381-ca9da3cc06b7 for run dcf_root_team_86b2b2_e9bfda6528aa4507bc1244f3d76d45bb
+Agent team websocket attached for team run dcf_root_team_86b2b2_e9bfda6528aa4507bc1244f3d76d45bb
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mAgent Team WebSocket connected: session=e8695165-37a7-4821-9381-ca9da3cc06b7, run=dcf_root_team_86b2b2_e9bfda6528aa4507bc1244f3d76d45bb
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agent_teams/dcf_root_team_86b2b2_e9bfda6528aa4507bc1244f3d76d45bb/dcf_manager_86b2b2_c74f5b70d860479dbb5071a776badf80/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mAGY compaction detection off for run dcf_manager_86b2b2_c74f5b70d860479dbb5071a776badf80: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agent_teams/dcf_root_team_86b2b2_e9bfda6528aa4507bc1244f3d76d45bb/dcf_manager_86b2b2_c74f5b70d860479dbb5071a776badf80/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mAGY compaction detection off for run dcf_writer_86b2b2_e366dc5ad5d14796afcdfa08a35e53af: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_writer_86b2b2_e366dc5ad5d14796afcdfa08a35e53af/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agent_teams/dcf_root_team_86b2b2_e9bfda6528aa4507bc1244f3d76d45bb/dcf_manager_86b2b2_c74f5b70d860479dbb5071a776badf80/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/workspace.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_e35f7683d59746a523fd0b852c67360d73f9bcff8b5f66af049de73d23dcabdf
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mAGY compaction detection off for run dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mAGY compaction detection off for run dcf_helper_86b2b2_a4354c4bf4e44ac589c0fceca58a4390: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_helper_86b2b2_a4354c4bf4e44ac589c0fceca58a4390/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/folder-F.
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mReusing registered workspace ID: agent_ws_bfc251fa470b4f07248cc12c61b52311c395384c28f69f412181c06da8584e6b
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mAGY compaction detection off for run dcf_writer_86b2b2_861b79e9809a4a3da0827b5bd2b88fcd: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_writer_86b2b2_861b79e9809a4a3da0827b5bd2b88fcd/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/delegated-copy-folder-e2e-q5rUX1/memory/agents/dcf_manager_86b2b2_6107540c9d52474fa5f07b3209a1c024/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)[2m > [22m[2mDCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G
+[22m[39mClosed agent session e8695165-37a7-4821-9381-ca9da3cc06b7
+
+[90mstdout[2m | tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts[2m > [22m[2mA new delegated copy runs in its Task's Project's first linked folder (real HTTP/WS/scoped MCP, scripted AGY)
+[22m[39mClosed agent session 9d4fa33b-db94-484b-a3bd-bce98a8ea81e
+Agent WebSocket disconnected: 9d4fa33b-db94-484b-a3bd-bce98a8ea81e
+
+ [32m✓[39m tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 18199[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-01: an Agent copy of a saved Task of P runs in F; the manager stays in G [33m 688[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-02: a Team copy's default and every member run in F [33m 998[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-03: a worker of that Task delegates without task_id: the sub-work runs in F, with the manager in G [33m 864[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-04: a Task of a Project with no link, and a description-only delegation, run in the top-level run's folder [33m 1131[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-05: with links F1 and F2 the copy runs in F1 [33m 357[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-07: a Team root's and an Org root's catalog copies, and an Org's configured placement, run in F; their managers stay in G [33m 2904[2mms[22m[39m
+     [33m[2m✓[22m[39m DCF-08: an existing copy in G given a Task of P stays in G; a copy in F stays in F; after a real restart both keep their folder and wake there [33m 9246[2mms[22m[39m
+(node:22356) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/projects/closed-run-attachments.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/projects/closed-run-attachments.e2e.test.ts[2m > [22m[2mAC-007: a closed run's earlier attachments still open (built server, scripted AGY, real restart)[2m > [22m[2mCRA-1 a reference of a message with the closed run opens through the top run (also after a restart); the run's context file opens again once its Task is reopened
+[22m[39mCRA-1 observed (not asserted): {"agentContextFileWhileClosed":200,"orgContextFileWhileClosed":200}
+
+ [32m✓[39m tests/e2e/projects/closed-run-attachments.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 12110[2mms[22m[39m
+     [33m[2m✓[22m[39m CRA-1 a reference of a message with the closed run opens through the top run (also after a restart); the run's context file opens again once its Task is reopened [33m 12092[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 14:53:05
+[2m   Duration [22m 84.07s[2m (transform 13.27s, setup 153ms, import 23.14s, tests 60.04s, environment 0ms)[22m
+
+## exit=0  86s

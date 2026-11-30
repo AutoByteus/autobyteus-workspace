@@ -1,0 +1,100 @@
+# API-01 independent checks, 2026-11-30T09:13:56Z, HEAD 6c1ca63ebd, base a6fbab07eb
+
+## 1. Patch identity (REQ-001)
+8db27ed23a db3528775b210b8e395593c411f0a7eaacdca598
+17cb3dc5b8 db3528775b210b8e395593c411f0a7eaacdca598
+files changed by the branch vs base (product):
+ .../public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1    | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+## 2. Windows proof runs (REQ-002), via gh
+run 46386969822 head 192989154f branch codex/autobyteus-680-windows-proof conclusion failure; jobs: new-container (pwsh)=failure, new-container (powershell)=failure
+run 46387422751 head b94f6a8fa1 branch codex/autobyteus-680-windows-proof conclusion success; jobs: new-container (pwsh)=success, new-container (powershell)=success
+run 46386969822 'null-valued expression' lines: 24
+run 46387422751 PASS lines: 28  FAIL lines: 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:45.6769242Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.0807622Z PASS  new-container with 0 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.0869076Z PASS  new-container with 0 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.0883099Z PASS  new-container with 0 node(s) prints the setup code of autobyteus-server-0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.1031394Z PASS  autobyteus-server-0 got a port no other node holds (63189; others: )
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1320453Z PASS  new-container with 1 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1325733Z PASS  new-container with 1 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1331645Z PASS  new-container with 1 node(s) prints the setup code of autobyteus-server-1
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1357786Z PASS  autobyteus-server-1 got a port no other node holds (63190; others: 63189)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1339867Z PASS  new-container with 2 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1344663Z PASS  new-container with 2 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1351420Z PASS  new-container with 2 node(s) prints the setup code of autobyteus-server-2
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1366090Z PASS  autobyteus-server-2 got a port no other node holds (63191; others: 63189, 63190)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1395246Z PASS  every docker call went to the fake (3 runs)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:53.1611002Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5002076Z PASS  new-container with 0 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5090464Z PASS  new-container with 0 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5109483Z PASS  new-container with 0 node(s) prints the setup code of autobyteus-server-0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5354741Z PASS  autobyteus-server-0 got a port no other node holds (64980; others: )
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4162710Z PASS  new-container with 1 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4171775Z PASS  new-container with 1 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4181929Z PASS  new-container with 1 node(s) prints the setup code of autobyteus-server-1
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4221469Z PASS  autobyteus-server-1 got a port no other node holds (64987; others: 64980)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2587583Z PASS  new-container with 2 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2596327Z PASS  new-container with 2 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2607124Z PASS  new-container with 2 node(s) prints the setup code of autobyteus-server-2
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2630698Z PASS  autobyteus-server-2 got a port no other node holds (64992; others: 64980, 64987)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2676791Z PASS  every docker call went to the fake (3 runs)
+
+## 3. Proof-commit isolation: DockerRuntime.ps1 blob in each proof head vs base and this branch
+a6fbab07eb d8fdc5b1baf91d966356245f7fb6bb9c15145121 local=d8fdc5b1baf91d966356245f7fb6bb9c15145121
+192989154f d8fdc5b1baf91d966356245f7fb6bb9c15145121 local=d8fdc5b1baf91d966356245f7fb6bb9c15145121
+b94f6a8fa1 96a2839981f9f7a0ea215fefedd467f172c56b65 local=96a2839981f9f7a0ea215fefedd467f172c56b65
+HEAD {"message":"No commit found for the ref 6c1ca63ebdedfb7e6d8b7b6beacacdb93c72b969","documentation_url":"https://docs.github.com/v3/repos/contents/","status":"404"} local=96a2839981f9f7a0ea215fefedd467f172c56b65
+compare a6fbab07eb...192989154f:
+  added .github/workflows/docker-launcher-windows-680-proof.yml
+  added scripts/tests/windows/docker.ps1
+  added scripts/tests/windows/launcher-new-container-smoke.ps1
+compare a6fbab07eb...b94f6a8fa1:
+  added .github/workflows/docker-launcher-windows-680-proof.yml
+  modified scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1
+  added scripts/tests/windows/docker.ps1
+  added scripts/tests/windows/launcher-new-container-smoke.ps1
+
+## 4. REQ-003 audit: every method call on a variable in the launcher .ps1
+scripts/public/docker/autobyteus-docker.d/powershell/Core.ps1:168:  if ($Image.Contains('@') -or $leaf.Contains(':')) { return $Image }
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:30:    if ($null -eq $launcher -or $null -eq $node) { Fail-Launcher "Could not verify Docker labels for $container." }; if ($launcher -ceq $Script:LauncherLabelValue -and $node -ceq $NodeName) { [void]$matches.Add([string]$container) }
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:44:  if ($Seen.Add($Value)) { [void]$List.Add($Value) }
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:122:          if ($property.Name -like '*Port' -and $property.Value) { [void]$ports.Add([int]$property.Value) }
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:133:  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:134:    [void]$UsedPorts.Add($Preferred.Value)
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:139:    if (-not $UsedPorts.Contains($candidate) -and (Test-PortAvailable $candidate)) {
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:140:      [void]$UsedPorts.Add($candidate)
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:373:    if (-not $seen.Add($imageId)) { continue }
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:391:    if ($imageId) { [void]$ids.Add($imageId) }
+receivers: Add-UniqueString $List/$Seen <- local List/HashSet in Get-ManagedNodeNames/Get-ManagedContainerNames; Remove-UnusedImageIds $seen local HashSet; Get-ManagedContainerImageIds $ids local List; Pick-Port $UsedPorts <- Get-UsedPorts (the fixed bug)
+pipeline-returned collections and their call sites:
+scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1:16:    $nodes = @(Get-ManagedNodeNames)
+scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1:31:    $nodes = @(Get-ManagedNodeNames)
+scripts/public/docker/autobyteus-docker.d/powershell/Commands.ps1:56:    $nodes = @(Get-ManagedNodeNames)
+scripts/public/docker/autobyteus-docker.d/powershell/ContainerConfig.ps1:59:  foreach ($address in @(Get-PublishAddresses $State)) {
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:147:  $used = Get-UsedPorts
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:387:  foreach ($container in @(Get-ManagedContainerNames)) {
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:410:  $candidates = @(Get-ExactManagedContainerNames $NodeName)
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:427:  $imageIds = @(Get-ManagedContainerImageIds)
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:429:  foreach ($container in @(Get-ManagedContainerNames)) {
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:459:  $nodes = @(Get-ManagedNodeNames)
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1:461:  $imageIds = @(Get-ManagedContainerImageIds)
+scripts/public/docker/autobyteus-docker.d/powershell/NodeUpdate.ps1:90:  $names = @(Get-ManagedNodeNames)
+
+## 5. REQ-005 history
+517a0bce53: 2026-05-12 chore(ticket): checkpoint docker end user start flow
+204:+  $ports
+208:+  if ($Preferred.HasValue -and -not $UsedPorts.Contains($Preferred.Value) -and (Test-PortAvailable $Preferred.Value)) {
+209:+    [void]$UsedPorts.Add($Preferred.Value)
+214:+    if (-not $UsedPorts.Contains($candidate) -and (Test-PortAvailable $candidate)) {
+215:+      [void]$UsedPorts.Add($candidate)
+first tag containing 517a0bce53: v1.3.3
+v1.3.2 has PowerShell launcher files: 0
+
+note on section 3: HEAD 6c1ca63ebd is not pushed, so GitHub has no contents for it (the 404 above); its local DockerRuntime.ps1 blob 96a2839981 equals the blob of proof head b94f6a8fa1. The without-fix head 192989154f carries the base blob d8fdc5b1ba. The two proof heads differ only in DockerRuntime.ps1.
+
+## 6. REQ-004 (after git fetch origin)
+origin/codex/autobyteus-661-private-network head: 17cb3dc5b8 (= 17cb3dc5b8, the reviewed commit, last committed 2026-11-30T09:52:54+01:00, before this ticket's work)
+tags containing 8db27ed23a: 0
+newest tag: v1.5.15-beta.4

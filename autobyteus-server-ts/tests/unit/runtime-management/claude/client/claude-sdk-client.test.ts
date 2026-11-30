@@ -30,6 +30,9 @@ const EXPECTED_ENABLED_BUILT_IN_TOOLS = [
   "WebFetch",
   "WebSearch",
   "Skill",
+  // autobyteus-622: Claude's Monitor and its TaskStop.
+  "Monitor",
+  "TaskStop",
 ];
 const EXPECTED_DISALLOWED_BUILT_IN_TOOLS = [
   "AskUserQuestion",

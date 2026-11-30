@@ -1,0 +1,118 @@
+{
+  "offeredTools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Monitor",
+    "NotebookEdit",
+    "Read",
+    "Skill",
+    "TaskStop",
+    "WebFetch",
+    "WebSearch",
+    "Write",
+    "mcp__autobyteus_agent_tools__search_memory",
+    "mcp__claude_ai_Claude_Docs__batch",
+    "mcp__claude_ai_Claude_Docs__create",
+    "mcp__claude_ai_Claude_Docs__delete",
+    "mcp__claude_ai_Claude_Docs__export",
+    "mcp__claude_ai_Claude_Docs__guide",
+    "mcp__claude_ai_Claude_Docs__query",
+    "mcp__claude_ai_Claude_Docs__read",
+    "mcp__claude_ai_Claude_Docs__update"
+  ],
+  "toolCalls": [
+    {
+      "tool": "Monitor",
+      "arguments": {
+        "command": "for i in 1 2 3; do echo MON01_3c082b5d tick $i; sleep 3; done",
+        "description": "tick counter",
+        "timeout_ms": 300000
+      }
+    }
+  ],
+  "taskSnapshots": [
+    {
+      "task_id": "b5al630vb",
+      "kind": "shell",
+      "description": "tick counter",
+      "command": null,
+      "status": "running",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:50:31.269Z"
+    },
+    {
+      "task_id": "b5al630vb",
+      "kind": "shell",
+      "description": "tick counter",
+      "command": "for i in 1 2 3; do echo MON01_3c082b5d tick $i; sleep 3; done",
+      "status": "running",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:50:31.269Z"
+    },
+    {
+      "task_id": "b5al630vb",
+      "kind": "shell",
+      "description": "tick counter",
+      "command": "for i in 1 2 3; do echo MON01_3c082b5d tick $i; sleep 3; done",
+      "status": "completed",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:50:31.269Z"
+    },
+    {
+      "task_id": "b5al630vb",
+      "kind": "shell",
+      "description": "tick counter",
+      "command": "for i in 1 2 3; do echo MON01_3c082b5d tick $i; sleep 3; done",
+      "status": "completed",
+      "summary": "Monitor \"tick counter\" stream ended",
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:50:31.269Z"
+    }
+  ],
+  "runningCounts": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+  ],
+  "notices": [
+    {
+      "sender": "system.claude_background_task",
+      "content": "Claude started a turn on its own."
+    },
+    {
+      "sender": "system.claude_background_task",
+      "content": "Claude started a turn on its own."
+    },
+    {
+      "sender": "system.claude_background_task",
+      "content": "Claude started a turn on its own."
+    },
+    {
+      "sender": "system.claude_background_task",
+      "content": "Background task completed: tick counter (completed)"
+    }
+  ],
+  "turnsCompleted": 5,
+  "toolFailures": [],
+  "assistantText": "STARTEDMON01_3c082b5d tick 1MON01_3c082b5d tick 2MON01_3c082b5d tick 3The monitor has finished and the stream ended."
+}

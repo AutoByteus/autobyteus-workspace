@@ -92,8 +92,12 @@ let cachedClaudeSdkClient: ClaudeSdkClient | null = null;
 
 // Claude Code built-ins exposed to normal turns (SDK `tools`); all others, incl. native
 // multi-agent tools, stay out of context. MCP tools are unaffected. Re-verify on SDK upgrades.
+// Monitor and TaskStop (autobyteus-622): the CLI's Bash tool directs waiting to Monitor (it refuses
+// long `sleep` chains), and a monitor is a background task like a background Bash command: its
+// events are turns the CLI starts itself, and TaskStop ends it. Both go through the same approval as Bash.
 const CLAUDE_BUILT_IN_TOOLS_ENABLED_BY_AUTOBYTEUS = [
   "Bash", "Read", "Edit", "Write", "Glob", "Grep", "NotebookEdit", "WebFetch", "WebSearch", "Skill",
+  "Monitor", "TaskStop",
 ] as const;
 // Safety net even if the enabled list widens; AutoByteus delegate_task/send_message_to replace these.
 const CLAUDE_BUILT_IN_TOOLS_DISALLOWED_BY_AUTOBYTEUS = [

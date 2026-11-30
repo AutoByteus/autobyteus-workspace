@@ -19,6 +19,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-under-load.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { runsInContainer } from "../../../src/server-addressing/runs-in-container.js";
 import {
   startStudioE2eRuntimeServer,
   type StartedStudioE2eRuntimeServer,
@@ -118,8 +119,15 @@ describe("Studio server HTTP contract", () => {
       headers: { "content-type": "application/json", ...owner },
       payload: typenameQuery,
     });
-    expect(notAdmitted.statusCode).toBe(403);
-    expect(notAdmitted.json()).toMatchObject({ code: "NODE_NETWORK_REFUSED" });
+    // NA-3 outside a container: a network the node was not told to admit is refused. NA-4 in a container: the arrival
+    // address cannot tell this computer from the local network, so admission accepts every arrival and the port's
+    // publishing decides (docs/design/node_access_model.md; autobyteus-546 A4, FU-500-14's container run).
+    if (runsInContainer()) {
+      expect(notAdmitted.statusCode).toBe(200);
+    } else {
+      expect(notAdmitted.statusCode).toBe(403);
+      expect(notAdmitted.json()).toMatchObject({ code: "NODE_NETWORK_REFUSED" });
+    }
 
     const withoutCredential = await started.fastify.inject({
       method: "GET",

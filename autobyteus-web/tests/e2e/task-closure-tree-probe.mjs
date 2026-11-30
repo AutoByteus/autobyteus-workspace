@@ -627,17 +627,12 @@ const watchRows = (ids) => `(() => { const ids = ${JSON.stringify(ids)}; window.
   const check = () => { for (const id of ids) if (document.querySelector('[data-agent-run-id="' + id + '"], [data-test$="-row-' + id + '"]')) window.__rowsSeen.push(id); };
   new MutationObserver(check).observe(document, { subtree: true, childList: true, attributes: true }); })();`;
 /**
- * What the app does before a send to a stopped root (after a restart). An agent run: its restore mutation. A Team or Org run
- * (autobyteus-461 CR-461-008, SR-046 … SR-048: their restore mutations are gone): its view serves the stopped run from its
- * stored file, and the user's message to one of its own members restores it.
+ * What the app does before a send to a stopped root (after a restart): its stream serves the stopped run from its stored
+ * file, and the user's message restores it: an agent run's own message, or the message to one of a Team's or Org's own
+ * members (autobyteus-461 CR-461-008, SR-046 … SR-048; autobyteus-546 REQ-009: no restore mutation is left).
  */
 const restoreRoot = async (root) => {
-  if (root.kind === 'agent') {
-    const r = (await gql('mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}', { id: root.rootId })).restoreAgentRun;
-    assert(r.success, `restore agent root failed: ${r.message}`);
-    return;
-  }
-  const route = root.kind === 'team' ? `agent-team/${root.rootId}` : `agent-org/${root.rootId}`;
+  const route = root.kind === 'agent' ? `agent/${root.rootId}` : root.kind === 'team' ? `agent-team/${root.rootId}` : `agent-org/${root.rootId}`;
   const socket = new WebSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/${route}`); sockets.push(socket);
   const frames = [];
   socket.on('message', (raw) => frames.push(JSON.parse(String(raw))));
@@ -650,7 +645,9 @@ const restoreRoot = async (root) => {
         message_id: randomUUID(), dedupe_key: randomUUID(), content: 'Continue.', context_file_paths: [], image_urls: [] }
       : { agent_run_id: root.managerRunId, message_id: `e2e-${randomUUID()}`, dedupe_key: `agent_run_input:e2e:${randomUUID()}`,
         content: 'Continue.', context_file_paths: [], image_urls: [] } }));
-    const active = async () => root.kind === 'team'
+    const active = async () => root.kind === 'agent'
+      ? Boolean((await gql('query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}', { id: root.rootId })).getAgentRunResumeConfig?.isActive)
+      : root.kind === 'team'
       ? Boolean((await gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}', { id: root.rootId })).getTeamRunResumeConfig?.isActive)
       : Boolean((await gql('query($id:String!){getAgentOrgRunConfig(orgRunId:$id){isActive}}', { id: root.rootId })).getAgentOrgRunConfig?.isActive);
     await until(`${root.kind} root restored by the member message`, active, 60000);

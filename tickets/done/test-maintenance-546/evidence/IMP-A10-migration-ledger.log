@@ -1,0 +1,207 @@
+# IMP-A10 startup-migration E2E files on a faithful upgrade ledger, or with the reason recorded
+# command (all 12): env -i PATH HOME=<temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=.../agy-failure-cli.mjs
+#   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations/<the 12 files> --reporter=verbose
+# before: base 0fdf69b620 (DRO-1 failed: its own-row-only ledger left 20261122_agent_org_units_own_runs_v1 "done", so the
+#   released Org was not admitted: "AgentOrg package is not admitted"); load 86-220 from other processes.
+# after: the batch ran during the synthetic file-event load of A4/A5 (load to 268): TAU-3 failed reading a catalog temp file
+#   a running server renamed (ENOENT under memory/episodic/); fixed by not walking that folder; TAU 3/3 alone after (run 3).
+# Per-file runs after each change: DRO 3/3 (log shows the later migrations now run), work-trace 1/1, project-task-titles 1/1,
+#   raw-trace 2/2, retired PTM 4/4 + RRB 3/3 + SID 3/3 (after SERVER_OWN_PATHS), TAU 3/3.
+
+## before (base)
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > migrates the exact supported cohort, serves history and new work, and remains imm
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > isolates mixed root and token warnings and fails closed on an unreadable history 
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > keeps the server healthy after failed consolidation, admits a new current run, an
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > rejects a legacy/current run-ID overlap before source cleanup while preserving bo
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page 
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every fil
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts > Delegated runs' stored attachment links become their own links at the first start (built server, FU-020) > ALM-1 / MO-1 from a release before beta.1: one first start runs
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts > Delegated runs' stored attachment links become their own links at the first start (built server, FU-020) > ALM-1 / MO-2 from beta.1 (491's removal already ran): the first
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Mem
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, pe
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only lo
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation 
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-003 Studio fresh install: creates no installed copy and records nothing to remove 14866ms
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start remov
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-3 DS-15: restart resume skips a delegated run whose Task entry is clos
+ × tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-1 converts every stored shape at startup, the converted runs open as r
+   → Error: [{"message":"AgentOrg package is not admitted.","locations":[{"line":1,"column":20}],"path":["getAgentOrgRunConfig"]}]; admission: [{"rootSubjectKind":"agent_org","rootRunId":"company_org_9d00","packagePath":"/private/var/folders/7w/9r4_s1_s42z3f7c
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-4 (autobyteus-508): a Settings edit that names another agent runtime k
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts > released Project Tasks get titles at the actual startup (autobyteus-260 project-task-titles) > TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else chang
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped 6098ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-3 a helper run that cannot be deleted leaves startup working; the next start finishes (needs PO
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts > Stored runtime names of raw-trace manifests on startup (built Studio) > converts this node's own manifests once, keeps everything else byte-identical, and does nothing on t
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts > Stored runtime names of raw-trace manifests on startup (built Studio) > keeps an unusable manifest as it is and says why, converts the rest, and ends with warnings 11852ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, s
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-3 after the upgrade start, an agent's list_available_agents answer names neither retired agent 6676ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-2 starts on a data folder that never had them: both are skipped 6306ms
+ ✓ tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts > Removal of retired work-trace exports on startup (built Studio) > removes recognized exports at every released location once, keeps everything else, and is idempotent 10850ms
+ ✓ tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts > A late team history index v2: its follow-up restores the delegated team runs' rows (built server, SR-079) > LTI-1 v2 run late drops the current teams' rows (base); its follow-up 
+Error: Error: [{"message":"AgentOrg package is not admitted.","locations":[{"line":1,"column":20}],"path":["getAgentOrgRunConfig"]}]; admission: [{"rootSubjectKind":"agent_org","rootRunId":"company_org_9d00","packagePath":"/private/var/folders/7w/9r4_s1_s42z3f
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 29 passed (30)
+   Duration  389.82s (transform 11.38s, setup 656ms, import 29.63s, tests 357.43s, environment 1ms)
+
+## DRO after (the start-under-test migrations)
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-3 DS-15: restart resume skips a delegated run whose Task entry is clos
+DRO-1: the migrations that ran on the start under test
+20261111_delegated_runs_own_runs_v1 SUCCEEDED
+20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261118_remove_retired_built_in_agents SUCCEEDED
+20261119_delegated_run_own_attachment_links SUCCEEDED
+20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_own_runs_v1 SUCCEEDED
+
+## batch after (under synthetic load)
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > migrates the exact supported cohort, serves history and new work, and remains imm
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > isolates mixed root and token warnings and fails closed on an unreadable history 
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > keeps the server healthy after failed consolidation, admits a new current run, an
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > rejects a legacy/current run-ID overlap before source cleanup while preserving bo
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-3 DS-15: restart resume skips a delegated run whose Task entry is clos
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-1 converts every stored shape at startup, the converted runs open as r
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-4 (autobyteus-508): a Settings edit that names another agent runtime k
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page 
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is
+ × tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every fil
+   → ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-agent-own-run-e2e-rgjziA/memory/episodic/index.md.74d4b9aea9ad.tmp'
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation 
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-003 Studio fresh install: creates no installed copy and records nothing to remove 13404ms
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start remov
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts > Delegated runs' stored attachment links become their own links at the first start (built server, FU-020) > ALM-1 / MO-1 from a release before beta.1: one first start runs
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts > Delegated runs' stored attachment links become their own links at the first start (built server, FU-020) > ALM-1 / MO-2 from beta.1 (491's removal already ran): the first
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Mem
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, pe
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only lo
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, s
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-3 after the upgrade start, an agent's list_available_agents answer names neither retired agent 17442ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-2 starts on a data folder that never had them: both are skipped 8242ms
+ ✓ tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts > A late team history index v2: its follow-up restores the delegated team runs' rows (built server, SR-079) > LTI-1 v2 run late drops the current teams' rows (base); its follow-up 
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts > Stored runtime names of raw-trace manifests on startup (built Studio) > converts this node's own manifests once, keeps everything else byte-identical, and does nothing on t
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts > Stored runtime names of raw-trace manifests on startup (built Studio) > keeps an unusable manifest as it is and says why, converts the rest, and ends with warnings 21607ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped 9296ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-3 a helper run that cannot be deleted leaves startup working; the next start finishes (needs PO
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts > released Project Tasks get titles at the actual startup (autobyteus-260 project-task-titles) > TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else chang
+ ✓ tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts > Removal of retired work-trace exports on startup (built Studio) > removes recognized exports at every released location once, keeps everything else, and is idempotent 11964ms
+Error: ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-agent-own-run-e2e-rgjziA/memory/episodic/index.md.74d4b9aea9ad.tmp'
+Serialized Error: { errno: -2, code: 'ENOENT', syscall: 'open', path: '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-agent-own-run-e2e-rgjziA/memory/episodic/index.md.74d4b9aea9ad.tmp' }
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 29 passed (30)
+   Duration  501.78s (transform 9.06s, setup 613ms, import 25.82s, tests 473.11s, environment 1ms)
+
+## TAU alone after the walk fix
+
+
+
+
+
+
+
+
+
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page 
+
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every fil
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  27.01s (transform 256ms, setup 56ms, import 270ms, tests 26.28s, environment 0ms)
+
+
+
+## final (all 12 on the finished code, load 37-130)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > migrates the exact supported cohort, serves history and new work, and remains imm
+
+
+
+
+
+
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > isolates mixed root and token warnings and fails closed on an unreadable history 
+
+
+
+
+
+
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > keeps the server healthy after failed consolidation, admits a new current run, an
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts > TeamRun released-shape production upgrade to the current AgentOrg end state through actual startup > rejects a legacy/current run-ID overlap before source cleanup while preserving bo
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation 
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-003 Studio fresh install: creates no installed copy and records nothing to remove 5920ms
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start remov
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Mem
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, pe
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data > NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only lo
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, s
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-3 after the upgrade start, an agent's list_available_agents answer names neither retired agent 4460ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-2 starts on a data folder that never had them: both are skipped 2069ms
+
+
+
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts > Delegated runs' stored attachment links become their own links at the first start (built server, FU-020) > ALM-1 / MO-1 from a release before beta.1: one first start runs
+
+
+ ✓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts > Delegated runs' stored attachment links become their own links at the first start (built server, FU-020) > ALM-1 / MO-2 from beta.1 (491's removal already ran): the first
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts > Stored runtime names of raw-trace manifests on startup (built Studio) > converts this node's own manifests once, keeps everything else byte-identical, and does nothing on t
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts > Stored runtime names of raw-trace manifests on startup (built Studio) > keeps an unusable manifest as it is and says why, converts the rest, and ends with warnings 6320ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped 2082ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-3 a helper run that cannot be deleted leaves startup working; the next start finishes (needs PO
+
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-3 DS-15: restart resume skips a delegated run whose Task entry is clos
+
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-1 converts every stored shape at startup, the converted runs open as r
+ ✓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-4 (autobyteus-508): a Settings edit that names another agent runtime k
+
+
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page 
+
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts > task agent own run: the built server upgrades a faithful released install at startup > TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every fil
+
+
+ ✓ tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts > A late team history index v2: its follow-up restores the delegated team runs' rows (built server, SR-079) > LTI-1 v2 run late drops the current teams' rows (base); its follow-up 
+
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts > released Project Tasks get titles at the actual startup (autobyteus-260 project-task-titles) > TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else chang
+
+
+ ✓ tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts > Removal of retired work-trace exports on startup (built Studio) > removes recognized exports at every released location once, keeps everything else, and is idempotent 5930ms
+
+ Test Files  12 passed (12)
+      Tests  30 passed (30)
+   Duration  260.67s (transform 7.86s, setup 315ms, import 15.14s, tests 243.73s, environment 1ms)
+

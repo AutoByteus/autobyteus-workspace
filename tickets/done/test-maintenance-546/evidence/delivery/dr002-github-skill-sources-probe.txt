@@ -1,0 +1,8 @@
+# delivery rerun of the repaired github-skill-sources probe (IR-003) on the final merged head 5188eea835; 2026-11-30T09:43:33Z
+# command: node autobyteus-web/tests/e2e/github-skill-sources-probe.mjs <fresh dir>  (PLAYWRIGHT_CHROME_EXECUTABLE_PATH=Chrome); server dist built from the merged source (no product source changed since)
+run 1 (load 37.48 56.46 73.33): exit=0 result=Pass pageErrors=0 cleanup={"browserClosed": true, "childrenStopped": true, "backendPortReleased": true, "frontendPortReleased": true, "dataRemoved": true}
+   WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+run 2 (load 69.10 61.70 74.11): exit=0 result=Pass pageErrors=0 cleanup={"browserClosed": true, "childrenStopped": true, "backendPortReleased": true, "frontendPortReleased": true, "dataRemoved": true}
+   WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+run 3 (load 146.80 88.99 83.39): exit=0 result=Pass pageErrors=0 cleanup={"browserClosed": true, "childrenStopped": true, "backendPortReleased": true, "frontendPortReleased": true, "dataRemoved": true}
+   WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass

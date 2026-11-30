@@ -2,9 +2,31 @@
 
 ## Overview
 
-This document describes the Settings pages and the server, runtime and node settings behind them (provider credentials, server settings, nodes, notifications, agent runtimes, model routing, agent packages), and how a saved run's configuration is shown and changed (Existing Run Configuration). How Agent, Agent Team and Agent Org executions run in the frontend is in [Agent Execution Architecture](./agent_execution_architecture.md).
+This document describes the Settings pages and the server, runtime and node settings behind them (the person's profile, provider credentials, server settings, nodes, notifications, agent runtimes, model routing, agent packages), and how a saved run's configuration is shown and changed (Existing Run Configuration). How Agent, Agent Team and Agent Org executions run in the frontend is in [Agent Execution Architecture](./agent_execution_architecture.md).
 
-## Provider Credential Settings
+## Settings: Profile
+
+The first section of Settings (autobyteus-674): the person's picture on this
+node, shown beside their messages on the desktop and the phone
+(`components/settings/profile/ProfileSettings.vue`; `?section=profile` opens it).
+The texts are "Your picture" and "Shown beside your messages on this node, on
+the desktop and the phone." (en, zh-CN).
+
+- The preview is `PersonAvatar` (the default icon without a picture).
+- **Upload picture** (or **Change picture** once one is set) opens a file
+  picker for PNG, JPEG or WebP; another type is refused before uploading. The
+  file goes through `/rest/upload-file` and the address is saved with
+  `setPersonAvatar`; the preview and every open conversation of this window
+  show it at once.
+- **Remove picture** saves null; the default icon returns.
+- A failed upload or save says "Your picture could not be saved. Please try
+  again." and keeps the last picture.
+- The section reads the profile when it opens. Another window shows a change
+  after its next page load.
+
+The phone has no Profile section (no phone upload); it shows the picture the
+node keeps. The demo node's person has none.
+
 
 Settings -> API Key Management is a write-only credential surface backed by the
 server's centralized encrypted vault:

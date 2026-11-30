@@ -1,0 +1,49 @@
+# Built-server suites (separate dist/app.js process): restore by the user's message on /ws/agent
+# Steps: env -i PATH HOME LANG TMPDIR ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs <gates> pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch
+# Worktree: test-maintenance-546-round-b (base origin/personal 445f5f2c9f + Round B changes, uncommitted at run time); Date: 2026-11-30; Case: REQ-009
+
+## tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts
+  ✓ tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts (2 tests) 43897ms
+  ✓ AOML-1 converts every usable log with nothing lost, keeps the unusable ones with a warning, serves the same history and references, and a second start changes nothing  19224ms
+  ✓ AOML-2 runs that ran on the release are converted, resumed and messaged: one line per owner log in each family (sealed files untouched), a delegated team gets an empty append-only log, references of old and new message
+  Test Files  1 passed (1)
+  Tests  2 passed (2)
+
+## tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts
+  ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests) 60537ms
+  ✓ TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page attributes them, a second start changes nothing  20257ms
+  ✓ TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is not editable yet and its follow-up waits (SR-077, SR-078); the next start converts it and the edit is saved; a later s
+  ✓ TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every file and are listed as runs of their own (461 REQ-007)  16481ms
+  Test Files  1 passed (1)
+  Tests  3 passed (3)
+
+## tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts
+  ✓ tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts (2 tests) 17702ms
+  ✓ refuses a native runtime launch with a remote identifier and still launches with a current model  5183ms
+  ✓ keeps a stopped run that saved a remote model visible with its value and blocks its restore  12517ms
+  Test Files  1 passed (1)
+  Tests  2 passed (2)
+
+## tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts
+  ✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts (5 tests) 47213ms
+  ✓ updates only a stopped standalone run config and restores the same current package after restart  12044ms
+  ✓ updates exact stopped Team scopes and preserves the current V2 package across restart  11171ms
+  ✓ MSR-001: a stopped agent and a stopped Team member saved onto the Claude Agent SDK runtime follow the CLI's current model list  9728ms
+  ✓ MSR-002: a new agent run and a new Team run store only the settings the model declares  7856ms
+  ✓ MSR-003: a stopped agent run's and Team run's options say whether the runtime's model list could be read  6414ms
+  Test Files  1 passed (1)
+  Tests  5 passed (5)
+
+## RUN_RESTART_REMINDER_E2E=1 tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts
+  ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 4 skipped) 132103ms
+  ✓ RR-01: graceful restart: recorded live, reminded once with the next input as 'a restart', nothing woken; an idle run without a task gets nothing  19900ms
+  ✓ RR-02: forced kill: no shutdownAt; the next input carries 'an unexpected stop'  12182ms
+  ✓ RR-03: update: the idle run is woken with 'an update to' this release, and its next input carries nothing  17059ms
+  ✓ RR-04: update with a run mid-turn that also has a background task: one reminder with the interrupted-turn line  16648ms
+  ✓ RR-05: update with input sent the moment the node answers: exactly one reminder between the wake and the input  21502ms
+  ✓ RR-12: update: a Team member idle with a background task is woken once with 'an update to' this release; its next input carries nothing (autobyteus-500 round 5, the member path of the merged restart resumer)  16909ms
+  ✓ RR-06: Antigravity idle with an open daemon step is recorded and reminded with its next input  9588ms
+  ✓ RR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (autobyteus-526)  16209ms
+  Test Files  1 passed (1)
+  Tests  8 passed | 4 skipped (12)
+

@@ -16,6 +16,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { fakeRuntimeState, prepareFakeRuntimes } from "../helpers/agent-runtimes-e2e-harness.js";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 /**
  * DeepSeek Harness with a scripted DeepSeek: the real `dsh` (0.2.2-rc.1, `--profile acp`) and the product's provider
@@ -346,17 +347,15 @@ describe.runIf(enabled)("DeepSeek Harness with a scripted DeepSeek endpoint (rea
 
     socket.close();
     expect((await terminate(runId)).terminateAgentRun.success).toBe(true);
-    const restored = await graphql<{ restoreAgentRun: { success: boolean; message: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message } }", { agentRunId: runId });
-    log("RESTORE_NO_KEY", restored.restoreAgentRun);
-    expect(restored.restoreAgentRun.success).toBe(false);
-    expect(restored.restoreAgentRun.message).toContain(KEY_MISSING_TEXT);
+    const restored = await restoreStoppedAgentRun(runId);
+    log("RESTORE_NO_KEY", restored);
+    expect(restored.success).toBe(false);
+    expect(restored.message).toContain(KEY_MISSING_TEXT);
 
     // With the key saved again the same run restores and continues.
     await saveKey("C");
-    const again = await graphql<{ restoreAgentRun: { success: boolean; message: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message } }", { agentRunId: runId });
-    expect(again.restoreAgentRun.success, again.restoreAgentRun.message).toBe(true);
+    const again = await restoreStoppedAgentRun(runId);
+    expect(again.success, again.message).toBe(true);
     ({ socket, messages } = await openSocket(runId));
     const fourth = await turn(socket, messages, runId, "Say hello after the restore.");
     expect(fourth.terminal.type).toBe("TURN_COMPLETED");

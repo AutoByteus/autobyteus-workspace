@@ -1,0 +1,79 @@
+# IMP-A4 watcher and root-only cases; NA-3/NA-4 network case
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+#          tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts tests/integration/api/studio-server-http-contract.integration.test.ts
+# commit: the A4 commit; 2026-11-30. Run 1 at idle FSEvents (fseventsd ~2.5%), load 120-160 from other processes.
+# Run 2 under synthetic file-event load: six `python3 -I churn.py 900` processes creating and deleting 500 files per loop in
+# a temp folder (bounded 15 min, stopped and their folders removed after); fseventsd and load below.
+# The unit watcher test reports OS events itself since autobyteus-526 (c65a971c90), so its rename waits wait for no OS
+# event (FU-500-14's unit half was fixed there). Root: the chmod cases skip for uid 0 (not exercised: no root run here).
+
+## run 1 (idle FSEvents)
+
+
+
+
+
+
+
+
+ Test Files  3 passed (3)
+      Tests  41 passed (41)
+   Duration  41.50s (transform 20.72s, setup 165ms, import 27.55s, tests 12.51s, environment 0ms)
+
+
+## run 2 (synthetic file-event load)
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-001/AC-015(a): a new agent and a new Team written on disk are listed and delegable without Reload 
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > autobyteus-324: a tool list edit on disk and an in-app save each signal an agent definition change 33
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-016: a lookup inside the settle window applies the detected change first 952ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-002/AC-015(b)/QR-004: edits reach every reader; other agents never disappear during the refresh 94
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-003/AC-015(c): a deleted agent or Team is gone and delegation gets the existing not-found result 4
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-004: a broken edit keeps the last good agent usable with an issue; fixing it clears the issue 500m
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-005: a new invalid Team is unavailable with a diagnostic and other Teams are unaffected 558ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-006: a 50-file burst is coalesced into a bounded number of publications 4151ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-007: skill edits inside a package produce no reload and no notification 2307ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-011: an imported root is watched; a removed root is released and its later edits are ignored 2690m
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-012: a root renamed away keeps its definitions and reports FOLDER_MISSING; restoring it resumes wa
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AC-012: a watcher that cannot be set up reports UNAVAILABLE and manual Reload still works 1520ms
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages 810m
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > AR-001: a Team created before its agent becomes available once the agent appears, and its list is tol
+ ✓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > DSN-003: a broken team-local agent keeps its last good version and its Team stays launchable 443ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports definition changes per folder and ignores skills and other files 112ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > moves a root to FOLDER_MISSING when it is renamed away and resumes watching when it returns 52ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > re-arms a root whose folder was replaced in place (GitHub update rename swap) 14ms
+AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/apar-monitor-4RkfB0/pkg Error: too many open files
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > starts a registered root that is missing as FOLDER_MISSING and arms it when it appears 62ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when watching cannot be set up, and re-arms on the next sync 16ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when a running watcher fails 22ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > stops watching a removed root and releases it 45ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once, after the delay, when a watch is armed (default 300 ms) 62ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once per quiet period after added or removed folders, however many there are 420ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > keeps file events on their own folder report and asks for nothing 10ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing after close() 14ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > stops for a process exit without closing its OS watches, handles no event after it, and a later close() does nothing 49ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > closes its OS watches on close() without a process-exit stop 7ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the package folder is missing 28ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the watch is UNAVAILABLE 88ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 15ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 18ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed 12ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts 9ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > checks that the package folder is still there first: a folder renamed away is reported missing, with no coverage repair 7ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > drops the request of a watch that was re-armed and asks again for the new watch 87ms
+[2026-11-30T06:33:13.697Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/integration/api/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > serves GraphQL at POST /graphql and no GraphiQL page 24ms
+ ✓ tests/integration/api/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > opens POST /graphql to the owner's credential, refuses a network the node does not admit, and serves no GraphiQL page 12ms
+ ✓ tests/integration/api/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > answers MCP gateway preflights for a configured origin and rejects foreign and unlisted localhost origins 13ms
+ ✓ tests/integration/api/studio-server-http-contract.integration.test.ts > Studio server HTTP contract > adds the studio CORS plugin's headers to MCP gateway requests 7ms
+ Test Files  3 passed (3)
+      Tests  41 passed (41)
+   Duration  62.54s (transform 28.61s, setup 334ms, import 38.21s, tests 21.94s, environment 0ms)
+
+## load during run 2 (fseventsd %CPU / uptime, before, after A4, after A5)
+127.5 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+ 7:32  up 8 days, 17:49, 9 users, load averages: 195.75 150.42 127.15
+132.7 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+ 7:33  up 8 days, 17:50, 9 users, load averages: 268.46 181.08 140.41
+ 91.2 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+ 7:34  up 8 days, 17:52, 9 users, load averages: 223.89 190.86 148.59
+

@@ -1,0 +1,31 @@
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+ 8:41  up 8 days, 18:58, 9 users, load averages: 45.43 65.05 152.87
+
+> autobyteus@1.5.15-beta.4 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit 0
+
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+ 8:41  up 8 days, 18:58, 9 users, load averages: 45.43 65.05 152.87
+
+> autobyteus@1.5.15-beta.4 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+ 8:41  up 8 days, 18:58, 9 users, load averages: 45.43 65.05 152.87
+
+> autobyteus@1.5.15-beta.4 audit:localization-literals /Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:36125) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0
+

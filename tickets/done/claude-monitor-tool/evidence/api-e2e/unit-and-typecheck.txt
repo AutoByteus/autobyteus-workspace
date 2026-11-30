@@ -1,0 +1,6 @@
+# Claude units
+ Test Files  37 passed (37)
+      Tests  378 passed (378)
+# server typecheck (after my test changes)
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS

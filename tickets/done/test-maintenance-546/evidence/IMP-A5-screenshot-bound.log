@@ -1,0 +1,33 @@
+# IMP-A5 browser-screenshot-capture.electron.spec: the capture call is already what is measured (startedAt right before
+# captureScreenshot, after window setup); no change. Command: pnpm -C autobyteus-web test:electron browser/__tests__/browser-screenshot-capture.electron.spec.ts --run
+# Run 1: load ~150, idle FSEvents. Run 2: synthetic file-event load (fseventsd 127-133%, load 195-268): the 90 s guard of
+# the whole Electron run fired with no output (the run never finished starting at the peak; not the 2.5 s capture bound).
+# Run 3: the same synthetic load (fseventsd 133-150%, load ~210): pass. Captures 143-382 ms against the 2,500 ms bound.
+
+## run 1
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":306,"size":{"width":2560,"height":1800},"tabId":"249a66"},{"id":"AC-001","ok":true,"ms":163,"size":{"width":2560,"height":1800},"tabId":"249a66"},{"id":"AC-005","ok":true,"ms":382,"size":{"wi
+ ✓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests) 17168ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  18.12s (transform 53ms, setup 0ms, collect 454ms, tests 17.17s, environment 0ms, prepare 143ms)
+
+## run 2
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > runs in the Electron version the package pins
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > AC-002: captures a fresh tab that was never shown, right after it loaded
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > AC-001: captures a tab not shown right after it navigated
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > AC-005: captures the full page of a tab not shown right after navigation and restores its bounds
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > AC-003: captures the founder's emulated mobile tab and keeps its emulated viewport
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > AC-004: captures a tab of a minimized window; the window does not hold the view while minimized
+   ↓ Screenshot of tabs not shown on screen, in real Electron (autobyteus-507) > AC-004: shows the view again after restore and captures it
+Error: Electron timed out:
+ Test Files  1 failed (1)
+      Tests  7 skipped (7)
+   Duration  92.29s (transform 62ms, setup 0ms, collect 940ms, tests 90.70s, environment 0ms, prepare 156ms)
+
+## run 3
+RESULT {"electron":"42.11.16","cases":[{"id":"AC-002","ok":true,"ms":277,"size":{"width":2560,"height":1800},"tabId":"015af3"},{"id":"AC-001","ok":true,"ms":157,"size":{"width":2560,"height":1800},"tabId":"015af3"},{"id":"AC-005","ok":true,"ms":378,"size":{"wi
+ ✓ browser/__tests__/browser-screenshot-capture.electron.spec.ts (7 tests) 30826ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  31.66s (transform 47ms, setup 0ms, collect 411ms, tests 30.83s, environment 0ms, prepare 88ms)
+

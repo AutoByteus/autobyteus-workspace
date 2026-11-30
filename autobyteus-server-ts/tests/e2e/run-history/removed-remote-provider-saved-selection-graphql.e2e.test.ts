@@ -30,6 +30,7 @@ import {
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
+import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
@@ -129,13 +130,11 @@ const createAgentRun = (serverUrl: string, input: Record<string, unknown>) => ex
   }
 `, { input }).then((result) => result.createAgentRun);
 
-const restoreAgentRun = (serverUrl: string, runId: string) => executeGraphql<{
-  restoreAgentRun: RunResult;
-}>(serverUrl, `
-  mutation RestoreRemoteSelectionRun($runId: String!) {
-    restoreAgentRun(agentRunId: $runId) { success message runId }
-  }
-`, { runId }).then((result) => result.restoreAgentRun);
+/** A resume as the app does it: the user's message on the run's stream; its acknowledgement says whether the run started. */
+const restoreAgentRun = async (serverUrl: string, runId: string) => {
+  const ack = await restoreAgentRunByMessage({ url: serverUrl, runId });
+  return { success: ack.accepted, message: ack.message ?? "" };
+};
 
 const agentResume = (serverUrl: string, runId: string) => executeGraphql<{
   getAgentRunResumeConfig: {

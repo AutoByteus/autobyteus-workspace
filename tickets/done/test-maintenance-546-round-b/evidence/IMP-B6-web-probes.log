@@ -1,0 +1,76 @@
+# Web probes that used the removed fields (REQ-009)
+# Steps: env -i PATH HOME LANG TMPDIR; built server dist of this worktree; fresh output dirs under /tmp/t546b (removed after)
+# Worktree: test-maintenance-546-round-b (base 445f5f2c9f + Round B changes); Date: 2026-11-30
+
+## projects-left-navigation-probe (restoreAgent: the user's message on /ws/agent)
+  PLN-01: Pass
+  PLN-02: Pass
+  PLN-03: Pass
+  PLN-04: Pass
+  PLN-05: Pass
+  PLN-06: Pass
+  PLN-07: Pass
+  PLN-08: Pass
+  PLN-09: Pass
+  PLN-10: Pass
+  PLN-11: Pass
+  Projects left navigation probe: Pass. Evidence: /tmp/t546b/pln-1/evidence.json
+
+## task-closure-tree-probe (restoreRoot agent: the user's message on /ws/agent); stale before Round B (Round A FU-003)
+## branch, full run 1
+  BR-001=Fail BR-002=Pass BR-003=Pass BR-004=Pass BR-005=Fail BR-006=Pass BR-007=Fail BR-008=Pass BR-009=Pass BR-010=Pass BR-011=Fail BR-012=Pass BR-013=Pass BR-014=Pass BR-015=Fail BR-016=Pass
+  ! BR-001: locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="right-side-tab-list"]').getByText('Team', { exact: true }) 
+  ! BR-005: BR-005 needs BR-001..BR-003 in the same run
+  ! BR-007: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+  ! BR-011: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+  ! BR-015: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-delegated-run-kind="task_team"]') 
+## branch, full run 2
+  BR-001=Fail BR-002=Pass BR-003=Pass BR-004=Pass BR-005=Fail BR-006=Pass BR-007=Fail BR-008=Pass BR-009=Pass BR-010=Pass BR-011=Fail BR-012=Pass BR-013=Pass BR-014=Pass BR-015=Fail BR-016=Pass
+  ! BR-001: locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="right-side-tab-list"]').getByText('Team', { exact: true }) 
+  ! BR-005: BR-005 needs BR-001..BR-003 in the same run
+  ! BR-007: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+  ! BR-011: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+  ! BR-015: agent: browser errors after the second restart
+## BASE (changes stashed, base dist), full run
+  BR-001=Fail BR-002=Pass BR-003=Pass BR-004=Pass BR-005=Fail BR-006=Pass BR-007=Pass BR-008=Pass BR-009=Pass BR-010=Pass BR-011=Fail BR-012=Pass BR-013=Pass BR-014=Pass BR-015=Fail BR-016=Pass
+  ! BR-001: locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="right-side-tab-list"]').getByText('Team', { exact: true }) 
+  ! BR-005: BR-005 needs BR-001..BR-003 in the same run
+  ! BR-011: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+  ! BR-015: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-delegated-run-kind="task_team"]') 
+## branch BR-003+BR-007 run 1
+  BR-003=Pass BR-007=Fail
+  ! BR-007: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+## branch BR-003+BR-007 run 2
+  BR-003=Pass BR-007=Fail
+  ! BR-007: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+## BASE BR-003+BR-007 run 1
+  BR-003=Pass BR-007=Fail
+  ! BR-007: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+## BASE BR-003+BR-007 run 2
+  BR-003=Pass BR-007=Fail
+  ! BR-007: locator.waitFor: Timeout 30000ms exceeded. Call log:   - waiting for locator('[data-test="workspace-team-transient-execution-row"][data-agent-run-id="release_notes_writer
+
+## mobile-shell-probe (storedHas: the agent-root member read removed); full run, then the failing cases on BASE
+  branch full run: 110 Pass; start load 134.45; exit=1 end load 61.46; 
+  [mobile-shell] MSP-17 Fail: Timed out waiting for the run screen of org:delivery_org_9e44b8af99884530b03a9c25f6f5cdc7/agent:changelog_helper_40183602e90f4e53bffed2585b4c8488
+  [mobile-shell] MSP-61 Fail: REQ-006 another runtime clears the model; Save waits for a model
+  [mobile-shell] MSP-65 Fail: REQ-008 after the stop the phone stays on Settings with the rows open
+  [mobile-shell] MSP-82 Fail: The message "MSP-82-org-member-start" did not start a turn (a lost send)
+  [mobile-shell] MSP-87 Fail: Timed out waiting for Send enabled
+  [mobile-shell] MSP-121 Fail: desktop: the peer row shows the fallback
+  [mobile-shell] MSP-92 Fail: while it loads the reference viewer says so ("Loading reference file..."), never "not available"
+  [mobile-shell] MSP-58 Fail: Timed out waiting for the run screen
+  [mobile-shell] MSP-109 Fail: Timed out waiting for the word-wrap-618 folder
+  storedHas users: MSP-03, MSP-06, MSP-07, MSP-33, MSP-124 (Pass in the branch run); MSP-17 fails before its storedHas step (run screen)
+  BASE (changes stashed), the nine failing cases:
+  [mobile-shell] MSP-17 Fail: Timed out waiting for the run screen of org:delivery_org_f66b636b4f974d8aa4235fb8ba13b8d5/agent:changelog_helper_c555227324b84d0eae40ee943dd6f467
+  [mobile-shell] MSP-61 Fail: locator.click: Timeout 30000ms exceeded.
+  [mobile-shell] MSP-65 Fail: REQ-008 after the stop the phone stays on Settings with the rows open
+  [mobile-shell] MSP-82 Fail: The message "MSP-82-org-member-start" did not start a turn (a lost send)
+  [mobile-shell] MSP-87 Fail: Timed out waiting for Send enabled
+  [mobile-shell] MSP-121 Fail: desktop: the peer row shows the fallback
+  [mobile-shell] MSP-92 Fail: while it loads the reference viewer says so ("Loading reference file..."), never "not available"
+  [mobile-shell] MSP-58 Fail: Timed out waiting for the run screen
+  [mobile-shell] MSP-109 Pass
+  branch, MSP-109 alone:
+  [mobile-shell] MSP-109 Pass

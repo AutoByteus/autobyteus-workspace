@@ -1,0 +1,185 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/personProfileStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/common/__tests__/PersonAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | pages/__tests__/settings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/profile/__tests__/ProfileSettings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/profile/__tests__/ProfileSettings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | pages/__tests__/settings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/common/__tests__/PersonAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/personProfileStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ pages/__tests__/settings.spec.ts (26 tests | 1 failed) 105ms
+   ✓ settings page > shows server settings section in remote windows 15ms
+   ✓ settings page > shows the Settings menu items as text only and keeps the Back to Workspace arrow (autobyteus-320, AC-001) 6ms
+   ✓ settings page > gives navigation and content usable full-width regions at narrow viewports while preserving the desktop row 4ms
+   ✓ settings page > renders the original Settings layout with an overlaid semantic separator at 256px 10ms
+   ✓ settings page > defines the exact workspace-gray separator feedback and focus state precedence 0ms
+   ✓ settings page > keeps direct Token Statistics at the default manual width 4ms
+   ✓ settings page > supports zero, partial, and restored widths without remounting the active manager 5ms
+   ✓ settings page > retains the manual width across section selection and resets it on remount 6ms
+   ✓ settings page > treats legacy nodes section query as invalid and falls back to the default settings section 2ms
+   ✓ settings page > normalizes legacy server-status route query to server-settings in remote windows 8ms
+   ✓ settings page > defaults to server-settings when embedded server is not running 2ms
+   ✓ settings page > renders the server settings manager without a separate top-level applications card shell 2ms
+   ✓ settings page > normalizes legacy server-status route query to server-settings in embedded windows 2ms
+   ✓ settings page > supports server settings migrations mode query 2ms
+   ✓ settings page > supports the server settings embedding mode query and lists Embedding after Basics 3ms
+   ✓ settings page > keeps the default section for an unknown section query 2ms
+   ✓ settings page > supports language section query and activates language section 5ms
+   × settings page > lists Profile first and opens it from the menu and the profile section query (autobyteus-674 W-4) 5ms
+     → expected undefined to be 'settings-nav-profile' // Object.is equality
+   ✓ settings page > supports display section query and activates the display settings section 2ms
+   ✓ settings page > supports updates section query and activates updates section 2ms
+   ✓ settings page > maps legacy about section query to updates section 2ms
+   ✓ settings page > supports mcp-servers section query and activates mcp-servers section 2ms
+   ✓ settings page > supports application-packages section query and activates application-packages section 2ms
+   ✓ settings page > supports agent-packages section query and activates agent-packages section 6ms
+   ✓ settings page > supports extensions section query and activates extensions section 2ms
+   ✓ settings page > navigates back to workspace when back item is clicked 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  stores/__tests__/personProfileStore.spec.ts [ stores/__tests__/personProfileStore.spec.ts ]
+Error: Failed to resolve import "~/graphql/queries/personProfileQueries" from "stores/__tests__/personProfileStore.spec.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <worktree>/autobyteus-web/stores/__tests__/personProfileStore.spec.ts:4:0
+  3  |  const __vi_import_0__ = await import("@vue/test-utils");
+  4  |  const __vi_import_1__ = await import("pinia");
+  5  |  const __vi_import_2__ = await import("~/graphql/queries/personProfileQueries");
+     |                                       ^
+  6  |  const __vi_import_3__ = await import("~/graphql/mutations/personProfileMutations");
+  7  |  
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  components/common/__tests__/PersonAvatar.spec.ts [ components/common/__tests__/PersonAvatar.spec.ts ]
+Error: Failed to resolve import "../PersonAvatar.vue" from "components/common/__tests__/PersonAvatar.spec.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <worktree>/autobyteus-web/components/common/__tests__/PersonAvatar.spec.ts:4:25
+  2  |  import { createPinia, setActivePinia } from "pinia";
+  3  |  import { afterEach, beforeEach, describe, expect, it } from "vitest";
+  4  |  import PersonAvatar from "../PersonAvatar.vue";
+     |                            ^
+  5  |  import { resetAvatarObjectUrlsForTests } from "~/composables/useAvatarObjectUrl";
+  6  |  import { useWindowNodeContextStore } from "~/stores/windowNodeContextStore";
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  components/settings/profile/__tests__/ProfileSettings.spec.ts [ components/settings/profile/__tests__/ProfileSettings.spec.ts ]
+Error: Failed to resolve import "~/stores/personProfileStore" from "components/settings/profile/__tests__/ProfileSettings.spec.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <worktree>/autobyteus-web/components/settings/profile/__tests__/ProfileSettings.spec.ts:7:0
+  12 |  const __vi_import_3__ = await import("~/composables/useAvatarObjectUrl");
+  13 |  const __vi_import_4__ = await import("~/stores/windowNodeContextStore");
+  14 |  const __vi_import_5__ = await import("~/stores/personProfileStore");
+     |                                       ^
+  15 |  const __vi_import_6__ = await import("~/graphql/mutations/personProfileMutations");
+  16 |  const __vi_import_7__ = await import("~/localization/messages/en/settings");
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts [ components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts ]
+Error: Failed to resolve import "~/graphql/queries/personProfileQueries" from "components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: <worktree>/autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts:12:0
+  17 |  const __vi_import_5__ = await import("~/composables/useAvatarObjectUrl");
+  18 |  const __vi_import_6__ = await import("~/stores/windowNodeContextStore");
+  19 |  const __vi_import_7__ = await import("~/graphql/queries/personProfileQueries");
+     |                                       ^
+  20 |  import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+  21 |  
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  pages/__tests__/settings.spec.ts > settings page > lists Profile first and opens it from the menu and the profile section query (autobyteus-674 W-4)
+AssertionError: expected undefined to be 'settings-nav-profile' // Object.is equality
+
+- Expected: 
+"settings-nav-profile"
+
++ Received: 
+undefined
+
+ ❯ pages/__tests__/settings.spec.ts:400:53
+    398|     const wrapper = mountSettings()
+    399|     const menuItems = wrapper.get('nav').findAll('li > button').filter…
+    400|     expect(menuItems[0]!.attributes('data-testid')).toBe('settings-nav…
+       |                                                     ^
+    401|     expect(menuItems[0]!.text()).toBe('Profile')
+    402|     await wrapper.get('[data-testid="settings-nav-profile"]').trigger(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  5 failed (5)
+      Tests  1 failed | 25 passed (26)
+   Start at  06:36:15
+   Duration  9.25s (transform 5.01s, setup 32.85s, collect 1.90s, tests 105ms, environment 1.44s, prepare 733ms)
+

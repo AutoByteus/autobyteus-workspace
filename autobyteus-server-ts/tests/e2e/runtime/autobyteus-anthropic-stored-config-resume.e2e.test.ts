@@ -40,6 +40,7 @@ import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../..
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 type Json = Record<string, unknown>;
 type WsMessage = { type: string; payload: Json };
@@ -239,9 +240,8 @@ describe("AutoByteus Anthropic run resumes with a stored config key no schema de
       const storedTexts = await Promise.all((await storedConfigFiles(runId)).map((file) => readFile(file, "utf-8")));
       expect(storedTexts.some((text) => text.includes(`"${STALE_KEY}"`)), "stale key is on disk before restore").toBe(true);
 
-      const restored = await gql<{ restoreAgentRun: { success: boolean; message: string; runId: string | null } }>(
-        "mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message runId } }", { id: runId });
-      expect(restored.restoreAgentRun.success, restored.restoreAgentRun.message).toBe(true);
+      const restored = await restoreStoppedAgentRun(runId);
+      expect(restored.success, restored.message).toBe(true);
       ws = await openSocket(runId, frames);
       const body = await sendTurn(ws, frames, "after restore");
       await closeSocket(ws);

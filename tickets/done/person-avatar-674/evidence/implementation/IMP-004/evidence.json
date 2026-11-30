@@ -1,0 +1,277 @@
+{
+  "probe": "person-avatar",
+  "head": "3ed8a6c847",
+  "startedAt": "2026-11-30T06:19:19.728Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "S-001": {
+      "result": "Pass",
+      "description": "Desktop Settings → Profile: first in the menu; Upload picture saves it; the preview shows it; the node keeps it",
+      "ms": 1329,
+      "details": {
+        "menu": [
+          "Back to Workspace",
+          "Profile",
+          "API Keys"
+        ],
+        "before": {
+          "preview": "fallback",
+          "upload": "Upload picture",
+          "remove": 0,
+          "title": "Your picture",
+          "description": "Shown beside your messages on this node, on the desktop and the phone."
+        },
+        "after": {
+          "preview": "picture",
+          "upload": "Change picture",
+          "remove": "Remove picture",
+          "previewBox": {
+            "width": 80,
+            "height": 80,
+            "radius": "9999px"
+          }
+        },
+        "kept": "/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png",
+        "file": {
+          "avatarUrl": "/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png"
+        }
+      }
+    },
+    "D-001": {
+      "result": "Pass",
+      "description": "Desktop (1440×900) agent run: the person's message shows the picture, 36×36, round, named \"You\"",
+      "ms": 1820,
+      "details": {
+        "shown": [
+          {
+            "state": "picture",
+            "label": "You",
+            "src": "http://127.0.0.1:52642/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png",
+            "drawn": true,
+            "icon": false,
+            "width": 36,
+            "height": 36,
+            "radius": "9999px"
+          }
+        ]
+      }
+    },
+    "D-002": {
+      "result": "Pass",
+      "description": "Desktop (1440×900) Team member: the person's message shows the picture, 36×36, round, named \"You\"",
+      "ms": 1956,
+      "details": {
+        "shown": [
+          {
+            "state": "picture",
+            "label": "You",
+            "src": "http://127.0.0.1:52642/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png",
+            "drawn": true,
+            "icon": false,
+            "width": 36,
+            "height": 36,
+            "radius": "9999px"
+          }
+        ]
+      }
+    },
+    "D-003": {
+      "result": "Pass",
+      "description": "Desktop (1440×900) stored run: the person's message shows the picture, 36×36, round, named \"You\"",
+      "ms": 1737,
+      "details": {
+        "shown": [
+          {
+            "state": "picture",
+            "label": "You",
+            "src": "http://127.0.0.1:52642/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png",
+            "drawn": true,
+            "icon": false,
+            "width": 36,
+            "height": 36,
+            "radius": "9999px"
+          }
+        ]
+      }
+    },
+    "P-001": {
+      "result": "Pass",
+      "description": "Phone (390×844): the agent run and the stored run show the picture (22×22); read with the credential in the Authorization header only",
+      "ms": 1292,
+      "details": {
+        "shown": {
+          "agent-run": [
+            {
+              "state": "picture",
+              "label": "You",
+              "src": "blob:http://192.168.77.69:52642/1bf13f70-1843-40aa-95d0-95bfda7eed5f",
+              "drawn": true,
+              "icon": false,
+              "width": 22,
+              "height": 22,
+              "radius": "9999px"
+            }
+          ],
+          "stored-run": [
+            {
+              "state": "picture",
+              "label": "You",
+              "src": "blob:http://192.168.77.69:52642/a7c88ef0-4386-4b2f-bab3-fed4afa9f36f",
+              "drawn": true,
+              "icon": false,
+              "width": 22,
+              "height": 22,
+              "radius": "9999px"
+            }
+          ]
+        },
+        "fetches": [
+          {
+            "path": "/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png",
+            "origin": "http://192.168.77.69:<port>",
+            "authorization": "Bearer <phone credential>"
+          },
+          {
+            "path": "/rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png",
+            "origin": "http://192.168.77.69:<port>",
+            "authorization": "Bearer <phone credential>"
+          }
+        ]
+      }
+    },
+    "B-001": {
+      "result": "Pass",
+      "description": "A broken address: the desktop and the phone show the default icon",
+      "ms": 2671,
+      "details": {
+        "desktop": [
+          {
+            "state": "fallback",
+            "label": "You",
+            "src": null,
+            "drawn": false,
+            "icon": true,
+            "width": 36,
+            "height": 36,
+            "radius": "9999px"
+          }
+        ],
+        "phone": [
+          {
+            "state": "fallback",
+            "label": "You",
+            "src": null,
+            "drawn": false,
+            "icon": true,
+            "width": 22,
+            "height": 22,
+            "radius": "9999px"
+          }
+        ]
+      }
+    },
+    "R-001": {
+      "result": "Pass",
+      "description": "Settings → Remove: the default icon in Settings and in the conversation; the node keeps none",
+      "ms": 3592,
+      "details": {
+        "kept": null,
+        "file": {},
+        "shown": [
+          {
+            "state": "fallback",
+            "label": "You",
+            "src": null,
+            "drawn": false,
+            "icon": true,
+            "width": 36,
+            "height": 36,
+            "radius": "9999px"
+          }
+        ]
+      }
+    }
+  },
+  "cleanup": {
+    "frontend": "terminated",
+    "backend": "terminated",
+    "root": "removed"
+  },
+  "browserErrors": [
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "failedResponses": [
+    {
+      "page": "phone",
+      "status": 404,
+      "path": "/rest/files/images/00000000-0000-0000-0000-000000000000.png"
+    }
+  ],
+  "data": {
+    "writer": "plan-writer",
+    "lead": "crew-lead",
+    "editor": "fact-editor",
+    "team": "plan-crew",
+    "storedRun": "plan_writer_f28f6619756e4a209cac30b4470af2ba",
+    "agentRun": "plan_writer_6c714e119a004cc49d16c0f8af2f40c5",
+    "teamRun": "plan_crew_b6c973e734bb404a90d404d1df529826",
+    "editorRun": "fact_editor_60e3264bb73d48fe871ac77bcc7eb05c"
+  },
+  "finishedAt": "2026-11-30T06:20:34.199Z"
+}

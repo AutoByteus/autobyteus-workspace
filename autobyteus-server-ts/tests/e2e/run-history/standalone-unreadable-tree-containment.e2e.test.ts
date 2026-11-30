@@ -39,12 +39,17 @@ const suite = enabled ? describe : describe.skip;
 
 type Run = { host: string; child: string };
 
-/** Every run's own files (run files and logs, not runtime scratch), by relative path → hash. */
+/**
+ * Every run's own files (run files and logs, not runtime scratch), by relative path → hash. `memory/episodic/` is derived
+ * (autobyteus-493's catalog, rebuilt at start; a pending refresh is dropped at stop, autobyteus-546 DEC-002), so it is
+ * left out as in OT-2 (TESTING.md). Its files (`catalog.md`, `index.md`) never matched the name filter below either.
+ */
 const fingerprint = async (root: string): Promise<Record<string, string>> => {
   const out: Record<string, string> = {};
   const walk = async (dir: string): Promise<void> => {
     for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
+      if (entry.isDirectory() && path.relative(root, full) === "episodic") continue;
       if (entry.isDirectory()) await walk(full);
       else if (/run_metadata\.json$|communication_messages/.test(entry.name)) out[path.relative(root, full)] = createHash("sha256").update(await fsp.readFile(full)).digest("hex");
     }

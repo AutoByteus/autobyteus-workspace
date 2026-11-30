@@ -670,6 +670,15 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const interrupt = () => { const id = randomUUID(); socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: id } })); return ack("command_id", id); };
     return { socket, frames, count, liveSince, send, interrupt, snapshots: () => frames.filter((frame) => frame.type === "AGENT_STREAM_SNAPSHOT").length };
   };
+  /** A peer Agent run's stored conversation, read through alpha as the web reads it: a /ws/peer-run session's snapshot. */
+  const storedThroughAlpha = async (runId: string): Promise<string> => {
+    const session = await peerRun("agent", runId, runId);
+    try {
+      return JSON.stringify((session.frames.find((frame) => frame.type === "AGENT_STREAM_SNAPSHOT")!.payload as Rec).stored?.conversation ?? null);
+    } finally {
+      session.socket.close();
+    }
+  };
   /** A reply whose text only the agent's output carries (the message names the file, not its text): live output is then this text. */
   const replyWith = async (name: string, text: string) => {
     const file = path.join(root, "beta", `${name}.txt`);
@@ -2886,8 +2895,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const liveSeen = opened.liveSince(beforeLive, "RC31-LIVE-ANSWER");
 
     // DS-003: the stored conversation of the remote agent, read through alpha.
-    const projected = JSON.stringify((await alpha.gql(`query($h:String!,$a:String!,$r:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$a,agentRunId:$r){conversation}}`,
-      { h: delegator.runId, a: "/publisher", r: r9 })).agentRunCollaborationMemberProjection?.conversation ?? null);
+    const projected = await storedThroughAlpha(r9);
     expect(projected).toContain("TREE-PACKET");
     expect(projected).toContain("LIVE-FROM-BETA-OWNER");
 
@@ -2905,8 +2913,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       `the owner's heading, then the message: ${JSON.stringify(ownerEntries[0]!.content)}`).toBe(true);
     const ownerEntry = ownerEntries[0];
     await until(() => opened.liveSince(beforeOwner, "RC31-OWNER-ANSWER"), "the owner's answer live on alpha's /ws/peer-run", 15_000);
-    const reread = JSON.stringify((await alpha.gql(`query($h:String!,$a:String!,$r:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$a,agentRunId:$r){conversation}}`,
-      { h: delegator.runId, a: "/publisher", r: r9 })).agentRunCollaborationMemberProjection?.conversation ?? null);
+    const reread = await storedThroughAlpha(r9);
     expect(reread.split("OWNER-FROM-ALPHA").length - 1, "N-405: one user message in alpha's view of it").toBe(1);
     const logsAfter = await Promise.all([alpha, beta].map(async (node) => (await walkFiles(node.memory)).filter((file) => /communication_messages.*\.jsonl$/.test(file)).map((file) => fs.readFileSync(file, "utf8")).join("\n")));
     expect(logsAfter.map((text, index) => text.split("OWNER-FROM-ALPHA").length - logsBefore[index]!.split("OWNER-FROM-ALPHA").length), "not a message-log line on either node (REQ-803)").toEqual([0, 0]);
@@ -3063,8 +3070,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const interrupted = await ackOf(soloView, rootCommand(soloView, soloRoot, "INTERRUPT_GENERATION", a1));
     expect(interrupted, JSON.stringify(interrupted)).toMatchObject({ command_type: "INTERRUPT_GENERATION", state: "accepted" });
     // The stored conversation, read through alpha with the delegator stopped.
-    const stored = JSON.stringify((await alpha.gql(`query($h:String!,$a:String!,$r:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$a,agentRunId:$r){conversation}}`,
-      { h: solo.runId, a: "/publisher", r: a1 })).agentRunCollaborationMemberProjection?.conversation ?? null);
+    const stored = await storedThroughAlpha(a1);
     expect(stored).toContain("A16-OWNER-SOLO");
     // The owner's message to the peer Team's coordinator.
     const toTeam = await ackOf(soloView, rootCommand(soloView, soloRoot, "SEND_MESSAGE", t1Coord, ownerText("status? Marker A16-OWNER-TEAM")));
@@ -3825,11 +3831,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       expect(unreachableRow.peer, JSON.stringify(unreachableRow)).toMatchObject({ nodeName: LABEL.beta });
       expect((unreachableRow.peer as Rec).reachable, "not reachable (false, or no answer yet)").not.toBe(true);
       const projectionStarted = Date.now();
-      const read = await alpha.gqlRaw(`query($h:String!,$a:String!,$r:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$a,agentRunId:$r){conversation}}`,
-        { h: delegatorId, a: "/publisher", r: r9 });
-      projectionError = { errors: read.errors?.map((error) => error.message), data: read.data, elapsedMs: Date.now() - projectionStarted };
+      // Opening the peer run through alpha (/ws/peer-run, as the web opens it) answers that it cannot be read, without a snapshot.
+      const down = new WebSocket(`ws://127.0.0.1:${alpha.port}/ws/peer-run/${encodeURIComponent(beta.nodeId)}/agent/${encodeURIComponent(r9)}/${encodeURIComponent(r9)}`);
+      sockets.push(down);
+      const downFrames: Rec[] = [];
+      down.on("message", (raw: unknown) => downFrames.push(JSON.parse(String(raw)) as Rec));
+      await until(() => downFrames.some((frame) => frame.type === "ERROR" || frame.type === "AGENT_STREAM_SNAPSHOT"), "the peer run's answer with beta down", 25_000);
+      down.close();
+      projectionError = { frames: downFrames.map((frame) => frame.type), error: downFrames.find((frame) => frame.type === "ERROR")?.payload, elapsedMs: Date.now() - projectionStarted };
       expect(Date.now() - projectionStarted, "the read answers within the bound").toBeLessThan(25_000);
-      expect(Boolean(read.errors?.length) || read.data?.agentRunCollaborationMemberProjection === null, JSON.stringify(read)).toBe(true);
+      expect(downFrames.some((frame) => frame.type === "AGENT_STREAM_SNAPSHOT"), JSON.stringify(projectionError)).toBe(false);
       // The rest of the tree works: the delegator's own conversation reads.
       ownConversation = JSON.stringify(await standaloneActor(alpha, delegatorId, "alpha tree delegator").conversation()).includes("TREE-PACKET");
       expect(ownConversation).toBe(true);

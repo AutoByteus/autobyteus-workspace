@@ -1,0 +1,10 @@
+### server-e2e-person-profile: env -i PATH=<path> HOME=<fresh temp dir> PERSON_AVATAR_E2E_EVIDENCE_DIR=<dir> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/person-profile --no-watch
+ 8:58  up 8 days, 19:16, 9 users, load averages: 39.18 38.18 70.43
+ ✓ tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts (2 tests) 6542ms
+     ✓ PA-E2E-001: an uploaded picture is saved, read back, kept in person-profile.json, served with its bytes and kept over a restart; '' and a definition-avatar address clear it  1899ms
+     ✓ PA-E2E-002: with a picture set, an agent's turn never carries its address: not to the model, not on the stream, not in the run's memory or work journal  1861ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  08:58:35
+   Duration  7.10s (transform 62ms, setup 64ms, import 37ms, tests 6.54s, environment 0ms)
+exit 0
