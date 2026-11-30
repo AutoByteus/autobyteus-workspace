@@ -14,6 +14,7 @@ import {
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 import { restoreByMemberMessage } from "../helpers/restore-by-member-message.js";
+import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
@@ -503,14 +504,9 @@ describe("stopped run model-config GraphQL lifecycle", () => {
         workspaceRootPath,
       },
     });
-    const restored = await executeGraphql<{
-      restoreAgentRun: { success: boolean; message: string; runId: string | null };
-    }>(second.serverUrl, `
-      mutation RestoreStoppedConfigAgent($runId: String!) {
-        restoreAgentRun(agentRunId: $runId) { success message runId }
-      }
-    `, { runId });
-    expect(restored.restoreAgentRun, second.output()).toMatchObject({ success: true, runId });
+    // Restored as the app restores a stopped run: by the user's message on its stream.
+    const restored = await restoreAgentRunByMessage({ url: second.serverUrl, runId });
+    expect(restored, second.output()).toMatchObject({ accepted: true });
     await expect(agentResume(second.serverUrl, runId)).resolves.toMatchObject({
       runId,
       isActive: true,

@@ -1,0 +1,15 @@
+{
+  "taskStopAsked": false,
+  "approvals": [
+    {
+      "type": "TOOL_APPROVAL_REQUESTED",
+      "tool": "Monitor",
+      "invocation": "toolu_01368WVWqRgwfp3LV6MGD14T"
+    },
+    {
+      "type": "TOOL_APPROVED",
+      "tool": "Monitor",
+      "invocation": "toolu_01368WVWqRgwfp3LV6MGD14T"
+    }
+  ]
+}

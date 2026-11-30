@@ -79,7 +79,6 @@ import { runRecordsOfRootOwners } from "../run-history/services/run-records-sour
 import { AgentRunMetadataStore } from "../run-history/store/agent-run-metadata-store.js";
 import { peerStatuses } from "../agent-collaboration/execution/remote/peer-run-calls.js";
 import { RunTreeView } from "../agent-collaboration/delegation/run-tree-view.js";
-import { setProcessStandaloneRootMemberViewProjectionService, StandaloneRootMemberViewProjectionService } from "../standalone-agent-run-root/services/standalone-root-member-view-projection-service.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { composeProjectRunLinks } from "./project-run-links-composition.js";
 import { createRunViewSources, type RunViewSources } from "./run-view-composition.js";
@@ -336,7 +335,6 @@ export const composeCollaboration = async (input: Readonly<{
       globalRouter: new GlobalAgentRunMessageRouter({ crossRun, nodes, outgoing: input.outgoingFiles, coordinators: tree, channel: input.remoteChannel }), tree })));
     // autobyteus-492: `list_running_agents` without `node`, on every runtime (bound before any run starts).
     releases.push(bindProcessRunningAgentsListing(input.running.listing));
-    releases.push(setProcessStandaloneRootMemberViewProjectionService(new StandaloneRootMemberViewProjectionService({ peerRunOf })));
     const teamMembers = new TeamMemberRunViewProjectionService({ memoryDir, tree, peerRunOf });
     releases.push(setProcessTeamMemberRunViewProjectionService(teamMembers));
     // An Org container's members are read from their unit runs (org-teams-follow-definition, design R-5).

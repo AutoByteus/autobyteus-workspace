@@ -13,6 +13,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-message-helpers.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // Live Grok Build parity checks through the real Studio server and the host's own `grok` CLI
 // (paid inference on the user's Grok plan). Gated: RUN_GROK_E2E=1 and a working Grok command
@@ -251,9 +252,8 @@ describeLiveGrok("Grok Build live runtime e2e (real grok CLI)", () => {
       "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }", { agentRunId: runId });
     expect(stopped.terminateAgentRun.success).toBe(true);
     expect((await resumeConfig(runId)).isActive).toBe(false);
-    const restored = await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string | null } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message runId } }", { agentRunId: runId });
-    expect(restored.restoreAgentRun, restored.restoreAgentRun.message).toMatchObject({ success: true, runId });
+    const restored = await restoreStoppedAgentRun(runId);
+    expect(restored, restored.message).toMatchObject({ success: true, runId });
     const afterRestore = await resumeConfig(runId);
     expect(afterRestore.isActive).toBe(true);
     expect(afterRestore.metadataConfig.runtimeReference.sessionId).toBe(sessionId);

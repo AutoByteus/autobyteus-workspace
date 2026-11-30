@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockTerminationService = vi.hoisted(() => ({
   terminateAgentRun: vi.fn(),
-  restoreAgentRun: vi.fn(),
 }));
 const mockRunModelConfigService = vi.hoisted(() => ({
   updateStoppedAgentRunSelection: vi.fn(),
@@ -23,7 +22,6 @@ describe("AgentRunResolver", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     mockTerminationService.terminateAgentRun.mockReset();
-    mockTerminationService.restoreAgentRun.mockReset();
     mockRunModelConfigService.updateStoppedAgentRunSelection.mockReset();
   });
 
@@ -62,24 +60,5 @@ describe("AgentRunResolver", () => {
       agentRunId: "run-1", runtimeKind: "CODEX", llmModelIdentifier: "model-1", llmConfig: null,
     })).resolves.toMatchObject({ success: false, outcome: "INTERNAL_ERROR" });
     expect(mockRunModelConfigService.updateStoppedAgentRunSelection).not.toHaveBeenCalled();
-  });
-
-  it("routes restore through AgentRunService", async () => {
-    mockTerminationService.restoreAgentRun.mockResolvedValue({
-      run: {
-        runId: "run-restored-1",
-      },
-      metadata: {},
-    });
-    const resolver = new AgentRunResolver();
-
-    const result = await resolver.restoreAgentRun("run-restored-1");
-
-    expect(result).toEqual({
-      success: true,
-      message: "Agent run restored successfully.",
-      runId: "run-restored-1",
-    });
-    expect(mockTerminationService.restoreAgentRun).toHaveBeenCalledWith("run-restored-1");
   });
 });

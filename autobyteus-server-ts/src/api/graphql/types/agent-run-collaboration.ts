@@ -3,7 +3,6 @@ import { Arg, Field, Int, ObjectType, Query, Resolver } from "type-graphql";
 import { isRootSubjectKind } from "../../../agent-collaboration/execution/domain/root-execution-identity.js";
 import { getCollaboratorAdmission } from "../../../agent-collaboration/collaborators/collaborator-definition-catalog.js";
 import { getStandaloneAgentRunRootManager } from "../../../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
-import { getStandaloneRootMemberViewProjectionService } from "../../../standalone-agent-run-root/services/standalone-root-member-view-projection-service.js";
 import { projectAgentCollaborationView } from "../../../services/agent-streaming/agent-collaboration-view-projector.js";
 import { resolveCollaboratorRootPort } from "../services/collaborator-root-port-resolver.js";
 
@@ -24,17 +23,6 @@ export class CollaboratorMentionCandidatesPayload {
   @Field(() => [CollaboratorMentionCandidateObject]) candidates!: CollaboratorMentionCandidateObject[];
 }
 
-@ObjectType()
-export class AgentRunCollaborationMemberProjectionPayload {
-  @Field(() => String) agentRunId!: string;
-  @Field(() => String) memberAddress!: string;
-  @Field(() => [GraphQLJSON]) conversation!: unknown[];
-  @Field(() => [GraphQLJSON]) activities!: unknown[];
-  @Field(() => String, { nullable: true }) summary?: string | null;
-  @Field(() => String, { nullable: true }) lastActivityAt?: string | null;
-  @Field(() => Boolean) hasEarlierActiveTraceEvents!: boolean;
-}
-
 @Resolver()
 export class AgentRunCollaborationResolver {
   /**
@@ -45,15 +33,6 @@ export class AgentRunCollaborationResolver {
   async agentRunCollaboration(@Arg("runId", () => String) runId: string): Promise<unknown> {
     const inspection = await getStandaloneAgentRunRootManager().getInspection(runId);
     return inspection ? projectAgentCollaborationView(inspection) : null;
-  }
-
-  @Query(() => AgentRunCollaborationMemberProjectionPayload)
-  agentRunCollaborationMemberProjection(
-    @Arg("runId", () => String) runId: string,
-    @Arg("memberAddress", () => String) memberAddress: string,
-    @Arg("agentRunId", () => String) agentRunId: string,
-  ): Promise<AgentRunCollaborationMemberProjectionPayload> {
-    return getStandaloneRootMemberViewProjectionService().getProjection(runId, memberAddress, agentRunId);
   }
 
   /**

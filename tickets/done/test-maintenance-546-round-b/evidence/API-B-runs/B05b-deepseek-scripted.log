@@ -1,0 +1,559 @@
+## B05b-deepseek-scripted  (15:29, load 52.41 47.97 49.55)  env: RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:47262) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts
+Custom app data directory set to: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO
+Updated config file path to /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/.env
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mprisma:info Starting a sqlite pool with 21 connections.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39m[2026-11-30T14:30:12.401Z] [INFO] [secret-management.vault] Secret vault: application database
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mLoading environment from: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/.env
+◇ injected env (2) from ../../../../../../private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-server-ts
+APP DATA DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO
+DB DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/db
+LOGS DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/logs
+DOWNLOAD DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/download
+MEMORY DIRECTORY: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39m[2026-11-30T14:30:12.508Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 111 bytes, longer than the 103 bytes a Unix socket path may have: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mCreating temp workspace at: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/temp_workspace.
+Initialized TempWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrefuses a dsh run when the vault holds no DeepSeek key, naming the key and where to set it (AC-009)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-no-key-7dd1cece-95fe-4e63-a928-8680698bc2f0
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrefuses a dsh run when the vault holds no DeepSeek key, naming the key and where to set it (AC-009)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-no-key
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-no-key.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrefuses a dsh run when the vault holds no DeepSeek key, naming the key and where to set it (AC-009)
+[22m[39mCreated and registered workspace ID: agent_ws_32c9d17481450d06446f9c828000aaa39a7ebcb74bd5069516df3b8c5ea98711
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrefuses a dsh run when the vault holds no DeepSeek key, naming the key and where to set it (AC-009)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-no-key
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-no-key.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrefuses a dsh run when the vault holds no DeepSeek key, naming the key and where to set it (AC-009)
+[22m[39mReusing registered workspace ID: agent_ws_32c9d17481450d06446f9c828000aaa39a7ebcb74bd5069516df3b8c5ea98711
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrefuses a dsh run when the vault holds no DeepSeek key, naming the key and where to set it (AC-009)
+[22m[39mError in createAgentRun: AgentCreationError: RELAY_KEY_NOT_SET: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.
+
+DSH_SCRIPTED NO_KEY {"success":false,"message":"AgentCreationError: RELAY_KEY_NOT_SET: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.","runId":null}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-key-change-727ea213-c98d-4b7a-ab2b-a6264ffcd380
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mCreated and registered workspace ID: agent_ws_7817ccd27c63d16e81f348f50990f5211ddec86317408abfac1655b99c654a25
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mReusing registered workspace ID: agent_ws_7817ccd27c63d16e81f348f50990f5211ddec86317408abfac1655b99c654a25
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mAgent websocket attached for run dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998
+Created agent session eecbf0c7-479e-4303-bc41-42fb4c343b80 for run dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998
+Agent WebSocket connected: session=eecbf0c7-479e-4303-bc41-42fb4c343b80, run=dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998/raw_traces_manifest.json
+
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello.","terminal":"TURN_COMPLETED","ms":302,"text":"SCRIPTED-REPLY-1"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello again.","terminal":"TURN_COMPLETED","ms":209,"text":"SCRIPTED-REPLY-2"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello a third time.","terminal":"ERROR","ms":204,"text":"","error":"{\"code\":\"ACP_PROMPT_FAILED\",\"message\":\"Internal error: turn failed: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"75e5de78-1b9b-44fd-bf3b-2a83e2a0b06e\",\"occurred_at\":\"2026-11-30T14:30:20.420Z\"}"}
+DSH_SCRIPTED KEY_REMOVED_TURN {"terminal":"ERROR","payload":"{\"code\":\"ACP_PROMPT_FAILED\",\"message\":\"Internal error: turn failed: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.\",\"error_scope\":\"turn\",\"error_effect\":\"terminal\",\"turn_id\":\"75e5de78-1b9b-44fd-bf3b-2a83e2a0b06e\",\"occurred_at\":\"2026-11-30T14:30:20.420Z\"}"}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mClosed agent session eecbf0c7-479e-4303-bc41-42fb4c343b80
+Agent WebSocket disconnected: eecbf0c7-479e-4303-bc41-42fb4c343b80
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mReusing registered workspace ID: agent_ws_7817ccd27c63d16e81f348f50990f5211ddec86317408abfac1655b99c654a25
+
+DSH_SCRIPTED RESTORE_NO_KEY {"success":false,"message":"AgentCreationError: RELAY_KEY_NOT_SET: The DeepSeek API key is not set in AutoByteus. Save it in Settings → API Keys.","runId":null}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-key-change.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mReusing registered workspace ID: agent_ws_7817ccd27c63d16e81f348f50990f5211ddec86317408abfac1655b99c654a25
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mAgent websocket attached for run dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998
+Created agent session 2d927e5d-4e55-487f-afd1-23abfcd83c56 for run dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998
+Agent WebSocket connected: session=2d927e5d-4e55-487f-afd1-23abfcd83c56, run=dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_key_change_727ea213_c98d_4b7a_ab2b_d467ed4fd6364be898d973ec7ea85998/raw_traces_manifest.json
+
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello after the restore.","terminal":"TURN_COMPLETED","ms":313,"text":"SCRIPTED-REPLY-3"}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2muses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009)
+[22m[39mClosed agent session 2d927e5d-4e55-487f-afd1-23abfcd83c56
+Agent WebSocket disconnected: 2d927e5d-4e55-487f-afd1-23abfcd83c56
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-compaction-7dd0bc79-4f4f-4b60-856e-e4aa19a4b0e6
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mCreated and registered workspace ID: agent_ws_056ed407d1f4207d8b622b1d622d965a2b64a6d8dafbcf3d83ee52883cbb96c0
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mReusing registered workspace ID: agent_ws_056ed407d1f4207d8b622b1d622d965a2b64a6d8dafbcf3d83ee52883cbb96c0
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_compaction_7dd0bc79_4f4f_4b60_856e_e87f96cf2ff84bac8185a5c69be6048d/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mAgent websocket attached for run dsh_scripted_compaction_7dd0bc79_4f4f_4b60_856e_e87f96cf2ff84bac8185a5c69be6048d
+Created agent session 1c3c239c-d73a-41f9-ba4f-14eabaf99a6a for run dsh_scripted_compaction_7dd0bc79_4f4f_4b60_856e_e87f96cf2ff84bac8185a5c69be6048d
+Agent WebSocket connected: session=1c3c239c-d73a-41f9-ba4f-14eabaf99a6a, run=dsh_scripted_compaction_7dd0bc79_4f4f_4b60_856e_e87f96cf2ff84bac8185a5c69be6048d
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_compaction_7dd0bc79_4f4f_4b60_856e_e87f96cf2ff84bac8185a5c69be6048d/raw_traces_manifest.json
+
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"The code word is PELICAN-77. Remember it. Backgrou","terminal":"TURN_COMPLETED","ms":305,"text":"SCRIPTED-REPLY-4"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"More background; reply only OK. Filler sentence nu","terminal":"TURN_COMPLETED","ms":203,"text":"SCRIPTED-REPLY-5"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Even more background; reply only OK. Filler senten","terminal":"TURN_COMPLETED","ms":422,"text":"SCRIPTED-REPLY-8"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Without tools: what was the code word I gave you i","terminal":"TURN_COMPLETED","ms":351,"text":"SCRIPTED-REPLY-11"}
+DSH_SCRIPTED COMPACTION {"calls":[{"n":4,"compaction":false,"inputTokens":10218,"key":"C","session":true},{"n":5,"compaction":false,"inputTokens":12595,"key":"C","session":true},{"n":6,"compaction":true,"inputTokens":10710,"key":"C","session":true},{"n":7,"compaction":true,"inputTokens":8264,"key":"C","session":true},{"n":8,"compaction":false,"inputTokens":12735,"key":"C","session":true},{"n":9,"compaction":true,"inputTokens":10641,"key":"C","session":true},{"n":10,"compaction":true,"inputTokens":8264,"key":"C","session":true},{"n":11,"compaction":false,"inputTokens":10407,"key":"C","session":true}],"statuses":[["compacting","deepseek_harness.relay_compaction_started",false],["compacted","deepseek_harness.relay_compaction_completed",true],["compacting","deepseek_harness.relay_compaction_started",false],["compacted","deepseek_harness.relay_compaction_completed",true],["compacting","deepseek_harness.relay_compaction_started",false],["compacted","deepseek_harness.relay_compaction_completed",true],["compacting","deepseek_harness.relay_compaction_started",false],["compacted","deepseek_harness.relay_compaction_completed",true]],"usage":[["deepseek_harness_call",10218],["deepseek_harness_call",12595],["deepseek_harness_compaction_call",10710],["deepseek_harness_compaction_call",8264],["deepseek_harness_call",12735],["deepseek_harness_compaction_call",10641],["deepseek_harness_compaction_call",8264],["deepseek_harness_call",10407]],"files":["active","segment","segment","segment","segment"]}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011)
+[22m[39mClosed agent session 1c3c239c-d73a-41f9-ba4f-14eabaf99a6a
+Agent WebSocket disconnected: 1c3c239c-d73a-41f9-ba4f-14eabaf99a6a
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-compaction-refused-586c2d13-4f2a-4f29-b50a-d64e4966029a
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction-refused
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction-refused.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mCreated and registered workspace ID: agent_ws_e97e749b2376586f25baba25f9796ab8cb9d9fd30cf002c33b617b40a0843e46
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction-refused
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-compaction-refused.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mReusing registered workspace ID: agent_ws_e97e749b2376586f25baba25f9796ab8cb9d9fd30cf002c33b617b40a0843e46
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_compaction_refused_586c2d13_4f2a_4f_8580c84e9b6340079aeb273b5f398987/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mAgent websocket attached for run dsh_scripted_compaction_refused_586c2d13_4f2a_4f_8580c84e9b6340079aeb273b5f398987
+Created agent session 2fe37075-2952-4854-892d-3b410ccaa907 for run dsh_scripted_compaction_refused_586c2d13_4f2a_4f_8580c84e9b6340079aeb273b5f398987
+Agent WebSocket connected: session=2fe37075-2952-4854-892d-3b410ccaa907, run=dsh_scripted_compaction_refused_586c2d13_4f2a_4f_8580c84e9b6340079aeb273b5f398987
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_compaction_refused_586c2d13_4f2a_4f_8580c84e9b6340079aeb273b5f398987/raw_traces_manifest.json
+
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"The code word is HERON-12. Background text follows","terminal":"TURN_COMPLETED","ms":205,"text":"SCRIPTED-REPLY-12"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"More background; reply only OK. Filler sentence nu","terminal":"TURN_COMPLETED","ms":102,"text":"SCRIPTED-REPLY-13"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Even more background; reply only OK. Filler senten","terminal":"TURN_COMPLETED","ms":103,"text":"SCRIPTED-REPLY-15"}
+DSH_SCRIPTED COMPACTION_REFUSED {"calls":1,"statuses":[["compacting",null],["failed","DeepSeek did not complete the compaction call (HTTP 400)."]],"terminals":["TURN_COMPLETED","TURN_COMPLETED","TURN_COMPLETED"]}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mrecords a refused compaction call as a failed compaction with no rotation (AC-010 failure)
+[22m[39mClosed agent session 2fe37075-2952-4854-892d-3b410ccaa907
+Agent WebSocket disconnected: 2fe37075-2952-4854-892d-3b410ccaa907
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-liveness-e0abc73f-e6d5-44d5-b615-a45e61e04722
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-liveness
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-liveness.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mCreated and registered workspace ID: agent_ws_bae81a6b971c65a5796ddcc8b6b8ceaed361ace3db284e124a2fe2bde3913949
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-liveness
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-liveness.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mReusing registered workspace ID: agent_ws_bae81a6b971c65a5796ddcc8b6b8ceaed361ace3db284e124a2fe2bde3913949
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_liveness_e0abc73f_e6d5_44d5_b615_a4_8687f555d3304bb2870675bb01b72967/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mAgent websocket attached for run dsh_scripted_liveness_e0abc73f_e6d5_44d5_b615_a4_8687f555d3304bb2870675bb01b72967
+Created agent session 263310ca-9f48-4acc-8eb6-48d3087a267e for run dsh_scripted_liveness_e0abc73f_e6d5_44d5_b615_a4_8687f555d3304bb2870675bb01b72967
+Agent WebSocket connected: session=263310ca-9f48-4acc-8eb6-48d3087a267e, run=dsh_scripted_liveness_e0abc73f_e6d5_44d5_b615_a4_8687f555d3304bb2870675bb01b72967
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_liveness_e0abc73f_e6d5_44d5_b615_a4_8687f555d3304bb2870675bb01b72967/raw_traces_manifest.json
+
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Think hard, then answer.","terminal":"TURN_COMPLETED","ms":15236,"text":"KEPT-ALIVE-16"}
+DSH_SCRIPTED KEEPALIVE {"terminal":"TURN_COMPLETED","ms":15236,"text":"KEPT-ALIVE-16","events":["AGENT_STREAM_SNAPSHOT","AGENT_STATUS","AGENT_INPUT_STATE","AGENT_COMMAND_ACK","SYSTEM_INSTRUCTIONS_SUPPLIED","AGENT_STATUS","TURN_STARTED","AGENT_INPUT_STATE","AGENT_INPUT_STATE","TOKEN_USAGE_UPDATED","SEGMENT_START","SEGMENT_CONTENT","SEGMENT_END","TURN_COMPLETED","AGENT_STATUS","AGENT_INPUT_STATE"]}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Answer now.","terminal":"TURN_INTERRUPTED","ms":6138,"text":""}
+DSH_SCRIPTED STALL {"terminal":"TURN_INTERRUPTED","ms":6138,"failure":"{\"code\":\"ACP_TURN_IDLE_TIMEOUT\",\"message\":\"DeepSeek Harness sent no turn activity for 6 seconds.\",\"error_scope\":\"runtime\",\"error_effect\":\"terminal\",\"turn_id\":null,\"occurred_at\":\"2026-11-30T14:31:06.864Z\"}"}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mkeeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012)
+[22m[39mClosed agent session 263310ca-9f48-4acc-8eb6-48d3087a267e
+Agent WebSocket disconnected: 263310ca-9f48-4acc-8eb6-48d3087a267e
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-memory-0-2577ccee-c28f-480f-8f73-b7af2b19bf4a
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-0
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-0.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreated and registered workspace ID: agent_ws_84c1d530f3caef963623a6cae7e3bba205ba61f36fb3d7ea2d4cffcdf26215b9
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-0
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-0.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mReusing registered workspace ID: agent_ws_84c1d530f3caef963623a6cae7e3bba205ba61f36fb3d7ea2d4cffcdf26215b9
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_memory_0_2577ccee_c28f_480f_8f73_b7_fbfade752a204a24b7c00f7b2c103632/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mAgent websocket attached for run dsh_scripted_memory_0_2577ccee_c28f_480f_8f73_b7_fbfade752a204a24b7c00f7b2c103632
+Created agent session f7b9bc6e-6d4e-4f9f-9eb3-467e9adc1a2d for run dsh_scripted_memory_0_2577ccee_c28f_480f_8f73_b7_fbfade752a204a24b7c00f7b2c103632
+Agent WebSocket connected: session=f7b9bc6e-6d4e-4f9f-9eb3-467e9adc1a2d, run=dsh_scripted_memory_0_2577ccee_c28f_480f_8f73_b7_fbfade752a204a24b7c00f7b2c103632
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_memory_0_2577ccee_c28f_480f_8f73_b7_fbfade752a204a24b7c00f7b2c103632/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-memory-1-9ec28ce3-d69c-402d-b0dd-1ad01efed68f
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-1.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreated and registered workspace ID: agent_ws_ab35d0cb5dca933ff7595e78557d936dd54532fbd4f2802582fe200ea3e13a12
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-1
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-1.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mReusing registered workspace ID: agent_ws_ab35d0cb5dca933ff7595e78557d936dd54532fbd4f2802582fe200ea3e13a12
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_memory_1_9ec28ce3_d69c_402d_b0dd_1a_2bdc906e7df6405c964ee31c0879e2be/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mAgent websocket attached for run dsh_scripted_memory_1_9ec28ce3_d69c_402d_b0dd_1a_2bdc906e7df6405c964ee31c0879e2be
+Created agent session 4602a162-1fe2-41aa-a739-c46cf50312f8 for run dsh_scripted_memory_1_9ec28ce3_d69c_402d_b0dd_1a_2bdc906e7df6405c964ee31c0879e2be
+Agent WebSocket connected: session=4602a162-1fe2-41aa-a739-c46cf50312f8, run=dsh_scripted_memory_1_9ec28ce3_d69c_402d_b0dd_1a_2bdc906e7df6405c964ee31c0879e2be
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_memory_1_9ec28ce3_d69c_402d_b0dd_1a_2bdc906e7df6405c964ee31c0879e2be/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mAgent Definition created successfully with ID: dsh-scripted-memory-2-9fa55598-93ad-48d0-b10f-feeabb18d464
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-2.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreated and registered workspace ID: agent_ws_d04a549171aaeb8b7f8fa00eca72921c4ab14f41df18a2d77ee3a79decb7e80c
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mCreating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-2
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/ws-memory-2.
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mReusing registered workspace ID: agent_ws_d04a549171aaeb8b7f8fa00eca72921c4ab14f41df18a2d77ee3a79decb7e80c
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_memory_2_9fa55598_93ad_48d0_b10f_fe_aef3d805a5be4c34aee3d64cd8af3e24/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mAgent websocket attached for run dsh_scripted_memory_2_9fa55598_93ad_48d0_b10f_fe_aef3d805a5be4c34aee3d64cd8af3e24
+Created agent session c12eaf77-9be3-48bc-bbf9-30b6292e0a54 for run dsh_scripted_memory_2_9fa55598_93ad_48d0_b10f_fe_aef3d805a5be4c34aee3d64cd8af3e24
+Agent WebSocket connected: session=c12eaf77-9be3-48bc-bbf9-30b6292e0a54, run=dsh_scripted_memory_2_9fa55598_93ad_48d0_b10f_fe_aef3d805a5be4c34aee3d64cd8af3e24
+
+[90mstderr[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mMemory file missing: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/dsh-scripted-e2e-nCilQO/memory/agents/dsh_scripted_memory_2_9fa55598_93ad_48d0_b10f_fe_aef3d805a5be4c34aee3d64cd8af3e24/raw_traces_manifest.json
+
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello.","terminal":"TURN_COMPLETED","ms":308,"text":"SCRIPTED-REPLY-19"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello.","terminal":"TURN_COMPLETED","ms":308,"text":"SCRIPTED-REPLY-18"}
+DSH_SCRIPTED TURN {"runId":"dsh_scri","prompt":"Say hello.","terminal":"TURN_COMPLETED","ms":308,"text":"SCRIPTED-REPLY-20"}
+DSH_SCRIPTED MEMORY {"processes":3,"rssMb":[251,280,278],"totalMb":809}
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mClosed agent session f7b9bc6e-6d4e-4f9f-9eb3-467e9adc1a2d
+Agent WebSocket disconnected: f7b9bc6e-6d4e-4f9f-9eb3-467e9adc1a2d
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mClosed agent session 4602a162-1fe2-41aa-a739-c46cf50312f8
+Agent WebSocket disconnected: 4602a162-1fe2-41aa-a739-c46cf50312f8
+
+[90mstdout[2m | tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts[2m > [22m[2mDeepSeek Harness with a scripted DeepSeek endpoint (real dsh, product relay, no key)[2m > [22m[2mmeasures the memory of several concurrent dsh processes (RSK-004)
+[22m[39mClosed agent session c12eaf77-9be3-48bc-bbf9-30b6292e0a54
+Agent WebSocket disconnected: c12eaf77-9be3-48bc-bbf9-30b6292e0a54
+
+ [32m✓[39m tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 71497[2mms[22m[39m
+     [33m[2m✓[22m[39m uses the key the vault holds at each call: a changed key is used by the next call, a removed key fails the next turn with the relay's text, and a restore without it fails (AC-009) [33m 19825[2mms[22m[39m
+     [33m[2m✓[22m[39m records each dsh compaction as a completed provider compaction boundary that archives the raw traces, and the conversation continues (AC-010, AC-011) [33m 4493[2mms[22m[39m
+     [33m[2m✓[22m[39m records a refused compaction call as a failed compaction with no rotation (AC-010 failure) [33m 4245[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps a turn alive while the model streams only keep-alive events for longer than the idle timeout, and fails a stalled stream with ACP_TURN_IDLE_TIMEOUT (AC-012) [33m 25394[2mms[22m[39m
+     [33m[2m✓[22m[39m measures the memory of several concurrent dsh processes (RSK-004) [33m 16636[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 15:29:47
+[2m   Duration [22m 96.35s[2m (transform 18.27s, setup 126ms, import 23.91s, tests 71.50s, environment 0ms)[22m
+
+## exit=0  99s

@@ -1,0 +1,15 @@
+# regression: claude-agent-background-task.e2e.test.ts (uses the live harness; default auto-execute unchanged)
+ ✓ tests/e2e/runtime/claude-agent-background-task.e2e.test.ts (12 tests) 179967ms
+     ✓ shows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (path-claude)  25653ms
+     ✓ shows a background Bash command as running, then completed with its summary, alongside the unchanged completion notice and Claude-initiated turn (sdk-bundled-claude)  26413ms
+     ✓ shows a failing background command as failed with the CLI's exit-code summary (path-claude)  9732ms
+     ✓ shows a failing background command as failed with the CLI's exit-code summary (sdk-bundled-claude)  8783ms
+     ✓ lists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (path-claude)  10388ms
+     ✓ lists no entry for foreground work: a foreground Bash command emits CLI task frames but stays only a tool call (REQ-008) (sdk-bundled-claude)  12793ms
+     ✓ keeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (path-claude)  9029ms
+     ✓ keeps the entry running across a turn-level Stop and marks it stopped when the run is terminated (MP-003, AC-011) (sdk-bundled-claude)  11516ms
+     ✓ marks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (path-claude)  4716ms
+     ✓ marks a running entry stopped when the Claude CLI process dies unexpectedly (AC-011) (sdk-bundled-claude)  7139ms
+     ✓ shows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (path-claude)  26964ms
+     ✓ shows the command of a foreground Bash the CLI moves to the background after it started (UNK-001) (sdk-bundled-claude)  26838ms
+      Tests  12 passed (12)

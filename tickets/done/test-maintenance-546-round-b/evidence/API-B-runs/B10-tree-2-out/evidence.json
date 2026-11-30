@@ -1,0 +1,133 @@
+{
+  "startedAt": "2026-11-30T14:43:47.481Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "BR-012": {
+      "result": "Pass",
+      "description": "Agent root follow-up Task to an existing copy: Team and Agent copy rows return live, board roots, repeated close of the earlier Task keeps them",
+      "details": {
+        "root": {
+          "kind": "agent",
+          "rootId": "manager_exagent_2ff4_ed65f8c050a6476ea0a7c5a58f96acbd",
+          "managerRunId": "manager_exagent_2ff4_ed65f8c050a6476ea0a7c5a58f96acbd"
+        },
+        "teamRef": {
+          "teamRunId": "docs_review_team_exagent_2ff4_d27754f0e4c04203898585b27265c4df"
+        },
+        "coordinator": "release_notes_writer_exagent_2ff4_cca5c31b81e146bd966df0af6eb503c3",
+        "taskB2": "project_task_a9cb951e-4001-4c59-b552-56f08a36f668",
+        "taskA2": "project_task_207a9a2c-ef8a-4bef-afd8-29101ce91c89",
+        "reappearMs": 85,
+        "b2Root": {
+          "state": "idle",
+          "name": "docs review team exagent 2ff4"
+        },
+        "bRoot": {
+          "state": "offline",
+          "name": "docs review team exagent 2ff4"
+        }
+      }
+    },
+    "BR-013": {
+      "result": "Pass",
+      "description": "Agent Team root follow-up Task to an existing copy (same journey)",
+      "details": {
+        "root": {
+          "kind": "team",
+          "rootId": "delivery_team_exteam_e27f_6a74740f6c814e6389bf39fea81df191",
+          "managerRunId": "manager_exteam_e27f_4eb622c8f436494fa6cf2107941cd8fe"
+        },
+        "teamRef": {
+          "teamRunId": "docs_review_team_exteam_e27f_ac4fcfec272046c48ef12203550c6101"
+        },
+        "coordinator": "release_notes_writer_exteam_e27f_55cbdbaba64047b782a6f6a6cd29764b",
+        "taskB2": "project_task_d961fd6c-eab1-4e32-8748-00bd382b1b1b",
+        "taskA2": "project_task_6886c861-81ce-4c8d-9243-2bb6a8a6a6ef",
+        "reappearMs": 66,
+        "b2Root": {
+          "state": "idle",
+          "name": "docs review team exteam e27f"
+        },
+        "bRoot": {
+          "state": "offline",
+          "name": "docs review team exteam e27f"
+        }
+      }
+    },
+    "BR-014": {
+      "result": "Pass",
+      "description": "Agent Org root follow-up Task to an existing copy (same journey)",
+      "details": {
+        "root": {
+          "kind": "org",
+          "rootId": "delivery_org_exorg_5df3_8705ab1b5e504df5b733ff2c38f8eaa0",
+          "managerRunId": "manager_exorg_5df3_0d9d26115b934712b454ba1979ccf8fe"
+        },
+        "teamRef": {
+          "teamRunId": "docs_review_team_exorg_5df3_3a2a7c30b0f94ea58d539c8d2a7b7b0f"
+        },
+        "coordinator": "release_notes_writer_exorg_5df3_62b19c4491c14d4e848c7df32ebf5d51",
+        "taskB2": "project_task_b4715b99-3010-4ef6-8220-124d0a66498a",
+        "taskA2": "project_task_865af14d-6fdc-4a6d-91fc-85e219e190dd",
+        "reappearMs": 91,
+        "b2Root": {
+          "state": "idle",
+          "name": "squad"
+        },
+        "bRoot": {
+          "state": "offline",
+          "name": "squad"
+        }
+      }
+    },
+    "BR-015": {
+      "result": "Fail",
+      "description": "Real backend restart: a stopped copy takes a follow-up Task live with its conversation; the assignment and row persist across another restart",
+      "message": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"workspace-team-transient-execution-row\"][data-delegated-run-kind=\"task_team\"]') to be visible\n"
+    },
+    "BR-016": {
+      "result": "Pass",
+      "description": "Damaged Task data at load: assignments unavailable, follow-up refused and nothing written; accepted after restore and restart",
+      "details": {
+        "damagedTask": "project_task_8b2459f2-972d-4a28-8da4-9a13565bcfcf",
+        "refusal": "CALLED:{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"{\\\\\\\"delegated\\\\\\\":false,\\\\\\\"message\\\\\\\":\\\\\\\"Agent run resource data could not be read (/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-closure-tree-MrM03r/projects/project_63bc2313-c993-40f6-8ac5-2674d850203f/tasks/project_task_8b2459f2-972d-4a28-8da4-9a13565bcfcf/agent_run_resources.json: Unexpected end of JSON input). Fix or restore the file and restart the app; other features keep working.\\\\\\\"}\\\"}],\\\"structuredContent\\\":{\\\"delegated\\\":false,\\\"message\\\":\\\"Agent run resource data could not be read (/var/folders/7w/9r4_s1_s42z3f7c136bpj",
+        "recovered": {
+          "kind": "agent",
+          "teamRunId": null,
+          "ingressAgentRunId": "release_notes_writer_exagent_2ff4_d9077fbd5efe46a39bb8d1b7d2a374a8",
+          "closed": false,
+          "status": "idle",
+          "start": "started"
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 5592,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 55457,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [
+    {
+      "id": "BR-015",
+      "message": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"workspace-team-transient-execution-row\"][data-delegated-run-kind=\"task_team\"]') to be visible\n"
+    }
+  ],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:52223",
+    "frontendUrl": "http://127.0.0.1:52224",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-closure-tree-MrM03r"
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Fail",
+  "finishedAt": "2026-11-30T14:46:19.370Z"
+}

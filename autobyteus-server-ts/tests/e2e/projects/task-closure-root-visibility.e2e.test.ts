@@ -241,8 +241,8 @@ suite("Task DONE hides the Task's agent run resources in every root view (real H
       // A delegated run is read by its own run (autobyteus-461 rule 2).
       const ownRead = await delegatedConversation(graphql, path.join(dataDir, "memory"), rootId, node.agentRunId);
       if (ownRead) return ownRead;
-      if (kind === "agent") return (await graphql(`query($h:String!,$a:String!,$r:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$a,agentRunId:$r){conversation}}`,
-        { h: rootId, a: node.address, r: node.agentRunId })).agentRunCollaborationMemberProjection?.conversation;
+      // An agent root has no other agent of its own: the runs it delegated to are read by their own run (above).
+      if (kind === "agent") throw new Error(`agent root ${rootId}: ${node.agentRunId} is neither the root nor a run it delegated to`);
       if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
         { id: rootId, a: node.agentRunId })).getTeamMemberRunProjection?.conversation;
       return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,

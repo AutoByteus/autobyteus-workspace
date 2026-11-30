@@ -14,6 +14,7 @@ import { calledResults, callTool, objectsIn, segment, startCollaborationHarness,
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
+import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
 // delegated-copy-project-workspace (autobyteus-97): a new local copy runs in its Task's Project's first linked folder.
 // Real Studio HTTP/WebSocket/GraphQL server, scoped MCP agent tools, Project/Task services, AGY backend. The external AGY CLI
@@ -350,8 +351,9 @@ suite("Copies keep their folders across a real process restart (built server, sc
     const second = await startServer("server #2");
     expect(second.child.pid).not.toBe(first.child.pid);
     expect(await folderReadings(second)).toEqual({ copyG: [G], copyF: [F] });
-    const restored = (await second.graphql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}`, { id: managerId })).restoreAgentRun;
-    expect(restored.success, restored.message).toBe(true);
+    // The assigner, stopped by the restart, is restored as the app restores a run: by the user's message on its stream.
+    const restored = await restoreAgentRunByMessage({ url: second.url, runId: managerId });
+    expect(restored.accepted, JSON.stringify(restored)).toBe(true);
     // The assigner's message wakes each copy: its new process launches in its own folder (AGY refuses a changed folder on restore).
     for (const copyId of [copyG, copyF]) {
       const woken = await managerCalls(second, managerId, callTool("send_message_to", { target_agent_run_id: copyId, content: "Are you there?" }));

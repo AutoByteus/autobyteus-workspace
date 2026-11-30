@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // Real AGY automatic compaction through the real server (REQ-A01, AC-A01c). AGY 1.2.16 compacts after
 // ~340K accumulated input; this sends ~90K-token data dumps (one per turn) until a checkpoint arrives
@@ -156,9 +157,7 @@ suite("real AGY automatic compaction rotates AutoByteus raw traces", () => {
     const terminated = await graphql<{ terminateAgentRun: { success: boolean } }>(
       "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }", { agentRunId: runId });
     expect(terminated.terminateAgentRun.success).toBe(true);
-    const restored = (await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message runId } }",
-      { agentRunId: runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(runId);
     expect(restored, restored.message).toMatchObject({ success: true, runId });
     const segmentsBeforeRestore = (await segments()).length;
     const compactionsBeforeRestore = compactions().length;

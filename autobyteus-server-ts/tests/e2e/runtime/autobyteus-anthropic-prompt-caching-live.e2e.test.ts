@@ -59,6 +59,7 @@ import { createLlmProviderApiKeyResolver } from "../../../src/secret-management/
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 const ENABLED = process.env.RUN_ANTHROPIC_CACHE_E2E === "1";
 const describeLive = ENABLED ? describe : describe.skip;
@@ -391,10 +392,9 @@ describeLive("AutoByteus native Anthropic prompt caching (live, strict preserved
     await closeSocket();
   };
   const restoreRun = async () => {
-    const result = await gql<{ restoreAgentRun: { success: boolean; message: string; runId: string | null } }>(
-      "mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message runId } }", { id: runId });
-    expect(result.restoreAgentRun.success, result.restoreAgentRun.message).toBe(true);
-    expect(result.restoreAgentRun.runId).toBe(runId);
+    const result = await restoreStoppedAgentRun(runId);
+    expect(result.success, result.message).toBe(true);
+    expect(result.runId).toBe(runId);
     await openSocket();
   };
 

@@ -64,13 +64,14 @@ const buildRunContext = (
   runId: string,
   workspaceRoot: string,
   memoryDir: string | null,
+  autoExecuteTools: boolean,
 ): AgentRunContext<ClaudeAgentRunContext> =>
   new AgentRunContext({
     runId,
     config: new AgentRunConfig({
       agentDefinitionId: "agent-claude-live-e2e",
       llmModelIdentifier: "haiku",
-      autoExecuteTools: true,
+      autoExecuteTools,
       runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
       memoryDir,
     }),
@@ -79,7 +80,7 @@ const buildRunContext = (
         model: "haiku",
         workingDirectory: workspaceRoot,
         permissionMode: "default",
-        autoExecuteTools: true,
+        autoExecuteTools,
       }),
       carpenterSystemPrompt: composeSharedCarpenterPrompt({
         // Only named in the prompt (autobyteus-554): test-owned paths under the run's workspace, never created here.
@@ -98,15 +99,18 @@ const buildRunContext = (
 /**
  * Real AgentRun + Claude backend/session + real SDK/CLI behind the agent websocket. Pass
  * `restoreSessionId` to build a fresh stack that restores an existing Claude session, as a
- * restarted server does. Pass `memoryDir` to give the run a memory folder (raw traces).
+ * restarted server does. Pass `memoryDir` to give the run a memory folder (raw traces), and `autoExecuteTools: false`
+ * to have tool calls wait for approval.
  */
 export const createClaudeLiveAgentHarness = async (input: {
   runId: string;
   workspaceRoot: string;
   restoreSessionId?: string;
   memoryDir?: string;
+  /** Default true. False makes every tool call wait for the user's approval (TOOL_APPROVAL_REQUESTED). */
+  autoExecuteTools?: boolean;
 }): Promise<ClaudeLiveAgentHarness> => {
-  const runContext = buildRunContext(input.runId, input.workspaceRoot, input.memoryDir ?? null);
+  const runContext = buildRunContext(input.runId, input.workspaceRoot, input.memoryDir ?? null, input.autoExecuteTools ?? true);
   // Every run has an Agent Tools MCP session, so the live Claude run needs a live endpoint.
   const agentTools = await startAgentToolsMcpTestHost();
   const sessionManager = new ClaudeSessionManager(

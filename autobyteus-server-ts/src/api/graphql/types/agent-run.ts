@@ -75,18 +75,6 @@ export class CreateAgentRunResult {
 }
 
 @ObjectType()
-export class RestoreAgentRunResult {
-  @Field(() => Boolean)
-  success!: boolean;
-
-  @Field(() => String)
-  message!: string;
-
-  @Field(() => String, { nullable: true })
-  runId?: string | null;
-}
-
-@ObjectType()
 export class PrepareAgentRunResult {
   @Field(() => Boolean)
   success!: boolean;
@@ -250,27 +238,6 @@ export class AgentRunResolver {
       return {
         success: false,
         message: String(error),
-      };
-    }
-  }
-
-  @Mutation(() => RestoreAgentRunResult)
-  async restoreAgentRun(
-    @Arg("agentRunId", () => String) agentRunId: string,
-  ): Promise<RestoreAgentRunResult> {
-    try {
-      const result = await this.agentRunService.restoreAgentRun(agentRunId);
-      return {
-        success: true,
-        message: "Agent run restored successfully.",
-        runId: result.run.runId,
-      };
-    } catch (error) {
-      logger.error(`Error restoring agent run with ID ${agentRunId}: ${String(error)}`);
-      return {
-        success: false,
-        message: String(error),
-        runId: null,
       };
     }
   }

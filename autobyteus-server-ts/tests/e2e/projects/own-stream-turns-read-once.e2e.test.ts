@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { segment, startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { readRunTree } from "../helpers/run-tree-delegated.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // autobyteus-461 CRR-052 item 2 (SR-087, SR-089; design 3b): a run's own stream opens with its snapshot (the stored part read
 // by exclusion, then the unconfirmed turn's frames) and every turn shows once, whichever part carries it. Through the real
@@ -107,7 +108,7 @@ suite("A run's own stream shows each turn once: delegated, reconnected, stopped,
     await until(async () => !(await isActive(agentRunId)), `${agentRunId} stopped`, 60_000);
   };
   const restore = async (agentRunId: string) => {
-    const restored = (await h.graphql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}`, { id: agentRunId })).restoreAgentRun as Rec;
+    const restored = await restoreStoppedAgentRun(agentRunId);
     expect(restored.success, restored.message).toBe(true);
   };
   const settle = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
