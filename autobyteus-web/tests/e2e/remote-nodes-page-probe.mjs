@@ -278,7 +278,13 @@ try {
   const asksAboutNodes = entry => (entry.to !== 'alpha' && !entry.to.startsWith('other:')) || NODE_OPS.has(entry.op) || entry.path === '/rest/remote-access/status';
   const offerAsks = (since, nodeId) => requestsSince(since, entry => entry.op === 'GetPeerNodeOffer' && (!nodeId || entry.nodeId === nodeId));
   const clean = value => value.trim().replace(/\s+/g, ' ');
-  const text = async locator => (await locator.count()) ? clean(await locator.first().innerText()) : null;
+  /** A locator's text, null when it is not there. An element removed between the count and the read (a row's "Checking…" line
+   *  ends when its check settles) is not there either: the read does not wait 30 s for it (autobyteus-654, NP-02). */
+  const text = async locator => {
+    if (!(await locator.count())) return null;
+    const value = await locator.first().innerText({ timeout: 2_000 }).catch(() => null);
+    return value === null ? null : clean(value);
+  };
   const row = key => page.locator(`[data-testid="node-row-${key}"]`);
   /** A row's line without its button: "Remote collaboration is off on delta." (363: a tone icon, no text mark). */
   const line = async key => {
