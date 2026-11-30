@@ -1,0 +1,80 @@
+# IMP-A12 delegated-copies-large-hub probe (seed 12 Teams, 40 unrelated; then --live), changes per run in the handoff
+# seed: PLAYWRIGHT_CHROME_EXECUTABLE_PATH=... pnpm -C autobyteus-web test:e2e:delegated-copies-large-hub --seed-to <dir> --teams 12 --unrelated 40
+# measure: ... --from-seed <dir> --output-dir <fresh> --live [--cases ...]
+# Final: S-API, S-001..S-003, S-ROWS, L-001..L-009, L-011, L-005, L-006, L-012, L-007 Pass; L-010 Fail: opening a copy whose
+# conversation is 2.3 MB on a fresh page issues GetTeamMemberRunProjection x2 and GetTeamMemberFileChanges x2 (the second
+# ~0.3 s after the first answered; reproduced at load ~38). Reported as a possible product defect (FU-004, DEC-004).
+
+## seed
+[2026-11-30T07:06:31.651Z] SEED start: Seed 12 Team copies, 40 unrelated team runs through public APIs
+  message log: {"at":"2026-11-30T07:07:09.707Z","liveViewMessages":62,"liveViewReports":60,"storedMessages":62,"storedReports":60,"storedFiles":["communication_messages_active.jsonl"]}
+[2026-11-30T07:07:17.526Z] SEED Pass
+{"result":"Seeded","label":"current","cases":{"SEED":"Pass"},"errors":0,"cleanup":{"frontend":{"pid":null,"status":"not-running"},"backend":{"pid":72355,"status":"terminated","exit":0},"backendPortClosed":true,"frontendPortClosed":true,"seedKept":"/tmp/t546-a1
+
+## measure runs
+--- measure run 1 (t546-a12-measure.log)
+[2026-11-30T07:08:31.529Z] S-API Pass
+[2026-11-30T07:08:44.380Z] S-001 Pass
+[2026-11-30T07:08:56.649Z] S-002 Pass
+[2026-11-30T07:09:08.681Z] S-003 Pass
+[2026-11-30T07:09:20.715Z] S-ROWS Pass
+[2026-11-30T07:09:27.796Z] L-001 Pass
+[2026-11-30T07:10:34.782Z] L-002 Fail: Expected exactly one projection and one artifact request for the opened copy
+--- measure run 2 (t546-a12-measure2.log)
+[2026-11-30T07:13:30.667Z] S-API Pass
+[2026-11-30T07:13:42.488Z] S-001 Pass
+[2026-11-30T07:13:53.679Z] S-002 Pass
+[2026-11-30T07:14:06.137Z] S-003 Pass
+[2026-11-30T07:14:18.246Z] S-ROWS Pass
+[2026-11-30T07:14:25.738Z] L-001 Pass
+[2026-11-30T07:14:33.068Z] L-002 Pass
+[2026-11-30T07:14:33.952Z] L-003 Pass
+[2026-11-30T07:16:07.582Z] L-004 Fail: Timed out: queued input state on the server
+--- measure run 3 (t546-a12-measure3.log)
+[2026-11-30T07:18:24.088Z] S-API Pass
+[2026-11-30T07:18:36.347Z] S-001 Pass
+[2026-11-30T07:18:46.757Z] S-002 Pass
+[2026-11-30T07:18:57.327Z] S-003 Pass
+[2026-11-30T07:19:08.869Z] S-ROWS Pass
+[2026-11-30T07:19:15.363Z] L-001 Pass
+[2026-11-30T07:19:22.079Z] L-002 Pass
+[2026-11-30T07:19:24.951Z] L-003 Pass
+[2026-11-30T07:19:35.521Z] L-004 Fail: Queued input not shown after opening
+--- measure run 4 (t546-a12-measure4.log)
+[2026-11-30T07:21:49.872Z] S-API Pass
+[2026-11-30T07:22:04.264Z] S-001 Pass
+[2026-11-30T07:22:18.346Z] S-002 Pass
+[2026-11-30T07:22:33.332Z] S-003 Pass
+[2026-11-30T07:22:46.319Z] S-ROWS Pass
+[2026-11-30T07:22:56.237Z] L-001 Pass
+[2026-11-30T07:23:07.371Z] L-002 Pass
+[2026-11-30T07:23:10.391Z] L-003 Pass
+[2026-11-30T07:23:23.742Z] L-004 Pass
+[2026-11-30T07:23:41.776Z] L-008 Pass
+[2026-11-30T07:25:48.547Z] L-009 Pass
+[2026-11-30T07:26:50.696Z] L-010 Fail: Timed out: large turn 1 stored (GraphQL failed)
+--- measure run 5 (t546-a12-measure5.log)
+[2026-11-30T07:27:41.137Z] S-API Pass
+[2026-11-30T07:27:48.925Z] S-001 Pass
+[2026-11-30T07:27:56.226Z] S-002 Pass
+[2026-11-30T07:28:03.660Z] S-003 Pass
+[2026-11-30T07:28:12.024Z] S-ROWS Pass
+[2026-11-30T07:28:16.075Z] L-001 Pass
+[2026-11-30T07:28:21.826Z] L-002 Pass
+[2026-11-30T07:28:24.179Z] L-003 Pass
+[2026-11-30T07:28:32.990Z] L-004 Pass
+[2026-11-30T07:28:50.324Z] L-008 Pass
+[2026-11-30T07:28:56.881Z] L-009 Pass
+[2026-11-30T07:29:08.946Z] L-010 Fail: Unexpected requests
+--- measure run 6 (t546-a12-measure7.log)
+[2026-11-30T07:31:41.277Z] L-011 Pass
+[2026-11-30T07:31:44.676Z] L-005 Pass
+[2026-11-30T07:31:46.098Z] L-006 Pass
+[2026-11-30T07:31:56.516Z] L-012 Pass
+[2026-11-30T07:32:04.197Z] L-007 Pass
+--- measure run 7 (t546-a12-measure8.log)
+[2026-11-30T07:32:53.260Z] L-010 Fail: Unexpected requests
+
+## L-010 request counts (last run)
+{"GetTeamMemberRunProjection": 2, "GetTeamMemberFileChanges": 2}
+

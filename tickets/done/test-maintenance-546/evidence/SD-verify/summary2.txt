@@ -1,0 +1,7 @@
+collaboration-prompt-wording exit 0  Tests 14 passed (14)
+agent-semantic-memory exit 0  Tests 10 passed (10)
+open-task-tree-upgrade-startup exit 1  Tests 1 failed | 2 passed (3)
+collaboration-model-contract exit 0  Tests 3 passed (3)
+standalone-unreadable-tree-containment exit 0  Tests 2 passed (2)
+build exit 0
+restart-reminder exit 1 

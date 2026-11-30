@@ -23,6 +23,13 @@ export const migrationsFrom = (firstNeverRan: string) => (registered: readonly s
   return registered.slice(index);
 };
 
+/**
+ * The data-folder paths the ledger's first start leaves that every start rewrites: the database, the server log, the
+ * private HOME's caches and the derived episodic catalog (rebuilt at start, TESTING.md). A test that proves the start under
+ * test kept the released data byte-identical leaves these out (autobyteus-546 A10).
+ */
+export const SERVER_OWN_PATHS: readonly string[] = Object.freeze(["db", "logs", "home", "memory/episodic"]);
+
 export const faithfulUpgradeLedger = async (input: Readonly<{
   /** The data folder's database, the one the server under test starts on. */
   databaseFile: string;

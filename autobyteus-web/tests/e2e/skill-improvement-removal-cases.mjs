@@ -204,6 +204,9 @@ export function registerSkillImprovementRemovalCases(h) {
     r.leadDir = await findDir(path.join(memory, 'agent_teams'), r.members.lead)
     assert(r.agentSession && r.memberDir && r.leadDir, 'real run folders and session', r)
 
+    // The runs' launches before the upgrade: every later one is a resume (autobyteus-546 A14).
+    r.agentLaunchesBefore = (await launches(r.runId)).length
+    r.memberLaunchesBefore = (await launches(r.members.member)).length
     // The app is quit; the data folder gets the released feature data around the real runs (fixture shapes).
     await restartBackend('backend-upgraded', async () => {
       const envPath = path.join(dataRoot, '.env')
@@ -272,8 +275,12 @@ export function registerSkillImprovementRemovalCases(h) {
     assert(r.stillThere.length === 0, 'every feature path is gone', r.stillThere)
     // Derived files the server rewrites at start are not the migration's: the run history index, the episodic catalog
     // (autobyteus-493: `memory/episodic/`, rebuilt from the run records, so removing the feature's runs changes it), and the
-    // restart-resume records (autobyteus-448: `restart-resume/`, written live and at every graceful stop).
-    const derived = Object.keys(r.before).filter((rel) => rel.startsWith('memory/episodic/') || rel.startsWith('restart-resume/'))
+    // restart-resume records (autobyteus-448: `restart-resume/`, written live and at every graceful stop), and an
+    // Antigravity run's capsule MCP config (written at each launch with this start's agent-tools URL, so a run that restart
+    // resume relaunches gets a new one: autobyteus-546 A14).
+    const rewrittenAtStart = (rel) => rel.startsWith('memory/episodic/') || rel.startsWith('restart-resume/')
+      || rel.endsWith('/agy-project/.agents/mcp_config.json')
+    const derived = Object.keys(r.before).filter(rewrittenAtStart)
     const expected = fx.without(r.before, [...r.deleted, 'memory/run_history_index.json', '.env', ...derived])
     const keptNow = (files) => Object.fromEntries(Object.entries(files).filter(([rel]) => rel in expected))
     const afterFirst = await dataSnapshot(fx.snapshot, dataRoot)
@@ -292,7 +299,7 @@ export function registerSkillImprovementRemovalCases(h) {
     await restartBackend('backend-second-start')
     r.secondRecord = await migrationRecord()
     const afterSecond = await dataSnapshot(fx.snapshot, dataRoot)
-    r.secondChanged = Object.keys(afterFirst).filter((rel) => !rel.startsWith('db/') && afterSecond[rel] !== afterFirst[rel])
+    r.secondChanged = Object.keys(afterFirst).filter((rel) => !rel.startsWith('db/') && !rewrittenAtStart(rel) && afterSecond[rel] !== afterFirst[rel])
     r.secondAdded = Object.keys(afterSecond).filter((rel) => !(rel in afterFirst))
     assert(r.secondRecord?.status === 'SUCCEEDED' && r.secondRecord.attempts === 1, 'the second start does not run it again', r.secondRecord)
     assert(r.secondChanged.length === 0 && (await fs.readFile(path.join(memory, 'run_history_index.json'), 'utf8')) === indexAfterFirst
@@ -345,10 +352,11 @@ export function registerSkillImprovementRemovalCases(h) {
     r.agentComposer = { composer: await page.locator('main textarea:visible').count(), traces: await featureTraces(page) }
     assert(r.agentComposer.composer > 0 && !r.agentComposer.traces.text && r.agentComposer.traces.hooks === 0, 'existing standalone run: composer without "Improve skills"', r.agentComposer)
     await shot(page, 'SIR-002-existing-run-composer-1280', 1280)
-    const agentFrom = (await launches(r.runId)).length
     await typeAndSend(page, 'Resume. Marker SIR2-RESUME.')
     await waitFor('agent resumed and answered', async () => /SIR2-RESUME[\s\S]*OK/.test(await conversationText(page)), 90000, 1000)
-    r.agentResumed = (await launches(r.runId)).slice(agentFrom)
+    // Every launch since the upgrade: the run is relaunched when it is activated after a start, before the message, and
+    // the message then goes to that process (no launch of its own), so "a launch after the message" is not the proof.
+    r.agentResumed = (await launches(r.runId)).slice(r.agentLaunchesBefore)
     assert(r.agentResumed.length > 0 && r.agentResumed.every(([model, conversation]) => model === MODEL && conversation === r.agentSession), 'the standalone run resumes on its own conversation', { resumed: r.agentResumed, own: r.agentSession })
     await openTeamRun(page, r.teamRunId, r.teamDefinitionId)
     r.sidebarRuns = { team: await page.locator(sel(`workspace-team-row-${r.teamRunId}`)).count(),
@@ -359,10 +367,9 @@ export function registerSkillImprovementRemovalCases(h) {
     assert(r.memberComposer.composer > 0 && !r.memberComposer.traces.text && r.memberComposer.traces.hooks === 0, 'Team member: composer without "Improve skills"', r.memberComposer)
     await shot(page, 'SIR-002-team-member-composer-1280', 1280)
     const memberSession = pick((pick(await teamTree(r.teamRunId), 'rootTeam')?.members ?? []).find((m) => pick(m, 'agentRunId') === r.members.member), 'platformAgentRunId') ?? null
-    const memberFrom = (await launches(r.members.member)).length
     await typeAndSend(page, 'Resume member. Marker SIR2-MEMBER.')
-    await waitLaunches('member resumed', r.members.member, memberFrom + 1)
-    r.memberResumed = (await launches(r.members.member)).slice(memberFrom)
+    await waitLaunches('member resumed', r.members.member, r.memberLaunchesBefore + 1)
+    r.memberResumed = (await launches(r.members.member)).slice(r.memberLaunchesBefore)
     r.memberSession = memberSession
     assert(memberSession && r.memberResumed.every(([model, conversation]) => model === MODEL && conversation === memberSession), 'the Team member resumes on its own conversation', { resumed: r.memberResumed, own: memberSession })
     await fs.writeFile(path.join(outDir, 'SIR-002-data-root-after.json'), JSON.stringify({ deleted: r.deleted, stillThere: r.stillThere, changed: r.changed, secondChanged: r.secondChanged, secondAdded: r.secondAdded, counts: r.counts }, null, 2))

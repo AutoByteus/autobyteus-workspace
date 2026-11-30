@@ -1,0 +1,38 @@
+# IMP-A12 delegated-team-default-collapse probe
+# command: PLAYWRIGHT_CHROME_EXECUTABLE_PATH=... node autobyteus-web/tests/e2e/delegated-team-default-collapse-probe.mjs --output-dir <fresh>
+# run 1: B-001 failed on the removed store internals; run 2 (runTree rows, isTreeRowExpanded): B-002 failed on Space;
+# two temporary diagnostic copies (removed) showed row keys stable and disclosure toggling correctly; Space activates a
+# Team row like Enter (WorkspaceDelegatedRunRow activateRow: opens, never collapses); run 3: B-005's old lifecycle event
+# kinds; run 4: all pass.
+
+## run 1
+B-001: Fail — Timed out: host selection committed (page.evaluate: TypeError: Cannot read properties of undefined (reading 'teams')
+    at eval (eval at evaluate (:290:30), <a
+cleanup: {"browserClosed": true, "frontend": {"pid": 80702, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 80066, "status": "terminated", "exit": 0}, "dataRootRemoved": true, "backendPortClosed": true, "frontendPortClosed": true}
+
+## run 2
+B-001: Pass
+P-001: Pass
+B-002: Fail — Timed out: 7 actionable rows
+cleanup: {"browserClosed": true, "frontend": {"pid": 64797, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 63496, "status": "terminated", "exit": 0}, "dataRootRemoved": true, "backendPortClosed": true, "frontendPortClosed": true}
+
+## run 3
+B-001: Pass
+P-001: Pass
+B-002: Pass
+B-003: Pass
+B-004: Pass
+B-006: Pass
+B-005: Fail — Missing production WS lifecycle events
+cleanup: {"browserClosed": true, "frontend": {"pid": 89724, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 89643, "status": "terminated", "exit": 0}, "dataRootRemoved": true, "backendPortClosed": true, "frontendPortClosed": true}
+
+## run 4
+B-001: Pass
+P-001: Pass
+B-002: Pass
+B-003: Pass
+B-004: Pass
+B-006: Pass
+B-005: Pass
+cleanup: {"browserClosed": true, "frontend": {"pid": 19970, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 18675, "status": "terminated", "exit": 0}, "dataRootRemoved": true, "backendPortClosed": true, "frontendPortClosed": true}
+

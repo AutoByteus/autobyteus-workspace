@@ -117,6 +117,15 @@ try {
     return new URL(page.url()).searchParams.get('id');
   };
   const resume = id => gql('query($id:String!){getAgentRunResumeConfig(runId:$id){isActive metadataConfig{workspaceRootPath runtimeKind}}}', { id });
+  // The chat page reads each runtime's availability in the background, and the answers land in any order. The model menu
+  // opens upward, so an answer landing while it is open adds a runtime row and moves the rows above it under the resting
+  // pointer; the row then under the pointer opens its own models in place of the runtime clicked. So the menu is opened
+  // only once every runtime has answered, and a runtime chosen only once the re-check the opening starts has answered.
+  const runtimeAvailabilitySettled = () => page.evaluate(() => {
+    const store = document.querySelector('#__nuxt')?.__vue_app__?.config.globalProperties.$pinia?._s.get('runtimeAvailability');
+    return Boolean(store && !store.isLoading && (store.hasFetched || store.inventoryError)
+      && Object.values(store.requestsByKind).every(request => request.status !== 'pending'));
+  });
 
   await record('WEB-001-import-explorer', async () => {
     await sources();
@@ -132,7 +141,9 @@ try {
   });
   await record('WEB-CHAT-A', async () => {
     await page.goto(base + '/chat'); await sel('chat-new').waitFor();
-    await sel('chat-model-trigger').click(); await sel('chat-runtime-codex_app_server').click();
+    await wait('every runtime availability answered', runtimeAvailabilitySettled);
+    await sel('chat-model-trigger').click(); await wait('the opening re-check answered', runtimeAvailabilitySettled);
+    await sel('chat-runtime-codex_app_server').click(); await sel('chat-model-list-codex_app_server').waitFor();
     await sel('chat-model-option-skill-fixture-model').click();
     await sel('chat-workspace-trigger').click(); await sel('chat-workspace-open-folder').click();
     const input = sel('chat-workspace-folder-form').locator('input'); await input.fill(workspace); await input.press('Enter');

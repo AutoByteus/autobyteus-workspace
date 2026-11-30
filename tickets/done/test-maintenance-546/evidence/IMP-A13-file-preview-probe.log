@@ -1,0 +1,20 @@
+# IMP-A13 event-monitor-file-preview probe (packaged desktop app of this worktree: `isolated-app start --build` once, then
+# `pnpm -C autobyteus-web test:e2e:event-monitor-file-preview --skip-build --output-dir <fresh>`)
+# Done: the fixture loads (its ~/ import resolved; the vm crash at :129 is gone); the Org's tree rows (with the delegated
+# Team copy) are answered from the fixture (`runTree`); a forced stop leaves no instance.
+# Not done: N-001 times out: the journey opens the copy as an Org member (rootSubjectKind=agent_org&memberAddress=/team/lead);
+# since autobyteus-461 a copy opens as its own Team run (GetTeamRunResumeConfig + team member hydration), which the probe
+# does not fake; the app asked only GetAgentOrgRunInspection and GetAgentOrgRootHistory.
+
+## run (N-001..)
+N-001: Fail — Error: State timeout: {"url":"file:///Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app
+N-008: Pass
+cleanup: {"stop": {"instanceId": "iso-65457-ca73", "wasRunning": true, "forced": true, "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-root-6nfovA", "dataRootRemoved": true, "controlPortReleased": true, "serverPortReleased": true, "logPath": null}, "fixtureRemoved": 
+
+## forced stop, first version (instance still running after the probe exited: the start had not answered)
+running after: [iso-50638-2d93] (stopped by hand after)
+
+## forced stop, final version (SIGTERM to the probe while its instance runs)
+running after: []
+records: ['iso-62641-58dd']
+

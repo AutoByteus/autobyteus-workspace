@@ -1,0 +1,37 @@
+# IMP-A2 open-task-tree-upgrade-startup.e2e OT-1: a writer's own file names the Manager's run
+# command: env -i PATH HOME=<temp> TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+#          pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts --reporter=verbose
+# commits: base 0fdf69b620 (before), the A1/A2 commit (after); built dist of the base; 2026-11-30
+# Cause: since 20261122_agent_org_units_own_runs_v1 an Org unit owns its run and "a delegation by a unit's agent names the
+#        unit run as its delegating run" (docs/modules/agent_orgs.md, Delegation). The Org's Manager is its direct agent,
+#        so the unit run is the Manager's run (ot_manager_...). The test expected the Org run. Test drift; no product defect.
+
+## before (clean env, gated)
+ × tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-1 a closure removes the run from the tree (never stored in the tree f
+   → ot_writer_8b3047_05d69bc8d0434659bc5ef96edc810141 own file: expected 'ot_manager_8b3047_5ca05d3825d34e328a9…' to be 'ot_delivery_org_8b3047_639928aafbdd46…' // Object.is equality
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-2 an upgraded data root: admitted at start; trees hold open runs only
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-3 a Task record that cannot be read hides its run with a warning nami
+AssertionError: ot_writer_8b3047_05d69bc8d0434659bc5ef96edc810141 own file: expected 'ot_manager_8b3047_5ca05d3825d34e328a9…' to be 'ot_delivery_org_8b3047_639928aafbdd46…' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Duration  31.67s (transform 8.75s, setup 65ms, import 11.09s, tests 19.89s, environment 0ms)
+
+## after
+
+
+
+
+
+
+
+
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-1 a closure removes the run from the tree (never stored in the tree f
+
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-2 an upgraded data root: admitted at start; trees hold open runs only
+ ✓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-3 a Task record that cannot be read hides its run with a warning nami
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  38.57s (transform 7.65s, setup 57ms, import 9.91s, tests 28.16s, environment 0ms)
+
+

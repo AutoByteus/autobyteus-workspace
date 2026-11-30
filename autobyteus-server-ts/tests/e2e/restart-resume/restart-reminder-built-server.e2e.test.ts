@@ -731,9 +731,10 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     // Live: each session's turn is new, not an id an earlier session used.
     expect(live).toEqual([["turn_0001"], ["turn_0002"], ["turn_0003"]]);
     // As the app loads it (inputs and notices carry no turn id there; the agent's items do): each input, reminder and reply
-    // once, in order, and each reply in its own turn, so a view grouping by turn shows them apart.
-    expect(shown).toEqual(["user:Start the build in the background.", "assistant:REPLY_ONE@turn_0001", "reminder", "user:Start the build again.",
-      "assistant:REPLY_TWO@turn_0002", "reminder", "user:And now?", "assistant:REPLY_THREE@turn_0003"]);
+    // once, in order, and each reply in its own turn, so a view grouping by turn shows them apart. A reminder shows right
+    // after the input it was delivered with, as it does live (autobyteus-628 D-2, `orderPrefaceNoticesAfterTheirInput`).
+    expect(shown).toEqual(["user:Start the build in the background.", "assistant:REPLY_ONE@turn_0001", "user:Start the build again.", "reminder",
+      "assistant:REPLY_TWO@turn_0002", "user:And now?", "reminder", "assistant:REPLY_THREE@turn_0003"]);
   }, 600_000);
 
   it.skipIf(!BASE_SERVER_DIR)("RR-11: a run restored twice before the fix keeps its stored ids; its next turn continues after the highest (autobyteus-526 DEC-003)", async () => {

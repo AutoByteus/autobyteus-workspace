@@ -1,0 +1,30 @@
+# IMP-01 cherry-pick identity: 17cb3dc5b8 onto codex/windows-launcher-ports-680
+# Steps: git cherry-pick 17cb3dc5b8; compare patch IDs and the diffs; Commit: 8db27ed23a; Date: 2026-11-30; Case: REQ-001
+## patch-id --stable (identical patch => 661 merges cleanly)
+db3528775b210b8e395593c411f0a7eaacdca598 17cb3dc5b8a7e4e6bdfe2d87f171ab95896e35de
+db3528775b210b8e395593c411f0a7eaacdca598 8db27ed23aefcedd3e06181ae585b960db9b704b
+## diff of the two diffs (only the blob index line differs: 661's copy of the file differs elsewhere)
+2c2
+< index 3f26145c00..c6d6ee9e07 100644
+---
+> index d8fdc5b1ba..96a2839981 100644
+## the change
+8db27ed23a fix(launcher): Get-UsedPorts returns its set, not the unrolled items (Windows new-container)
+
+ .../public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1    | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+diff --git a/scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1 b/scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1
+index d8fdc5b1ba..96a2839981 100644
+--- a/scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1
++++ b/scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1
+@@ -124,7 +124,9 @@ function Get-UsedPorts {
+       } catch { }
+     }
+   }
+-  $ports
++  # The set itself, not its items: PowerShell unrolls a returned collection, so an empty set would arrive as $null and
++  # one port as a bare int, and Pick-Port's .Contains/.Add would fail (found by the Windows smoke, DEC-661-03).
++  return ,$ports
+ }
+ 
+ function Pick-Port($UsedPorts, [Nullable[int]]$Preferred) {

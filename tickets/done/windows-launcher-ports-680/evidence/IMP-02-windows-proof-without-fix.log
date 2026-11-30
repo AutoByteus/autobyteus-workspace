@@ -1,0 +1,91 @@
+# IMP-02 Windows proof WITHOUT the fix: new-container fails with the null-valued error
+# Steps: throwaway branch codex/autobyteus-680-windows-proof at 192989154f (= base a6fbab07eb + the proof workflow/smoke/fake in evidence/proof-sources/); GitHub Actions windows-latest, matrix pwsh 7 and Windows PowerShell 5.1
+# Run: 46386969822 https://github.com/AutoByteus/autobyteus-workspace/actions/runs/46386969822 ; conclusion: failure (both jobs); Date: 2026-11-30; Case: REQ-002
+new-container (pwsh)	Set up job	﻿2026-11-30T09:03:17.8655874Z Current runner version: '2.338.2'
+new-container (pwsh)	Set up job	2026-11-30T09:03:17.8728976Z Version: 20261111.635
+new-container (pwsh)	Set up job	2026-11-30T09:03:17.8740890Z Image: windows-2025-vs2026
+new-container (pwsh)	Set up job	2026-11-30T09:03:17.8742665Z Version: 20261123.321.1
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:31.8020390Z Launcher shell: pwsh (7.6.10 Core)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:31.8268287Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6599626Z FAIL  new-container with 0 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6601328Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6602554Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6697841Z FAIL  new-container with 0 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6699600Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6700625Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6712626Z FAIL  new-container with 0 node(s) prints the setup code of autobyteus-server-0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6716257Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6716982Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6772919Z FAIL  autobyteus-server-0 got a port no other node holds (0; others: )
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6774344Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:32.6775036Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3777664Z FAIL  new-container with 1 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3778936Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3779657Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3788824Z FAIL  new-container with 1 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3789986Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3790646Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3798421Z FAIL  new-container with 1 node(s) prints the setup code of autobyteus-server-1
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3799558Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3800237Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3810263Z FAIL  autobyteus-server-1 got a port no other node holds (0; others: 0)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3811541Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:33.3812245Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1677493Z FAIL  new-container with 2 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1679280Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1680115Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1688205Z FAIL  new-container with 2 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1689383Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1690065Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1698040Z FAIL  new-container with 2 node(s) prints the setup code of autobyteus-server-2
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1699266Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1699945Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1708157Z FAIL  autobyteus-server-2 got a port no other node holds (0; others: 0, 0)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1709340Z You cannot call a method on a null-valued expression.
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1710033Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1797820Z FAIL  every docker call went to the fake (3 runs)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:05:34.1877618Z 13 check(s) failed: new-container with 0 node(s) in the state exits 0; new-container with 0 node(s): no method call on an unrolled port set; new-container with 0 node(s) prints the setup code of autobyteus-server-0; autobyteus-server-0 got a port no other node holds (0; others: ); new-container with 1 node(s) in the state exits 0; new-container with 1 node(s): no method call on an unrolled port set; new-container with 1 node(s) prints the setup code of autobyteus-server-1; autobyteus-server-1 got a port no other node holds (0; others: 0); new-container with 2 node(s) in the state exits 0; new-container with 2 node(s): no method call on an unrolled port set; new-container with 2 node(s) prints the setup code of autobyteus-server-2; autobyteus-server-2 got a port no other node holds (0; others: 0, 0); every docker call went to the fake (3 runs)
+new-container (powershell)	Set up job	﻿2026-11-30T09:03:18.3401710Z Current runner version: '2.338.2'
+new-container (powershell)	Set up job	2026-11-30T09:03:18.3441638Z Version: 20261111.635
+new-container (powershell)	Set up job	2026-11-30T09:03:18.3448335Z Image: windows-2025-vs2026
+new-container (powershell)	Set up job	2026-11-30T09:03:18.3448775Z Version: 20261123.321.1
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:43.2194129Z Launcher shell: powershell (5.1.26100.33822 Desktop)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:43.2386008Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7358972Z FAIL  new-container with 0 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7360082Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7360837Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7440883Z FAIL  new-container with 0 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7442244Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7442799Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7451591Z FAIL  new-container with 0 node(s) prints the setup code of autobyteus-server-0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7454509Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7455118Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7511381Z FAIL  autobyteus-server-0 got a port no other node holds (0; others: )
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7512547Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:44.7513117Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3590698Z FAIL  new-container with 1 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3591999Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3592804Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3602713Z FAIL  new-container with 1 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3603682Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3604261Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3611103Z FAIL  new-container with 1 node(s) prints the setup code of autobyteus-server-1
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3612076Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3612627Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3618708Z FAIL  autobyteus-server-1 got a port no other node holds (0; others: 0)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3619884Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.3620449Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9924286Z FAIL  new-container with 2 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9925277Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9925892Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9932428Z FAIL  new-container with 2 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9933241Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9933757Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9940119Z FAIL  new-container with 2 node(s) prints the setup code of autobyteus-server-2
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9941010Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9941495Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9951594Z FAIL  autobyteus-server-2 got a port no other node holds (0; others: 0, 0)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9952603Z You cannot call a method on a null-valued expression.
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:45.9953190Z at Pick-Port, D:\a\autobyteus-workspace\autobyteus-workspace\scripts\public\docker\autobyteus-docker.d\powershell\DockerRuntime.ps1: line 137
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:46.0030621Z FAIL  every docker call went to the fake (3 runs)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:05:46.0100748Z 13 check(s) failed: new-container with 0 node(s) in the state exits 0; new-container with 0 node(s): no method call on an unrolled port set; new-container with 0 node(s) prints the setup code of autobyteus-server-0; autobyteus-server-0 got a port no other node holds (0; others: ); new-container with 1 node(s) in the state exits 0; new-container with 1 node(s): no method call on an unrolled port set; new-container with 1 node(s) prints the setup code of autobyteus-server-1; autobyteus-server-1 got a port no other node holds (0; others: 0); new-container with 2 node(s) in the state exits 0; new-container with 2 node(s): no method call on an unrolled port set; new-container with 2 node(s) prints the setup code of autobyteus-server-2; autobyteus-server-2 got a port no other node holds (0; others: 0, 0); every docker call went to the fake (3 runs)

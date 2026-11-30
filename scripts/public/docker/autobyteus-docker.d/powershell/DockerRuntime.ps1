@@ -124,7 +124,9 @@ function Get-UsedPorts {
       } catch { }
     }
   }
-  $ports
+  # The set itself, not its items: PowerShell unrolls a returned collection, so an empty set would arrive as $null and
+  # one port as a bare int, and Pick-Port's .Contains/.Add would fail (found by the Windows smoke, DEC-661-03).
+  return ,$ports
 }
 
 function Pick-Port($UsedPorts, [Nullable[int]]$Preferred) {
