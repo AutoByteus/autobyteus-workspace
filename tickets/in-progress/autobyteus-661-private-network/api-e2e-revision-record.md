@@ -12,6 +12,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-004 | Code reviewer, code-review-report-t2.md, CRR-008 (slice T-2, the AutoByteus Network program) | IR-005, CRR-008 | Pass / 95% (T-4) | Pass / 93% (T-2) |
 | API-REV-005 | Code reviewer, code-review-report-t2.md, CRR-010 (T-2 change after review, IR-006) | IR-006, CRR-009, CRR-010 | Pass / 93% (T-2) | Pass / 93% (T-2 IR-006) |
 | API-REV-006 | Implementation engineer, merge of origin/personal (c28efc3e4e), check before T-6 | — | Pass / 93% (T-2 IR-006) | Pass / 93% (no change) |
+| API-REV-007 | Code reviewer, code-review-report-t7.md, CRR-014 + CRR-015 + CRR-016 (slice T-7, the access code; DEC-661-03) | IR-007, CRR-013…CRR-016, DEC-661-03 | Pass / 93% (T-2) | Pass / 93% (T-7) |
 
 ## Revision Entries
 
@@ -114,3 +115,31 @@ None (API-REV-004 passed; CRR-009 passed).
   - usage-limit-switch-peer-run (gated, ported to grant pairing) 2/2;
   - the real-program probe 8/8.
 - No coverage changes. Current result: Pass, 93%; no semantic change.
+
+### API-REV-007 — slice T-7 (the access code)
+
+- Trigger: `/code_reviewer`, CRR-014, CRR-015 and CRR-016. Evidence decision DEC-661-03: (b) on top of (a); TESTING Rule 11.
+- Commits:
+  - node, CLI and desktop: 025024419c;
+  - launcher: 17cb3dc5b8;
+  - Windows: runs 46385497999 (17cb3dc5b8) and 46390392083 (28bd56dae2).
+  - The unreviewed T-6 commits are not part of the evidence.
+- Cases, all Pass:
+  - API-T7-01: built server, 19/19;
+  - API-T7-02: launcher suites, 64, 3 skipped;
+  - API-T7-03: pwsh parse and the PowerShell client in real nodes;
+  - API-T7-04: the Windows run, judged;
+  - API-T7-05: the launcher on real Docker, 19/19;
+  - API-T7-06: Docker e2e. running-runs 1/1; sandbox-live 7/8. SBX-01 and github-private are blocked by expired vault keys.
+  - API-T7-07: the packaged desktop, 9/9.
+- Coverage change: `sandbox-live.e2e.test.ts` SBX-05, a stale expectation since T-3 (the sandbox now refuses with `RELAY_PEER_UNAVAILABLE` "not a paired peer"). Local Fix by API/E2E.
+
+#### Prior Failure Resolution
+
+None (prior rounds passed).
+
+- Current result: Pass, 93%.
+- Remaining risks:
+  - the vault keys (GitHub token, OpenAI) for github-private and SBX-01;
+  - O-T7-1 (a node on one LAN IP can't be set up through it);
+  - the Windows launcher proven against a fake Docker.

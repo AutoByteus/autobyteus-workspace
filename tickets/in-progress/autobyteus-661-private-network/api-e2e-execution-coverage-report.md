@@ -1,6 +1,169 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Merge check after origin/personal (c28efc3e4e)**: no semantic change for API/E2E's executable coverage (below). Rounds 4 (T-2 IR-006), 3 (T-2), 2 (T-4) and 1 (T-3) follow unchanged.
+Latest result: **Round 5, slice T-7 (the access code)** (below). The merge check, Rounds 4 and 3 (T-2), 2 (T-4) and 1 (T-3) follow unchanged.
+
+# Round 5 — slice T-7 (the access code)
+
+## Round
+
+- Coverage investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md) § Round 5. Revision `API-REV-007`; progress log [api-e2e-test-progress.md](api-e2e-test-progress.md).
+- Trigger: `/code_reviewer`.
+  - CRR-014 (T-7, Pass after round 1's Local Fixes), CRR-015 (round 3: DEC-661-03 and the Windows fix) and CRR-016 (round 4: the Windows smoke with 0/1/2 existing nodes; TESTING.md Rule 11).
+  - Handoff `implementation-handoff-t7.md`.
+  - Evidence decision DEC-661-03: (b) on top of (a).
+- **Commits the evidence is from:**
+  - Node, CLI, desktop and the Docker test image: **025024419c** (reviewed T-7 head), in API/E2E's clone `/tmp/661-api/t7/clone`.
+  - Launcher (bash and PowerShell): **17cb3dc5b8** (reviewed round-3 head: the catalog wording and `Get-UsedPorts`), extracted with `git archive`.
+  - Windows (TESTING.md Rule 11, the passing runs named): **46385497999** at 17cb3dc5b8 and **46390392083** at 28bd56dae2. Round 4 changes no launcher source: `scripts/public/docker/` is unchanged since 17cb3dc5b8; only the smoke, the workflow and TESTING.md changed.
+  - Not part of this evidence: the unreviewed T-6 commits (parts a, b1 and b2 before T-7 are in the clone; parts c 3d623e3f54 and d 32125ac85c are not).
+- Test images: `abx661-t7:local` = the local `autobyteus/autobyteus-server:beta` plus this branch's linux/arm64 server package. `abx661-old:local` = the same released beta image under a local name (never pulled, never retagged); its server predates access codes.
+- Evidence: `evidence/api-e2e-t7/`; every access code, setup code and credential in it is masked. Probes: `probes/api-e2e-t7/`.
+- Deviations: none. My own probe and setup errors were fixed; each is recorded in its case row.
+
+## Routing Classification
+
+- `Large` / `High`; input route `Reviewed`.
+- Output: `/code_reviewer`, for the test-code review of one durable change (sandbox-live SBX-05) and the probes.
+
+## Safety Of The Real-Docker Runs (TESTING "Docker server nodes")
+
+- The founder's nodes `autobyteus-server-0/1/2` share this Docker daemon.
+- **Launcher runs:**
+  - A temp HOME and state directory.
+  - A `docker` shim first on PATH. It refuses any `pull` but this run's `abx661-*` images, and any change, exec, run or volume command naming anything but `autobyteus-server-3`.
+  - Self-test: the shim refused a pull of `:beta`, `rm` / `exec` on founder nodes, `volume rm autobyteus-server-5-data`, and `run --name autobyteus-server-0`.
+  - A guard before each case: no `autobyteus-server-3` container or volume exists, and indexes 0–2 are taken, so `new-container` picks 3. Volumes of 5–7 exist from the founder.
+  - After each case: the container and its named volumes are removed.
+- Other test containers: the e2e suites' own; `abx661-t7-new` / `abx661-t7-old` for the desktop; the `pwsh` image.
+- At the end:
+  - the founder's three containers have the same IDs and are still up (L-08, and after every suite);
+  - `:beta` is still 8c29c938dec1;
+  - no `autobyteus-server-3/4` volume, no sandbox container and no `abx661-*` image or container is left.
+- Exposure: L-06 and N-12…N-14 published or listened on this Mac's Tailscale address, and L-05 and N-17/N-18 on its LAN address. Each lasted seconds, with every request needing the node's credential, on test-owned data, removed right after. Nothing was announced (no mDNS).
+
+## Cases
+
+| Case ID | Criteria | Boundary | Command Or Steps | Result | Evidence | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| API-T7-R1 | T-7 behaviour | units, typechecks, guards | reused: handoff Checks Run, CRR-015 | Pass (reused) | handoff | server 73 files / 421 tests; web 295 / 2426 plus 19 / 55; launcher suites | |
+| API-T7-01 | NAS-55, decision 1 (really listens), socket, CLI | built server started with real `--host`; this Mac's Tailscale and LAN interfaces | `node nas55-built-server.mjs <server root>` (N-01…N-19) | Pass | `nas55-run5.log` | "SUMMARY 19/19 pass" | My own errors in runs 1–4: the `/tmp` symlink; the socket path over 104 bytes under `TMPDIR`; the LAN node's base URL. Each was fixed. |
+| API-T7-02 | launcher suites | bash launcher, fake Docker | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` at 17cb3dc5b8 | Pass | `launcher-unittests.log` | "Ran 64 tests … OK (skipped=3)" | skipped: 2 × pwsh parse (no pwsh), 1 × port 8001 busy. Run 1: 3 doc tests errored because I had not extracted the READMEs |
+| API-T7-03 | DEC-661-03 (a) | PowerShell 7 (Linux) | parse of all six `.ps1` in `mcr.microsoft.com/powershell`; the `.ps1` client JS run inside real nodes (L-04, L-07) | Pass | `pwsh-parse.log`, `launcher-real-run2.log` | "parsed …Commands.ps1" ×6; L-04 exchange 201; L-07 exit 3 | the `.ps1` client JS has no double quote (safe as a native argument in PowerShell 5.1 and 7) |
+| API-T7-04 | DEC-661-03 (b), TESTING Rule 11: PowerShell on Windows | windows-latest, fake Docker (`docker.ps1`), real `Get-NetIPConfiguration` | runs **46385497999** (17cb3dc5b8) and **46390392083** (28bd56dae2), `docker-launcher-windows.yml` | Pass | `win-run-46385497999.log`, `win-run-46390392083.log` | parse test "OK" (fails if skipped). Every smoke check `PASS`: new-container code at 127.0.0.1 with the note; access-code; setup-code pointer; older node in 1 s; `--allow-local-network` → "10.1.0.27" from `Get-NetIPConfiguration`. 46390392083 adds `new-container` with 1 and 2 existing nodes → autobyteus-server-1 and -2, "three nodes, three different backend ports (58026, 58027, 58028)", and LAN "10.1.0.218" | Judged as the Windows evidence. The fake answers `exec` with a canned code; the client JS itself is proven by API-T7-03. Runs 46384640203 and 46385095852 found the `Get-UsedPorts` defect (FU-661-09), fixed in 17cb3dc5b8. |
+| API-T7-05 | launcher against a real container | bash launcher → real Docker → this branch's node | `launcher-real.sh` (L-01…L-08) | Pass | `launcher-real-run2.log`, `launcher-real/` | "SUMMARY 19/19 pass" | run 1: 18/19; my L-07 check counted the normal start-up wait; replaced by L-07b |
+| API-T7-06 | Docker e2e pairing through `access-code` | CLI and sandbox pairing in node containers | `docker-e2e.sh`; sandbox-live rerun with the documented environment | Pass, with two environment blocks (see below) | `running-runs.log`, `github-private.log`, `sandbox-live-run2.log`, `sandbox-live-evidence-run2/` | running-runs "1 passed"; sandbox-live "1 failed \| 7 passed" | see the three rows below |
+| API-T7-07 | REQ-021 in the desktop: Needs connecting | packaged app (isolated instance, built from the clone) → two test-owned Docker nodes | `desk-cases.mjs` over CDP (D-00…D-07) | Pass | `desk-run1.log` | "SUMMARY 9/9 pass" | build run 1 needed `AUTOBYTEUS_UPDATER_REPOSITORY` (the clone's origin is a path) and an existing data root |
+
+API-T7-06 in detail:
+
+| Suite | Result | Note |
+| --- | --- | --- |
+| `running-runs-docker-node` | Pass, 1/1 (RUN-D-01, 180 s) | The node's owner credential comes from `node-access-cli.js access-code --address` inside the container. |
+| `github-private-repository-docker-node` | **Blocked (environment)** | It stops before any node exists: GitHub answers **401** to the vault's `test.github.token` (`expected 401 to be 200` at its token pre-check). The token is expired or revoked; the founder needs to renew it. Its access-code step is the same as running-runs'. |
+| `sandbox-live` | 7/8. SBX-01 is blocked (environment). | **SBX-01:** the relayed codex turn gets "401 Unauthorized: Your API key has expired" (the vault's OpenAI key); the founder needs to renew it. Sandbox creation and pairing through `access-code` pass in SBX-02…SBX-08, seven creations.<br>**SBX-05:** run 1 failed on a **stale expectation since T-3**, now a Local Fix in the durable test (below).<br>**SBX-08:** run 1 failed because I gave the suite a temp HOME instead of its documented real HOME (my deviation); it passes in run 2. |
+
+### API-T7-01 (built server, N-01…N-19)
+
+| Case | Observation |
+| --- | --- |
+| N-01, N-02 | `--host 127.0.0.1`: GET `{address: null}`; POST **409** `NODE_NO_REACHABLE_ADDRESS` "This node has no address another computer can reach: join the private network, or allow this local network." |
+| N-03, N-04 | No credential: 401 on GET and POST; a credential the node never issued: 401. A **phone** credential, created through Phone Access, a pairing session and an exchange: **403** on GET and POST. |
+| N-05, N-06 | Socket: `setup-code` → `{"error":"UNKNOWN_REQUEST"}`; `access-code` → `{nodeId: srv_…, address: null, setupCode, expiresAt}` |
+| N-07…N-11 | CLI:<br>• no address → exit 1 "Pass --address <host:port> …";<br>• `--address 127.0.0.1:<port>` → `Access code: abps_…` plus validity, decoding to that node and address;<br>• its setup code exchanges once (201), then 401 `NODE_SETUP_CODE_INVALID`;<br>• a malformed `--address` → 2, and `setup-code` → 2 "setup-code is now access-code. Usage: …";<br>• a stopped node → 1. |
+| N-12…N-15 | `--host 0.0.0.0` with the local network **not** allowed: this Mac's Tailscale address `100.127.30.107:<port>`. POST 201, and the code decodes to the same address and expiry (30 min). **An exchange over the Tailscale address works (201).** The CLI with no `--address` uses the same address. |
+| N-16 | `0.0.0.0` with the local network allowed: Tailscale still comes first |
+| N-17, N-18 | The same data folder restarted on `--host 192.168.2.158` (LAN allowed): `192.168.2.158:<port>`, since Tailscale is not listened on. POST 201; an exchange over the LAN address: 201. |
+| N-19 | Observation (NA-3, not T-7): a **fresh** node on `--host <LAN IP>` refuses this computer's own LAN-source requests (`NODE_NETWORK_REFUSED`) until its local network is allowed. Allowing it needs a request, so such a node can't be set up through its only address. |
+
+### API-T7-05 (bash launcher at 17cb3dc5b8, real container, L-01…L-08)
+
+| Case | Observation |
+| --- | --- |
+| L-01 | No Tailscale (shim), `new-container --image abx661-t7:local`: exit 0 in 13 s, printing "Access code for autobyteus-server-3: abps_…" and "Valid once, until …. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to 127.0.0.1:8004.", plus the "Only AutoByteus on this computer…" note. The exchange at 127.0.0.1:8004: 201. |
+| L-02 | `access-code --name`: a new code, the same address, and stdout holds only the code lines. The L-01 code (used) gets 401; the new one 201 once, then 401. |
+| L-03 | `setup-code --name` → exit 1, "error: setup-code is now access-code: autobyteus-docker access-code --name <node>" |
+| L-04 | The **PowerShell** launcher's client JS run inside the real node gives a valid code; exchange 201 |
+| L-05 | `--allow-local-network`, no Tailscale: the code carries `192.168.2.158:8004`, with no note; **the exchange over the LAN address: 201** |
+| L-06 | This Mac's real Tailscale: the code carries `100.127.30.107:8004`; **the exchange over it: 201** |
+| L-07, L-07b | An older node (`abx661-old:local`): `new-container` fails with "runs a server older than access codes: update it (autobyteus-docker update --name autobyteus-server-3), then try again." That came at 16 s, including the container start (it answered as soon as the started node did), not at the 90 s bound. `access-code --name` on the running older node gives the same failure in **1 s** with no waiting line. The older node answers `access-code` with `{"error":"UNKNOWN_REQUEST"}`, and the PowerShell client exits 3. |
+| L-08 | The founder's nodes are untouched; nothing of `autobyteus-server-3` is left; the shim refused nothing the launcher asked |
+
+### API-T7-07 (packaged desktop, Needs connecting, D-00…D-07)
+
+| Case | Observation |
+| --- | --- |
+| D-00 | Both nodes, added through the real Add node panel by address, show Needs connecting. The current node's row key is its node ID (`srv_…`), so the another-node check applies. |
+| D-01 | `abps_not a whole code`, and a code whose `nodeId` is not a node ID → "This is not a whole access code. Copy it again, from “abps_” to its end." |
+| D-02 | An expired code carrying a **real** fresh setup code → "This access code has expired. …". A direct exchange of that setup code afterwards: **201**, so it was never sent. |
+| D-03 | A code for another node ID, carrying this node's real fresh setup code → "This access code is for another node, not T7 New Node." The direct exchange afterwards: **201**, never sent. |
+| D-04 | A code already used → the node refuses: "The access code was used or has expired. Create a new one on the node’s computer." |
+| D-05 | A valid access code connects (the box is gone) |
+| D-06 | The released node's own CLI prints a bare "Setup code: …" (no access-code). Pasted as it is, it connects the older node. |
+| D-07 | No row needs connecting |
+
+## Acceptance-Criteria Proof (T-7)
+
+| Criterion | Critical | Proven By | Result | Note |
+| --- | --- | --- | --- | --- |
+| §6 format: `abps_` + base64url `{nodeId, address, setupCode, expiresAt}`, from all three producers | Yes | N-08, N-13, L-01, L-04, D-05 | Proven | the server CLI and REST, the bash client and the PowerShell client in real nodes |
+| Decision 1: a code carries an address the node really listens on; loopback-only → none (409); Tailscale before LAN; LAN only while allowed | Yes | N-01, N-02, N-12…N-18 | Proven (with real interfaces) | |
+| The code's address really reaches the node | Yes | N-14, N-18, L-01, L-05, L-06 | Proven | |
+| NAS-55: owner only; phone 403; none 401 | Yes | N-03, N-04 | Proven | |
+| NA-5/NA-10 inside: one use, 30 min | Yes | N-09, N-13, L-02, D-04 | Proven | |
+| Decision 2: `setup-code` cut (socket UNKNOWN_REQUEST; CLI exit 2; launcher pointer) | Yes | N-05, N-10, L-03, API-T7-04 | Proven | |
+| Newer launcher vs older node: "update it" at once | Yes | L-07, L-07b, API-T7-04 | Proven (bash with a real older node; PowerShell on Windows with the fake) | |
+| Launcher addresses: Tailscale, else LAN with `--allow-local-network`, else 127.0.0.1 with the note | Yes | L-01, L-05, L-06; API-T7-04 for Windows' `Get-NetIPConfiguration` | Proven | |
+| PowerShell on Windows (DEC-661-03, Rule 11: runs 46385497999, 46390392083) | Yes | API-T7-03, API-T7-04 | Proven (parse, the client JS in a real node, smoke and the LAN branch on Windows) | the Windows run uses a fake Docker, by design |
+| Desktop: malformed / expired / another node refused before any request; used refused by the node; valid connects; bare setup code connects an older node | Yes | D-01…D-06 | Proven in the packaged app | |
+| Docker e2e and sandbox pairing through `access-code` | Yes | API-T7-06 | Proven (running-runs; sandbox-live SBX-02…08) | github-private and SBX-01 blocked by expired vault keys, not T-7 |
+
+## Validation Confidence Scorecard (T-7)
+
+| Category | Post-Repository | Final | Supports | Residual |
+| --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 85% | 95% | API-T7-01…07 | two suites blocked by vault keys |
+| Changed-boundary execution directness | 75% | 96% | built server with real `--host`; real launcher on real Docker; packaged desktop | — |
+| Cross-boundary integration realism and mock gap | 70% | 93% | real interfaces (Tailscale, LAN); a real older node; desktop → Docker nodes | Windows uses a fake Docker |
+| Environment, configuration, identity, and fixture fidelity | 80% | 91% | released image as the older node; real phone credential; isolated instance | github and OpenAI keys expired |
+| Failure, edge-case, lifecycle, and recovery evidence | 85% | 96% | 401/403/409; used, expired, malformed, another node; stopped node; older node | — |
+| User-surface, browser, desktop-shell | 70% | 93% | packaged app, the real Add node panel and Needs-connecting box | driven over CDP (DOM events) |
+| Durable regression coverage quality and relevance | 85% | 90% | SBX-05 corrected; implementation's units and Windows job | the built-server and real-launcher probes are not durable (they need this Mac's interfaces and Docker) |
+
+- Overall post-repository: 79%; **final: 93%** (simple average of seven categories).
+- Every critical criterion is proven: `Yes`. No category is below 90%.
+
+## Durable Coverage Changed (T-7)
+
+| Path | Change | Why |
+| --- | --- | --- |
+| `autobyteus-server-ts/tests/e2e/sandboxes/sandbox-live.e2e.test.ts` | SBX-05: the expected refusal is now `RELAY_PEER_UNAVAILABLE` "is not a paired peer of this node"; header and evidence key updated | Since T-3, a host's Unpair tells the other node (signed `unpaired`). The sandbox therefore drops the host and refuses the call itself before sending it, instead of the host answering 401 (`RELAY_PEER_NOT_ACCEPTED`). AC-003 still holds: 0 relayed lines. Gated live suite, not rerun at T-3. Server typecheck at baseline (972 / 299). |
+
+## Observations (not findings)
+
+- **O-T7-1 (NA-3, not T-7):** a node started on one LAN IP (`--host <LAN IP>`) refuses requests from its own computer (`NODE_NETWORK_REFUSED`) until its local network is allowed. Allowing it needs such a request, so the node can't be set up through its only address (N-19). An unusual configuration; for the Solution Designer.
+- **O-T7-2:** `new-container`'s URL block prints "Next step: paste an access code (autobyteus-docker access-code) …" *and then* the code itself. The pointer is redundant right before the code; wording only.
+- **Environment (for the founder):** the test vault's `test.github.token` gets 401 from GitHub, and its OpenAI API key is expired (codex "Your API key has expired"). Renew both to run github-private and SBX-01.
+
+## Temporary Methods And Cleanup (T-7)
+
+| Item | Cleanup | Result |
+| --- | --- | --- |
+| test nodes `autobyteus-server-3` (launcher), `abx661-t7-new/old`, the e2e suites' containers, sandboxes | `docker rm -f -v` and named-volume removal; the suites' own `afterAll` | none left; founder nodes unchanged |
+| images `abx661-t7:local`, `abx661-old:local` (a second tag only), `mcr.microsoft.com/powershell` | `docker rmi` | removed; `:beta` unchanged |
+| isolated instance `iso-60400-a3db` | `isolated-app stop` | stopped |
+| clone `/tmp/661-api/t7/clone`, server package, launcher extracts | removed after the round | removed |
+
+## Latest Authoritative Result (T-7)
+
+- Result: `Pass`, 93%.
+- Next recipient: `/code_reviewer` (SBX-05 test fix; probes).
+- Residual risks:
+  - github-private and SBX-01 need renewed vault keys;
+  - the PowerShell launcher on Windows ran against a fake Docker (DEC-661-03 accepted that);
+  - O-T7-1;
+  - cross-version: an older launcher against a newer node gets "unknown command" (release notes, delivery).
+
+---
 
 # Merge check — origin/personal merged into the branch (c28efc3e4e, 123 commits)
 

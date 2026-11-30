@@ -227,3 +227,47 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 | --- | --- | --- |
 | A machine really shared from another tailnet | testcontrol has no sharing; PoC 2a read it on the founder's tailnet | No |
 | A tailnet without a MagicDNS suffix | testcontrol always sets one here; unit `TestSharedInNeedsAnotherTailnetsName` | No |
+
+---
+
+# Round 5 — slice T-7 (the access code)
+
+- Trigger: `/code_reviewer`.
+  - CRR-014: Pass after round 1's Local Fixes, commits 63fd1213e1 and 025024419c.
+  - CRR-015: round 3, DEC-661-03 and the Windows fix; commits 8cab6e504b, 3f9f7d1940 and 17cb3dc5b8.
+  - Handoff `implementation-handoff-t7.md`; plan `t7-plan.md`; DEC-661-03 (the Solution Designer's evidence decision on PowerShell on Windows: (b) on top of (a)).
+- **Commits under test:**
+  - Node, CLI and desktop: **025024419c**, the reviewed T-7 head, in API/E2E's clone `/tmp/661-api/t7/clone`.
+  - Launcher: **17cb3dc5b8**, the reviewed round-3 head (wording and the PowerShell `Get-UsedPorts` fix), extracted with `git archive`.
+  - Out of scope: the unreviewed T-6 commits. Parts a, b1 and b2 sit before T-7 on the branch and are in the clone. Parts c (3d623e3f54) and d are not in it.
+- Basis:
+  - UC-013, REQ-021;
+  - `pairing-contract.md` §6;
+  - NA-5/NA-10 (unchanged inside), NA-3, NA-7, NAS-55;
+  - the Solution Designer's T-7 decisions 1 (a reachable address = one the node really listens on) and 2 (`setup-code` cut from the socket).
+
+## Changed Surface (T-7)
+
+| Surface | Boundary | Repository evidence | Gap closed here |
+| --- | --- | --- | --- |
+| Reachable address (`listensOn`, candidates, NA-3) | `--host/--port` through `server-runtime` → node-access | `listen-address.test.ts` (unit); test servers have no `listen` | the built server started with real `--host`: 127.0.0.1, 0.0.0.0, a LAN IP; this Mac's real Tailscale and LAN interfaces |
+| NAS-55 routes | owner / phone / none | `access-code.test.ts` (in-process REST) | a built server with real credentials, including a phone made through Phone Access |
+| Local control socket | an older launcher's `setup-code` | `local-control-socket.test.ts` | the built server's real socket |
+| CLI | exit codes, own address, `--address` | unit (`node-access-cli-command`) | `dist/node-access-cli.js` against a running node and a stopped one |
+| Docker launcher (bash) | launcher → real Docker → the node's socket | Python suites against a fake Docker | a real container from this branch's server: 127.0.0.1 with the note, the LAN with `--allow-local-network`, this Mac's Tailscale; a code used twice; an older node (the released image) |
+| Docker launcher (PowerShell) | Windows | text contract; parse test skipped on the Mac | the pwsh parse in Linux; the PowerShell client JS run inside the real node; the Windows job run 46385497999 (DEC-661-03) |
+| Docker e2e that pair through `access-code` | CLI inside a node container, sandbox pairing | gated suites | running-runs, github-private and sandbox-live with this branch's package |
+| Desktop Needs-connecting | the app's checks before any request; the exchange | `accessCode.spec.ts`, `NodeAccessNotice.spec.ts` | the packaged app (isolated instance) against real Docker nodes |
+
+## Planned Cases (T-7)
+
+| Case ID | Criteria | Kind | Command Or Steps |
+| --- | --- | --- | --- |
+| API-T7-R1 | T-7 behaviour | Reused | the implementation's checks (server and web typechecks, units, guards, launcher suites) |
+| API-T7-01 | NAS-55, socket, CLI, reachable address | Probe | `nas55-built-server.mjs` (N-01…N-19), built server at 025024419c |
+| API-T7-02 | launcher suites | Existing Test | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` at 17cb3dc5b8 |
+| API-T7-03 | PowerShell parse; PowerShell client | Probe (DEC-661-03 a) | pwsh 7 in `mcr.microsoft.com/powershell`; the `.ps1` client JS run inside the real node (L-04, L-07) |
+| API-T7-04 | PowerShell on Windows | CI (DEC-661-03 b) | run 46385497999 (`docker-launcher-windows.yml`) |
+| API-T7-05 | launcher against a real container | Probe | `launcher-real.sh` (L-01…L-08) with the guard shim |
+| API-T7-06 | Docker e2e using `access-code` | Existing Test (gated) | running-runs, github-private, sandbox-live (this branch's package / image) |
+| API-T7-07 | desktop Needs-connecting | Probe | isolated packaged app from the clone, over CDP, against two test-owned Docker nodes (current and released) |

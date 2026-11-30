@@ -1,0 +1,4 @@
+
+Access code for autobyteus-server-3: abps_<masked>
+Valid once, until 2026-11-30T09:30:03.840Z. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to 127.0.0.1:8004.
+Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.

@@ -1,0 +1,3 @@
+[AutoByteus Docker] Checking image abx661-t7:local
+docker-shim: abx661-t7:local is a local test image (not pulled)
+[AutoByteus Docker] autobyteus-server-3 is already running with the current image and launcher config.

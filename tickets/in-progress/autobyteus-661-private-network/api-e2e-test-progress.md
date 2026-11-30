@@ -43,3 +43,13 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 06:34 | API-T2-14 | Completed | Pass | shared-in on the binary S-01…S-07: 7/7 |
 | 2026-11-30 06:40 | API-T2-15 | Completed | Pass | two real servers R-01…R-08: 8/8 on a fresh network (run 1: my R-08 left A and B paired; Found lists only unpaired nodes) |
 | 2026-11-30 | merge check | Completed | Pass | c28efc3e4e fresh clone: PN gated 8/8, ungated 7+1 skipped; PRQ 5/5; remote-delegation 61/61; ULP 2/2; real-program probe 8/8 |
+| 2026-11-30 09:00 | T-7 setup | Completed | — | clone /tmp/661-api/t7/clone at 025024419c; build; linux/arm64 server package; launcher at 17cb3dc5b8; docker shim (self-test refusals) |
+| 2026-11-30 09:10 | API-T7-03 | Completed | Pass | pwsh 7 (Linux container) parses all six .ps1 |
+| 2026-11-30 09:25 | API-T7-01 | Completed | Pass | built server N-01…N-19 (runs 1–4: my /tmp symlink, socket path length, LAN base URL) |
+| 2026-11-30 09:30 | API-T7-04 | Completed | Pass | Windows run 46385497999 judged (DEC-661-03 b) |
+| 2026-11-30 09:58 | API-T7-05 | Completed | Pass | real launcher on real Docker L-01…L-08 19/19 (run 1: my L-07 wait check) |
+| 2026-11-30 10:08 | API-T7-06 | Completed | Pass (2 blocked) | running-runs 1/1; github-private blocked (vault GitHub token 401); sandbox-live 5/8 |
+| 2026-11-30 10:12 | API-T7-02 | Completed | Pass | launcher suites 64, 3 skipped (run 1: READMEs not extracted) |
+| 2026-11-30 10:20 | API-T7-06 | Completed | Pass (1 blocked) | sandbox-live rerun with the documented HOME + SBX-05 fix: 7/8; SBX-01 blocked (vault OpenAI key expired) |
+| 2026-11-30 10:50 | API-T7-07 | Completed | Pass | packaged desktop Needs connecting D-00…D-07 9/9 |
+| 2026-11-30 10:55 | cleanup | Completed | — | test nodes, images, isolated instance removed; founder nodes and :beta unchanged; server typecheck at baseline |
