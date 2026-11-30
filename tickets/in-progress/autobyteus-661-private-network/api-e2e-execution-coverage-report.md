@@ -1,6 +1,53 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 8, slice T-6 (fresh round on 7815fdf636): Fail** (F-T6-03). Round 7 (T-5: Fail), Round 6 (T-6: Fail, the rest preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+Latest result: **Round 9, slice T-5 (program 4d9d0f7): Pass**; the REQ-017 window side moves to the T-6 round. Round 8 (T-6: Fail F-T6-03), Round 7 (T-5: Fail F-T5-01), Round 6 (T-6, preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+
+# Round 9 — slice T-5 continued after CR-T2-002 (program 4d9d0f7): Pass; the window side moves to the T-6 round
+
+## Round
+
+- Trigger: `/code_reviewer` CRR-030 (CR-T2-002, autobyteus-network **4d9d0f7**). Revision `API-REV-011`.
+- **Commits under test:** workspace **5b4d6fda4a** (unchanged T-5 package), `autobyteus-extensions` **56b006b**, the program **4d9d0f7** (README build).
+- Evidence: `evidence/api-e2e-t5-r2/`. Probes: `probes/api-e2e-t5/`.
+
+## Disclosure (from CRR-030)
+
+- In Round 7, my `key-then-signin.mjs` (join → leave → a made-up key) and the T-5 page's key-after-Leave step sent that **made-up key to login.tailscale.com**, not testcontrol. The cause was the program defect fixed in 4d9d0f7: after `leave`, a join action's `Start` gave no prefs, so the new login profile used Tailscale's own coordination server instead of `--control-url`.
+- No account or real key was involved. F-T5-01's conclusion holds, but that refusal came from Tailscale's server.
+- **Guard from now on:**
+  - every program my probes or the test wrapper start runs with `HTTPS_PROXY`/`HTTP_PROXY` at a closed local port and `NO_PROXY=127.0.0.1,localhost`, so nothing beyond this computer is reachable;
+  - a sign-in link must start with testcontrol's base URL, else the probe fails;
+  - the probe fails on any log line showing an attempt toward a Tailscale host (the proxy settings' startup notice excepted).
+- The guard was shown to work: on the old program, the stray `TryLogin` to controlplane.tailscale.com was stopped at the closed proxy (`key-then-signin-guarded-real.log`).
+
+## Cases
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T5-F01r | F-T5-01 on the bare program | **Pass** | join → leave → a made-up key `AUTH_KEY_REFUSED` → `signIn` gives **testcontrol's** link in 341 ms → completing it joins; no attempt toward Tailscale's service (`key-then-signin-guarded-4d9d.log`). The same probe on 36ff2d7 still gives `NO_SIGN_IN_LINK`, and the guard blocked its stray login. |
+| API-T5-F01k | A refused key, then a valid key | **Pass** | A network that requires a key: made-up key → `AUTH_KEY_REFUSED`; the network's key → joined; no key in the output; no Tailscale attempt (`key-after-refused-4d9d.log`) |
+| API-T5-F01p | The page: Use an auth key (refused) → Sign in instead → link | **Pass** | Packaged desktop, the real extension, guarded wrapper (4d9d0f7). "Sign in instead" → "Sign in with Tailscale" → "Finish signing in…"; the link is testcontrol's; completed → "This machine macbookpro 100.64.0.2 …". The extension log has no Tailscale-host lines and no key or link. The refusal text itself was shown in Round 7; here the page was still "Joining…" after 5 s. |
+| API-T5-CR | Crash restart, backoff, redaction | **Pass**, with an observation | The program killed, then the wrapper's crash mode (prints a made-up link and key, exits 1). The log reads "program stopped unexpectedly (exit 1): api-e2e crash: see **<link>** with key **<auth key>**"; nothing unredacted. Restarts at +1.1 s and +2.0 s; the next start after crash mode ended came 5 s after the previous restart ("program dev started"). O-T5-1 below. |
+| API-T5-SD | Stop during start | **Pass**, with an observation | Wrapper slowed by 3 s; On then Off 1 s later. The node finished the start, then "turned off · program stopped"; **no program left running**; the extension is Off. O-T5-2 below. |
+| API-T5-XSS | The page escapes tailnet-controlled names | **Pass** | A peer joined with the machine name `<img src=x onerror=window.__xss=1><b>evil</b>` (the program and the role pass it raw). The page's My machines shows it as **literal text**: no `img[src=x]`, no injected `<b>`, `window.__xss` undefined. The app window doesn't show it (no node there). |
+| API-T5-2N | Two nodes with the real extension | **Pass** | D1's embedded node and B (a built server) each installed the real extension from the test catalog and joined through their own guarded program (100.64.0.2, 100.64.0.4). Paired over the private network with a grant: both records hold the other's 100.64 address and machine, relation own. |
+| API-T5-17n | REQ-017 node side | **Pass** | B's extension Off (machine still online): D1 `peerNodeAvailability` → `unreachableReason: possiblyBlocked`; `privateNetwork.possiblyBlocked` = [B]. Notice above the extension's page: "normy-s MacBook Pro is online on your private network but doesn't answer AutoByteus. Your tailnet's access rules may block it." plus the advice "In the Tailscale admin console, under Access controls, let your machines reach each other."; B's row: "Not reachable. … may block it." Offline (testcontrol `AllOnline` off): `offline`, the list empty, no notice, the row "… is offline on your private network." Online and B On again: available, the list empty (an answer clears it). en and zh-CN texts are in the catalogs (`privateNetworkNodes.ts`). |
+| API-T5-17w | REQ-017 window side (controlled rows, classified only against the embedded node's machines) | **Moved to the T-6 round on e11b9b3545** | It needs a credentialed controlled row at a private address. This T-5 commit predates F-T6-01's fix, so the desktop can't connect one. A credential-less row shows Needs connecting and isn't classified, and a merged peer row stays at its loopback address with no Change address. e11b9b3545 contains both T-5's window code and the T-6 fix. |
+| API-T5-OU | §5 `openUrl`: Electron main repeats the check; never logged | **Pass** | `electronAPI.openExtensionPageUrl` with http, `javascript:`, `file:`, `data:` and a non-URL → `{opened: false}` each, and main logs "refused a link for private-network: only https links open" with no link. Not run: opening a real https link and the 3 s limit (they would open the owner's own browser); the bridge and `externalLinkIpc` specs cover them. |
+
+## Observations (not findings)
+
+- **O-T5-1:** a status action starts the program at once, outside the crash backoff (the third restart came 1.5 s after the second instead of 5 s). In a crash loop, the role's polling restarts faster than the backoff.
+- **O-T5-2:** after a stop during start, the Off extension still reports the message "Starting the network program…".
+- **O-T5-3:** an open Private Network page doesn't add a machine that joins while it is open. It appeared after reopening the page.
+- **O-T5-4 (T-6 area):** a paired peer's row reads "Teammate · you's node", which should probably be "your node".
+
+## Latest Authoritative Result (T-5)
+
+- Result: **Pass**. F-T5-01 is resolved on 4d9d0f7. Every remaining T-5 case passes. The REQ-017 window side is carried into the T-6 round on e11b9b3545 and reported there.
+
+
+---
 
 # Round 8 — slice T-6, fresh round after CR-T6-002/003/004 (7815fdf636): Fail
 

@@ -71,3 +71,10 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 14:18 | API-T6R-06/08 | Completed | Pass | revoked D2: row Needs connecting (code box, no Pair); a new code restores control |
 | 2026-11-30 14:20 | API-T6R-07 | Completed | **Fail** | F-T6-03: D2's window on B still shows raw "Received status code 401" (also after reload), no approved text |
 | 2026-11-30 14:24 | T-6 round 8 | Stopped | — | at the Fail; instances, stack and test network removed |
+| 2026-11-30 14:14 | API-T5-F01r/k | Completed | Pass | program 4d9d0f7, guarded: signIn after a refused key gives testcontrol's link and joins; refused then valid key joins; no Tailscale attempt (the guard stopped 36ff2d7's stray login) |
+| 2026-11-30 14:20 | API-T5-F01p | Completed | Pass | packaged desktop, real extension, guarded wrapper: key refused → Sign in instead → testcontrol link → joined |
+| 2026-11-30 14:21 | API-T5-CR/SD | Completed | Pass (O-T5-1/2) | crash restart with redaction and backoff; stop during start leaves no program |
+| 2026-11-30 14:25 | API-T5-XSS/2N | Completed | Pass | an HTML machine name shown as text; two nodes with the real extension, paired over the private network |
+| 2026-11-30 14:30 | API-T5-17n | Completed | Pass | REQ-017 node side: possiblyBlocked (notice + advice + row), offline, cleared |
+| 2026-11-30 14:32 | API-T5-OU | Completed | Pass | main refuses non-https links, never logs them |
+| 2026-11-30 14:34 | API-T5-17w | Moved | — | needs a controlled private-address row (F-T6-01 fix); run in the T-6 round on e11b9b3545 |

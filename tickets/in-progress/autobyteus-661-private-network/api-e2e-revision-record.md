@@ -16,6 +16,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-008 | Code reviewer, code-review-report-t6.md, CRR-019 (slice T-6, Manage Nodes) | IR-008, IR-008a, CRR-018, CRR-019 | Pass / 93% (T-7) | **Fail** (F-T6-01, F-T6-02; the rest preliminary) |
 | API-REV-009 | Code reviewer, code-review-report-t5.md, CRR-020/023/025/026 (slice T-5) | IR-009, IR-009a | Fail (T-6) | **Fail** (F-T5-01) |
 | API-REV-010 | Code reviewer, CRR-027 (T-6 fix CR-T6-002/003/004, 7815fdf636) | CRR-027 | Fail (T-6, API-REV-008) | **Fail** (F-T6-03) |
+| API-REV-011 | Code reviewer, CRR-030 (CR-T2-002, program 4d9d0f7), T-5 continued | CRR-028, CRR-030 | Fail (F-T5-01, API-REV-009) | **Pass** (window side → T-6 round) |
 
 ## Revision Entries
 
@@ -189,3 +190,18 @@ None (prior rounds passed).
   - Add node with a code at a private address.
 - **F-T6-02:** the row is resolved (Needs connecting with the code box, no Pair; a new code restores control). **Not resolved:** the revoked desktop's window on the node still shows the raw "Received status code 401" (also after a reload), with no approved text. That is **F-T6-03**.
 - Stopped at the Fail. Not run: the new behaviours (20 s timeout, `NODE_UNREACHABLE` causes, 5xx/timeout keep the credential) and the rest of T-6.
+
+### API-REV-011 — T-5 continued on program 4d9d0f7: Pass
+
+- Trigger: CRR-030.
+- **Disclosure recorded:** the Round 7 probe and page step sent a made-up key to login.tailscale.com (the program defect after `leave`). The guard now applies: a closed proxy for everything beyond this computer, testcontrol-only links, and any Tailscale-host attempt fails the probe.
+- **F-T5-01 resolved:** bare program, refused key then valid key, and the page flow.
+- Then, all Pass:
+  - crash restart, backoff and redaction;
+  - stop during start;
+  - name escaping;
+  - two nodes with the real extension;
+  - REQ-017 node side (possiblyBlocked, offline, cleared; notice and advice);
+  - main's https-only check, with the link never logged.
+- The REQ-017 window side needs a controlled private-address row, which needs F-T6-01's fix; it moves to the T-6 round on e11b9b3545.
+- Observations O-T5-1…4.
