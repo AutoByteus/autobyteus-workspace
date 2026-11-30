@@ -23,7 +23,9 @@ function Use-FreshState {
 
 function Invoke-Launcher([string[]]$LauncherArgs) {
   $watch = [Diagnostics.Stopwatch]::StartNew()
-  $output = & pwsh -NoProfile -ExecutionPolicy Bypass -File $launcher @LauncherArgs 2>&1 | Out-String
+  # The launcher throws on failure; the wrapper prints where (ScriptStackTrace) and exits 1, as the launcher's own run would.
+  $wrapper = 'param([string]$Launcher, [string[]]$Rest) try { & $Launcher @Rest; exit 0 } catch { Write-Output "$_"; Write-Output $_.ScriptStackTrace; exit 1 }'
+  $output = & pwsh -NoProfile -ExecutionPolicy Bypass -Command "& { $wrapper } -Launcher '$launcher' -Rest $(($LauncherArgs | ForEach-Object { "'$_'" }) -join ',')" 2>&1 | Out-String
   [pscustomobject]@{ Code = $LASTEXITCODE; Output = $output; Seconds = $watch.Elapsed.TotalSeconds }
 }
 
