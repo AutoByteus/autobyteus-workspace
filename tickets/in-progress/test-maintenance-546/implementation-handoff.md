@@ -14,7 +14,8 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`. Revision record: `implementation-revision-record.md`. Current revision: `IR-001`. Related solution revisions: `SR-001`, `SR-002`. Other revision types: `N/A`.
+- Implementation cycle: `Solution Revision`. Revision record: `implementation-revision-record.md`. Current revision: `IR-002`. Related solution revisions: `SR-001`, `SR-002`, `SR-003` (DEC-005, DEC-006). Other revision types: `N/A`.
+- IR-002 changes no code. It records the Solution Designer's decisions on IR-001's two open points (see Known And Owned Elsewhere).
 - No product source changed. Round A touched tests, probes, fixtures, the iOS icon set and TESTING.md only.
 - Commits:
   - `dc2d293742` (A1, A2)
@@ -29,7 +30,8 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
   - `bd05121281` (A12)
   - `f7edfc8d7d` (A14)
   - `1a02ea39db` (A13)
-  - then the documents commit
+  - `9b826a0d31` (ticket documents and evidence, IR-001)
+  - the IR-002 documents commit (SR-003 decisions)
 
 ### The two new failures (DEC-004): both test drift, no product defect
 
@@ -98,7 +100,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
   - B-002: Space activates a Team row like Enter, opening it and never collapsing it (`activateRow`). Two temporary diagnostic runs showed the row keys stay stable.
   - B-005: the hub's stream announces changes as `run_tree_changed`.
 - **Large-hub probe (seeded with 12 Teams):** S-API, S-001..S-003, S-ROWS, L-001..L-009, L-011, L-005, L-006, L-012 and L-007 pass. L-002 now expects no reload of an opened copy after a delegation on its hub, since the copy is its own run.
-- **L-010 fails:** a cold open of a copy whose conversation is 2.3 MB issues the projection and file-changes requests twice. It reproduces at load ~38. This is a possible product defect (FU-004, below).
+- **L-010 fails:** a cold open of a copy whose conversation is 2.3 MB issues the projection and file-changes requests twice. It reproduces at load ~38. This is a product defect (FU-004). Per DEC-005, Round C owns it (REQ-014), and L-010 stays failing here, not loosened.
 - Neither probe was retired.
 
 **A13: file-preview probe**
@@ -108,7 +110,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
   - the Org's tree rows, with the delegated Team copy, are answered from the fixture (`runTree`);
   - a start that fails, or SIGINT/SIGTERM (also while the start is still running), stops the probe's instance. A forced stop left none (AC-006).
 - **Not done:** N-001..N-009 do not pass. The probe opens the copy as an Org member (`rootSubjectKind=agent_org&memberAddress=/team/lead`). Since autobyteus-461 a copy opens as its own Team run (`teamRunOpenCoordinator`: resume config plus member hydration), which the probe does not fake. N-001 times out; the app asked only `GetAgentOrgRunInspection` and `GetAgentOrgRootHistory`.
-- Making it pass means rebuilding the probe's journey around that open, beyond the design's three named changes. I stopped there; see Open Points.
+- Making it pass means rebuilding the probe's journey around that open, which is beyond the design's three named changes. Per DEC-006, Round B owns the rebuild (REQ-015). Round A keeps the three repairs above.
 
 **A14: SIR-002**
 
@@ -122,11 +124,14 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
 - **RSW-01:** passed unchanged.
 - **WEB-002:** update checks read the head through git `ls-refs` on github.com since autobyteus-627. The fixture emulated only the REST API and codeload, so the check went to the real github.com. The fixture now answers `ls-refs`; all 8 cases pass.
 
-## Open Points For The Solution Designer
+## Known And Owned Elsewhere (SR-003)
 
-1. **FU-004, a possible product defect (DEC-004):** a cold open of a delegated Team member loads its conversation twice. This is large-hub L-010, against the delegated-copies-slow-open requirement of one projection and one artifact request per open. I did not change the product or loosen the probe. Your decision: a prerequisite, a fix in Round C, or a follow-up.
-2. **A13 is partly done:** the probe's journey needs rebuilding around opening a copy as its own Team run. Decide whether that is in this ticket (a later round) or a follow-up.
-3. **Follow-ups in `follow-ups.md`:**
+The Solution Designer decided IR-001's two open points (`requirements-doc.md` DEC-005 and DEC-006):
+
+1. **L-010, a product defect (DEC-005 → Round C, REQ-014):** a cold open of a delegated Team member loads its conversation twice. Round C fixes it, finding the cause first. It is not a prerequisite. In Round A the product is unchanged, and L-010 stays failing, not loosened. Expect large-hub L-010 to fail on this branch.
+2. **A13 journey (DEC-006 → Round B, REQ-015):** rebuilding the journey so the copy opens as its own Team run moves to Round B. Round A keeps the three repairs: fixture loading, tree rows, and stopping the instance on every exit path. Expect N-001..N-009 to fail on this branch. "A forced crash leaves no instance" holds.
+
+**Follow-ups in `follow-ups.md`:**
    - FU-001: the TPS browser probe's stream doesn't connect;
    - FU-002: the stale `runsInContainer` comment;
    - FU-003: `task-closure-tree-probe` reads the old `collaboration/` path.
@@ -134,7 +139,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
 ## Routing Classification (Mandatory)
 
 - `Medium` / `Low` (design-spec): `Confirmed`. No product change was made.
-- Selected route: `Solution Designer`, because of open points 1 and 2: a possible product defect (DEC-004) and an item whose fix goes beyond its design. Lightweight self-review: `Yes`.
+- Selected route: `API/E2E` (direct route, Small/Medium + Low). IR-001 first went to the Solution Designer for DEC-004. Its decisions (SR-003) leave Round A's scope unchanged. Lightweight self-review: `Yes`.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -144,7 +149,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
 | REQ-003 / AC-003 | A3 | both suites exclude `episodic/`; TESTING.md rule |
 | REQ-004 / AC-004 | A4, A5, A6 | pass under synthetic load; label helper used; root-only cases skip for uid 0 |
 | REQ-005 / AC-005 | A7, A8 | registry names; icon checks green |
-| REQ-006 / AC-006 | A12–A15 | default-collapse 7/7; large-hub all but L-010 (FU-004); SIR-002 pass; IP-03, RSW-01 and WEB-002 pass; file-preview: forced crash leaves no instance, journey not yet passing |
+| REQ-006 / AC-006 | A12–A15 | default-collapse 7/7; large-hub all but L-010 (Round C, REQ-014); SIR-002 pass; IP-03, RSW-01 and WEB-002 pass; file-preview: forced crash leaves no instance, journey N-001..N-009 owned by Round B (REQ-015) |
 | REQ-007 / AC-007 | A10 | 12/12 files pass; ledger or recorded reason |
 | REQ-008 / AC-008 | A11 | guard module with spec; TESTING.md rule |
 
@@ -179,8 +184,8 @@ Evidence: `tickets/in-progress/test-maintenance-546/evidence/IMP-A*.log`.
 | IMP-A9 | restart-reminder built server | A9 | RR-10 | AC-002 | Pass; RR-11 skipped | `IMP-A9-restart-reminder.log` | `Tests  8 passed \| 4 skipped (12)` |
 | IMP-A10 | the 12 migration files, gated, clean env; before, per file, final | base / A10 | ledgers | AC-007 | Pass | `IMP-A10-migration-ledger.log` | before `1 failed \| 29 passed`; final `Test Files  12 passed (12)`, `Tests  30 passed (30)` |
 | IMP-A11 | case-ID spec; probe with planted duplicates | A11 | guard | AC-008 | Pass | `IMP-A11-phone-case-ids.log` | `duplicate case IDs MSP-01 (…); MSP-546-1 (…)`, `exit=1` |
-| IMP-A12 | default-collapse probe; large-hub seed + `--live` measures | A12 | probes | AC-006 | collapse Pass; large-hub all but L-010 | `IMP-A12-default-collapse-probe.log`, `IMP-A12-large-hub-probe.log` | collapse run 4 all `Pass`; `L-012 Pass`; `L-010 Fail: Unexpected requests`, `{"GetTeamMemberRunProjection": 2, "GetTeamMemberFileChanges": 2}` |
-| IMP-A13 | file-preview probe on the packaged build; forced stop | A13 | probe | AC-006 | Partly | `IMP-A13-file-preview-probe.log` | `running after: []`; N-001 Fail (journey) |
+| IMP-A12 | default-collapse probe; large-hub seed + `--live` measures | A12 | probes | AC-006 | collapse Pass; large-hub all but L-010 (known, Round C) | `IMP-A12-default-collapse-probe.log`, `IMP-A12-large-hub-probe.log` | collapse run 4 all `Pass`; `L-012 Pass`; `L-010 Fail: Unexpected requests`, `{"GetTeamMemberRunProjection": 2, "GetTeamMemberFileChanges": 2}` |
+| IMP-A13 | file-preview probe on the packaged build; forced stop | A13 | probe | AC-006 | Round A repairs Pass; journey known (Round B) | `IMP-A13-file-preview-probe.log` | `running after: []`; N-001 Fail (journey, REQ-015) |
 | IMP-A14 | SIR-002 via delegated-launch-defaults | A14 | cases | AC-006 | Pass | `IMP-A14-sir-002.log` | run 4 `SIR-002 Pass` |
 | IMP-A15 | internal-agents, runtime-switch, github-skill-sources probes | A15 | probes | AC-006 | Pass | `IMP-A15-browser-probes.log` | `Pass IP-03`; `RSW-01 Pass`; `WEB-002-check-cancel: Pass` |
 | IMP-TC | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | final | all TS | — | Pass | this table | server `(baseline 972 in 299 files)` PASS; web `(baseline 85 in 35 files)` PASS |

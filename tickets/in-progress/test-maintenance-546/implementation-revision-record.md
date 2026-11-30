@@ -8,6 +8,8 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `handoff-implementation-round-a.md`, SR-002 (Round A, direct route) | N/A | `Initial Baseline` | SR-001, SR-002; ARCH-REV N/A; CRR N/A; API-REV N/A; DR N/A | A1–A15 done or recorded; A1 and A2 were test drift (no product defect); one possible product defect found (FU-004, large-hub L-010) → Solution Designer |
 
+| IR-002 | Solution Designer, SR-003 decisions (DEC-005, DEC-006) on IR-001's open points | N/A | `Solution Revision` | SR-003 | No code change; L-010 known and owned by Round C (REQ-014); A13 journey known and owned by Round B (REQ-015); Round A → API/E2E |
+
 ## Revision Entries
 
 ### IR-001 — Round A: test, probe, fixture and asset items A1–A15
@@ -25,3 +27,18 @@ The current code and `implementation-handoff.md` are the authority. This record 
 - Local validation and result: per item (IMP-A1 … IMP-A15) in the handoff's Checks Run.
 - Next recipient or routing: `get_handoff_rules`. FU-004 is a possible product defect (DEC-004), so the result goes to the Solution Designer.
 - Remaining limitations or risks: L-010 (FU-004) open; RR-11 skipped (needs a pre-526 build); the root-skip cases not run as root.
+
+### IR-002 — SR-003 decisions on IR-001's open points
+
+- Triggering role, report path, and round: Solution Designer, `solution-revision-record.md` SR-003 (`requirements-doc.md` DEC-005, DEC-006), Round A, implementation round 2.
+- Triggering finding IDs: N/A (IR-001's open points: FU-004 and A13).
+- Classification: `Solution Revision`
+- Prior authoritative result: IR-001 (`9b826a0d31` and earlier).
+- Current authoritative result: the same code. `implementation-handoff.md` § Known And Owned Elsewhere.
+- Related solution revision IDs: `SR-003`.
+- Why this revision is recorded: the open points are decided. L-010 is a product defect owned by Round C (REQ-014), with the cause found first; it stays failing and is not loosened. The A13 journey rebuild is owned by Round B (REQ-015); Round A keeps the three repairs.
+- Approved behavior or requirement IDs affected: REQ-014 and REQ-015 (new, other rounds). Round A's REQ-002..REQ-008 are unchanged.
+- Implementation delta: none in code. FU-004 in `follow-ups.md` is marked as taken into the ticket (REQ-014).
+- Local validation and result: unchanged from IR-001.
+- Next recipient or routing: `get_handoff_rules`, Medium/Low direct route → `/api_e2e_engineer`.
+- Remaining limitations or risks: L-010 and N-001..N-009 fail on this branch by decision; RR-11 skipped (needs a pre-526 build); the root-skip cases not run as root.

@@ -64,6 +64,8 @@ Every blocking finding must cite a REQ/AC here; new product behavior is a `Requi
 | REQ-010 | A Team view's accepted SEND_MESSAGE gets `AGENT_COMMAND_ACK` after its summary is recorded, as the Org stream does, and the client waits for it | 7 | Must (Round C, product) |
 | REQ-011 | A Codex run that never had a turn starts a fresh thread at activation without the lost-session renewal line | 11 | Must (Round C, product; reproduce first) |
 | REQ-012 | `task-copy-idle-lifetime` under load: cause found from the frame order and fixed by cause; the founder told which | 15 | Must (Round C) |
+| REQ-014 | Opening a delegated Team copy's member loads its conversation once: one `GetTeamMemberRunProjection` and one `GetTeamMemberFileChanges` per open (large-runs-load-less; large-hub probe L-010) | FU-004 (found in Round A) | Must (Round C, product defect) |
+| REQ-015 | The file-preview probe's journey opens the copy as its own Team run (resume config and member hydration since 461), and N-001..N-009 pass | 5 (rest of A13) | Must (Round B) |
 | REQ-013 | Live Codex restart probes RUN-X-CODEX-TERM/KILL run on isolated data; pass or fail with evidence; a failure opens a bug Task | 18 | Should (Round C, last) |
 
 ## Acceptance Criteria
@@ -84,7 +86,9 @@ Every blocking finding must cite a REQ/AC here; new product behavior is a `Requi
 
 | Decision ID | Question | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- |
-| DEC-001 | Rounds | Smallest and safest first: **Round A** test-only and probe items (REQ-001..008, items 2–6, 8–10, 12–14, 16, 17 and the 500 FUs); **Round B** item 1 alone (55 files); **Round C** product items 7, 11 and the live items 15, 18. Each round its own branch and delivery | Solution Designer | Decided |
+| DEC-001 | Rounds | Smallest and safest first: **Round A** test-only and probe items (REQ-001..008, items 2–6, 8–10, 12–14, 16, 17 and the 500 FUs); **Round B** item 1 (55 files) and the rest of A13 (REQ-015, DEC-006); **Round C** product items 7, 11, L-010 (REQ-014, DEC-005) and the live items 15, 18. Each round its own branch and delivery | Solution Designer | Decided |
 | DEC-002 | FU-500-13: write a pending catalog refresh on stop? | The catalog is derived and the start pass rebuilds it by design; writing on stop adds shutdown work and a new failure point for no user gain. Keep `stop()` dropping the pending refresh; tests treat `memory/episodic/` as derived (REQ-003) | Solution Designer | Decided |
 | DEC-003 | Items 7 and 11 change the product | The Task names both as small product changes and asks to say so in the report; both make existing behavior consistent (Team ACK as Org; no false "session lost" line); no visible new behavior | Solution Designer | Decided |
+| DEC-005 | L-010: a Team copy's member opened on a fresh page loads its conversation twice (Round A, FU-004) | A real product defect against the one-projection-per-open requirement (large-runs-load-less), reproduced at load ~38; the Task allows fixing a real defect once said; it belongs with the other product items: **Round C** (REQ-014), cause first. Round A keeps L-010 failing (not loosened) and records it | Solution Designer | Decided 2026-11-30 |
+| DEC-006 | A13: the file-preview probe needs its journey rebuilt (a copy opens as its own Team run since 461) | More than the three repairs Round A designed; the same area as item 1 (test callers to product paths): **Round B** (REQ-015). Round A keeps the fixture, tree-row and instance-stop repairs | Solution Designer | Decided 2026-11-30 |
 | DEC-004 | The request-origin 403 and OT-1 | Unknown cause; Round A finds it first; if it is a product defect, the implementation reports it and the Solution Designer decides or asks before the product changes | Solution Designer | Decided |
