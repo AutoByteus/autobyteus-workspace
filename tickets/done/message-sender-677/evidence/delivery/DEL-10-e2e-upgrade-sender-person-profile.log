@@ -1,0 +1,16 @@
+### e2e-upgrade-and-sender: cenv MESSAGE_SENDER_UPGRADE_BASE_APP=/tmp/api677/base/autobyteus-server-ts/dist/app.js pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration tests/e2e/person-profile --no-watch
+ ✓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests) 23108ms
+     ✓ UP-001: this build's first start converts the released runs, keeps every other byte, leaves no backup, and reads them back as notices and as alpha's owner; a second start changes nothing  6319ms
+     ✓ UP-002: a rewrite that cannot write (a read-only run folder) fails the attempt, leaves the file byte-identical and keeps its copy; the next start converts it and leaves no backup; a third start changes nothing  5858ms
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (4 tests) 14924ms
+     ✓ MS-E2E-001: a delegated agent run opens with a New task notice (on opening and read back), never a user message; the model still reads the packet  642ms
+     ✓ MS-E2E-002: a delegated Team's coordinator records and reads back a New task notice, and is no member input on the Team stream; the model still reads the packet  2159ms
+     ✓ MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading  3704ms
+     ✓ MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing  6176ms
+ ✓ tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts (2 tests) 6156ms
+     ✓ PA-E2E-001: an uploaded picture is saved, read back, kept in person-profile.json, served with its bytes and kept over a restart; '' and a definition-avatar address clear it  2046ms
+     ✓ PA-E2E-002: with a picture set, an agent's turn never carries its address: not to the model, not on the stream, not in the run's memory or work journal  1838ms
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+   Duration  45.08s (transform 107ms, setup 108ms, import 121ms, tests 44.19s, environment 0ms)
+exit 0

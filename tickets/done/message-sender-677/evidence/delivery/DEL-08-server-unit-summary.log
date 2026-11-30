@@ -1,0 +1,7 @@
+### server-unit: pnpm -C autobyteus-server-ts test:unit
+15:55  up 9 days,  2:13, 9 users, load averages: 45.80 60.41 75.55
+ Test Files  1122 passed | 5 skipped (1127)
+      Tests  9323 passed | 9 skipped (9332)
+   Start at  15:55:39
+   Duration  1298.37s (transform 39.93s, setup 42.33s, import 721.09s, tests 396.52s, environment 1.11s)
+exit 0

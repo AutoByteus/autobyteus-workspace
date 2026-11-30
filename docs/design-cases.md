@@ -491,7 +491,7 @@ Principle 1 (trace through the real path) and design case 21's lesson (check the
 - **The fix (autobyteus-677):**
   - the packet uses the generic "present as notice" (autobyteus-646), recorded and streamed as a notice on every path;
   - a peer owner's message gets a structured sender;
-  - read-time rules beside each text's one owner cover runs stored before.
+  - a one-time startup migration (`20261130_message_sender_marks`) converts the runs stored before, so the readers hold no rule for the old shapes (SR-003, the founder's decision; the first design's read-time rules were dropped).
 - **Why it mattered:** the founder's main workflow is delegation. The ticket that made the product "more human" put his face on agents' words.
 - **Notice it by:** a design that attaches a person's identity to "every row of kind X". Open a rendered run of each way that kind is produced (the person, a delegation, a platform input, another node), live and read back, before deciding what the kind means.
 

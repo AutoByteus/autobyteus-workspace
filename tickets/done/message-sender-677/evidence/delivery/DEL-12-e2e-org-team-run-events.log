@@ -1,0 +1,16 @@
+### e2e-org-team: cenv RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/message-sender-677/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-org-runs tests/e2e/agent-team-runs tests/e2e/r
+### e2e-org-team: cenv RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/message-sender-677/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-org-runs tests/e2e/agent-team-runs tests/e2e/run-events --no-watch
+ ✓ tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts (12 tests) 45439ms
+ ✓ tests/e2e/agent-org-runs/org-container-package.e2e.test.ts (14 tests) 37715ms
+ ✓ tests/e2e/agent-team-runs/team-run-config-graphql.e2e.test.ts (7 tests) 18939ms
+ ✓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts (6 tests) 5832ms
+ ✓ tests/e2e/agent-org-runs/scoped-org-history-graphql.e2e.test.ts (1 test) 5243ms
+ ✓ tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts (1 test) 4738ms
+ ✓ tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts (1 test) 2731ms
+ ✓ tests/e2e/agent-team-runs/task-delegation-api-surface.e2e.test.ts (3 tests) 371ms
+ ↓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests | 2 skipped)
+ Test Files  8 passed | 2 skipped (10)
+      Tests  45 passed | 14 skipped (59)
+   Duration  145.53s (transform 10.05s, setup 328ms, import 22.68s, tests 121.01s, environment 1ms)
+exit 0

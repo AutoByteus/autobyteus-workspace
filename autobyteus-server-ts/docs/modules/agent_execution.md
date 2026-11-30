@@ -994,8 +994,10 @@ runtimes, agent memory records system notices from an allow-list of senders as
 Grok provider-turn notices (`system.grok_provider_turn`, see
 [Grok Build Runtime](./grok_build_runtime.md#turns-grok-starts-itself)), skill
 update notices (`system.skill_update_notifier`, see
-[Skill Update Notices](./skill_update_notices.md)) and tool list notices
-(`system.tool_list_update_notifier`, see [Tool List Updates](./tool_list_updates.md)). Run-history replay shows
+[Skill Update Notices](./skill_update_notices.md)), tool list notices
+(`system.tool_list_update_notifier`, see [Tool List Updates](./tool_list_updates.md)) and a
+delegation's work packet (`system.task_delegation`, the delegated run's "New task" notice, see
+[Agent Memory](./agent_memory.md#who-wrote-an-input-autobyteus-677)). Run-history replay shows
 them in the conversation.
 
 The registry also owns the live Background Tasks view. A task enters it when the

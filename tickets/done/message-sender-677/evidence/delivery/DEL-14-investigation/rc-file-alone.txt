@@ -1,0 +1,6 @@
+### rc-file-alone
+ FAIL  tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts > Remote collaboration slice 1 between two real server processes (scripted AGY runtime, capturing proxies) > RC-50 565 AC-004/AC-005/AC-006, REQ-005/REQ-006: an own list and a Team member's list over 50 messages load in pages of 50, newest f
+AssertionError: newest first: expected [ 'PAGE-54', 'PAGE-55', 'PAGE-53' ] to deeply equal [ 'PAGE-55', 'PAGE-54', 'PAGE-53' ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 61 passed (62)
+   Duration  880.89s (transform 672ms, setup 231ms, import 663ms, tests 879.05s, environment 0ms)

@@ -1,0 +1,15 @@
+### contract-agent-presentation: pnpm -C autobyteus-agent-presentation-contracts test
+# tests 24
+# pass 24
+# fail 0
+exit 0
+### contract-collaboration-stream: pnpm -C autobyteus-collaboration-stream-contracts test
+# tests 40
+# pass 40
+# fail 0
+exit 0
+### contract-team-stream: pnpm -C autobyteus-team-stream-contracts test
+# tests 14
+# pass 14
+# fail 0
+exit 0

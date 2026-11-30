@@ -1,0 +1,7 @@
+### autobyteus-ts-whole: cenv pnpm -C autobyteus-ts test
+15:52  up 9 days,  2:09, 9 users, load averages: 54.20 69.84 81.84
+ Test Files  403 passed | 28 skipped (431)
+      Tests  2511 passed | 111 skipped (2622)
+   Start at  15:52:05
+   Duration  212.58s (transform 16.68s, setup 18.09s, import 150.41s, tests 413.48s, environment 62ms)
+exit 0
