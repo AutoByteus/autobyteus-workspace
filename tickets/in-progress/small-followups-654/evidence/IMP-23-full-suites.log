@@ -1,0 +1,58 @@
+# IMP-23 the full suites at the branch head
+# commit: 23a10a9f38
+# environment: macOS 26.5.2, node v22.23.1; shared machine (other sessions' test runs)
+# date: 2026-11-30T09:25:57Z
+## server-typecheck: pnpm -C autobyteus-server-ts typecheck
+   exit 0, 121s
+   [typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+   [typecheck] PASS
+## server-unit: pnpm -C autobyteus-server-ts exec vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude **/*.integration.test.ts
+   exit 1, 940s
+        × builds the busy-run message as a SYSTEM, notice-only platform message without a native auto-notification 6ms
+        × is a notice-only SYSTEM input with the named message and dedupe keys 5ms
+    FAIL  tests/unit/restart-resume/restart-notice.test.ts > buildRestartNotice (the wake) > is a notice-only SYSTEM input with the named message and dedupe keys
+    FAIL  tests/unit/skill-update-notices/skill-update-notice-parts.test.ts > skill update notice text and message > builds the busy-run message as a SYSTEM, notice-only platform message without a native auto-notification
+    Test Files  2 failed | 1114 passed | 5 skipped (1121)
+         Tests  2 failed | 9301 passed | 9 skipped (9312)
+## server-integration: bash -c pnpm -C autobyteus-server-ts test:integration:prepare && pnpm -C autobyteus-server-ts test:integration
+   exit 0, 285s
+    Test Files  93 passed | 21 skipped (114)
+         Tests  532 passed | 71 skipped (603)
+## ts-all: pnpm -C autobyteus-ts exec vitest run
+   exit 1, 230s
+        × returns fast/empty/comment-only/nonzero commands and retires their anchors after the call 5454ms
+        × runs two agents concurrently and executes tool calls 20753ms
+        × ingests tool calls/results and follow-up responses 20011ms
+        × uses native LM Studio tool calling to create a realistic nested workspace fixture 120366ms
+        × executes a tool call end-to-end for a single agent 120183ms
+    FAIL  tests/integration/agent/agent-dual-flow.test.ts > Agent dual-flow integration (LM Studio native tool calling) > runs two agents concurrently and executes tool calls
+    FAIL  tests/integration/agent/agent-single-flow.test.ts > Agent single-flow integration (LM Studio) > executes a tool call end-to-end for a single agent
+    FAIL  tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts > LM Studio single-agent run_bash flow > uses native LM Studio tool calling to create a realistic nested workspace fixture
+    FAIL  tests/integration/agent/memory-tool-call-flow.test.ts > Memory tool call flow (LM Studio) > ingests tool calls/results and follow-up responses
+    FAIL  tests/unit/tools/terminal/command-execution/native-command-process-scope.test.ts > NativeCommandProcessScope > returns fast/empty/comment-only/nonzero commands and retires their anchors after the call
+    Test Files  5 failed | 404 passed | 23 skipped (432)
+         Tests  5 failed | 2521 passed | 106 skipped (2632)
+## web-typecheck: pnpm -C autobyteus-web typecheck
+   exit 1, 103s
+   [typecheck] production errors: 0; test-file errors: 86 in 36 files (baseline 85 in 35 files)
+   [typecheck] FAIL: fix the new type errors in the test files above
+## web-guards: bash -c pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals && pnpm -C autobyteus-web icons:check && pnpm -C autobyteus-web codegen:check
+   exit 0, 33s
+   [guard:web-boundary] Passed.
+   [guard:localization-boundary] Passed.
+   [audit:localization-literals] Passed with zero unresolved findings.
+   [icons] the bundle is current.
+   > autobyteus@1.5.15-beta.4 codegen:check /Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web
+   > node ./scripts/codegen-local.mjs --check
+   [STARTED] Generate to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/codegen-local-bLRGVa/graphql.ts
+   [SUCCESS] Generate to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/codegen-local-bLRGVa/graphql.ts
+## web-nuxt: pnpm -C autobyteus-web test:nuxt
+   exit 0, 673s
+    Test Files  822 passed (822)
+         Tests  6423 passed | 2 skipped (6425)
+## done 2026-11-30T10:05:42Z
+## follow-up on the red steps (2026-11-30)
+   server-unit: the 2 failures were expected values of readPlatformInputPreface, which now always carries recordAsNotice (I1); updated to `recordAsNotice: true` (these notices keep their row) -> restart-notice.test.ts, skill-update-notice-parts.test.ts `Tests 31 passed (31)`
+   web-typecheck: the new M fixture page lacked `updatedAt` on a CompactionActivity; added -> `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, PASS
+   ts-all, native-command-process-scope.test.ts: a timing case under the full parallel run; alone 3 of 3 `Tests 10 passed (10)`
+   ts-all, the 4 LM Studio suites (agent-dual-flow, agent-single-flow, lmstudio-single-agent-run-bash-flow, memory-tool-call-flow): they run when LMSTUDIO_HOSTS is set, and here ran in parallel against the machine's LM Studio (TESTING.md: one local-model run at a time) with 20 s timeouts while models loaded just in time. memory-tool-call-flow alone with gemma-4-26b: cold `Test timed out in 20000ms` (the model loading), warm `Tests 1 passed (1)`. Models my runs loaded (qwen3.6-35b-a3b, gemma-4-26b-a4b) were unloaded afterwards.
