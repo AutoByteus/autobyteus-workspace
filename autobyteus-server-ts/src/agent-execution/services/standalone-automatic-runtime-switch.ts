@@ -43,7 +43,8 @@ const validationReason = (result: RunModelSelectionValidationResult): string => 
  * The automatic switch of a standalone Agent run (autobyteus-646 R-11), not the person's Settings Save: its own checks
  * and texts, then the commit primitive (`commitRunRuntimeSwitch`) writing the new launch with its pending switch and
  * cause. Run by the standalone lifecycle in the run's transition lane. Every run the node runs may switch this way, a
- * run another node delegated here included (CM-10: its node owns it); `canSwitchRuntime` is the person's Settings rule.
+ * run another node delegated here included (CM-10: its node owns it). It does not read `canSwitchRuntime`, which is the
+ * person's Settings rule.
  */
 export class StandaloneAutomaticRuntimeSwitch {
   constructor(private readonly deps: Readonly<{

@@ -206,7 +206,10 @@ A run a peer node delegated to this node (CM-10) is an ordinary eligible standal
 knows the delegator as its `delegator` endpoint (`RemoteRunLinks`), admits the work packet (the prepared
 host is activated, then the system task notification naming the delegator's node is posted), writes the
 first message to its own log, and shuts the host down after the idle grace period
-(`DelegatedRunIdleShutdown`); the next message restores it. A run that delegated to a peer has the
+(`DelegatedRunIdleShutdown`); the next message restores it. Once stopped, it changes its agent runtime
+and model from Settings on this node like any started run (`canSwitchRuntime`, autobyteus-18); the
+next message, from this node's user or from the delegating agent by run ID, makes the switch, and
+`delegatedFrom` is kept ([Run History](run_history.md#stopped-run-model-configuration)). A run that delegated to a peer has the
 peer's run in that delegation's Task entry (`nodeId`). See [Remote Collaboration](remote_collaboration.md).
 
 ## Known limits

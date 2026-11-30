@@ -131,7 +131,7 @@ export class StandaloneStoppedRunSelectionUpdater {
     if (input.runtimeKind !== metadata.runtimeKind && !canSwitchRuntime(metadata)) {
       return refused(this.result({
         outcome: "VALIDATION_FAILED",
-        message: "This run cannot change its agent runtime. Only a started standalone Agent run that no peer node started can.",
+        message: "This run cannot change its agent runtime. Only a started Agent run that no application or system feature owns can.",
         metadata,
         active: false,
         fieldErrors: [{ path: "runtimeKind", message: "The agent runtime of this run cannot be changed." }],

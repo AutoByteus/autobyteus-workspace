@@ -1,0 +1,137 @@
+# Case: API-05 negative control: PRS-01 against a dist built with the base (393eb49593) standalone-agent-run-eligibility.ts
+# Command: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_AGY_FAILURE_E2E=1 PEER_RUNTIME_SWITCH_E2E_EVIDENCE_DIR=<this folder> ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts --no-watch --reporter=verbose -t PRS-01 (evidence dir not set)
+# Commit: source 98cdf9395f (implementation 1b82e85896) + new test file (committed with this evidence)
+# Environment: Linux, Node v22.23.2, pnpm 10.28.2 (corepack), worktree root /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch
+# Date: 2026-11-30
+# ---
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ × tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts > a run a peer node delegated here switches its agent runtime like a local run (autobyteus-18) > PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha 937ms
+   → expected { …(4) } to match object { …(3) }
+(1 matching property omitted from actual)
+ ↓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts > a run a peer node delegated here switches its agent runtime like a local run (autobyteus-18) > PRS-02 (AC-004, REQ-003, Rule 10): back to the native runtime from beta's user after beta restarts, then Antigravity again; the reply reaches alpha and alpha still messages the run by run ID
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts > a run a peer node delegated here switches its agent runtime like a local run (autobyteus-18) > PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha
+AssertionError: expected { …(4) } to match object { …(3) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "currentModelIdentifier": "prs-native-32k:lmstudio@127.0.0.1:39475",
+    "modelListReadable": true,
+-   "unavailableReason": null,
++   "unavailableReason": "The current model's context capacity could not be verified. Its settings can still be edited.",
+  }
+
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:298:21
+    296|     const options = (await beta.gql("query($id:String!){agentRunModelO…
+    297|       { id: runId })).agentRunModelOptions as Json;
+    298|     expect(options).toMatchObject({ currentModelIdentifier: ids.native…
+       |                     ^
+    299|     expect((options.replacements as Json[]).map((entry) => entry.llmMo…
+    300|     const smallerSave = await save(runId, NATIVE, ids.nativeSmall);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 skipped (2)
+   Start at  22:23:28
+   Duration  46.42s (transform 115ms, setup 89ms, import 140ms, tests 4.24s, environment 0ms)
+
