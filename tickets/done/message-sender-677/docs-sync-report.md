@@ -6,6 +6,7 @@
 - Trigger: API-REV-002 `Pass` (96 %); test-code review CRR-004 `Pass`; source review CRR-001 `Pass`, CRR-002 `Fail` (CR-001: `peerOwnerNode` null in the ingest options broke 12 golden snapshots of autobyteus-ts), CRR-003 `Pass` (9.4/10); architecture review ARCH-REV-001 `Fail` (AR-001 to AR-003), ARCH-REV-002 `Pass`. `task_size` `Large`, `architectural_risk` `High`, route `Code Review` (reviewed).
 - Bootstrap base reference: `origin/personal` `a6fbab07eb`.
 - Integrated base reference used for docs sync: `origin/personal` `445f5f2c9f` (the base had moved 31 commits; merged as `72985c5ec1`, no conflict).
+- Later base refreshes (delivery's second and third, merged as `296c710bf8` and `52ecb32100`; `origin/personal` `918f75425c` and `393eb49593`): checked against the docs this ticket wrote or changed. The second base changed one of them, `autobyteus-web/docs/agent_execution_architecture.md` (two lines unrelated to this ticket: a send's restore wording and one action's description); the merge was clean and the ticket's sections stand, as does the clause added to `autobyteus-server-ts/docs/modules/agent_execution.md`, whose paragraph the second base also edited elsewhere. The third base (application configuration and the secret vault) changed no doc this ticket touches. No doc edit was needed.
 - Post-integration verification reference: `evidence/delivery/` on the ticket branch; the release/deployment report lists it.
 
 ## Why Docs Were Updated

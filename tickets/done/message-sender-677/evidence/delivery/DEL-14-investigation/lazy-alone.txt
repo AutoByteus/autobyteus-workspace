@@ -1,0 +1,6 @@
+✓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 skipped) 96083ms
+✓ in every root, a delegated copy starts only its coordinator; other members start on first work, through idle shutdown, DONE/reopen and a stopped root with a pre-fix saved tree  92581ms
+✓ Org root: a coordinator that cannot start fails delegate_task and starts no member (AC-004)  2729ms
+Test Files  1 passed (1)
+Tests  2 passed | 1 skipped (3)
+Duration  107.80s (transform 8.10s, setup 68ms, import 11.12s, tests 96.08s, environment 0ms)

@@ -6,7 +6,7 @@
 - Date: `2026-11-30`
 - Classification: `task_size: Large`, `architectural_risk: High`; route: reviewed (architecture review ARCH-REV-001 `Fail` (AR-001 to AR-003), ARCH-REV-002 `Pass`; source review CRR-001 `Pass`, CRR-002 `Fail` (CR-001), CRR-003 `Pass` (9.4/10); API/E2E `API-REV-001` `Fail` (F-1), `API-REV-002` `Pass`, final confidence 96 %, no category below 90 %; test-code review CRR-004 `Pass`).
 - Current Status: `Verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
-- Branch: `codex/message-sender-677`, base `origin/personal` `a6fbab07eb` at bootstrap; the base moved 31 commits before delivery and was merged (`72985c5ec1`, no conflict; `origin/personal` `445f5f2c9f`).
+- Branch: `codex/message-sender-677`, base `origin/personal` `a6fbab07eb` at bootstrap; the base moved 31 commits before delivery and was merged (`72985c5ec1`, no conflict; `origin/personal` `445f5f2c9f`), then twice more while delivery verified: `origin/personal` `918f75425c` (autobyteus-622) merged as `296c710bf8`, and `393eb49593` (autobyteus-37) merged as `52ecb32100`, both clean and without file overlap; the final tree is `52ecb32100` and was rerun by what the last base can reach (`evidence/delivery/DEL-18`).
 - Delivery rounds: `DR-001` delivered (`delivery-revision-record.md`).
 
 ## Delivery Summary
@@ -37,7 +37,7 @@
 - **Held notes (code reviewer, not findings):** C-2 (the conversion decodes a candidate file as UTF-8; an invalid byte sequence on an untouched line would be re-encoded; node never writes one, and a truncated line is invalid JSON and leaves the file untouched); C-3 (each candidate file is read whole; the largest measured is 42 MB).
 - **The event monitor's earlier trace pages show no notices** (FU-001, the implementation's, not urgent): a delegated task's notice is missing there, where the packet showed as a "You" row before.
 - **Not tested here:** signing, notarization, macOS x64, Windows, Linux and the Docker image (the release runners); a physical phone or the phone apps (headless Chrome stands in); a read of the founder's real data; live LM Studio tests (they run only when a local LM Studio is reachable; with one reachable, 4 autobyteus-ts live files fail, as the code reviewer saw — environment, not this change).
-- **Environment (outside this ticket):** the five Org-root e2e journeys and the intermittent RC-50 above (FU-003, FU-004).
+- **Environment (outside this ticket):** the five Org-root e2e journeys and the intermittent RC-50 above (FU-003, FU-004). Two more e2e cases (`TF-05`, `delegated-team-lazy-member-activation`) timed out once in a run at machine load 47 to 90 and pass at normal load, on the final tree too (`evidence/delivery/DEL-14-investigation/load-timeouts-second-refresh.txt`).
 
 ## Follow-ups
 

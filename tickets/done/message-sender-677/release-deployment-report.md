@@ -8,7 +8,7 @@ Finalize the verified ticket on `origin/personal`, without a release. The code r
 
 ## Project Release Guide
 
-- Release guide path and revision: `RELEASE.md` at the repository root, read from the merged branch (`origin/personal` `445f5f2c9f`; the ticket never changed it). Not created by this delivery.
+- Release guide path and revision: `RELEASE.md` at the repository root, read from the merged branch (`origin/personal` `445f5f2c9f`, and the same on `918f75425c` and `393eb49593`; the ticket never changed it). Not created by this delivery.
 - Deviations from the guide and why: `None`. The branch was behind the base, so the guide's refresh applied: delivery merged the base and reran by impact. It reran more than the guide asks, because the ticket changes autobyteus-ts, three contract packages with their tracked `dist/`, the server's message recording and replay, a startup migration, the web rows and the phone demo. No build-only release run was dispatched: the ticket changes no build step and no gate (RELEASE.md "Build-only release run"; DESIGN.md rule 12), and API/E2E ran the fresh-start release build of the contract packages' change (TESTING.md "Fresh-start build").
 - Proposed guide fixes, and whether the user agreed: `None`.
 
@@ -22,7 +22,7 @@ Finalize the verified ticket on `origin/personal`, without a release. The code r
 
 ## Delivery Round History
 
-- **DR-001.** The first and only round: the code reviewer's handoff after `CRR-004` `Pass`. The base had moved; delivery merged it and found ten e2e failures in two folders, none a defect of the ticket (FU-003, FU-004). No `Local Fix`, no request to another role.
+- **DR-001.** The first and only round: the code reviewer's handoff after `CRR-004` `Pass`. The base had moved; delivery merged it and found ten e2e failures in two folders, none a defect of the ticket (FU-003, FU-004). The base then moved twice more while delivery verified (autobyteus-622 with autobyteus-546 Round B, then autobyteus-37); each was merged and rerun ("Later Base Refreshes"), and the final tree is `52ecb32100`. No `Local Fix`, no request to another role.
 
 ## Initial Delivery Integration Refresh
 
@@ -55,6 +55,36 @@ Finalize the verified ticket on `origin/personal`, without a release. The code r
 
 Not run: the Electron suite (no Electron file changed), the browser and phone probes (API/E2E's API-002; no web source changed after them), the fresh-start release build (API/E2E's API-005 at `f05efb973a`: the contract packages' `src/` and `dist/` have not changed since; IR-002 changed only autobyteus-ts's native ingest and its spec; the base's changes are not build inputs of this ticket), the gated e2e of other tickets, the live LM Studio tests (they run only when a local LM Studio is reachable).
 
+## Later Base Refreshes
+
+The base moved twice more while delivery verified. Each time the branch was brought current by merge (`git merge --no-ff origin/personal`) and rerun by what the new base can reach. `RELEASE.md`, `TESTING.md` and `DESIGN.md` are the same on all three bases.
+
+| Refresh | `origin/personal` | What the base brought | Merge | Overlap with the ticket | Reruns |
+| --- | --- | --- | --- | --- | --- |
+| Second | `918f75425c` | autobyteus-546 Round B (the test-only `restoreAgentRun` and `agentRunCollaborationMemberProjection` GraphQL fields removed; `autobyteus-web/generated/graphql.ts` regenerated) and autobyteus-622 (Claude's Monitor and TaskStop built-ins): 14 commits, 5 server source files, about 50 test files, docs | `296c710bf8`, clean | none in code; one doc file in common, different lines (`docs-sync-report.md`) | `DEL-17` |
+| Third, the final tree | `393eb49593` | autobyteus-37 (application configuration and the secret vault): 82 files, the application SDK contracts, the engine and worker, the configuration service, the secret catalog, the Applications section of the web app (`autobyteus-web/package.json` gained one `test:e2e:application-configuration` script) | `52ecb32100`, clean | none | `DEL-18` |
+
+Rerun on the second base (`DEL-17`, at machine load 232 at the start, 47 to 90 in the e2e folders): both typechecks at baseline, `codegen:check` current, `check:contract-dist` `PASS`, both guards and the literal audit `Passed`, the demo coverage 8, the whole server unit suite `1122 passed \| 5 skipped` files and `9324 passed` tests, the integration suite `93 passed` files and `532 passed` tests, the build, the upgrade, sender and person-profile e2e 8, the migrations and run-history e2e 61, `remote-collaboration` `65 passed \| 1 skipped` (RC-50 passed), the whole web suite `827` files and `6413` tests, the demo build `exit 0` (267 operations). Two e2e cases timed out under that load (`TF-05`, and the Org scenario of `delegated-team-lazy-member-activation`); five Org-root journeys failed as in the first refresh (FU-003).
+
+Rerun on the third base, the final tree (`DEL-18`, at machine load 8 to 30):
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typechecks | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | `production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)`; `85 in 35 files (baseline 85 in 35 files)`, `exit 0` |
+| Generated types, contract dist, guards, audit, demo coverage | `codegen:check`; `check:contract-dist`; `guard:web-boundary`; `guard:localization-boundary`; `audit:localization-literals`; `mobileBuildChecks.spec.ts` | `current`; `PASS`; `Passed`; `Passed`; `Passed with zero unresolved findings`; `Tests 8 passed (8)` |
+| Whole server unit suite | `pnpm -C autobyteus-server-ts test:unit` | `Test Files 1126 passed \| 5 skipped (1131)`, `Tests 9368 passed \| 9 skipped (9377)` |
+| Whole server integration suite | `test:integration:prepare`; `test:integration` | `Test Files 95 passed \| 21 skipped (116)`, `Tests 546 passed \| 71 skipped (617)` |
+| Build, upgrade, sender and person-profile e2e | `pnpm -C autobyteus-server-ts build` (`exit 0`); `vitest run tests/e2e/agent-collaboration tests/e2e/person-profile` with `MESSAGE_SENDER_UPGRADE_BASE_APP` | `Tests 8 passed` (UP-001, UP-002 against API/E2E's built released base) |
+| Startup-migration and run-history e2e | `vitest run tests/e2e/app-data-migrations tests/e2e/run-history` | `Test Files 21 passed \| 3 skipped (24)`, `Tests 61 passed \| 3 skipped (64)` |
+| Org, Team and run-events e2e | `vitest run tests/e2e/agent-org-runs tests/e2e/agent-team-runs tests/e2e/run-events` | `Test Files 8 passed \| 2 skipped (10)`, `Tests 45 passed \| 14 skipped (59)` (`TF-05` passes) |
+| Projects e2e | `vitest run tests/e2e/projects` | `Test Files 5 failed \| 35 passed \| 2 skipped (42)`, `Tests 5 failed \| 179 passed \| 8 skipped (192)`: the five Org-root journeys of FU-003, with the assertion messages of the base build; `delegated-team-lazy-member-activation` passes in the folder and alone (`Tests 2 passed \| 1 skipped`) |
+| Whole web suite | `NUXT_TEST=true pnpm -C autobyteus-web test:nuxt --run` | `Test Files 831 passed (831)`, `Tests 6436 passed \| 2 skipped (6438)` |
+| Demo build | `pnpm -C autobyteus-web build:mobile-web --demo` | `The demo answers all 267 compiled operations (handled or listed as unreachable).`, `exit 0`; the generated `dist-mobile-demo/` was removed |
+
+Not rerun on the third base, with the reason: `remote-collaboration` (the base changes nothing of remote collaboration or message recording; 65 passed on the second base), the autobyteus-ts and contract-package suites (no file of theirs changed in either later base; the contract `dist/` check passes), the Electron suite (no Electron file changed), and the probes and release build of API/E2E (no web or contract source of this ticket changed after them).
+
+The two timeouts and their reruns are traced in `evidence/delivery/DEL-14-investigation/load-timeouts-second-refresh.txt`.
+
 ## Verification
 
 - Evidence judgement: `Sufficient`. API/E2E's cases each prove an acceptance criterion on its own surface:
@@ -64,8 +94,8 @@ Not run: the Electron suite (no Electron file changed), the browser and phone pr
   - AC-004: API-001 (UP-001, UP-002) and API-003 (MS-E2E-004), reproduced by delivery on its own build (`DEL-10`): data a released build wrote is converted in place at the first start, every other byte kept, no backup folder left, a failed rewrite restored and retried, a second start changing nothing.
   - AC-005: API-003 (674's PA-E2E-001, PA-E2E-002 and the architecture test), and `DEL-10`.
   - Repository suites: API-004 and API-006 (autobyteus-ts F-1 resolved), and delivery's `DEL-06` to `DEL-15`.
-- Opened by delivery: the execution coverage report, the upgrade e2e's header and receipt, the migration checklist, the code review's held notes C-2 and C-3, and the failure output of every e2e failure it traced.
-- Findings: none against this ticket. No `Local Fix`, no `Design Impact`, no `Requirement Gap`. FU-003 and FU-004 are follow-ups outside the ticket (failures on the base and a timing-dependent case).
+- Opened by delivery: the execution coverage report, the upgrade e2e's header and receipt, the migration checklist, the code review's held notes C-2 and C-3, and the failure output of every e2e failure it traced, in all three refreshes.
+- Findings: none against this ticket. No `Local Fix`, no `Design Impact`, no `Requirement Gap`. FU-003 and FU-004 are follow-ups outside the ticket (failures on the base and a timing-dependent case). Two more cases, `TF-05` and the Org scenario of `delegated-team-lazy-member-activation`, timed out once at machine load 47 to 90 and pass at normal load on the final tree: load-sensitive waits, not defects, and not new follow-ups (`DEL-14-investigation/load-timeouts-second-refresh.txt`).
 - Accepted unverified risks (`DEC-*`): none.
 - Needs the user's own check: no.
 
