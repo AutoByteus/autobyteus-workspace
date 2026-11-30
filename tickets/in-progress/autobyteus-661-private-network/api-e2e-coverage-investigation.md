@@ -198,3 +198,32 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 | An unknown caller on :8000 | a real network names every peer; covered by `handover_test` (never dialed) | No |
 | The new cmd test on Windows | not runnable on this Mac; vetted for windows; runs in CI at the next push | No |
 | The `unreachable` state (20 s grace) | needs the control to vanish for 20 s; judgment constant (C-04), PoC checks 2 and 8 | No |
+
+---
+
+# Round 4 — slice T-2, change after review (IR-006)
+
+- Trigger: `/code_reviewer`, CRR-010 (Targeted Delta, Pass); handoff `implementation-handoff-t2.md` § "Change after review".
+- **Commit under test: autobyteus-network 417ddfa** (e3192a4, 417ddfa on top of 4d0d80b).
+- Changed:
+  - `internal/membership/network.go`: `sharedBy` from `AltSharerUserID`, else the owner's account when the peer's DNS name is outside `CurrentTailnet.MagicDNSSuffix` (or the legacy field); no suffix, nothing shared;
+  - `cmd/autobyteus-network`: a build-tag constant, so an untagged build exits 1 before anything else;
+  - the README (`machines`, Privacy).
+- Node code is unchanged. It already had `mine = sharedBy === null && account === own`, now fed by the new `sharedBy`.
+
+## Planned Cases (IR-006)
+
+| Case ID | Criteria | Kind | Command Or Steps | Why |
+| --- | --- | --- | --- | --- |
+| API-T2-11 | repository checks | Existing Test | vet, gofmt, `go test ./...`, `-race` (cmd, membership) at 417ddfa | the guard must not break the tagged process tests (4d0d80b) |
+| API-T2-12 | three OSs | Existing (CI) | run 46359491043 | Windows run of the guard test and of 4d0d80b's process test |
+| API-T2-13 | FU-661-06 | Probe | `guard-checks.sh`: untagged `--version` / no flags / every flag; tagged `--version` / no flags | the guard comes first and does nothing else |
+| API-T2-14 | `sharedBy` | Probe | `shared-cases.mjs`: testcontrol `UpdateNode` gives B another tailnet's DNS name (the mark PoC 2a found); label boundary, letter case, back | testcontrol cannot share machines; the DNS name is exactly what the code reads |
+| API-T2-15 | DC-098 `mine` on the node | Probe | probe R-08 on two real servers | the node's Found with the real program's new output |
+
+## Not Tested (IR-006)
+
+| Behavior | Reason | User-only? |
+| --- | --- | --- |
+| A machine really shared from another tailnet | testcontrol has no sharing; PoC 2a read it on the founder's tailnet | No |
+| A tailnet without a MagicDNS suffix | testcontrol always sets one here; unit `TestSharedInNeedsAnotherTailnetsName` | No |

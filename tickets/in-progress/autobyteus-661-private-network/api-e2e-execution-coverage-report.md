@@ -1,6 +1,99 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 3, slice T-2** (below). Rounds 2 (T-4) and 1 (T-3) follow it unchanged.
+Latest result: **Round 4, slice T-2 change after review (IR-006)** (below). Rounds 3 (T-2), 2 (T-4) and 1 (T-3) follow it unchanged.
+
+# Round 4 — slice T-2, change after review (IR-006: "shared by", the log-upload guard)
+
+## Round
+
+- Coverage investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md) § Round 4.
+- Revision: `API-REV-005`; progress log [api-e2e-test-progress.md](api-e2e-test-progress.md).
+- Trigger: `/code_reviewer`, `code-review-report-t2.md` CRR-010 (Targeted Delta, Pass, no findings). Prior: API-REV-004 Pass 93%; its test review CRR-009 Pass.
+- **Commit under test: autobyteus-network 417ddfa** (e3192a4 + 417ddfa on top of API/E2E's 4d0d80b; pushed by implementation), in API/E2E's clone `/tmp/661-api/t2r/net`. Node side: built server at 303c81c92b (product unchanged since 1bd18104ff), clone `/tmp/661-api/clone6`.
+- Scope: only what IR-006 touches. These two changes:
+  - `machines` → `sharedBy` for a machine outside this tailnet's MagicDNS suffix;
+  - a build without `ts_omit_logtail` refuses to start.
+
+  Rerun around them: the whole Go suite (with the process tests), the CI run, and the whole-system probe.
+- Evidence: `evidence/api-e2e-t2-ir006/`. Probes: `probes/api-e2e-t2-ir006/`. The harness gained `/rename` (testcontrol `UpdateNode`) to give a machine another tailnet's DNS name.
+- Deviations: none. One error in my own probe (R-08, run 1) was fixed; it is recorded below.
+
+## Cases
+
+| Case ID | Criteria | Boundary | Command Or Steps | Env | Result | Evidence | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-T2-11 | repository checks with the change | the program's tests | `go vet ./...`; `gofmt -l .`; `go test ./... -count=1`; `go test -race ./cmd/... ./internal/membership/` | T2-ENV-1 at 417ddfa | Pass | in-session (all `ok`) | every package `ok`: `cmd` 18.7 s, including `TestReleaseBuildHasNoLogUpload`, `TestTheProcessAgainstTheTestNetwork` and `TestABuildWithLogUploadRefusesToStart`; race `ok` | the guard does not affect the tagged process tests |
+| API-T2-12 | CI on three OSs | runners | `gh run view 46359491043` | GitHub | Pass | — | windows-2022, macos-15, ubuntu-24.04 and "Build every platform" all ✓ | **closes Round 3's residual**: 4d0d80b's process test has now run on Windows |
+| API-T2-13 | FU-661-06 guard | the built binary | `guard-checks.sh` | T2-ENV-1 | Pass | `guard-checks.log` | untagged `--version`, no flags, every flag: "exit=1 stdout=[] … build with -tags ts_omit_logtail"; the state folder was not made; tagged `--version` exit 0 `dev`; tagged no flags exit 2 as before | the guard comes before flag checks and before any file or network action |
+| API-T2-14 | `sharedBy` for a shared-in machine | the built binary, separate testcontrol | `node shared-cases.mjs <net>` (S-01…S-07) | T2-ENV-1 (`ONLINE`) | Pass | `shared-run1.log` | "SUMMARY 7/7 pass" | details below |
+| API-T2-15 | DC-098 on the node: a shared-in machine is not `mine` | two real servers + the real program | probe R-01…R-08 (`pn-real-program.probe.e2e.test.ts`, R-08 new) | T2-ENV-1 (`ONLINE SAMEUSER`) + T2-ENV-2 | Pass | `real-run2.log` | "Tests  8 passed (8)" | run 1 (`real-run1.log`): R-08 timed out in my own test. Found lists only unpaired nodes, and R-05 had left A and B paired (the programs' log showed `sharedBy` set). Fixed by unpairing first; rerun on a fresh network. |
+
+### API-T2-14 (S-01…S-07, the built binary)
+
+| Case | Key observation |
+| --- | --- |
+| S-01 | under the own suffix (`abx-e2e-b.tail-scale.ts.net`): no `sharedBy` |
+| S-02 | renamed into `other-tailnet.ts.net`: `sharedBy: "user-2@fake-control.example.net"` (the owner's account); `id`, `ip`, `account`, `online` unchanged |
+| S-03 | the hand-over is unchanged (`"machine":"TESTCTRL00000001"` at B's node) |
+| S-04 | `…eviltail-scale.ts.net` (ends with the suffix text, not the label): shared — the `.` boundary holds |
+| S-05 | `ABX-E2E-B.Tail-Scale.TS.NET.`: not shared (letter case ignored) |
+| S-06 | back under the own suffix: `sharedBy` gone at the next `machines` |
+| S-07 | stdout only JSON lines; both exit 0 |
+
+### R-08 (two real servers)
+
+- Unpaired and Visible, A's Found has B `mine: true`.
+- B's machine is renamed into another tailnet. A's Found then gives `{address http://<B ip>:8000, mine: false, machine: {id, name, account: user-123@…, sharedBy: user-123@…}}`.
+- The account is the same owner's: `sharedBy` alone makes it not `mine`, which is DC-098's "shared by <account>".
+- Renamed back: `mine: true`, `sharedBy: null`.
+
+## Acceptance-Criteria Proof (IR-006)
+
+| Criterion | Critical | Proven By | Result | Note |
+| --- | --- | --- | --- | --- |
+| `sharedBy` set for a machine shared into the tailnet (no Tailscale flag; another tailnet's DNS name) | Yes | API-T2-14, `machines_test` (unit, reused) | Proven on testcontrol | the real reading of a shared machine is PoC 2a's (the handoff's evidence from the founder's tailnet) |
+| a shared-in machine is not `mine` in Found (DC-098) | Yes | API-T2-15 R-08 | Proven end to end | |
+| no suffix → nothing shared | — | `TestSharedInNeedsAnotherTailnetsName` (unit, reused) | Proven (unit) | testcontrol always has a suffix here |
+| FU-661-06: an untagged build refuses to start; tagged unchanged | Yes | API-T2-13, `TestABuildWithLogUploadRefusesToStart`, API-T2-11 | Proven | |
+| Round 3's cases unaffected | Yes | API-T2-11 (whole suite), R-01…R-07 | Proven | |
+
+## Validation Confidence Scorecard (IR-006 round)
+
+| Category | Final | Supports | Residual |
+| --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 95% | API-T2-11…15 | real sharing (PoC 2a) |
+| Changed-boundary execution directness | 96% | built binary; real nodes' Found | — |
+| Cross-boundary integration realism and mock gap | 91% | separate control, two programs, two nodes | a shared machine is simulated by its DNS name (exactly the mark the code reads) |
+| Environment, configuration, identity, and fixture fidelity | 90% | README builds, untagged build, clean node env | testcontrol accounts |
+| Failure, edge-case, lifecycle, and recovery evidence | 94% | suffix label boundary, letter case, back-and-forth, guard before any action | MagicDNS-less real tailnet: unit only |
+| Durable regression coverage quality and relevance | 92% | implementation's guard and shared-in unit tests, my process tests, Windows CI | the whole-system probe stays a probe (home: T-5) |
+
+- **Final: 93%** (average of six applicable categories; user surface N/A). Every critical criterion proven: `Yes`. No category below 90%.
+
+## Durable Coverage Changed (IR-006 round)
+
+- None by API/E2E. Implementation added `logupload_guard_test.go`, `TestSharedInNeedsAnotherTailnetsName` and a shared-in `machines_test` case (reviewed at CRR-010). API/E2E's 4d0d80b tests ran unchanged and pass.
+
+## Observations (not findings)
+
+- **O-5:** machines whose DNS names are outside the tailnet's suffix but are not shared machines also get `sharedBy`. One possible example is Tailscale's Mullvad exit nodes, named under `mullvad.ts.net` (unverified). They were already in `machines` if they have a 100.x address. Found asks them on :8000 and leaves them out when no node answers, so nothing visible changes. PoC 2a could look whether the founder's tailnet has such peers.
+- **O-1 (open, for delivery's doc sync):** the README's "caller's private IPv4" wording.
+
+## Temporary Methods And Cleanup (IR-006 round)
+
+| Item | Cleanup | Result |
+| --- | --- | --- |
+| testcontrol processes `t2r/tn1…tn3` | stop files | stopped |
+| clones `/tmp/661-api/t2r/net`, `/tmp/661-api/clone6` | removed after the round | removed |
+
+## Latest Authoritative Result (IR-006 round)
+
+- Result: `Pass`, 93%.
+- Next recipient: `/code_reviewer` (no new test code from API/E2E this round; the probe's R-08 is evidence, not durable).
+- Residual risks: real sharing, `Online`, ACLs and Tailscale's service (PoC 2a); O-5; tsnet pin v1.106.1.
+
+---
+
 
 # Round 3 — slice T-2 (the AutoByteus Network program)
 

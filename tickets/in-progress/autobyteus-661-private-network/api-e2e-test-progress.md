@@ -37,3 +37,8 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-27 15:33 | API-T2-05 | Completed | Pass | two real servers + real program R-01…R-07: 7/7 on a fresh network (run 1: 6/7, my R-04 expected B's code; the asker gets PEER_PAIRING_REFUSED as PRQ-05 defines) |
 | 2026-11-27 15:45 | API-T2-04 | Completed | Pass | five tagged builds; no logtail uploader linked; amd64 has tlsdial's host constant (O-2); notices 2395 lines |
 | 2026-11-27 15:50 | API-T2-06 | Completed | Pass | cmd/autobyteus-network/main_test.go + program_test online; native + amd64 pass; three mutations caught; committed 4d0d80b (local); all packages ok at 4d0d80b |
+| 2026-11-30 06:30 | IR-006 setup | Completed | — | clone /tmp/661-api/t2r/net at autobyteus-network 417ddfa; harness + /rename; node clone /tmp/661-api/clone6 at 303c81c92b built |
+| 2026-11-30 06:32 | API-T2-11 | Completed | Pass | vet, gofmt, go test ./... all ok (cmd incl. process + guard tests), race ok |
+| 2026-11-30 06:33 | API-T2-12/13 | Completed | Pass | CI 46359491043 green on 3 OSs; untagged exit 1 before anything, tagged unchanged |
+| 2026-11-30 06:34 | API-T2-14 | Completed | Pass | shared-in on the binary S-01…S-07: 7/7 |
+| 2026-11-30 06:40 | API-T2-15 | Completed | Pass | two real servers R-01…R-08: 8/8 on a fresh network (run 1: my R-08 left A and B paired; Found lists only unpaired nodes) |

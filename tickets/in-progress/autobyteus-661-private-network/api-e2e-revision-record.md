@@ -10,6 +10,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-002 | Code reviewer, code-review-report-t4.md, CRR-005 (slice T-4) | SR-001, ARCH-REV-004, IR-003, IR-004, CRR-004, CRR-005 (T-3 test review CRR-003 Pass) | Pass / 95% (T-3) | Pass / 95% (T-4) |
 | API-REV-003 | Code reviewer, api-e2e-test-review-report-t4.md, CRR-006 (T-4 test review, Fail: T4-TR-001) | CRR-006 | Pass / 95% (T-4) | Pass / 95% (T-4) |
 | API-REV-004 | Code reviewer, code-review-report-t2.md, CRR-008 (slice T-2, the AutoByteus Network program) | IR-005, CRR-008 | Pass / 95% (T-4) | Pass / 93% (T-2) |
+| API-REV-005 | Code reviewer, code-review-report-t2.md, CRR-010 (T-2 change after review, IR-006) | IR-006, CRR-009, CRR-010 | Pass / 93% (T-2) | Pass / 93% (T-2 IR-006) |
 
 ## Revision Entries
 
@@ -83,3 +84,21 @@ None (T-4 rounds passed; the T4-TR-001 fix awaits its short re-review).
   - the Windows run of the new cmd test (next CI);
   - C-02 for plain local builds.
 - Observations O-1…O-4: README "IPv4" wording vs the IPv6 caller line; `log.tailscale.com` in amd64 builds is tlsdial's comparison, not an upload; `AllOnline` for T-5 tests; a closed port gives 502.
+
+### API-REV-005 — T-2 change after review (IR-006) at autobyteus-network 417ddfa
+
+- Trigger: `/code_reviewer`, CRR-010 (Targeted Delta, Pass). The test review of API-REV-004 (CRR-009) passed.
+- Commit under test: 417ddfa (e3192a4 + 417ddfa). Node side: built server at 303c81c92b.
+- Coverage changes: none by API/E2E. The probe gained `/rename` (harness) and R-08 (node probe), both in `probes/api-e2e-t2-ir006/`.
+- Cases: API-T2-11…15.
+  - Guard: untagged builds exit 1 before anything; tagged builds unchanged.
+  - Shared-in on the binary, S-01…S-07: 7/7.
+  - Two real servers, R-01…R-08: 8/8. Run 1 failed in my own R-08 (Found lists only unpaired nodes); fixed.
+  - CI 46359491043 green on all three operating systems, which closes Round 3's Windows residual.
+
+#### Prior Failure Resolution
+
+None (API-REV-004 passed; CRR-009 passed).
+
+- Current result: Pass, 93%.
+- Remaining risks: real sharing and Tailscale's service (PoC 2a); O-5 (non-shared peers outside the suffix, e.g. Mullvad exit nodes, would read as shared; no effect in Found); O-1 README wording (delivery).

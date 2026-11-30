@@ -1,0 +1,10 @@
+PASS S-01 a machine under this tailnet's suffix (abx-e2e-b.tail-scale.ts.net): no sharedBy :: {"name":"abx-e2e-b","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-2@fake-control.example.net","online":true}
+PASS S-02 its DNS name in another tailnet: sharedBy = its owner's account; id, ip, account, online unchanged :: {"name":"abx-e2e-b","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-2@fake-control.example.net","sharedBy":"user-2@fake-control.example.net","online":true}
+PASS S-03 the hand-over is unchanged for a shared-in machine (B's node is told A's machine) :: AUTOBYTEUS-CALLER {"machine":"TESTCTRL00000001","account":"user-1@fake-control.example.net","ip":"100.64.0.1"}
+
+PASS S-04 a name that only ends with this tailnet's suffix text (…eviltail-scale.ts.net): shared (the label boundary is kept) :: {"name":"abx-e2e-b","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-2@fake-control.example.net","sharedBy":"user-2@fake-control.example.net","online":true}
+PASS S-05 the own suffix in another letter case: not shared :: {"name":"abx-e2e-b","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-2@fake-control.example.net","online":true}
+PASS S-06 back under the own suffix: sharedBy gone :: {"name":"abx-e2e-b","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-2@fake-control.example.net","online":true}
+PASS S-07 stdout only JSON lines; exit 0 :: {"a":{"code":0,"signal":null},"b":{"code":0,"signal":null}}
+
+SUMMARY 7/7 pass
