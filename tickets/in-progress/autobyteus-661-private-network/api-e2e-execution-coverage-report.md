@@ -1,6 +1,28 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 13, slice T-6 on 079f5a4cdc (+ test fix 7c51154e41): Pass**; T-6 complete with Round 12. Round 12 (its product cases) and the earlier rounds follow unchanged.
+Latest result: **Round 14, CR-661-01 on 8faf971b83: Pass**. T-6 complete. Round 13 and the earlier rounds follow unchanged.
+
+# Round 14 — CR-661-01 on 8faf971b83 (no behavior change): Pass
+
+- Trigger: `/code_reviewer` CRR-039. CR-661-01 moved REQ-017's classification words from `PeerClient`'s catch into `PrivateNetworkReachability.explain(peer, transport)`, which brings `peer-client.ts` back under 500 lines. Revision `API-REV-016`.
+- **Commit under test: 8faf971b83**, in API/E2E's clone `/tmp/661-api/t6d/clone`. Server built, packaged desktop D1 built from it, program 4d9d0f7 guarded, the T-6 stack (B joined at 100.64.0.1 with the `pn-real` stand-in).
+- Scope (proportionate, as asked): the server suites covering peer requests, and REQ-017's node-side case. No UI or web change, so the T-6 web results stand.
+- Evidence: `evidence/api-e2e-t6-r5/`. Probes: `probes/api-e2e-t6/` (`setup-cr661-01.sh`, `repo-checks-cr661-01.sh`, `req017-node2.mjs`, `req017-row.mjs`, `pair-own-b-private.mjs`).
+
+| Case ID | Criteria | Result | Evidence |
+| --- | --- | --- | --- |
+| API-T6F-01 | Server suites after the move | **Pass** | `tests/unit/remote-collaboration`, `tests/unit/private-network`, `tests/unit/node-access`, `tests/e2e/node-access`, `tests/architecture` in a clean env: **61 files / 420 tests passed**. Server typecheck at baseline (972/299, production 0). `peer-client.ts`: 498 effective lines (`repo-checks.log`, `server-tests.log`). The new `explain` case pins both agent-facing texts exactly. |
+| API-T6F-02 | REQ-017 node side: online but not answering → possiblyBlocked | **Pass** | D1 paired with B (own) over the private network. B's extension off, its machine online: D1 `peerNodeAvailability` → `PEER_UNREACHABLE`, `unreachableReason: possiblyBlocked`; `privateNetwork.possiblyBlocked` = [B]. B's row: "Not reachable. normy-s MacBook Pro is online on your private network but doesn’t answer AutoByteus. Your tailnet’s access rules may block it. Check again", the same text as T-5 (`req017-blocked*.log`, `shots/blocked-row.png`). |
+| API-T6F-03 | Offline → offline | **Pass** | testcontrol `AllOnline` off: `unreachableReason: offline`, the list empty; the row "Not reachable. normy-s MacBook Pro is offline on your private network." (`req017-offline*.log`, `shots/offline-row.png`). |
+| API-T6F-04 | An answer clears it | **Pass** | From possiblyBlocked (list = [B]): machine online and B's extension on → available, `unreachableReason: null`, the list empty; the row back to "Paired … 1 Agent" (`req017-cleared*.log`, `shots/cleared-row.png`). |
+
+- **Not rerun: the notice above the Private Network page.** It is mounted only for the real extension (id `private-network`), and this stack runs the `pn-real` stand-in. Its only input from the node is `privateNetwork.possiblyBlocked`, verified above; the notice's component and its texts are web code that did not change. Last proven end-to-end in T-5 (API-T5-17n).
+- The agent-facing refusal text is not written to the node's log; the unit test pins `POSSIBLY_BLOCKED_TEXT` and `OFFLINE_TEXT`, and the peer-client suites pass.
+- Guard: no log line shows an attempt toward a Tailscale host.
+- Cleanup: D1 stopped, the stack and testcontrol stopped, their data roots and `stack.json` removed; no processes remain.
+- **Result: Pass.** Next: `/code_reviewer`, for the final post-API/E2E review.
+
+---
 
 # Round 13 — slice T-6, F-T6-05 fixed by API/E2E (CRR-037) and the expiry panel: Pass
 

@@ -21,6 +21,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-013 | Code reviewer, CRR-033 (CR-T5-005/006, extensions 5c6380a) | CRR-032, CRR-033 | Pass (T-5, API-REV-011) | **Pass** (T-5 complete) |
 | API-REV-014 | Code reviewer, CRR-036 (CR-T6-006, 079f5a4cdc) | CRR-036 | Fail (F-T6-04, API-REV-012) | **Fail** (F-T6-05) |
 | API-REV-015 | Code reviewer, CRR-037 (F-T6-05 is stale test code, owned by API/E2E) | CRR-037 | Fail (F-T6-05, API-REV-014) | **Pass** (T-6 complete) |
+| API-REV-016 | Code reviewer, CRR-039 (CR-661-01, 8faf971b83, no behavior change) | CRR-039 | Pass (API-REV-015) | **Pass** |
 
 ## Revision Entries
 
@@ -251,3 +252,9 @@ None (prior rounds passed).
 - Server folders: 172 tests passed. Typecheck at baseline.
 - The expiry panel shows "This code expired." on time, and the setup code is refused afterwards.
 - Current result: Pass. T-6 is complete on 079f5a4cdc.
+
+### API-REV-016 — CR-661-01 on 8faf971b83: Pass
+
+- Rerun proportionate to a move with no behavior change: the server suites (61 files / 420 tests), typecheck at baseline, and REQ-017's node side (possiblyBlocked, offline, cleared by an answer) with the same row texts.
+- The notice was not rerun: it needs the real extension; its input was verified and its web code did not change.
+- Current result: Pass.

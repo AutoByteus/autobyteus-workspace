@@ -1,0 +1,16 @@
+{
+ "d1Record": {
+  "state": "paired",
+  "peer": {
+   "name": "normy-s MacBook Pro",
+   "address": "http://100.64.0.1:8000",
+   "relation": "own",
+   "account": "user-123@fake-control.example.net",
+   "paired": true
+  }
+ },
+ "bRow": {
+  "inPaired": true,
+  "text": "normy-s MacBook Pro100.64.0.1:8000PairedPrivate networkUnpairAgents on both nodes can work together.1 Agent"
+ }
+}

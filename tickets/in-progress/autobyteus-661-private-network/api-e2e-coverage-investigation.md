@@ -326,3 +326,8 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
   - not joined → `possiblyBlocked: []`;
   - joined → the peers the reachability list holds, filtered to the peers still paired, under their current names. Mutation-checked.
 - The expiry panel (REQ-021), which was not finished in Round 12, is covered by a packaged run (`probes/api-e2e-t6/expiry-start3.mjs`, `expiry-check2.mjs`).
+
+## CR-661-01, Round 14 (API-REV-016, CRR-039)
+
+- Moved code: REQ-017's words now live in `PrivateNetworkReachability.explain`. Durable coverage came with the fix (the `explain` case pins the reasons and both texts); no API/E2E test change was needed.
+- Executable: the T-6 stack with the packaged desktop; the notice needs the real `private-network` extension and was not rerun (its input is verified, its web code unchanged).

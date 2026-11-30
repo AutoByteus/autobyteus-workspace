@@ -96,3 +96,5 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 16:18 | T-6 round 12 | Stopped | — | at the Fail; expiry wait stopped; instances, stack, F, containers and volumes removed |
 | 2026-11-30 16:25 | F-T6-05 fix | Completed | Pass | 7c51154e41: NAS-08 possiblyBlocked [] + joined case; mutation caught; four server folders 172/172; typecheck at baseline |
 | 2026-11-30 16:52 | API-T6E-02 | Completed | Pass | expiry panel on D3: "This code expired." at +3 s; setup code 401 afterwards |
+| 2026-11-30 17:18 | API-T6F-01 | Completed | Pass | 8faf971b83: server suites 61 files / 420 tests; typecheck at baseline; peer-client.ts 498 lines |
+| 2026-11-30 18:30 | API-T6F-02..04 | Completed | Pass | REQ-017 node side on D1 + B: possiblyBlocked, offline, cleared by an answer; row texts unchanged. Notice not rerun (stand-in extension) |
