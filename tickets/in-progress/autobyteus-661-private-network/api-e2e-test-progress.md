@@ -94,3 +94,5 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 16:08 | API-T6D-08 | Completed | Pass | MN 8/8, ND 5/5 |
 | 2026-11-30 16:17 | API-T6D-09 | Completed | **Fail** | F-T6-05: private-network-resolver.test.ts NAS-08 stale (possiblyBlocked); web 399/3118 and typechecks pass |
 | 2026-11-30 16:18 | T-6 round 12 | Stopped | — | at the Fail; expiry wait stopped; instances, stack, F, containers and volumes removed |
+| 2026-11-30 16:25 | F-T6-05 fix | Completed | Pass | 7c51154e41: NAS-08 possiblyBlocked [] + joined case; mutation caught; four server folders 172/172; typecheck at baseline |
+| 2026-11-30 16:52 | API-T6E-02 | Completed | Pass | expiry panel on D3: "This code expired." at +3 s; setup code 401 afterwards |

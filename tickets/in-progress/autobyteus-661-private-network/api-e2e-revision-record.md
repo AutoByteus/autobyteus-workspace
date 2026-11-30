@@ -20,6 +20,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-012 | Code reviewer, CRR-031 (CR-T6-005, e11b9b3545) + CRR-032 (O-T5-4 as a T-6 finding) | CRR-031, CRR-032 | Fail (F-T6-03, API-REV-010) | **Fail** (F-T6-04) |
 | API-REV-013 | Code reviewer, CRR-033 (CR-T5-005/006, extensions 5c6380a) | CRR-032, CRR-033 | Pass (T-5, API-REV-011) | **Pass** (T-5 complete) |
 | API-REV-014 | Code reviewer, CRR-036 (CR-T6-006, 079f5a4cdc) | CRR-036 | Fail (F-T6-04, API-REV-012) | **Fail** (F-T6-05) |
+| API-REV-015 | Code reviewer, CRR-037 (F-T6-05 is stale test code, owned by API/E2E) | CRR-037 | Fail (F-T6-05, API-REV-014) | **Pass** (T-6 complete) |
 
 ## Revision Entries
 
@@ -238,3 +239,15 @@ None (prior rounds passed).
   - web checks, and the server typecheck at baseline.
 - **F-T6-05:** `private-network-resolver.test.ts` NAS-08 doesn't expect `possiblyBlocked` (added by T-5's REQ-017): 1 failed / 170 passed.
 - The expiry panel wait was stopped with the round. Stopped at the Fail.
+
+### API-REV-015 — T-6 F-T6-05 fixed (7c51154e41) and the expiry panel: Pass
+
+#### Prior Failure Resolution
+
+| Prior Reference | Classification | Resolution | Cases |
+| --- | --- | --- | --- |
+| F-T6-05 (CRR-037) | Local Fix (API/E2E test code) | NAS-08 expects `possiblyBlocked: []`; a joined case pins it against the current peers; mutation-checked | API-T6E-01 |
+
+- Server folders: 172 tests passed. Typecheck at baseline.
+- The expiry panel shows "This code expired." on time, and the setup code is refused afterwards.
+- Current result: Pass. T-6 is complete on 079f5a4cdc.

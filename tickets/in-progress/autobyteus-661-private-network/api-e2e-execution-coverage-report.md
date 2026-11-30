@@ -1,6 +1,25 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 12, slice T-6 on 079f5a4cdc: Fail** (F-T6-05, a stale unit test); F-T6-04 resolved; the rest of T-6's product cases pass. Round 11 (T-5: Pass, complete) and the earlier rounds follow unchanged.
+Latest result: **Round 13, slice T-6 on 079f5a4cdc (+ test fix 7c51154e41): Pass**; T-6 complete with Round 12. Round 12 (its product cases) and the earlier rounds follow unchanged.
+
+# Round 13 — slice T-6, F-T6-05 fixed by API/E2E (CRR-037) and the expiry panel: Pass
+
+- Trigger: `/code_reviewer` CRR-037. F-T6-05 is stale test code, a Local Fix owned by API/E2E. Revision `API-REV-015`.
+- **Commits:** product **079f5a4cdc** (unchanged); test fix **7c51154e41**.
+- **Durable test change**, `autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts`:
+  - NAS-08's owner case now expects `possiblyBlocked: []` while not joined;
+  - a new joined case binds a `PrivateNetworkReachability` in which two peers looked blocked; one was then renamed and the other unpaired. The overview gives only the still-paired peer, under its current name.
+  - **Mutation:** with the resolver's joined `possiblyBlocked` emptied, the joined case fails (1 failed / 3 passed); the source was restored.
+
+| Case ID | Criteria | Result | Evidence |
+| --- | --- | --- | --- |
+| API-T6E-01 | Repository checks after the fix | **Pass** | server `tests/unit/node-access`, `tests/e2e/node-access`, `tests/unit/private-network`, `tests/architecture`: **29 files / 172 tests passed** (`server-tests-fixed.log`); server typecheck at baseline (972/299, production 0). The web checks of Round 12 stand (unchanged web). |
+| API-T6E-02 | REQ-021: Create access code expires on time (the panel) | **Pass** | A fresh packaged instance (D3), untouched while waiting. One minute before expiry: "Expires in 1:00 · works once". 3 s after: "**This code expired.**", "Create a new code" offered, Copy gone. Its setup code is then refused, 401 `NODE_SETUP_CODE_INVALID` (`expiry-check3.log`). |
+
+- **Result: Pass.** T-6 is complete on 079f5a4cdc together with Round 12's product cases. Every T-6 result on 46c1160a6d is superseded.
+- Next: `/code_reviewer`, for the test-code review of 7c51154e41 (Large / High).
+
+---
 
 # Round 12 — slice T-6 on 079f5a4cdc (after CR-T6-006): Fail (F-T6-05, a stale repository test)
 
