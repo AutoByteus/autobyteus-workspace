@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved`
-- Current solution revision ID: SR-001
+- Status: `Ready for Approval` (REQ-004 and DEC-002 wait for the founder; REQ-001…003 and REQ-005 remain approved within the direction)
+- Current solution revision ID: SR-002 (DEC-002 is `Needs user`: how runs stored before read back, ARCH-REV-001 AR-001)
 - Requested by: `/project_task_manager` (merges 674 FU-001 and FU-002; a precondition for a beta that carries 674)
 - Approved by: Solution Designer within the direction (the Task fixes the outcome); user informed 2026-11-30.
 
@@ -45,5 +45,5 @@
 | ID | Question | Reasoning And Recommendation | Owner | Status |
 | --- | --- | --- | --- | --- |
 | DEC-001 | How the delegation packet is marked | autobyteus-646 already built the generic "present as notice" (model reads it; memory records a notice from a sender; the producer publishes the notice once it is forwarded). The delegation's own key is read only by the live member adapter, which misses stored runs and standalone streams. **The packet uses `present_as_notice` with a sender `system.task_delegation`**, and the delegation-specific key and its adapter branch go (one mechanism) | Solution Designer | Decided |
-| DEC-002 | Runs stored before | A migration would rewrite stored traces (the founder's approval, and risk); the founder's runs are full of delegated runs. **A read-time rule** in the server's replay: a `user` trace whose content starts with the task header (`buildTaskWorkText`) replays as a delegation notice, and one that starts with the peer heading (`remoteOwnerUserMessage`) replays as that owner's message. Each recognizer lives beside the text's one owner, so the two cannot drift | Solution Designer | Decided |
+| DEC-002 | Runs stored before (SR-002, AR-001) | The read-time rule of SR-001 is a permanent old-shape decoder, which the data migration guideline forbids (§3, §4). Options: (a) a registered, sealed migration per the guideline's checklist: it rewrites only stored `user` traces that match the generated headers' full shape (task packet → a `system_task_notification` trace from `system.task_delegation`; peer heading → the same trace plus `peerOwnerNode`), and after it the runtime has no rule; (b) a recorded exception that keeps a read-time rule; (c) narrow REQ-004 so old runs keep their rows as they are (with 674, the founder's picture on every old delegated run's first message). **Recommendation: (a)**, with a per-file backup of each rewritten trace file as in autobyteus-500 (the founder's rule there for rewriting run history) | **Needs user** | Asked 2026-11-30 |
 | DEC-003 | The peer owner's identity | It is a person, not a notice. **A structured sender on the input and its trace**, `peerOwner: { nodeName }`, carried to the row | Solution Designer | Decided |

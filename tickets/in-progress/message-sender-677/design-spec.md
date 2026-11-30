@@ -2,7 +2,7 @@
 
 ## Basis
 
-- SR-001. Requirements approved within the direction.
+- SR-002 (AR-002: the post function carries the observer to Team and Org members; AR-003: the pending input state carries the peer sender; N-1, N-2). **DEC-002 (runs stored before) waits for the founder's decision (AR-001).** SR-001. Requirements approved within the direction.
 - Authorities read: architecture-design, design-principles (11, 13, 15, 17), `DESIGN.md` (rules 9, 10, 11), the data migration guideline (no migration: read-time rule), 674 and 646 designs.
 
 ## Data Contract (Principle 17)
@@ -30,13 +30,22 @@
 | D | Owner | Change |
 | --- | --- | --- |
 | S-1 | `task-execution-input.ts` (`buildTaskAssigneeWorkPacket`) | Tags the packet with `presentAsNoticeMetadata({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID })` (a new constant in `system-task-notification-senders.ts`) plus its `message_id`. `task-system-input-presentation.ts`'s delegation key and its helpers are removed |
-| S-2 | One helper beside `present-as-notice-metadata` (server side, for example `agent-execution/services/present-as-notice-post.ts`): `postInputAsNotice(run, message)` | Posts the message with the lifecycle observer that, once it is `forwarded`, publishes the `SYSTEM_TASK_NOTIFICATION` through the existing `showNotice` path (`run-events-composition.ts:136`). The usage-limit switch and the two delegation deliveries use it, so there is one owner of "publish the notice once forwarded" |
+| S-2 | One helper beside `present-as-notice-metadata` (server side), **shaped around a post function** (SR-002, AR-002): `postAsNotice(post: (message, postOptions) => Promise<…>, message)` | It posts with the lifecycle observer that, once the input is `forwarded`, publishes the `SYSTEM_TASK_NOTIFICATION` through the existing `showNotice` path (`run-events-composition.ts:136`). **The post options reach every run kind:** standalone `run.postUserMessage(message, options)`. For Team and Org members, the delivery's `post(message, agentRunId)` becomes `post(message, agentRunId, postOptions)`, routed through the command path that already carries post options (`executeAgentCommand` `post_message`, `team-member-execution-command.ts:9`, `configured-agent-execution-handle.ts:156-157`, `live-agent-org-container.ts:152`) instead of `RootTeamRun.postMessage`, which takes none (`root-team-run.ts:268,348,351`). The usage-limit switch adopts the helper with its exact `message_id`, `turn_id` and suppression unchanged (N-2) |
 | S-3 | `runtime-memory-event-accumulator.ts` | `TASK_DELEGATION_NOTICE_SENDER_ID` joins `RECORDED_SYSTEM_NOTICE_SENDER_IDS`. The native path already records present-as-notice inputs as notices |
 | S-4 | `collaboration-agent-presentation-event-adapter.ts` | The delegation branch goes. A `member_input` whose message is present-as-notice is not published (its notice is). A peer owner's input is published with `sender_peer_node` |
 | S-5 | `run-agent-access.ts` (`remoteOwnerUserMessage`) and the recording paths | Adds `peer_owner: { node_name }`. Both recorders write `peerOwnerNode` on its user trace. The heading text stays (the agent reads who wrote it) |
 | S-6 | `run-history/projection/transformers/raw-trace-to-historical-replay-events.ts` and beside the text owners | **The read-time rules (DEC-002):** `isTaskWorkPacketText(content)` beside `buildTaskWorkText`, and `peerOwnerNodeOfText(content)` beside `remoteOwnerUserMessage`. A `user` trace that is a task packet replays as a `system_task_notification` from `system.task_delegation`; one with a peer heading gets `peerOwnerNode`. New traces carry the marks; the rules cover old ones |
+| S-7 | Agent input state (SR-002, AR-003): `agent-input-state-dto.ts` (contracts, tracked dist) and the admission state that writes it | A pending entry gains optional `sender_peer_node: string \| null`, written from `peer_owner` when the input is admitted. Derived consumers: web `upsertPendingUserMessage` (the standalone live path) and the Team/Org input-state handler. A peer owner's message on a standalone run therefore never shows "You" or this node's picture while it is pending |
 | W-1 | `SystemTaskNotificationSegment.vue` | Sender `system.task_delegation` gets the label "New task" (en, zh-CN) |
 | W-2 | `memberInputMessageHandler.ts`, `runProjectionConversation.ts`, `types/conversation.ts`, `UserMessage.vue`, `AgentConversationFeed.vue` / `AgentEventMonitor.vue` | A user message with `peerOwnerNode` renders with the label "Owner of node <name>" (localized) and the **default icon**. The person's picture and "You" are passed only for messages without it, on runs of this node (674's rule) |
+
+### Walks (SR-002)
+
+| Run | Delegation packet live | Read back | Peer owner message live | Read back |
+| --- | --- | --- | --- | --- |
+| Standalone agent (local delegation) | `postAsNotice(run.postUserMessage)` → forwarded → `SYSTEM_TASK_NOTIFICATION` on `/ws/agent`; the input state never shows it as a user row (present-as-notice is not a pending user entry) | Notice trace → notice row | Pending entry with `sender_peer_node` → "Owner of node X" | `user` trace with `peerOwnerNode` |
+| Team member (local and remote packet: `acceptWorkPacket`, `acceptRemoteWorkPacket`) | `post(message, agentRunId, postOptions)` → `executeAgentCommand(post_message)` → forwarded → notice on the Team stream; the adapter publishes no member input | Notice trace | `MEMBER_INPUT_MESSAGE.sender_peer_node` | As above |
+| Org-hosted Team / Org agent unit | The same command path through `live-agent-org-container.ts:152` | Notice trace | As Team | As above |
 
 ## Change Scope
 
@@ -50,5 +59,5 @@
 ## Guidance
 
 - Verify on a real rendered delegated run, not by code branches. That is this ticket's design case: run the scripted CLI delegation probe the repository already has.
-- **Old-shape replay:** build fixtures from the real `buildTaskWorkText` and `remoteOwnerUserMessage`, not hand-typed strings.
+- **N-1:** any recognizer matches the generated header's full shape (built from the real `buildTaskWorkText` and `remoteOwnerUserMessage`), never a prefix alone.
 - **Demo:** if the phone demo has a delegated run, its stored shapes must read back as notices too.
