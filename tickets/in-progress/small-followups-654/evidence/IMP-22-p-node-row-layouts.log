@@ -33,3 +33,4 @@
 ## NP-03 Fail: beta's offer lists 4 Agents where the case creates 3 (not P: a count, the layout does not touch it) -> follow-up FU-004
 ## seen at the smallest window, Extra Large, zh-CN: the add-node form's address and name inputs squeeze to slivers (AddNodePanel, unchanged by P) -> follow-up FU-005, for the founder with the layouts
 ## screenshots: IMP-22-p-node-row-layouts/P-<layout>-<window>-<size>-<locale>.png
+## superseded (DEC-002 decided, SR-004): the layout comparison's screenshots are replaced by IMP-26 (the compact layout only)
