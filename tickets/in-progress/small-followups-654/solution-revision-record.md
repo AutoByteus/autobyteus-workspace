@@ -7,6 +7,7 @@
 | SR-001 | Mixed | Task autobyteus-654 (to 2026-11-30) | N/A | N/A | Approved; design Ready | all REQ | Items verified; rounds; Large / High |
 
 | SR-002 | Design | ARCH-REV-001 Fail | AR-001..AR-005 | design SR-001 | design SR-002 | I1, K1, H2–H4, L2, L6 | R-1..R-5 |
+| SR-003 | Design | ARCH-REV-002 Fail (about 8.5) | AR-006..AR-009, N-1 | design SR-002 | design SR-003 | I1, K1, L2, H2–H4 | R-6..R-10 |
 ## Revision Entries
 
 ### SR-001 — Verified items, rounds and design
@@ -36,3 +37,14 @@
 - **AR-004 → R-4:** the three Offline paths, each with a decision and a spec.
 - **AR-005 → R-5:** the full L6 removal list.
 - Next: ARCH-REV-002.
+
+### SR-003 — Architecture review round 2
+
+- **AR-006 → R-6:** a generic `recordAsNotice` tag field (absent = true). The server sets false for the hand-over preface, and native ingest skips that trace. The external accumulator is unchanged.
+- **AR-007 → R-7:** a line over 2 MiB is refused with its size, and there is no repeating continuation. The regex is fixed.
+- **AR-008 → R-8:** cleanup ends tasks only when it applies Offline; a failed send leaves them.
+- **AR-009 → R-9:**
+  - `waitAndAttemptAgain()` with a fixed 10 s;
+  - H2 waits at most 30 s and stops on `exhausted`.
+- **N-1 → R-10.**
+- Next: ARCH-REV-003 (only AR-006..AR-009).

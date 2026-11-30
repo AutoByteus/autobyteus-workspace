@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (§ SR-002 Revisions govern where earlier text conflicts)
+- Current solution revision ID: `SR-003` (§ SR-003 and § SR-002 Revisions govern where earlier text conflicts)
 - Requirements: [requirements-doc.md](requirements-doc.md) SR-001 (approved within the direction; P gated on the founder, DEC-002)
 - User approval of the design: not required, except item P's arrangement (Round 3)
 - Design status: `Ready`
@@ -173,8 +173,7 @@
 - **Streaming keeps the terminators exactly:**
   - no `readline`;
   - chunks decoded with `StringDecoder('utf8')` (multi-byte characters across chunk boundaries kept);
-  - lines split with the same rule as today's `/.*(?:
-|$)/g` (:118), so `\r\n` stays `\r\n`, `\n` stays `\n` and a last line without a newline stays without one.
+  - lines split with the same rule as today's `/.*(?:\n|$)/g` (:118), so `\r\n` stays `\r\n`, `\n` stays `\n` and a last line without a newline stays without one.
 - **Parity tests:** an LF file, a CRLF file, a file without a final newline, and multi-byte characters across a chunk boundary each give identical results through the whole-file path and the streamed range path.
 
 ### R-3 H2–H4: transitions (AR-003)
@@ -209,3 +208,38 @@ Remove:
 - both mentions in `docs/modules/run_history.md` (:1036, :1174).
 
 The handoff quotes a search showing no other reference.
+
+## SR-003 Revisions (ARCH-REV-002)
+
+### R-6 I1 ingest keys on a generic tag field, not the server's sender (AR-006; completes R-1's writer part)
+
+- **The tag field:** `PlatformInputPreface` (`platform-input-preface-metadata.ts`) gains `recordAsNotice` (wire `record_as_notice`), absent = `true`. It stays generic: it says only "do not keep this preface as its own notice row".
+- **Server side:** the server sets `recordAsNotice: false` for the runtime hand-over preface. That preface's presentation is the marker itself (`runtime-handover-notice-service.ts:78`), passed through `AgentRunPreface.presentation` and `combinePreface` (`agent-run-input-preface-dispatch.ts:33-38`).
+- **Native ingest:** `MemoryIngestInputProcessor` skips the notice trace when the field is `false`, and links the working-context entry to the input trace only. It no longer checks any sender.
+- **External accumulator** (`runtime-memory-event-accumulator.ts:83`): **no change needed**. It already leaves `system.runtime_handover` out through its recorded-sender set. Moving it to the tag field is not required for this item and is left as it is.
+
+### R-7 K1: a single line longer than the cap (AR-007)
+
+- **When the line is the first selected one:** a selected line whose own text is longer than 2 MiB is **refused**: "line N of '<path>' is <size>, longer than the 2 MiB read limit; read_file cannot return it." A cut line could hand the agent broken JSON or code as if it were whole.
+- **When an earlier line was already returned:** the result stops before the long line and says "continue with start_line=N". That next call then gets the refusal above, so N never repeats with an empty result.
+- **Tests:** a one-line 3 MiB file read with `start_line: 1` is refused with the line's size, and a file whose line 2 is 3 MiB returns line 1, then refuses line 2.
+- The regex in R-2 is corrected to `/.*(?:\n|$)/g`.
+
+### R-8 L2: the cleanup path ends tasks only when it applies Offline (AR-008; replaces R-4's "always" row)
+
+`applyOfflineOrTerminalCleanup` ends a run's running tasks **only when it applies Offline**: a Stop, a terminate, or a list sweep finding the run Offline. With `AgentStatus.Error` it does not end them. Each Error caller:
+
+- **The list sweep** (`runHistoryLoadActions.ts:317, :361`): the stored run is in error and not live. Its tasks end through the sweep's Offline path, or, when the sweep applies Error, its live status no longer runs and the stream's own Offline (`applyLiveAgentStatusEvent`) ends them.
+- **A failed send** (`agentTeamRunStore.ts:348`, `localUserSubmission.ts:240`): the node never saw the send and the member may still be running tasks, so its tasks stay.
+
+Spec: a failed send to a member with a running task leaves the task running, and a Stop ends it.
+
+### R-9 H4's wait cadence, H2's end of waiting (AR-009)
+
+- **H4:** `LiveStreamReconnectScheduler` gains `waitAndAttemptAgain()`. It schedules the next attempt after a **fixed 10 s**, without touching the failure count or the step. Before that, a wait reached the 1 s step with failures at 0. `teamStreamAutoRecovery.attempt` calls it on feedback `wait`. During a long turn the checkpoint is asked every 10 s, not every second.
+- **H2:** the one retry waits for the recovery's end (`teamStreamRecoveryStore.clear`) **at most 30 s**, and stops waiting at once when the recovery becomes `exhausted`. Either way it shows today's message (no endless loading). Spec: an exhausted recovery during a click shows the message within one tick; a commit within 30 s focuses the member.
+
+### R-10 H3 classification details (N-1, taken in)
+
+- **Parse failure:** when `parseTeamStreamServerMessage` throws, `handleMessage` reads `type` from the raw JSON (a guarded `JSON.parse`). If it is `TEAM_EXECUTION_VIEW_SNAPSHOT`, that is an invalid snapshot; otherwise the message is logged and dropped.
+- **Rejected apply:** an `applySnapshot` rejection (:321) also counts as an invalid snapshot, leading to `enterReopenRequired(true)`.
