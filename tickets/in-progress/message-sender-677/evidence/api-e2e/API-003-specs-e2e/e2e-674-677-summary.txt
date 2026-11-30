@@ -1,0 +1,12 @@
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (4 tests) 37148ms
+     ✓ MS-E2E-001: a delegated agent run opens with a New task notice (on opening and read back), never a user message; the model still reads the packet  1002ms
+     ✓ MS-E2E-002: a delegated Team's coordinator records and reads back a New task notice, and is no member input on the Team stream; the model still reads the packet  2464ms
+     ✓ MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading  8844ms
+     ✓ MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing  17158ms
+ ✓ tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts (2 tests) 13974ms
+     ✓ PA-E2E-001: an uploaded picture is saved, read back, kept in person-profile.json, served with its bytes and kept over a restart; '' and a definition-avatar address clear it  4754ms
+     ✓ PA-E2E-002: with a picture set, an agent's turn never carries its address: not to the model, not on the stream, not in the run's memory or work journal  2163ms
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  14:30:40
+   Duration  52.71s (transform 177ms, setup 157ms, import 157ms, tests 51.12s, environment 0ms)
