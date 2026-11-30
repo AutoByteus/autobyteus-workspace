@@ -56,7 +56,7 @@ const toolStopped: ToolActivity = {
   logs: [], result: null, error: 'Tool execution interrupted.',
 };
 const compactionDone: CompactionActivity = {
-  kind: 'compaction', activityId: 'compaction-03', timestamp: at, phase: 'completed', message: 'Earlier turns were summarized.',
+  kind: 'compaction', activityId: 'compaction-03', timestamp: at, updatedAt: at, phase: 'completed', message: 'Earlier turns were summarized.',
   turnId: 'turn-7', summarizerProvider: 'anthropic', summaryCharCount: 1840, summaryTokenCount: 410, rawTraceCount: 96,
 };
 const compactionRunning: CompactionActivity = { ...compactionDone, activityId: 'compaction-04', phase: 'started', message: 'Summarizing earlier turns…' };
