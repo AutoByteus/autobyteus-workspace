@@ -9,6 +9,7 @@
 | CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review, API-REV-001 from `/api_e2e_engineer` | Pass | Fail (Local Fix, test code) | CR-654-T01, CR-654-T02 |
 | CRR-004 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 2, API-REV-002 from `/api_e2e_engineer` | Fail | Pass | CR-654-T01, CR-654-T02 resolved |
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review round 3, IR-003 (item P after DEC-002, SR-004) from `/implementation_engineer` | Pass | Pass | None |
+| CRR-006 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 3, API-REV-003 from `/api_e2e_engineer` | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -171,4 +172,34 @@ None (no open finding)
 - Recommended recipient: `/api_e2e_engineer` (per the handoff rule for a passed implementation review); the change is the row layout only, and its probe already re-ran (IMP-26)
 - Remaining risks or uncertainty:
   - the base is 40+ commits ahead (autobyteus-546 removed `restoreAgentRun` and `agentRunCollaborationMemberProjection`), for delivery's refresh;
+  - FU-003 (urgent), FU-006, FU-007.
+
+### CRR-006 — Item P's probe after API-REV-003
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 3)
+- Review entry point and round: post-API/E2E durable test-code review, round 3
+- Review scope: `N/A` (test review; `1f643962da`)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-003; NP-02's probe race, NP-P
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-005)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The probe's `text()` helper no longer waits 30 s for a line removed between its count and its read. That is a probe race (a "Checking…" line ends when its check settles); the product behaved correctly.
+  - The read is bounded at 2 s, with null meaning "not there", as a count of 0 already says.
+  - The whole Nodes probe passes 14/14; the specs, guards, audit and typecheck pass.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (no open finding)
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - the base is 40+ commits ahead (autobyteus-546's removed GraphQL fields);
   - FU-003 (urgent), FU-006, FU-007.

@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 2 (round 1: CRR-003, Fail; round 2: CRR-004)
+- Review Round: 3 (round 1: CRR-003, Fail; round 2: CRR-004, Pass; round 3: CRR-006, item P's probe)
 - Trigger: `/api_e2e_engineer`, API/E2E round 1 Pass (API-REV-001, 93%); test commits `d7bd55d7af`, `41baa7e362`; documents and evidence `12efaf8c51`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-001)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: IR-002
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-002 Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-004`
+- Current Code Review Revision ID: `CRR-006`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-001)
@@ -80,12 +80,23 @@ No `src/` change since `06e8f976c1`: `git diff 06e8f976c1..41baa7e362` touches o
 
 The diff `cce22c91bc..04764b0724` outside the ticket folder touches exactly these two test files (2 insertions, 7 deletions). No source change.
 
+## Round 3 — Item P's probe (API-REV-003, test fix `1f643962da`)
+
+- **Scope:** `remote-nodes-page-probe.mjs`. I reviewed NP-P's one-layout check in CRR-005 (source round 3). Here I review the `text()` helper change.
+- **The change:** `text(locator)` still returns null when the count is 0, and now reads with `innerText({ timeout: 2_000 }).catch(() => null)` instead of Playwright's default 30 s wait.
+- **Why it is right:** a row's "Checking…" line (`v-if="view.checking"`) is removed when its check settles. Removed between the count and the read, the read waited 30 s, past NP-02's 15 s settle bound (`API-13-nodes-probe-run-1-np-02-race.log`). The product behaved correctly. Treating an element removed in that gap as "not there" says what a count of 0 already says.
+- **Loosening, judged acceptable:** a read failing for another reason also gives null. `innerText` waits only for the element to be attached, so for an element that stays it does not fail. The helper's callers poll it (`waitFor`) or compare it with expected text, so a missed read is retried or fails the comparison; an absence check could only pass wrongly for an element attached but unreadable for 2 s.
+- **Unchanged:** the other count-then-read (a dialog's error text, line 635) is not on a line that ends by itself.
+- **Runs (API-13 run 2):** 14 × Pass. NP-P: the stacked grid below 48rem, the two-column grid at 2560; all 12 measurements `sideways: false`, `ok: true`.
+- **Checks (API-14):** the node specs (69), the boundary guards, the audit and the typecheck pass.
+- **Result:** Pass.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 2)
-- Changed durable test paths reviewed: the five above
+- Result: `Pass` (round 3)
+- Changed durable test paths reviewed: the five above, plus `remote-nodes-page-probe.mjs` (rounds 3 and CRR-005)
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Delivery condition: P's layout switch and the layout not chosen are removed after the founder's DEC-002.
+  - P's delivery condition is met (CRR-005).
   - Follow-ups to send: FU-002, FU-003 (urgent), FU-005, FU-006, FU-007, FU-008.
