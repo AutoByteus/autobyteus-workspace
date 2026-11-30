@@ -46,6 +46,26 @@ describe('ProviderCredentialCatalog', () => {
     expect(() => catalog.resolve({ kind: 'mcpServer', vaultSecretId: id as never })).toThrow('SECRET_CONSUMER_NOT_AUTHORIZED');
   });
 
+  it('authorizes an applicationConfiguration consumer for exactly its own app-config.<uuid> entry', () => {
+    const id = 'app-config.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d';
+    expect(catalog.resolve({ kind: 'applicationConfiguration', vaultSecretId: id as never })).toBe(id);
+    expect(catalog.isKnownSecretId(id as never)).toBe(false);
+  });
+
+  it.each([
+    'provider.openai.api-key',
+    'test.github.token',
+    'mcp.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d',
+    'app-config.not-a-uuid',
+    'app-config.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d.extra',
+  ])('refuses an applicationConfiguration consumer for %s', (id) => {
+    expect(() => catalog.resolve({ kind: 'applicationConfiguration', vaultSecretId: id as never })).toThrow('SECRET_CONSUMER_NOT_AUTHORIZED');
+  });
+
+  it('refuses an mcpServer consumer for an app-config.<uuid> entry', () => {
+    expect(() => catalog.resolve({ kind: 'mcpServer', vaultSecretId: 'app-config.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d' as never })).toThrow('SECRET_CONSUMER_NOT_AUTHORIZED');
+  });
+
   it('knows the test-only GitHub token ID (test-vault setup and status) without widening to mcp.* IDs', () => {
     expect(catalog.isKnownSecretId('test.github.token' as never)).toBe(true);
     expect(catalog.listFixedSecretIds()).toContain('test.github.token');

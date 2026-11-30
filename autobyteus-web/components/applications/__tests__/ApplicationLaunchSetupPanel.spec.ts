@@ -55,6 +55,15 @@ vi.mock('~/composables/useLocalization', () => ({
   }),
 }))
 
+// The application's own configuration (autobyteus-37) has its own specs; here the application declares none.
+vi.mock('~/composables/useApplicationConfiguration', () => ({
+  useApplicationConfiguration: () => ({
+    hasFields: false,
+    load: vi.fn(),
+    gateInput: { loading: false, loadError: null, saving: false, saveError: null, dirty: false, blockingReason: null },
+  }),
+}))
+
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({
     getBoundEndpoints: () => ({

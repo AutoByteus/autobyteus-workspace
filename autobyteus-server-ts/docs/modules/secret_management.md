@@ -124,6 +124,14 @@ governance and keeps its Codex-owned authentication behavior.
   resolves them, when a managed MCP server connects. An `mcp.*` ID is not a
   fixed ID: `isKnownSecretId` (batch import, test-vault status) does not accept
   it. See [MCP Server Management](mcp_server_management.md#secret-values).
+- **Application configuration secrets** use the consumer kind `applicationConfiguration`
+  (`{ kind: "applicationConfiguration", vaultSecretId }`). The catalog accepts only `app-config.<uuid>` IDs for it. Each saved
+  secret value gets a new ID; the `vault_secret_id` column of the application's configuration row in its `platform.sqlite` holds the
+  reference. `ApplicationConfigurationSecrets` is the only code that saves, removes, reads the state of or resolves these entries
+  (the vault is looked up per call, as for MCP secrets). Resolution happens only when an application backend calls
+  `context.configuration.resolveSecret`; the value reaches the worker over stdin and is redacted in everything the worker writes. An
+  `app-config.*` ID is not a fixed ID: `isKnownSecretId` does not accept it. Package removal removes the entries of the
+  removed applications. See [Applications](applications.md#application-configuration).
 - **Integration tokens** use the consumer kind `integration`
   (`{ kind: "integration", integrationId: "github" }`), bound to the fixed ID
   `integration.github.token`. Only `IntegrationConnectionService` saves or

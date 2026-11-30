@@ -3,6 +3,7 @@ import {
   APPLICATION_FRONTEND_SDK_CONTRACT_VERSION,
   APPLICATION_MANIFEST_VERSION,
   parseApplicationAgentToolDeclarations,
+  parseApplicationConfigurationFields,
 } from '@autobyteus/application-sdk-contracts';
 import { validateBackendManifestIfPresent } from './backend-manifest-validator.js';
 import { getLocalApplicationIdValidationError } from './local-application-id.js';
@@ -104,7 +105,7 @@ export const validateApplicationRoot = async (input: {
   pushUnknownKeyDiagnostics(
     input.diagnostics,
     rawManifest,
-    ["manifestVersion", "id", "name", "description", "icon", "ui", "backend", "executionResourceSlots", "agentTools"],
+    ["manifestVersion", "id", "name", "description", "icon", "ui", "backend", "executionResourceSlots", "agentTools", "configurationFields"],
     "",
     "INVALID_MANIFEST",
   );
@@ -129,6 +130,16 @@ export const validateApplicationRoot = async (input: {
       'INVALID_MANIFEST',
       error instanceof Error ? error.message : String(error),
       'agentTools',
+    ));
+  }
+
+  try {
+    parseApplicationConfigurationFields(rawManifest.configurationFields);
+  } catch (error) {
+    input.diagnostics.push(errorDiagnostic(
+      'INVALID_MANIFEST',
+      error instanceof Error ? error.message : String(error),
+      'configurationFields',
     ));
   }
 

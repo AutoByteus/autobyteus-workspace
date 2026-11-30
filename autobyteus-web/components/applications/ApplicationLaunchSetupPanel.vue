@@ -54,7 +54,7 @@
     </div>
 
     <div
-      v-else-if="configurationViews.length === 0"
+      v-else-if="configurationViews.length === 0 && !configuration.hasFields"
       class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600"
     >
       <p class="font-semibold text-slate-900">
@@ -188,6 +188,7 @@
           </p>
         </div>
       </article>
+      <ApplicationConfigurationSection :configuration="configuration" :presentation="presentation" />
     </div>
   </section>
 </template>
@@ -202,12 +203,14 @@ import type {
   ApplicationExecutionResourceRef,
   ApplicationExecutionResourceSummary,
 } from '@autobyteus/application-sdk-contracts'
+import ApplicationConfigurationSection from '~/components/applications/setup/ApplicationConfigurationSection.vue'
 import ApplicationExecutionResourceSlotEditor from '~/components/applications/setup/ApplicationExecutionResourceSlotEditor.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { useApplicationConfiguration } from '~/composables/useApplicationConfiguration'
 import { useApplicationLaunchSelectionPreviews } from '~/composables/useApplicationLaunchSelectionPreviews'
 import { useApplicationLaunchSetupPresentation } from '~/composables/useApplicationLaunchSetupPresentation'
-import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport'
+import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 import {
   MANIFEST_DEFAULT_SELECTION,
   buildDraftFromView,
@@ -254,18 +257,8 @@ const saveErrors = ref<Record<string, string | null>>({})
 
 const restBaseUrl = computed(() => windowNodeContextStore.getBoundEndpoints().rest.replace(/\/+$/, ''))
 
-const readErrorMessage = async (response: Response): Promise<string> => {
-  const payload = await response.json().catch(() => null) as { detail?: string; message?: string } | null
-  return payload?.detail || payload?.message || `Request failed with status ${response.status}.`
-}
-
-const fetchJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
-  const response = await authorizedFetch(`${restBaseUrl.value}${path}`, init)
-  if (!response.ok) {
-    throw new Error(await readErrorMessage(response))
-  }
-  return await response.json() as T
-}
+const fetchJson = <T>(path: string, init?: RequestInit): Promise<T> => fetchApplicationJson<T>(restBaseUrl.value, path, init)
+const configuration = useApplicationConfiguration({ applicationId: computed(() => props.applicationId.trim()), restBaseUrl })
 
 const {
   stateBySlot: selectionPreviewBySlot,
@@ -300,6 +293,7 @@ const gateState = computed<ApplicationLaunchSetupGateState>(() => buildLaunchSet
   slotReadinessByKey: slotReadinessByKey.value,
   savingSlotKeys: savingSlotKeys.value,
   saveErrors: saveErrors.value,
+  configuration: configuration.gateInput,
   t: $t,
 }))
 
@@ -317,6 +311,7 @@ const loadSetup = async (): Promise<void> => {
 
   loading.value = true
   loadError.value = null
+  void configuration.load()
   clearSelectionPreviews()
   resetTransientMessages()
 

@@ -4,7 +4,10 @@ import {
   type ApplicationWorkerNotificationParams,
 } from "./protocol.js";
 import { JsonLineFrameWriter } from "./json-line-frame-writer.js";
-import { ApplicationAgentEventStreamSubscribeError } from "@autobyteus/application-sdk-contracts";
+import {
+  ApplicationAgentEventStreamSubscribeError,
+  ApplicationConfigurationError,
+} from "@autobyteus/application-sdk-contracts";
 
 type JsonRpcId = string | number;
 
@@ -258,12 +261,14 @@ export class ApplicationEngineClient {
       if (handled instanceof ApplicationEngineResponseAfterWrite) handled.afterWrite();
     } catch (error) {
       const streamError = error instanceof ApplicationAgentEventStreamSubscribeError ? error : null;
+      const configurationError = error instanceof ApplicationConfigurationError ? error : null;
       await this.writeFrame({
         jsonrpc: "2.0",
         id,
         error: {
           message: error instanceof Error ? error.message : String(error),
           ...(streamError ? { code: streamError.code, recoverable: streamError.recoverable } : {}),
+          ...(configurationError ? { code: configurationError.code } : {}),
         },
       });
     }

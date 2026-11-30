@@ -242,6 +242,92 @@ business-state change. The chosen foundation operation is not part of the
 application contract, and the context tool itself does not mutate the Brief or
 the UI.
 
+## Application configuration and secrets
+
+An application declares its own settings in `application.json`, under the optional top-level key
+`configurationFields` (manifest version `5` is unchanged). Studio shows them in a "Settings" section of the setup
+page and of the in-app Configure panel, and blocks entry until every required field has a valid value. Non-secret
+values are stored as the application's host-managed settings; **secret values are stored only in the platform vault**.
+
+```json
+"configurationFields": [
+  { "key": "disclosureName", "label": "Your name", "kind": "text", "required": true, "maxLength": 80 },
+  { "key": "draftTone", "label": "Draft tone", "kind": "choice", "default": "friendly",
+    "options": [{ "value": "friendly", "label": "Friendly" }, { "value": "direct", "label": "Direct" }] },
+  { "key": "platforms", "label": "Platforms to search", "kind": "multiChoice", "default": ["reddit"],
+    "options": [{ "value": "reddit", "label": "Reddit" }, { "value": "hackernews", "label": "Hacker News" }] },
+  { "key": "maxLeads", "label": "Maximum leads", "kind": "number", "integer": true, "min": 1, "max": 50, "default": 10 },
+  { "key": "tavilyApiKey", "label": "Tavily API key", "description": "Optional. Used by the search tool only.", "kind": "secret" }
+]
+```
+
+Each field has a `key` (`^[A-Za-z][A-Za-z0-9_]{0,63}$`, unique), a `label`, an optional `description`, a `kind`, an optional
+`required` (default `false`) and an optional `default`. Kinds and their options:
+
+| Kind | Value | Options |
+| --- | --- | --- |
+| `text` | string | `maxLength`; `pattern` (a regular expression that must match the whole value) |
+| `number` | number | `min`, `max`, `integer` |
+| `boolean` | true/false | — |
+| `choice` | one option value | `options` (non-empty, unique `{ value, label }`) |
+| `multiChoice` | set of option values | `options` (as above) |
+| `secret` | write-only; never a value in any API | **no `default`**: a default would ship a value in the package |
+
+A `default` must satisfy the field's own validation. An invalid declaration (duplicate key, unknown kind or property, a
+default on a secret, a default that breaks its validation, a bad `pattern`, empty `options`) makes `autobyteus-app
+validate` and `pack` fail, and makes the server quarantine the application at import, with a diagnostic that names the
+field. A package never contains a configuration value or a secret, only declarations.
+
+### Using the configuration in the backend
+
+Every handler and lifecycle hook receives `context.configuration`:
+
+```ts
+const { values, secrets } = await context.configuration.read();
+// values: { disclosureName: "Ryan", draftTone: "friendly", ... }   null = no valid value
+// secrets: { tavilyApiKey: "SET" | "NOT_SET" | "UNAVAILABLE" }
+
+if (secrets.tavilyApiKey === "SET") {
+  const key = await context.configuration.resolveSecret("tavilyApiKey"); // an ApplicationSecret
+  const response = await fetch("https://api.tavily.com/search", {
+    headers: { Authorization: `Bearer ${key.reveal()}` },
+  });
+}
+```
+
+- `read()` returns the current effective values (the saved value, else the default; `null` when the saved value no longer
+  satisfies the declaration) and each secret's state. Every call reads the latest saved values: a change made on the
+  setup page is seen on the next call, without reloading the application.
+- `resolveSecret(key)` resolves one declared secret at the moment of use. Resolve it right before you use it and do not
+  keep it. The result is an `ApplicationSecret`: it renders as `<redacted-secret>` when stringified, serialized or
+  inspected, and gives the plain value only through an explicit `reveal()`.
+- Failures are typed and carry no value: `ApplicationConfigurationError` (exported by `@autobyteus/application-backend-sdk`)
+  with `code` `NOT_DECLARED` (the key is not a declared secret field), `NOT_SET` or `VAULT_UNAVAILABLE`; `error instanceof ApplicationConfigurationError` works in your bundled backend too (it matches by name and code, not by class identity).
+- The application identity comes from the host, never from your input: an application can only read and resolve its own
+  declared fields.
+
+### Agents use secrets only through app tools
+
+Do not hand a secret to an agent. Declare an application-owned agent tool and let the handler resolve the secret, call the
+external service and return only the result: the model sees the tool result and never the key.
+
+### What the platform keeps out, and what it does not
+
+The worker records every secret it resolves and replaces **exact** occurrences of the value (and its JSON-escaped form) with
+`<redacted-secret>` in everything it writes: query, command, route, GraphQL and tool results, notifications, WebSocket
+messages, `console` output and the worker log files. The setup page never shows a stored secret again; no API returns it.
+
+Limits, so that you can rely on them correctly:
+
+- Only exact values are redacted. A transformed copy (encoded, split, partial, converted to a number) is not recognised.
+- A very short or numeric secret over-redacts: every occurrence of its text inside results and output becomes the marker
+  (for example a binding ID `b-1234` for a secret `1234`). Protocol fields and numbers are never changed.
+- Application backends are trusted code running as the same OS user (see the boundary below). The platform guards its own
+  delivery paths; it does not stop an application from sending a secret elsewhere on purpose.
+- Removing an application's package removes the vault entries of its secrets. Non-secret values are kept with the
+  application's other platform state. After a re-import the secrets read `Not set`.
+- Standalone hosts have no setup page yet: there the backend sees the declared defaults and every secret `Not set`.
+
 ## Runtime skill access
 
 Application-authored run launches use the same configured-skill boundary as the

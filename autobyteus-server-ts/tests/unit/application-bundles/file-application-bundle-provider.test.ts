@@ -517,6 +517,46 @@ describe("FileApplicationBundleProvider", () => {
     expect(snapshot.diagnostics[0]?.message).toContain("slotKey");
   });
 
+  it("keeps the declared configuration fields on the bundle in declared order (autobyteus-37)", async () => {
+    await writeBundle(builtInRoot, {
+      manifestOverrides: {
+        configurationFields: [
+          { key: "disclosureName", label: "Your name", kind: "text", required: true, maxLength: 80 },
+          { key: "draftTone", label: "Draft tone", kind: "choice", default: "friendly", options: [{ value: "friendly", label: "Friendly" }] },
+          { key: "tavilyApiKey", label: "Tavily API key", kind: "secret" },
+        ],
+      },
+    });
+
+    const [bundle] = await buildProvider().listBundles();
+
+    expect(bundle?.configurationFields.map((field) => [field.key, field.kind])).toEqual([
+      ["disclosureName", "text"], ["draftTone", "choice"], ["tavilyApiKey", "secret"],
+    ]);
+  });
+
+  it("gives an application without configuration fields an empty list", async () => {
+    await writeBundle();
+    const [bundle] = await buildProvider().listBundles();
+    expect(bundle?.configurationFields).toEqual([]);
+  });
+
+  it.each([
+    ["a secret with a default", [{ key: "apiKey", label: "API key", kind: "secret", default: "sk-in-package" }], "secret field cannot have a default"],
+    ["a duplicate key", [{ key: "a", label: "A", kind: "text" }, { key: "a", label: "A", kind: "text" }], "duplicate key 'a'"],
+    ["empty options", [{ key: "c", label: "C", kind: "choice", options: [] }], "options must not be empty"],
+    ["a default that fails its validation", [{ key: "n", label: "N", kind: "number", min: 1, default: 0 }], "default does not satisfy"],
+    ["an unknown kind", [{ key: "x", label: "X", kind: "file" }], "kind is unsupported"],
+  ])("quarantines an application that declares %s, naming the field", async (_name, configurationFields, message) => {
+    await writeBundle(builtInRoot, { manifestOverrides: { configurationFields } });
+
+    const snapshot = await buildProvider().getCatalogSnapshot();
+
+    expect(snapshot.applications).toHaveLength(0);
+    expect(snapshot.diagnostics).toHaveLength(1);
+    expect(snapshot.diagnostics[0]?.message).toContain(message);
+  });
+
   it("surfaces legacy top-level resourceSlots as diagnostics instead of silently dropping slots", async () => {
     await writeBundle(builtInRoot, {
       manifestOverrides: {

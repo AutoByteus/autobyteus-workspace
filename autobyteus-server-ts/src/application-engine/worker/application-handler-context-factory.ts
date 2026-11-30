@@ -11,12 +11,16 @@ import type {
   ApplicationAgentToolCaller,
   ApplicationAgentToolContext,
 } from "@autobyteus/application-sdk-contracts";
-import { ApplicationAgentEventStreamSubscribeError } from "@autobyteus/application-sdk-contracts";
+import {
+  ApplicationAgentEventStreamSubscribeError,
+  type ApplicationConfigurationSnapshot,
+} from "@autobyteus/application-sdk-contracts";
 import type {
   ApplicationWorkerContextCapabilityInput,
   ApplicationWorkerNotificationParams,
 } from "../runtime/protocol.js";
 import { ApplicationAgentStreamObserverRegistry } from "./application-agent-stream-observer-registry.js";
+import { createApplicationSecret } from "./application-worker-secret.js";
 
 export type ApplicationNotificationPublisher = (params: ApplicationWorkerNotificationParams) => Promise<void>;
 export type ApplicationContextCapabilityInvoker = (input: ApplicationWorkerContextCapabilityInput) => Promise<unknown>;
@@ -28,6 +32,8 @@ export class ApplicationHandlerContextFactory {
     publishNotification: ApplicationNotificationPublisher;
     invokeContextCapability: ApplicationContextCapabilityInvoker;
     observerRegistry: ApplicationAgentStreamObserverRegistry;
+    /** Records a resolved secret value so that nothing the worker writes can carry it (`WorkerOutputRedactor`). */
+    rememberSecret: (value: string) => void;
   }) {}
 
   create(requestContext: ApplicationHandlerContext["requestContext"]): ApplicationHandlerContext {
@@ -42,6 +48,18 @@ export class ApplicationHandlerContextFactory {
         requireRunnable: async (slotKey) => this.input.invokeContextCapability({
           capability: "agentResources", operation: "requireRunnable", input: { slotKey },
         }) as Promise<ApplicationEffectiveLaunchConfiguration>,
+      },
+      configuration: {
+        read: async () => this.input.invokeContextCapability({
+          capability: "configuration", operation: "read", input: null,
+        }) as Promise<ApplicationConfigurationSnapshot>,
+        resolveSecret: async (key) => {
+          const { value } = await this.input.invokeContextCapability({
+            capability: "configuration", operation: "resolveSecret", input: { key },
+          }) as { value: string };
+          this.input.rememberSecret(value);
+          return createApplicationSecret(value);
+        },
       },
       publishedArtifacts: {
         list: async (runId) => this.input.invokeContextCapability({

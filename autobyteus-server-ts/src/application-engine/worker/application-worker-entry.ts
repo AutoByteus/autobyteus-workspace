@@ -1,7 +1,7 @@
 import readline from "node:readline";
 import { ApplicationWorkerHostBridgeClient } from "./application-worker-host-bridge-client.js";
 import { ApplicationBackendHost } from "./application-backend-host.js";
-import { JsonLineFrameWriter } from "../runtime/json-line-frame-writer.js";
+import { WorkerOutputRedactor } from "./application-worker-output-redactor.js";
 import {
   APPLICATION_ENGINE_METHOD_EXECUTE_GRAPHQL,
   APPLICATION_ENGINE_METHOD_GET_STATUS,
@@ -32,8 +32,15 @@ type JsonRpcRequest = {
   error?: { message?: string };
 };
 
-const frameWriter = new JsonLineFrameWriter(process.stdout);
-const writeFrame = (frame: Record<string, unknown>): Promise<void> => frameWriter.write(frame);
+// Everything the worker writes to stdout (protocol and log) and stderr goes through the redactor from here on.
+const redactor = new WorkerOutputRedactor({
+  stdout: process.stdout,
+  stderr: process.stderr,
+  onUncaughtException: (handler) => process.on("uncaughtException", handler),
+  exit: (code) => process.exit(code),
+});
+redactor.installCrashHandlers();
+const writeFrame = redactor.writeFrame;
 
 const hostBridgeClient = new ApplicationWorkerHostBridgeClient(writeFrame);
 const runtime = new ApplicationBackendHost(
@@ -42,14 +49,15 @@ const runtime = new ApplicationBackendHost(
       jsonrpc: "2.0",
       method: APPLICATION_ENGINE_NOTIFICATION_METHOD,
       params,
-    });
+    }, [["params", "topic"], ["params", "payload"]]);
   },
   async (input) => hostBridgeClient.invokeContextCapability(input),
   async (input) => hostBridgeClient.invokeWebSocketAction(input),
+  redactor,
 );
 
 const respondSuccess = async (id: string | number | null, result: unknown): Promise<void> => {
-  await writeFrame({ jsonrpc: "2.0", id, result });
+  await writeFrame({ jsonrpc: "2.0", id, result }, [["result"]]);
 };
 
 const respondError = async (id: string | number | null, message: string): Promise<void> => {
@@ -57,7 +65,7 @@ const respondError = async (id: string | number | null, message: string): Promis
     jsonrpc: "2.0",
     id,
     error: { message },
-  });
+  }, [["error", "message"]]);
 };
 
 const rl = readline.createInterface({

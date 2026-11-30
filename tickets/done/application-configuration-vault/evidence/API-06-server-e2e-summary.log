@@ -1,0 +1,171 @@
+# Summary excerpt of API-06-server-e2e-suite.log (full log: evidence/API-06-server-e2e-suite.log)
+# commit: fc59a877a3 (code identical to 844e43f8fa for server)
+# env: Linux aarch64, Node v22.23.5, root, clean env
+# date: 2026-11-30T18:42Z
+# case: API-06
+
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 6914ms
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (12 tests) 48676ms
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+ FAIL  tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, stay byte-identical
+ FAIL  tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+ Test Files  5 failed | 127 passed | 178 skipped (310)
+      Tests  6 failed | 581 passed | 851 skipped (1438)
+   Start at  17:49:09
+   Duration  3224.09s (transform 44.56s, setup 13.78s, import 1039.48s, tests 2085.49s, environment 23ms)
+--- failure details ---
+(node:47102) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/runtime/team-run-current-graphql-documents.e2e.test.ts (1 test) 105ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+Error: spawnSync sqlite3 ENOENT
+ ❯ sqlite tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:138:45
+    136|   return found[0];
+    137| };
+    138| const sqlite = (node: Node, sql: string) => execFileSync("sqlite3", [d…
+       |                                             ^
+    139| const forgetMigrations = (node: Node, ids: string[]) =>
+    140|   sqlite(node, `DELETE FROM app_data_migration_records WHERE migration…
+ ❯ forgetMigrations tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:140:3
+ ❯ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts:230:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+AssertionError: expected { …(9) } to match object { status: 'FAILED', attempts: 1, …(3) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "attempts": 1,
+    "canRetry": false,
+-   "errorMessage": "The retired built-in Project Task Manager folder could not be removed; the cleanup retries on the next start.",
+-   "recoveryAction": "RESTART_TO_RETRY",
+-   "status": "FAILED",
++   "errorMessage": null,
++   "recoveryAction": "NONE",
++   "status": "SUCCEEDED",
+  }
+
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:285:38
+    283|     // 1. Removal fails: the app starts and serves; the failure is rec…
+    284|     const failed = await studio();
+    285|     expect(await failed.migration()).toMatchObject({ status: "FAILED",…
+       |                                      ^
+    286|     expect(await fs.readFile((await failed.migration()).logPath, "utf8…
+    287|     const manual = (await failed.gql(`mutation($id:String!){runAppData…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts:373:66
+    371|
+    372|     const blocked = await standalone("blocked.mjs");
+    373|     expect(await exists(path.join(installedCopy(), "agent.md"))).toBe(…
+       |                                                                  ^
+    374|     expect(blocked.projectTaskManagers).toEqual([RETIRED_ID, REPOSITOR…
+    375|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, stay byte-identical
+Error: ENXIO: no such device or address, open '/tmp/remove-retired-built-ins-startup-e2e-h7Fy1x/node-access/local-control.sock'
+ ❯ walk tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:163:51
+    161|       if (entry.isSymbolicLink()) out[rel] = `link→${await fs.readlink…
+    162|       else if (entry.isDirectory()) { out[`${rel}/`] = "dir"; await wa…
+    163|       else out[rel] = createHash("sha256").update(await fs.readFile(fu…
+       |                                                   ^
+    164|     }
+    165|   };
+ ❯ walk tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:162:63
+ ❯ snapshot tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:166:3
+ ❯ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts:165:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open
+Error: ENXIO: no such device or address, open '/tmp/remove-skill-improvement-startup-e2e-672HM4/node-access/local-control.sock'
+ ❯ walk tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:163:51
+    161|       if (entry.isSymbolicLink()) out[rel] = `link→${await fs.readlink…
+    162|       else if (entry.isDirectory()) { out[`${rel}/`] = "dir"; await wa…
+    163|       else out[rel] = createHash("sha256").update(await fs.readFile(fu…
+       |                                                   ^
+    164|     }
+    165|   };
+ ❯ walk tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:162:63
+ ❯ snapshot tests/fixtures/app-data-migrations/skill-improvement-data-fixtures.ts:166:3
+ ❯ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts:180:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "body": {
+-     "code": "NODE_NETWORK_REFUSED",
++     "data": {
++       "__typename": "Query",
++     },
+    },
+-   "statusCode": 403,
++   "statusCode": 200,
+  }
+
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:297:102
+    295|     const phone = await pairPhone("Cafe Phone");
+    296|     const refused = { statusCode: 403, body: { code: "NODE_NETWORK_REF…
+    297|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+       |                                                                                                      ^
+    298|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+    299|     expect(await graphql("{ __typename }", {}, { from: CAFE_CLIENT, cr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/node-access/node-access-model.e2e.test.ts:482:105
+    480|     expect(refusals.length).toBeGreaterThan(10);
+    481|     for (const line of refusals) expect(line).toMatch(/^Node request r…
+    482|     expect(refusals.some((line) => line.includes(`NODE_NETWORK_REFUSED…
+       |                                                                                                         ^
+    483|     expect(refusals.some((line) => line.includes(`NODE_CREDENTIAL_REQU…
+    484|     const leaked = secrets.filter((secret) => output.some((line) => li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  5 failed | 127 passed | 178 skipped (310)
+      Tests  6 failed | 581 passed | 851 skipped (1438)
+   Start at  17:49:09

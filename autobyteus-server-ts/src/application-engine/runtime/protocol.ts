@@ -125,6 +125,8 @@ export type ApplicationWorkerContextCapabilityInput =
       } | null;
     }
   | { capability: "agentResources"; operation: "requireRunnable"; input: { slotKey: string } }
+  | { capability: "configuration"; operation: "read"; input: null }
+  | { capability: "configuration"; operation: "resolveSecret"; input: { key: string } }
   | { capability: "publishedArtifacts"; operation: "list"; input: { runId: string } }
   | {
       capability: "publishedArtifacts";

@@ -7,6 +7,8 @@ export const defineApplication = <TDefinition extends ApplicationBackendDefiniti
 export * from "./launch-profile.js";
 export * from "./application-agent-target-address.js";
 
+export { ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
+
 export type {
   ApplicationAgentRunLaunch,
   ApplicationAgentEventStreamObserver,
@@ -70,6 +72,12 @@ export type {
   ApplicationAgentToolHandler,
   ApplicationAgentToolHandlerMap,
   ApplicationAgentToolResult,
+  ApplicationConfiguration,
+  ApplicationConfigurationErrorCode,
+  ApplicationConfigurationSecretState,
+  ApplicationConfigurationSnapshot,
+  ApplicationConfigurationValue,
+  ApplicationSecret,
   ApplicationRuntimeInput,
   ApplicationRuntimeInputContextFile,
   ApplicationStartAgentInput,

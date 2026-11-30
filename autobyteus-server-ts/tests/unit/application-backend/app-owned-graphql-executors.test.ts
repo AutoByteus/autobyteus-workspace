@@ -77,6 +77,7 @@ const handlerContext: ApplicationHandlerContext = {
     applicationId: "sample-app",
   },
   storage: {} as never,
+  configuration: {} as never,
   publishNotification: vi.fn(async () => undefined),
   agentExecution: {} as never,
   agentResources: {} as never,

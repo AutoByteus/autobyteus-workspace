@@ -17,6 +17,7 @@ export const createApplicationEngineTestRuntime = (input: {
   agentStreamingService?: ApplicationAgentStreamingService;
   notificationHub?: ApplicationBackendNotificationHub;
   engineController?: ApplicationEngineController;
+  applicationConfiguration?: ConstructorParameters<typeof ApplicationEngineLauncher>[0]["applicationConfiguration"];
 }) => {
   const engineController = input.engineController ?? new ApplicationEngineController();
   const engineLauncher = new ApplicationEngineLauncher({
@@ -26,6 +27,7 @@ export const createApplicationEngineTestRuntime = (input: {
     agentStreamingService: input.agentStreamingService ?? ({
       stopApplication: () => undefined,
     } as unknown as ApplicationAgentStreamingService),
+    applicationConfiguration: input.applicationConfiguration ?? ({} as never),
     controller: engineController,
   });
   const backendWebSocketSessionService = new ApplicationBackendWebSocketSessionService({

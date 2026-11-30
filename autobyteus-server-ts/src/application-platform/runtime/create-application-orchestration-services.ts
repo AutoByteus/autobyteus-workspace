@@ -5,6 +5,7 @@ import { ApplicationAgentCommunicationService } from "../../application-agent-co
 import { ApplicationAgentEventMapper } from "../../application-agent-streaming/services/application-agent-stream-event-mapper.js";
 import { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
+import type { ApplicationConfigurationService } from "../configuration/application-configuration-service.js";
 import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
 import { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
 import { ApplicationAvailabilityService } from "../../application-orchestration/services/application-availability-service.js";
@@ -89,6 +90,8 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   applicationAgentToolCatalog: ApplicationAgentToolCatalog;
   applicationAgentToolCallLifecycle: ApplicationAgentToolCallLifecycle;
   staticAdapterToolNames: ReadonlySet<string>;
+  /** The application's own configuration (autobyteus-37): what a backend reads and resolves through the bridge. */
+  applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
 }>;
 
 export const createApplicationOrchestrationServices = (
@@ -217,6 +220,7 @@ export const createApplicationOrchestrationServices = (
     storageLifecycleService: input.storageLifecycleService,
     orchestrationHostService,
     agentStreamingService,
+    applicationConfiguration: input.applicationConfiguration,
     controller: input.engineController,
   });
   const eventDispatchService = new ApplicationExecutionEventDispatchService({

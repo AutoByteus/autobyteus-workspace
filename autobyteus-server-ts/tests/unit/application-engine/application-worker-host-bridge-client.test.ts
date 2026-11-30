@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationWorkerHostBridgeClient } from "../../../src/application-engine/worker/application-worker-host-bridge-client.js";
 
 afterEach(() => {
@@ -83,5 +84,27 @@ describe("ApplicationWorkerHostBridgeClient", () => {
 
     await expect(runtimeCleanup()).rejects.toBe(hostClosed);
     expect(runtimeCleanup).toHaveBeenCalledOnce();
+  });
+
+  it("maps a configuration error code to ApplicationConfigurationError", async () => {
+    const frames: Record<string, unknown>[] = [];
+    const bridge = new ApplicationWorkerHostBridgeClient(async (frame) => { frames.push(frame); });
+
+    const request = bridge.invokeContextCapability({ capability: "configuration", operation: "resolveSecret", input: { key: "apiKey" } });
+    bridge.handleResponse({ id: frames[0]?.id, error: { message: "The secret is not set.", code: "NOT_SET" } });
+
+    await expect(request).rejects.toMatchObject({ name: "ApplicationConfigurationError", code: "NOT_SET", message: "The secret is not set." });
+    await expect(request).rejects.toBeInstanceOf(ApplicationConfigurationError);
+  });
+
+  it("names the app-data members of each request frame for redaction", async () => {
+    const writeFrame = vi.fn(async (_frame: Record<string, unknown>, _appDataMembers: readonly (readonly string[])[]) => undefined);
+    const bridge = new ApplicationWorkerHostBridgeClient(writeFrame);
+
+    void bridge.invokeContextCapability({ capability: "configuration", operation: "read", input: null }).catch(() => undefined);
+    void bridge.invokeWebSocketAction({ action: "close", sessionId: "s", code: 1000, reason: "bye" }).catch(() => undefined);
+
+    expect(writeFrame.mock.calls[0]?.[1]).toEqual([["params", "input"]]);
+    expect(writeFrame.mock.calls[1]?.[1]).toEqual([["params", "frame"], ["params", "reason"]]);
   });
 });

@@ -1,0 +1,1848 @@
+# pnpm -C autobyteus-server-ts test:unit
+# commit: 134e23127a (code abefd291fd + API/E2E tests)
+# env: Linux aarch64, Node v22.23.5, root
+# date: 2026-11-30T15:56:20Z
+# case: API-04
+
+
+> autobyteus-server-ts@0.1.1 test:unit /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+> vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude "**/*.integration.test.ts"
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > makes AGY runtime availability await discovery and report only a safe failure
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/runtime-management/antigravity-cli-capability.test.ts (51 tests | 2 failed) 16311ms
+     × enables AGY availability using capabilities rather than release text 5173ms
+     × makes AGY runtime availability await discovery and report only a safe failure 1805ms
+stdout | tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-W78OCw
+Config file path: /tmp/autobyteus-config-W78OCw/.env
+Loading environment from: /tmp/autobyteus-config-W78OCw/.env
+◇ injected env (3) from ../../../../../../../tmp/autobyteus-config-W78OCw/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-W78OCw
+DB DIRECTORY: /tmp/autobyteus-config-W78OCw/db
+LOGS DIRECTORY: /tmp/autobyteus-config-W78OCw/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-W78OCw/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-W78OCw/memory
+============================================================
+
+ ❯ tests/unit/config/app-config.test.ts (39 tests | 1 failed) 270ms
+     × keeps the retired key inert in-session when its persisted file is read-only 15ms
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts (22 tests | 3 failed | 1 skipped) 187ms
+     × re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 11ms
+     × repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 8ms
+     × allows another repair after a folder is added or removed 9ms
+(node:61114) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 55ms
+     × does not block population: other packages, admission and Teams stay available 30ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 23ms
+3:56:50 PM [vite] (client) warning: Module "node:path" has been externalized for browser compatibility, imported by "/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/setup/test-environment-isolation.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+  Plugin: vite:resolve
+3:56:50 PM [vite] (client) warning: Module "node:url" has been externalized for browser compatibility, imported by "/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/setup/test-environment-isolation.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+  Plugin: vite:resolve
+ ❯ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts (0 test)
+ ❯ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts (0 test)
+(node:61177) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61471) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/architecture/application-framework-boundaries.test.ts (20 tests | 5 failed) 208405ms
+     × keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 53182ms
+     × keeps required tool registration behind the single lifecycle readiness owner 56651ms
+     × guards the exact SR-011 host definition and public/general run authority 53234ms
+     × guards SR-003 completion-only correlation and the two lifecycle control callsites 12224ms
+     × guards the revised root-neutral Agent and flat-Team execution boundary 30842ms
+(node:63794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:64484) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentRuntimeState initialized for agent_id 'recovery_tester_6068'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'recovery_tester_6068': No tools provided in config.
+Agent 'recovery_tester_6068': LLM instance 'Parent' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'recovery_tester_6068'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'recovery_tester_6068' with config: 'recovery'.
+AgentWorker initialized for agent_id 'recovery_tester_6068'.
+Registered AgentContext for agent_id 'recovery_tester_6068'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'recovery_tester_6068'. Context registered.
+Agent facade initialized for agent_id 'recovery_tester_6068'.
+Agent 'recovery_tester_6068' created and stored successfully.
+Agent 'recovery_tester_6068' requesting runtime to start.
+AgentRuntime for 'recovery_tester_6068': Starting worker.
+AgentWorker 'recovery_tester_6068': Starting...
+AgentWorker 'recovery_tester_6068' asyncRun(): Starting.
+Agent 'recovery_tester_6068': Runtime init completed (event store initialized).
+Agent 'recovery_tester_6068': Runtime init completed (status deriver initialized).
+Agent 'recovery_tester_6068': Runtime init completed (AgentEventInbox initialized).
+Agent 'recovery_tester_6068': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Agent 'recovery_tester_6068': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Agent 'recovery_tester_6068': Bootstrapper starting direct lifecycle execution.
+Agent 'recovery_tester_6068': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'recovery_tester_6068': Executing McpServerPrewarmingStep.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Agent 'recovery_tester_6068': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'recovery_tester_6068': Executing SystemPromptProcessingStep.
+Agent 'recovery_tester_6068': No configured skills. Skipping skill catalog.
+Agent 'recovery_tester_6068': Final processed system prompt configured and captured. Trace ID: rt_1796054887776_d66cb749-b4c6-43be-93af-50b2b1320e51. Final length: 28.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Agent 'recovery_tester_6068': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentWorker 'recovery_tester_6068' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentEventStream (ID: 0ab9fba1-7084-4593-8cdc-7f5bb35d7997) initialized for agent_id 'recovery_tester_6068'. Subscribed to notifier.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+compaction_requested {
+  agent_id: 'recovery_tester_6068',
+  phase: 'requested',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mx3gph88_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: null,
+  selected_block_count: null,
+  compacted_block_count: null,
+  raw_trace_count: null
+}
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'recovery_tester_6068',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mx3gph88_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+compaction_failed {
+  agent_id: 'recovery_tester_6068',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mx3gph88_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mx3gph88_1_3',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed before dispatch [generation_failure]: post response exhausted'
+}
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Agent 'recovery_tester_6068' requesting runtime interrupt.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'recovery_tester_6068',
+  turn_id: 'turn_0006',
+  compaction_operation_id: 'compaction_operation_mx3gph88_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0006',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+compaction_completed {
+  agent_id: 'recovery_tester_6068',
+  turn_id: 'turn_0006',
+  compaction_operation_id: 'compaction_operation_mx3gph88_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0006',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mx3gph88_1_1',
+  completion_status: 'unknown',
+  completion_reason: null,
+  summary_char_count: 664,
+  summary_token_count: 180,
+  phase: 'completed',
+  compacted_block_count: 3
+}
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Agent 'recovery_tester_6068' requesting runtime to stop (timeout: 2s).
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentWorker 'recovery_tester_6068': Stop requested.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentExternalEventNotifier (NotifierID: 75725ec4-4158-4b21-90b2-94b05b31c5ab, AgentID: recovery_tester_6068) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'recovery_tester_6068' asyncRun() loop has finished.
+AgentWorker 'recovery_tester_6068': Running shutdown sequence on worker loop.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentWorker 'recovery_tester_6068': Shutdown resource cleanup completed successfully.
+AgentWorker 'recovery_tester_6068': Shutdown sequence completed.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+Unregistered AgentContext for agent_id 'recovery_tester_6068'.
+AgentRuntime for 'recovery_tester_6068': Context unregistered.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+AgentRuntime for 'recovery_tester_6068' stop() method completed.
+
+stdout | tests/unit/agent-execution/agent-run-compaction-races.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-execution/agent-run-compaction-races.test.ts (3 tests | 1 failed) 30975ms
+     × cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it 21491ms
+(node:64740) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentRuntimeState initialized for agent_id 'recovery_tester_4806'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'recovery_tester_4806': No tools provided in config.
+Agent 'recovery_tester_4806': LLM instance 'Parent' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'recovery_tester_4806'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'recovery_tester_4806' with config: 'recovery'.
+AgentWorker initialized for agent_id 'recovery_tester_4806'.
+Registered AgentContext for agent_id 'recovery_tester_4806'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'recovery_tester_4806'. Context registered.
+Agent facade initialized for agent_id 'recovery_tester_4806'.
+Agent 'recovery_tester_4806' created and stored successfully.
+Agent 'recovery_tester_4806' requesting runtime to start.
+AgentRuntime for 'recovery_tester_4806': Starting worker.
+AgentWorker 'recovery_tester_4806': Starting...
+AgentWorker 'recovery_tester_4806' asyncRun(): Starting.
+Agent 'recovery_tester_4806': Runtime init completed (event store initialized).
+Agent 'recovery_tester_4806': Runtime init completed (status deriver initialized).
+Agent 'recovery_tester_4806': Runtime init completed (AgentEventInbox initialized).
+Agent 'recovery_tester_4806': Runtime init completed (AgentEventScheduler initialized).
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Agent 'recovery_tester_4806': Starting direct runtime bootstrap lifecycle.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Agent 'recovery_tester_4806': Bootstrapper starting direct lifecycle execution.
+Agent 'recovery_tester_4806': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'recovery_tester_4806': Executing McpServerPrewarmingStep.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Agent 'recovery_tester_4806': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'recovery_tester_4806': Executing SystemPromptProcessingStep.
+Agent 'recovery_tester_4806': No configured skills. Skipping skill catalog.
+Agent 'recovery_tester_4806': Final processed system prompt configured and captured. Trace ID: rt_1796054950203_bc537ff2-c31b-4d12-a050-786be1d0c7de. Final length: 28.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Agent 'recovery_tester_4806': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentWorker 'recovery_tester_4806' initialized successfully. Entering main event scheduler loop.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentEventStream (ID: d51c663f-4374-440c-a02f-28cfbc3d7de2) initialized for agent_id 'recovery_tester_4806'. Subscribed to notifier.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Created agent session 663ced99-458b-4169-ae2e-ce75f8d9fc86 for run team-run-root
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Agent Team WebSocket connected: session=663ced99-458b-4169-ae2e-ce75f8d9fc86, run=team-run-root
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'recovery_tester_4806',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mx3gqu09_1',
+  requested_turn_id: 'request',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stderr | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+compaction_failed {
+  agent_id: 'recovery_tester_4806',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mx3gqu09_1',
+  requested_turn_id: 'request',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mx3gqu09_1_3',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed before dispatch [generation_failure]: first'
+}
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Closed agent session 663ced99-458b-4169-ae2e-ce75f8d9fc86
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Agent 'recovery_tester_4806' requesting runtime to stop (timeout: 2s).
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentWorker 'recovery_tester_4806': Stop requested.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'recovery_tester_4806' asyncRun() loop has finished.
+AgentWorker 'recovery_tester_4806': Running shutdown sequence on worker loop.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentWorker 'recovery_tester_4806': Shutdown resource cleanup completed successfully.
+AgentWorker 'recovery_tester_4806': Shutdown sequence completed.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+Unregistered AgentContext for agent_id 'recovery_tester_4806'.
+AgentRuntime for 'recovery_tester_4806': Context unregistered.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentExternalEventNotifier (NotifierID: ecf6f129-5a6f-4aaa-8fa4-5962ebe4c2fb, AgentID: recovery_tester_4806) emitted agent_status. Kwarg keys for emit: agent_id,payload
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AgentRuntime for 'recovery_tester_4806' stop() method completed.
+
+stdout | tests/unit/agent-execution/root-recovery-command.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-execution/root-recovery-command.test.ts (2 tests | 1 failed) 18986ms
+     × agent_team wakes held A via configured handle and keeps B queued, without reactivation 14175ms
+[org-units-path-pass-cost] large Org (10 Teams, 40 agents, 40000 lines) + 200 agent runs + 120 Team members (~140 MB): 5099 ms
+ ❯ tests/architecture/app-data-migration-boundaries.test.ts (3 tests | 2 failed) 74156ms
+     × allows no import between production code and migration code, nor between migration folders 30548ms
+     × reaches every frozen file from a migration folder 43602ms
+ ❯ tests/architecture/tracked-imports.test.ts (2 tests | 1 failed) 43328ms
+     × finds no tracked code importing an untracked file in this repository 42864ms
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while reducing a tree
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c3-writer-copy' of agent_team run 'team-r' is not available: Task agent run metadata.runtimeKind is unsupported.
+Task agent 'c4-qa' of agent_team run 'team-r' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c5-review' of agent_org run 'org-o' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'ns-director-copy' of agent_org run 'org-o' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Task agent 'c2-team-a' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c2-team-b' of agent run 'hub' is not available: rootTeam.members[0] is missing required field(s): launchConfiguration, followsTeam.
+Task agent 'c7-helper' of agent run 'hub' is not available: its delegator 'c2a-lead' is not available.
+
+ ❯ tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts (10 tests | 3 failed) 33218ms
+     × ends where an uninterrupted run ends after a stop while writing an own file 5315ms
+     × ends where an uninterrupted run ends after a stop while reducing a tree 6058ms
+     × ends where an uninterrupted run ends after a stop while merging a log 5075ms
+(node:65890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/run-history/team-member-run-view-projection-service.import.test.ts (1 test | 1 failed) 34186ms
+     × does not resolve the memory dir during module import 34182ms
+(node:66094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66242) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /tmp/authoring-migration-2QjZcs
+
+stdout | tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ❯ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts (4 tests | 1 failed) 8478ms
+   × runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history 5142ms
+(node:66371) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts > runs 20260901, 20260926 and 20260905 as released on a skip-version install, reads released trees as they are, and repeat startup runs nothing
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /tmp/released-tree-skip-version-ClsHvj
+
+stdout | tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts > runs 20260901, 20260926 and 20260905 as released on a skip-version install, reads released trees as they are, and repeat startup runs nothing
+prisma:info Starting a sqlite pool with 21 connections.
+
+stderr | tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts > runs 20260901, 20260926 and 20260905 as released on a skip-version install, reads released trees as they are, and repeat startup runs nothing
+Task agent 'task-run' of agent_team run 'team-a' is not available: Task agent run metadata.runtimeKind is unsupported.
+
+stderr | tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts > runs 20260901, 20260926 and 20260905 as released on a skip-version install, reads released trees as they are, and repeat startup runs nothing
+[20261018_append_only_message_logs_v1] agent_team run 'no-tree': message log kept as JSON (PRESERVED_UNSUPPORTED): The run has no tree file.
+
+ ❯ tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts (1 test | 1 failed) 44540ms
+   × runs 20260901, 20260926 and 20260905 as released on a skip-version install, reads released trees as they are, and repeat startup runs nothing 44537ms
+(node:66727) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66741) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66775) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66810) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66847) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66892) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66937) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:66975) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67119) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67403) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67431) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67457) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67682) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67788) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:67819) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[org-units-migration-cost] 10 Teams, 40 agents, 40000 lines (~9 MB): 356 ms
+(node:67975) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68015) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68042) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68066) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68098) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68166) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68186) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68272) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68558) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68570) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68654) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68868) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:68976) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69016) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69050) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69080) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69106) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[autobyteus-565 measure] read of a 2,500-message log from disk: 20.2 ms, 2500 messages
+(node:69146) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69171) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69253) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69274) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69303) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_DATA_STARTUP_GATE_FAILED","summary":"Failed to run app data migrations: Error: migration state store unavailable","logPath":"/tmp/server-runtime-gate/logs/server.log"}
+(node:69370) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69481) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69505) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69546) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70189) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70299) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/memory-sync/memory-sync-local-fixes.test.ts (10 tests | 1 failed) 10297ms
+     × rejects conflicting hub batchId reuse after the batch falls out of recentBatches 8946ms
+(node:70565) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:70851) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71006) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:71469) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/run-history/store/message-log-append-cost.test.ts (1 test | 1 failed) 9905ms
+     × writes only the new message's line on the 22 MB profile, the same as on an empty log, and reads none of the existing content 9904ms
+(node:71988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72343) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72364) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72516) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72655) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72751) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72879) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:72901) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73072) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73669) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73711) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73758) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73770) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:73980) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74017) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74044) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74227) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74270) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74419) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74427) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74466) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74495) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74526) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74556) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74621) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74648) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74667) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74691) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74747) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74770) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74786) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74907) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74921) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74956) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:74990) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75059) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75091) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75106) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75156) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75203) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+runtime-bootstrap-console-check
+runtime-bootstrap-fastify-check
+runtime-bootstrap-info-should-appear
+runtime-bootstrap-debug-should-appear
+(node:75264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75385) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75476) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75548) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75663) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75734) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75766) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75889) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:75972) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76009) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76021) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76071) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76112) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76147) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76240) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76272) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76289) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76350) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76581) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76694) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76797) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76824) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76871) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:76986) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77018) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77066) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[autobyteus-565 measure] first page of a 2,500-message own list: 9.9 ms, 50 rows, 40 named
+(node:77165) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77215) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77297) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77313) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77402) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77451) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77509) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77583) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77659) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77695) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77848) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77962) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:77991) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78058) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78072) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78135) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78154) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78176) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78243) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78271) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78315) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78334) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78396) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78517) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78624) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78699) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78797) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:78818) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79117) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79129) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79225) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79352) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79400) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79507) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79570) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79618) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79683) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:79864) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80032) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80094) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80674) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:80775) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+(node:80980) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81079) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81230) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81295) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81511) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81589) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:81743) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82071) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82178) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82749) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82869) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83021) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83318) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83422) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:83929) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84051) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84456) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84545) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84688) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84843) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:84928) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85024) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85147) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85317) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85650) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85738) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:85772) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:86771) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87027) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87321) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87538) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87743) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:87802) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88422) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88565) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88722) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88786) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88988) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:89646) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90362) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90419) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90453) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90586) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90680) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90871) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:90975) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91012) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91125) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91187) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91491) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91566) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:91888) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92119) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92198) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92235) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92296) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92438) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92497) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92663) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92682) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92746) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92794) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92887) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:92961) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93106) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93561) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:93900) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94307) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94363) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94371) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:94927) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95021) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95270) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95404) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95516) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95528) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:95573) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > allows no import between production code and migration code, nor between migration folders
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/app-data-migration-boundaries.test.ts:117:3
+    115|   });
+    116|
+    117|   it("allows no import between production code and migration code, nor…
+       |   ^
+    118|     expect(asKeys(checkAppDataMigrationBoundaries(SRC).violations)).to…
+    119|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  tests/architecture/app-data-migration-boundaries.test.ts > sealed app-data migration area > reaches every frozen file from a migration folder
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/app-data-migration-boundaries.test.ts:121:3
+    119|   });
+    120|
+    121|   it("reaches every frozen file from a migration folder", () => {
+       |   ^
+    122|     expect(checkAppDataMigrationBoundaries(SRC).unusedFrozenFiles).toE…
+    123|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/application-framework-boundaries.test.ts:2017:3
+    2015|
+    2016| describe("application framework architecture boundaries", () => {
+    2017|   it("keeps the complete current TS/JS/Vue tree inside AFB-001 through…
+       |   ^
+    2018|     const checker = new ApplicationFrameworkBoundaryChecker(REPOSITORY…
+    2019|     const result = checker.checkCurrentTree();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps required tool registration behind the single lifecycle readiness owner
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/application-framework-boundaries.test.ts:2030:3
+    2028|
+    2029|   // Scans the whole source tree: well under a second alone, but slowe…
+    2030|   it("keeps required tool registration behind the single lifecycle rea…
+       |   ^
+    2031|     type ToolSpec = Readonly<{
+    2032|       key?: string;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/application-framework-boundaries.test.ts:2871:3
+    2869|
+    2870|
+    2871|   it("guards the exact SR-011 host definition and public/general run a…
+       |   ^
+    2872|     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-…
+    2873|     const readServerSource = (relativePath: string): string =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards SR-003 completion-only correlation and the two lifecycle control callsites
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/application-framework-boundaries.test.ts:3056:3
+    3054|   });
+    3055|
+    3056|   it("guards SR-003 completion-only correlation and the two lifecycle …
+       |   ^
+    3057|     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-…
+    3058|     const readServerSource = (relativePath: string): string =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the revised root-neutral Agent and flat-Team execution boundary
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/application-framework-boundaries.test.ts:3112:3
+    3110|   });
+    3111|
+    3112|   it("guards the revised root-neutral Agent and flat-Team execution bo…
+       |   ^
+    3113|     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-…
+    3114|     const sharedExecutionRoots = [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/tracked-imports.test.ts:25:3
+     23|   });
+     24|
+     25|   it("finds no tracked code importing an untracked file in this reposi…
+       |   ^
+     26|     const result = runCheck(REPOSITORY_ROOT);
+     27|     expect(result.stdout + result.stderr).toContain("Tracked-import ch…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while writing an own file
+ FAIL  tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while reducing a tree
+ FAIL  tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while merging a log
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts:155:13
+    153|     ["reducing a tree", (input: { file: string }) => input.file === "e…
+    154|     ["merging a log", (input: { file: string }) => input.file === "com…
+    155|   ] as const)("ends where an uninterrupted run ends after a stop while…
+       |             ^
+    156|     const clean = await dataRoot();
+    157|     await migrate(clean);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > a stopped start is continued by the next start (F-RERUN, F-RERUN-MSG) > ends where an uninterrupted run ends after a stop while reducing a tree
+Error: ENOTEMPTY: directory not empty, rmdir '/tmp/task-agent-own-run-migration-t8PiUP/memory'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts:93:1
+     91|   await expect(runner.runMigration(AUTHORING)).rejects.toThrow();
+     92| });
+     93| it("runs the complete production registry on a fresh pre-ticket data r…
+       | ^
+     94|   const { appConfigProvider } = await import("../../../src/config/app-…
+     95|   const env = await environment();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts > runs 20260901, 20260926 and 20260905 as released on a skip-version install, reads released trees as they are, and repeat startup runs nothing
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/app-data-migrations/upgrade-paths/released-run-tree-skip-version-upgrade.test.ts:60:1
+     58| const filename = "ctx_file__image.png";
+     59|
+     60| it("runs 20260901, 20260926 and 20260905 as released on a skip-version…
+       | ^
+     61|   const { appConfigProvider } = await import("../../../src/config/app-…
+     62|   const root = await fs.mkdtemp(path.join(os.tmpdir(), "released-tree-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  tests/unit/agent-execution/agent-run-compaction-races.test.ts > supported recovery lifecycle races with native runtime and server FIFO > cancelling a bound recovery turn in its input pipeline revokes permission; prequeued C cannot inherit it
+ FAIL  tests/unit/agent-execution/root-recovery-command.test.ts > actual root user command compaction recovery ingress > agent_team wakes held A via configured handle and keeps B queued, without reactivation
+AssertionError: expected false to be truthy
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ vi.waitFor.timeout tests/unit/agent-execution/recovery-native-fixture.ts:28:42
+     26| export async function eventually(check: () => unknown) {
+     27|   // A failed compaction operation includes the summarizer's transcrip…
+     28|   await vi.waitFor(() => expect(check()).toBeTruthy(), { timeout: 1200…
+       |                                          ^
+     29| }
+     30| /**
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:532:21
+    530|
+    531|     await catchUp(watches[0]!);
+    532|     expect(watches).toHaveLength(2);
+       |                     ^
+    533|     expect(watches[0]!.close).toHaveBeenCalled();
+    534|     expect(recorded.roots).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:559:21
+    557|
+    558|     await catchUp(watches[0]!);
+    559|     expect(watches).toHaveLength(2);
+       |                     ^
+    560|     watches[1]!.watched = watching(rootPath);
+    561|     await catchUp(watches[1]!);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:574:21
+    572|     watches[0]!.watched = watching(rootPath);
+    573|     await catchUp(watches[0]!);
+    574|     expect(watches).toHaveLength(2);
+       |                     ^
+    575|     watches[1]!.watched = watching(rootPath);
+    576|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+
+- Expected
++ Received
+
+  [
+    "alpha",
++   "ext",
+  ]
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:55:97
+     53|   it("does not block population: other packages, admission and Teams s…
+     54|     await chmod(0o000);
+     55|     expect((await services.agents.getAllAgentDefinitions()).map((defin…
+       |                                                                                                 ^
+     56|     await expect(services.admission.scan()).resolves.toBeDefined();
+     57|     expect((await services.admission.requireAvailable("agent_team", "c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AssertionError: expected null to match object { …(3) }
+
+- Expected:
+{
+  "code": "DEFINITION_SOURCE_UNAVAILABLE",
+  "packageRoot": "/tmp/apar-unreadable-8PWL3y/external",
+  "reason": StringContaining "could not be read",
+}
+
++ Received:
+null
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:66:55
+     64|
+     65|     expect((await services.agents.getAgentDefinitionById("ext"))?.name…
+     66|     expect(await services.agents.getLoadIssue("ext")).toMatchObject({
+       |                                                       ^
+     67|       code: "DEFINITION_SOURCE_UNAVAILABLE",
+     68|       packageRoot: external,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+
+- Expected
++ Received
+
+- AUTOBYTEUS_STREAM_PARSER=json
++ AUTOBYTEUS_SERVER_HOST=http://localhost:8000
++ UNRELATED_SETTING=preserved
++
+
+ ❯ tests/unit/config/app-config.test.ts:426:57
+    424|     expect(process.env.AUTOBYTEUS_STREAM_PARSER).toBeUndefined();
+    425|     expect(config.get("UNRELATED_SETTING")).toBe("preserved");
+    426|     expect(await fsPromises.readFile(envPath, "utf-8")).toContain("AUT…
+       |                                                         ^
+    427|
+    428|     await fsPromises.chmod(envPath, 0o600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  tests/unit/memory-sync/memory-sync-local-fixes.test.ts > Memory Sync local fix regressions > rejects conflicting hub batchId reuse after the batch falls out of recentBatches
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/memory-sync/memory-sync-local-fixes.test.ts:151:3
+    149|   });
+    150|
+    151|   it("rejects conflicting hub batchId reuse after the batch falls out …
+       |   ^
+    152|     const root = await makeTempRoot();
+    153|     const store = new LocalFileMemoryImportStore({ getMemoryDir: () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  tests/unit/run-history/team-member-run-view-projection-service.import.test.ts > team-member-run-view-projection-service import timing > does not resolve the memory dir during module import
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/run-history/team-member-run-view-projection-service.import.test.ts:11:3
+      9|   // The case proves that importing the module does not resolve the me…
+     10|   // of the module graph can take longer than the default 5 s on a bus…
+     11|   it("does not resolve the memory dir during module import", { timeout…
+       |   ^
+     12|     const getMemoryDir = vi.fn(() => {
+     13|       throw new Error("getMemoryDir should not run during module impor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > enables AGY availability using capabilities rather than release text
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/runtime-management/antigravity-cli-capability.test.ts:123:3
+    121|   });
+    122|
+    123|   it("enables AGY availability using capabilities rather than release …
+       |   ^
+    124|     await capability("ready");
+    125|     vi.stubEnv("AGY_FAKE_VERSION", "future release");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > makes AGY runtime availability await discovery and report only a safe failure
+AssertionError: expected { Object (runtimeKind, enabled, ...) } to match object { enabled: true, reason: null }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "enabled": true,
+-   "reason": null,
++   "enabled": false,
++   "reason": "Antigravity model discovery failed; check authentication or network and retry.",
+  }
+
+ ❯ tests/unit/runtime-management/antigravity-cli-capability.test.ts:128:101
+    126|     const { getRuntimeAvailabilityService } = await import("../../../s…
+    127|     const { RuntimeKind } = await import("../../../src/runtime-managem…
+    128|     await expect(getRuntimeAvailabilityService().getRuntimeAvailabilit…
+       |                                                                                                     ^
+    129|       .resolves.toMatchObject({ enabled: true, reason: null });
+    130|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  tests/unit/run-history/store/message-log-append-cost.test.ts > append cost on a large log (AC-001) > writes only the new message's line on the 22 MB profile, the same as on an empty log, and reads none of the existing content
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/run-history/store/message-log-append-cost.test.ts:62:3
+     60|
+     61| describe("append cost on a large log (AC-001)", () => {
+     62|   it("writes only the new message's line on the 22 MB profile, the sam…
+       |   ^
+     63|     const root = await fs.mkdtemp(path.join(os.tmpdir(), "message-log-…
+     64|     // A Team run's log (an Org keeps no log of its own since org-team…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+
+ Test Files  17 failed | 1106 passed | 5 skipped (1128)
+      Tests  26 failed | 9302 passed | 15 skipped (9343)
+   Start at  15:56:22
+   Duration  4935.90s (transform 113.51s, setup 118.70s, import 2949.79s, tests 1119.52s, environment 4.47s)
+
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApplicationAgentEventStreamSubscribeError } from "@autobyteus/application-sdk-contracts";
+import { ApplicationAgentEventStreamSubscribeError, ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationHandlerContextFactory } from "../../../src/application-engine/worker/application-handler-context-factory.js";
 import { ApplicationAgentStreamObserverRegistry } from "../../../src/application-engine/worker/application-agent-stream-observer-registry.js";
 
@@ -29,6 +29,7 @@ describe("ApplicationHandlerContextFactory agent event observer", () => {
       publishNotification: vi.fn(),
       invokeContextCapability,
       observerRegistry: registry,
+      rememberSecret: vi.fn(),
     }).create(null);
     const controller = new AbortController();
     const onEvent = vi.fn();
@@ -72,6 +73,7 @@ describe("ApplicationHandlerContextFactory agent event observer", () => {
         return { subscriptionId: input.input.subscriptionId };
       }),
       observerRegistry: registry,
+      rememberSecret: vi.fn(),
     }).create(null);
 
     const pending = context.agentExecution.subscribeEventStream(address, {
@@ -82,5 +84,53 @@ describe("ApplicationHandlerContextFactory agent event observer", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(order).toEqual(["resolved", "event"]);
+  });
+});
+
+describe("ApplicationHandlerContextFactory configuration", () => {
+  const createContext = (invokeContextCapability: (input: any) => Promise<unknown>, rememberSecret = vi.fn()) => ({
+    rememberSecret,
+    context: new ApplicationHandlerContextFactory({
+      storage,
+      supportedNotifications: false,
+      publishNotification: vi.fn(),
+      invokeContextCapability,
+      observerRegistry: new ApplicationAgentStreamObserverRegistry(),
+      rememberSecret,
+    }).create(null),
+  });
+
+  it("reads the snapshot through the configuration capability with no input", async () => {
+    const snapshot = { values: { draftTone: "friendly" }, secrets: { apiKey: "SET" } };
+    const invoke = vi.fn(async () => snapshot);
+    const { context } = createContext(invoke);
+
+    await expect(context.configuration.read()).resolves.toBe(snapshot);
+    expect(invoke).toHaveBeenCalledWith({ capability: "configuration", operation: "read", input: null });
+  });
+
+  it("sends only the key to resolve, remembers the value before returning, and wraps it", async () => {
+    const order: string[] = [];
+    const invoke = vi.fn(async () => ({ value: "dummy-secret-value" }));
+    const { context, rememberSecret } = createContext(invoke, vi.fn(() => { order.push("remembered"); }));
+
+    const secret = await context.configuration.resolveSecret("apiKey");
+    order.push("returned");
+
+    expect(invoke).toHaveBeenCalledWith({ capability: "configuration", operation: "resolveSecret", input: { key: "apiKey" } });
+    expect(rememberSecret).toHaveBeenCalledWith("dummy-secret-value");
+    expect(order).toEqual(["remembered", "returned"]);
+    expect(secret.reveal()).toBe("dummy-secret-value");
+    expect(String(secret)).toBe("<redacted-secret>");
+    expect(JSON.stringify({ secret })).toBe('{"secret":"<redacted-secret>"}');
+    expect(`${secret}`).toBe("<redacted-secret>");
+  });
+
+  it("remembers nothing and rethrows the typed error when the host refuses", async () => {
+    const refusal = new ApplicationConfigurationError("NOT_SET", "The secret is not set.");
+    const { context, rememberSecret } = createContext(async () => { throw refusal; });
+
+    await expect(context.configuration.resolveSecret("apiKey")).rejects.toBe(refusal);
+    expect(rememberSecret).not.toHaveBeenCalled();
   });
 });
