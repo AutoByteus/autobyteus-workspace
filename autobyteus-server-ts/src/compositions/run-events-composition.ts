@@ -75,9 +75,9 @@ const nextIdle = (agentRunId: string): Promise<boolean> => new Promise((resolve)
 /**
  * The run event hub (autobyteus-646 C-1) for the studio server, in two steps. `composeRunEvents`, before the run
  * supervisor: the hub and its log, the exhaustion view (loaded from the log, then kept current, listening first), and the
- * usage-limit detector for the platform notice fan-out (it publishes only while Model Routing is on). `startSwitching`, once the roots and Model Routing are composed:
- * the switch listener with its chooser, switcher and switch records. Nothing is replayed: an event before a listener
- * subscribes is in the log only.
+ * usage-limit detector for the platform notice fan-out (it publishes only while Model Routing is on). `startSwitching`,
+ * once the roots and Model Routing are composed: the switch listener with its chooser, switcher and switch records.
+ * Nothing is replayed: an event before a listener subscribes is in the log only.
  */
 export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) => {
   const eventLog = new RunEventLog({ appDataDir: input.appDataDir });

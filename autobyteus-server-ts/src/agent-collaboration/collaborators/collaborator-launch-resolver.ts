@@ -90,8 +90,9 @@ const skippedOf = (verdict: LayerVerdict | null, routerActive: boolean): LaunchC
  * (while Model Routing is on and the router is active), then (this node only) the run root's launch. With the
  * `defaults_only` base (a run started for a peer node) there is no run root's launch: an agent nothing covers refuses
  * the delegated run, with the router's state for the delegating node's wording (§ 6). Usability is `LaunchUsabilityCheck`'s:
- * U3, U4b and exhaustion (autobyteus-646 R-2) only while Model Routing is on (DEC-022, autobyteus-675). Skipped layers are recorded as fallbacks (REQ-003). One routing
- * request covers every agent of the delegation that steps 1–2 did not cover.
+ * U3, U4b and exhaustion (autobyteus-646 R-2) only while Model Routing is on (DEC-022, autobyteus-675). Skipped layers
+ * are recorded as fallbacks (REQ-003). One routing request covers every agent of the delegation that steps 1–2 did not
+ * cover.
  */
 export class CollaboratorLaunchResolver {
   constructor(private readonly dependencies: Readonly<{
