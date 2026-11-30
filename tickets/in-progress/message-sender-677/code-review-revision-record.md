@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 | CRR-003 | `code-review-report.md` | Implementation Review, Targeted Delta, round 3 (IR-002) | Fail | Pass | CR-001 (resolved) |
+| CRR-004 | `api-e2e-test-review-report.md` | API/E2E Test Review, round 1 (API-REV-002) | N/A | Pass | None |
 
 ## Revision Entries
 
@@ -99,3 +100,33 @@ None (CRR-001 had no findings).
 - Remaining risks or uncertainty:
   - C-2 and C-3 (notes); FU-001 and FU-002.
   - The live LM Studio tests that fail on the base are an environment condition outside this ticket.
+
+### CRR-004: API/E2E test-code review after API-REV-002 (Pass)
+
+- Canonical review report updated: `tickets/in-progress/message-sender-677/api-e2e-test-review-report.md` (new); evidence in `evidence/code-review/CRR-004/`
+- Review entry point and round: API/E2E Test Review, round 1
+- Review scope: the durable test code from `f05efb973a`: `message-sender-upgrade.e2e.test.ts` (added) and `message-sender-probe.mjs` (updated)
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002, `c70c65247f`): UP-001, UP-002, O-001, O-002, D-004, P-001 rows
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001, IR-002
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A (first test review)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The upgrade E2E proves AC-004 on data the released build wrote through its real paths, line by line, with negative controls, failure and retry, and idempotence. I re-ran it against the released base build: 2/2.
+  - The probe additions prove the Org and pending-peer rows through real turns.
+  - Notes N-1 and N-2 only.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (no prior test-review findings).
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - FU-001 and FU-002; C-2 and C-3.
+  - The pre-existing Org-root e2e failures and the live LM Studio tests (environment conditions).
