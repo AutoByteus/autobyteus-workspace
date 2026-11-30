@@ -1033,12 +1033,11 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
   carries the start-owned finite type. Recording never creates a fallback turn,
   derives a segment ID/type, synthesizes a missing start, or recovers text from
   a segment end.
-- Runtime-native providers such as `ClaudeRunViewProjectionProvider` are
-  diagnostic utilities only. They are not reachable from normal
-  `getRunProjection` / `getTeamMemberRunProjection` UI history and must not be
-  used to recover missing local display rows. (The Codex one, with Codex's
-  `thread/read` reader and normalizer, was removed in autobyteus-609: nothing
-  but their own tests called them.)
+- No runtime-native projection provider exists: missing local display rows are
+  never recovered from a runtime's own session store. (The Codex one, with
+  Codex's `thread/read` reader and normalizer, was removed in autobyteus-609,
+  and the Claude one in autobyteus-654: nothing but their own tests called
+  them.)
 - Local replay is the only display source, so there is no local/native
   transcript reconciliation for focused history reload.
 
@@ -1168,10 +1167,6 @@ Projection files:
 - `src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts`
 - `src/run-history/services/agent-run-view-projection-service.ts`
 - `src/run-history/services/team-member-run-view-projection-service.ts`
-
-Runtime-native diagnostic utility:
-
-- `src/run-history/projection/providers/claude-run-view-projection-provider.ts`
 
 ## Archive / Rotation / Retention Boundaries
 
