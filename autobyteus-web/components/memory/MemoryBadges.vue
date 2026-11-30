@@ -1,5 +1,5 @@
 <template>
-  <div v-if="notes.length" class="flex flex-wrap gap-2 text-[11px]">
+  <div v-if="notes.length" class="flex flex-wrap gap-2 text-[0.6875rem]">
     <span v-for="note in notes" :key="note.key" class="rounded-full px-2 py-0.5" :class="note.class">{{ note.label }}</span>
   </div>
 </template>

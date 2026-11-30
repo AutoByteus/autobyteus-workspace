@@ -15,7 +15,7 @@
         <div v-if="agentDef.internal || ownershipBadge || ownershipLabel" class="mt-1 flex flex-wrap items-center gap-2 text-sm">
           <span
             v-if="agentDef.internal"
-            class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
+            class="rounded-full bg-amber-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-800"
             data-testid="agent-card-internal-badge"
             :title="$t('agents.components.agents.AgentCard.internalBadgeTitle')"
           >
@@ -23,7 +23,7 @@
           </span>
           <span
             v-if="ownershipBadge"
-            class="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+            class="rounded-full px-2 py-0.5 text-[0.6875rem] font-semibold"
             :class="isApplicationOwned ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700'"
           >
             {{ ownershipBadge }}

@@ -56,7 +56,7 @@
                   <span class="font-mono text-gray-700">{{ match.file }}</span>
                   <span>· {{ $t('memory.results.lines', { from: match.fromLine, to: match.toLine }) }}</span>
                   <span v-if="showMatchDay(result, match)" data-test="memory-match-day">· {{ formatDay(match.day) }}</span>
-                  <span v-if="match.kind === 'text' && match.matchedWords.length" class="ml-auto min-w-0 max-w-full rounded-full border border-gray-200 px-2 py-0.5 text-[11px] font-medium text-gray-600" data-test="memory-match-words">{{ wordsLabel(match) }}</span>
+                  <span v-if="match.kind === 'text' && match.matchedWords.length" class="ml-auto min-w-0 max-w-full rounded-full border border-gray-200 px-2 py-0.5 text-[0.6875rem] font-medium text-gray-600" data-test="memory-match-words">{{ wordsLabel(match) }}</span>
                 </div>
                 <div class="mt-2 rounded-md bg-gray-50 px-3 py-2 font-mono text-xs leading-5 text-gray-700 group-hover:bg-white group-hover:ring-1 group-hover:ring-gray-200" data-test="memory-snippet"><div v-for="(line, i) in match.snippet" :key="i" class="truncate whitespace-pre">{{ line }}</div></div>
               </button>

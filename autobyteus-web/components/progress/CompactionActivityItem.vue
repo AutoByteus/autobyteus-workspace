@@ -11,12 +11,12 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="truncate text-sm font-bold text-gray-800">{{ $t('workspace.components.progress.CompactionActivityItem.memory_compaction') }}</span>
-            <span class="font-mono text-xs text-gray-600">#{{ shortId }}</span>
+            <span class="shrink-0 whitespace-nowrap font-mono text-xs text-gray-600">#{{ shortId }}</span>
           </div>
           <p class="mt-0.5 line-clamp-2 text-xs text-gray-600">{{ activity.phase === 'stopped' ? 'Stopped' : activity.message }}</p>
         </div>
       </div>
-      <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide shadow-sm" :class="statusChipClasses">
+      <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide shadow-sm" :class="statusChipClasses">
         {{ presentation.label }}
       </span>
     </div>

@@ -23,7 +23,7 @@
       <!-- Right: Status Chip -->
       <div class="ml-auto shrink-0">
         <span 
-          class="inline-flex max-w-full px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide border shadow-sm"
+          class="inline-flex max-w-full px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wide border shadow-sm"
           :class="[statusChipClasses, 'whitespace-nowrap']"
         >
           {{ statusLabel }}
