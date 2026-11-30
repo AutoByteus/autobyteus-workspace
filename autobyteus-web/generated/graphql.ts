@@ -2930,6 +2930,32 @@ export type PrepareAgentRunResult = {
   success: Scalars['Boolean']['output'];
 };
 
+export type PrivateNetworkGql = {
+  __typename?: 'PrivateNetworkGql';
+  machine?: Maybe<PrivateNetworkThisMachineGql>;
+  machines: Array<PrivateNetworkMachineGql>;
+  message: Scalars['String']['output'];
+  state: Scalars['String']['output'];
+};
+
+export type PrivateNetworkMachineGql = {
+  __typename?: 'PrivateNetworkMachineGql';
+  account?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  ip: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  online: Scalars['Boolean']['output'];
+  sharedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type PrivateNetworkThisMachineGql = {
+  __typename?: 'PrivateNetworkThisMachineGql';
+  account?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  ip: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type Project = {
   __typename?: 'Project';
   createdAt: Scalars['String']['output'];
@@ -3178,6 +3204,7 @@ export type Query = {
   peerNodes: Array<PeerNodeGql>;
   pendingPairRequests: Array<PendingPairRequestGql>;
   previewMcpServerTools: Array<ToolDefinitionDetail>;
+  privateNetwork: PrivateNetworkGql;
   project?: Maybe<Project>;
   projectRunHistory: ProjectRunHistoryObject;
   projectTaskIndexes: Array<ProjectTaskIndex>;

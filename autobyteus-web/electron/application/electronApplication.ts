@@ -1,7 +1,7 @@
 import { composeManagedUpdates } from './composeManagedUpdates'
 import type { ManagedUpdateSession } from './managedUpdateSession'
 import { ApplicationShutdown } from './applicationShutdown'
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
 import * as fsSync from 'fs'
 import * as fs from 'fs/promises'
 import isDev from 'electron-is-dev'
@@ -49,6 +49,7 @@ import { createNodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
 import { registerNodeAutoUpdateIpc } from '../nodeAutoUpdate/nodeAutoUpdateIpc'
 import { startDesktopNodeAccess } from '../nodeAccess/desktopNodeAccess'
 import type { NodeConnectService } from '../nodeAccess/nodeConnectService'
+import { installPrivateNetworkProxy, type PrivateNetworkProxy } from '../privateNetwork/privateNetworkProxy'
 import { NODE_AUTO_UPDATE_CHANGED_CHANNEL, type NodeAutoUpdateEntries } from '../../shared/nodeAutoUpdateTypes'
 
 type ElectronApplicationOptions = {
@@ -69,6 +70,7 @@ export class ElectronApplication {
   private nodeRegistrySnapshot: NodeRegistrySnapshot = { version: 0, nodes: [] }
   private nodeAutoUpdater: NodeAutoUpdater | null = null
   private nodeAccess: NodeConnectService | null = null
+  private privateNetworkProxy: PrivateNetworkProxy | null = null
 
   constructor({ profile }: ElectronApplicationOptions) {
     this.profile = profile
@@ -414,6 +416,7 @@ export class ElectronApplication {
       onLaunchCredentialChanged: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
       broadcast: (channel, states) => this.shellWindowRegistry.broadcast(channel, states),
     })
+    this.startPrivateNetworkProxy()
     this.installIpcHandlers()
     this.startNodeAutoUpdates()
     this.serverStatusManager.on('status-change', (status) => {
@@ -476,8 +479,18 @@ export class ElectronApplication {
     updater.nodesChanged()
     updater.start()
   }
+  /** autobyteus-661 DS-7: the app windows reach private addresses through the embedded node's relay while it is joined. */
+  private startPrivateNetworkProxy(): void {
+    this.privateNetworkProxy = installPrivateNetworkProxy({
+      app, session: session.defaultSession, log: (message) => logger.info(message),
+      embedded: () => ({ baseUrl: this.activeEmbeddedBaseUrl, credential: this.serverManager.getLaunchOwnerCredential() }),
+      onNodeRestarted: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
+    })
+  }
+
   private async stopResources(): Promise<void> {
     this.nodeAutoUpdater?.stop()
+    try { await this.privateNetworkProxy?.stop() } catch (error) { logger.error('Private network proxy shutdown incomplete', error) }
     const errors: unknown[] = []
     try { await this.serverManager.stopServer() } catch (error) { errors.push(error); logger.error('Backend shutdown incomplete', error) }
     try { await this.browserRuntime?.stop() } catch (error) { errors.push(error); logger.error('Browser shutdown incomplete', error) }

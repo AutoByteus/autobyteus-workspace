@@ -54,4 +54,15 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
       privateNetwork: { state: "joined", nodes: [{ nodeId: "srv_b", mine: true, machine: { account: "ryan@example.com" } }] },
       localNetwork: [{ nodeId: "srv_c", address: "http://192.168.2.40:29695" }] });
   });
+
+  it("NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines", async () => {
+    dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
+    composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
+      remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
+    const resolver = new PrivateNetworkResolver();
+    await expect(resolver.privateNetwork(context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    await expect(resolver.privateNetwork(context("owner"))).resolves.toEqual({ state: "notSetUp", message: "Private Network is not set up on this node.",
+      machine: null, machines: [] });
+  });
 });
+

@@ -59,6 +59,35 @@ export class FoundNodesGql {
   @Field(() => [FoundOnLocalNetworkGql]) localNetwork!: FoundOnLocalNetworkGql[];
 }
 
+/** This machine on the private network. */
+@ObjectType()
+export class PrivateNetworkThisMachineGql {
+  @Field(() => String) name!: string;
+  @Field(() => String) ip!: string;
+  @Field(() => String) id!: string;
+  @Field(() => String, { nullable: true }) account!: string | null;
+}
+
+/** One other machine of the private network. */
+@ObjectType()
+export class PrivateNetworkMachineGql {
+  @Field(() => String) name!: string;
+  @Field(() => String) ip!: string;
+  @Field(() => String) id!: string;
+  @Field(() => String, { nullable: true }) account!: string | null;
+  @Field(() => String, { nullable: true }) sharedBy!: string | null;
+  @Field(() => Boolean) online!: boolean;
+}
+
+/** The private network now: its state (`notSetUp` without the extension), this machine and the network's machines. */
+@ObjectType()
+export class PrivateNetworkGql {
+  @Field(() => String) state!: string;
+  @Field(() => String) message!: string;
+  @Field(() => PrivateNetworkThisMachineGql, { nullable: true }) machine!: PrivateNetworkThisMachineGql | null;
+  @Field(() => [PrivateNetworkMachineGql]) machines!: PrivateNetworkMachineGql[];
+}
+
 const requireOwner = (context: GraphqlRequestContext): void => {
   if (context.clientIdentity?.kind !== "owner") {
     throw new GraphQLError("This credential does not open this action.", { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
@@ -72,6 +101,18 @@ export class PrivateNetworkResolver {
   nodeVisibility(@Ctx() context: GraphqlRequestContext): NodeVisibilityGql {
     requireOwner(context);
     return { ...getProcessPrivateNetwork().visibility.state() };
+  }
+
+  /** The private network now: This node's line; the desktop's proxy reads the machine list from it. */
+  @Query(() => PrivateNetworkGql)
+  async privateNetwork(@Ctx() context: GraphqlRequestContext): Promise<PrivateNetworkGql> {
+    requireOwner(context);
+    const overview = await getProcessPrivateNetwork().role.overview();
+    return {
+      state: overview.state, message: overview.message,
+      machine: overview.machine ? { ...overview.machine } : null,
+      machines: overview.machines.map((machine) => ({ ...machine })),
+    };
   }
 
   /** What the Nodes tab finds now; asked when the tab opens and when the machine list changes. */

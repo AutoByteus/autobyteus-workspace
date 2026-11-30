@@ -40,4 +40,20 @@ describe("PrivateNetworkRole", () => {
       await expect(call()).rejects.toMatchObject({ code: "PRIVATE_NETWORK_BAD_ANSWER" });
     }
   });
+
+  it("T-6 overview: state, this machine and the network's machines while joined; never throws", async () => {
+    const joined = roleWith("private-network", {
+      status: { state: "joined", machine: { name: "home-mac", ip: "100.88.10.10", id: "nKx", account: "alex@example.com" }, message: "Connected." },
+      machines: [{ name: "linux-box", ip: "100.88.80.80", id: "m2", account: "alex@example.com", online: true }],
+    });
+    await expect(joined.role.overview()).resolves.toEqual({ state: "joined", message: "Connected.",
+      machine: { name: "home-mac", ip: "100.88.10.10", id: "nKx", account: "alex@example.com" },
+      machines: [{ name: "linux-box", ip: "100.88.80.80", id: "m2", account: "alex@example.com", sharedBy: null, online: true }] });
+    const expired = roleWith("private-network", { status: { state: "expired", message: "Sign in again." }, machines: [] });
+    await expect(expired.role.overview()).resolves.toEqual({ state: "expired", message: "Sign in again.", machine: null, machines: [] });
+    expect(expired.callAction.mock.calls.map(([, action]) => action)).toEqual(["status"]);
+    await expect(roleWith(null, {}).role.overview()).resolves.toMatchObject({ state: "notSetUp", machines: [] });
+    await expect(roleWith("private-network", { status: { state: "nonsense" } }).role.overview()).resolves.toMatchObject({ state: "unreachable", machines: [] });
+  });
 });
+

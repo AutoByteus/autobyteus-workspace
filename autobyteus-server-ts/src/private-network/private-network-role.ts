@@ -24,6 +24,15 @@ export const PRIVATE_NETWORK_NODE_PORT = 8000;
 export const privateNetworkAddressOf = (ip: string): string =>
   `http://${ip.includes(":") ? `[${ip}]` : ip}:${PRIVATE_NETWORK_NODE_PORT}`;
 
+/** The private network as this node's owner and the desktop see it: its state, this machine while joined, and the
+ * network's other machines (empty unless joined). `notSetUp` without an extension that provides the role. */
+export type PrivateNetworkOverview = Readonly<{
+  state: PrivateNetworkState | "notSetUp";
+  message: string;
+  machine: PrivateNetworkStatus["machine"];
+  machines: readonly PrivateNetworkMachine[];
+}>;
+
 /** Why the role could not answer: no extension provides it here, or its answer was not what the role promises. */
 export class PrivateNetworkUnavailableError extends Error {
   constructor(readonly code: "PRIVATE_NETWORK_NOT_SET_UP" | "PRIVATE_NETWORK_BAD_ANSWER", message: string) {
@@ -72,6 +81,24 @@ export class PrivateNetworkRole {
       throw this.bad("relay");
     }
     return Object.freeze({ port: answer.port as number, credential: answer.credential });
+  }
+
+  /**
+   * The state and the machine list together (the Nodes tab's This node line; the desktop's proxy, which lists exactly
+   * these machines' addresses). Never throws: no provider reads as `notSetUp`, an extension that cannot answer as
+   * `unreachable` with its reason.
+   */
+  async overview(): Promise<PrivateNetworkOverview> {
+    let status: PrivateNetworkStatus;
+    try {
+      status = await this.status();
+    } catch (error) {
+      const notSetUp = error instanceof PrivateNetworkUnavailableError && error.code === "PRIVATE_NETWORK_NOT_SET_UP";
+      return Object.freeze({ state: notSetUp ? "notSetUp" : "unreachable", message: error instanceof Error ? error.message : String(error),
+        machine: null, machines: Object.freeze([]) });
+    }
+    const machines = status.state === "joined" ? await this.machines().catch(() => Object.freeze([]) as readonly PrivateNetworkMachine[]) : Object.freeze([]);
+    return Object.freeze({ state: status.state, message: status.message, machine: status.machine, machines });
   }
 
   /** Where other machines reach this node: its private address while joined; `null` otherwise or without Private Network. */
