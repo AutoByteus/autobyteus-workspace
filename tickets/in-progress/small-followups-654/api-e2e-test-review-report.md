@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 3 (round 1: CRR-003, Fail; round 2: CRR-004, Pass; round 3: CRR-006, item P's probe)
+- Review Round: 4 (round 1: CRR-003, Fail; round 2: CRR-004, Pass; round 3: CRR-006, item P's probe; round 4: CRR-007, delivery's base refresh and the MSP-654-1 rename)
 - Trigger: `/api_e2e_engineer`, API/E2E round 1 Pass (API-REV-001, 93%); test commits `d7bd55d7af`, `41baa7e362`; documents and evidence `12efaf8c51`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-001)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: IR-002
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-002 Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-006`
+- Current Code Review Revision ID: `CRR-007`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-001)
@@ -91,12 +91,30 @@ The diff `cce22c91bc..04764b0724` outside the ticket folder touches exactly thes
 - **Checks (API-14):** the node specs (69), the boundary guards, the audit and the typecheck pass.
 - **Result:** Pass.
 
+## Round 4 — The base refresh and the H4 case rename (IR-004, `b947069a37`)
+
+- **The cause:** delivery's base refresh (merge `e751b8b6bc` of origin/personal `393eb49593`) brought autobyteus-674's phone case `MSP-124` beside this ticket's H4 case, which was also `MSP-124`. The case-ID guard (`mobile-shell-case-ids.spec.ts`) refused the duplicate.
+- **The rename:** H4's case is now TESTING.md's per-ticket form `MSP-654-1` everywhere in `mobile-team-stream-recovery-cases.mjs`: its `runCase`, the `probe.selected` list, the header, the temp prefix (`msp-654-1-`) and both screenshot names. `git grep` shows no `MSP-124` left in that file. autobyteus-674's `MSP-124` is unchanged.
+- **The merge, checked as an exact union.** With the merge base `0fdf69b620`, for every file this ticket changes (217) and every file the base changes (215), I compared the `+/-` lines before and after the merge: all identical. Three files were changed by both sides (`claude-sdk-client.ts` and its unit test, `mobile-shell-probe.mjs`), and both sides are kept in each.
+- **Interactions checked:**
+  - None of this ticket's tests or web code uses the removed GraphQL fields `restoreAgentRun`/`agentRunCollaborationMemberProjection`. The remaining `restoreAgentRun` names are the service method and the base's test helper.
+  - Nothing in the base's code uses a name this ticket removed (`getSessionMessages` in `src`, `ClaudeSessionMessageCache`, `TOOL_INTERRUPTED_NOTE`, `nodeRowLayout`, the old `size`/`modifiedMs` user-file shape).
+  - Both callers of `toolActivityDetailSections` pass `t`.
+- **Evidence (IMP-27):**
+  - the case-ID spec: 4 passed;
+  - the web and server typechecks at their baselines;
+  - the server and the phone bundle rebuilt on the merged branch;
+  - `--cases=MSP-654-1` Pass (40 s hold, 5 reads, 0 failures, 0 notices, recovered with 0 failed attempts);
+  - `--cases=MSP-124` Pass (674's case).
+- **CR-654-T03 (`Local Fix`, `api_e2e_engineer`; small):** the case list comment at the top of `mobile-shell-probe.mjs` names each case with its ticket (`MSP-119 autobyteus-541`, `MSP-121 autobyteus-669`, `MSP-124 autobyteus-674`). H4's case was never listed there, under either ID, and this ticket edits that file (L9's `openRow`). Add the line `MSP-654-1 autobyteus-654 H4 …` when re-running the H4 evidence.
+- **Result:** the rename and the merge Pass. CR-654-T03 is open (a comment line; no re-run beyond the H4 evidence API/E2E owns).
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 3)
+- Result: `Pass` with one small open Local Fix (round 4: CR-654-T03, a case list comment line, API/E2E-owned)
 - Changed durable test paths reviewed: the five above, plus `remote-nodes-page-probe.mjs` (rounds 3 and CRR-005)
-- Unresolved finding IDs: none
-- Recommended Recipient: `delivery_engineer`
+- Unresolved finding IDs: CR-654-T03 (a comment line)
+- Recommended Recipient: `api_e2e_engineer` (re-runs the H4 evidence on the merged branch and adds the case list line), then `delivery_engineer`
 - Notes:
   - P's delivery condition is met (CRR-005).
   - Follow-ups to send: FU-002, FU-003 (urgent), FU-005, FU-006, FU-007, FU-008.

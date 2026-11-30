@@ -10,6 +10,7 @@
 | CRR-004 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 2, API-REV-002 from `/api_e2e_engineer` | Fail | Pass | CR-654-T01, CR-654-T02 resolved |
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review round 3, IR-003 (item P after DEC-002, SR-004) from `/implementation_engineer` | Pass | Pass | None |
 | CRR-006 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 3, API-REV-003 from `/api_e2e_engineer` | Pass | Pass | None |
+| CRR-007 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Delivery round 2's test Local Fix (IR-004: MSP-124 → MSP-654-1) and the base refresh merge | Pass | Pass, one small API/E2E item | CR-654-T03 |
 
 ## Revision Entries
 
@@ -203,3 +204,33 @@ None (no open finding)
 - Remaining risks or uncertainty:
   - the base is 40+ commits ahead (autobyteus-546's removed GraphQL fields);
   - FU-003 (urgent), FU-006, FU-007.
+
+### CRR-007 — The base refresh and the H4 case rename (IR-004)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 4)
+- Review entry point and round: test-code review of delivery round 2's Local Fix, round 4, with the merge check
+- Review scope: `b947069a37` (the rename), and merge `e751b8b6bc` checked as an exact union
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, IR-004; `release-deployment-report.md` § Delivery Round 2; DEL-01 (duplicate `MSP-124`)
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: delivery round 2
+- Prior authoritative result: Pass (CRR-006)
+- Current authoritative result: Pass, with CR-654-T03 open (API/E2E-owned, small)
+- What changed in the review result and why:
+  - The rename is complete.
+  - The merge is an exact union: 217 and 215 files, both sides' lines identical, three shared files keeping both sides.
+  - No use of the removed GraphQL fields, and no base use of the names this ticket removed.
+  - The case-ID spec, the typechecks and both cases alone pass (IMP-27).
+  - New: CR-654-T03. The probe's case list comment lacks H4's case.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (no open finding before this round)
+
+- New or remaining finding IDs: CR-654-T03
+- Material score or classification changes: N/A
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: FU-003 (urgent), FU-006, FU-007
