@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   ApplicationConfigurationDeclarationParseError,
+  ApplicationConfigurationError,
   parseApplicationConfigurationFields,
   validateApplicationConfigurationValue,
 } from "../dist/index.js";
@@ -66,4 +67,14 @@ test("validates values per kind, pattern is a full match", () => {
   assert.equal(validateApplicationConfigurationValue(max, Number.NaN)?.code, "INVALID_VALUE");
   assert.equal(validateApplicationConfigurationValue(verbose, true), null);
   assert.equal(validateApplicationConfigurationValue(verbose, "true")?.code, "INVALID_VALUE");
+});
+
+test("ApplicationConfigurationError is recognised by name and code, also across copies of the class", () => {
+  const error = new ApplicationConfigurationError("NOT_SET", "The secret is not set.");
+  assert.ok(error instanceof ApplicationConfigurationError);
+  assert.equal(error.code, "NOT_SET");
+  const copy = Object.assign(new Error("The secret is not set."), { name: "ApplicationConfigurationError", code: "NOT_SET" });
+  assert.ok(copy instanceof ApplicationConfigurationError);
+  assert.ok(!(new Error("other") instanceof ApplicationConfigurationError));
+  assert.ok(!(Object.assign(new Error("x"), { name: "ApplicationConfigurationError", code: "UNKNOWN" }) instanceof ApplicationConfigurationError));
 });

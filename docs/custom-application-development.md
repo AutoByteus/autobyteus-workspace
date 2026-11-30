@@ -302,7 +302,7 @@ if (secrets.tavilyApiKey === "SET") {
   keep it. The result is an `ApplicationSecret`: it renders as `<redacted-secret>` when stringified, serialized or
   inspected, and gives the plain value only through an explicit `reveal()`.
 - Failures are typed and carry no value: `ApplicationConfigurationError` (exported by `@autobyteus/application-backend-sdk`)
-  with `code` `NOT_DECLARED` (the key is not a declared secret field), `NOT_SET` or `VAULT_UNAVAILABLE`.
+  with `code` `NOT_DECLARED` (the key is not a declared secret field), `NOT_SET` or `VAULT_UNAVAILABLE`; `error instanceof ApplicationConfigurationError` works in your bundled backend too (it matches by name and code, not by class identity).
 - The application identity comes from the host, never from your input: an application can only read and resolve its own
   declared fields.
 

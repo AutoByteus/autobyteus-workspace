@@ -164,9 +164,20 @@ export const isApplicationConfigurationErrorCode = (
   typeof value === "string"
   && (APPLICATION_CONFIGURATION_ERROR_CODES as readonly string[]).includes(value);
 
-/** A value-free failure of `context.configuration`; the message never contains a value. */
+/**
+ * A value-free failure of `context.configuration`; the message never contains a value.
+ *
+ * `instanceof` recognises an error by its name and code, not by class identity: an application's self-contained backend
+ * bundle carries its own copy of this class, and the worker's host bridge throws the host's copy.
+ */
 export class ApplicationConfigurationError extends Error {
   readonly code: ApplicationConfigurationErrorCode;
+
+  static [Symbol.hasInstance](value: unknown): boolean {
+    return value instanceof Error
+      && value.name === "ApplicationConfigurationError"
+      && isApplicationConfigurationErrorCode((value as { code?: unknown }).code);
+  }
 
   constructor(code: ApplicationConfigurationErrorCode, message: string) {
     super(message);
