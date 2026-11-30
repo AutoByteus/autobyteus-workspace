@@ -1,0 +1,101 @@
+{
+  "offeredTools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Monitor",
+    "NotebookEdit",
+    "Read",
+    "Skill",
+    "TaskStop",
+    "WebFetch",
+    "WebSearch",
+    "Write",
+    "mcp__autobyteus_agent_tools__search_memory",
+    "mcp__claude_ai_Claude_Docs__batch",
+    "mcp__claude_ai_Claude_Docs__create",
+    "mcp__claude_ai_Claude_Docs__delete",
+    "mcp__claude_ai_Claude_Docs__export",
+    "mcp__claude_ai_Claude_Docs__guide",
+    "mcp__claude_ai_Claude_Docs__query",
+    "mcp__claude_ai_Claude_Docs__read",
+    "mcp__claude_ai_Claude_Docs__update"
+  ],
+  "toolCalls": [
+    {
+      "tool": "Monitor",
+      "arguments": {
+        "command": "while true; do date >> /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/MON03_e45204a1.beats; sleep 60; done",
+        "description": "heartbeat",
+        "timeout_ms": 1800000
+      }
+    },
+    {
+      "tool": "TaskStop",
+      "arguments": {
+        "task_id": "bwrmyyyy7"
+      }
+    }
+  ],
+  "taskSnapshots": [
+    {
+      "task_id": "bwrmyyyy7",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": null,
+      "status": "running",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T16:34:54.330Z"
+    },
+    {
+      "task_id": "bwrmyyyy7",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": "while true; do date >> /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/MON03_e45204a1.beats; sleep 60; done",
+      "status": "running",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T16:34:54.330Z"
+    },
+    {
+      "task_id": "bwrmyyyy7",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": "while true; do date >> /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/MON03_e45204a1.beats; sleep 60; done",
+      "status": "stopped",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T16:34:54.330Z"
+    },
+    {
+      "task_id": "bwrmyyyy7",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": "while true; do date >> /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/MON03_e45204a1.beats; sleep 60; done",
+      "status": "stopped",
+      "summary": "heartbeat",
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T16:34:54.330Z"
+    }
+  ],
+  "runningCounts": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0
+  ],
+  "notices": [],
+  "turnsCompleted": 1,
+  "toolFailures": [],
+  "assistantText": "STARTED"
+}
