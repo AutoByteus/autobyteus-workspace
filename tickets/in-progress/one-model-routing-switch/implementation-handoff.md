@@ -1,9 +1,9 @@
 # Implementation Handoff — one-model-routing-switch (autobyteus-675)
 
 Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/one-model-routing-switch`, branch
-`codex/one-model-routing-switch`, rebased onto `origin/personal` `9bc64adff5` (autobyteus-18 merged; first refreshed from `a6fbab07eb` to `812221a828`,
-which includes autobyteus-546's `0c7f18de9d`). Target `origin/personal`; 675 merges after autobyteus-677, so the branch
-is rebased again once 677 lands. Not pushed. No release.
+`codex/one-model-routing-switch`, rebased onto `origin/personal` `1131b41003` (autobyteus-677 merged, after autobyteus-18's `9bc64adff5`; first refreshed
+from `a6fbab07eb` to `812221a828`, which includes autobyteus-546's `0c7f18de9d`). Every rebase was clean; the
+migration registry is untouched (675 adds no migration). Target `origin/personal`. Not pushed. No release.
 
 **Task Done-when (carried):** "one switch exists; when it is on the router chooses in both situations; the usage-limit
 switch is gone; the router answers a switch request in a built-server test; the founder approved the router text
@@ -178,10 +178,11 @@ switch is gone; the router answers a switch request in a built-server test; the 
 
 ## Checks Run
 
-Commits: implementation `b40b5969e2`, peer e2e fixture `a5e8d4e4fd`, comment reflow `c30994905d`, rebased onto
-`origin/personal` `9bc64adff5` (autobyteus-18). Before the rebase they were `891a36f7b1`, `ff5ed9d1fa`, `9ce6bf1f68`
-on `812221a828`; IMP-01…IMP-07 ran there. autobyteus-18 changed no web file and none of this ticket's files except
-`run_events.md` (merged cleanly), so the web results stand. IMP-08…IMP-10 re-ran the server side after the rebase.
+Commits on `1131b41003`: implementation `c37f4bc023`, peer e2e fixture `799bcf62ba`, comment reflow `ac3008af04`,
+handoff and evidence on top. Earlier they were `891a36f7b1`/`ff5ed9d1fa`/`9ce6bf1f68` on `812221a828` (IMP-01…07), then
+`b40b5969e2`/`a5e8d4e4fd`/`c30994905d` on autobyteus-18's `9bc64adff5` (IMP-08…10). IMP-11…14 re-ran the affected
+checks on autobyteus-677's `1131b41003`; 677's changes to `run-events-composition.ts` and the switch listener (notice
+publication) merged cleanly beside this ticket's switch reads.
 Evidence: `tickets/in-progress/one-model-routing-switch/evidence/implementation/`.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
@@ -196,6 +197,10 @@ Evidence: `tickets/in-progress/one-model-routing-switch/evidence/implementation/
 | IMP-08 | typecheck + `pnpm -C autobyteus-server-ts build` (incl. built-in agents smoke) | c30994905d (rebased) | same | server src/tests, template copy | all | Pass | IMP-08-rebased-typecheck-build.log | "PASS", "build exit=0", "Built-in agents bootstrap smoke check passed." |
 | IMP-09 | `vitest run tests/unit/{agent-execution,run-events,model-routing,launch-preferences,agent-collaboration/collaborators,standalone-agent-run-root,agent-team-execution,remote-collaboration}` | c30994905d | same | 18's and 675's areas | all | Pass | IMP-09-rebased-focused-unit.log | "Test Files  284 passed \| 4 skipped (288)" |
 | IMP-10 | IMP-04 and IMP-05 again on the rebased build | c30994905d | same | as IMP-04/05 | as IMP-04/05 | Pass (14/14, 2/2) | IMP-10-rebased-usage-limit-switch-built-server.log, IMP-10-rebased-usage-limit-switch-peer-run.log | "Tests  14 passed (14)"; "Tests  2 passed (2)" |
+| IMP-11 | typecheck + build + `pnpm -C autobyteus-web codegen:check` | ac3008af04 (on 1131b41003) | same | server, template copy, generated GraphQL | all | Pass | IMP-11-677-typecheck-build-codegen.log | "PASS", "build exit=0", "autobyteus-web/generated/graphql.ts is current." |
+| IMP-12 | `vitest run tests/unit/{agent-execution,run-events,model-routing,launch-preferences,agent-collaboration,standalone-agent-run-root,agent-team-execution,remote-collaboration,built-in-agents} tests/app-data-migrations` | ac3008af04 | same | 677's and 675's areas, migration registry | all | Pass | IMP-12-677-focused-unit.log | "Test Files  419 passed \| 4 skipped (423)" |
+| IMP-13 | IMP-04 and IMP-05 on the 677 base, built | ac3008af04 | same | as IMP-04/05 | as IMP-04/05 | Pass (14/14, 2/2) | IMP-13-677-usage-limit-switch-built-server.log, IMP-13-677-usage-limit-switch-peer-run.log | "Tests  14 passed (14)"; "Tests  2 passed (2)" |
+| IMP-14 | web typecheck, whole nuxt suite, three guards | 605ea0d6c9 (code = ac3008af04) | same | web | W9 | Pass | IMP-14-677-web.log | "PASS" (baseline 85 in 35 files); "Test Files  832 passed (832)"; three "Passed" |
 
 Not run by me (left to API/E2E): the decisions probe (`pnpm -C autobyteus-web test:e2e:model-routing-decisions`, MRD-01
 changed), a live router on a real runtime, the integration suite (`test:integration`; no shared record shape changed).

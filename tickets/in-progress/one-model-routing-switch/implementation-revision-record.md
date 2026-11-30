@@ -33,6 +33,7 @@ The current code and `implementation-handoff.md` remain authoritative.
   resolver and catalog, the Team membership planner call, the router template; web Model Routing page, mutation,
   type, generated GraphQL, demo operation list, en/zh-CN copy; docs (`model_routing.md`, `run_events.md`,
   `settings.md`, `GLOSSARY.md`); unit, web and e2e tests.
-- Local validation and result: see `implementation-handoff.md` § Checks Run.
+- Local validation and result: see `implementation-handoff.md` § Checks Run (IMP-01…IMP-14; IMP-11…14 on autobyteus-677's
+  `1131b41003`, the final base).
 - Next recipient or routing: API/E2E (direct route).
 - Remaining limitations or risks: see `implementation-handoff.md` § Known Risks.
