@@ -14,8 +14,8 @@ export type SpawnTaskInput =
 
 /** `delegate_task` with a delegated run's own ID: assigns saved Task `taskId` to that existing delegated run of the sender's run. */
 /**
- * `delegate_task` with a task agent's run ID and a saved Task (S8). `node` (autobyteus-587 RF-14, SR-011): the peer a copy
- * on another node runs on; required for it, refused for a copy on this node.
+ * `delegate_task` with a task agent's run ID and a saved Task (S8). `node` (autobyteus-587 RF-14, SR-011): the peer a delegated run
+ * on another node runs on; required for it, refused for a delegated run on this node.
  */
 export type AssignToExistingDelegatedRunInput = Readonly<{ delegatedRun: TaskExecutionReference; taskId: string; node?: string }>;
 

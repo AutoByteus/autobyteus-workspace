@@ -59,12 +59,12 @@ const scopeOf = (
  * The one owner of a member's collaboration scope (CR-001), used by every root at construction
  * and restore. A member's scope comes from the authored unit its placement belongs to:
  * 1. a direct member of the non-root Team instance hosting it (configured or mounted Team,
- *    ordinary or catalog copy — each TeamRun is prepared from its own source)
+ *    ordinary or catalog delegated run — each TeamRun is prepared from its own source)
  *    gets that instance's handoffs and Team instruction;
  * 2. a root-level member at a configured root placement gets the root's handoffs and instruction;
  *    a task agent at that address (another run ID) is a task agent that keeps the root's handoffs
  *    and instruction, as before;
- * 3. anything else (a catalog Agent copy, an Agent-root child outside a
+ * 3. anything else (a catalog delegated Agent run, an Agent-root child outside a
  *    Team instance, an Agent hosted by a Team it is not a member of) gets none.
  * The role is decided here, never re-derived from addresses: an address cannot tell a configured
  * agent from a task agent at the same address.

@@ -4,7 +4,7 @@ const logger = { warn: (...args: unknown[]) => console.warn(...args) };
 
 /**
  * One attempt to make a member's agent runtime switch real (autobyteus-316's sequence for Team members, Org members and
- * delegated copies): the ticket was taken before the candidate prepared, `record` archives the previous agent's records
+ * delegated runs): the ticket was taken before the candidate prepared, `record` archives the previous agent's records
  * behind the marker once the candidate is valid, and `discard` removes what a failed attempt's candidate wrote after the
  * watermark. The handle calls `record` before the durable commit and `discard` only after the candidate's release is
  * confirmed and only if `record` did not succeed (the key-guarded discard is a no-op once the marker is in the file anyway).

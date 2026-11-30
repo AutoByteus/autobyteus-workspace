@@ -1,0 +1,18 @@
+# IMP-16 Q server comments: a delegated run is called a delegated run, not a copy (GLOSSARY.md: Delegated run, never a copy)
+# command: grep -rnE '^\s*(//|\*|/\*).*\b[Cc]op(y|ies)\b' src/agent-collaboration src/agent-team-execution src/standalone-agent-run-root, before and after; git diff -U0 checked to change comment lines only; pnpm typecheck
+# commit: 9a725dc617 + uncommitted Q change
+# environment: macOS 26.5.2, node v22.23.1
+# date: 2026-11-30T07:41:59Z
+## before (HEAD, git grep -P): 112 comment lines (107 meant a delegated run, 5 a real copy)
+## after: 5 comment lines, each a real copy:
+src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:120:    // The inherited layer launches the checked, canonical copy of the delegator's launch. When that check failed the
+src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:121:    // raw copy stays (as before): every member that would take it is refused with the check's reason.
+src/agent-collaboration/execution/communication/received-message-header.ts:4: * named with its node (CM-11): the run id is what the agent copies, the node tells it the run is remote.
+src/agent-collaboration/execution/communication/root-communication-engine.ts:190:      // The sender's line keeps the sender's own paths (autobyteus-587 RF-9); the receiving node records its copies.
+src/agent-team-execution/domain/team-run-config.ts:127:/** A validated, frozen copy of a team node; its children are agents (teams are flat). */
+## changed lines that are not comments (expect none):
+(end)
+## changed: 46 files, 107 lines
+## typecheck:
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS

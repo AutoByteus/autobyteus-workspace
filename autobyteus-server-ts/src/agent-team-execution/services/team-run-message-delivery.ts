@@ -249,7 +249,7 @@ export class TeamRunMessageDelivery {
   /**
    * A Team unit's member's `delegate_task(address)` (R-1'', R-1''', MP-05): `P` and every `P/x` are its own Team (its own
    * address `P/self` is itself), refused with CM-1's texts naming the address it gave; any other address is Org space: a
-   * unit of its Org that step 2 reaches (a copy of it, as the Org's configured placement answered before), else the catalog.
+   * unit of its Org that step 2 reaches (a delegated run of it, as the Org's configured placement answered before), else the catalog.
    */
   private async resolveContainedDelegationPlacement(space: ContainedTeamAddressSpace, sender: CollaborationMemberExecutionIdentity, address: AgentTeamAddress,
     work: DelegationWork, newDelegatedRunFolder: string | null): Promise<TeamDelegationPlacement> {

@@ -94,7 +94,7 @@ export class DelegatedRunStarter {
    * definition edited in between ends the created run and throws `changedWhileStarting`.
    */
   async startTeam(input: Readonly<{ source: TaskTeamExecutionSource; address: AgentTeamAddress; delegatedFrom: DelegatedFrom;
-    /** What the copy starts from, recorded once on its tree (D-SCOPE). */
+    /** What the delegated run starts from, recorded once on its tree (D-SCOPE). */
     copiedFrom: TeamRunCopiedFrom; }>): Promise<StartedDelegatedTeam> {
     const memberConfigs: TeamRunMemberConfigInput[] = input.source.members.map((member) => ({
       memberAddress: unmounted(member.address, input.address),

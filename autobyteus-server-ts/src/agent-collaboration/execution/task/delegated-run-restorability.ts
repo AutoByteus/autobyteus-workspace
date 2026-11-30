@@ -15,7 +15,7 @@ export type DelegatedRunRestoreRefusal = Readonly<{ accepted: false; code: "TASK
 type Entry = Readonly<{ agentRunId: string; address: string }>;
 
 /**
- * Whether input may restore a delegated run (autobyteus-461 CR-461-070, F-50): base checked a released copy before
+ * Whether input may restore a delegated run (autobyteus-461 CR-461-070, F-50): base checked a released delegated run before
  * restoring it (`assertRestorableChain`), from every entry, and refused with `TASK_EXECUTION_CONTEXT_UNAVAILABLE` naming
  * the run, its entry agent, the problem and the next step (`taskExecutionConversationUnavailable`). Asked where input
  * enters, before anything is restored: the user's message on the run's own stream (an agent run's, a team run's), and the

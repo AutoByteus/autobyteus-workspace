@@ -38,7 +38,7 @@ export interface RunFilesReader extends RunPartsReader {
 
 /**
  * One agent or team a run reaches by address step 2 (contract §2.3): at its address in an assigner's run, the agent
- * run that receives a message there, its definition (`null` when unknown), and its rank, as at base for a hosted copy:
+ * run that receives a message there, its definition (`null` when unknown), and its rank, as at base for a hosted delegated run:
  * an agent run's own agent (an agent the user started) is `run_agent`; a team's or org's configured placement is
  * `configured`. For a unit run of an Org container, `assigner` is its container and every unit is `configured`.
  */
@@ -50,7 +50,7 @@ export type ReachedPlacement = Readonly<{
   assigner: RootExecutionIdentity;
 }>;
 
-/** What an agent run's own agent is for the prompt it reads, and what a copy of an org's configured agent inherits. */
+/** What an agent run's own agent is for the prompt it reads, and what a delegated run of an org's configured agent inherits. */
 export type AgentRunCollaboration = Readonly<{
   /**
    * `task_agent`: another run delegated this run (its `delegatedFrom`); `standalone_agent`: the user started it; `org_agent`:
@@ -58,15 +58,15 @@ export type AgentRunCollaboration = Readonly<{
    */
   role: "standalone_agent" | "task_agent" | "org_agent";
   /**
-   * A copy of an org's configured agent, or a direct Org agent: that address's handoff rules (read at each call: an Org's
+   * A delegated run of an org's configured agent, or a direct Org agent: that address's handoff rules (read at each call: an Org's
    * rules follow its definition) and the org definition whose instruction it reads.
    */
   placement: Readonly<{ handoffs(): readonly CollaborationHandoff[]; orgDefinitionId: string }> | null;
   /** The organization line: a direct Org agent's (as in the Org before); a task agent's never was. */
   inOrganization: boolean;
   /**
-   * Team-scoped (`get_handoff_rules`), as base's hosted copy was (CR-461-114, REQ-009): the run at the top of its tree, the
-   * run base hosted the copy in, is a Team or an Org run. A copy whose tree starts at an Agent run is not, as base's task
+   * Team-scoped (`get_handoff_rules`), as base's hosted delegated run was (CR-461-114, REQ-009): the run at the top of its tree, the
+   * run base hosted the delegated run in, is a Team or an Org run. A delegated run whose tree starts at an Agent run is not, as base's task
    * agent under an Agent root was not.
    */
   teamScoped: boolean;
@@ -259,8 +259,8 @@ export class CollaborationTree {
   }
 
   /**
-   * `delegate_task`'s placement at a configured placement step 2 reaches: a copy that starts from that placement's
-   * snapshot, as base answered a hosted copy; `null` for any other address (an agent run's own agent is none).
+   * `delegate_task`'s placement at a configured placement step 2 reaches: a delegated run that starts from that placement's
+   * snapshot, as base answered a hosted delegated run; `null` for any other address (an agent run's own agent is none).
    */
   async delegationPlacementAt(address: AgentTeamAddress): Promise<DelegationPlacement | null> {
     const reached = (await this.stepTwo())?.get(address);
@@ -274,7 +274,7 @@ export class CollaborationTree {
   }
 
   /**
-   * The collaboration context of an agent run's own agent (SR-058): a task agent when another run delegated it; a copy
+   * The collaboration context of an agent run's own agent (SR-058): a task agent when another run delegated it; a delegated run
    * of an org's configured agent keeps that address's handoff rules and reads the org's instruction.
    */
   async agentCollaboration(): Promise<AgentRunCollaboration> {
@@ -359,7 +359,7 @@ export class CollaborationTree {
     return this.containers ? this.containers.containedInOf(run) : null;
   }
 
-  /** A unit run's Org as an Org's placements were read for a copy: its direct agents' addresses and its Org rules from `address`. */
+  /** A unit run's Org as an Org's placements were read for a delegated run: its direct agents' addresses and its Org rules from `address`. */
   private async containerPlacementsOf(unitRun: RootExecutionIdentity, address: string): Promise<OrgPlacements | null> {
     const containedIn = await this.containedIn(unitRun);
     const org = containedIn ? await this.containers!.loadContainer(containedIn.orgRunId) : null;
