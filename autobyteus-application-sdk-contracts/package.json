@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --test tests/application-iframe-contract.test.mjs"
+    "test": "pnpm build && node --test tests/application-iframe-contract.test.mjs tests/application-configuration.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^25.0.10",

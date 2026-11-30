@@ -20,6 +20,7 @@ import type {
   ApplicationRuntimeInputContextFile,
 } from "./application-agent-bindings.js";
 import type { ApplicationWebSocketRouteDefinition } from "./application-websockets.js";
+import type { ApplicationConfiguration } from "./application-configuration.js";
 import type {
   ApplicationAgentToolHandlerContext,
   ApplicationAgentToolResult,
@@ -37,6 +38,7 @@ export * from "./application-websockets.js";
 export * from "./application-runtime-bootstrap.js";
 export * from "./standalone-application-bootstrap.js";
 export * from "./application-agent-tools.js";
+export * from "./application-configuration.js";
 
 export const APPLICATION_BACKEND_BUNDLE_CONTRACT_VERSION = "1" as const;
 export const APPLICATION_BACKEND_DEFINITION_CONTRACT_VERSION = "7" as const;
@@ -273,6 +275,7 @@ export type ApplicationHandlerContext = {
   agentExecution: ApplicationAgentExecution;
   agentResources: ApplicationAgentResources;
   publishedArtifacts: ApplicationPublishedArtifacts;
+  configuration: ApplicationConfiguration;
 };
 
 export type ApplicationAgentToolContext = ApplicationHandlerContext

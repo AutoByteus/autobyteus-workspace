@@ -4,6 +4,7 @@ import type {
   ApplicationExecutionResourceRef,
 } from "./execution-resources.js";
 import type { ApplicationAgentToolDeclaration } from "./application-agent-tools.js";
+import type { ApplicationConfigurationFieldDeclaration } from "./application-configuration.js";
 
 export const APPLICATION_MANIFEST_VERSION = "5" as const;
 
@@ -59,4 +60,5 @@ export type ApplicationManifest = {
   };
   executionResourceSlots?: ApplicationExecutionResourceSlotDeclaration[] | null;
   agentTools?: readonly ApplicationAgentToolDeclaration[] | null;
+  configurationFields?: readonly ApplicationConfigurationFieldDeclaration[] | null;
 };

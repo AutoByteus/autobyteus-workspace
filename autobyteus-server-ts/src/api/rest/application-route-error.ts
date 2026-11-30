@@ -1,4 +1,6 @@
 import { ApplicationUnavailableError } from "../../application-orchestration/services/application-availability-service.js";
+import { ApplicationConfigurationVaultError } from "../../application-platform/configuration/application-configuration-secrets.js";
+import { ApplicationConfigurationChangeError } from "../../application-platform/configuration/application-configuration-service.js";
 import { ApplicationLaunchOverrideValidationError } from "../../application-platform/launch-configuration/application-launch-override-normalizer.js";
 import { ApplicationLaunchConfigurationError } from "../../application-platform/launch-configuration/application-launch-configuration-diagnostics.js";
 
@@ -13,6 +15,12 @@ export const sendApplicationRouteError = (
       availabilityState: error.state,
       retryable: true,
     });
+  }
+  if (error instanceof ApplicationConfigurationChangeError) {
+    return reply.code(400).send({ detail: error.message, issues: error.issues });
+  }
+  if (error instanceof ApplicationConfigurationVaultError) {
+    return reply.code(409).send({ detail: error.message, code: error.code });
   }
   if (error instanceof ApplicationLaunchOverrideValidationError) {
     return reply.code(400).send({ detail: error.message });

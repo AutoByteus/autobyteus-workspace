@@ -1,4 +1,5 @@
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
+import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import {
   ApplicationEngineClient,
@@ -11,6 +12,7 @@ export class ApplicationEngineContextCapabilityHandler {
   constructor(private readonly dependencies: {
     orchestrationHostService: ApplicationOrchestrationHostService;
     agentStreamingService: ApplicationAgentStreamingService;
+    applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
   }) {}
 
   async handle(
@@ -59,6 +61,19 @@ export class ApplicationEngineContextCapabilityHandler {
             applicationId,
             input.input.slotKey,
           );
+      }
+    }
+    if (input.capability === "configuration") {
+      switch (input.operation) {
+        case "read":
+          return this.dependencies.applicationConfiguration.readForBackend(applicationId);
+        case "resolveSecret":
+          return {
+            value: await this.dependencies.applicationConfiguration.resolveSecretForBackend(
+              applicationId,
+              input.input.key,
+            ),
+          };
       }
     }
     if (input.capability === "publishedArtifacts") {
