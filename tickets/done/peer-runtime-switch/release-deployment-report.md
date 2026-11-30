@@ -2,7 +2,7 @@
 
 ## Release / Publication / Deployment Scope
 
-Finalize the verified change on `personal`. No release: the user did not ask for one, and `No release` is the release guide's default. The post-merge real-node check (requirements DEC-003) is part of this delivery's scope but cannot run without this node's app on the merged code (see Verification and Escalation).
+Finalize the verified change on `personal`. No release: the user did not ask for one, and `No release` is the release guide's default. The post-merge real-node check (requirements DEC-003) was replaced by the user's evidence decision DEC-004 (SR-002, DR-002): the two-node built-server E2E is the accepted proof for AC-003.
 
 ## Project Release Guide
 
@@ -43,27 +43,27 @@ Finalize the verified change on `personal`. No release: the user did not ask for
 
 ## Verification
 
-- Evidence judged: `Sufficient` for AC-001 … AC-006. The real-node check DEC-003 assigns to delivery after merge is open (below).
+- Evidence judged: `Sufficient` for AC-001 … AC-006. DEC-003's post-merge real-node check is resolved by DEC-004 (the user accepted the two-node E2E as the proof; no real-node check).
 - Evidence relied on: the execution report's Acceptance-Criteria Proof and Cases (API-REV-001, final confidence 95%, every applicable category 95%, user-surface N/A since no UI change), the receipts and logs named there, and my rerun on the integrated state.
 
 | Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
 | --- | --- | --- | --- |
 | AC-001 | API-03 `PRS-01.json`; DEL-01 `PRS-01.json`; API-05 `vitest.log` | `agySave` `{"success": true, "outcome": "UPDATED", "message": "Agent runtime and model saved. The agent runtime changes when you send your next message."}`; `pendingSwitch.from.runtimeKind: "autobyteus"`; `undone.pending: false`; `metadataAfter.delegatedFrom.nodeId` = alpha's node | Proven |
 | AC-002 | DEL-01 `PRS-01.json`; API-05 `vitest.log` lines 118–119 | `options.unavailableReason: null` with `prs-native-8k` offered; `smallerSave` "Model saved. Your next message starts a fresh session on the new model, which continues from the work journal."; the old rule gives `"unavailableReason": "The current model's context capacity could not be verified…"` and `Tests 1 failed` | Proven |
-| AC-003 | DEL-01 `PRS-01.json`, `vitest.log` | `sent.code: "DELIVERED"` to the run on node "beta"; one AGY launch with `--new-project` in the run's `agy-project`; `segments[0]` archived `runtime_kind: "autobyteus"`, `boundary_type: "runtime_switch"`; marker "Agent runtime changed from AutoByteus (prs-native-32k…) to Antigravity CLI (gemini-3.8-flash-low)." live and stored; `atAlpha` "…sender run id \"worker_…\" on node \"beta\"…PRS-01-REPLY-ON-ANTIGRAVITY" | Proven at the two-node level; real-node check open (DEC-003) |
+| AC-003 | DEL-01 `PRS-01.json`, `vitest.log` | `sent.code: "DELIVERED"` to the run on node "beta"; one AGY launch with `--new-project` in the run's `agy-project`; `segments[0]` archived `runtime_kind: "autobyteus"`, `boundary_type: "runtime_switch"`; marker "Agent runtime changed from AutoByteus (prs-native-32k…) to Antigravity CLI (gemini-3.8-flash-low)." live and stored; `atAlpha` "…sender run id \"worker_…\" on node \"beta\"…PRS-01-REPLY-ON-ANTIGRAVITY" | Proven at the two-node level; the real-node check is replaced by the user's decision DEC-004 (accepted untested scope: the packaged desktop app and the real peer network) |
 | AC-004 | DEL-01 `PRS-02.json` | Segments `autobyteus, antigravity_cli, autobyteus, antigravity_cli`; `userInputNoticeAt 5167 < userTextAt 6324` after beta's restart; `alphaInputNoticeAt 5167 < alphaHeaderAt 6480`; `answered.code: "DELIVERED"` to alpha; 4 markers; `delegatedFrom` equal in `metadataBack`, `metadataAgain`, `metadataFourth` | Proven |
 | AC-005 | IMP-01, API-08, DEL-02 (`team-run-model-selection-save.test.ts`) | Peer-started Team Save of a member commits the pending switch and keeps `delegatedFrom`; passes on the merged state | Proven (unit, its stated intent; RSK-001 accepted in design) |
 | AC-006 | IMP-01, API-08, DEL-02 (`standalone-stopped-run-selection-updater.test.ts`) and code diff | The refusal reads "…Only a started Agent run that no application or system feature owns can."; application/system-owned and never-started runs stay refused, nothing written | Proven (unit, its stated intent) |
 
 - More evidence requested: `None`.
-- User check needed: `Yes`, for DEC-003 only. Why: DEC-003 asks for a real peer-delegated run on this node, switched on the merged code and messaged from its real delegating node. This node's AutoByteus is the installed desktop AppImage (`/opt/autobyteus-desktop/1000/app/AutoByteus.AppImage`), whose server (`/tmp/.mount_AutoBy…/resources/server/dist/app.js --data-dir ~/.autobyteus/server-data`) is the packaged release, and it also hosts this engineering team's own runs. The merged code reaches it only through a release (beta or stable) installed by the desktop updater and an app restart: a release decision that belongs to the user (RELEASE.md, Release Decision), and a restart of the node the agents run on. The delegating node `srv_m9VF…` is not reachable from here. See Escalation.
-- User check reference: pending (routed to the Solution Designer).
+- User check needed: `No`. DR-001 asked for one for DEC-003 only, because this node's AutoByteus is the installed desktop AppImage that also hosts this team, so the merged code reaches it only through a release and an app restart, and the delegating node `srv_m9VF…` is not reachable from here. The user decided instead (DEC-004, 2026-11-30): "i trust the api e2e no need to check", "lets call this task is done".
+- User check reference: none; replaced by DEC-004 (requirements-doc.md; solution-revision-record.md SR-002).
 - Re-verification after later re-integration: see Repository Finalization.
 
 ## Release Decision
 
 - Decision: `No release`
-- Decided by: the release guide's default; the user did not ask for a release. A beta from `personal` is available and is one way to satisfy DEC-003 (see Escalation).
+- Decided by: the release guide's default; the user did not ask for a release, and confirmed no release with DEC-004 ("lets call this task is done").
 
 ## Docs Sync Result
 
@@ -104,12 +104,13 @@ None (no release).
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch`
-- Worktree cleanup result: `Not yet` — kept until DEC-003 is settled, because the real-node check may need the worktree's build and the ticket's evidence folder.
-- Local ticket branch cleanup result: `Not yet` (same reason).
+- Worktree cleanup result: `Completed` after the DR-002 record commit (`git worktree remove`); the result and the final SHA are in the terminal message.
+- Local ticket branch cleanup result: `Completed` after the DR-002 record commit: `fix/autobyteus-18-peer-runtime-switch` and `finalize/peer-runtime-switch` deleted (both contained in `origin/personal`).
 - Remote branch cleanup result: `Not required` (the ticket branch was never pushed).
 
 ## Escalation / Reroute
 
+- Resolved (DR-002): the Solution Designer obtained the user's decision DEC-004 (option 3 below); DEC-003 is superseded. The DR-001 escalation is kept for the record:
 - Classification: `Unclear` (a verification decision outside delivery's reach): DEC-003's post-merge real-node check needs this node's app on the merged code, which needs a release the user has not asked for and a restart of the node this team runs on, plus a message from the delegating node `srv_m9VF…`, which delivery cannot reach.
 - Recommended recipient: Solution Designer, to obtain the user's choice:
   1. Cut a beta from `personal` now; the user installs it (Receive beta updates on), restarts the app, then delivery (or the user) stops `computer_use_operator_8845e931…`, switches it in Settings and has the delegating node message it; or
@@ -137,10 +138,10 @@ Revert the merge commit on `personal`; no data migration, no wire change. A run 
 
 ## Final Status
 
-- Verification complete: `Yes` from the evidence for AC-001 … AC-006; `No` for the DEC-003 real-node check.
+- Verification complete: `Yes` (from the evidence for AC-001 … AC-006; DEC-003's real-node check replaced by DEC-004)
 - Repository finalization complete: `Yes` (`e9363062cb` on `personal`)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: `No` (held for DEC-003)
-- Unresolved blocker: DEC-003 real-node check (user decision needed).
-- Successful terminal package eligible for return: `No`
-- Terminal package sent to the Solution Designer: `No` (a blocked handoff with the decision request is sent instead).
+- Applicable safe cleanup complete or not required: `Yes` (worktree and both local branches removed after the DR-002 record commit; remote ticket branch never pushed)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes` (`Delivery Completed`, DR-002; DR-001 sent a blocked handoff with the decision request)

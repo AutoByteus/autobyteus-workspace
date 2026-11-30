@@ -6,7 +6,7 @@
 - Date: `2026-11-30`
 - Classification: `task_size: Small`, `architectural_risk: Low`.
 - Route: direct (no independent architecture or code review): Solution Designer SR-001 → implementation IR-001 → API/E2E API-REV-001 (95%) → delivery DR-001. Test-code review `Not Required` (direct route).
-- Current status: `Verified from evidence; finalized on personal; no release`. The post-merge real-node check (requirements DEC-003) is open: it needs this node's desktop app running the merged code (see Residual Risks).
+- Current status: `Verified from evidence; finalized on personal; no release; done`. The post-merge real-node check (DEC-003) was replaced by the user's decision DEC-004: the two-node E2E is the accepted proof for AC-003.
 - Branch: `fix/autobyteus-18-peer-runtime-switch`, bootstrapped from `origin/personal` @ `393eb49593`; merged with `origin/personal` @ `812221a828` (76 commits) as `d2a6d13485`. Code commit `1b82e85896`; test commit `262ffa756e`.
 
 ## Delivery Summary
@@ -26,7 +26,7 @@
 
 ## Residual Risks For The User
 
-- **DEC-003 / RSK-002, open:** the real-node check (stop a real peer-delegated run such as `computer_use_operator_8845e931…`, switch it, and have its delegating node `srv_m9VF…` message it) needs this node's desktop app running the merged code. This node runs the installed desktop AppImage, whose server is the packaged release; the merged code reaches it only through a release and the desktop update, which the user decides. Not done in this delivery; routed to the Solution Designer.
+- **DEC-004 (accepted, resolves DEC-003 / RSK-002):** no real-node check on this node's packaged desktop app with a real peer node. The user accepted the two-node built-server E2E (PRS-01, PRS-02) as the proof for AC-003 ("i trust the api e2e no need to check", 2026-11-30). Accepted untested scope: the packaged desktop app and the real peer network, on the same code path.
 - **RSK-001 (accepted in the design):** the peer-started Team member switch is proven by unit tests only.
 
 ## Artifacts
