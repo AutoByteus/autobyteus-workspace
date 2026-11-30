@@ -269,7 +269,7 @@ GitHub is no longer set up in Settings: Server Settings → Basics has no GitHub
 card. Integrations (GitHub first) are imported, connected and given to agents on
 the [Integrations page](./integrations.md).
 
-## Nodes: Manage Nodes (one list)
+## Nodes: Manage Nodes (sections)
 
 Vocabulary ([Glossary](../../GLOSSARY.md#nodes)): a *node* is one server with its node ID
 (`nodeId`, `srv_…`); a *peer* is a remote node registered with this node; an *entry* is this
@@ -278,22 +278,26 @@ In the web code `nodeId` always means a node's ID; windows, registry changes and
 session refer to an entry by `entryId`.
 
 Nodes -> Manage Nodes (`components/settings/NodeManager.vue`, tabs Manage Nodes, Memory Sync,
-Phone Setup, Docker Guide, NFS Guide) is where the owner sees every node once, adds a node
-once, and lets agents on two nodes work together after one confirmation (one-nodes-tab; the
-approved UI/UX spec is the design repository's `tickets/done/one-nodes-tab/ui-ux-spec.md`).
+Phone Setup, Docker Guide, NFS Guide) is where the owner sees every node once, controls a node
+with its access code, and pairs nodes so their agents work together (one-nodes-tab; since
+autobyteus-661 the approved structure of the design repository's
+`tickets/done/extensions-ui-516/ui-ux-spec.md` and `tickets/done/private-network-661/ui-ux-spec.md`).
 There is no Remote Collaboration tab; `?nodeTab=remoteCollaboration` opens Manage Nodes. The
 server side is described in the server's `docs/modules/remote_collaboration.md`. Its look is
 the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-spec.md`
 (autobyteus-363); behavior, states and copy are those of 268 and 305.
 
-- **Layout.** Two cards in one frame (white, `border-slate-200`, `rounded-2xl`): "This node"
-  and "Nodes". The Nodes card is a CSS size container (`.nodes-card`, `container-type:
-  inline-size`), and each row lays out its cells by the card's width, not the window's
-  (`NodeRow.vue`, `@container`): from 64 rem one line, who · server · offer · collaboration ·
-  actions; from 38 rem who · collaboration · actions with server and offer beneath; below 38
-  rem stacked (who and the icons, then server, offer and collaboration, indented to the name).
-- **One control, one notice shape.** The remote-collaboration icon and its switch are one
-  capsule (`NodeCollaborationSwitch.vue`), the same in every row and in the add band. Every
+- **Layout.** Sections top to bottom, each a white card (`border-slate-200`, `rounded-2xl`), each
+  node in exactly one: This node · Asking to pair (only while someone asks) · Controlled nodes ·
+  Paired nodes · Found on your private network (only while joined) · Found on your local network.
+  The two node lists are CSS size containers (`.nodes-card`, `container-type: inline-size`), and
+  each row lays out its cells by the card's width, not the window's (`NodeRow.vue`,
+  `@container`): from 64 rem one line, who · server · offer · Pair (6 rem) · actions, with the
+  paired line under the name; from 38 rem who · Pair · actions with the paired line, server and
+  offer beneath; below 38 rem stacked.
+- **One control per action, one notice shape** (extensions-ui-516): Pair is the only pairing
+  control and Unpair the only way to end a pairing; Remove gives up control. There is no
+  collaboration switch, no trust switch and no disconnect icon. Every
   line under a row (the fixing line, the server notice) is one notice: a tone icon
   (`NodeNoticeIcon.vue`: info, warn, error, ok), its text and at most one button; the
   connection details, the Docker hint and the duplicate message use the same icons. Words
@@ -301,15 +305,29 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   its own (• ✓ ✗ ○).
 
 - **This node** (`components/settings/nodes/ThisNodeCard.vue`): the window's node (name, type,
-  address), how its agents collaborate with paired nodes (no switch since autobyteus-661: a node
-  collaborates exactly with the nodes it is paired with), its
-  explanation and the collapsed "How remote collaboration works" rules (any shared Agent or
-  Agent Team; each agent's own default runtime and model, a team member without one uses its
-  team's default; this node's temp workspace with tool calls auto-approved; a local login
-  such as Codex or Claude used for every registered node; no default runtime and model is
-  refused).
-- **One list** (`stores/nodeListStore.ts`, `components/settings/nodes/NodeList.vue`,
-  `NodeRow.vue`). Two stored lists keep their owners: the desktop's list (`nodeStore`, the
+  address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`: Set up Private
+  Network, installed but off, the network's own message while not ready, or the network and
+  "Visible on my private network"); "Visible on my local network" (`LocalNetworkVisibility.vue`,
+  asking to allow the local network first, `LocalAllowPrompt.vue`). In owner windows (the
+  desktop's own node, or a node this desktop holds a key for) also:
+  - **Controlled by** (`ThisNodeControllers.vue`, `stores/thisNodeAccessStore.ts`): the node's
+    owner credentials (`GET /rest/node-access/owner-credentials`): name, since, last used;
+    "This AutoByteus" is the entry the node marks `current` (on the desktop's own node, the
+    launch credential, listed first). Revoke (any other entry) asks inline, then
+    `DELETE …/owner-credentials/:id`.
+  - **Create access code** (`NodeCodePanel.vue`), shown only when the node reports an address
+    another computer reaches (`GET /rest/node-access/access-codes/address`): the node makes the
+    code (`POST /rest/node-access/access-codes`), shown with its QR, Copy, a 30-minute countdown
+    and the password warning; "Used" once a new entry appears in Controlled by.
+- **Asking to pair** (`PrivateNetworkCard.vue` part `requests`): requests from nodes this
+  AutoByteus does not control, by account over the private network or "<name> at <address>" by
+  plain address; Accept / Reject.
+- **Two lists** (`stores/nodeListStore.ts`, `components/settings/nodes/NodeList.vue`,
+  `NodeRow.vue`): **Controlled nodes** (a desktop entry: controlled, or added by address and
+  still needing a code; Add a node above it) and **Paired nodes** (a peer of this node only:
+  someone else's node; Pair by address above it, `PairByAddressPanel.vue`, with this node's
+  requests by address: waiting with Cancel, declined with Pair again).
+  Two stored lists keep their owners: the desktop's list (`nodeStore`, the
   windows this desktop can open, addresses as the desktop reaches them) and this node's peers
   (`remoteCollaborationStore`, the nodes its agents may use, addresses as this node's server
   reaches them). The page joins them by node ID (`srv_…`): a desktop entry remembers its
@@ -319,16 +337,24 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   `autobyteus.node_registry`); each entry has its own `id`, the entry ID that windows and
   registry changes refer to as `entryId`. A node never
   reached is its own row until it is reached. A row's name is the peer name when the node is
-  a peer, the desktop label otherwise. A peer this node created as a sandbox (`peer.role === 'sandbox'`, autobyteus-581: see
+  a peer, the desktop label otherwise. A peer this node created as a sandbox (`peer.sandbox`, autobyteus-581: see
   the server's [Sandboxes](../../autobyteus-server-ts/docs/modules/sandboxes.md)) shows a
   "sandbox" chip beside its name; no other peer does. This node's peers that are not in the desktop's list
   are rows too; their Open appears once this window reaches them, and the first Open adds a
   desktop entry. Two desktop entries of one node join into one row.
 - **A row**: a dot (reachable now, not reachable, a different node, checking), the name
   (click to rename; the embedded node's is not editable), the address, the server version
-  (remote nodes), the offer summary, the collaboration capsule, Open and Remove icons (a slot is
-  kept for Open only when the host can open windows, and for Remove on the embedded node), and
-  at most one notice with one fixing button
+  (nodes this AutoByteus controls), the offer summary, Pair or the paired line, Open and Remove
+  icons (a slot is kept for Open only when the host can open windows, and for Remove on the
+  embedded node), and at most one notice with one fixing button. Pair on a controlled node is one
+  click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). A paired
+  node shows "Paired · [Private network] · Unpair" and whose it is; Unpair asks below the row
+  (`unpairDirect` for a controlled node; someone else's node is unpaired here and told). Someone
+  else's node has no Open, no Remove and no server version. A pairing made before node keys
+  (`peer.paired` false) shows "Paired before the update" with Pair again (own: one click;
+  someone else's: their Accept). A node this desktop has no key for shows "Needs connecting"
+  with its access-code field (`NodeAccessNotice.vue`; a bare setup code from an older node is
+  still accepted)
   (`stores/nodeRowStatus.ts`, by priority: a step not finished [Try again]; not reachable
   with its cause [Check again]; a different node [Change address]; registered only by the
   other node [Turn on]; not collaborating [Turn on]; off there [Turn on there]; not
@@ -389,13 +415,28 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
     failure if the node has reached it; the cell then shows no automatic outcome, and the
     notice shows as it would without one (for example "Updated to `<version>`." after the
     cell's own update).
-- **Add** (`AddNodePanel.vue`, the band under the Nodes header): Address, Name, the
-  collaboration capsule (on by default), Add node. An address already in the list, whatever its node's state, or another address of a
-  listed node (by node ID) is not added again: "This is X, already in your list." Adding
-  does not open the node's window. With the switch on and the node reachable, the
-  confirmation opens; an unreachable node is added and its row shows the cause.
-- **Every change on another node is confirmed once** (`NodeChangeDialog.vue`,
-  `stores/nodeChangeDialogStore.ts`). `services/nodeCollaboration/nodeCollaborationConnector.ts`
+- **Add a node** (`AddNodePanel.vue`, the band under the Controlled nodes header): Address, Name,
+  Access code, Add node in one form. A pasted access code (`utils/accessCode.ts`) fills in the
+  address; Add node checks it (not a code, expired, already listed, another address typed), makes
+  sure the node at that address is the code's node, lists it and exchanges the setup code inside
+  for this app's owner credential (`composables/useAddWithAccessCode.ts`, "Reaching the node at
+  …", "Connecting to … as its owner…"; a used code removes the entry again). A code for a
+  private-network address waits until this computer's node has joined (`NodeJoinFirstNotice.vue`).
+  Without a code the node is listed and its row asks for one. An address already in the list,
+  whatever its node's state, or another address of a listed node (by node ID) is not added
+  again: "This is X, already in your list." Adding does not open the node's window and does not
+  pair it: the row's Pair does.
+- **Found on your private network / your local network** (`PrivateNetworkCard.vue` part
+  `found`, `LocalNetworkFoundCard.vue`; `stores/privateNetworkNodesStore.ts`): nodes in neither
+  list. Someone else's node: Pair, then "Waiting for … to accept" with Cancel, or "… declined" with
+  Pair again. A machine of your own account that this AutoByteus does not control is flagged
+  ("You did not add this node…") and comes under control only with its access code (Control, the
+  code inline). A node found on both networks appears once, under the private network.
+- **Changes on both nodes** (`NodeChangeDialog.vue`, `stores/nodeChangeDialogStore.ts`): Pair
+  and Unpair on a row run their plan directly; a fixing button (Pair again, Try again) and Remove
+  confirm in the dialog. Remove says in words that this AutoByteus gives up control (its access
+  is revoked on the node, `nodeConnectService.nodeRemoved`; "It is unpaired first." when paired)
+  and lists its steps only when one fails. `services/nodeCollaboration/nodeCollaborationConnector.ts`
   plans only the needed steps (turn on here, register it here, turn on there, register this
   node there; or remove here, remove there, remove from the list) and runs them: this node
   through its own stores, the other node through its settings API, the desktop's list through
