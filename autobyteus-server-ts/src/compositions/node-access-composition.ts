@@ -5,6 +5,7 @@ import { McpGatewayAccessGate } from "../mcp-gateway/mcp-gateway-access.js";
 import { McpGatewayTokenService } from "../mcp-gateway/mcp-gateway-token-service.js";
 import { getMemoryHubCredentialService } from "../memory-sync/hub/memory-hub-credential-service.js";
 import { launchCredential } from "../node-access/launch-credential-intake.js";
+import { AccessCodeService } from "../node-access/services/access-code-service.js";
 import { LocalControlSocket } from "../node-access/services/local-control-socket.js";
 import { NetworkAdmission } from "../node-access/services/network-admission.js";
 import { NodeCredentialResolver } from "../node-access/services/node-credential-resolver.js";
@@ -14,11 +15,52 @@ import { OwnerCredentialStore } from "../node-access/stores/owner-credential-sto
 import { getNodeNetworkService } from "../remote-access/services/node-network-service.js";
 import { PhoneCredentialVerifier } from "../remote-access/services/phone-credential-verifier.js";
 import type { RemoteCollaborationServices } from "../remote-collaboration/remote-collaboration-services.js";
+import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
+import { getServerAddressCandidateService } from "../server-addressing/server-address-candidate-service.js";
+import { hostPort, listensOn, type ListenAddress } from "../server-addressing/listen-address.js";
+import { runsInContainer } from "../server-addressing/runs-in-container.js";
+import { processPairingPrivateNetwork } from "./private-network-composition.js";
+
+/**
+ * Where another computer reaches this node, for an access code (pairing-contract §6): its private-network address
+ * while joined (the program hands those callers over itself, whatever the node listens on); otherwise, outside a
+ * container (where the launcher knows where it published the node), an address the node really listens on: its address
+ * on the computer's own Tailscale, or its local-network address while this node accepts that network (NA-3). A node
+ * listening on loopback only, or started without a known listen address, has none.
+ */
+const reachableAddressFor = (listen: ListenAddress | null) => async (): Promise<string | null> => {
+  const privateAddress = await processPairingPrivateNetwork.ownAddress().catch(() => null);
+  if (privateAddress) return privateAddress;
+  if (runsInContainer() || !listen) return null;
+  const listened = getServerAddressCandidateService().listCandidates()
+    .map((candidate) => ({ kind: candidate.kind, host: hostOf(candidate.baseUrl) }))
+    .filter((candidate): candidate is { kind: typeof candidate.kind; host: string } =>
+      candidate.host !== null && listensOn(listen.host, candidate.host));
+  const at = (kind: string): string | null => {
+    const found = listened.find((candidate) => candidate.kind === kind);
+    return found ? `http://${hostPort(found.host, listen.port)}` : null;
+  };
+  const tailnet = at("tailnet_like");
+  if (tailnet) return tailnet;
+  const allowed = (await getNodeNetworkService().readAdmissionFacts()).localNetwork?.allowed === true;
+  return allowed ? at("lan") : null;
+};
+
+const hostOf = (baseUrl: string): string | null => {
+  try {
+    const host = new URL(baseUrl).hostname;
+    return host.startsWith("[") && host.endsWith("]") ? host.slice(1, -1) : host;
+  } catch {
+    return null;
+  }
+};
 
 export type NodeAccess = Readonly<{
   gate: NodeAccessGate;
   ownerCredentials: OwnerCredentialService;
   setupCodes: SetupCodeService;
+  /** autobyteus-661: access codes (a setup code with this node's ID and reachable address). */
+  accessCodes: AccessCodeService;
   mcpGatewayTokens: McpGatewayTokenService;
   mcpGatewayAccess: McpGatewayAccessGate;
   /** Closes the local control socket and stops the admission refresh. */
@@ -34,6 +76,8 @@ export type NodeAccess = Readonly<{
 export const startNodeAccess = async (input: Readonly<{
   appDataDir: string;
   remoteCollaboration: Pick<RemoteCollaborationServices, "peers" | "peerRequestVerifier">;
+  /** Where the node's HTTP server listens; an access code's address must be one it listens on (autobyteus-661). */
+  listen?: ListenAddress | null;
 }>): Promise<NodeAccess> => {
   const config = { getAppDataDir: () => input.appDataDir };
   const ownerCredentials = new OwnerCredentialService(new OwnerCredentialStore(config), launchCredential());
@@ -51,7 +95,9 @@ export const startNodeAccess = async (input: Readonly<{
     input.remoteCollaboration.peers,
   ]);
   const setupCodes = new SetupCodeService(ownerCredentials);
-  const localControlSocket = new LocalControlSocket(input.appDataDir, setupCodes);
+  const accessCodes = new AccessCodeService({ setupCodes, ownNodeId: () => getNodeIdentityService().getNodeId(),
+    reachableAddress: reachableAddressFor(input.listen ?? null) });
+  const localControlSocket = new LocalControlSocket(input.appDataDir, accessCodes);
   const mcpGatewayTokens = new McpGatewayTokenService(config);
   const close = async (): Promise<void> => {
     admission.stop();
@@ -68,6 +114,7 @@ export const startNodeAccess = async (input: Readonly<{
     gate,
     ownerCredentials,
     setupCodes,
+    accessCodes,
     mcpGatewayTokens,
     mcpGatewayAccess: new McpGatewayAccessGate(admission, mcpGatewayTokens),
     close,

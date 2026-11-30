@@ -101,9 +101,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`, taken out of the node's environment
   at once); never stored.
 - **Setup code:** a one-time code (30 minutes) that a desktop exchanges for an
-  owner credential; read only on the node's own computer (`setup-code` of
-  `autobyteus-docker` or `dist/node-access-cli.js`) or created by an owner
-  desktop. It is never written to a file or a log.
+  owner credential; created on the node's own computer (inside an access code)
+  or by an owner desktop. It is never written to a file or a log.
+- **Access code:** `abps_…`, a setup code together with the node it is for
+  (its node ID) and the address another computer reaches it at, so one paste
+  adds and connects a node. Printed on the node's own computer (`access-code`
+  of `autobyteus-docker` or `dist/node-access-cli.js`) or by Create access code
+  on an owner desktop. Valid once, for 30 minutes, like the setup code inside.
 - **Network admission:** whether a node accepts a connection by where it
   arrived: this computer, its Tailscale address, an allowed local network, or
   a network listed in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. Refused with

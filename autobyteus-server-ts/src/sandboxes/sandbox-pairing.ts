@@ -10,8 +10,8 @@ const LOCAL_CONTROL_SOCKET = `${DATA_IN_SANDBOX}/node-access/local-control.sock`
 /** How long one health request may wait for an answer, and the pause between requests. */
 const HEALTH_REQUEST_TIMEOUT_MS = 5_000;
 const HEALTH_RETRY_PAUSE_MS = 250;
-/** Asks the socket for a setup code and prints only the code (run with `node -e` inside the sandbox). */
-const SETUP_CODE_SCRIPT = 'const s=require("net").createConnection(process.argv[1],()=>s.write("setup-code\\n"));'
+/** Asks the socket for an access code's parts and prints only its setup code (run with `node -e` inside the sandbox). */
+const SETUP_CODE_SCRIPT = 'const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\\n"));'
   + 's.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});'
   + 's.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode)process.exit(1);process.stdout.write(r.setupCode)});'
   + 's.on("error",()=>process.exit(1))';

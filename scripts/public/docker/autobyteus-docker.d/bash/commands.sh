@@ -153,56 +153,94 @@ stop_nodes() {
   [[ "$any" == "1" ]] || fail "No matching managed Docker node was found."
 }
 
-# The node's local control socket answers "setup-code" with a fresh one-time code (node access model NA-5). The
-# client runs inside the container (docker exec); the code is printed here only, never written to a file or a log.
-SETUP_CODE_SOCKET="/home/autobyteus/data/node-access/local-control.sock"
-SETUP_CODE_CLIENT_JS='const s=require("net").createConnection(process.argv[1],()=>s.write("setup-code\n"));s.setTimeout(5000,()=>{console.error("the node did not answer within 5 seconds");process.exit(1)});let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode){console.error(r.error||"no setup code");process.exit(1)}console.log(r.setupCode+" "+r.expiresAt)});s.on("error",(e)=>{console.error(e.message);process.exit(1)})'
-SETUP_CODE_WAIT_SECONDS=90
+# The node's local control socket answers "access-code" with the parts of a fresh access code (node access model
+# NA-5, autobyteus-661): the node's ID, its own private-network address when it has one, and a one-time setup code. The
+# client runs inside the container (docker exec) and builds the code (`abps_` + base64url JSON, pairing-contract §6)
+# with the node's own address, else the address the launcher published it on (its second argument). It prints
+# "<code> <expiresAt> <address>"; the code is printed here only, never written to a file or a log. A node older than
+# access codes answers UNKNOWN_REQUEST: exit 3, and the launcher asks to update it instead of waiting.
+ACCESS_CODE_SOCKET="/home/autobyteus/data/node-access/local-control.sock"
+ACCESS_CODE_CLIENT_JS='const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\n"));s.setTimeout(5000,()=>{console.error("the node did not answer within 5 seconds");process.exit(1)});let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(r.error==="UNKNOWN_REQUEST"){console.error("the node does not know access codes");process.exit(3)}if(!r.setupCode||!r.nodeId){console.error(r.error||"no access code");process.exit(1)}const a=String(r.address||process.argv[2]).replace(/^https?:\/\//,"").replace(/\/+$/,"");console.log("abps_"+Buffer.from(JSON.stringify({nodeId:r.nodeId,address:a,setupCode:r.setupCode,expiresAt:r.expiresAt})).toString("base64url")+" "+r.expiresAt+" "+a)});s.on("error",(e)=>{console.error(e.message);process.exit(1)})'
+ACCESS_CODE_WAIT_SECONDS=90
+
+# This computer's local-network IPv4 address (the one its default route leaves from), when it can tell; nothing
+# otherwise.
+host_local_network_address() {
+  local address="" interface
+  if command -v ip >/dev/null 2>&1; then
+    address="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n 1)" || address=""
+  fi
+  if [[ -z "$address" ]] && command -v route >/dev/null 2>&1 && command -v ipconfig >/dev/null 2>&1; then
+    interface="$(route -n get default 2>/dev/null | awk '/interface:/ { print $2 }')" || interface=""
+    [[ -z "$interface" ]] || address="$(ipconfig getifaddr "$interface" 2>/dev/null)" || address=""
+  fi
+  [[ "$address" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && printf '%s\n' "$address"
+  return 0
+}
+
+# Where another computer reaches the node through the port the launcher published (publish_addresses): this computer's
+# Tailscale address (published with or without --allow-local-network); else, with --allow-local-network, its
+# local-network address; else 127.0.0.1, this computer only.
+access_code_published_address() {
+  local address
+  address="$(host_tailscale_address)"
+  [[ -n "$address" || "${ALLOW_LOCAL_NETWORK:-0}" != "1" ]] || address="$(host_local_network_address)"
+  printf '%s:%s\n' "${address:-127.0.0.1}" "${BACKEND_PORT:-8000}"
+}
 
 # One attempt is bound by the client's own 5 s socket timeout; the wait itself is bound by wall-clock time, not
 # attempt count (one attempt in progress may finish past the deadline). A waiting message prints as soon as the
 # first attempt fails, then at least every 10 s with the elapsed time; nothing prints when the first attempt answers.
-print_setup_code_of_running_node() {
-  local node_name="$1" file container answer start deadline elapsed last_message_at
+print_access_code_of_running_node() {
+  local node_name="$1" file container published answer status code expires_at address start deadline elapsed last_message_at
   file="$(state_path_for "$node_name")"
   load_state "$file"
   container="${CONTAINER_NAME:-$node_name}"
+  published="$(access_code_published_address)"
   start=$SECONDS
-  deadline=$((start + SETUP_CODE_WAIT_SECONDS))
+  deadline=$((start + ACCESS_CODE_WAIT_SECONDS))
   last_message_at=-1
   while true; do
-    if answer="$(docker exec "$container" node -e "$SETUP_CODE_CLIENT_JS" "$SETUP_CODE_SOCKET" 2>&1)" && [[ -n "$answer" ]]; then
-      printf '\nSetup code for %s: %s\n' "$node_name" "${answer%% *}"
-      printf 'Valid once, until %s. In the AutoByteus desktop app, open Nodes, and enter it at %s (http://localhost:%s).\n' \
-        "${answer#* }" "$node_name" "${BACKEND_PORT:-?}"
+    status=0
+    answer="$(docker exec "$container" node -e "$ACCESS_CODE_CLIENT_JS" "$ACCESS_CODE_SOCKET" "$published" 2>&1)" || status=$?
+    if [[ "$status" == "0" && -n "$answer" ]]; then
+      read -r code expires_at address <<<"$answer"
+      printf '\nAccess code for %s: %s\n' "$node_name" "$code"
+      printf 'Valid once, until %s. In AutoByteus: Nodes > Add a node, and paste it. It connects to %s.\n' "$expires_at" "$address"
+      if [[ "$address" == 127.0.0.1:* ]]; then
+        printf 'Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.\n'
+      fi
       return 0
+    fi
+    if [[ "$status" == "3" ]]; then
+      fail "${node_name} runs a server older than access codes: update it (autobyteus-docker update --name ${node_name}), then try again."
     fi
     elapsed=$((SECONDS - start))
     if [[ "$last_message_at" == "-1" ]]; then
-      log "Waiting for ${node_name} to start (up to ${SETUP_CODE_WAIT_SECONDS} seconds)..." >&2
+      log "Waiting for ${node_name} to start (up to ${ACCESS_CODE_WAIT_SECONDS} seconds)..." >&2
       last_message_at=$elapsed
     elif (( elapsed - last_message_at >= 10 )); then
       log "Still waiting for ${node_name} to start (${elapsed} s)..." >&2
       last_message_at=$elapsed
     fi
     if (( SECONDS >= deadline )); then
-      fail "${node_name} did not answer with a setup code within ${SETUP_CODE_WAIT_SECONDS} seconds (last attempt: ${answer}). Check: autobyteus-docker logs --name ${node_name}"
+      fail "${node_name} did not answer with an access code within ${ACCESS_CODE_WAIT_SECONDS} seconds (last attempt: ${answer}). Check: autobyteus-docker logs --name ${node_name}"
     fi
     sleep 1
   done
 }
 
-# setup-code: applies the current launcher configuration first (a node created by an older launcher is recreated
+# access-code: applies the current launcher configuration first (a node created by an older launcher is recreated
 # once with its named volumes and port, design M-8a), then asks the running node for a code. start_node's own
-# progress (image check/pull, recreate/start) goes to standard error here, and its URL block is skipped (the setup
-# code message below already names the node's backend URL); setup-code's own standard output holds only the code.
-print_setup_code() {
+# progress (image check/pull, recreate/start) goes to standard error here, and its URL block is skipped (the access
+# code message below already names the node's address); access-code's own standard output holds only the code.
+print_access_code() {
   local node_name="$1" file
   file="$(state_path_for "$node_name")"
   [[ -f "$file" ]] || fail "No launcher state found for ${node_name}. Run new-container first."
   load_state "$file"
   start_node "$node_name" "${IMAGE_REF:-$(image_ref_for "$DEFAULT_IMAGE" "$DEFAULT_TAG")}" 0 >&2
-  print_setup_code_of_running_node "$node_name"
+  print_access_code_of_running_node "$node_name"
 }
 
 show_logs() {
@@ -234,14 +272,15 @@ main() {
       --allow-local-network) allow_local_network=1; shift ;;
       -h|--help) usage; return ;;
       --) shift; extra+=("$@"); break ;;
-      *) if [[ -z "$name_arg" && "$cmd" =~ ^(urls|ports|status|ps|stop|logs|setup-code)$ ]]; then name_arg="$1"; else extra+=("$1"); fi; shift ;;
+      *) if [[ -z "$name_arg" && "$cmd" =~ ^(urls|ports|status|ps|stop|logs|access-code)$ ]]; then name_arg="$1"; else extra+=("$1"); fi; shift ;;
     esac
   done
 
   local node_name image_ref workspace_action
 
   case "$cmd" in
-    new-container|upgrade|destroy|reset|workspace|storage|urls|ports|status|ps|stop|logs|update|setup-code) ;;
+    new-container|upgrade|destroy|reset|workspace|storage|urls|ports|status|ps|stop|logs|update|access-code) ;;
+    setup-code) fail "setup-code is now access-code: autobyteus-docker access-code --name <node>" ;;
     *) usage; exit 1 ;;
   esac
   [[ -z "$version" || "$cmd" == "update" ]] || fail "--version applies only to update."
@@ -345,10 +384,10 @@ main() {
       update_nodes "$node_name" "$stop_all" "$version"
       ;;
     logs) show_logs "$node_name" "${extra[@]}" ;;
-    setup-code)
-      [[ "${#extra[@]}" -eq 0 ]] || fail "Unknown setup-code option(s): ${extra[*]}"
-      [[ "$stop_all" != "1" ]] || fail "setup-code is for one node; use --name <node>."
-      print_setup_code "$node_name"
+    access-code)
+      [[ "${#extra[@]}" -eq 0 ]] || fail "Unknown access-code option(s): ${extra[*]}"
+      [[ "$stop_all" != "1" ]] || fail "access-code is for one node; use --name <node>."
+      print_access_code "$node_name"
       ;;
     *) usage; exit 1 ;;
   esac

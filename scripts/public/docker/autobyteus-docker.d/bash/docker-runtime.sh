@@ -251,7 +251,7 @@ GraphQL: http://localhost:${BACKEND_PORT}/graphql
 Workspace: ${WORKSPACE_CONTAINER_PATH} -> $(node_workspace_host_path "$node_name")
 Shared folder: ${SHARED_CONTAINER_PATH} -> $(shared_workspace_host_path)
 Private app data: /home/autobyteus/data -> $(volume_prefix_for "$node_name")-data (Docker named volume)
-Next step: paste Backend into Add Remote Node in AutoByteus and connect it with a setup code (autobyteus-docker setup-code).
+Next step: in AutoByteus, Nodes > Add a node, paste an access code (autobyteus-docker access-code).
 URLS
 }
 
@@ -476,7 +476,7 @@ create_new_container() {
   local image_ref="$1" node_name
   node_name="$(next_node_name)"
   start_node "$node_name" "$image_ref"
-  print_setup_code_of_running_node "$node_name"
+  print_access_code_of_running_node "$node_name"
 }
 
 reset_nodes() {

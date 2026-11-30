@@ -21,7 +21,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import WebSocket from "ws";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { configureMemorySyncCapability } from "../../../src/memory-sync/shared/memory-sync-capability.js";
-import { requestSetupCode } from "../../../src/node-access/services/local-control-socket.js";
+import { requestAccessCodeParts } from "../../../src/node-access/services/local-control-socket.js";
 import type { PairingExchangeResult } from "../../../src/remote-access/domain/models.js";
 import { configureNodeIdentityCapability } from "../../../src/remote-access/services/node-identity-service.js";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
@@ -147,7 +147,7 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     return issued;
   };
 
-  const setupCodeFromLocalSocket = async () => (await requestSetupCode(appConfigProvider.config.getAppDataDir())).setupCode;
+  const setupCodeFromLocalSocket = async () => (await requestAccessCodeParts(appConfigProvider.config.getAppDataDir())).setupCode;
 
   const pairPhone = async (deviceName: string): Promise<PairingExchangeResult> => {
     const session = await asOwner({

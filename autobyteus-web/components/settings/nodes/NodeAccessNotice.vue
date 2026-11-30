@@ -12,9 +12,9 @@
       </p>
     </div>
     <form class="mt-2 flex flex-wrap items-center gap-2 pl-6" @submit.prevent="connect">
-      <label class="sr-only" :for="`setup-code-${row.key}`">{{ t(k('access.codeLabel'), { name: row.name }) }}</label>
+      <label class="sr-only" :for="`access-code-${row.key}`">{{ t(k('access.codeLabel'), { name: row.name }) }}</label>
       <input
-        :id="`setup-code-${row.key}`"
+        :id="`access-code-${row.key}`"
         v-model="code"
         type="text"
         autocomplete="off"
@@ -41,11 +41,16 @@ import { useLocalization } from '~/composables/useLocalization'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
+import { checkAccessCode, looksLikeAccessCode, type AccessCodeRefusal } from '~/utils/accessCode'
 import { causeText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 
 /**
  * A remote or Docker node this desktop holds no credential for (autobyteus-437 NAS-02, NAS-30): "Needs connecting",
- * where to get a setup code on the node's computer, and the code field. Connected, the row is asked again.
+ * where to get an access code on the node's computer, and the code field. Connected, the row is asked again.
+ *
+ * autobyteus-661 (REQ-021): an access code (`abps_…`) is read and checked here first: malformed, expired, or for
+ * another node than this row's is refused before connecting; the setup code inside is exchanged, and a used one is
+ * refused by the node. A bare setup code, as a node older than access codes prints, is exchanged as it is.
  */
 const props = defineProps<{ row: NodeRow }>()
 const { t } = useLocalization()
@@ -59,12 +64,26 @@ const code = ref('')
 const busy = ref(false)
 const error = ref('')
 
+const refusalText = (reason: AccessCodeRefusal): string =>
+  reason === 'expired' ? t(k('access.errorExpired'))
+    : reason === 'anotherNode' ? t(k('access.errorAnotherNode'), { name: props.row.name })
+      : t(k('access.errorMalformed'))
+
 const connect = async (): Promise<void> => {
   if (!entryId.value || busy.value) return
   busy.value = true
   error.value = ''
   try {
-    const result = await access.connect(entryId.value, code.value)
+    let setupCode = code.value.trim()
+    if (looksLikeAccessCode(setupCode)) {
+      const reading = checkAccessCode(setupCode, { forNodeId: props.row.nodeId })
+      if (!reading.ok) {
+        error.value = refusalText(reading.reason)
+        return
+      }
+      setupCode = reading.fields.setupCode
+    }
+    const result = await access.connect(entryId.value, setupCode)
     if (result.ok) {
       code.value = ''
       list.askAgain(props.row.key)

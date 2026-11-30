@@ -278,7 +278,7 @@ const hostPeers = async (): Promise<Json[]> => (await gql(hostUrl, "{ peerNodes 
 const containersOf = async (filter: string) => (await docker("ps", "-a", "--filter", filter, "--format", "{{.Names}}")).stdout.trim().split("\n").filter(Boolean);
 
 /** The sandbox node's own owner credential, from its setup code over `docker exec` (memory only). */
-const SETUP = 'const s=require("net").createConnection(process.argv[1],()=>s.write("setup-code\\n"));s.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode)process.exit(1);process.stdout.write(r.setupCode)});s.on("error",()=>process.exit(1))';
+const SETUP = 'const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\\n"));s.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});s.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode)process.exit(1);process.stdout.write(r.setupCode)});s.on("error",()=>process.exit(1))';
 const sandboxCredential = async (sandboxId: string, hostPort: number): Promise<string> => {
   const code = (await docker("exec", `autobyteus-${sandboxId}`, "node", "-e", SETUP, "/home/autobyteus/data/node-access/local-control.sock")).stdout.trim();
   const issued = await (await fetch(`http://127.0.0.1:${hostPort}/rest/node-access/setup-exchanges`, {

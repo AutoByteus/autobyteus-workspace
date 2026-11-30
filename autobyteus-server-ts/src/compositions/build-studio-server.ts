@@ -1,4 +1,5 @@
 import { createCredentialProxyHost, type CredentialProxyHost } from "../credential-proxy/credential-proxy-host.js";
+import type { ListenAddress } from "../server-addressing/listen-address.js";
 import { composeRemoteFiles } from "./remote-files-composition.js";
 import type { ReceivedFilesPlacement } from "../agent-collaboration/execution/remote/transferred-files.js";
 import type { StoredModelOfferCheck } from "../llm-management/services/run-model-selection-service.js";
@@ -168,6 +169,7 @@ const createStudioApplicationServices = (input: {
 export const buildStudioServer = async (input: {
   appConfig: AppConfig;
   loggingConfig: LoggingConfig;
+  listen?: ListenAddress; // autobyteus-661: `--host`/`--port`; access codes offer only an address listened on
   onCleanupOwnershipTransferred?: (close: () => Promise<void>) => void;
 }): Promise<StudioServer> => {
   const nativeShutdown = new NativeCommandShutdown();
@@ -363,7 +365,7 @@ export const buildStudioServer = async (input: {
       console.warn(`Received files were not swept at startup: ${error instanceof Error ? error.message : String(error)}`));
     currentEpisodicCatalog.start({ taskTitles: currentCollaboration.tasks });
     // autobyteus-437: the node access gate (every request needs a credential) and its credential services.
-    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services });
+    const currentNodeAccess = nodeAccess = await startNodeAccess({ appDataDir: input.appConfig.getAppDataDir(), remoteCollaboration: remoteCollaboration.services, listen: input.listen });
     const restartResume = composeRestartResume({ appDataDir: input.appConfig.getAppDataDir(), rootResolver, tree: taskSide.tree, closedTasks: taskSide.closedTasks,
       orgHistory: generalProcessRunSupervisor.agentOrgRunHistoryCatalogService, reminders: restartReminders,
       running: running.runningAgents, runFiles: new RunOwnAgentsReader(input.appConfig.getMemoryDir()) });
