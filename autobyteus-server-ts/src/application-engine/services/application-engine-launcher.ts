@@ -2,6 +2,7 @@ import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contra
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
+import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import { ApplicationEngineClient } from "../runtime/application-engine-client.js";
 import { ApplicationWorkerSupervisor } from "../runtime/application-worker-supervisor.js";
@@ -34,11 +35,13 @@ export class ApplicationEngineLauncher {
     storageLifecycleService: ApplicationStorageLifecycleService;
     orchestrationHostService: ApplicationOrchestrationHostService;
     agentStreamingService: ApplicationAgentStreamingService;
+    applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
     controller: ApplicationEngineController;
   }) {
     this.contextCapabilityHandler = new ApplicationEngineContextCapabilityHandler({
       orchestrationHostService: dependencies.orchestrationHostService,
       agentStreamingService: dependencies.agentStreamingService,
+      applicationConfiguration: dependencies.applicationConfiguration,
     });
   }
 

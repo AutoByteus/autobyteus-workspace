@@ -14,6 +14,7 @@ import { registerCollaborationMessageReferenceRoutes } from "./collaboration-mes
 import { registerApplicationBundleRoutes } from "./application-bundles.js";
 import { registerApplicationBackendRoutes } from "./application-backends.js";
 import { registerApplicationAvailabilityRoutes } from "./application-availability.js";
+import { registerApplicationConfigurationRoutes } from "./application-configuration.js";
 import { registerApplicationExecutionResourceRoutes } from "./application-execution-resources.js";
 import { registerRemoteAccessRoutes } from "./remote-access.js";
 import { registerMemorySyncRoutes } from "./memory-sync.js";
@@ -76,4 +77,5 @@ export async function registerRestRoutes(
     app,
     dependencies.application.executionResources,
   );
+  await registerApplicationConfigurationRoutes(app, dependencies.application.configuration);
 }

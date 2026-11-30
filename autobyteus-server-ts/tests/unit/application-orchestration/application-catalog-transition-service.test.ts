@@ -94,7 +94,13 @@ const buildHarness = (input: {
       updatedAt: "now",
     })),
   };
+  const configuration = {
+    removeSecretsOfRemovedApplications: vi.fn(async (ids: readonly string[]) => {
+      order.push(`secrets:${ids.join(",")}`);
+    }),
+  };
   const service = new ApplicationCatalogTransitionService({
+    configuration,
     bundleService,
     applicationAgentToolCatalog,
     reentryService,
@@ -109,6 +115,7 @@ const buildHarness = (input: {
     service,
     order,
     storageLifecycleService,
+    configuration,
     bundleService,
     applicationAgentToolCatalog,
     reentryService,
@@ -149,6 +156,7 @@ describe("ApplicationCatalogTransitionService", () => {
       "reconcile",
       "readiness",
       "recover:::{}",
+      "secrets:app-a,app-b",
       "finalize",
     ]);
     expect(harness.reentryService.prepareParticipants).not.toHaveBeenCalledWith(
@@ -325,5 +333,49 @@ describe("ApplicationCatalogTransitionService", () => {
     expect(harness.reentryService.recoverParticipants).toHaveBeenCalledWith(
       expect.anything(), ["app-a", "app-b"], new Map([["app-b", detail]]), {});
     expect(harness.order.indexOf("readiness")).toBeLessThan(harness.order.indexOf(`recover:app-a,app-b:app-b=${detail}:{}`));
+  });
+
+  it("removes the secrets of the removed applications only on a package removal, after readiness and recovery", async () => {
+    const harness = buildHarness({ packageCandidate: candidate([application("app-a")]) });
+
+    await harness.service.runPackageTransition({
+      kind: "remove",
+      packageId: "pkg-a",
+      applyBeforeStage: async () => "removed",
+      rollbackSource: async () => undefined,
+    });
+
+    expect(harness.configuration.removeSecretsOfRemovedApplications).toHaveBeenCalledExactlyOnceWith(["app-b"]);
+    expect(harness.order.indexOf("secrets:app-b")).toBeGreaterThan(harness.order.indexOf("readiness"));
+    expect(harness.order.indexOf("secrets:app-b")).toBeGreaterThan(harness.order.findIndex((entry) => entry.startsWith("recover:")));
+  });
+
+  it.each(["import", "reload"] as const)("does not touch configuration secrets on a package %s", async (kind) => {
+    const harness = buildHarness({ packageCandidate: candidate([]) });
+
+    await harness.service.runPackageTransition({
+      kind,
+      packageId: "pkg-a",
+      applyBeforeStage: async () => "applied",
+      rollbackSource: async () => undefined,
+    });
+
+    expect(harness.configuration.removeSecretsOfRemovedApplications).not.toHaveBeenCalled();
+  });
+
+  it("keeps the secrets when a removal is rolled back after a readiness failure", async () => {
+    const harness = buildHarness({ packageCandidate: candidate([]) });
+    const failure = new Error("readiness failed");
+    harness.readiness.prepare.mockRejectedValueOnce(failure);
+
+    await expect(harness.service.runPackageTransition({
+      kind: "remove",
+      packageId: "pkg-a",
+      applyBeforeStage: async () => "removed",
+      rollbackSource: async () => { harness.order.push("rollback.source"); },
+    })).rejects.toBe(failure);
+
+    expect(harness.order).toContain("rollback.source");
+    expect(harness.configuration.removeSecretsOfRemovedApplications).not.toHaveBeenCalled();
   });
 });

@@ -4,6 +4,7 @@ import type {
   ApplicationExecutionResourceSlotDeclaration,
   ApplicationExecutionResourceKind,
   ApplicationAgentToolDeclaration,
+  ApplicationConfigurationFieldDeclaration,
 } from "@autobyteus/application-sdk-contracts";
 
 export type ApplicationBundleExecutionResource = {
@@ -43,6 +44,7 @@ export type ApplicationCatalogEntry = {
 };
 
 export type ApplicationBundle = ApplicationCatalogEntry & {
+  configurationFields: readonly ApplicationConfigurationFieldDeclaration[];
   applicationRootPath: string;
   packageRootPath: string;
   localAgentIds: string[];
@@ -73,6 +75,7 @@ export type ValidatedApplicationBundle = {
   entryHtmlRelativePath: string;
   executionResourceSlots: ApplicationExecutionResourceSlotDeclaration[];
   agentTools: readonly ApplicationAgentToolDeclaration[];
+  configurationFields: readonly ApplicationConfigurationFieldDeclaration[];
   localAgentIds: string[];
   localTeamIds: string[];
   writable: boolean;

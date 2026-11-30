@@ -50,6 +50,9 @@ const PROVIDER_RELAY_BINDINGS: Readonly<Record<"apiKey" | "loginToken", Readonly
 /** A vault secret ID of an MCP secret: `mcp.<uuid>`, a new one per stored value. */
 const MCP_SECRET_ID_PATTERN = /^mcp\.[0-9a-f-]{36}$/;
 
+/** A vault secret ID of an application's secret configuration field: `app-config.<uuid>`, a new one per saved value. */
+const APPLICATION_CONFIGURATION_SECRET_ID_PATTERN = /^app-config\.[0-9a-f-]{36}$/;
+
 const FIXED_SECRET_IDS: readonly string[] = Object.freeze([
   ...FIXED_PROVIDER_SECRET_IDS,
   ...Object.values(SEARCH_BINDINGS),
@@ -68,6 +71,10 @@ export class ProviderCredentialCatalog {
   resolve(consumer: SecretConsumerIdentity): SecretId {
     if (consumer.kind === "mcpServer") {
       if (!MCP_SECRET_ID_PATTERN.test(String(consumer.vaultSecretId))) throw notAuthorized();
+      return consumer.vaultSecretId;
+    }
+    if (consumer.kind === "applicationConfiguration") {
+      if (!APPLICATION_CONFIGURATION_SECRET_ID_PATTERN.test(String(consumer.vaultSecretId))) throw notAuthorized();
       return consumer.vaultSecretId;
     }
     if (consumer.kind === "integration") {
