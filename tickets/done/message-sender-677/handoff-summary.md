@@ -6,7 +6,7 @@
 - Date: `2026-11-30`
 - Classification: `task_size: Large`, `architectural_risk: High`; route: reviewed (architecture review ARCH-REV-001 `Fail` (AR-001 to AR-003), ARCH-REV-002 `Pass`; source review CRR-001 `Pass`, CRR-002 `Fail` (CR-001), CRR-003 `Pass` (9.4/10); API/E2E `API-REV-001` `Fail` (F-1), `API-REV-002` `Pass`, final confidence 96 %, no category below 90 %; test-code review CRR-004 `Pass`).
 - Current Status: `Verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
-- Branch: `codex/message-sender-677`, base `origin/personal` `a6fbab07eb` at bootstrap; the base moved 31 commits before delivery and was merged (`72985c5ec1`, no conflict; `origin/personal` `445f5f2c9f`), then twice more while delivery verified: `origin/personal` `918f75425c` (autobyteus-622) merged as `296c710bf8`, and `393eb49593` (autobyteus-37) merged as `52ecb32100`, both clean and without file overlap; the final tree is `52ecb32100` and was rerun by what the last base can reach (`evidence/delivery/DEL-18`).
+- Branch: `codex/message-sender-677`, base `origin/personal` `a6fbab07eb` at bootstrap; the base moved 31 commits before delivery and was merged (`72985c5ec1`, no conflict; `origin/personal` `445f5f2c9f`), then four times more while delivery verified: `918f75425c` (autobyteus-622 with autobyteus-546 Round B) merged as `296c710bf8`, `393eb49593` (autobyteus-37) as `52ecb32100`, `812221a828` (autobyteus-654, 224 files, 8 in common with this ticket, read for meaning as well) as `51f15e00c8`, and `8aae2b78e5` (autobyteus-18) as `62ca1cfee2`, all clean; the final tree is `62ca1cfee2`, and each tree was rerun by what its base can reach (`evidence/delivery/DEL-17` to `DEL-20`).
 - Delivery rounds: `DR-001` delivered (`delivery-revision-record.md`).
 
 ## Delivery Summary
@@ -37,7 +37,7 @@
 - **Held notes (code reviewer, not findings):** C-2 (the conversion decodes a candidate file as UTF-8; an invalid byte sequence on an untouched line would be re-encoded; node never writes one, and a truncated line is invalid JSON and leaves the file untouched); C-3 (each candidate file is read whole; the largest measured is 42 MB).
 - **The event monitor's earlier trace pages show no notices** (FU-001, the implementation's, not urgent): a delegated task's notice is missing there, where the packet showed as a "You" row before.
 - **Not tested here:** signing, notarization, macOS x64, Windows, Linux and the Docker image (the release runners); a physical phone or the phone apps (headless Chrome stands in); a read of the founder's real data; live LM Studio tests (they run only when a local LM Studio is reachable; with one reachable, 4 autobyteus-ts live files fail, as the code reviewer saw — environment, not this change).
-- **Environment (outside this ticket):** the five Org-root e2e journeys and the intermittent RC-50 above (FU-003, FU-004). Two more e2e cases (`TF-05`, `delegated-team-lazy-member-activation`) timed out once in a run at machine load 47 to 90 and pass at normal load, on the final tree too (`evidence/delivery/DEL-14-investigation/load-timeouts-second-refresh.txt`).
+- **Environment (outside this ticket):** the five Org-root e2e journeys and the intermittent RC-50 above (FU-003, FU-004). Two more e2e cases (`TF-05`, `delegated-team-lazy-member-activation`) timed out once in a run at machine load 47 to 90 and pass at normal load, on the later trees too (`evidence/delivery/DEL-14-investigation/load-timeouts-second-refresh.txt`). PRS-01 of autobyteus-18's new two-server test failed once in the first `remote-collaboration` run on the final tree: a race of that test (it reads the run's records the moment the reply reaches alpha, before the Antigravity answer is written), shown by delaying the answer, passing nine of nine times alone and in the folder's rerun (FU-005; `evidence/delivery/DEL-14-investigation/prs-01-read-before-write.txt`).
 
 ## Follow-ups
 
@@ -47,6 +47,7 @@
 - **FU-002 (not urgent, the code reviewer's):** a peer run labels every person-written message "You", including the messages that node's own owner wrote; show "Owner of node <the run's node>" for unmarked messages there.
 - **FU-003 (not urgent, delivery's):** five Org-root e2e journeys in `tests/e2e/projects/` fail on the base: bring them to the current Org delegation model (the manager's own agent run is the delegating run; file changes by run id) and trace the three whose cause was not read.
 - **FU-004 (not urgent, delivery's):** RC-50 depends on 30 ms spacing and is intermittent under load; make it assert the product's order (`createdAt`, then message id), and mark RC-12, RC-31, RC-35 and RC-37 load-sensitive.
+- **FU-005 (not urgent, delivery's):** autobyteus-18's PRS-01 reads the run's records before the Antigravity answer is written; make it wait for that trace.
 - This ticket **resolves autobyteus-674's FU-001 and FU-002** (a peer owner's message and a delegated task's first message rendering as "You" with the person's picture).
 
 ## Release

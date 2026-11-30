@@ -1,0 +1,131 @@
+# DEL-20: fifth base refresh, the final tree 62ca1cfee2 (origin/personal 8aae2b78e5 merged: autobyteus-18, a peer-delegated run switches its agent runtime)
+
+The base's change is server-only (the standalone runtime-switch eligibility, 10 files, one doc in common with this ticket) and adds one two-server e2e. Rerun by what it can reach: no autobyteus-ts, contract or Electron change, so those suites were not rerun; of the `projects` folder only `delegated-copy-model-change` reaches the eligibility rule (the whole folder ran on the fourth tree, DEL-19).
+
+## server-typecheck
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 23:22  up 9 days,  9:40, 9 users, load averages: 8.33 8.13 12.50
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+exit 0
+
+## web-typecheck
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 23:23  up 9 days,  9:41, 9 users, load averages: 14.15 10.04 13.00
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+## codegen-check
+### codegen-check: pnpm -C autobyteus-web codegen:check
+load at start: 23:24  up 9 days,  9:42, 9 users, load averages: 10.84 10.11 12.80
+autobyteus-web/generated/graphql.ts is current.
+exit 0
+
+## contract-dist
+### contract-dist: pnpm check:contract-dist
+load at start: 23:25  up 9 days,  9:42, 9 users, load averages: 21.70 12.59 13.63
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+
+## guard-web-boundary
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+load at start: 23:25  up 9 days,  9:42, 9 users, load averages: 24.77 13.37 13.90
+[guard:web-boundary] Passed.
+exit 0
+
+## guard-localization
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+load at start: 23:25  up 9 days,  9:42, 9 users, load averages: 24.77 13.37 13.90
+[guard:localization-boundary] Passed.
+exit 0
+
+## literal-audit
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+load at start: 23:25  up 9 days,  9:42, 9 users, load averages: 24.77 13.37 13.90
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+## demo-coverage
+### demo-coverage: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts
+load at start: 23:25  up 9 days,  9:42, 9 users, load averages: 24.77 13.37 13.90
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit 0
+
+## server-unit
+### server-unit: pnpm -C autobyteus-server-ts test:unit
+load at start: 23:25  up 9 days,  9:42, 9 users, load averages: 24.77 13.37 13.90
+ Test Files  1126 passed | 5 skipped (1131)
+      Tests  9377 passed | 9 skipped (9386)
+exit 0
+
+## server-integration
+### server-integration: pnpm -C autobyteus-server-ts test:integration
+load at start: 23:37  up 9 days,  9:55, 9 users, load averages: 19.80 10.73 11.40
+ Test Files  95 passed | 21 skipped (116)
+      Tests  546 passed | 71 skipped (617)
+exit 0
+
+## server-build
+### server-build: pnpm -C autobyteus-server-ts build
+load at start: 23:40  up 9 days,  9:58, 9 users, load averages: 11.68 13.85 12.86
+exit 0
+
+## e2e-upgrade-and-sender
+### e2e-upgrade-and-sender: cenv MESSAGE_SENDER_UPGRADE_BASE_APP=/tmp/api677/base/autobyteus-server-ts/dist/app.js pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration tests/e2e/person-profile --no-watch
+load at start: 23:41  up 9 days,  9:58, 9 users, load averages: 15.69 14.60 13.15
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+exit 0
+
+## e2e-migrations
+### e2e-migrations: AGY pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations tests/e2e/run-history --no-watch
+load at start: 23:41  up 9 days,  9:59, 9 users, load averages: 27.41 17.90 14.44
+ Test Files  21 passed | 3 skipped (24)
+      Tests  61 passed | 3 skipped (64)
+exit 0
+
+## e2e-org-team
+### e2e-org-team: AGY pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-org-runs tests/e2e/agent-team-runs tests/e2e/run-events --no-watch
+load at start: 23:47  up 9 days, 10:05, 9 users, load averages: 8.44 11.31 12.39
+ Test Files  8 passed | 2 skipped (10)
+      Tests  45 passed | 14 skipped (59)
+exit 0
+
+## e2e-projects-model-change
+### e2e-projects-model-change: AGY pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/delegated-copy-model-change.e2e.test.ts --no-watch
+load at start: 23:49  up 9 days, 10:07, 9 users, load averages: 6.56 9.81 11.66
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+exit 0
+
+## e2e-remote, first run (one failure: PRS-01, a read-before-write window of autobyteus-18's test; DEL-14-investigation/prs-01-read-before-write.txt)
+### e2e-remote: AGY pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration --no-watch
+load at start: 23:50  up 9 days, 10:07, 9 users, load averages: 5.15 8.88 11.20
+ FAIL  tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts > a run a peer node delegated here switches its agent runtime like a local run (autobyteus-18) > PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alp
+ Test Files  1 failed | 3 passed | 1 skipped (5)
+      Tests  1 failed | 66 passed | 1 skipped (68)
+exit 1
+
+## e2e-remote, rerun of the whole folder
+### e2e-remote-rerun
+load at start: 0:10  up 9 days, 10:28, 9 users, load averages: 22.56 70.23 45.98
+ Test Files  4 passed | 1 skipped (5)
+      Tests  67 passed | 1 skipped (68)
+exit 0
+
+## web-whole
+### web-whole: env NUXT_TEST=true pnpm -C autobyteus-web test:nuxt --run
+load at start: 0:03  up 9 days, 10:20, 9 users, load averages: 7.11 6.57 8.25
+ Test Files  832 passed (832)
+      Tests  6475 passed | 2 skipped (6477)
+exit 0
+
+## demo-build
+### demo-build: pnpm -C autobyteus-web build:mobile-web --demo
+load at start: 0:07  up 9 days, 10:25, 9 users, load averages: 198.40 109.80 53.19
+The demo answers all 267 compiled operations (handled or listed as unreachable).
+exit 0
+
+## PRS file alone, nine runs on the final tree: nine passes (`Tests 2 passed (2)`), see DEL-14-investigation/prs-01-read-before-write.txt
