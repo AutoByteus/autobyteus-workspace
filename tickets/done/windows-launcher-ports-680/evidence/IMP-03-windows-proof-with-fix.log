@@ -1,0 +1,43 @@
+# IMP-03 Windows proof WITH the fix: new-container passes with no, one and two nodes in the state
+# Steps: the same proof branch at b94f6a8fa1 (= 192989154f + cherry-pick of 8db27ed23a, patch-id db3528775b); GitHub Actions windows-latest, matrix pwsh 7 and Windows PowerShell 5.1
+# Run: 46387422751 https://github.com/AutoByteus/autobyteus-workspace/actions/runs/46387422751 ; conclusion: success (both jobs); Date: 2026-11-30; Case: REQ-002
+new-container (pwsh)	Set up job	﻿2026-11-30T09:06:19.2682777Z Current runner version: '2.338.2'
+new-container (pwsh)	Set up job	2026-11-30T09:06:19.2727397Z Version: 20261111.635
+new-container (pwsh)	Set up job	2026-11-30T09:06:19.2733976Z Image: windows-2025-vs2026
+new-container (pwsh)	Set up job	2026-11-30T09:06:19.2734430Z Version: 20261123.321.1
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:45.6567581Z Launcher shell: pwsh (7.6.10 Core)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:45.6769242Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.0807622Z PASS  new-container with 0 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.0869076Z PASS  new-container with 0 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.0883099Z PASS  new-container with 0 node(s) prints the setup code of autobyteus-server-0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:47.1031394Z PASS  autobyteus-server-0 got a port no other node holds (63189; others: )
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1320453Z PASS  new-container with 1 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1325733Z PASS  new-container with 1 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1331645Z PASS  new-container with 1 node(s) prints the setup code of autobyteus-server-1
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:48.1357786Z PASS  autobyteus-server-1 got a port no other node holds (63190; others: 63189)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1339867Z PASS  new-container with 2 node(s) in the state exits 0
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1344663Z PASS  new-container with 2 node(s): no method call on an unrolled port set
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1351420Z PASS  new-container with 2 node(s) prints the setup code of autobyteus-server-2
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1366090Z PASS  autobyteus-server-2 got a port no other node holds (63191; others: 63189, 63190)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1395246Z PASS  every docker call went to the fake (3 runs)
+new-container (pwsh)	new-container against a fake Docker	2026-11-30T09:08:49.1480693Z All new-container checks passed (pwsh).
+new-container (powershell)	Set up job	﻿2026-11-30T09:06:20.6451165Z Current runner version: '2.338.2'
+new-container (powershell)	Set up job	2026-11-30T09:06:20.6821326Z Version: 20261111.635
+new-container (powershell)	Set up job	2026-11-30T09:06:20.6830658Z Image: windows-2025-vs2026
+new-container (powershell)	Set up job	2026-11-30T09:06:20.6831221Z Version: 20261123.321.1
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:53.1296761Z Launcher shell: powershell (5.1.26100.33822 Desktop)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:53.1611002Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5002076Z PASS  new-container with 0 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5090464Z PASS  new-container with 0 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5109483Z PASS  new-container with 0 node(s) prints the setup code of autobyteus-server-0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:57.5354741Z PASS  autobyteus-server-0 got a port no other node holds (64980; others: )
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4162710Z PASS  new-container with 1 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4171775Z PASS  new-container with 1 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4181929Z PASS  new-container with 1 node(s) prints the setup code of autobyteus-server-1
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:08:59.4221469Z PASS  autobyteus-server-1 got a port no other node holds (64987; others: 64980)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2587583Z PASS  new-container with 2 node(s) in the state exits 0
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2596327Z PASS  new-container with 2 node(s): no method call on an unrolled port set
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2607124Z PASS  new-container with 2 node(s) prints the setup code of autobyteus-server-2
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2630698Z PASS  autobyteus-server-2 got a port no other node holds (64992; others: 64980, 64987)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2676791Z PASS  every docker call went to the fake (3 runs)
+new-container (powershell)	new-container against a fake Docker	2026-11-30T09:09:01.2806724Z All new-container checks passed (powershell).
