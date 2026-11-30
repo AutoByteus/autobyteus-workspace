@@ -91,6 +91,10 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const localAddress = computed(() => (localNetwork.value?.addresses[0] ? `${localNetwork.value.addresses[0]}:${location.port || DEFAULT_PORT}` : null))
   /** A plain address another node reaches over the local network, while this node does not accept that network. */
   const needsLocalAllow = (address: string) => !localAllowed.value && !isPrivateNetworkAddress(address) && !isLoopback(address)
+  /** This node's own pair requests by address (Paired nodes, D-5): waiting for the other owner, or declined. */
+  const outgoing = computed(() => Object.entries(requestOf.value)
+    .filter(([key, request]) => !request.nodeId && phases.value[key] && phases.value[key] !== 'reaching')
+    .map(([key, request]) => ({ key, address: request.address.replace(/^https?:\/\//i, ''), phase: phases.value[key] as 'waiting' | 'declined' })))
   /** A node found on both networks appears once, under the private network (contract §4b). */
   const localShown = computed(() => {
     const onPrivate = new Set(ready.value ? foundOnPrivate.value.map((node) => node.nodeId) : [])
@@ -271,7 +275,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   return {
     overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, phases,
     state, joined, ready, thisMachine, ownerAccount, networkLabel, machineOf, accountLabel, needsJoinFor, localAllowed, localAddress,
-    needsLocalAllow, localShown, addressFormOf,
+    needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow,
   }
