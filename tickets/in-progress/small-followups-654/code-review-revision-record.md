@@ -8,6 +8,7 @@
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-002 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-654-01…04 resolved |
 | CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review, API-REV-001 from `/api_e2e_engineer` | Pass | Fail (Local Fix, test code) | CR-654-T01, CR-654-T02 |
 | CRR-004 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 2, API-REV-002 from `/api_e2e_engineer` | Fail | Pass | CR-654-T01, CR-654-T02 resolved |
+| CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review round 3, IR-003 (item P after DEC-002, SR-004) from `/implementation_engineer` | Pass | Pass | None |
 
 ## Revision Entries
 
@@ -144,3 +145,30 @@ None (no prior test-review finding)
   - P awaits DEC-002;
   - FU-003 (urgent), FU-006, FU-007;
   - H2's real commit window not driven end to end.
+
+### CRR-005 — Item P after DEC-002 (IR-003)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 3)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` of `48e92a5677` (`NodeRow.vue`, the removed switch and spec, NP-P), with the size and leftover checks
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, IR-003; SR-004 (DEC-002: compact)
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002 source; CRR-004 tests)
+- Current authoritative result: Pass
+- What changed in the review result and why: one layout is kept, as chosen. The switch, the other layout and its spec are removed, and none of their names is left. `NodeRow.vue` is at 297 lines. NP-P checks the one grid across sizes and locales; the Nodes probe passes 14/14 and the node specs 69/69 (IMP-26). The CRR-002 delivery condition is met.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (no open finding)
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/api_e2e_engineer` (per the handoff rule for a passed implementation review); the change is the row layout only, and its probe already re-ran (IMP-26)
+- Remaining risks or uncertainty:
+  - the base is 40+ commits ahead (autobyteus-546 removed `restoreAgentRun` and `agentRunCollaborationMemberProjection`), for delivery's refresh;
+  - FU-003 (urgent), FU-006, FU-007.

@@ -16,13 +16,13 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2
+- Current Code Review Revision ID: `CRR-005` (round 3: item P after DEC-002; CRR-003/CRR-004 are the test reviews)
+- Current Review Round: 3
 - Review Scope: `Targeted Delta Review` of `cbd19d0ad2..06e8f976c1` (CR-654-01…04), with a re-audit of each file the fixes touch
 - Review Scope Evidence (round 2): 28 changed files read in full (the Claude backend removal, the localized note, the comment, NP-03); a search for every removed name (`getSessionMessages`, `ClaudeSessionMessageCache`, `normalizeSessionMessages`, `nowTimestampSeconds`, `getAssistantOutput`): none left in `src`, tests or docs. `describeClaudeUserMessageText` keeps two callers in its own module
 - Trigger: round 1 `/implementation_engineer`, IR-001; round 2 IR-002 (the four Local Fixes), `Large`/`High`
 - Prior Review Round Reviewed: 1 (CRR-001, Fail, Local Fix)
-- Latest Authoritative Round: 2
+- Latest Authoritative Round: 3
 - Failure-origin / delivery fields: N/A
 
 Reviewed: the commits `f0144263f9..750b0ed876` (one per item; 267 files, about 1,850 source lines changed outside the evidence). I read them with `git show`/`git diff` on the commits. The working tree holds only the architecture reviewer's two uncommitted files.
@@ -274,9 +274,23 @@ New follow-up **FU-006**, checked with the three questions and accepted:
 
 Round 2 scorecard changes: Naming 9.0 → 9.4; Cleanup Completeness 8.8 → 9.4; API/E2E Readiness 9.3 → 9.4. Every category is now ≥ 9.2 (overall 9.5).
 
+## Round 3 — Item P after DEC-002 (IR-003, SR-004)
+
+- **Scope:** `48e92a5677`, the one commit that changes code since CRR-002 (`503cb7bd3c` and `741c0aa6d6` are documents).
+- **The change:**
+  - `NodeRow.vue` keeps the compact row the founder chose. From 48rem of the Nodes card, the grid is `'name name collab actions' 'server offer offer offer'`; below that it stacks as before.
+  - Removed: the `columns` rules, the `data-layout` binding and `rowLayout`, `nodeRowLayout.ts` and its spec.
+  - A search finds no `nodeRowLayout`, `nr-columns`, `autobyteus.nodes.rowLayout` or a node row `data-layout`; the remaining `data-layout` uses belong to other components.
+  - The style comment describes the one layout. The unscoped `.nr-collab`/`.nr-offer` rules in the container query come after the base rules at the same specificity, so they apply as the compact ones did.
+- **Size:** `NodeRow.vue` has 297 non-empty lines (300 at the base `f0144263f9`, 308 with both layouts).
+- **Probe:** NP-P checks the one layout with no comparison: 800 and 2560 px windows (2560 reaches the md grid), three Display sizes, en and zh-CN, no sideways scroll, at least 5 rows.
+- **Evidence (IMP-26):** the whole Nodes probe passes 14/14; the web typecheck passes; the `components/settings/nodes` specs pass (69).
+- **Behavior:** no change apart from the chosen layout.
+- **Result:** Pass. The delivery condition from CRR-002 (remove the switch and the layout not chosen) is met.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 2)
+- Review Decision: `Pass` (round 3: item P finished after DEC-002)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
@@ -285,6 +299,6 @@ Round 2 scorecard changes: Naming 9.0 → 9.4; Cleanup Completeness 8.8 → 9.4;
 - Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
 - Notes:
   - CR-654-01…04 are resolved.
-  - Delivery condition: P's layout switch and the layout not chosen are removed after DEC-002.
+  - P's delivery condition is met (round 3).
   - FU-003 (urgent) leaves MSP-82 and MSP-87 red.
   - FU-006 means the live Claude integration suites are not run.
