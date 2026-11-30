@@ -85,3 +85,4 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 15:12 | API-T6C-06 | Completed | Pass | T-5 REQ-017 window side: main window and C's window classify B against the embedded node's machines |
 | 2026-11-30 15:16 | API-T6C-07 | Completed | **Fail** | F-T6-04: own peers labelled "Teammate" / "you's node" |
 | 2026-11-30 15:18 | T-6 round 10 | Stopped | — | at the Fail; instances, stack and test network removed |
+| 2026-11-30 15:10 | API-T5-R3a/b | Completed | Pass | extensions 5c6380a: Off text after a stop during start; the open page shows a new machine in 7.4 s |

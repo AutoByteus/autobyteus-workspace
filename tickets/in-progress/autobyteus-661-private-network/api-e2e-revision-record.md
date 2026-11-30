@@ -18,6 +18,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-010 | Code reviewer, CRR-027 (T-6 fix CR-T6-002/003/004, 7815fdf636) | CRR-027 | Fail (T-6, API-REV-008) | **Fail** (F-T6-03) |
 | API-REV-011 | Code reviewer, CRR-030 (CR-T2-002, program 4d9d0f7), T-5 continued | CRR-028, CRR-030 | Fail (F-T5-01, API-REV-009) | **Pass** (window side → T-6 round) |
 | API-REV-012 | Code reviewer, CRR-031 (CR-T6-005, e11b9b3545) + CRR-032 (O-T5-4 as a T-6 finding) | CRR-031, CRR-032 | Fail (F-T6-03, API-REV-010) | **Fail** (F-T6-04) |
+| API-REV-013 | Code reviewer, CRR-033 (CR-T5-005/006, extensions 5c6380a) | CRR-032, CRR-033 | Pass (T-5, API-REV-011) | **Pass** (T-5 complete) |
 
 ## Revision Entries
 
@@ -217,3 +218,9 @@ None (prior rounds passed).
 - **T-5's REQ-017 window side passes:** a controlled private row is classified against the embedded node's machines in the main window and in a window bound to a node with no private network.
 - **F-T6-04:** an own peer is labelled "Teammate", and with the owner's account "you's node".
 - Stopped at the Fail. The rest of T-6 is not run in this round.
+
+### API-REV-013 — T-5 CR-T5-005/006 rerun on extensions 5c6380a: Pass
+
+- The Off extension says "Private Network is installed but turned off on this node.", also after a stop during start; no program is left running.
+- The open, joined page lists a newly joined machine within 7.4 s without reopening.
+- T-5 complete.

@@ -1,6 +1,23 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 10, slice T-6 on e11b9b3545: Fail** (F-T6-04); F-T6-03 resolved; T-5's REQ-017 window side passes here. Round 9 (T-5: Pass), Round 8 (T-6: Fail F-T6-03), Round 7 (T-5: Fail F-T5-01), Round 6 (T-6, preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+Latest result: **Round 11, slice T-5 (extensions 5c6380a): Pass**; T-5 complete. Round 10 (T-6 on e11b9b3545: Fail F-T6-04) and the earlier rounds follow unchanged.
+
+# Round 11 — slice T-5, CR-T5-005/006 rerun (autobyteus-extensions 5c6380a): Pass
+
+- Trigger: `/code_reviewer` CRR-033. Revision `API-REV-013`.
+- **Commits:** workspace 5b4d6fda4a; `autobyteus-extensions` **5c6380a** (`npm test` 20/20, packed with its own `scripts/pack.mjs`); program 4d9d0f7 behind the guarded wrapper.
+- Environment: a fresh packaged desktop (isolated instance) with a test-signed catalog and testcontrol.
+- Evidence: `evidence/api-e2e-t5-r3/`.
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T5-R3a | CR-T5-005: the Off extension's text | **Pass** | Plainly Off: "Private Network is installed but turned off on this node.". Stop during start (3 s slow start, Off 1 s after On; log "start: started · turned off · program stopped"): the same Off text, not "Starting…"; no program left running (`stop-during-start-r3.log`). |
+| API-T5-R3b | CR-T5-006: the open page follows the network | **Pass** | Page open and joined; a new machine `abx-late-peer` joined. My machines went from 2 to 3 **7.4 s** later without reopening (polls every 15 s while joined) (`page-poll-r3.log`, `page-poll-late-peer.png`). |
+| Guard | No Tailscale-host attempt; no secrets | Pass | The extension log has 0 Tailscale-host lines and no link or key |
+
+- Result: **Pass**. T-5's open items are complete. O-T5-4 stays with T-6 (F-T6-04).
+
+---
 
 # Round 10 — slice T-6 on e11b9b3545 (after CR-T6-005), with T-5's window side: Fail (F-T6-04)
 
