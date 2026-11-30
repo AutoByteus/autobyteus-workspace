@@ -83,7 +83,7 @@ The automatic switch is its own operation, never the person's Settings Save; its
   4. The root sets its own inherited launch from the committed metadata (R-15). The launch records who chose it as its source (R-19: `model_router`, `agent_history` or `node_fallback`; a person's Save records `settings`).
   5. The continue message.
 
-  A run another node delegated here switches too (CM-10): `canSwitchRuntime`'s peer rule is the person's Settings rule. The delegating node shows the new launch on its next read of the run's summary.
+  A run another node delegated here switches too (CM-10), automatically and from the person's Settings; this switch does not read `canSwitchRuntime`, the Settings rule. The delegating node shows the new launch on its next read of the run's summary.
 - **Team root:** `RootTeamRun.switchAgentRuntime` → `TeamMemberRuntimeSwitch`. In order:
   1. The same checks.
   2. The member's quiet stop.
@@ -110,3 +110,4 @@ The automatic switch is its own operation, never the person's Settings Save; its
 - `tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts` (`error_kind`).
 - `tests/unit/agent-execution/runtime-switch-cause.test.ts`.
 - The roots' switch: `tests/unit/standalone-agent-run-root/standalone-root-runtime-switch.test.ts`, `tests/unit/agent-team-execution/team-member-runtime-switch.test.ts`.
+- A peer-delegated run's switch from the person's Settings (autobyteus-18): the two-server `tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts` (PRS-01, PRS-02: Save, undo, the delegating node's message by run ID makes the switch, four hops with a restart; `RUN_AGY_FAILURE_E2E=1` with `ANTIGRAVITY_CLI_COMMAND`).

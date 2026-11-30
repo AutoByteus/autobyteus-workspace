@@ -204,8 +204,9 @@ General lifecycle owners:
   per-run transition lane with restore/activation and commits the validated
   pair to `run_metadata.json` through `AgentRunHistoryCatalogService`.
 - `StandaloneStoppedRunSelectionUpdater` (inside that lane) decides model-only edit, switch or undo. A switch is
-  allowed only for a started standalone Agent run that is not application-owned, system-owned or started by a peer
-  node (`canSwitchRuntime`; a local delegated run switches like any run), and validates the pair as a fresh selection of the new agent runtime
+  allowed only for a started standalone Agent run that is not application-owned or system-owned (`canSwitchRuntime`),
+  whoever delegated it: a run delegated on this node or by a peer node switches like any run (CM-10). It validates
+  the pair as a fresh selection of the new agent runtime
   (`selectionContextFor`: the stored model counts as the current one only on the run's own agent runtime and while no
   switch is pending). It commits through `AgentRunHistoryCatalogService.commitRunRuntimeSwitch`: the new binding,
   `platformAgentRunId: null` and `pendingRuntimeSwitch { switchId, from }` in `run_metadata.json` (`switchId` is a UUID
