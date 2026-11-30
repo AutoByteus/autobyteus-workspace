@@ -130,7 +130,7 @@ Round 1: none. Round 2: CR-001 (above).
 
 ## Recommended Recipient
 
-`/api_e2e_engineer`
+Round 2: `/implementation_engineer` (CR-001). Round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -142,8 +142,4 @@ Round 1: none. Round 2: CR-001 (above).
 - Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix` (one line in autobyteus-ts).
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (the autobyteus-ts suite), then the test-code review.
-- Round 1 result (CRR-001, superseded):
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
-- Score Summary: 9.4 / 10
-- Recommended Recipient: `/api_e2e_engineer`
+- Round 1 result (CRR-001, superseded): `Pass`, `Implementation Review`, 9.4 / 10, to `/api_e2e_engineer`.
