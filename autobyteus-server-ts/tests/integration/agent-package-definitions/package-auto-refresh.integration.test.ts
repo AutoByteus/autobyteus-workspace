@@ -17,6 +17,7 @@ import { AgentPackageRootSettingsStore } from "../../../src/agent-packages/store
 import { AgentPackageRegistryStore } from "../../../src/agent-packages/stores/agent-package-registry-store.js";
 import type { PackageFolderWatchFactory } from "../../../src/agent-package-definitions/monitor/agent-package-folder-watcher.js";
 import { FILE_EVENT_TEST_TIMEOUT_MS, IN_PROCESS_SERVER_HOOK_TIMEOUT_MS, OS_FILE_EVENT_WAIT_MS } from "../../helpers/os-latency-under-load.js";
+import { labelFileEventTimeout } from "../../helpers/os-file-event-probe.js";
 
 /**
  * The approved journey on the real server read path: definition files change on disk inside a
@@ -62,11 +63,18 @@ const waitFor = async <T>(read: () => Promise<T>, accept: (value: T) => boolean,
   for (;;) {
     const value = await read();
     if (accept(value)) return { value };
-    if (Date.now() - started > timeoutMs) throw new Error(`Condition not met within ${timeoutMs} ms; last value: ${JSON.stringify(value)}`);
+    // At the limit, the shared probe labels the failure ENVIRONMENT or INCONCLUSIVE (TESTING.md "File watching on a busy
+    // Mac"; autobyteus-546 A4): a timeout here is the OS's file-event latency, not a product verdict.
+    if (Date.now() - started > timeoutMs) throw await labelFileEventTimeout(`Condition not met within ${timeoutMs} ms; last value: ${JSON.stringify(value)}`);
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/**
+ * Root reads a folder whatever its mode, so a case that makes a folder unreadable with chmod cannot fail its read when the
+ * tests run as root (a root container); it is skipped there (autobyteus-546 A4, FU-500-14).
+ */
+const RUNS_AS_ROOT = process.getuid?.() === 0;
 
 const port: CollaboratorRootPort = {
   isApplicationBound: false,
@@ -344,7 +352,7 @@ describe("package auto-refresh: the next delegation sees current definitions", {
     expect(definitionFrames().map((frame) => frame.changedLists)).toContainEqual(["agents", "agent_teams", "agent_orgs", "agent_packages"]);
   });
 
-  it("CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages", async () => {
+  it.skipIf(RUNS_AS_ROOT)("CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages", async () => {
     const unreadable = path.join(base, "locked-package");
     await writeAgent(path.join(unreadable, "agents", "locked"), "Locked");
     registered.push(unreadable);

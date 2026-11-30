@@ -1,0 +1,30 @@
+# delivery rerun of the A15 browser probes on the merged state (head 2da617c87d); 2026-11-30T08:43:38Z; load 73.16 59.87 58.31
+
+## internal-agents: cd autobyteus-web && node tests/e2e/internal-agents-probe.mjs --skip-server-build --output-dir=/tmp/dlv-546/ip-out
+Pass IP-01 While hidden: Agents page, the agent store (every picker), the featured-items picker and run history leave the internal agent out; normal agents unchanged (AC-001, REQ-003, REQ-004)
+Pass IP-02 While hidden, its run opens by URL and shows the agent's reply (REQ-008, SCN-A1)
+Pass IP-03 Basics "Internal agents" toggled on: saved; without a reload the Agents page shows it with the "Internal" badge, the store and featured picker have it, run history lists its run (AC-005, REQ-007)
+Pass IP-04 Toggled off again: gone from the Agents page, store, featured picker and run history, without a reload
+Pass IP-05 zh-CN: the card in Chinese
+Result: Pass (/tmp/dlv-546/ip-out/result.json)
+# internal-agents exit=0
+
+## runtime-switch: cd autobyteus-web && node tests/e2e/runtime-switch-probe.mjs --output-dir /tmp/dlv-546/rsw-out
+  · the native agent answered in the chat
+  · the runtime menu of the stopped run offers the other agent runtimes
+  · saved: the server holds the pending switch
+  · the chat shows the marker after the first message
+  · after the reload the chat shows everything and the settings show the new runtime
+RSW-01 Pass
+# runtime-switch exit=0
+
+## github-skill-sources: node autobyteus-web/tests/e2e/github-skill-sources-probe.mjs /tmp/dlv-546/web-out
+{"startedAt":"2026-11-30T08:46:05.011Z","cases":{"WEB-001-import-explorer":{"result":"Pass","observed":{"sourceId":"56a90bd4-07a9-424d-9074-442e04681cf5","path":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/github-skills-web-yikBC1/data/skill-sources/githu
+# github-skill-sources exit=0
+
+# end 2026-11-30T08:47:16Z
+
+## github-skill-sources, per-case results (rerun with the whole JSON captured; the exit-0 run above printed it truncated)
+WEB-001-import-explorer: Pass
+WEB-CHAT-A: Fail
+['startedAt', 'cases', 'requests', 'sockets', 'pageErrors', 'cleanup', 'isolation', 'result', 'error', 'finishedAt']

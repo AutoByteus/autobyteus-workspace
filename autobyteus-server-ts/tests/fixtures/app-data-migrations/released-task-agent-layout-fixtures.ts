@@ -158,11 +158,17 @@ export const writeReleasedDataRoot = async (memory: string): Promise<void> => {
 };
 
 /** Every file under a folder: relative path → sha256 of its bytes (the memory root's path normalized away). */
-export const snapshot = async (root: string, dir = root): Promise<Record<string, string>> => {
+export const snapshot = async (
+  root: string,
+  dir = root,
+  /** A folder (relative to `dir`) not walked at all, so files a running server rewrites there are never read. */
+  skipFolder: (relative: string) => boolean = () => false,
+): Promise<Record<string, string>> => {
   const result: Record<string, string> = {};
   const walk = async (current: string): Promise<void> => {
     for (const entry of await fs.readdir(current, { withFileTypes: true }).catch(() => [])) {
       const full = path.join(current, entry.name);
+      if (entry.isDirectory() && skipFolder(path.relative(dir, full))) continue;
       if (entry.isDirectory()) await walk(full);
       else result[path.relative(dir, full)] = createHash("sha256").update((await fs.readFile(full, "utf8")).replaceAll(root, "<root>")).digest("hex");
     }

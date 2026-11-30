@@ -1,0 +1,80 @@
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [31m❯[39m tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts [2m([22m[2m12 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 137901[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-01: graceful restart: recorded live, reminded once with the next input as 'a restart', nothing woken; an idle run without a task gets nothing [33m 18712[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-02: forced kill: no shutdownAt; the next input carries 'an unexpected stop' [33m 12297[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-03: update: the idle run is woken with 'an update to' this release, and its next input carries nothing [33m 18220[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-04: update with a run mid-turn that also has a background task: one reminder with the interrupted-turn line [33m 18915[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-05: update with input sent the moment the node answers: exactly one reminder between the wake and the input [33m 27653[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-12: update: a Team member idle with a background task is woken once with 'an update to' this release; its next input carries nothing (autobyteus-500 round 5, the member path of the merged restart resumer) [33m 19923[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-06: Antigravity idle with an open daemon step is recorded and reminded with its next input [33m 6699[2mms[22m[39m
+[31m     [31m×[31m RR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (autobyteus-526)[39m[33m 13254[2mms[22m[39m
+     [2m[90m↓[39m[22m RR-11: a run restored twice before the fix keeps its stored ids; its next turn continues after the highest (autobyteus-526 DEC-003)
+     [2m[90m↓[39m[22m RR-07 (live): Claude idle with a background Bash command is recorded and reminded with its next input
+     [2m[90m↓[39m[22m RR-08 (live): Codex idle with a background terminal is recorded at the graceful stop and reminded with its next input
+     [2m[90m↓[39m[22m RR-09 (live): a native agent killed while its build runs is told the build may still run untracked, and checks it
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts[2m > [22mRestart reminder across real restarts of the built server[2m > [22mRR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (autobyteus-526)
+[31m[1mAssertionError[22m: expected [ …(8) ] to deeply equal [ …(8) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "user:Start the build in the background.",[22m
+[2m    "assistant:REPLY_ONE@turn_0001",[22m
+[32m-   "reminder",[39m
+[2m    "user:Start the build again.",[22m
+[32m-   "assistant:REPLY_TWO@turn_0002",[39m
+[2m    "reminder",[22m
+[31m+   "assistant:REPLY_TWO@turn_0002",[39m
+[2m    "user:And now?",[22m
+[31m+   "reminder",[39m
+[2m    "assistant:REPLY_THREE@turn_0003",[22m
+[2m  ][22m
+
+[36m [2m❯[22m tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts:[2m735:19[22m[39m
+    [90m733|[39m     // As the app loads it (inputs and notices carry no turn id there;…
+    [90m734|[39m     // once, in order, and each reply in its own turn, so a view group…
+    [90m735|[39m     expect(shown).toEqual(["user:Start the build in the background.", …
+    [90m   |[39m                   [31m^[39m
+    [90m736|[39m       "assistant:REPLY_TWO@turn_0002", "reminder", "user:And now?", "a…
+    [90m737|[39m   }[33m,[39m [34m600_000[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (12)[39m
+[2m   Start at [22m 06:32:22
+[2m   Duration [22m 139.01s[2m (transform 81ms, setup 58ms, import 64ms, tests 137.90s, environment 0ms)[22m
+

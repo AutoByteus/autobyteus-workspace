@@ -1,0 +1,9 @@
+# IMP-A11 phone probe case IDs: per-ticket form MSP-<ticket>-<n>; the guard is a tested module
+# spec: pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/mobile-shell-case-ids.spec.ts -> 4 passed
+# probe guard with planted duplicates (a line added to mobile-file-open-cases.mjs, removed after):
+#   runCase('MSP-01' (also in the probe) and runCase('MSP-546-1' twice, then `node tests/e2e/mobile-shell-probe.mjs`
+
+## planted run
+mobile-shell probe: duplicate case IDs MSP-01 (mobile-shell-probe.mjs, mobile-file-open-cases.mjs); MSP-546-1 (mobile-file-open-cases.mjs, mobile-file-open-cases.mjs)
+exit=1
+

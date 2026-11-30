@@ -1,0 +1,21 @@
+# IMP-A8 agy-tps-cli.mjs lists the eight registry tool names
+# command: env -i PATH HOME=<temp> TMPDIR ANTIGRAVITY_CLI_COMMAND=$PWD/tests/fixtures/agy-tps-cli.mjs RUN_TOKEN_TPS_E2E=1 TEST_TPS_OUTPUT_DIR=<fresh>
+#   PLAYWRIGHT_CHROME_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+#   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/token-meter-tps-transport.e2e.test.ts
+# Control: the base fixture (tools: []) gives 1 AGY_CAPSULE_TOOL_NOT_IN_REGISTRY warning; the new one 0. Both runs then fail
+# at the browser step "Agent stream did not connect" (follow-up FU-001), so A8 did not cause it.
+
+## new fixture
+AGY_CAPSULE_TOOL_NOT_IN_REGISTRY count: 0
+[2026-11-30T05:47:22.557Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.DId0jfNwAW/tps-out fail AssertionError [ERR_ASSERTION]: Agent stream did not connect
+     × renders the newest qualifying model-call TPS of the exact run 35752ms
+AssertionError: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.DId0jfNwAW/tps-out fail AssertionError [ERR_ASSERTION]: Agent stream did not connect
+
+## base fixture (control)
+AGY_CAPSULE_TOOL_NOT_IN_REGISTRY count: 1
+[2026-11-30T05:48:35.489Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.YpKI0CJHdF/tps-out fail AssertionError [ERR_ASSERTION]: Agent stream did not connect
+     × renders the newest qualifying model-call TPS of the exact run 42296ms
+AssertionError: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.YpKI0CJHdF/tps-out fail AssertionError [ERR_ASSERTION]: Agent stream did not connect
+

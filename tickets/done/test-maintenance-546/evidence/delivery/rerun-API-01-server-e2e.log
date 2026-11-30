@@ -1,0 +1,330 @@
+# delivery rerun on the merged state: env -i PATH HOME=<temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<fixture> RUN_RESTART_REMINDER_E2E=1 pnpm exec vitest run <files> --no-watch; HEAD 2da617c87d (merge of origin/personal a6fbab07eb into the ticket branch); node v22.23.1; 2026-11-30T08:31:29Z; load 66.23 66.85 63.48
+# files: tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts [2m([22m[2m12 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 122583[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-01: graceful restart: recorded live, reminded once with the next input as 'a restart', nothing woken; an idle run without a task gets nothing [33m 18970[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-02: forced kill: no shutdownAt; the next input carries 'an unexpected stop' [33m 12180[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-03: update: the idle run is woken with 'an update to' this release, and its next input carries nothing [33m 16761[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-04: update with a run mid-turn that also has a background task: one reminder with the interrupted-turn line [33m 16549[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-05: update with input sent the moment the node answers: exactly one reminder between the wake and the input [33m 21071[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-12: update: a Team member idle with a background task is woken once with 'an update to' this release; its next input carries nothing (autobyteus-500 round 5, the member path of the merged restart resumer) [33m 16269[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-06: Antigravity idle with an open daemon step is recorded and reminded with its next input [33m 6325[2mms[22m[39m
+     [33m[2m✓[22m[39m RR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (autobyteus-526) [33m 12891[2mms[22m[39m
+(node:94469) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts[2m > [22m[2mA top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY)[2m > [22m[2mOT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must
+[22m[39mOT-2 control: unreadable reads of the closed run after the Team tab: 2
+
+ [32m✓[39m tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 23330[2mms[22m[39m
+     [33m[2m✓[22m[39m OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it [33m 14331[2mms[22m[39m
+     [33m[2m✓[22m[39m OT-2 an upgraded data root: admitted at start; trees hold open runs only; a read writes nothing; a load reads no closed run; the first save keeps only what it must [33m 5176[2mms[22m[39m
+     [33m[2m✓[22m[39m OT-3 a Task record that cannot be read hides its run with a warning naming the Task; restored, the run is back [33m 3799[2mms[22m[39m
+(node:7584) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts[2m > [22m[2mdelegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03)[2m > [22m[2mDRO-1 converts every stored shape at startup, the converted runs open as runs of their own; DRO-2 a second start changes nothing
+[22m[39mDRO-1: the migrations that ran on the start under test
+20261111_delegated_runs_own_runs_v1 SUCCEEDED
+20261114_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261114_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261114_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261114_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261114_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261114_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261114_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261118_remove_retired_built_in_agents SUCCEEDED
+20261119_delegated_run_own_attachment_links SUCCEEDED
+20261119_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_append_only_message_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_runs_own_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_own_file_complete_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_append_only_logs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_execution_tree_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_org_flat_team_families_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_team_run_history_index_v2 SUCCEEDED
+20261122_agent_org_units_after_preserved_items_after_remove_skill_improvement_data SUCCEEDED
+20261122_agent_org_units_after_raw_trace_rotation_layout SUCCEEDED
+20261122_agent_org_units_after_team_communication_projection_addresses SUCCEEDED
+20261122_agent_org_units_after_raw_trace_active_file_name SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links SUCCEEDED
+20261122_agent_org_units_after_delegated_run_own_attachment_links_after_task_agent_own_run SUCCEEDED
+20261122_agent_org_units_after_agent_org_history_first_message_summary_v1 SUCCEEDED
+20261122_agent_org_units_after_team_context_file_execution_locators_v1 SUCCEEDED
+20261122_agent_org_units_after_collaborators_to_delegated_runs_v1 SUCCEEDED
+20261122_agent_org_units_after_task_agent_own_run_v1 SUCCEEDED
+20261122_agent_org_units_after_delegated_copy_own_file_complete_v1 SUCCEEDED
+
+ [32m✓[39m tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 21370[2mms[22m[39m
+     [33m[2m✓[22m[39m DRO-3 DS-15: restart resume skips a delegated run whose Task entry is closed (the same busy run with its entry open is resumed, DRO-1) [33m 9295[2mms[22m[39m
+     [33m[2m✓[22m[39m DRO-1 converts every stored shape at startup, the converted runs open as runs of their own; DRO-2 a second start changes nothing [33m 5892[2mms[22m[39m
+     [33m[2m✓[22m[39m DRO-4 (autobyteus-508): a Settings edit that names another agent runtime keeps that runtime, model and settings as the run's own Settings edit [33m 6153[2mms[22m[39m
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+(node:16508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mPlatform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/.env
+◇ injected env (4) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://studio-node.company.example:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://studio-node.company.example:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 118 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/request-origin-and-phone-routes-7ouJ0Q/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mAgent websocket attached for run phone-probe
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mCreated agent session 310c366a-f59b-45cb-9667-fab1182fe362 for run phone-probe
+Agent team websocket attached for team run phone-probe
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mClosed agent session 310c366a-f59b-45cb-9667-fab1182fe362
+
+[90mstdout[2m | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts[2m > [22m[2mNode allowed-origin gate and phone WebSocket routes[2m > [22m[2mNAS-05 accepts a phone credential on every phone WebSocket route (AC-005)
+[22m[39mFile explorer websocket attached for workspace phone-probe
+
+ [32m✓[39m tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1599[2mms[22m[39m
+     [33m[2m✓[22m[39m accepts each allowed-origin class and refuses near misses (AC-002) [33m 412[2mms[22m[39m
+     [33m[2m✓[22m[39m NAS-05 accepts a phone credential on every phone WebSocket route (AC-005) [33m 411[2mms[22m[39m
+     [33m[2m✓[22m[39m accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003) [33m 422[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m25 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (29)[39m
+[2m   Start at [22m 09:31:31
+[2m   Duration [22m 182.96s[2m (transform 7.20s, setup 118ms, import 13.26s, tests 168.88s, environment 0ms)[22m
+
+# exit=0; end 2026-11-30T08:34:34Z; load 65.25 62.53 62.04

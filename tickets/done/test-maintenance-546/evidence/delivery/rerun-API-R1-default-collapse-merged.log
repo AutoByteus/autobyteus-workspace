@@ -1,0 +1,11 @@
+# delivery rerun of the delegated-team-default-collapse probe on the merged state (head 2da617c87d); 2026-11-30T08:39:53Z; load 32.49 48.06 55.34
+# command: PLAYWRIGHT_CHROME_EXECUTABLE_PATH=<Chrome> node autobyteus-web/tests/e2e/delegated-team-default-collapse-probe.mjs --output-dir <fresh>
+Seeding representative Task 1/7
+Seeding representative Task 2/7
+Seeding representative Task 3/7
+Seeding representative Task 4/7
+Seeding representative Task 5/7
+Seeding representative Task 6/7
+Seeding representative Task 7/7
+{"result":"Pass","cases":["B-001","P-001","B-002","B-003","B-004","B-006","B-005"],"errors":[],"cleanup":{"browserClosed":true,"frontend":{"pid":56254,"status":"terminated","exit":"SIGTERM"},"backend":{"pid":53799,"status":"terminated","exit":0},"dataRootRemov
+# exit=0; end 2026-11-30T08:40:49Z

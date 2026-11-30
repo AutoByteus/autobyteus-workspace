@@ -2,7 +2,6 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
 import { spawnSync } from "node:child_process";
 import { afterAll, describe, expect, it } from "vitest";
 import { DELEGATED_RUNS_OWN_RUNS_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/delegated-runs-own-runs-v1/delegated-runs-own-runs-v1-app-data-migration.js";
@@ -13,6 +12,7 @@ import {
 import { RootRunPackageCurrentValidator } from "../../../src/run-history/services/root-run-package-current-validator.js";
 import { killBuiltStudios, startBuiltStudio, type BuiltStudio } from "../helpers/built-studio-roots.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
+import { faithfulUpgradeLedger, migrationsFrom, migrationsOfStartUnderTest, type FaithfulUpgradeLedger } from "./helpers/faithful-upgrade-ledger.js";
 
 // autobyteus-461 API-E03 (AC-014; design DS-10): the startup migration `20261111_delegated_runs_own_runs_v1` through the BUILT
 // Studio server (`dist/app.js`) on a FAITHFUL upgrade: an app-data folder where every earlier migration completed (a first
@@ -68,16 +68,29 @@ suite("delegated runs own runs: the built server upgrades released app data at s
     if (dir) { await fs.mkdir(dir, { recursive: true }); await fs.writeFile(path.join(dir, "API-E03-delegated-runs-own-runs-startup.json"), `${JSON.stringify(evidence, null, 2)}\n`); }
   }, 60_000);
 
-  /** DRO-1's released world on an install where every earlier migration completed (461's ledger row removed). */
+  /**
+   * The ledger of an install of the release before 461 (TESTING.md, autobyteus-619): every earlier migration recorded; this
+   * one and every later one (for example `20261122_agent_org_units_own_runs_v1`) never ran there, so they run on the start
+   * under test. Before autobyteus-546 only this row was removed: the later Org-units conversion counted as done and the
+   * released Org was not admitted.
+   */
+  const faithfulInstall = (root: string): Promise<FaithfulUpgradeLedger> => faithfulUpgradeLedger({
+    databaseFile: path.join(root, "db", "production.db"),
+    firstStart: async () => {
+      const fresh = await studio(root);
+      const ids = ((await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Json[]).map((row) => row.migrationId as string);
+      await fresh.stop();
+      return ids;
+    },
+    neverRan: migrationsFrom(ID),
+  });
+
+  /** DRO-1's released world on an install of the release before 461 (`faithfulInstall`). */
   const preparedWorld = async (label: string) => {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), `delegated-runs-own-runs-${label}-`))); roots.push(root);
     await fs.mkdir(path.join(root, "home"));
     await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
-    const fresh = await studio(root);
-    await fresh.stop();
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
-    db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(ID);
-    db.close();
+    await faithfulInstall(root);
     const world = { appData: root, memory: path.join(root, "memory") };
     await writeReleasedWorld(world);
     const at = paths(world);
@@ -114,16 +127,8 @@ suite("delegated runs own runs: the built server upgrades released app data at s
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "delegated-runs-own-runs-e2e-"))); roots.push(root);
     await fs.mkdir(path.join(root, "home"));
     await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
-    // An install where every earlier migration completed: a first start records them all; then this one's row goes.
-    const fresh = await studio(root);
-    const recorded = (await fresh.gql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations as Json[];
-    await fresh.stop();
-    expect(recorded.find((row) => row.migrationId === ID)?.status).toBe("SUCCEEDED");
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
-    db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(ID);
-    const remaining = (db.prepare("SELECT migration_id FROM app_data_migration_records").all() as Json[]).length;
-    db.close();
-    expect(remaining).toBe(recorded.length - 1);
+    // An install of the release before 461 (`faithfulInstall`).
+    const install = await faithfulInstall(root);
     const world = { appData: root, memory: path.join(root, "memory") };
     await writeReleasedWorld(world);
     const at = paths(world);
@@ -137,12 +142,13 @@ suite("delegated runs own runs: the built server upgrades released app data at s
     Object.assign(mounted, { role: null, description: null, coordinatorAddress: "/dev_team/lead", defaultLaunchConfiguration: releasedOrg.rootOrg.defaultLaunchConfiguration });
     await fs.writeFile(at.orgFile(ORG), JSON.stringify(releasedOrg, null, 2));
     const releasedFiles = Object.keys(await snapshot(root)).sort();
-    evidence.setup = { ledgerRowsKept: remaining, releasedFiles };
+    evidence.setup = { ledgerRowsKept: install.registered.length - install.neverRan.length, neverRan: install.neverRan, releasedFiles };
 
     // DRO-1: the upgrade start.
     let server: BuiltStudio = await studio(root);
     try {
-      const ledger = (await server.gql("{getAppDataMigrations{migrationId status summary errorMessage}}")).getAppDataMigrations as Json[];
+      const ledger = (await server.gql("{getAppDataMigrations{migrationId status summary errorMessage attempts}}")).getAppDataMigrations as Json[];
+      console.log(`DRO-1: the migrations that ran on the start under test\n${migrationsOfStartUnderTest(install, ledger as never)}`);
       const row = ledger.find((entry) => entry.migrationId === ID);
       evidence.migration = row;
       expect(row?.status, JSON.stringify(row)).toBe("SUCCEEDED");

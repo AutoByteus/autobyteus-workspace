@@ -20,6 +20,7 @@ import {
   writeRun,
 } from "../../fixtures/app-data-migrations/skill-improvement-data-fixtures.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { SERVER_OWN_PATHS, faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
 // The removed Skill Improvement feature's data through the actual built Studio startup (`dist/app.js`): the
 // retired settings at config initialization, the registered startup migration
@@ -107,7 +108,9 @@ const studio = async () => {
   const agentIds = async (): Promise<string[]> => ((await gql("{agentDefinitions{id}}")).agentDefinitions as Array<{ id: string }>).map((d) => d.id);
   const openRun = async (runId: string) => (await gql("query($runId:String!){getRunProjection(runId:$runId){runId conversation}}", { runId })).getRunProjection;
   const settings = async (): Promise<string[]> => ((await gql("{getServerSettings{key}}")).getServerSettings as Array<{ key: string }>).map((s) => s.key);
-  return { child, migration, historyRunIds, agentIds, openRun, settings, output: () => logs[index]! };
+  const migrationIds = async (): Promise<string[]> =>
+    (await gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
+  return { child, migration, migrationIds, historyRunIds, agentIds, openRun, settings, output: () => logs[index]! };
 };
 
 afterEach(async () => {
@@ -134,6 +137,14 @@ describe("Removal of the Skill Improvement feature's data on startup (built Stud
 
   it("SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open", async () => {
     await setupRoot([ENV_KEPT[0]!, RETIRED_KEYS[0] + "=true", ENV_KEPT[1]!, `${RETIRED_KEYS[1]}=${IMPROVER_ID}`, ENV_KEPT[2]!, `${RETIRED_KEYS[2]}=false`]);
+    // The ledger of an install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every
+    // earlier migration recorded, this one and every later one not; made before the feature's data is placed. (SID-1 starts
+    // on a new folder: a new install's ledger is empty.)
+    await faithfulUpgradeLedger({
+      databaseFile: path.join(root, "db", "production.db"),
+      firstStart: async () => { const fresh = await studio(); const ids = await fresh.migrationIds(); await stop(fresh.child); return ids; },
+      neverRan: migrationsFrom(MIGRATION_ID),
+    });
     const paths = await writeFeatureDataRoot(root);
     // autobyteus-491: the same start also runs 20261118_remove_retired_built_in_agents, which deletes the installed
     // Skill Self-Evolver (20261020 itself keeps it); its own unit test covers 20261020 alone.
@@ -160,7 +171,8 @@ describe("Removal of the Skill Improvement feature's data on startup (built Stud
     // except the delegated copy's own file, which autobyteus-461's migration (registered last, CR-461-048) converts
     // by design (contract E6: `taskAgent` → `delegatedFrom`). The copy itself is kept (F-25).
     const copyMetadata = `memory/agents/${IMPROVER_TASK_COPY}/run_metadata.json`;
-    const expected = without(before, [...startupDeleted, "memory/run_history_index.json", ".env", copyMetadata]);
+    // The server rewrites the files of the ledger's first start (SERVER_OWN_PATHS) on every start.
+    const expected = without(before, [...startupDeleted, "memory/run_history_index.json", ".env", copyMetadata, ...SERVER_OWN_PATHS]);
     const converted = JSON.parse(await fs.readFile(path.join(root, copyMetadata), "utf8")) as Record<string, unknown>;
     expect(converted, JSON.stringify(converted)).toMatchObject({ delegatedFrom: { delegatingRun: { kind: "agent", runId: USER_RUNS[0] } } });
     expect(converted).not.toHaveProperty("taskAgent");

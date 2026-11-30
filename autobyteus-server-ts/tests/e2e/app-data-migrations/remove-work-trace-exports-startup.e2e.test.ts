@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { faithfulUpgradeLedger, migrationsFrom, migrationsOfStartUnderTest, type FaithfulUpgradeLedger } from "./helpers/faithful-upgrade-ledger.js";
 
 // The retired work-trace exports through the actual built Studio startup (`dist/app.js`): the registered
 // startup migration `20261019_remove_work_trace_exports`, the repository migration runner and GraphQL
@@ -19,6 +20,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 const MIGRATION_ID = "20261019_remove_work_trace_exports";
 
 let root = "";
+let install: FaithfulUpgradeLedger | null = null;
 const children: ChildProcess[] = [];
 const logs: string[] = [];
 
@@ -87,6 +89,13 @@ const setupRoot = async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), "work-trace-exports-startup-e2e-"));
   await fs.mkdir(path.join(root, "home"));
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+  // The ledger of an install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every
+  // earlier migration recorded, this one and every later one not. The released data is placed after it.
+  install = await faithfulUpgradeLedger({
+    databaseFile: path.join(root, "db", "production.db"),
+    firstStart: async () => { const fresh = await studio(); const ids = await fresh.migrationIds(); await stop(fresh.child); return ids; },
+    neverRan: migrationsFrom(MIGRATION_ID),
+  });
   // (a) a standalone run with its export.
   const runA = memory("agents", "daily_assistant_aaaa");
   await fs.mkdir(runA, { recursive: true });
@@ -141,9 +150,11 @@ const studio = async () => {
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
     return body.data;
   };
-  const migration = async () => (await gql("{getAppDataMigrations{migrationId status attempts summary errorMessage logPath}}"))
-    .getAppDataMigrations.find((m: { migrationId: string }) => m.migrationId === MIGRATION_ID);
-  return { child, migration };
+  const migrations = async () => (await gql("{getAppDataMigrations{migrationId status attempts summary errorMessage logPath}}"))
+    .getAppDataMigrations as Array<{ migrationId: string; status: string; attempts: number }>;
+  const migration = async () => (await migrations()).find((m) => m.migrationId === MIGRATION_ID) as any;
+  const migrationIds = async () => (await migrations()).map((m) => m.migrationId);
+  return { child, migration, migrations, migrationIds };
 };
 
 afterEach(async () => {
@@ -151,6 +162,7 @@ afterEach(async () => {
   logs.splice(0);
   if (root) await fs.rm(root, { recursive: true, force: true });
   root = "";
+  install = null;
 });
 
 describe("Removal of retired work-trace exports on startup (built Studio)", () => {
@@ -166,6 +178,7 @@ describe("Removal of retired work-trace exports on startup (built Studio)", () =
     const outsideBefore = await snapshot(path.join(root, "outside-export"));
 
     const first = await studio();
+    console.log(`work-trace exports: the migrations that ran on the start under test\n${migrationsOfStartUnderTest(install!, await first.migrations())}`);
     const record = await first.migration();
     expect(record, "migration registered").toBeTruthy();
     expect(record).toMatchObject({ status: "SUCCEEDED", errorMessage: null });

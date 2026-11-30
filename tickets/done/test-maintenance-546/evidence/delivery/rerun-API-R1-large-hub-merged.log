@@ -1,0 +1,27 @@
+# delivery rerun of the large-hub probe on the merged state (head 2da617c87d = ticket branch + origin/personal a6fbab07eb); seed: 12 Teams, 40 unrelated; server rebuilt after the merge; load 40 to 65 (another ticket's Nuxt dev server and Chrome ran alongside)
+## run 1: measure --live (stops at the first failing case)
+# seed start 2026-11-30T08:34:45Z; load 64.81 62.54 62.05
+# seed exit=0 2026-11-30T08:35:21Z
+# measure start 2026-11-30T08:35:21Z; load 47.30 58.80 60.74
+# measure exit=1 2026-11-30T08:37:12Z; load 40.79 50.83 57.23
+S-API Pass
+S-001 Pass
+S-002 Pass
+S-003 Pass
+S-ROWS Pass
+L-001 Pass
+L-002 Pass
+L-003 Pass
+L-004 Pass
+L-008 Pass
+L-009 Pass
+L-010 Fail: Unexpected requests
+## L-010 details (evidence.json)
+{"message": "Unexpected requests", "ops": {"GetTeamMemberRunProjection": 2, "GetTeamMemberFileChanges": 2}, "projectionBytes": 2372913, "clickToStoreLoadedMs": 287}
+## run 2: --cases L-011,L-005,L-006,L-012,L-007
+L-011 Pass
+L-005 Pass
+L-006 Pass
+L-012 Pass
+L-007 Pass
+result Pass errors [] cleanup {"browserClosed": true, "frontend": {"pid": 93184, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 90940, "status": "terminated", "exit": 0}, "runRootRemoved": true, "backendPortClosed": true, "frontendPortClosed": true}
