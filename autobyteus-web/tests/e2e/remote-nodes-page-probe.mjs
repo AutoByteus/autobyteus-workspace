@@ -242,7 +242,8 @@ try {
   // main process, which attaches each node's (fixtures/probe-node-access.mjs).
   await attachToBrowserContext(context);
   await context.addInitScript(({ key, registry }) => {
-    localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+    // English, unless a case asked for another language (NP-P: `probe-locale`).
+    localStorage.setItem('autobyteus.localization.preference-mode', localStorage.getItem('probe-locale') ?? 'en');
     // Only the first page load gets the release-shaped list; later loads keep what the page saved.
     if (!localStorage.getItem('probe-seeded')) { localStorage.setItem(key, JSON.stringify(registry)); localStorage.setItem('probe-seeded', '1'); }
   }, { key: RELEASED_REGISTRY_KEY, registry: seededRegistry });
@@ -547,6 +548,65 @@ try {
     expect(offers.alphaAsksKappa.refusalCode === null && offers.alphaAsksKappa.entries.some(entry => entry.name === 'Kappa Helper')
       && offers.kappaAsksAlpha.refusalCode === null && offers.kappaAsksAlpha.entries.some(entry => entry.name === 'Alpha Helper'), `each lists the other's Agents: ${JSON.stringify(offers)}`);
     return { steps, onAlpha, onKappa, kappaFile: await peersFile(kappa), kappaDirections, offers };
+  });
+
+  // autobyteus-654 P (DEC-002): the two node row layouts for the founder's choice, on this list (alpha, beta, gamma's entry,
+  // delta, epsilon, zeta, theta, iota, kappa; invented nodes). For each layout: the smallest and a very wide window, the three
+  // Display sizes, English and Chinese. Asserted: from the md width (48rem of the Nodes card) each layout's grid, below it the
+  // stacked rows; never a sideways scroll. Screenshots are for the founder.
+  await runCase('NP-P', async () => {
+    const original = page.viewportSize();
+    const nodesUrl = `${frontendUrl}/nodes`;
+    const facts = [];
+    try {
+      for (const layout of ['columns', 'compact']) {
+        for (const [widthName, width] of [['smallest', 800], ['very-wide', 2560]]) {
+          for (const size of ['default', 'large', 'extra-large']) {
+            for (const locale of ['en', 'zh-CN']) {
+              await page.setViewportSize({ width, height: 1200 });
+              await page.evaluate(({ layout, size, locale }) => {
+                localStorage.setItem('autobyteus.nodes.rowLayout', layout);
+                localStorage.setItem('autobyteus.display.app-font-size', size);
+                localStorage.setItem('probe-locale', locale);
+              }, { layout, size, locale });
+              await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+              await page.locator('[data-testid^="node-row-"]').first().waitFor({ timeout: 30_000 });
+              await sleep(1_500);
+              const measured = await page.evaluate(() => {
+                const card = document.querySelector('.nodes-card');
+                const grids = [...document.querySelectorAll('[data-testid^="node-row-"] .nr-grid')];
+                return {
+                  cardRem: card ? card.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : null,
+                  layouts: [...new Set(grids.map((grid) => grid.getAttribute('data-layout')))],
+                  areas: [...new Set(grids.map((grid) => getComputedStyle(grid).gridTemplateAreas))],
+                  rows: grids.length,
+                  sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
+                };
+              });
+              const wide = measured.cardRem !== null && measured.cardRem >= 48;
+              const expected = !wide ? '"name actions" "server server" "offer offer" "collab collab"'
+                : layout === 'columns' ? '"name server actions" "name offer actions" "name collab actions"'
+                  : '"name name collab actions" "server offer offer offer"';
+              const ok = measured.layouts.length === 1 && measured.layouts[0] === layout && measured.areas.length === 1
+                && measured.areas[0] === expected && !measured.sideways && measured.rows >= 5;
+              facts.push({ layout, widthName, size, locale, ...measured, wide, ok });
+              expect(ok, `${layout} ${widthName} ${size} ${locale}: ${JSON.stringify(measured)} expected ${expected}`);
+              await shot(`P-${layout}-${widthName}-${size}-${locale}`);
+            }
+          }
+        }
+      }
+    } finally {
+      await page.evaluate(() => {
+        localStorage.removeItem('autobyteus.nodes.rowLayout');
+        localStorage.removeItem('autobyteus.display.app-font-size');
+        localStorage.removeItem('probe-locale');
+      });
+      if (original) await page.setViewportSize(original);
+      await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+      await page.locator('[data-testid^="node-row-"]').first().waitFor({ timeout: 30_000 });
+    }
+    return { facts };
   });
 
   await runCase('NP-13', async () => {

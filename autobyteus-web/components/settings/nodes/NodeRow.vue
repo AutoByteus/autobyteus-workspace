@@ -1,6 +1,6 @@
 <template>
   <li class="nr transition-colors duration-700" :class="store.flashKey === row.key ? 'bg-blue-50/70' : 'hover:bg-slate-50/60'" :data-testid="`node-row-${row.key}`">
-    <div class="nr-grid px-5 py-3.5">
+    <div class="nr-grid px-5 py-3.5" :class="`nr-${rowLayout}`" :data-layout="rowLayout">
       <!-- who: status dot, name (click to rename), address -->
       <div class="nr-name flex min-w-0 items-start gap-3">
         <span class="mt-[5px] inline-flex h-3 w-3 flex-shrink-0 items-center justify-center" role="img" :aria-label="dotLabel" :title="dotLabel" :data-testid="`node-dot-${row.key}`">
@@ -152,11 +152,14 @@
 </template>
 
 <style scoped>
-/* One grid per row. Wide: who | server | offer | collaboration | actions. Medium: who | collaboration | actions, then server, then offer,
-   under the name. Narrow: who | actions, then server, offer and collaboration. The widths are those of the Nodes card, not the window.
-   Every cell below the first line spans all columns, including the 1fr one, so it never widens the auto columns: the capsules and
-   the icons stay in line from row to row. The space between lines is each cell's own top margin, not a row gap, so an empty server or
-   offer cell (a node never reached) leaves no gap behind. */
+/* One grid per row. The widths are those of the Nodes card, not the window. Below 48rem (md) both layouts stack:
+   who | actions, then server, offer and collaboration under the name. From 48rem, one of two layouts the founder chooses
+   between (autobyteus-654 P, DEC-002; the other is then removed):
+   (a) `columns`: three columns: who and status | details (server, offer, collaboration) | actions;
+   (b) `compact`: a two-column grid: who | collaboration and actions, then server | offer.
+   Every cell below the first line spans its columns, so it never widens the auto columns: the capsules and the icons
+   stay in line from row to row. The space between lines is each cell's own top margin, not a row gap, so an empty server
+   or offer cell (a node never reached) leaves no gap behind. */
 .nr-grid { display: grid; align-items: start; column-gap: 1rem;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: 'name actions' 'server server' 'offer offer' 'collab collab'; }
@@ -166,15 +169,18 @@
 .nr-collab { grid-area: collab; justify-self: start; margin-left: 1.5rem; margin-top: 0.5rem; }
 .nr-actions { grid-area: actions; min-width: 2rem; height: 2.25rem; }
 .nr-server:empty, .nr-offer:empty { display: none; }
-@container (min-width: 38rem) {
-  .nr-collab { justify-self: end; margin-left: 0; margin-top: 0; }
-  .nr-grid { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name collab actions' 'server server server' 'offer offer offer'; }
-}
-@container (min-width: 64rem) {
-  .nr-grid { grid-template-columns: minmax(0, 1.3fr) 16rem minmax(0, 1fr) auto auto; grid-template-areas: 'name server offer collab actions'; }
-  .nr-server { padding-left: 0; padding-top: 0.125rem; margin-top: 0; }
-  .nr-offer { padding-left: 0; margin-top: 0; }
-  .nr-server:empty, .nr-offer:empty { display: block; }
+@container (min-width: 48rem) {
+  .nr-grid.nr-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    grid-template-areas: 'name server actions' 'name offer actions' 'name collab actions'; }
+  .nr-columns .nr-server { padding-left: 0; margin-top: 0; }
+  .nr-columns .nr-offer { padding-left: 0; }
+  .nr-columns .nr-collab { margin-left: 0; }
+  .nr-columns .nr-server:empty + .nr-offer { margin-top: 0; }
+  .nr-columns .nr-server:empty + .nr-offer:empty + .nr-collab { margin-top: 0; }
+  .nr-grid.nr-compact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name name collab actions' 'server offer offer offer'; }
+  .nr-compact .nr-collab { justify-self: end; margin-left: 0; margin-top: 0; }
+  .nr-compact .nr-offer { padding-left: 0; }
 }
 </style>
 
@@ -193,6 +199,7 @@ import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 import { causeText, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
+import { readNodeRowLayout } from '~/components/settings/nodes/nodeRowLayout'
 
 /** One node (UIS-002): dot, name (click to rename), address, collaboration switch, Open, Remove; its server version and
  * in-place update (remote nodes); one line; details. */
@@ -203,6 +210,7 @@ const emit = defineEmits<{ guide: [] }>()
 
 const { t } = useLocalization()
 const k = (key: string): string => `${NODES_PAGE_KEY}${key}`
+const rowLayout = readNodeRowLayout()
 const store = useNodeListStore()
 const dialog = useNodeChangeDialogStore()
 const details = ref<InstanceType<typeof NodeConnectionDetails> | null>(null)

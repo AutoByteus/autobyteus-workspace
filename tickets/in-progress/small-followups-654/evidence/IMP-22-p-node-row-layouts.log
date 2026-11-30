@@ -1,0 +1,35 @@
+# IMP-22 P two runnable node row layouts for the founder (DEC-002): NP-P in the Nodes page probe, screenshots
+# command: (cd autobyteus-web && env -i HOME=<mktemp> PATH=... node tests/e2e/remote-nodes-page-probe.mjs --output-dir=<dir>)
+# commit: 711817a408 + uncommitted P change (NodeRow.vue layouts, nodeRowLayout.ts, NP-P)
+# environment: macOS, node v22.23.1, Chrome headless, the probe's invented nodes (alpha … mu), nuxt dev; isolated HOME
+# date: 2026-11-30
+## (a) columns: who and status | details (server, offer, collaboration) | actions; (b) compact: who | collaboration and actions, then server | offer. Both stack below 48rem of the Nodes card. localStorage['autobyteus.nodes.rowLayout']='compact' shows (b).
+## per screenshot: layout, window, Display size, language, Nodes card width (rem), grid as expected, rows, sideways scroll
+   columns  smallest   default     en    card 26.8rem wide=False rows=9 sideways=False ok=True
+   columns  smallest   default     zh-CN card 26.8rem wide=False rows=9 sideways=False ok=True
+   columns  smallest   large       en    card 23.5rem wide=False rows=9 sideways=False ok=True
+   columns  smallest   large       zh-CN card 23.5rem wide=False rows=9 sideways=False ok=True
+   columns  smallest   extra-large en    card 20.9rem wide=False rows=9 sideways=False ok=True
+   columns  smallest   extra-large zh-CN card 20.9rem wide=False rows=9 sideways=False ok=True
+   columns  very-wide  default     en    card 80.0rem wide=True rows=9 sideways=False ok=True
+   columns  very-wide  default     zh-CN card 80.0rem wide=True rows=9 sideways=False ok=True
+   columns  very-wide  large       en    card 80.0rem wide=True rows=9 sideways=False ok=True
+   columns  very-wide  large       zh-CN card 80.0rem wide=True rows=9 sideways=False ok=True
+   columns  very-wide  extra-large en    card 80.0rem wide=True rows=9 sideways=False ok=True
+   columns  very-wide  extra-large zh-CN card 80.0rem wide=True rows=9 sideways=False ok=True
+   compact  smallest   default     en    card 26.8rem wide=False rows=9 sideways=False ok=True
+   compact  smallest   default     zh-CN card 26.8rem wide=False rows=9 sideways=False ok=True
+   compact  smallest   large       en    card 23.5rem wide=False rows=9 sideways=False ok=True
+   compact  smallest   large       zh-CN card 23.5rem wide=False rows=9 sideways=False ok=True
+   compact  smallest   extra-large en    card 20.9rem wide=False rows=9 sideways=False ok=True
+   compact  smallest   extra-large zh-CN card 20.9rem wide=False rows=9 sideways=False ok=True
+   compact  very-wide  default     en    card 80.0rem wide=True rows=9 sideways=False ok=True
+   compact  very-wide  default     zh-CN card 80.0rem wide=True rows=9 sideways=False ok=True
+   compact  very-wide  large       en    card 80.0rem wide=True rows=9 sideways=False ok=True
+   compact  very-wide  large       zh-CN card 80.0rem wide=True rows=9 sideways=False ok=True
+   compact  very-wide  extra-large en    card 80.0rem wide=True rows=9 sideways=False ok=True
+   compact  very-wide  extra-large zh-CN card 80.0rem wide=True rows=9 sideways=False ok=True
+## NP-P: Pass; the probe's other cases: NP-01 Pass, NP-02 Pass, NP-03 Fail, NP-11 Pass, NP-04 Pass, NP-05 Pass, NP-13 Pass, NP-06 Pass, NP-07 Pass, NP-08 Pass, NP-09 Pass, NP-10 Pass, NP-12 Pass
+## NP-03 Fail: beta's offer lists 4 Agents where the case creates 3 (not P: a count, the layout does not touch it) -> follow-up FU-004
+## seen at the smallest window, Extra Large, zh-CN: the add-node form's address and name inputs squeeze to slivers (AddNodePanel, unchanged by P) -> follow-up FU-005, for the founder with the layouts
+## screenshots: IMP-22-p-node-row-layouts/P-<layout>-<window>-<size>-<locale>.png
