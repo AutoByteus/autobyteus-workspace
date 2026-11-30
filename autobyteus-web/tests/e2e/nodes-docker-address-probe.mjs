@@ -17,8 +17,8 @@
 // Cases:
 // - ND-01 (AC-704; autobyteus-661 FU-661-02, decision (b)): in the window on desk, add the Docker node by address at
 //   `http://127.0.0.1:<published port>` (listed under Controlled nodes), then Pair on its row: one click, no confirmation
-//   (extensions-ui-516 TR-011; a grant from the Docker node, autobyteus-661). desk registers the Docker node at the first of
-//   its own address candidates that answers (`localhost:<port>`, M-9). The Docker node keeps desk at
+//   (extensions-ui-516 TR-011; a grant from the Docker node, autobyteus-661). desk registers the Docker node at the first
+//   address that answers as it, the one it was given (`127.0.0.1:<port>`, T-3 CR-002). The Docker node keeps desk at
 //   `host.docker.internal:<desk port>`, the address that reaches desk from inside the container; it finds that address
 //   itself while pairing. Both directions show Working, and each node lists the other's Agents.
 // - ND-04 (design § Loopback Hint Surface): the add form never shows the Docker hint. An unreachable loopback address
@@ -304,9 +304,9 @@ try {
     const onDocker = await peersOf(docker);
     const offers = { deskAsksDocker: await offerOf(desk, docker), dockerAsksDesk: await offerOf(docker, desk) };
     expect(dialogShown === 0, 'Pair asks no confirmation');
-    // Pairing (design M-9): desk takes the first of the Docker node's own address candidates that answers as it, here its
-    // AUTOBYTEUS_SERVER_HOST `http://localhost:<published port>`, which reaches the same published port.
-    const dockerOnDesk = `http://localhost:${docker.port}`;
+    // Pairing with a grant (autobyteus-661 T-3, CR-002): desk pairs at the first of the address it was given (the window's,
+    // `http://127.0.0.1:<published port>`) and the Docker node's own addresses that answers as the Docker node.
+    const dockerOnDesk = docker.baseUrl;
     assert(onDesk?.address === dockerOnDesk && onDesk.name === 'docker' && onDesk.paired, `the Docker node on desk: ${JSON.stringify(onDesk)}`);
     assert(onDocker.length === 1 && onDocker[0].nodeId === desk.nodeId && onDocker[0].address === `http://host.docker.internal:${desk.port}`,
       `desk on the Docker node, at the address that reaches it from inside the container: ${JSON.stringify(onDocker)}`);
@@ -322,9 +322,9 @@ try {
     await waitFor('ghost listed', async () => (await w.page.locator('[data-testid^="node-name-"]').allInnerTexts()).includes('ghost'), 10_000);
     await sleep(2_500);
     const ghostKey = await w.page.locator('[data-testid^="node-row-d:"]').first().getAttribute('data-testid').then(value => value.slice('node-row-'.length));
-    const state = { line: await w.line(ghostKey), tone: await w.tone(ghostKey), hints: await w.page.locator('[data-testid*="-hint"]').count(), dialog: await w.dialog().count(),
+    const state = { line: await w.line(ghostKey), tone: await w.tone(ghostKey), hints: await w.page.locator('[data-testid^="node-address-hint"]').count(), dialog: await w.dialog().count(),
       addPanelText: await w.text(w.page.locator('[data-testid="add-node-panel"]')) };
-    expect(state.line === 'Not reachable. Nothing answers at that address and port.' && state.tone === 'info' && state.hints === 0 && state.dialog === 0 && !/Docker|host\.docker\.internal/.test(state.addPanelText ?? ''),
+    expect(state.line === 'Not reachable. Nothing answers at that address and port.' && state.tone === 'info' && state.hints === 0 && state.dialog === 0 && !/host\.docker\.internal|runs in Docker/.test(state.addPanelText ?? ''),
       `the add form never shows the hint: ${JSON.stringify(state)}`);
     return { state };
   });
