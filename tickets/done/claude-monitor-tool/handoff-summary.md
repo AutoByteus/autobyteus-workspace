@@ -6,7 +6,7 @@
 - Date: `2026-11-30`
 - Classification: `task_size: Small`, `architectural_risk: Low`, direct route. Architecture review, code review and test-code review: `Not Applicable`.
 - Current Status: `Verified from evidence / finalized on personal; no release`
-- Branch: `codex/claude-monitor-tool`, base `origin/personal` @ `0c7f18de9d` (current). Code `fdcb4ab620`; test `50d68ad1ef`.
+- Branch: `codex/claude-monitor-tool`, base `origin/personal` @ `0c7f18de9d` (current). Code `fdcb4ab620`; test `50d68ad1ef`. Finalized: `--no-ff` merge `5de1f1dc16` pushed to `origin/personal`.
 
 ## Delivery Summary
 
