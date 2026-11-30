@@ -54,3 +54,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 - Local validation and result: IMP-24 (typecheck at baseline, Claude unit tests 373 passed, removed names absent); IMP-25 (the whole Nodes probe 14/14); IMP-20 run-5 (MSP-102, MSP-103 Pass); web specs, typecheck, localization audit and guard pass.
 - Next recipient or routing: `get_handoff_rules` → code review (Large / High).
 - Remaining limitations or risks: the five changed gated live Claude tests could not run on the test vault (they never initialized it and relied on the host's own Claude login; the CLI answers "Not logged in"; the backend-factory suite has a stale builder): FU-006. They were not run on the user's login.
+
+## Review notices
+
+- CRR-002 (code reviewer, round 2): `Pass`, 9.5/10. CR-654-01…04 resolved; FU-006 accepted; the package went to /api_e2e_engineer. Report: `code-review-report.md` § Round 2 (commit `03e7a15062`). Informational: no implementation change.
