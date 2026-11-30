@@ -7,6 +7,7 @@
 | API-REV-001 | Code reviewer, `code-review-report.md` CRR-002 Pass, round 1 | SR-003, IR-002, CRR-002 | N/A | Pass / 93% |
 | API-REV-002 | Code reviewer, `api-e2e-test-review-report.md` CRR-003 Fail (CR-654-T01, T02), round 2 | CRR-003 | Pass / 93% | Pass / 93% |
 | API-REV-003 | Code reviewer, `code-review-report.md` CRR-005 Pass (P after DEC-002), round 3 | SR-004, IR-003, CRR-005 | Pass / 93% | Pass / 93% |
+| API-REV-004 | Code reviewer, CRR-007 (IR-004 rename after delivery's base refresh; CR-654-T03), round 4 | IR-004, CRR-007 | Pass / 93% | Pass / 93% |
 
 ## Revision Entries
 
@@ -97,4 +98,27 @@ None.
 
 - Current result: Pass, 93% (unchanged; P adds no residual).
 - Recommended owner: the code reviewer (test-code review of `1f643962da`), then delivery. The base is 40+ commits ahead (autobyteus-546 removed `restoreAgentRun` and `agentRunCollaborationMemberProjection`), and delivery refreshes it.
+
+### API-REV-004 — H4 on the merged branch; MSP-124 renamed MSP-654-1; CR-654-T03
+
+- Trigger: the code reviewer's CRR-007. Delivery's base refresh (merge `e751b8b6bc`) brought the base's autobyteus-674 MSP-124, so H4's phone case was renamed MSP-654-1 (IR-004, `b947069a37`). API/E2E round 4. In this record's earlier entries and in the round 1–3 evidence, "MSP-124" for H4 means this case. The base's MSP-124 is autobyteus-674's.
+- CR-654-T03 (`3621336e81`): the case list at the top of `mobile-shell-probe.mjs` now names `MSP-654-1 autobyteus-654 H4` after MSP-119/120 (same case file). `node --check` OK.
+- Builds: the server `dist` (21:38:36) and the phone bundle (21:39:02) were built after the merge (21:28:46). Only test files and docs changed since.
+- Rerun on the merged branch:
+  - the Team stream recovery phone cases (`--cases=MSP-119,MSP-120,MSP-654-1`): **3 × Pass**.
+    - MSP-654-1: `holdMs 40000, readsDuringTurn 5, failuresDuringTurn 0, noticeDuringTurn 0, replacedDuringTurn false`, `replacedAfterEndMs 9855`, `failedAttempts 0`; the reply shown, the member Idle.
+    - MSP-119 recovered with no notice.
+    - MSP-120: `failuresAtNotice 5`, `noticeAfterGapMs 15087`, recovered after the reads passed.
+  - H4's specs: `teamStreamAutoRecovery.spec.ts`, `services/liveStreamLifecycle`, `runHistorySelectionActions.spec.ts`: `Tests 60 passed (60)`.
+- Evidence: `evidence/API/API-15-h4-on-merge.log`, `API-15-h4-on-merge/` (the probe JSON with node IDs shortened, the four screenshots), `API-15-h4-specs.log`.
+- Everything else stands: the code reviewer verified the merge as an exact union of both sides (CRR-007). Delivery owns the merged branch's broader rerun (IMP-27 and the delivery report).
+
+#### Prior Failure Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-654-T03 | MSP-654-1 listed in the probe's case list | `3621336e81` |
+
+- Current result: Pass, 93% (unchanged).
+- Recommended owner: the code reviewer (test-code check of `3621336e81`), then delivery.
 

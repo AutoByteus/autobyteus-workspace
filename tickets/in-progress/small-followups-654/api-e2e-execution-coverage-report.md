@@ -4,6 +4,7 @@
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`. Revision record: `api-e2e-revision-record.md` (`API-REV-001`). Progress log: `api-e2e-test-progress.md`.
 - Round 1. Trigger: the code reviewer's CRR-002 Pass (code `06e8f976c1`).
+- Round 4 (API-REV-004): on the merged branch (delivery's base refresh `e751b8b6bc`), H4's phone case is now **MSP-654-1** (formerly MSP-124, which the base's autobyteus-674 uses). It passes with MSP-119/120, and H4's specs pass (60). CR-654-T03: the case is listed in `mobile-shell-probe.mjs` (`3621336e81`). Evidence: `API-15-*`.
 - Round 3 (API-REV-003): item P after DEC-002, the compact node row (`48e92a5677`). Only P's files changed. The whole Nodes probe ran 14/14 after a probe race in NP-02's line read was fixed (`1f643962da`). Node specs, guards, the literal audit and the web typecheck pass. API-13 and API-14 are below.
 - Round 2 (API-REV-002): CRR-003's two test-code Local Fixes (`a8c3a42abb`). RF-01 now checks the exact 2 MiB cap and was re-run (`API-01-read-file-rf-01-crr003.log`, `Tests 1 passed`). MSP-124's temp prefix is `msp124-` (syntax check).
 - Deviations from the plan:

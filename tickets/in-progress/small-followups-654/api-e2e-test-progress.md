@@ -25,3 +25,4 @@
 | 18 | API-13 | Checkpoint (round 3, P) | Fail (test) | Nodes probe run 1 stopped at NP-02: the `text()` helper's 30 s read of a "Checking…" line removed after its count |
 | 19 | API-13 | Completed (round 3) | Pass | helper fixed (`1f643962da`); whole probe 14/14, NP-P 12/12 measurements ok |
 | 20 | API-14 | Completed (round 3) | Pass | node specs 69, guards, literal audit, web typecheck at baseline; no removed names left |
+| 21 | API-15 | Completed (round 4, merged branch) | Pass | MSP-119, MSP-120, MSP-654-1 (H4, formerly MSP-124) on the merge; H4 specs 60 passed; CR-654-T03 case-list line |
