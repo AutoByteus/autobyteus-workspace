@@ -39,3 +39,10 @@
 - Team or Org members' messages from other agents are `inter_agent_delivery`, shown as AI segments ("From <Sender>").
 - Platform notices (skills, tools, restart, usage limit, background tasks) are already notices.
 - Team members' and Org members' first messages are deliveries from their coordinator: inter-agent, not "You".
+
+## Base change to integrate (from the PM, 2026-11-30)
+
+- autobyteus-546 Round B (`origin/personal` `0c7f18de9d`) removed the test-only GraphQL fields `restoreAgentRun` and `agentRunCollaborationMemberProjection`, with their types and `StandaloneRootMemberViewProjectionService`. `AgentRunService.restoreAgentRun` stays.
+- Files this branch changed that name them: `autobyteus-server-ts/tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts`, `tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts`, `autobyteus-web/tests/e2e/mobile-shell-probe.mjs`, and `autobyteus-web/generated/graphql.ts` (regenerate after the merge).
+- After integrating the base, such calls use the shared helper `autobyteus-server-ts/tests/e2e/helpers/restore-agent-run.ts`.
+- The PM's scan: `/Users/normy/autobyteus_org/autobyteus-delivery-records/test-maintenance-546-roundB-20261130/archive/tickets/done/test-maintenance-546-round-b/evidence/delivery/other-worktrees-using-removed-fields.txt`.
