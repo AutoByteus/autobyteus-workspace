@@ -4,7 +4,7 @@
  *
  *   node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]
  *
- * It prints an **access code**: paste it in AutoByteus under Nodes → Add a node within 30 minutes; it works once.
+ * It prints an **access code**: paste it in AutoByteus under Manage Nodes → Add node → Access code within 30 minutes; it works once.
  * The command itself: `src/node-access/node-access-cli-command.ts`.
  */
 import { runNodeAccessCli } from "./node-access/node-access-cli-command.js";

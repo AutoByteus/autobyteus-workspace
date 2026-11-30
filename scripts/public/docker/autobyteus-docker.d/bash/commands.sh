@@ -206,7 +206,7 @@ print_access_code_of_running_node() {
     if [[ "$status" == "0" && -n "$answer" ]]; then
       read -r code expires_at address <<<"$answer"
       printf '\nAccess code for %s: %s\n' "$node_name" "$code"
-      printf 'Valid once, until %s. In AutoByteus: Nodes > Add a node, and paste it. It connects to %s.\n' "$expires_at" "$address"
+      printf 'Valid once, until %s. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to %s.\n' "$expires_at" "$address"
       if [[ "$address" == 127.0.0.1:* ]]; then
         printf 'Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.\n'
       fi

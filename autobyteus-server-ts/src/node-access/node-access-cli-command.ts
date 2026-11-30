@@ -44,7 +44,7 @@ export const runNodeAccessCli = async (args: readonly string[], out: CliOutput =
       return 2;
     }
     out.log(`Access code: ${code}`);
-    out.log(`Valid once, until ${parts.expiresAt}. Paste it in AutoByteus: Nodes → Add a node.`);
+    out.log(`Valid once, until ${parts.expiresAt}. Paste it in AutoByteus: Manage Nodes → Add node → Access code.`);
     return 0;
   } catch (error) {
     out.error(error instanceof Error ? error.message : String(error));

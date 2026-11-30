@@ -1,0 +1,58 @@
+name: Docker launcher access code (Windows)
+
+# autobyteus-661 T-7, evidence decision DEC-661-03: the PowerShell Docker launcher's access code on a Windows runner
+# (nobody on the team has a Windows device). The PowerShell sources must parse, and the real launcher runs against a
+# fake Docker: new-container and access-code print an access code, an older node is asked to update at once, and
+# --allow-local-network carries the address the real Get-NetIPConfiguration reports. macOS and Linux run the bash twin
+# in scripts/tests.
+
+on:
+  push:
+    branches:
+      - "codex/autobyteus-661-**"
+    paths:
+      - "scripts/public/docker/**"
+      - "scripts/tests/windows/**"
+      - "scripts/tests/test_public_docker_launcher_access_code.py"
+      - ".github/workflows/docker-launcher-windows.yml"
+  pull_request:
+    paths:
+      - "scripts/public/docker/**"
+      - "scripts/tests/windows/**"
+      - "scripts/tests/test_public_docker_launcher_access_code.py"
+      - ".github/workflows/docker-launcher-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    name: PowerShell launcher access code
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tool versions
+        shell: pwsh
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          python --version
+
+      - name: The PowerShell launcher sources parse
+        shell: pwsh
+        run: |
+          $out = python -m unittest -v scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available 2>&1 | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if ($out -match 'skipped') { Write-Host 'The parse test was skipped: pwsh not found.'; exit 1 }
+
+      - name: The launcher's access code against a fake Docker
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code-smoke.ps1

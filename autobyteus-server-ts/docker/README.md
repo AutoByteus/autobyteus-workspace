@@ -48,8 +48,8 @@ autobyteus-docker new-container
 ```
 
 `new-container` prints the new node's **access code** when the node is ready. Every request to a node needs a key
-([Node Access Model](../docs/design/node_access_model.md)): in the desktop app, open **Nodes**, choose **Add a node**
-and paste the code; it carries the node and its address, so the one paste adds and connects it. The code works once,
+([Node Access Model](../docs/design/node_access_model.md)): in the desktop app, open **Manage Nodes → Add node**
+and paste the code in **Access code**; it carries the node and its address, so the one paste adds and connects it. The code works once,
 for 30 minutes; it is never written to a file or a log. For another code later (a second desktop, a reinstalled app),
 run on the node's computer:
 
@@ -81,7 +81,7 @@ publishing until you run `autobyteus-docker access-code`, `upgrade --all` (or
 `autobyteus-docker workspace apply`); the launcher then recreates each node
 once, keeping its Backend port and its named volumes.
 
-Paste the printed access code in **Nodes -> Add a node**. From another device, reach the node over
+Paste the printed access code in **Manage Nodes → Add node → Access code**. From another device, reach the node over
 Tailscale (its Tailscale address), or create it with `--allow-local-network`;
 do not expose the backend directly to the public internet. Phone pairing issues
 separate `mra_...` phone credentials,

@@ -67,7 +67,7 @@ In-place update (update):
 
 Access:
   Every request to a node needs a key. The desktop app gets one for an access code: run access-code on
-  this computer and paste the code in the app (Nodes > Add a node). A node is published on this computer
+  this computer and paste the code in the app (Manage Nodes > Add node > Access code). A node is published on this computer
   and, when Tailscale runs, on this computer's Tailscale address; --allow-local-network publishes it on
   every address. The code carries the address another computer reaches the node at: the Tailscale address,
   else the local-network address with --allow-local-network, else this computer only (127.0.0.1).

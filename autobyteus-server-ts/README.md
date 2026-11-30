@@ -107,7 +107,7 @@ node autobyteus-server-ts/dist/app.js --data-dir /path/to/data --host 0.0.0.0 --
 
 Every request to a node needs a credential ([Node Access Model](docs/design/node_access_model.md)). To connect the
 desktop app to a server you started yourself, get a one-time access code on the server's computer and paste it on the
-desktop's **Nodes** page (Add a node):
+desktop under **Manage Nodes → Add node → Access code**:
 
 ```bash
 node autobyteus-server-ts/dist/node-access-cli.js access-code --data-dir /path/to/data
@@ -378,7 +378,7 @@ autobyteus-docker new-container
 
 Repeated `new-container` calls create `autobyteus-server-0`, then `autobyteus-server-1`, then `autobyteus-server-2`, and so on.
 
-Paste the access code `new-container` printed in **Nodes -> Add a node**
+Paste the access code `new-container` printed in **Manage Nodes → Add node → Access code**
 (`autobyteus-docker access-code` prints another). The node is published on this computer and its
 Tailscale address (`--allow-local-network` for every address); do not expose
 the backend directly to the public internet. Paired phones receive separate

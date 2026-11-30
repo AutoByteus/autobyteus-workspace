@@ -28,7 +28,7 @@ The QR holds one address: the best checked address of the way the desktop's tab 
    ```
    The node is published on this computer and, when Tailscale runs here, on this computer's Tailscale address. For phones on your Wi-Fi, create it with `autobyteus-docker new-container --allow-local-network`. Do not expose the backend directly to the public internet.
 3. Save the printed access code (`autobyteus-docker access-code` prints a new one later).
-4. In the desktop app, paste the access code in **Nodes -> Add a node** to add and connect the Docker node, then click **Open** for it.
+4. In the desktop app, paste the access code in **Manage Nodes → Add node → Access code** to add and connect the Docker node, then click **Open** for it.
 5. In the Docker node window, open **Nodes -> Phone Setup** and press **Show QR code** on the selected tab. The addresses are this computer's addresses with the port the Docker node is published on, each checked to reach that Docker node; an address the node is not published on (the local network without `--allow-local-network`) is reported as not reachable from other devices.
 6. Scan the QR with AutoByteus Android. It pairs with the Docker node, lists it under its name from the Nodes page, and mobile-started work runs inside that node's container runtime.
 

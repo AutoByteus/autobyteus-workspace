@@ -104,7 +104,7 @@ function Stop-Nodes([string]$FilterName, [bool]$StopAll) {
 
 # The node's local control socket answers "access-code" with the parts of a fresh access code (node access model
 # NA-5, autobyteus-661): the node's ID, its own private-network address when it has one, and a one-time setup code. The
-# client runs inside the container (docker exec) and builds the code (`abps_` + base64url JSON, pairing-contract §6)
+# client runs inside the container (docker exec) and builds the code (`abps_` + base64url JSON, pairing-contract section 6)
 # with the node's own address, else the address the launcher published it on (its second argument). It prints
 # "<code> <expiresAt> <address>"; the code is printed here only, never written to a file or a log. A node older than
 # access codes answers UNKNOWN_REQUEST: exit 3, and the launcher asks to update it instead of waiting.
@@ -168,7 +168,7 @@ function Show-AccessCodeOfRunningNode([string]$NodeName) {
       $address = if ($parts.Count -gt 2) { $parts[2] } else { $published }
       Write-Host ''
       Write-Host "Access code for ${NodeName}: $($parts[0])"
-      Write-Host "Valid once, until $expiresAt. In AutoByteus: Nodes > Add a node, and paste it. It connects to $address."
+      Write-Host "Valid once, until $expiresAt. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to $address."
       if ($address.StartsWith('127.0.0.1:')) {
         Write-Host 'Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.'
       }
