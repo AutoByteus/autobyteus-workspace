@@ -15,7 +15,10 @@ else {
   const emit = value => console.log(JSON.stringify(value));
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   emit({ event: 'init', conversation_id, init: { agent: arg('--agent'), model: arg('--model'),
-    cwd: process.cwd(), permission_mode: 'always-proceed', tools: [] } });
+    cwd: process.cwd(), permission_mode: 'always-proceed',
+    // The CLI's tool registry: the eight names of the capsule allowlist, as agy-failure-cli.mjs lists them, so the
+    // server's AGY_CAPSULE_TOOL_NOT_IN_REGISTRY warning stays quiet (autobyteus-546 A8).
+    tools: ['view_file', 'write_to_file', 'replace_file_content', 'grep_search', 'list_dir', 'find_by_name', 'run_command', 'generate_image'] } });
   let turn = 0;
   for await (const line of readline.createInterface({ input: process.stdin })) {
     if (!line.trim()) continue;
