@@ -311,9 +311,11 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
 - **Layout.** Two cards in one frame (white, `border-slate-200`, `rounded-2xl`): "This node"
   and "Nodes". The Nodes card is a CSS size container (`.nodes-card`, `container-type:
   inline-size`), and each row lays out its cells by the card's width, not the window's
-  (`NodeRow.vue`, `@container`): from 64 rem one line, who · server · offer · collaboration ·
-  actions; from 38 rem who · collaboration · actions with server and offer beneath; below 38
-  rem stacked (who and the icons, then server, offer and collaboration, indented to the name).
+  (`NodeRow.vue`, `@container`, a compact grid, autobyteus-654 DEC-002): from 48 rem two lines,
+  who · collaboration · actions on the first, with server and offer beneath on the second, so
+  the collaboration capsule and the delete icon sit together at the right end, in line with the
+  switches of the add band and "Remote collaboration"; below 48 rem stacked (who and the
+  delete icon, then server, offer and the collaboration capsule, indented to the name).
 - **One control, one notice shape.** The remote-collaboration icon and its switch are one
   capsule (`NodeCollaborationSwitch.vue`), the same in every row and in the add band. Every
   line under a row (the fixing line, the server notice) is one notice: a tone icon

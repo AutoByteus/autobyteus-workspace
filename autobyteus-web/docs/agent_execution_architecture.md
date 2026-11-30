@@ -167,7 +167,11 @@ for the user interaction contract.
     then requires exact next-sequence admission for every live execution message. The first gap is
     rejected before Team or Agent conversation mutation, enters the persistent
     `reopen_required` phase once, closes the stale transport, and blocks commands
-    and ordinary reconnect rather than silently dropping later output.
+    and ordinary reconnect rather than silently dropping later output. An invalid
+    in-band snapshot on a stream past its candidate readiness (one that cannot be parsed,
+    comes in a wrong phase, names another base, or that the view rejects) is treated like a
+    gap, because the view can no longer be trusted: the stream enters `reopen_required`
+    (autobyteus-654 H3); any other invalid message is logged and dropped.
   - A Team stream that needs recovery recovers by itself, on desktop and phone,
     with no reselect (autobyteus-541), as the Org stream does. The service
     enters `reopen_required` once and its required option `onStreamRecoveryRequired`
@@ -181,20 +185,27 @@ for the user interaction contract.
     schedule ([Live Run Stream Reconnection](#live-run-stream-reconnection)). Each
     attempt is `reopenTeamRunAfterStreamLoss` with `selectRun: false`; success ends
     the recovery, a failed attempt calls `connectionLost()`, and at the fifth
-    consecutive failure the state becomes `exhausted` and the attempts go on. A
+    consecutive failure the state becomes `exhausted` and the attempts go on. A Team still
+    in its turn (`TEAM_STREAM_RECOVERY_WAIT`) is waited for: it is asked again every 10 s
+    (`waitAndAttemptAgain`) and never counted as a failure (autobyteus-654 H4). A
     recovery ends without counting a failure when the Team's context is gone or its
     current service no longer needs one. A stopped Team's open view keeps its
     stream, so it is recovered too.
   - The verified replacement is the one a reselect always ran: a root execution
     checkpoint, exact per-Agent conversation hydration for the focused member, and
     a second checkpoint. It refuses to commit while the Team has open work
-    (`TEAM_STREAM_RECOVERY_WAIT`) or when the checkpoint changed
-    (`TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED`); each is a failed attempt that tries
-    again, so a gap in the middle of a long turn recovers only after the turn ends,
-    and the notice can show first. A user's own reselect that meets either shows
+    (`TEAM_STREAM_RECOVERY_WAIT`, a wait, not a failure) or when the checkpoint changed
+    (`TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED`, a failed attempt that tries again), so a
+    gap in the middle of a long turn recovers only after the turn ends, and the
+    "could not recover" notice does not show while the Team is only working. A user's own reselect that meets either shows
     the localized wait or retry message (`stream_recovery_wait`, `stream_recovery_retry`:
     the Runs view, the run list and the phone's run opening) and leaves the failed
-    context selected. Only a candidate stream whose snapshot base
+    context selected. A member open that meets the retry message because the recovery
+    committed meanwhile (the run tree, an in-app execution link) does not show it at once:
+    it waits for the recovery to end (`TEAM_RECOVERY_OPEN_WAIT_MS`, 30 s; at once when the
+    recovery is `exhausted`), then retries once on the context the recovery committed,
+    still under the same selection intent; otherwise the message shows as before
+    (autobyteus-654 H2; `stores/runHistorySelectionActions.ts`). Only a candidate stream whose snapshot base
     equals the stable checkpoint atomically replaces the failed service and the
     fully hydrated context. `reopenTeamRunAfterStreamLoss` is single-flight per Team:
     a user's reselect during a recovery joins it, then loads and focuses the member
@@ -2217,7 +2228,7 @@ A key architectural pattern is the **Sidecar Store Pattern** for runtime data. I
     - Frontend code must not reconstruct Team topology, parse opaque identity keys, infer pricing/coverage/comparison facts, reprice captured costs, or round unsafe primary token totals. Generated GraphQL types must stay synchronized with the matching server schema.
     - Durable coverage includes real-SQLite policy/GraphQL reconciliation, preserved Run-details queries, focused component/store/state/accessibility/localization checks, a strict negative export/file boundary, and a self-starting built-server/Nuxt/Chromium journey covering default/custom/filter/retry/partial-pricing/Detailed-usage/Run-details behavior at desktop and 390px widths. Browser proof does not imply packaged Electron execution.
 6.  **Live background tasks (`agentBackgroundTaskStore`)**:
-    - Keeps each run's background tasks (Claude background shell commands; Antigravity daemons; AutoByteus `run_bash` background commands and `&` jobs) keyed by `task_id`, newest first, with running/total counts. Live-session state only: it is not persisted. After a reload, and for any viewer that opens a run after its tasks started, the background-task view's answer seeds it (`seedTasks`, autobyteus-473): an event-stream run's answer carries the tasks its runtime knows now; an unknown task is added, a running one takes an end the answer shows, an ended one is never replaced.
+    - Keeps each run's background tasks (Claude background shell commands; Antigravity daemons; AutoByteus `run_bash` background commands and `&` jobs) keyed by `task_id`, newest first, with running/total counts. Live-session state only: it is not persisted. When a run's live status becomes Offline, every task of it still shown running ends as stopped with the reason `run_ended`, whether or not the Activity panel is open (`endRunTasksOnOffline`, `services/runStatus/agentRuntimeStatusState.ts`, autobyteus-654 L2; a snapshot that only confirms Offline changes nothing). After a reload, and for any viewer that opens a run after its tasks started, the background-task view's answer seeds it (`seedTasks`, autobyteus-473): an event-stream run's answer carries the tasks its runtime knows now; an unknown task is added, a running one takes an end the answer shows, an ended one is never replaced.
     - `ProgressPanel` (the Activity tab) shows it in the `BackgroundTaskPanel` section above the Activity feed. The two sections share one accordion (Activity expanded by default); the section is always present and shows "No background tasks" when empty. With no agent run selected it shows "Select an agent to see its background tasks." (mode `no-run` of `useBackgroundTaskPanelView`) and no count, instead of waiting for a run (autobyteus-483).
     - An ended row shows one plain line saying why it ended (`describeBackgroundTaskEnd`, `utils/backgroundTaskEnd.ts`, shared with the phone): the snapshot's `endReason` first, else its `exitCode`, else the runtime's summary as it is. `time_limit` reads "Stopped: it reached its time limit — not a failure of the command", `low_memory` "Stopped: the computer was low on memory", `run_ended` "Stopped: the run ended" (a user Stop of the run, or the run's process ending), an exit code "Exit code N". The views never read the summary text for a reason; the server's producers set the fields (see [Agent Execution](../../autobyteus-server-ts/docs/modules/agent_execution.md)). Codex snapshot rows carry no reason and keep their exit-code line. Strings are in the `workspace` catalogs (`en`, `zh-CN`).
     - Each row shows the description as its title and the kind label below it. When the snapshot's `command` is known and differs from the trimmed title, the kind line reads `<Kind> · <command>`: the command is monospace, truncated to one line with the full text in its tooltip, and is a button (`aria-expanded`) that expands it to the full wrapped command, like the finished-task summary. A null or blank command, or one equal to the title (Antigravity, whose title already is the command line), leaves the row unchanged. A command reported by a later snapshot fills in the existing row.
