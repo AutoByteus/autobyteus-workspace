@@ -60,10 +60,44 @@ export const useNodeChangeDialogStore = defineStore('nodeChangeDialog', () => {
     }
   }
 
+  /**
+   * extensions-ui-516 (Solution Designer 2026-11-25; pairing-contract §3 case 1): Pair on a Controlled nodes row is the
+   * decision for both sides of a node this AutoByteus controls: no confirmation; the row shows "Pairing…", then Paired,
+   * or the unfinished step with Try again.
+   */
+  const pairing = ref<string[]>([])
+  const pairDirect = async (key: string): Promise<void> => {
+    const list = useNodeListStore()
+    const subject = list.changeSubjectOf(key)
+    if (!subject || pairing.value.includes(key)) return
+    pairing.value = [...pairing.value, key]
+    try {
+      const next = await connector.plan('connect', subject.target, subject.here)
+      if (next.steps.length) { await connector.run(next); finishRun(next) } else list.askAgain(key)
+    } catch {
+      list.askAgain(key)
+    } finally {
+      pairing.value = pairing.value.filter((entry) => entry !== key)
+    }
+  }
+
+  /** Unpair, confirmed below its row (like every Unpair): the app removes the pairing on both sides without showing the steps. */
+  const unpairDirect = async (key: string): Promise<void> => {
+    const list = useNodeListStore()
+    const subject = list.changeSubjectOf(key)
+    if (!subject) return
+    try {
+      const next = await connector.plan('disconnect', subject.target, subject.here)
+      if (next.steps.length) { await connector.run(next); finishRun(next) } else list.askAgain(key)
+    } catch {
+      list.askAgain(key)
+    }
+  }
+
   /** Cancel, Close, Esc, or the tab left: a plan that is running is never dropped. */
   const cancel = (): void => {
     if (plan.value?.phase !== 'running') plan.value = null
   }
 
-  return { plan, preparing, request, confirm, cancel }
+  return { plan, preparing, request, confirm, cancel, pairDirect, unpairDirect, pairing }
 })

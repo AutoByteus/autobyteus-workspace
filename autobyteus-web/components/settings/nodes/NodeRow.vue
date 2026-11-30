@@ -47,6 +47,29 @@
         </div>
       </div>
 
+      <!-- extensions-ui-516 (pairing-contract §9): Paired is the only collaboration state; how it was paired, whose it is, Unpair -->
+      <div v-if="paired" class="nr-paired text-xs leading-4 text-slate-500" :data-testid="`node-paired-${row.key}`">
+        <p class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700" :data-testid="`node-paired-mark-${row.key}`"><RemoteCollaborationIcon size-class="h-3.5 w-3.5" />{{ t('nodes.privateNetwork.paired') }}</span>
+          <span v-if="privateMark?.via === 'network'" class="inline-flex items-center rounded-md bg-slate-100 px-1.5 py-0.5 font-medium text-slate-600" :data-testid="`node-private-${row.key}`">{{ t('nodes.privateNetwork.rowTag') }}</span>
+          <button v-if="!unpairAsk && !unpairing" type="button" class="rounded px-1 font-medium text-slate-600 underline-offset-2 hover:text-red-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="`node-unpair-${row.key}`" @click="askUnpair">{{ t('nodes.privateNetwork.unpair') }}</button>
+          <span v-if="unpairing" class="inline-flex items-center gap-1.5" role="status"><span class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.unpairing') }}</span>
+        </p>
+        <p class="mt-1">{{ privateMark?.role === 'teammate' ? (privateMark.account ? t('nodes.privateNetwork.rowTeammate', { account: network.accountLabel(privateMark.account) }) : t('nodes.privateNetwork.rowTeammateAddress')) : t('nodes.privateNetwork.pairedLine') }}</p>
+      </div>
+
+      <!-- private-network-661 (D-3, REQ-012): a pairing made before the update; Pair again (own: one click; someone else's: their Accept) -->
+      <div v-else-if="legacy" class="nr-paired text-xs leading-4 text-slate-500" :data-testid="`node-legacy-${row.key}`">
+        <p class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center rounded-md bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800" :data-testid="`node-legacy-mark-${row.key}`">{{ t('nodes.pairAgain.mark') }}</span>
+          <template v-if="legacy.phase === 'waiting'">
+            <span class="inline-flex items-center gap-1.5 text-slate-600" role="status"><span class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.pairAgain.waiting') }}</span>
+            <button type="button" class="rounded px-1 font-medium text-slate-600 underline-offset-2 hover:text-slate-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`node-legacy-cancel-${row.key}`" @click="cancelPairAgain">{{ t('nodes.privateNetwork.cancel') }}</button>
+          </template>
+        </p>
+        <p v-if="legacyOlder" class="mt-1 text-amber-800" :data-testid="`node-legacy-older-${row.key}`">{{ t('nodes.pairAgain.older', { name: row.name }) }}</p>
+      </div>
+
       <!-- server: version and in-place update (remote nodes) -->
       <div class="nr-server min-w-0">
         <NodeServerUpdate v-if="serverAsked" :row="row" part="cell" />
@@ -63,24 +86,31 @@
         />
       </div>
 
-      <!-- remote collaboration: the icon and its switch -->
-      <div class="nr-collab">
-        <NodeCollaborationSwitch
-          :model-value="collaborating"
-          :label="t(k('row.agentsLabel'), { name: row.name })"
-          :hint="t(k('row.agentsHint'))"
-          :title="switchDisabled && !collaborating && !view.checking ? t(k('row.unreachableSwitch'), { name: row.name }) : t(k('row.agentsHint'))"
-          :disabled="switchDisabled"
-          :test-id="`node-agents-switch-${row.key}`"
-          :icon-test-id="`node-collab-icon-${row.key}`"
-          @toggle="dialog.request(collaborating ? 'disconnect' : 'connect', row.key)"
-        />
-      </div>
+      <!-- pairing (pairing-contract §9): Pair on a node that is not paired; a paired node shows its mark under the name -->
+      <div class="nr-collab"><span v-if="legacy?.phase === 'pairing'" class="inline-flex h-8 items-center gap-2 text-sm text-slate-600" role="status" :data-testid="`node-pairing-${row.key}`"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.found.pairing') }}</span><button
+        v-else-if="legacy && legacy.phase !== 'waiting'"
+        type="button"
+        class="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+        :title="legacyOlder ? t('nodes.pairAgain.older', { name: row.name }) : view.reachable !== true && !view.checking ? t(k('row.unreachableSwitch'), { name: row.name }) : undefined"
+        :aria-label="t('nodes.pairAgain.label', { name: row.name })"
+        :disabled="legacyOlder || view.checking || view.reachable !== true"
+        :data-testid="`node-pair-again-${row.key}`"
+        @click="pairAgainRow"
+      ><RemoteCollaborationIcon size-class="h-4 w-4 text-slate-500" />{{ t('nodes.pairAgain.button') }}</button><span v-else-if="legacy" /><span v-else-if="!paired && pairingHere" class="inline-flex h-8 items-center gap-2 text-sm text-slate-600" role="status" :data-testid="`node-pairing-${row.key}`"><span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.found.pairing') }}</span><button
+        v-else-if="!paired && row.nodeId && !needsConnecting"
+        type="button"
+        class="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+        :title="switchDisabled && !view.checking ? t(k('row.unreachableSwitch'), { name: row.name }) : t('nodes.privateNetwork.pairedLine')"
+        :aria-label="t('nodes.privateNetwork.pairRowLabel', { name: row.name })"
+        :disabled="switchDisabled"
+        :data-testid="`node-pair-${row.key}`"
+        @click="pairRow"
+      ><RemoteCollaborationIcon size-class="h-4 w-4 text-slate-500" />{{ t('nodes.privateNetwork.pairRow') }}</button></div>
 
       <!-- actions: Open and Remove, in fixed slots so the rows line up -->
       <div class="nr-actions flex items-center justify-end gap-1">
         <button
-          v-if="store.canOpen(row.key)"
+          v-if="store.canOpen(row.key) && !teammate"
           type="button"
           class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           :title="t(k('row.openNode'), { name: row.name })"
@@ -92,20 +122,7 @@
         </button>
         <span v-else-if="store.hasOpen" class="inline-block h-8 w-8" aria-hidden="true" />
         <button
-          v-if="connected"
-          type="button"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50"
-          :title="t(k('access.disconnect'), { name: row.name })"
-          :aria-label="t(k('access.disconnect'), { name: row.name })"
-          :disabled="disconnecting"
-          :data-testid="`node-disconnect-${row.key}`"
-          @click="disconnect"
-        >
-          <svg class="h-[18px] w-[18px]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M8.5 11.5 6 14a2.5 2.5 0 0 1-3.5-3.5L5 8m6.5.5L14 6a2.5 2.5 0 0 1 3.5 3.5L15 12M3 3l14 14" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        </button>
-        <span v-else-if="access.supported() && !row.isEmbedded && row.entryIds.length" class="inline-block h-8 w-8" aria-hidden="true" />
-        <button
-          v-if="!row.isEmbedded"
+          v-if="!row.isEmbedded && !teammate"
           type="button"
           class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
           :title="t(k('row.removeNode'), { name: row.name })"
@@ -119,13 +136,21 @@
       </div>
     </div>
 
+    <!-- private-network-661 (F-5): Pair again with someone else's node over the local network asks first -->
+    <LocalAllowPrompt v-if="askLocal" class="mx-5 mb-3.5 sm:ml-[2.75rem]" @allowed="askLocal = false; pairAgainTeammate()" @cancel="askLocal = false" />
+    <!-- extensions-ui-516: Unpair confirmation, below the row like its notices -->
+    <div v-if="unpairAsk && paired" class="mx-5 mb-3.5 -mt-0.5 flex max-w-2xl sm:ml-[2.75rem] flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-700" role="alertdialog" :aria-label="t('nodes.privateNetwork.unpair')" :data-testid="`node-unpair-confirm-${row.key}`">
+      <span class="min-w-0 flex-1 basis-56">{{ privateMark?.role === 'teammate' ? (privateMark.account ? t('nodes.privateNetwork.unpairTeammate', { name: row.name, account: network.accountLabel(privateMark.account) }) : t('nodes.privateNetwork.unpairTeammateAddress', { name: row.name })) : t('nodes.privateNetwork.unpairOwn', { name: row.name }) }}</span>
+      <button type="button" class="h-7 rounded-md bg-red-600 px-2.5 font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="`node-unpair-yes-${row.key}`" @click="unpair">{{ t('nodes.privateNetwork.unpair') }}</button>
+      <button type="button" class="h-7 rounded-md border border-slate-300 bg-white px-2.5 font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="unpairAsk = false">{{ t('nodes.privateNetwork.cancel') }}</button>
+    </div>
     <!-- notices: one shape for the checking line, the fixing line and the server notice -->
-    <div v-if="view.checking || view.line || serverAsked || needsConnecting" class="space-y-2 px-5 pb-3.5 -mt-0.5 empty:hidden sm:pl-[2.75rem]" aria-live="polite">
+    <div v-if="view.checking || (view.line && !legacy) || serverAsked || needsConnecting" class="space-y-2 px-5 pb-3.5 -mt-0.5 empty:hidden sm:pl-[2.75rem]" aria-live="polite">
       <NodeAccessNotice v-if="needsConnecting" :row="row" />
       <p v-if="view.checking" class="text-sm leading-5 text-slate-500" :data-testid="`node-line-${row.key}`">
         {{ t(k('row.checkingLine'), { name: row.name }) }}
       </p>
-      <div v-else-if="view.line" class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm" :class="lineClass" :data-testid="`node-line-${row.key}`">
+      <div v-else-if="view.line && !legacy" class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm" :class="lineClass" :data-testid="`node-line-${row.key}`">
         <div class="flex min-w-0 flex-1 basis-56 items-start gap-2.5">
           <NodeNoticeIcon class="mt-0.5" :tone="lineTone" />
           <p class="min-w-0 flex-1 leading-5">
@@ -158,32 +183,36 @@
    offer cell (a node never reached) leaves no gap behind. */
 .nr-grid { display: grid; align-items: start; column-gap: 1rem;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'name actions' 'server server' 'offer offer' 'collab collab'; }
+  grid-template-areas: 'name actions' 'paired paired' 'server server' 'offer offer' 'collab collab'; }
+.nr-paired { grid-area: paired; padding-left: 1.5rem; margin-top: 0.375rem; }
 .nr-name { grid-area: name; padding-top: 0.125rem; }
 .nr-server { grid-area: server; padding-left: 1.5rem; padding-top: 0.125rem; margin-top: 0.5rem; }
 .nr-offer { grid-area: offer; padding-left: 1.5rem; padding-top: 0.375rem; margin-top: 0.5rem; }
 .nr-collab { grid-area: collab; justify-self: start; margin-left: 1.5rem; margin-top: 0.5rem; }
 .nr-actions { grid-area: actions; min-width: 2rem; height: 2.25rem; }
-.nr-server:empty, .nr-offer:empty { display: none; }
+.nr-server:empty, .nr-offer:empty, .nr-collab:empty { display: none; }
 @container (min-width: 38rem) {
   .nr-collab { justify-self: end; margin-left: 0; margin-top: 0; }
-  .nr-grid { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name collab actions' 'server server server' 'offer offer offer'; }
+  .nr-grid { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'name collab actions' 'paired paired paired' 'server server server' 'offer offer offer'; }
 }
 @container (min-width: 64rem) {
-  .nr-grid { grid-template-columns: minmax(0, 1.3fr) 16rem minmax(0, 1fr) auto auto; grid-template-areas: 'name server offer collab actions'; }
+  .nr-grid { grid-template-columns: minmax(0, 1.3fr) 16rem minmax(0, 1fr) 6rem auto; grid-template-areas: 'name server offer collab actions' 'paired server offer collab actions';
+    grid-template-rows: auto 1fr; }
+  .nr-paired { align-self: start; }
   .nr-server { padding-left: 0; padding-top: 0.125rem; margin-top: 0; }
   .nr-offer { padding-left: 0; margin-top: 0; }
-  .nr-server:empty, .nr-offer:empty { display: block; }
+  .nr-server:empty, .nr-offer:empty, .nr-collab:empty { display: block; }
 }
 </style>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import NodeAccessNotice from '~/components/settings/nodes/NodeAccessNotice.vue'
-import NodeCollaborationSwitch from '~/components/settings/nodes/NodeCollaborationSwitch.vue'
+import LocalAllowPrompt from '~/components/settings/nodes/LocalAllowPrompt.vue'
 import NodeNoticeIcon from '~/components/settings/nodes/NodeNoticeIcon.vue'
 import NodeConnectionDetails from '~/components/settings/nodes/NodeConnectionDetails.vue'
 import NodeServerUpdate from '~/components/settings/nodes/NodeServerUpdate.vue'
+import RemoteCollaborationIcon from '~/components/settings/nodes/RemoteCollaborationIcon.vue'
 import RemoteCollaborationOfferList from '~/components/settings/RemoteCollaborationOfferList.vue'
 import RemoteCollaborationOfferToggle from '~/components/settings/RemoteCollaborationOfferToggle.vue'
 import { useLocalization } from '~/composables/useLocalization'
@@ -191,13 +220,18 @@ import { useNodeAccessStore } from '~/stores/nodeAccessStore'
 import { useNodeChangeDialogStore } from '~/stores/nodeChangeDialogStore'
 import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
+import { useNodeServerUpdateStore } from '~/stores/nodeServerUpdateStore'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { useRemoteCollaborationStore } from '~/stores/remoteCollaborationStore'
 import { causeText, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 
-/** One node (UIS-002): dot, name (click to rename), address, collaboration switch, Open, Remove; its server version and
- * in-place update (remote nodes); one line; details. */
+/**
+ * One node (UIS-002; extensions-ui-516 pairing-contract §9): dot, name (click to rename), address, Pair or the Paired mark
+ * with Unpair, Open, Remove; its server version and in-place update (nodes this AutoByteus controls); one line; details.
+ */
 const props = defineProps<{ row: NodeRow }>()
-// The node's server version is an owner read: a node this desktop has no key for cannot answer it (autobyteus-437).
-const serverAsked = computed(() => !props.row.isEmbedded && !needsConnecting.value)
+// The node's server version is an owner read: a node this desktop has no key for, or someone else's, cannot answer it.
+const serverAsked = computed(() => !props.row.isEmbedded && !needsConnecting.value && !teammate.value)
 const emit = defineEmits<{ guide: [] }>()
 
 const { t } = useLocalization()
@@ -206,27 +240,79 @@ const store = useNodeListStore()
 const dialog = useNodeChangeDialogStore()
 const details = ref<InstanceType<typeof NodeConnectionDetails> | null>(null)
 
-// ---- this desktop's credential for a remote node (autobyteus-437): Needs connecting, or Disconnect.
+// ---- this desktop's credential for a remote node (autobyteus-437): Needs connecting. Giving up control is Remove
+// (extensions-ui-516, founder 2026-11-25: no separate disconnect icon; Unpair is the one control for ending a pairing).
 const access = useNodeAccessStore()
 onMounted(() => { void access.initialize() })
 const accessEntryId = computed(() => (props.row.isEmbedded ? null : props.row.entryIds[0] ?? null))
 const needsConnecting = computed(() => Boolean(accessEntryId.value) && access.stateOf(accessEntryId.value!) === 'needs_connecting')
-const connected = computed(() => Boolean(accessEntryId.value) && access.stateOf(accessEntryId.value!) === 'connected')
-const disconnecting = ref(false)
-const disconnect = async (): Promise<void> => {
-  if (!accessEntryId.value || disconnecting.value) return
-  disconnecting.value = true
+
+// ---- pairing (pairing-contract §3, §9)
+const network = usePrivateNetworkNodesStore()
+/** A paired node: how it was paired (over the private network, or by address) and whose it is. */
+const privateMark = computed(() => {
+  const peer = props.row.peer
+  if (!peer || !peer.paired) return null
+  return {
+    via: peer.machine ? 'network' as const : 'address' as const,
+    role: peer.relation === 'teammate' || !props.row.entryIds.length ? 'teammate' as const : 'own' as const,
+    account: peer.account,
+  }
+})
+/** private-network-661 (D-3, REQ-012): a pairing made before node keys, not paired again yet. */
+const legacy = computed(() => {
+  const peer = props.row.peer
+  const nodeId = props.row.nodeId
+  if (!peer || peer.paired || !nodeId) return null
+  const phase = network.phases[nodeId]
+  return {
+    role: props.row.entryIds.length ? 'own' as const : 'teammate' as const,
+    phase: dialog.pairing.includes(props.row.key) || phase === 'reaching' ? 'pairing' as const : phase === 'waiting' ? 'waiting' as const : null,
+  }
+})
+/** Someone else's node (paired, or paired before node keys): no Open, no server version, no Remove (owner actions). */
+const teammate = computed(() => privateMark.value?.role === 'teammate' || legacy.value?.role === 'teammate')
+/** It runs an older AutoByteus than this app: pairing again works once it is updated (REQ-012). */
+const serverUpdates = useNodeServerUpdateStore()
+const legacyOlder = computed(() => Boolean(legacy.value) && serverUpdates.entries[props.row.key]?.status?.target?.relation === 'newer')
+const askLocal = ref(false)
+const pairAgainTeammate = (): void => {
+  const peer = props.row.peer
+  if (!peer || !props.row.nodeId) return
+  void network.requestPair({ key: props.row.nodeId, address: peer.address, nodeId: props.row.nodeId, machine: peer.machine, name: props.row.name },
+    () => store.askAll()).catch(() => store.askAgain(props.row.key))
+}
+/** Pair again: own node one click (both sides); someone else's node through their Accept (asks first to allow the local network). */
+const pairAgainRow = (): void => {
+  if (legacy.value?.role === 'own') { void dialog.pairDirect(props.row.key); return }
+  if (network.needsLocalAllow(shownUrl.value)) { askLocal.value = true; return }
+  pairAgainTeammate()
+}
+const cancelPairAgain = (): void => { if (props.row.nodeId) void network.cancel(props.row.nodeId) }
+/** Pair (a node this AutoByteus controls): one click, no Accept, no confirmation (pairing-contract §3 case 1). */
+const pairingHere = computed(() => dialog.pairing.includes(props.row.key))
+const pairRow = (): void => { void dialog.pairDirect(props.row.key) }
+const unpairAsk = ref(false)
+const unpairing = ref(false)
+const askUnpair = (): void => { unpairAsk.value = true }
+/** Unpair: one confirmation below the row; a controlled node is unpaired on both sides, someone else's on this node (it is told). */
+const unpair = async (): Promise<void> => {
+  unpairAsk.value = false
+  unpairing.value = true
   try {
-    await access.disconnect(accessEntryId.value)
+    if (props.row.entryIds.length) await dialog.unpairDirect(props.row.key)
+    else { await useRemoteCollaborationStore().unpair(props.row.nodeId!); store.askAll() }
+  } catch {
     store.askAgain(props.row.key)
   } finally {
-    disconnecting.value = false
+    unpairing.value = false
   }
 }
 
 const view = computed(() => store.views[props.row.key]!)
 const collaborating = computed(() => Boolean(props.row.peer))
-const showDetails = computed(() => collaborating.value && !view.value.checking)
+const paired = computed(() => !legacy.value && (collaborating.value || Boolean(privateMark.value)))
+const showDetails = computed(() => paired.value && collaborating.value && !view.value.checking)
 const expanded = computed({ get: () => Boolean(store.expanded[props.row.key]), set: (value: boolean) => { store.expanded[props.row.key] = value } })
 const shownUrl = computed(() => (props.row.windowAddress ?? props.row.peer?.address ?? '').replace(/^https?:\/\//, ''))
 
