@@ -118,7 +118,7 @@ describe("Create access code (REST)", () => {
     }
     const build = async (reachable: string | null) => {
       const app = fastify();
-      await app.register(async (rest) => registerNodeAccessRoutes(rest, { setupCodes: {} as never, ownerCredentials: {} as never, accessCodes: service(reachable).codes }), { prefix: "/rest" });
+      await app.register(async (rest) => registerNodeAccessRoutes(rest, { setupCodes: {} as never, ownerCredentials: {} as never, launchController: async () => ({ desktopName: "x", since: "y" }), accessCodes: service(reachable).codes }), { prefix: "/rest" });
       cleanups.push(() => app.close());
       return app;
     };

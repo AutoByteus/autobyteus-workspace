@@ -32,6 +32,12 @@ export type OwnerCredentialSummary = Readonly<{
 
 export type IssuedOwnerCredential = Readonly<{ credentialId: string; credential: string }>;
 
+/** An entry of "Controlled by" (autobyteus-661 REQ-022): an owner credential, `current` when the caller holds it. */
+export type OwnerControllerSummary = OwnerCredentialSummary & Readonly<{ current: boolean }>;
+
+/** The launch credential as "Controlled by" shows it: this node's name, and since when this node's identity exists. */
+export type LaunchControllerFacts = Readonly<{ desktopName: string; since: string }>;
+
 const toSummary = (record: OwnerCredentialRecord): OwnerCredentialSummary => Object.freeze({
   credentialId: record.credentialId,
   desktopName: record.desktopName,
@@ -96,6 +102,19 @@ export class OwnerCredentialService implements BearerCredentialVerifier, ClientR
 
   async list(): Promise<OwnerCredentialSummary[]> {
     return (await this.loadedRecords()).map(toSummary);
+  }
+
+  /**
+   * "Controlled by" for a caller (autobyteus-661 REQ-022): the stored credentials, the caller's own marked `current`.
+   * A caller holding the launch credential (the desktop that started this node) is listed first, though the launch
+   * credential is never stored: this node's name, since `launch().since`, last used now. It cannot be revoked.
+   */
+  async controllers(callerCredentialId: string | null, launch: () => Promise<LaunchControllerFacts>): Promise<OwnerControllerSummary[]> {
+    const stored = (await this.list()).map((summary) => Object.freeze({ ...summary, current: summary.credentialId === callerCredentialId }));
+    if (callerCredentialId !== LAUNCH_CREDENTIAL_ID) return stored;
+    const facts = await launch();
+    return [Object.freeze({ credentialId: LAUNCH_CREDENTIAL_ID, desktopName: normalizeDesktopName(facts.desktopName),
+      createdAt: facts.since, lastSeenAt: this.now().toISOString(), current: true }), ...stored];
   }
 
   /** Forgets the credential; its next request is refused and its open sockets close (NA-11). */

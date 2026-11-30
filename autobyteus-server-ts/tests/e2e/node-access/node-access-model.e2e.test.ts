@@ -263,8 +263,16 @@ describe("Node access model (NA-1…NA-15): every request needs a key", () => {
     const second = await issueOwnerCredential(created.body.setupCode, "Second Desktop");
     expect((await graphql("{ __typename }", {}, { credential: second.credential })).statusCode).toBe(200);
     const listed = (await asOwner({ method: "GET", url: "/rest/node-access/owner-credentials" })).body.credentials as Array<Record<string, unknown>>;
-    expect(listed.find((row) => row.credentialId === second.credentialId)).toBeDefined();
+    expect(listed.find((row) => row.credentialId === second.credentialId)).toMatchObject({ current: false });
     expect(JSON.stringify(listed)).not.toContain(second.credential);
+    // autobyteus-661 REQ-022 (Controlled by): the launch credential's holder is listed first and current; the second desktop
+    // sees its own entry current. The launch entry cannot be revoked.
+    expect(listed[0]).toMatchObject({ credentialId: "launch", current: true });
+    const asSecond = await inject({ method: "GET", url: "/rest/node-access/owner-credentials", credential: second.credential });
+    const seen = asSecond.body.credentials as Array<Record<string, unknown>>;
+    expect(seen.find((row) => row.credentialId === "launch")).toBeUndefined();
+    expect(seen.find((row) => row.credentialId === second.credentialId)).toMatchObject({ current: true });
+    expect((await asOwner({ method: "DELETE", url: "/rest/node-access/owner-credentials/launch" })).statusCode).toBe(404);
   });
 
   it("NAS-33 NAS-37 a desktop that disconnects is refused at once, its open sockets close with 4403 NODE_CREDENTIAL_REVOKED, and a new setup code connects it again", async () => {

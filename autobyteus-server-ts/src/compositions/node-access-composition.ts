@@ -9,7 +9,8 @@ import { AccessCodeService } from "../node-access/services/access-code-service.j
 import { LocalControlSocket } from "../node-access/services/local-control-socket.js";
 import { NetworkAdmission } from "../node-access/services/network-admission.js";
 import { NodeCredentialResolver } from "../node-access/services/node-credential-resolver.js";
-import { OwnerCredentialService } from "../node-access/services/owner-credential-service.js";
+import { OwnerCredentialService, type LaunchControllerFacts } from "../node-access/services/owner-credential-service.js";
+import { readComputerName } from "../remote-access/services/computer-name.js";
 import { SetupCodeService } from "../node-access/services/setup-code-service.js";
 import { OwnerCredentialStore } from "../node-access/stores/owner-credential-store.js";
 import { getNodeNetworkService } from "../remote-access/services/node-network-service.js";
@@ -55,12 +56,26 @@ const hostOf = (baseUrl: string): string | null => {
   }
 };
 
+/** When this process started: "since" of the launch credential only for a node with no identity creation time. */
+const PROCESS_STARTED_AT = new Date(Date.now() - process.uptime() * 1000).toISOString();
+
+/**
+ * The launch credential in "Controlled by" (autobyteus-661 REQ-022, the Solution Designer's choice (a)): this node's
+ * name, since this node's identity was created (its stored `createdAt`), so it does not move at each app start.
+ */
+const launchController = async (): Promise<LaunchControllerFacts> => ({
+  desktopName: await readComputerName(),
+  since: (await getNodeIdentityService().getCreatedAt().catch(() => null)) ?? PROCESS_STARTED_AT,
+});
+
 export type NodeAccess = Readonly<{
   gate: NodeAccessGate;
   ownerCredentials: OwnerCredentialService;
   setupCodes: SetupCodeService;
   /** autobyteus-661: access codes (a setup code with this node's ID and reachable address). */
   accessCodes: AccessCodeService;
+  /** autobyteus-661 REQ-022: the launch credential as "Controlled by" lists it. */
+  launchController(): Promise<LaunchControllerFacts>;
   mcpGatewayTokens: McpGatewayTokenService;
   mcpGatewayAccess: McpGatewayAccessGate;
   /** Closes the local control socket and stops the admission refresh. */
@@ -115,6 +130,7 @@ export const startNodeAccess = async (input: Readonly<{
     ownerCredentials,
     setupCodes,
     accessCodes,
+    launchController,
     mcpGatewayTokens,
     mcpGatewayAccess: new McpGatewayAccessGate(admission, mcpGatewayTokens),
     close,

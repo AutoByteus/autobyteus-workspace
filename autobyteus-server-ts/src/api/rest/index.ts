@@ -36,7 +36,7 @@ export async function registerRestRoutes(
   dependencies: {
     lifecycleReadiness: ApplicationPlatformLifecycleReadiness;
     application: ApplicationPlatformRestContracts;
-    nodeAccess: Pick<NodeAccess, "setupCodes" | "accessCodes" | "ownerCredentials" | "mcpGatewayTokens">;
+    nodeAccess: Pick<NodeAccess, "setupCodes" | "accessCodes" | "ownerCredentials" | "launchController" | "mcpGatewayTokens">;
     /** The studio's remote collaboration, behind `/rest/remote/*` (autobyteus-500 FU-011). */
     remoteCollaboration: RemoteCollaborationServices;
     /** autobyteus-661: the private network's routes (`/rest/remote/info`, `/rest/private-network/relay`); a host without one has none. */

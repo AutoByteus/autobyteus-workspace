@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import type { OwnerCredentialService } from "../../node-access/services/owner-credential-service.js";
+import type { LaunchControllerFacts, OwnerCredentialService } from "../../node-access/services/owner-credential-service.js";
+import { getClientIdentity } from "../security/node-access-gate.js";
 import { SetupCodeInvalidError, type SetupCodeService } from "../../node-access/services/setup-code-service.js";
 import { NoReachableAddressError, type AccessCodeService } from "../../node-access/services/access-code-service.js";
 
@@ -7,6 +8,8 @@ export type NodeAccessRouteServices = Readonly<{
   setupCodes: SetupCodeService;
   accessCodes: AccessCodeService;
   ownerCredentials: OwnerCredentialService;
+  /** The launch credential's "Controlled by" entry: this node's name, and since when its identity exists (REQ-022). */
+  launchController(): Promise<LaunchControllerFacts>;
 }>;
 
 /**
@@ -42,7 +45,12 @@ export async function registerNodeAccessRoutes(app: FastifyInstance, services: N
     }
   });
 
-  app.get("/node-access/owner-credentials", async () => ({ credentials: await services.ownerCredentials.list() }));
+  // autobyteus-661 REQ-022 (Controlled by): the caller's own entry is `current`; the launch credential is listed for its holder.
+  app.get("/node-access/owner-credentials", async (request) => {
+    const identity = getClientIdentity(request);
+    const caller = identity?.kind === "owner" ? identity.credentialId : null;
+    return { credentials: await services.ownerCredentials.controllers(caller, () => services.launchController()) };
+  });
 
   app.delete<{ Params: { credentialId: string } }>("/node-access/owner-credentials/:credentialId", async (request, reply) => {
     if (!(await services.ownerCredentials.revoke(request.params.credentialId))) {
