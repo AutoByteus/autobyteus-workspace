@@ -1,0 +1,9 @@
+# live monitor suite (final file), env -i PATH HOME USER LOGNAME TMPDIR RUN_CLAUDE_E2E=1 CLAUDE_MONITOR_E2E_EVIDENCE_DIR=<dir>; HEAD 395fb1d2fa + my MON-03/harness change; load ~280
+ ✓ tests/e2e/runtime/claude-monitor-tool.e2e.test.ts (6 tests) 69956ms
+     ✓ MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude)  14277ms
+     ✓ MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (sdk-bundled-claude)  16335ms
+     ✓ MON-02: TaskStop stops a running monitor, and the task shows stopped (path-claude)  6817ms
+     ✓ MON-02: TaskStop stops a running monitor, and the task shows stopped (sdk-bundled-claude)  8224ms
+     ✓ MON-03: with auto-execute off, Monitor and TaskStop ask for approval first, as Bash does (path-claude)  12252ms
+     ✓ MON-03: with auto-execute off, Monitor and TaskStop ask for approval first, as Bash does (sdk-bundled-claude)  12050ms
+      Tests  6 passed (6)

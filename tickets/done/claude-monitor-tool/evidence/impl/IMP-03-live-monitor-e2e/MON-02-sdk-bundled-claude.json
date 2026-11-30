@@ -1,0 +1,102 @@
+{
+  "offeredTools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Monitor",
+    "NotebookEdit",
+    "Read",
+    "Skill",
+    "TaskStop",
+    "WebFetch",
+    "WebSearch",
+    "Write",
+    "mcp__autobyteus_agent_tools__search_memory",
+    "mcp__claude_ai_Claude_Docs__batch",
+    "mcp__claude_ai_Claude_Docs__create",
+    "mcp__claude_ai_Claude_Docs__delete",
+    "mcp__claude_ai_Claude_Docs__export",
+    "mcp__claude_ai_Claude_Docs__guide",
+    "mcp__claude_ai_Claude_Docs__query",
+    "mcp__claude_ai_Claude_Docs__read",
+    "mcp__claude_ai_Claude_Docs__update"
+  ],
+  "toolCalls": [
+    {
+      "tool": "Monitor",
+      "arguments": {
+        "command": "while true; do sleep 60; echo MON02_abd30129 beat; done",
+        "description": "heartbeat",
+        "timeout_ms": 1800000
+      }
+    },
+    {
+      "tool": "TaskStop",
+      "arguments": {
+        "task_id": "ba616jdrv"
+      }
+    }
+  ],
+  "taskSnapshots": [
+    {
+      "task_id": "ba616jdrv",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": null,
+      "status": "running",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:51:08.391Z"
+    },
+    {
+      "task_id": "ba616jdrv",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": "while true; do sleep 60; echo MON02_abd30129 beat; done",
+      "status": "running",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:51:08.391Z"
+    },
+    {
+      "task_id": "ba616jdrv",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": "while true; do sleep 60; echo MON02_abd30129 beat; done",
+      "status": "stopped",
+      "summary": null,
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:51:08.391Z"
+    },
+    {
+      "task_id": "ba616jdrv",
+      "kind": "shell",
+      "description": "heartbeat",
+      "command": "while true; do sleep 60; echo MON02_abd30129 beat; done",
+      "status": "stopped",
+      "summary": "heartbeat",
+      "end_reason": null,
+      "exit_code": null,
+      "started_at": "2026-11-30T15:51:08.391Z"
+    }
+  ],
+  "runningCounts": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0
+  ],
+  "notices": [],
+  "turnsCompleted": 2,
+  "toolFailures": [],
+  "assistantText": "STARTEDSTOPPED"
+}

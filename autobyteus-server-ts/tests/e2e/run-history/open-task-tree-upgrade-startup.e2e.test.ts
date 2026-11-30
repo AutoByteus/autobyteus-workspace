@@ -193,7 +193,11 @@ suite("A top run's tree is built from its open Tasks: upgrade, start, load, save
       const stored = await readJson(treeFile(memory, r)).catch(() => null);
       if (r.kind === "agent") expect(stored, "no standalone collaboration tree file (461 §6)").toBeNull();
       else expect(localEntries(stored), `${r.kind} tree file`).toEqual([]);
-      for (const id of [run.rc, run.ro, run.rg]) expect((await readJson(ownFile(memory, id))).delegatedFrom.delegatingRun.runId, `${id} own file`).toBe(r.rootId);
+      // The delegating run is the sender's own run: the standalone run, the Team run, or for an Org the unit run that holds
+      // the Manager, its direct agent (docs/modules/agent_orgs.md "Delegation": a delegation by a unit's agent names the
+      // unit run; units own their runs since 20261122_agent_org_units_own_runs_v1; autobyteus-546 A2).
+      const delegatingRunId = r.kind === "org" ? r.managerRunId : r.rootId;
+      for (const id of [run.rc, run.ro, run.rg]) expect((await readJson(ownFile(memory, id))).delegatedFrom.delegatingRun.runId, `${id} own file`).toBe(delegatingRunId);
     }
     // AC-011 (server): each Manager's Team tab keeps its message to the closed run, named as before the closure.
     for (const r of roots) {

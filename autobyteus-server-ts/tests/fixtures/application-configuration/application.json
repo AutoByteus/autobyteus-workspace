@@ -1,0 +1,18 @@
+{
+  "manifestVersion": "5",
+  "id": "configuration-probe",
+  "name": "Configuration Probe",
+  "description": "Test fixture (autobyteus-37): declares every configuration field kind; its backend uses them and, on purpose, mishandles the resolved secret.",
+  "ui": { "entryHtml": "ui/index.html", "frontendSdkContractVersion": "6" },
+  "backend": { "bundleManifest": "backend/bundle.json" },
+  "configurationFields": [
+    { "key": "greeting", "label": "Greeting", "kind": "text", "default": "hello", "maxLength": 40 },
+    { "key": "draftTone", "label": "Draft tone", "kind": "choice", "default": "friendly",
+      "options": [{ "value": "friendly", "label": "Friendly" }, { "value": "direct", "label": "Direct" }] },
+    { "key": "platforms", "label": "Platforms", "kind": "multiChoice", "default": ["reddit"],
+      "options": [{ "value": "reddit", "label": "Reddit" }, { "value": "hackernews", "label": "Hacker News" }] },
+    { "key": "maxLeads", "label": "Maximum leads", "kind": "number", "integer": true, "min": 1, "max": 50, "default": 10 },
+    { "key": "verbose", "label": "Verbose", "kind": "boolean", "default": false },
+    { "key": "apiKey", "label": "API key", "kind": "secret" }
+  ]
+}

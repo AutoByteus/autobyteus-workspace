@@ -125,6 +125,7 @@ await context.agentExecution.sendInput({
 - `agentToolHandlers` must exactly match the v5 manifest's declared
   `agentTools[]` names. Agent tools are not an eighth backend exposure flag;
   they are invoked only through the application-scoped execution capability.
+- `application.json` may declare `configurationFields[]`; every handler and hook reads them with `context.configuration.read()` and resolves a secret at the moment of use with `await context.configuration.resolveSecret("key")` (an `ApplicationSecret`: `reveal()` gives the value; it renders as `<redacted-secret>` otherwise). Secrets are stored only in the platform vault, and the worker redacts exact occurrences of a resolved value in everything it writes. Agents use secrets only through application-owned agent tools. See `docs/custom-application-development.md`. `ApplicationConfigurationError` (with `code`) is exported for catching `NOT_DECLARED`, `NOT_SET` and `VAULT_UNAVAILABLE`.
 - Exposed handlers must not exceed the bundle manifest’s `supportedExposures` flags.
 - Optional `webSocketRoutes` require the bundle manifest's `webSockets` exposure flag and remain separate from standard agent communication.
 - `backend/bundle.json` declares the backend entry module plus optional migrations/assets directories.

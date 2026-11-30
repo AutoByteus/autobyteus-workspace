@@ -1,0 +1,356 @@
+# vitest run <the 17 failing files of API-04> --testTimeout=120000 --no-watch
+# commit: 134e23127a; Linux aarch64, Node v22.23.5, root; 2026-11-30T17:32:34Z; case API-04r (cause isolation: same files, long timeout, quiet host)
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:2342) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2505) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2639) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2725) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3376) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /tmp/autobyteus-config-cglQbA
+Config file path: /tmp/autobyteus-config-cglQbA/.env
+Loading environment from: /tmp/autobyteus-config-cglQbA/.env
+◇ injected env (3) from ../../../../../../../tmp/autobyteus-config-cglQbA/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+APP DATA DIRECTORY: /tmp/autobyteus-config-cglQbA
+DB DIRECTORY: /tmp/autobyteus-config-cglQbA/db
+LOGS DIRECTORY: /tmp/autobyteus-config-cglQbA/logs
+DOWNLOAD DIRECTORY: /tmp/autobyteus-config-cglQbA/download
+MEMORY DIRECTORY: /tmp/autobyteus-config-cglQbA/memory
+============================================================
+
+ ❯ tests/unit/config/app-config.test.ts (39 tests | 1 failed) 641ms
+     × keeps the retired key inert in-session when its persisted file is read-only 23ms
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts (22 tests | 6 failed | 1 skipped) 473ms
+     × asks once per quiet period after added or removed folders, however many there are 16ms
+     × re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 43ms
+     × repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 29ms
+     × allows another repair after a folder is added or removed 13ms
+     × does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts 19ms
+     × drops the request of a watch that was re-armed and asks again for the new watch 24ms
+(node:3508) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 103ms
+     × does not block population: other packages, admission and Teams stay available 48ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 52ms
+5:36:05 PM [vite] (client) warning: Module "node:path" has been externalized for browser compatibility, imported by "/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/setup/test-environment-isolation.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+  Plugin: vite:resolve
+5:36:05 PM [vite] (client) warning: Module "node:url" has been externalized for browser compatibility, imported by "/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/setup/test-environment-isolation.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+  Plugin: vite:resolve
+ ❯ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts (0 test)
+ ❯ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once per quiet period after added or removed folders, however many there are
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:421:33
+    419|     watch.emit("ready");
+    420|     await advance(100);
+    421|     expect(recorded.reconciles).toHaveLength(1);
+       |                                 ^
+    422|
+    423|     for (let index = 0; index < 25; index += 1) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:532:21
+    530|
+    531|     await catchUp(watches[0]!);
+    532|     expect(watches).toHaveLength(2);
+       |                     ^
+    533|     expect(watches[0]!.close).toHaveBeenCalled();
+    534|     expect(recorded.roots).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:559:21
+    557|
+    558|     await catchUp(watches[0]!);
+    559|     expect(watches).toHaveLength(2);
+       |                     ^
+    560|     watches[1]!.watched = watching(rootPath);
+    561|     await catchUp(watches[1]!);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:574:21
+    572|     watches[0]!.watched = watching(rootPath);
+    573|     await catchUp(watches[0]!);
+    574|     expect(watches).toHaveLength(2);
+       |                     ^
+    575|     watches[1]!.watched = watching(rootPath);
+    576|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts
+AssertionError: expected [] to deeply equal [ '/tmp/apar-monitor-3bSSr8/pkg' ]
+
+- Expected
++ Received
+
+- [
+-   "/tmp/apar-monitor-3bSSr8/pkg",
+- ]
++ []
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:594:33
+    592|     await catchUp(watches[0]!);
+    593|     expect(watches).toHaveLength(1);
+    594|     expect(recorded.reconciles).toEqual([rootPath]);
+       |                                 ^
+    595|   });
+    596|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > drops the request of a watch that was re-armed and asks again for the new watch
+AssertionError: expected [] to deeply equal [ '/tmp/apar-monitor-MUGCRy/pkg' ]
+
+- Expected
++ Received
+
+- [
+-   "/tmp/apar-monitor-MUGCRy/pkg",
+- ]
++ []
+
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:632:33
+    630|     watches[1]!.emit("ready");
+    631|     await advance(PACKAGE_CATCH_UP_DELAY_MS);
+    632|     expect(recorded.reconciles).toEqual([rootPath]);
+       |                                 ^
+    633|   });
+    634| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+
+- Expected
++ Received
+
+  [
+    "alpha",
++   "ext",
+  ]
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:55:97
+     53|   it("does not block population: other packages, admission and Teams s…
+     54|     await chmod(0o000);
+     55|     expect((await services.agents.getAllAgentDefinitions()).map((defin…
+       |                                                                                                 ^
+     56|     await expect(services.admission.scan()).resolves.toBeDefined();
+     57|     expect((await services.admission.requireAvailable("agent_team", "c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AssertionError: expected null to match object { …(3) }
+
+- Expected:
+{
+  "code": "DEFINITION_SOURCE_UNAVAILABLE",
+  "packageRoot": "/tmp/apar-unreadable-mKKwwZ/external",
+  "reason": StringContaining "could not be read",
+}
+
++ Received:
+null
+
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:66:55
+     64|
+     65|     expect((await services.agents.getAgentDefinitionById("ext"))?.name…
+     66|     expect(await services.agents.getLoadIssue("ext")).toMatchObject({
+       |                                                       ^
+     67|       code: "DEFINITION_SOURCE_UNAVAILABLE",
+     68|       packageRoot: external,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+
+- Expected
++ Received
+
+- AUTOBYTEUS_STREAM_PARSER=json
++ AUTOBYTEUS_SERVER_HOST=http://localhost:8000
++ UNRELATED_SETTING=preserved
++
+
+ ❯ tests/unit/config/app-config.test.ts:426:57
+    424|     expect(process.env.AUTOBYTEUS_STREAM_PARSER).toBeUndefined();
+    425|     expect(config.get("UNRELATED_SETTING")).toBe("preserved");
+    426|     expect(await fsPromises.readFile(envPath, "utf-8")).toContain("AUT…
+       |                                                         ^
+    427|
+    428|     await fsPromises.chmod(envPath, 0o600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+
+ Test Files  5 failed | 12 passed (17)
+      Tests  9 failed | 161 passed | 1 skipped (171)
+   Start at  17:32:36
+   Duration  216.34s (transform 22.46s, setup 2.01s, import 42.28s, tests 141.35s, environment 14.41s)
+

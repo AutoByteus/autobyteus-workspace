@@ -22,6 +22,10 @@ Shows Applications as a first-class top-level module, resolves whether the modul
 - `components/applications/setup/ApplicationAgentLaunchProfileEditor.vue`
 - `components/applications/setup/ApplicationTeamLaunchProfileEditor.vue`
 - `components/applications/setup/ApplicationWorkspaceRootSelector.vue`
+- `components/applications/setup/ApplicationConfigurationSection.vue`
+- `components/applications/setup/ApplicationConfigurationFieldInput.vue`
+- `composables/useApplicationConfiguration.ts`
+- `utils/application/applicationRestClient.ts`
 - `utils/application/applicationAssetUrl.ts`
 - `utils/application/applicationHostTransport.ts`
 - `utils/application/applicationLaunchDescriptor.ts`
@@ -148,6 +152,25 @@ Changing the selected resource requests a no-write preview before save. A saved
 override that becomes invalid stays visible with issue detail and cannot launch;
 the server does not silently repair or delete it. Explicit reset deletes only
 the Studio override, revealing the package baseline again.
+
+### Application settings (autobyteus-37)
+
+An application may declare its own configuration fields (`configurationFields[]` in `application.json`). The panel shows them in a
+"Settings" section (`ApplicationConfigurationSection.vue` and `ApplicationConfigurationFieldInput.vue`), after the slots, in both
+the pre-entry page and the in-app Configure panel (`presentation: 'page' | 'panel'`). An application with settings but no slots shows only
+that section; an application with neither keeps the "no host-managed launch setup" empty state and an unchanged gate.
+
+- `useApplicationConfiguration.ts` loads the value-free view from `GET /rest/applications/:id/configuration`, keeps one draft per field
+  (text, number, boolean, choice, multi-choice, secret), turns edits into sparse `changes[]` (`SET_VALUE`, `SET_SECRET`, `CLEAR`), validates
+  them with the shared `validateApplicationConfigurationValue` before saving (the server stays authoritative), saves with one `PUT`, and
+  adopts the returned view. Its `gateInput` feeds `buildLaunchSetupGateState`.
+- A secret is shown only as `Set`, `Not set` or `Vault unavailable`, with Set/Replace and Remove. The typed value lives only in the
+  field's draft (a password input), is sent only in the `PUT` body, and is dropped when the save succeeds or the user cancels. It is never
+  prefilled, never kept in a store or in browser storage, and never returned by the server.
+- Entry is blocked (reason shown) while the configuration loads or saves, while settings edits are unsaved, while the load or save failed,
+  and while the saved configuration is not ready (a required field without a valid value, an invalid saved value after a package
+  update, a required secret that is not set or cannot be read). Slot readiness gates as before.
+- `applicationRestClient.ts` holds the authorized JSON request helper that the panel and the composable share.
 
 The launch-configuration editors do not expose a skill-access selector; runtime
 skill exposure remains the configured skills on the selected agent definition,

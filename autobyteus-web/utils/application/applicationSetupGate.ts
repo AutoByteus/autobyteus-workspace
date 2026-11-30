@@ -9,6 +9,18 @@ import type {
 } from '~/utils/application/applicationLaunchProfile'
 import { hasUnsavedDraftChanges } from '~/utils/application/applicationLaunchProfile'
 
+/** What the entry gate needs of the application's own configuration (autobyteus-37). */
+export type ApplicationConfigurationGateInput = {
+  loading: boolean
+  loadError: string | null
+  saving: boolean
+  saveError: string | null
+  /** Unsaved edits. */
+  dirty: boolean
+  /** The first readiness issue of the saved configuration (the entry gate's reason), when not ready. */
+  blockingReason: string | null
+}
+
 export type ApplicationLaunchSetupGateState = {
   phase: 'loading' | 'error' | 'ready'
   isLaunchReady: boolean
@@ -24,9 +36,11 @@ export const buildLaunchSetupGateState = (input: {
   slotReadinessByKey: Record<string, ApplicationSlotEditorReadiness>
   savingSlotKeys: string[]
   saveErrors: Record<string, string | null>
+  /** The application's own configuration (autobyteus-37); empty and ready for an application without fields. */
+  configuration: ApplicationConfigurationGateInput
   t: ApplicationLaunchSetupTranslate
 }): ApplicationLaunchSetupGateState => {
-  if (input.loading) {
+  if (input.loading || input.configuration.loading) {
     return {
       phase: 'loading',
       isLaunchReady: false,
@@ -34,15 +48,16 @@ export const buildLaunchSetupGateState = (input: {
     }
   }
 
-  if (input.loadError) {
+  const loadError = input.loadError ?? input.configuration.loadError
+  if (loadError) {
     return {
       phase: 'error',
       isLaunchReady: false,
-      blockingReason: input.loadError,
+      blockingReason: loadError,
     }
   }
 
-  if (input.savingSlotKeys.length > 0) {
+  if (input.savingSlotKeys.length > 0 || input.configuration.saving) {
     return {
       phase: 'loading',
       isLaunchReady: false,
@@ -50,7 +65,8 @@ export const buildLaunchSetupGateState = (input: {
     }
   }
 
-  const saveFailure = Object.values(input.saveErrors).find((value) => typeof value === 'string' && value.trim().length > 0)
+  const saveFailure = [...Object.values(input.saveErrors), input.configuration.saveError]
+    .find((value) => typeof value === 'string' && value.trim().length > 0)
   if (saveFailure) {
     return {
       phase: 'error',
@@ -65,6 +81,22 @@ export const buildLaunchSetupGateState = (input: {
       phase: 'ready',
       isLaunchReady: false,
       blockingReason: input.t('applications.components.applications.ApplicationLaunchSetupPanel.saveOrResetChangesBeforeEntry'),
+    }
+  }
+
+  if (input.configuration.dirty) {
+    return {
+      phase: 'ready',
+      isLaunchReady: false,
+      blockingReason: input.t('applications.components.applications.ApplicationConfigurationSection.saveOrResetBeforeEntry'),
+    }
+  }
+
+  if (input.configuration.blockingReason) {
+    return {
+      phase: 'ready',
+      isLaunchReady: false,
+      blockingReason: input.configuration.blockingReason,
     }
   }
 

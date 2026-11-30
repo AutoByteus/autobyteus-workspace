@@ -541,6 +541,13 @@ latest|beta`, a new image), update a Docker node's server in place
 (`autobyteus-docker update`, the release's server package; see
 `autobyteus-server-ts/docker/README.md`), or use the desktop auto-updater.
 
+The public launcher scripts (`scripts/public/docker/`) are not part of a release.
+`autobyteus-docker install` downloads them from the `personal` branch
+(`https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker`),
+so finalizing a change to them on `personal` publishes it at once, with no tag. An
+installed launcher is a local copy: users get the change by running the install command
+again, which downloads every module over the installed copy.
+
 ## Workflow Reference
 
 What the release workflows build, validate and need.

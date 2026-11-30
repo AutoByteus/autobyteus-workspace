@@ -7,6 +7,7 @@ import { execFile, spawn, type ChildProcess } from "node:child_process";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { faithfulUpgradeLedger, migrationsFrom, migrationsOfStartUnderTest } from "./helpers/faithful-upgrade-ledger.js";
 
 // autobyteus-260 REQ-005, AC-004, QR-002: released Project Tasks get their title at startup, through the actual built
 // Studio entrypoint (`dist/app.js`), the repository migration runner and ledger, the per-Project store, GraphQL and the
@@ -112,6 +113,18 @@ describe("released Project Tasks get titles at the actual startup (autobyteus-26
     root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "project-task-titles-startup-")));
     await fs.mkdir(path.join(root, "home")); await fs.mkdir(path.join(root, "db"));
     await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+    // The ledger of an install of the release before keys-v1 (TESTING.md, autobyteus-619; autobyteus-546 A10): every earlier
+    // migration recorded; keys-v1, the titles migration and every later one run on the start under test.
+    const install = await faithfulUpgradeLedger({
+      databaseFile: path.join(root, "db", "production.db"),
+      firstStart: async () => {
+        const fresh = await studio();
+        const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
+        await stop(fresh.child);
+        return ids;
+      },
+      neverRan: migrationsFrom(KEYS),
+    });
     const projects = path.join(root, "projects");
     const taskFile = (projectId: string, taskId: string) => path.join(projects, projectId, "tasks", taskId, "task.json");
     const at = (minute: number) => `2026-10-20T08:${String(minute).padStart(2, "0")}:00.000Z`;
@@ -151,6 +164,8 @@ describe("released Project Tasks get titles at the actual startup (autobyteus-26
       adHoc: await snapshot(path.join(root, "ad-hoc-tasks")) };
 
     const first = await studio();
+    console.log(`project-task titles: the migrations that ran on the start under test\n${migrationsOfStartUnderTest(install,
+      (await first.gql("{getAppDataMigrations{migrationId status attempts}}")).getAppDataMigrations)}`);
     expect(await first.ledger(KEYS)).toMatchObject({ status: "SUCCEEDED" });
     const titles = await first.ledger(TITLES);
     // The Task with a blank description and the invalid file are reported and left unchanged.

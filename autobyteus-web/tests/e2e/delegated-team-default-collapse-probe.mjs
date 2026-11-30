@@ -21,6 +21,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { asTaskExecutions, readRunTree } from './fixtures/run-tree.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -137,15 +138,13 @@ const inputFor = async (id) => {
 const childProjection = async (host, _address, run) => {
   const own = await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: run }).catch(() => null);
   if (own?.getRunProjection) return own.getRunProjection.conversation;
-  const view = (await gql('query($id:String!){agentRunCollaboration(runId:$id)}', { id: host })).agentRunCollaboration;
-  const teams = [];
-  const visit = (tasks) => { for (const task of tasks ?? []) if (task.teamRunId) { teams.push(task); visit(task.taskExecutions); } };
-  visit(view?.execution_tree?.taskExecutions);
+  // Every delegated Team of the run, at any depth, from its tree (`runTree`; the view carries its own parts only,
+  // autobyteus-461 SR-084; autobyteus-546 A12).
+  const teams = asTaskExecutions(await readRunTree(gql, 'agent', host)).taskExecutions.filter((task) => task.teamRunId);
   const team = teams.find((task) => task.members.some((member) => member.agentRunId === run));
   if (!team) throw new Error(`No delegated run of '${host}' has the agent run '${run}'.`);
   return (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: team.teamRunId, a: run })).getTeamMemberRunProjection.conversation;
 };
-const viewFor = async (id) => (await gql('query($id:String!){agentRunCollaboration(runId:$id)}', { id })).agentRunCollaboration.root_agent;
 const projection = async (id) => (await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id })).getRunProjection.conversation;
 const tasksFor = async (id) => (await gql('query($id:String!){projectTasks(projectId:$id){taskId description status root {kind teamRunId ingressAgentRunId delegatingRun{kind runId} start status closed}}}', { id })).projectTasks;
 const terminate = async (id) => {
@@ -186,8 +185,7 @@ const seed = async () => {
   const otherTaskId = await task('Other host same address');
   sendOther(callTool('delegate_task', { recipient_address: '/software_engineering_team_probe', task_id: otherTaskId }));
   await until('other host task assigned', async () => (await tasksFor(projectId)).find(t => t.taskId === otherTaskId)?.root?.start === 'started', 90000);
-  const initial = await viewFor(hostId);
-  const teams = initial.execution_tree.taskExecutions.filter(t => t.teamRunId);
+  const teams = asTaskExecutions(await readRunTree(gql, 'agent', hostId)).taskExecutions.filter(t => t.teamRunId);
   assert(teams.length === 7, 'Representative workload must be seven six-member Teams', teams);
   assert(teams.every(t => t.members.length === 6), 'Expected six members per Team');
   for (const copy of [2, 3]) {
@@ -197,7 +195,7 @@ const seed = async () => {
   }
   await terminate(hostId); await terminate(otherHostId);
   for (const socket of sockets) socket.close();
-  return { hostId, otherHostId, projectId, managerId, teamId, lateTeamId, taskIds, otherTaskId, teams, task, initial };
+  return { hostId, otherHostId, projectId, managerId, teamId, lateTeamId, taskIds, otherTaskId, teams, task };
 };
 
 const rowBase = '[data-test="workspace-team-transient-execution-row"]:not([aria-hidden="true"])';
@@ -208,13 +206,27 @@ const teamRow = (page, team) => teamsOf(page).filter({ has: page.locator(`[data-
 const memberRow = (page, id) => treeOf(page).locator(`${rowBase}[data-agent-run-id="${id}"]`);
 const storeState = async (page) => page.evaluate((id) => {
   const stores = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s;
+  const treeRows = stores.get('runTree')?.rowsOf({ kind: 'agent', runId: id }) ?? [];
+  /** The rows under the run that show: every Team above them is expanded (the old `taskRows`). */
+  const visibleTreeRows = (c, rows, runId) => {
+    const byKey = new Map(rows.map(r => [r.key, r]));
+    const shown = (r) => { for (let p = byKey.get(r.parentKey); p; p = byKey.get(p.parentKey)) if (p.kind === 'team' && !c.isTreeRowExpanded(runId, p)) return false; return true; };
+    return rows.filter(r => r.parentKey !== null && shown(r));
+  };
   const c = stores.get('agentRunCollaboration'), target = stores.get('activeContext')?.activeWorkspaceTarget;
   return { selected: stores.get('agentSelection')?.selectedRunId, child: c?.selectedChild(id), target: target?.agentRunId ?? target?.context.state.runId,
     conversationId: target?.context.state.conversation.id, messageCount: target?.context.state.conversation.messages.length,
     error: c?.errors[id], phase: c?.contextFor(id)?.phase,
-    teams: c?.contextFor(id) ? [...c.contextFor(id).index.teams.keys()].map(t => ({ id: t, expanded: c.isTaskTeamExpanded(id, t) })) : [],
-    children: c?.contextFor(id)?.listAgentContextEntries().map(e => ({ id: e.agentRunId, status: e.context.state.currentStatus, messageCount: e.context.state.conversation.messages.length })),
-    rows: c?.taskRows(id).length };
+    // The run's tree is the run-tree store's rows since autobyteus-461; a Team row's disclosure is the collaboration
+    // store's `isTreeRowExpanded`; a member's context is its Team's (autobyteus-546 A12).
+    teams: treeRows.filter(r => r.kind === 'team').map(r => ({ id: r.openTarget?.runId ?? r.statusIds?.[0], expanded: c.isTreeRowExpanded(id, r) })),
+    children: treeRows.filter(r => r.kind === 'team_member').map(r => {
+      const agentRunId = r.openTarget?.agentRunId ?? r.statusIds?.[0];
+      const parent = treeRows.find(t => t.key === r.parentKey);
+      const context = stores.get('agentTeamContexts')?.getTeamContextById(parent?.openTarget?.runId ?? parent?.statusIds?.[0])?.view.getAgentContext(agentRunId);
+      return { id: agentRunId, status: context?.state.currentStatus, messageCount: context?.state.conversation.messages.length };
+    }),
+    rows: visibleTreeRows(c, treeRows, id).length };
 }, setup.hostId);
 const untilRows = (page, n) => until(`${n} actionable rows`, async () => (await rowsOf(page).count()) === n, 60000);
 const push = async (page, to) => {
@@ -398,7 +410,11 @@ try {
       await team.locator('[data-test="workspace-team-transient-disclosure"]').click(); await untilRows(page, 7);
       await team.focus(); await page.keyboard.press('Enter'); await untilRows(page, 13);
       assert((await storeState(page)).target === task.root.ingressAgentRunId, 'Enter did not select exact coordinator');
-      await page.keyboard.press('Space'); await untilRows(page, 7);
+      // Space activates the row as Enter and a click do (`WorkspaceDelegatedRunRow` `activateRow`): it opens a collapsed
+      // Team and selects it, and never collapses; only the disclosure button toggles (autobyteus-546 A12).
+      await page.keyboard.press('Space'); await untilRows(page, 13);
+      assert((await storeState(page)).target === task.root.ingressAgentRunId, 'Space did not keep the exact coordinator');
+      await team.locator('[data-test="workspace-team-transient-disclosure"]').click(); await untilRows(page, 7);
       await team.locator('[data-test="workspace-team-transient-disclosure"]').click(); await memberRow(page, member).click();
       assert(await page.locator('textarea').first().inputValue() === 'Unsent exact-copy draft', 'Copy draft lost');
       await team.locator('[data-test="workspace-team-transient-disclosure"]').click(); await shot('member'); return storeState(page);
@@ -407,8 +423,12 @@ try {
       await teamRow(page, task).locator('[data-test="workspace-team-transient-disclosure"]').click(); await untilRows(page, 13);
       await runRow().click(); assert((await storeState(page)).child === null, 'Host reselection not host'); await untilRows(page, 13);
       const other = await page.evaluate(id => {
-        const c = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('agentRunCollaboration');
-        return c.taskRows(id).length;
+        const stores = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s;
+        const c = stores.get('agentRunCollaboration'), rows = stores.get('runTree')?.rowsOf({ kind: 'agent', runId: id }) ?? [];
+        // The rows under the other host that show (a collapsed Team hides its members), from its run tree (autobyteus-546 A12).
+        const byKey = new Map(rows.map(r => [r.key, r]));
+        const shown = (r) => { for (let p = byKey.get(r.parentKey); p; p = byKey.get(p.parentKey)) if (p.kind === 'team' && !c.isTreeRowExpanded(id, p)) return false; return true; };
+        return rows.filter(r => r.parentKey !== null && shown(r)).length;
       }, setup.otherHostId);
       assert(other === 1, 'Disclosure leaked to same-address other host', { other });
       await prepareTree(); await runRow().click(); await untilRows(page, 7); return storeState(page);
@@ -463,7 +483,9 @@ try {
       send(callTool('update_task', { task_id: task.taskId, status: 'DONE' }));
       await until('closed Task absent and host target restored', async () => (await teamsOf(page).count()) === 8 && (await storeState(page)).child === null, 60000);
       assert((await tasksFor(setup.projectId)).find(t => t.taskId === task.taskId).status === 'DONE', 'Real Task not closed');
-      assert(frames.filter(f => f.kind === 'task_execution_started').length >= 2 && frames.some(f => f.kind === 'task_executions_closed'), 'Missing production WS lifecycle events', frames);
+      // The hub's stream announces its tree's changes (the late delegated Team, the closure) as `run_tree_changed` since
+      // autobyteus-461; the per-Task lifecycle events it sent before are gone (autobyteus-546 A12).
+      assert(frames.filter(f => f.kind === 'run_tree_changed').length >= 2, 'Missing production WS lifecycle events', frames);
       await shot('live-closure'); return { beforeReconnect, liveMember, afterClosure: await storeState(page), events: frames.filter(f => f.kind) };
     });
   }

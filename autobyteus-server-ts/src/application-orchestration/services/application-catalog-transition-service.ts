@@ -3,6 +3,7 @@ import type {
   ApplicationBundleService,
 } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationAgentToolCatalog } from "../../application-agent-tools/services/application-agent-tool-catalog.js";
+import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
 import type { ApplicationCatalogReconciliationService } from "../../application-platform/runtime/application-catalog-reconciliation-service.js";
 import type { ApplicationDefinitionRuntimeReadiness } from "../../application-platform/runtime/application-definition-runtime-readiness.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
@@ -41,6 +42,8 @@ export class ApplicationCatalogTransitionService {
       ApplicationStorageLifecycleService,
       "ensureRuntimeDirectoryPrepared"
     >;
+    /** The effect of a package removal on the applications' configuration secrets (autobyteus-37). */
+    configuration: Pick<ApplicationConfigurationService, "removeSecretsOfRemovedApplications">;
   }>) {}
 
   runPackageTransition<T>(mutation: ApplicationPackageCatalogMutation<T>): Promise<T> {
@@ -98,10 +101,11 @@ export class ApplicationCatalogTransitionService {
     }
 
     let appliedValue: T | undefined;
+    let removedApplicationIds: readonly string[] = [];
     try {
       appliedValue = await mutation.applyBeforeStage();
       const candidate = await this.dependencies.bundleService.stagePackageCatalog(packageId);
-      await this.commitAndRecover(token, candidate);
+      removedApplicationIds = await this.commitAndRecover(token, candidate);
     } catch (cause) {
       try {
         await mutation.rollbackSource(appliedValue, cause);
@@ -116,6 +120,11 @@ export class ApplicationCatalogTransitionService {
       }
       throw cause;
     }
+    // Only after the commit and its readiness have succeeded: a failure above rolls the removal back.
+    // It never throws, so it runs before the finalizer, which may.
+    if (mutation.kind === "remove") {
+      await this.dependencies.configuration.removeSecretsOfRemovedApplications(removedApplicationIds);
+    }
     await mutation.finalizeAfterCommit?.(appliedValue as T);
     return appliedValue as T;
   }
@@ -124,7 +133,7 @@ export class ApplicationCatalogTransitionService {
     token: ApplicationReentryParticipantToken,
     candidate: ApplicationBundleCatalogCandidate,
     recoveryOptions: Readonly<{ recoverPreviouslyInactive?: boolean }> = {},
-  ): Promise<void> {
+  ): Promise<readonly string[]> {
     const transitionPlan = buildApplicationCatalogTransitionPlan({
       oldApplicationIds: token.participants.map((participant) => participant.applicationId),
       candidate,
@@ -165,6 +174,7 @@ export class ApplicationCatalogTransitionService {
       recoveryOptions,
     );
     if (readinessFailure) throw readinessFailure;
+    return transitionPlan.removedApplicationIds;
   }
 
   private async requireAvailability(

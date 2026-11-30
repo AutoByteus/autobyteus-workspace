@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { afterEach, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
 // The stored runtime name of raw-trace manifests through the actual built Studio startup (`dist/app.js`):
 // the registered startup migration `20261030_raw_trace_manifest_runtime_names`, the repository migration runner
@@ -128,6 +129,21 @@ const studio = async () => {
   return { child, migration, records };
 };
 
+/**
+ * The ledger of an install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every
+ * earlier migration recorded, this one and every later one not. Made before the released data is placed.
+ */
+const faithfulInstall = () => faithfulUpgradeLedger({
+  databaseFile: path.join(root, "db", "production.db"),
+  firstStart: async () => {
+    const fresh = await studio();
+    const ids = (await fresh.records()).map((item) => item.migrationId as string);
+    await stop(fresh.child);
+    return ids;
+  },
+  neverRan: migrationsFrom(MIGRATION_ID),
+});
+
 afterEach(async () => {
   for (const child of children.splice(0)) await stop(child);
   logs.splice(0);
@@ -139,6 +155,7 @@ const newRoot = async (prefix: string) => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
   await fs.mkdir(path.join(root, "home"));
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+  await faithfulInstall();
 };
 
 describe("Stored runtime names of raw-trace manifests on startup (built Studio)", () => {

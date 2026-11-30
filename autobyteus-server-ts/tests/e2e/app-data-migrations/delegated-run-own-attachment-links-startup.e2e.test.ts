@@ -244,6 +244,10 @@ suite("Delegated runs' stored attachment links become their own links at the fir
     expect([...current.keys()].some((file) => file.includes(`${path.sep}${team}${path.sep}${leadRun}${path.sep}`)), "the lead's member trace").toBe(true);
     // A file the user removed: its link cannot be admitted (M-3 b) and stays as it is.
     await fs.rm(path.join(childFolder, "context_files", goneFiles[0]!.storedFilename));
+    // The data is this build's own, made through its APIs; only the stored attachment links (and the retired copies) are
+    // turned back to what the release held, so only the migrations that convert those are forgotten. A faithful ledger
+    // (`migrationsFrom`) would also mark every later migration as never run, over data this build already wrote in their
+    // shape, which no install holds (TESTING.md; autobyteus-546 A10).
     const deleteRows = (ids: string[]) => {
       const db = new DatabaseSync(path.join(root, "db", "production.db"));
       for (const id of ids) {

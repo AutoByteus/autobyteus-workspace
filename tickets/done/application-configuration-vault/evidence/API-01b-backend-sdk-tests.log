@@ -1,0 +1,19 @@
+# pnpm -C autobyteus-application-backend-sdk test
+# commit: 107f98e8b2 (code abefd291fd)
+# env: Linux aarch64, Node v22.23.5, root
+# date: 2026-11-30T15:38:21Z
+# case: API-01
+
+
+> @autobyteus/application-backend-sdk@0.1.0 test /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-application-backend-sdk
+> vitest run --no-watch
+
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-application-backend-sdk
+
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  15:38:22
+   Duration  959ms (transform 576ms, setup 0ms, import 723ms, tests 16ms, environment 0ms)
+

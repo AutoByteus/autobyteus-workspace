@@ -53,6 +53,10 @@ import { ApplicationAgentToolPayloadValidator } from "../../application-agent-to
 import { ApplicationAgentToolWorkerInvoker } from "../../application-agent-tools/services/application-agent-tool-worker-invoker.js";
 import { ApplicationAgentToolGateway } from "../../application-agent-tools/services/application-agent-tool-gateway.js";
 import { beginApplicationAgentToolCapabilityAssembly } from "../../application-agent-tools/services/application-agent-tool-capability.js";
+import { ApplicationConfigurationSecrets } from "../configuration/application-configuration-secrets.js";
+import { ApplicationConfigurationService } from "../configuration/application-configuration-service.js";
+import { ApplicationConfigurationValueStore } from "../configuration/application-configuration-value-store.js";
+import { getSecretVaultRuntime } from "../../secret-management/secret-vault-runtime.js";
 import { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 
 export type ApplicationPlatformBuildInput = Readonly<{
@@ -112,6 +116,12 @@ export const buildApplicationPlatformRuntime = (
   const bindingStore = new ApplicationRunBindingStore({ platformStateStore });
   const overrideStore = new ApplicationLaunchOverrideStore({ platformStateStore });
   const journalStore = new ApplicationExecutionEventJournalStore({ platformStateStore });
+  // Both hosts initialize the vault runtime before building this one; `requireService()` fails loudly if not.
+  const applicationConfiguration = new ApplicationConfigurationService({
+    bundleService: input.bundleService,
+    store: new ApplicationConfigurationValueStore({ platformStateStore }),
+    secrets: new ApplicationConfigurationSecrets(() => getSecretVaultRuntime().requireService()),
+  });
   const applicationAgentToolCatalog = new ApplicationAgentToolCatalog();
   const applicationAgentToolCallLifecycle = new ApplicationAgentToolCallLifecycle();
   const applicationAgentToolAssembly = beginApplicationAgentToolCapabilityAssembly(
@@ -180,6 +190,7 @@ export const buildApplicationPlatformRuntime = (
     applicationAgentToolCatalog,
     applicationAgentToolCallLifecycle,
     staticAdapterToolNames: input.staticAdapterToolNames,
+    applicationConfiguration,
     });
     const applicationAgentToolCapability = applicationAgentToolAssembly.complete(
       new ApplicationAgentToolGateway({
@@ -219,6 +230,7 @@ export const buildApplicationPlatformRuntime = (
       definitionReadiness: services.definitionRuntimeReadiness,
       availabilityService: services.availabilityService,
       storageLifecycleService,
+      configuration: applicationConfiguration,
     });
     const lifecycle = new ApplicationPlatformLifecycle({
       preparation: {
@@ -294,6 +306,10 @@ export const buildApplicationPlatformRuntime = (
             .upsertApplicationLaunchOverride.bind(services.orchestrationHostService),
           removeApplicationLaunchOverride: services.orchestrationHostService
             .removeApplicationLaunchOverride.bind(services.orchestrationHostService),
+        }),
+        configuration: Object.freeze({
+          getView: applicationConfiguration.getView.bind(applicationConfiguration),
+          saveChanges: applicationConfiguration.saveChanges.bind(applicationConfiguration),
         }),
       }),
       realtime: Object.freeze({

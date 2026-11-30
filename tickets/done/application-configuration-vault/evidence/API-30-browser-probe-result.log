@@ -1,0 +1,111 @@
+# pnpm -C autobyteus-web test:e2e:application-configuration -- --output-dir=/tmp/api-probe-final
+# commit: 844e43f8fa
+# env: Linux aarch64, Node v22.23.5, Chromium /usr/bin/chromium, root
+# date: 2026-11-30T18:48:01Z
+# case: API-30
+
+{
+  "startedAt": "2026-11-30T18:47:08.449Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "API-30a": {
+      "result": "Pass",
+      "labels": [
+        "Operator name",
+        "Greeting",
+        "Draft tone",
+        "Platforms",
+        "Maximum leads",
+        "Verbose",
+        "API key"
+      ],
+      "enterDisabled": true,
+      "reason": "Confirm launch setup before opening the app Operator name is required. Enter application"
+    },
+    "API-30b": {
+      "result": "Pass",
+      "rangeMessage": "Maximum leads must be at most 50.",
+      "saveDisabled": true
+    },
+    "API-30c-kinds": {
+      "result": "Pass",
+      "savedStates": {
+        "operator": "Ada Lovelace",
+        "greeting": "hello",
+        "draftTone": "direct",
+        "platforms": [
+          "reddit",
+          "hackernews"
+        ],
+        "maxLeads": 20,
+        "verbose": true
+      }
+    },
+    "API-30c": {
+      "result": "Pass",
+      "unsavedReason": "Confirm launch setup before opening the app Save or cancel the application settings changes before entering the application. Enter application",
+      "secretReason": "Confirm launch setup before opening the app API key is not set. Enter application",
+      "secretState": "Set",
+      "enterEnabled": true,
+      "passwordFieldType": "password"
+    },
+    "API-30d": {
+      "result": "Pass",
+      "fakeServiceReceivedExactValue": true
+    },
+    "API-30e": {
+      "result": "Pass",
+      "replacedValueUsedByBackend": true,
+      "removedState": "Not set"
+    },
+    "API-30f": {
+      "result": "Pass",
+      "responsesSeen": 1868,
+      "responsesHoldingSecret": [],
+      "requestsSeen": 1868,
+      "requestsHoldingSecret": [
+        "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d544f59417a752532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+        "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d544f59417a752532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+      ],
+      "domHoldsSecret": 0,
+      "storageHoldsSecret": 0,
+      "consoleHoldsSecret": 0,
+      "dataFilesSearched": 105,
+      "dataFilesHoldingSecret": []
+    }
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "frontend": "terminated:49118",
+    "backend": "terminated:49020",
+    "tempRoot": "removed"
+  },
+  "error": null,
+  "search": {
+    "responsesSeen": 1868,
+    "responsesHoldingSecret": [],
+    "requestsSeen": 1868,
+    "requestsHoldingSecret": [
+      "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d544f59417a752532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration",
+      "PUT /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466175746f6279746575732d6170702d636f6e6669672d70726f62652d544f59417a752532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration"
+    ],
+    "domHoldsSecret": 0,
+    "storageHoldsSecret": 0,
+    "consoleHoldsSecret": 0,
+    "dataFilesSearched": 105,
+    "dataFilesHoldingSecret": [],
+    "logFilesSearched": 75,
+    "logFilesHoldingSecret": 0,
+    "probeLogFilesHoldingSecret": 0
+  },
+  "isolation": {
+    "tempRoot": "/tmp/autobyteus-app-config-probe-TOYAzu",
+    "backendPort": 33509,
+    "frontendPort": 43327
+  },
+  "consoleLineCount": 14,
+  "finishedAt": "2026-11-30T18:47:42.975Z"
+}

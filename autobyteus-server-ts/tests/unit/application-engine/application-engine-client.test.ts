@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ApplicationConfigurationError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationEngineClient } from "../../../src/application-engine/runtime/application-engine-client.js";
 
 const createProcess = () => {
@@ -102,5 +103,23 @@ describe("ApplicationEngineClient", () => {
 
     harness.process.emit("error", new Error("worker spawn failed"));
     await expect(request).rejects.toThrow("Application worker process error");
+  });
+
+  it("answers a worker request that failed with a configuration error with its typed code", async () => {
+    const harness = createProcess();
+    const client = new ApplicationEngineClient();
+    client.attach(harness.process);
+    client.registerRequestHandler("invokeContextCapability", async () => {
+      throw new ApplicationConfigurationError("NOT_SET", "The secret is not set.");
+    });
+    const written: Record<string, unknown>[] = [];
+    harness.stdin.on("data", (chunk: Buffer) => {
+      for (const line of chunk.toString("utf8").split("\n").filter(Boolean)) written.push(JSON.parse(line));
+    });
+
+    writeResponse(harness.stdout, { id: "host:1", method: "invokeContextCapability", params: {} });
+
+    await vi.waitFor(() => expect(written).toHaveLength(1));
+    expect(written[0]).toEqual({ jsonrpc: "2.0", id: "host:1", error: { message: "The secret is not set.", code: "NOT_SET" } });
   });
 });

@@ -65,6 +65,10 @@ drops Vue's `inject()` warning, so such a call fails there without a hint.
 Renderer behavior that the phone (`/mobile`) also offers is proven on the phone bundle too: a case in
 `pnpm -C autobyteus-web test:e2e:mobile-shell` that performs the user's action there. A desktop probe
 or a dev server does not run the phone's routing or its production build.
+A new case there takes the ID `MSP-<ticket>-<n>` (for example `MSP-546-1`): the ticket number keeps the
+IDs of parallel tickets apart when their branches merge. Existing `MSP-<n>` IDs stay. The probe
+still refuses a duplicate ID before it starts (`tests/e2e/mobile-shell-case-ids.mjs`, checked by its
+spec).
 
 When testing a packaged desktop installer refusal, launch it graphically in a disposable guest.
 Verify that the dialog tells the user a safe next step, and check separately that the installed
@@ -201,7 +205,9 @@ or because Gradle's cache already holds a dependency the runner must download.
   file the longer hook limit (and only that file), so a file does not set its own. A test that
   waits for such an event, or starts or closes such a server, takes its wait limit and its other
   vitest timeouts from
-  `autobyteus-server-ts/tests/helpers/os-latency-under-load.ts` (a wait ends as soon as its
+  `autobyteus-server-ts/tests/helpers/os-latency-under-load.ts` (`OS_FILE_EVENT_WAIT_MS`,
+  `FILE_EVENT_TEST_TIMEOUT_MS`, and `SERVER_UNDER_FSEVENTS_LOAD_TEST_TIMEOUT_MS` for a test that
+  only waits for a watcher-running server's answers; a wait ends as soon as its
   condition holds, so a long limit does not slow a passing run) and never compares an event's
   elapsed time with a fixed bound; a test that proves an event does *not* happen keeps its own
   short quiet window, or writes a sentinel change after the ignored one and checks that nothing
@@ -209,6 +215,13 @@ or because Gradle's cache already holds a dependency the runner must download.
   that test's limit runs out, it labels the failure `ENVIRONMENT` (a raw `fs.watch` got no event
   either) or `INCONCLUSIVE` (a fresh stream got one): neither is a product verdict. Its proof is a
   run where the OS delivers events, such as Linux in a container from the worktree.
+  The label comes from `autobyteus-server-ts/tests/helpers/os-file-event-probe.ts`
+  (`labelFileEventTimeout`, `osDeliversFileEvents`); a test does not write its own.
+- **Derived episodic catalog.** `memory/episodic/` is derived data: the server rebuilds it at
+  start and drops a pending refresh at stop (autobyteus-546 DEC-002), so a file there can change
+  between a stop and the next start without any run changing. A suite that fingerprints
+  `memory/` to prove that nothing changed leaves `memory/episodic/` out (OT-2 in
+  `open-task-tree-upgrade-startup.e2e.test.ts`, `standalone-unreadable-tree-containment.e2e.test.ts`).
 - **Green server suites.** Server `test:unit`, `test:integration` and `typecheck` are kept
   passing. Every failure there is a real failure: find its cause and fix or report it
   (Rule 9). Run `test:integration:prepare` once per worktree and after changing server or

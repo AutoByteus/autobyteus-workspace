@@ -2,6 +2,7 @@ import { AgentBackgroundTaskViewResolver } from './types/agent-background-task-v
 import { buildSchema } from 'type-graphql';
 import { HealthResolver } from './types/health.js';
 import { ServerSettingsResolver } from './types/server-settings.js';
+import { PersonProfileResolver } from './types/person-profile.js';
 import { ApplicationResolver } from './types/application.js';
 import { ApplicationCapabilityResolver } from './types/application-capability.js';
 import { SkillResolver } from './types/skills.js';
@@ -57,6 +58,7 @@ export async function buildGraphqlSchema() {
     resolvers: [
       HealthResolver,
       ServerSettingsResolver,
+      PersonProfileResolver,
       ApplicationResolver,
       ApplicationCapabilityResolver,
       SkillResolver,

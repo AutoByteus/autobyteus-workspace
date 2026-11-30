@@ -1,0 +1,10 @@
+ FAIL  utils/highlighting/__tests__/languageDetector.spec.ts [ utils/highlighting/__tests__/languageDetector.spec.ts ]
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ utils/highlighting/__tests__/languageDetector.spec.ts:37:1
+     35| let monaco: MonacoApi;
+     36| 
+     37| beforeAll(async () => {
+       | ^
+     38|   // Monaco's theme service reads the OS colour scheme; jsdom has no m…
+languageDetector.spec.ts alone at load 77 (08:35): Test Files 1 passed (1), Tests 38 passed (38)

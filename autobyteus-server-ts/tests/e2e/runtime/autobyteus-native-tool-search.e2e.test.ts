@@ -44,6 +44,7 @@ import { createSyntheticTestVault } from "../../../../test-support/test-vault/sy
 import { captureTestVaultSelection, capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 type Json = Record<string, unknown>;
 type WsMessage = { type: string; payload: Json };
@@ -261,8 +262,8 @@ describe("AutoByteus native tool search through the real server, tools not auto-
 
     // NTS-E2E-002: stop and restore; the restored run sends the same tools and system prompt.
     await gql("mutation($id: String!) { terminateAgentRun(agentRunId: $id) { success } }", { id: runId });
-    const restored = await gql(`mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message runId } }`, { id: runId });
-    expect(restored.restoreAgentRun.success, restored.restoreAgentRun.message).toBe(true);
+    const restored = await restoreStoppedAgentRun(runId);
+    expect(restored.success, restored.message).toBe(true);
     const second = await turn("List the projects again.", [
       { tool: "call_tool", input: { name: ALPHA, arguments: {} } },
       { text: "DONE-2" },

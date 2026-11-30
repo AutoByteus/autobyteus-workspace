@@ -1,0 +1,25 @@
+# IMP-A7 iOS icon set without iPad @1x slots (iOS 17 target); commit: the A7 commit; 2026-11-30
+## pnpm --dir autobyteus-web ios-icon:check
+
+[ios-icon] AppIcon-iphone-20x20@2x.png: 40x40 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-20x20@3x.png: 60x60 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-29x29@2x.png: 58x58 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-29x29@3x.png: 87x87 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-40x40@2x.png: 80x80 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-40x40@3x.png: 120x120 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-60x60@2x.png: 120x120 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-60x60@3x.png: 180x180 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-20x20@2x.png: 40x40 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-29x29@2x.png: 58x58 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-40x40@2x.png: 80x80 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-76x76@2x.png: 152x152 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-83_5x83_5@2x.png: 167x167 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-1024.png: 1024x1024 matches (max 0, mean 0.000)
+[ios-icon] all 14 slots match the logo (on #1E3A8A).
+
+## python3 autobyteus-ios/scripts/ios-release-contract-check.py
+iOS release contract checks passed.
+exit=0
+
+## xcrun actool --compile <tmp> --platform iphoneos --minimum-deployment-target 17.0 --target-device iphone --target-device ipad --app-icon AppIcon (warnings/errors lines)
+0

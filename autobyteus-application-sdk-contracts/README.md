@@ -40,6 +40,7 @@ New external custom applications should start with `@autobyteus/application-devk
   - requires `backend.bundleManifest`
   - may declare app-consumable `executionResourceSlots[]` for host-managed saved setup
   - may declare static application-owned `agentTools[]`; a declaration is available only to an application run whose Agent/Team definition selects its name
+  - may declare `configurationFields[]` (`text`, `number`, `boolean`, `choice`, `multiChoice`, `secret`; a secret has no default); `parseApplicationConfigurationFields` and `validateApplicationConfigurationValue` are the one definition of a valid declaration and value
   - does **not** declare a singular launch-time `runtimeTarget`
 - `ApplicationBackendBundleManifest`
   - bundle-owned backend manifest under `backend/`
@@ -54,6 +55,7 @@ New external custom applications should start with `@autobyteus/application-devk
   - storage context
   - notification publisher
   - `agentExecution`, `agentResources`, and `publishedArtifacts`
+  - `configuration`: `read()` returns the effective non-secret values and each secret's state (`SET`/`NOT_SET`/`UNAVAILABLE`); `resolveSecret(key)` returns an `ApplicationSecret` that renders as `<redacted-secret>` and gives the value only through `reveal()`; failures are `ApplicationConfigurationError` (`NOT_DECLARED`, `NOT_SET`, `VAULT_UNAVAILABLE`)
 - `ApplicationAgentToolDeclaration`
   - stable `name`, description, and a deliberately portable object `inputSchema`
   - supports nested object/array properties plus string, integer, number, and boolean constraints represented by the shared mapper

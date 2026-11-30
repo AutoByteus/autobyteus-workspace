@@ -1,0 +1,57 @@
+# IMP-A15-R: WEB-CHAT-A race in github-skill-sources-probe.mjs (Local Fix from delivery DR-001): cause and fix
+# Steps: an instrumented throwaway copy of the probe (deleted, never committed) logged GraphQL request start/end and, through a
+#   page binding, mouseover/click targets and the model menu's layout (row y/height, expanded runtime) on /chat. It stopped after
+#   WEB-CHAT-A. Then the fixed probe ran 6 times in full. Head: 8ecff4552d (merged 2da617c87d) + the probe change; the server dist
+#   was rebuilt on the merged head by delivery. env -i with PATH, HOME, LANG, TMPDIR, PLAYWRIGHT_CHROME_EXECUTABLE_PATH.
+# Date: 2026-11-30; Case: WEB-CHAT-A (A15)
+
+## 1. reproduction with the unchanged probe (instrumented): 1 failure in 8 runs (loads 113-143)
+## the failing run's timeline (ms since the context opened), as printed from its result.json (that run's folder was removed
+## before the fixed-probe runs; this is the captured output):
+  t=5349 ev=req-start op=GetRuntimeAvailabilityKinds
+  t=5354 ev=req-end op=GetRuntimeAvailabilityKinds
+  t=5356..5358 ev=req-start op=GetRuntimeAvailability rk=autobyteus, codex_app_server, claude_agent_sdk, antigravity_cli, grok_build, deepseek_harness
+  t=5359 ev=req-end op=GetRuntimeAvailability rk=autobyteus
+  t=5377 ev=req-end op=GetRuntimeAvailability rk=codex_app_server
+  t=5401 ev=click el=chat-model-trigger x=1111 y=658
+  t=5406 ev=layout sig=|505|134|602|-           rows autobyteus:571:32 codex_app_server:602:32
+  t=5435 ev=over el=chat-runtime-codex_app_server x=1064 y=617
+  t=5440 ev=click el=chat-runtime-codex_app_server x=1064 y=617
+  t=5459 ev=req-end op=GetRuntimeAvailability rk=claude_agent_sdk
+  t=5459 ev=layout sig=codex_app_server|473|166|571|-   rows autobyteus:539:32 codex_app_server:571:32 claude_agent_sdk:602:32
+  t=5467 ev=over el=chat-runtime-claude_agent_sdk x=1064 y=617
+  t=5500 ev=req-end op=GetProviderModelCatalogSnapshots rk=codex_app_server
+  t=5502 ev=layout sig=codex_app_server|473|166|571|645:539   (the fixture option is rendered)
+  t=5563 ev=layout sig=claude_agent_sdk|473|166|571|-        (Claude's models replace Codex's: the option is gone)
+  t=5653 ev=req-end op=GetRuntimeAvailability rk=grok_build, deepseek_harness
+  t=5654 ev=layout sig=claude_agent_sdk|410|229|508|-        rows ... grok_build:571:32 deepseek_harness:602:32
+  t=5667 ev=over el=chat-runtime-deepseek_harness x=1064 y=617
+  t=5759 ev=layout sig=deepseek_harness|410|229|508|-
+  t=5896 ev=req-end op=GetRuntimeAvailability rk=antigravity_cli
+  t=5898 ev=layout sig=deepseek_harness|347|292|444|-        rows ... antigravity_cli:570:64
+  t=5901 ev=over el=chat-runtime-antigravity_cli x=1064 y=617
+  error: locator.click: Timeout 30000ms exceeded. (chat-model-option-skill-fixture-model)
+  (sig = expanded runtime | menu y | menu height | codex row y | fixture option x:y)
+  => The menu opened when only autobyteus and codex availability had answered, so it had 2 rows. It opens upward (bottom-anchored),
+     so each later answer added a row and moved the rows above it up. The pointer stayed where Codex had been clicked (y=617),
+     and claude_agent_sdk, then deepseek_harness, then antigravity_cli moved under it. Each hovered row opened its own models
+     in place of Codex's, so the fixture option detached. The catalog reads delivery saw are a consequence: hovering a
+     runtime reads its list.
+  A passing run of the same copy: every availability except antigravity_cli had answered before the open, and
+     antigravity_cli answered 20 ms after the option click.
+
+## 2. the fix: open the menu only once every runtime's availability has answered (store runtimeAvailability: hasFetched or
+##    inventoryError, not isLoading, no request pending); choose a runtime only once the opening's re-check has answered.
+## instrumented runs of the fixed probe (copy deleted):
+  fixdiag run 1: WEB-CHAT-A=Pass; last availability answer 134 ms before the open; open +0, codex +438, option +534; availability between open and option: ['start:antigravity_cli@+5', 'end:antigravity_cli@+381']; runtime rows hovered: ['chat-runtime-codex_app_server']; menu layouts (y|height|codex y): ['347|292|444']
+  fixdiag run 2: WEB-CHAT-A=Pass; last availability answer 95 ms before the open; open +0, codex +532, option +646; availability between open and option: ['start:antigravity_cli@+1', 'end:antigravity_cli@+481']; runtime rows hovered: ['chat-runtime-codex_app_server']; menu layouts (y|height|codex y): ['347|292|444']
+  fixdiag run 3: WEB-CHAT-A=Pass; last availability answer 104 ms before the open; open +0, codex +749, option +846; availability between open and option: ['start:antigravity_cli@+4', 'end:antigravity_cli@+642']; runtime rows hovered: ['chat-runtime-codex_app_server']; menu layouts (y|height|codex y): ['347|292|444']
+
+## 3. the fixed probe, full runs: 6 of 6 pass (loads 41-185)
+fixed run 1 (load 40.74): exit=0 result=Pass WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+fixed run 2 (load 55.28): exit=0 result=Pass WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+fixed run 3 (load 172.87): exit=0 result=Pass WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+fixed run 4 (load 184.70): exit=0 result=Pass WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+fixed run 5 (load 124.22): exit=0 result=Pass WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+fixed run 6 (load 61.58): exit=0 result=Pass WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+cleanup, every run: browserClosed, childrenStopped, backendPortReleased, frontendPortReleased, dataRemoved all true

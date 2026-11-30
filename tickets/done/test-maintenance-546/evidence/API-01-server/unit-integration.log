@@ -1,0 +1,6 @@
+# API-01b: (1) pnpm -C autobyteus-server-ts exec vitest run <A4 trio> <3 per-migration units>; (2) request-origin from the agent shell (inherited AUTOBYTEUS_* count: 29); HEAD e27015f506; 2026-11-30T08:24:48Z; load 28.30 38.09 56.15
+## (1)
+ Test Files  6 passed (6)
+      Tests  75 passed (75)
+## (2)
+      Tests  11 passed (11)

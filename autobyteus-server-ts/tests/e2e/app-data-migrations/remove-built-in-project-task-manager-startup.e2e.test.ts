@@ -11,6 +11,7 @@ import WebSocket from "ws";
 import { afterEach, describe, expect, it } from "vitest";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
 // The retired built-in Project Task Manager through both actual built startup entrypoints (Studio
 // `dist/app.js`, standalone host `dist/index.js`): the registered STARTUP_ONLY migration
@@ -71,6 +72,18 @@ const setupRoot = async (options: { installedCopy: boolean }) => {
   await fs.mkdir(path.join(root, "home"));
   await fs.mkdir(path.join(root, "workspace"));
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
+  // The ledger of an install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every
+  // earlier migration recorded, this one and every later one not. Made before the beta's data and repository are placed.
+  await faithfulUpgradeLedger({
+    databaseFile: path.join(root, "db", "production.db"),
+    firstStart: async () => {
+      const fresh = await studio();
+      const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
+      await stop(fresh.child);
+      return ids;
+    },
+    neverRan: migrationsFrom(MIGRATION_ID),
+  });
   const repository = path.join(packageRoot(), "agents", REPOSITORY_ID);
   await fs.mkdir(path.join(repository, "skills", "project-task-management"), { recursive: true });
   await fs.writeFile(path.join(repository, "agent.md"), "---\nname: Project Task Manager\ndescription: Agent-repository Project Task Manager.\nrole: Project Task Manager\n---\n\nManage Projects with the project-task-management skill.\n");

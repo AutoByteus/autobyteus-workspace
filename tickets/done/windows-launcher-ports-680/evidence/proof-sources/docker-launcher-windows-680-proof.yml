@@ -1,0 +1,33 @@
+name: Docker launcher new-container (Windows, autobyteus-680 proof)
+
+# THROWAWAY PROOF for autobyteus-680: runs only on its proof branch, which is never merged and is deleted afterwards. The
+# permanent Windows workflow (docker-launcher-windows.yml) arrives with 661. new-container of origin/personal's PowerShell
+# launcher against a fake Docker, with no, one and two nodes in the state, in pwsh 7 and in Windows PowerShell 5.1.
+
+on:
+  push:
+    branches:
+      - "codex/autobyteus-680-windows-proof"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    name: new-container (${{ matrix.shell }})
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [pwsh, powershell]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: new-container against a fake Docker
+        shell: pwsh
+        env:
+          LAUNCHER_SHELL: ${{ matrix.shell }}
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-new-container-smoke.ps1

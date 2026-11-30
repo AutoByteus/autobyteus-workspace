@@ -15,6 +15,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { chooseLiveModel } from "../helpers/live-model-choice.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 /**
  * Semantic memory with real runtimes (agent-semantic-memory, Task autobyteus-12; autobyteus-554: every agent, and the
@@ -411,7 +412,7 @@ describeLive("agent semantic memory with real runtimes", () => {
         stream.socket.close();
         await wait(300);
         expect((await terminate(runId)).terminateAgentRun.success).toBe(true);
-        const restored = (await graphql<Rec>("mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message } }", { id: runId })).restoreAgentRun as Rec;
+        const restored = await restoreStoppedAgentRun(runId);
         expect(restored, restored.message).toMatchObject({ success: true });
         const again = await openSocket(`/ws/agent/${runId}`);
         await wait(1_000);

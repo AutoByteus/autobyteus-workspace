@@ -170,9 +170,9 @@ message ID (CM-9); the run's view shows the messages of its own log.
   nodes (each by its Task entry, with its node, without statuses); it never restores or starts a run.
   A child on this node is a run of its own and is read by its own identity (its run, or its team
   run's member: conversation, trace pages, Agent Artifacts and file content; autobyteus-461
-  CR-461-022). `agentRunCollaborationMemberProjection(runId, memberAddress, agentRunId)` reads a
-  child on a peer node through this run, from its node (`StandaloneRootMemberViewProjectionService`,
-  which answers only this run's peer children); a peer child's trace and files stay on its node.
+  CR-461-022). A child on a peer node is opened by its own identity through this node's
+  `/ws/peer-run/<nodeId>/<runKind>/<runId>/<agentRunId>` stream, which relays its node's stream (its
+  stored conversation in the opening snapshot); a peer child's trace and files stay on its node.
   `collaboratorMentionCandidates(rootSubjectKind: "agent", rootRunId, focusedAgentRunId)` lists
   the `@` options for one focused agent (the run's own agent or a child). `focusedAgentRunId` is required
   for Agent roots.

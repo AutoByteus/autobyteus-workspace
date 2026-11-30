@@ -8,6 +8,7 @@ import WebSocket from "ws";
 import { historyRow, put, snapshot, without, writeRun } from "../../fixtures/app-data-migrations/skill-improvement-data-fixtures.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { SERVER_OWN_PATHS, faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
 // autobyteus-491: the retired built-in agents through the actual built Studio startup (`dist/app.js`): the registered
 // startup migration `20261118_remove_retired_built_in_agents`, the repository migration runner, the agent catalog and
@@ -69,8 +70,22 @@ const setupRoot = async () => {
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
 };
 
-/** The retired installed copies as earlier builds left them, next to data that must stay byte-identical. */
+/**
+ * The retired installed copies as earlier builds left them, next to data that must stay byte-identical, on the ledger of an
+ * install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every earlier migration
+ * recorded, this one and every later one not. (RRB-2 starts on a new folder: a new install's ledger is empty.)
+ */
 const writeRetiredBuiltInsRoot = async () => {
+  await faithfulUpgradeLedger({
+    databaseFile: path.join(root, "db", "production.db"),
+    firstStart: async () => {
+      const fresh = await studio();
+      const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
+      await stop(fresh.child);
+      return ids;
+    },
+    neverRan: migrationsFrom(MIGRATION_ID),
+  });
   const agents = path.join(root, "agents");
   const memory = path.join(root, "memory");
   await put(path.join(agents, EVOLVER_ID, "agent.md"), "---\nname: Skill Self-Evolver\n---\n\nEvolve.\n");
@@ -137,9 +152,9 @@ describe("Removal of the retired built-in agents on startup (built Studio)", () 
     await writeRetiredBuiltInsRoot();
     const before = await snapshot(root);
     const removed = [`agents/${EVOLVER_ID}`, `agents/${COMPACTOR_ID}`];
-    // Every file that existed and is not a retired copy is byte-identical (the server may add files of its own, and
-    // keeps the history index it reads; its rows are checked through history below).
-    const expected = without(before, [...removed, "memory/run_history_index.json"]);
+    // Every file that existed and is not a retired copy is byte-identical (the server may add files of its own, rewrites
+    // those of the ledger's first start, and keeps the history index it reads; its rows are checked through history below).
+    const expected = without(before, [...removed, "memory/run_history_index.json", ...SERVER_OWN_PATHS]);
     const keptNow = (files: Record<string, string>) => Object.fromEntries(Object.entries(files).filter(([rel]) => rel in expected));
 
     const first = await studio();

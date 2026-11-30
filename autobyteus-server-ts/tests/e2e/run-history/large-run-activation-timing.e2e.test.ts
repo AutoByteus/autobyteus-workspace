@@ -6,13 +6,14 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { startCollaborationHarness, type CollaborationHarness, type Rec } from "../helpers/collaboration-root-harness.js";
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // autobyteus-461 C35-04 (a measurement, so it is gated): what activating a run with a large stored conversation costs. Since
 // SR-087/SR-089 a run's `AgentStreamSequence` reads the run's stored conversation when the run becomes active (its predating
 // set), linear in the conversation's size (the implementer measured about 7.5 ms per MB). This records, for a small and a
 // large standalone agent run (several MB of stored conversation, written by real turns of the scripted AGY CLI), each
 // sample's:
-//   - restoreMs: the restore of the stopped run (`restoreAgentRun`), which activates it;
+//   - restoreMs: the restore of the stopped run (`AgentRunService.restoreAgentRun`, through `restoreStoppedAgentRun`), which activates it;
 //   - openMs: opening its own stream (`/ws/agent/<id>`) until its first frame that carries the conversation (the snapshot;
 //     a build without one: CONNECTED), and that frame's size;
 //   - projectionMs: the run's stored conversation read (`getRunProjection`), as a build without the snapshot loads it;
@@ -130,7 +131,7 @@ suite("C35-04: activating a run with a large stored conversation (measurement; s
         const stoppedOpen = await openStream(runId);
         stoppedOpen.socket.close();
         const restoreStarted = performance.now();
-        const restored = (await h.graphql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}`, { id: runId })).restoreAgentRun as Rec;
+        const restored = await restoreStoppedAgentRun(runId);
         const restoreMs = Math.round(performance.now() - restoreStarted);
         expect(restored.success, restored.message).toBe(true);
         const live = await openStream(runId);

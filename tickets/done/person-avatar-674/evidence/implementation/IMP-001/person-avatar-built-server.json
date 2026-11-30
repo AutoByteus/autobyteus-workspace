@@ -1,0 +1,37 @@
+{
+  "roundTrip": {
+    "address": "/rest/files/images/850ef895-eca5-45c6-8b80-df4dd7fe3273.png",
+    "file": {
+      "avatarUrl": "/rest/files/images/850ef895-eca5-45c6-8b80-df4dd7fe3273.png"
+    },
+    "servedStatus": 200,
+    "servedType": "image/png"
+  },
+  "privacy": {
+    "address": "/rest/files/images/222b2bc0-c25a-40bd-9e12-d8b3dc610525.png",
+    "runId": "pa_writer_76b866_351f25fafcbb499eb752c956e452372b",
+    "chatRequests": 1,
+    "streamFrames": 20,
+    "memoryFiles": [
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/raw_traces_active.jsonl",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/run_metadata.json",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/seen_skill_versions.json",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/seen_tool_names.json",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/work_journal/work_journal_active.md",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/work_journal/work_journal_manifest.json",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/working_context_snapshot.json"
+    ],
+    "journalFiles": [
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/work_journal/work_journal_active.md",
+      "memory/agents/pa_writer_76b866_351f25fafcbb499eb752c956e452372b/work_journal/work_journal_manifest.json"
+    ],
+    "holding": {
+      "chatRequests": 0,
+      "streamFrames": 0,
+      "memoryFiles": 0
+    },
+    "dataRootFilesNamingIt": [
+      "person-profile.json"
+    ]
+  }
+}

@@ -36,6 +36,15 @@ Each application bundle lives under `applications/<application-id>/` and must sa
 - `agentTools[]` is optional and declares import-safe application-owned tool
   names, descriptions, and portable object input schemas. It does not load
   handler code during discovery or grant a tool to an unconfigured run.
+- `configurationFields[]` is optional and declares the application's own
+  settings (`text`, `number`, `boolean`, `choice`, `multiChoice`, `secret`;
+  a secret cannot carry a default). Parsing and value validation live in
+  `@autobyteus/application-sdk-contracts` (`parseApplicationConfigurationFields`,
+  `validateApplicationConfigurationValue`), used by this module, the devkit
+  validator and the web setup form; the server's result is authoritative. An
+  invalid declaration quarantines the application with a diagnostic naming the
+  field. The parsed list is `ApplicationBundle.configurationFields`; the
+  catalog entry and GraphQL `Application` type do not carry it.
 
 There is no longer a bundle-level `runtimeTarget`. Instead, bundle-owned agents and teams are discovered from `agents/` and `agent-teams/` and surfaced to callers as `bundleResources[]`. Applications may also declare `executionResourceSlots[]` in `application.json` to describe the app-consumable execution resources that the host setup flow must configure before entry. The generic Applications host does not auto-launch any one of them.
 
@@ -110,6 +119,38 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Discovery now produces a diagnostic-aware catalog snapshot: valid bundles remain visible while invalid bundles are quarantined with per-application diagnostics instead of aborting the whole catalog refresh.
 - App-scoped reload/reentry can repair one quarantined application and return it to service without restarting unrelated applications. Re-entry preserves `REENTERING` until binding recovery finishes, then returns the app to `ACTIVE` with the worker still stopped (a crashed worker is reset to stopped too), then resumes pending-event dispatch; the next `ensure-ready`, application tool call or pending event boots a fresh worker. An application that is not ready after a catalog change is quarantined with its readiness diagnostics (`Application setup is required: …`), as at startup. See [`application_orchestration.md`](./application_orchestration.md).
 - When a package is removed or temporarily undiscoverable but platform state still exists, persisted-known reconciliation keeps the real canonical `applicationId` under `QUARANTINED` ownership instead of dropping admission ownership or falling back to the hashed storage-key identity.
+
+## Application Configuration
+
+`src/application-platform/configuration/` owns an application's own configuration (autobyteus-37):
+
+- `ApplicationConfigurationService` is the one owner. It takes the declarations from
+  `ApplicationBundleService`, builds the value-free **view** (declaration + state per field, and `readiness`:
+  `REQUIRED_MISSING`, `INVALID_VALUE`, `SECRET_NOT_SET`, `SECRET_UNAVAILABLE`), applies a save (validates every change
+  against the *current* declaration before writing anything; saves new secrets to the vault first; writes all rows in one
+  transaction; then removes the replaced or cleared entries), serves the backend (`readForBackend`,
+  `resolveSecretForBackend`) and removes the secrets of removed applications. The application ID is always the host's.
+- `ApplicationConfigurationValueStore` keeps one row per saved field in the application's `platform.sqlite`
+  (`__autobyteus_application_configuration_values`: `field_key`, `value_json` or `vault_secret_id`, exactly one of the
+  two). It validates nothing. A row for a field that is no longer declared, or of another kind, is ignored.
+- `ApplicationConfigurationSecrets` is the only code that uses the vault consumer `applicationConfiguration`
+  ([Secret Management](./secret_management.md)): a new `app-config.<uuid>` reference per saved secret, state
+  (`SET` / `NOT_SET` / `UNAVAILABLE`), resolution and value-free removal.
+- Studio REST: `GET` and `PUT /rest/applications/:applicationId/configuration`
+  (`src/api/rest/application-configuration.ts`). The view never contains a secret value; a `PUT` body carries
+  `changes[]` (`SET_VALUE`, `SET_SECRET`, `CLEAR`); a refused change is `400` with the field issues, a vault that cannot
+  take the secret is `409` (`VAULT_READ_ONLY`, `VAULT_UNAVAILABLE`). The setup gate on the web side reads `readiness`.
+- Backend: the worker capability `configuration` (`read`, `resolveSecret`), see [Application Engine](./application_engine.md).
+- Defaults are never stored: they come from the current declaration. After a package update an invalid saved value blocks
+  entry until corrected and the backend sees `null` for it; a secret whose field is no longer declared cannot be resolved.
+- Package removal: after the remove transition commits and its readiness has succeeded,
+  `ApplicationCatalogTransitionService` passes the removed application IDs to
+  `removeSecretsOfRemovedApplications`, which removes every vault entry the application's secret rows reference and deletes
+  those rows (through the `withExisting…` platform-state methods: the application has left the catalog). Value rows stay with
+  the application's other platform state. A vault that cannot be reached does not fail the removal: the entry is logged
+  value-free and stays unreferenced. A package reload that drops a whole application does not remove its secrets (FU-004).
+- Standalone host: the same service runs with no rows, so the backend sees the declared defaults and every secret `NOT_SET`;
+  there is no configuration entry and no gate (FU-002).
 
 ## Package Source Presentation
 

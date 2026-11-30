@@ -1,0 +1,7 @@
+# typechecks on the final merged head 5188eea835 (DR-002); 2026-11-30T09:43:27Z
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS
+server-typecheck-exit=0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+web-typecheck-exit=0

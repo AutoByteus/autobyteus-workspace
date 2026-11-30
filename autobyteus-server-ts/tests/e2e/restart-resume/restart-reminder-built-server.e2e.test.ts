@@ -287,10 +287,8 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
   };
   const isActive = async (session: Session, runId: string) =>
     (await session.gql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}`, { id: runId })).getAgentRunResumeConfig.isActive === true;
-  const restore = async (session: Session, runId: string) => {
-    const restored = (await session.gql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}`, { id: runId })).restoreAgentRun;
-    expect(restored.success, restored.message).toBe(true);
-  };
+  // A run stopped by a restart is restored as the app restores it: by the user's next message on its own stream
+  // (`channelOf(...).send`), which every case below sends (no restore mutation is left, autobyteus-546 REQ-009).
   /** Starts a native run on its scripted steps (a background command, then idle or a long foreground command). */
   const busyNativeRun = async (caseId: string, session: Session, node: TestNode, steps: Step[]) => {
     model.script(caseId, steps);
@@ -345,7 +343,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     // any input; the restore woke nothing (the request count above), and the reminder still rides the next input.
     const runningBeforeInput = { busy: await isActive(session, runId), quiet: await isActive(session, quietRunId) };
 
-    await restore(session, runId);
     const next = await channelOf(session, runId);
     next.send("CASE:RR-01 How is the build going?");
     const reminded = await until(() => model.of("RR-01").find((request) => request.lastUser.includes("How is the build going?")), "the next input reaches the model", 60_000);
@@ -355,7 +352,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     next.send("CASE:RR-01 And now?");
     const second = await until(() => model.of("RR-01").find((request) => request.lastUser.includes("And now?")), "the second input reaches the model", 60_000);
     await idleAfter(next, before);
-    await restore(session, quietRunId).catch(() => undefined);
     const quietNext = await channelOf(session, quietRunId);
     model.script("RR-01C", [text("Still fine.")]);
     quietNext.send("CASE:RR-01C Anything new?");
@@ -417,7 +413,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const afterTake = await readJson(node.reminders);
     await wait(5_000);
     const requestsBeforeInput = model.of("RR-02").length;
-    await restore(session, runId);
     const next = await channelOf(session, runId);
     next.send("CASE:RR-02 How is the build going?");
     const reminded = await until(() => model.of("RR-02").find((request) => request.lastUser.includes("How is the build going?")), "the next input", 60_000);
@@ -461,7 +456,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     session = await node.start();
     let inputSentAt: number | null = null;
     if (inputAtOnce) {
-      await restore(session, runId).catch(() => undefined);
       const early = await channelOf(session, runId);
       inputSentAt = Date.now();
       early.send(`CASE:${caseId} Status?`);
@@ -478,7 +472,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const { node, session, runId, woken, result } = await updateCase("RR-03", (tag) => [() => ({ toolCalls: [background(tagged(tag))] }),
       text("Started."), text("Restarting the build."), text("Fine.")], false, false);
     const version = (await readJson(path.join(SERVER_DIR, "dist", "release-identity.json")))?.version as string;
-    await restore(session, runId).catch(() => undefined); // woken runs are live already; a run nobody woke is restored as the app does
     const next = await channelOf(session, runId);
     next.send("CASE:RR-03 And now?");
     const after = await until(() => model.of("RR-03").find((request) => request.lastUser.includes("And now?")), "the next input", 60_000);
@@ -639,7 +632,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     await node.stop(session, "SIGTERM");
     session = await node.start();
     const afterTake = await readJson(node.reminders);
-    await restore(session, runId);
     const next = await channelOf(session, runId);
     next.send("ECHO_INPUT what is the status?");
     // The scripted AGY answers `ECHO:<the exact input it received>`; read it where the app reads the conversation.
@@ -698,7 +690,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     for (const input of [`CASE:${caseId} Start the build again.`, `CASE:${caseId} And now?`]) {
       await node.stop(session, "SIGTERM");
       session = await node.start(serverDir);
-      await restore(session, runId);
       const next = await channelOf(session, runId);
       next.send(input);
       await idleAfter(next, 0);
@@ -731,9 +722,10 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     // Live: each session's turn is new, not an id an earlier session used.
     expect(live).toEqual([["turn_0001"], ["turn_0002"], ["turn_0003"]]);
     // As the app loads it (inputs and notices carry no turn id there; the agent's items do): each input, reminder and reply
-    // once, in order, and each reply in its own turn, so a view grouping by turn shows them apart.
-    expect(shown).toEqual(["user:Start the build in the background.", "assistant:REPLY_ONE@turn_0001", "reminder", "user:Start the build again.",
-      "assistant:REPLY_TWO@turn_0002", "reminder", "user:And now?", "assistant:REPLY_THREE@turn_0003"]);
+    // once, in order, and each reply in its own turn, so a view grouping by turn shows them apart. A reminder shows right
+    // after the input it was delivered with, as it does live (autobyteus-628 D-2, `orderPrefaceNoticesAfterTheirInput`).
+    expect(shown).toEqual(["user:Start the build in the background.", "assistant:REPLY_ONE@turn_0001", "user:Start the build again.", "reminder",
+      "assistant:REPLY_TWO@turn_0002", "user:And now?", "reminder", "assistant:REPLY_THREE@turn_0003"]);
   }, 600_000);
 
   it.skipIf(!BASE_SERVER_DIR)("RR-11: a run restored twice before the fix keeps its stored ids; its next turn continues after the highest (autobyteus-526 DEC-003)", async () => {
@@ -743,7 +735,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const session = await node.start();
     const oldConversation = await conversationOf(session, runId);
     model.script("RR-11", [text("REPLY_AFTER_FIX")]);
-    await restore(session, runId);
     const next = await channelOf(session, runId);
     next.send("CASE:RR-11 After the fix?");
     await idleAfter(next, 0);
@@ -798,7 +789,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const stopped = await readJson(node.busyRuns);
     session = await node.start();
     const afterTake = await readJson(node.reminders);
-    await restore(session, runId);
     const next = await channelOf(session, runId);
     const question = "What happened to the command you started? Answer in one short sentence.";
     next.send(question);
@@ -870,7 +860,6 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     await wait(1_000);
     const survivorsAfterKill = groupsOf();
     session = await node.start();
-    await restore(session, runId);
     const next = await channelOf(session, runId);
     const question = "Is my nightly build still running?";
     next.send(question);

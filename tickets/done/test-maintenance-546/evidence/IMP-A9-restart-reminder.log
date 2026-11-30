@@ -1,0 +1,32 @@
+# IMP-A9 restart-reminder-built-server.e2e RR-10 expects each reminder right after its input (628 D-2)
+# command: env -i PATH HOME=<temp> TMPDIR USER RUN_RESTART_REMINDER_E2E=1 pnpm -C autobyteus-server-ts exec vitest run
+#   tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts --reporter=verbose ; built dist of the base; 2026-11-30
+# RR-11 skipped: it needs RESTART_REMINDER_BASE_SERVER_DIR, a build from before autobyteus-526 (a separate clone, install
+# and build); its assertions read only the last item, so the order change does not touch them. RR-07..09 are live.
+
+## run
+
+
+
+
+
+
+
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-01: graceful restart: recorded live, reminded once with the next input as 'a restart', nothing woken; an idle run without a t
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-02: forced kill: no shutdownAt; the next input carries 'an unexpected stop' 13500ms
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-03: update: the idle run is woken with 'an update to' this release, and its next input carries nothing 17433ms
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-04: update with a run mid-turn that also has a background task: one reminder with the interrupted-turn line 17276ms
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-05: update with input sent the moment the node answers: exactly one reminder between the wake and the input 22038ms
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-12: update: a Team member idle with a background task is woken once with 'an update to' this release; its next input carries 
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-06: Antigravity idle with an open daemon step is recorded and reminded with its next input 6860ms
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (au
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-11: a run restored twice before the fix keeps its stored ids; its next turn continues after the highest (autobyteus-526 DEC-0
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-07 (live): Claude idle with a background Bash command is recorded and reminded with its next input
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-08 (live): Codex idle with a background terminal is recorded at the graceful stop and reminded with its next input
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts > Restart reminder across real restarts of the built server > RR-09 (live): a native agent killed while its build runs is told the build may still run untracked, and checks it
+
+ Test Files  1 passed (1)
+      Tests  8 passed | 4 skipped (12)
+   Duration  137.15s (transform 95ms, setup 73ms, import 73ms, tests 136.44s, environment 0ms)
+
+

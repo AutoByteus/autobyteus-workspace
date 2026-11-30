@@ -146,7 +146,9 @@ const agentsPage = async () => {
   await waitFor('agent cards', async () => (await bodyText()).includes(NORMAL_NAME), 30000);
   return page.evaluate(() => ({
     cards: [...document.querySelectorAll('[data-testid^="agent-card"], .agent-card')].length,
-    badges: [...document.querySelectorAll('[data-testid="agent-card-internal-badge"]')].map(element => ({ text: element.innerText.trim(), title: element.getAttribute('title') })),
+    // Each badge with the name on its card: the node has internal agents of its own too (the built-in Model Router).
+    badges: [...document.querySelectorAll('[data-testid="agent-card-internal-badge"]')].map(element => ({
+      agent: element.closest('.min-w-0')?.querySelector('h3')?.innerText.trim() ?? null, text: element.innerText.trim(), title: element.getAttribute('title') })),
   }));
 };
 /** Featured items (Settings → Server Settings): the agent options a new featured row offers. */
@@ -270,7 +272,12 @@ try {
     await waitFor('store refreshed', async () => (await storeAgents()).some(agent => agent.id === INTERNAL_ID && agent.internal === true));
     const facts = await agentsPage();
     assert((await bodyText()).includes(INTERNAL_NAME), 'Agents page shows it');
-    assert(facts.badges.length === 1 && facts.badges[0].text === 'Internal', `badge: ${JSON.stringify(facts.badges)}`);
+    // Its card has the badge, once; every other badge is on an agent the store marks internal (the node's own built-in
+    // internal agents, such as the Model Router, show as well: autobyteus-546 A15).
+    const own = facts.badges.filter(badge => badge.agent === INTERNAL_NAME);
+    assert(own.length === 1 && own[0].text === 'Internal', `badge: ${JSON.stringify(facts.badges)}`);
+    const internalNames = new Set((await storeAgents()).filter(agent => agent.internal === true).map(agent => agent.name));
+    assert(facts.badges.every(badge => internalNames.has(badge.agent)), `badges only on internal agents: ${JSON.stringify(facts.badges)}`);
     evidence.cases['IP-03-badge'] = facts.badges;
     await shot('IP-03c-agents-shown-badge');
     assert((await featuredOptions()).includes(INTERNAL_NAME), 'featured picker offers it');

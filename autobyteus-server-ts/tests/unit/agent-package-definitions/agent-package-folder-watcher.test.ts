@@ -142,6 +142,12 @@ const monitorWithFakeOs = (
   return fakes;
 };
 
+/**
+ * Root reads a folder whatever its mode, so a case that makes a folder unreadable with chmod cannot fail its read when the
+ * tests run as root (a root container); it is skipped there (autobyteus-546 A4, FU-500-14).
+ */
+const RUNS_AS_ROOT = process.getuid?.() === 0;
+
 /** Waits for the monitor's own asynchronous work (folder stats, its serial queue); no OS event is waited for. */
 const waitFor = async (predicate: () => boolean, timeoutMs = 2_000): Promise<void> => {
   const started = Date.now();
@@ -299,7 +305,7 @@ describe("AgentPackageFolderWatcher", () => {
     expect(monitor!.getPackageFolderWatchStatus(rootPath)?.state).toBe("WATCHING");
   });
 
-  it("reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can", async () => {
+  it.skipIf(RUNS_AS_ROOT)("reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can", async () => {
     const rootPath = path.join(base, "pkg");
     await fs.mkdir(path.join(rootPath, "agents"), { recursive: true });
     await fs.chmod(path.join(rootPath, "agents"), 0o000);

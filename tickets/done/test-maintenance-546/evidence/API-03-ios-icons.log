@@ -1,0 +1,9 @@
+# API-03: pnpm --dir autobyteus-web ios-icon:check; python3 autobyteus-ios/scripts/ios-release-contract-check.py; xcrun actool (iOS 17, iphone+ipad); HEAD e27015f506; 2026-11-30T08:17:07Z
+## ios-icon:check
+[ios-icon] AppIcon-ipad-83_5x83_5@2x.png: 167x167 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-1024.png: 1024x1024 matches (max 0, mean 0.000)
+[ios-icon] all 14 slots match the logo (on #1E3A8A).
+## contract check
+iOS release contract checks passed.
+## actool warnings/errors
+0

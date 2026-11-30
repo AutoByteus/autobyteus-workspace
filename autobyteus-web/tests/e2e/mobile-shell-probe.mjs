@@ -203,6 +203,9 @@
 //   MSP-123 autobyteus-673 SR-004 REQ-001, REQ-002  The Project Task Manager's real `create_task` copies a local 600 MiB
 //                  `.pptx` into a Task whole; with both removed size keys stored at 1 MiB (ordinary removable rows) an 11 MiB
 //                  `.pdf` and a 3 MiB `.mp4` are copied too: `mobile-task-context-tool-cases.mjs`.
+//   MSP-124 autobyteus-674 REQ-004, AC-003  alpha and beta each hold their own person picture; on alpha's phone the Project
+//                  Task Manager's own run shows alpha's, and the peer run (beta's Publisher), after the phone's message into
+//                  it, shows the default icon on its "You" rows; beta's picture is never requested: `mobile-person-avatar-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -231,6 +234,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment, redactCredentials } from './fixtures/probe-node-access.mjs';
 import { runLiveReconnectCases } from './mobile-live-reconnect-cases.mjs';
+import { caseModulesOf, duplicateCaseIds } from './mobile-shell-case-ids.mjs';
 import { openRunStatus } from './fixtures/run-status-client.mjs';
 import { readRunTree, asTaskExecutions } from './fixtures/run-tree.mjs';
 import { runClosedTaskRowsCases } from './mobile-closed-task-rows-cases.mjs';
@@ -262,6 +266,7 @@ import { runSendDeliveryCases } from './mobile-send-delivery-cases.mjs';
 import { runTeamStreamRecoveryCases } from './mobile-team-stream-recovery-cases.mjs';
 import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.mjs';
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
+import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
 
 const require = createRequire(import.meta.url);
@@ -285,20 +290,14 @@ const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_E
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const selected = typeof arg('cases') === 'string' ? new Set(arg('cases').split(',')) : null;
 /**
- * Case IDs are unique across this probe and the `*-cases.mjs` modules it imports: the probe keys each result by its
- * ID, so a second case with the same ID would overwrite the first and hide its result (autobyteus-434 DR-001). Checked
- * before any stack starts.
+ * Case IDs are unique across this probe and the `*-cases.mjs` modules it imports (`mobile-shell-case-ids.mjs`: the two ID
+ * forms, new cases use `MSP-<ticket>-<n>`). Checked before any stack starts.
  */
 {
   const probeFile = fileURLToPath(import.meta.url);
-  const sources = [probeFile, ...[...readFileSync(probeFile, 'utf8').matchAll(/from '\.\/([\w-]+-cases\.mjs)'/g)].map(m => path.join(path.dirname(probeFile), m[1]))];
-  const seen = new Map();
-  for (const file of sources) {
-    // `runCase('ID'` and the stopped-delegator module's `journey('ID'` (it runs each through runCase); the base merge of
-    // 1e8b6e5d0a met two modules on MSP-53…55, which the literal-only check did not see (autobyteus-461).
-    for (const [, id] of readFileSync(file, 'utf8').matchAll(/(?:runCase|journey)\('([A-Z]+-\d+)'/g)) seen.set(id, [...(seen.get(id) ?? []), path.basename(file)]);
-  }
-  const duplicates = [...seen].filter(([, files]) => files.length > 1);
+  const probeSource = readFileSync(probeFile, 'utf8');
+  const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+  const duplicates = duplicateCaseIds(files.map(file => ({ name: path.basename(file), text: readFileSync(file, 'utf8') })));
   if (duplicates.length) {
     console.error(`mobile-shell probe: duplicate case IDs ${duplicates.map(([id, files]) => `${id} (${files.join(', ')})`).join('; ')}`);
     process.exit(1);
@@ -768,7 +767,6 @@ const storedHas = async (node, ids, marker) => {
   const reads = [];
   if (ids.runId) reads.push(['query($id:String!){getRunProjection(runId:$id){conversation}}', { id: ids.runId }, data => data.getRunProjection?.conversation]);
   if (ids.teamRunId && ids.agentRunId) reads.push(['query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: ids.teamRunId, a: ids.agentRunId }, data => data.getTeamMemberRunProjection?.conversation]);
-  if (ids.runId) reads.push(['query($h:String!,$m:String!,$a:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$m,agentRunId:$a){conversation}}', { h: ids.runId, m: ids.memberAddress, a: ids.agentRunId }, data => data.agentRunCollaborationMemberProjection?.conversation]);
   if (ids.orgRunId) reads.push(['query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}', { id: ids.orgRunId, a: ids.agentRunId, m: ids.memberAddress }, data => data.getAgentOrgMemberRunProjection?.conversation]);
   for (const [query, variables, pick] of reads) {
     const text = JSON.stringify(pick(await node.gql(query, variables).catch(() => ({}))) ?? '');
@@ -2672,6 +2670,8 @@ const runCases = async () => {
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
+  // autobyteus-674: a peer node's run shows the person's default icon on its "You" rows (`mobile-person-avatar-cases.mjs`), before MSP-13.
+  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next

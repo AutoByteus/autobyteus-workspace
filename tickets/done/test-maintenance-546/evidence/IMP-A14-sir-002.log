@@ -1,0 +1,21 @@
+# IMP-A14 SIR-002 run once (skill-improvement-removal-cases via delegated-launch-defaults-probe --cases SIR-002)
+# command: PLAYWRIGHT_CHROME_EXECUTABLE_PATH=... pnpm -C autobyteus-web test:e2e:delegated-launch-defaults --output-dir <fresh> --cases SIR-002
+# run 1 (base probe): "the second start changes nothing": changed restart-resume/running-runs.json and a member's
+#   agy-project/.agents/mcp_config.json (written at each launch with this start's agent-tools URL).
+# run 2: "the standalone run resumes on its own conversation": resumed [] although the run answered OK; run 3 (--keep)
+#   showed the AGY argv log: the run was launched twice on its own conversation after the upgrade, before the message
+#   (activation after a start); the message went to that process, so no launch followed the message.
+# run 4 (both fixes): Pass; resumes since the upgrade all on the run's own conversation; second start changes nothing.
+
+## run 1
+> node tests/e2e/delegated-launch-defaults-probe.mjs --output-dir /tmp/t546-a14 --cases SIR-002
+SIR-002 Fail AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused — the second start changes nothing
+
+## run 2
+> node tests/e2e/delegated-launch-defaults-probe.mjs --output-dir /tmp/t546-a14b --cases SIR-002
+SIR-002 Fail AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused — the standalone run resumes on its
+
+## run 4
+> node tests/e2e/delegated-launch-defaults-probe.mjs --output-dir /tmp/t546-a14d --cases SIR-002
+SIR-002 Pass AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused
+

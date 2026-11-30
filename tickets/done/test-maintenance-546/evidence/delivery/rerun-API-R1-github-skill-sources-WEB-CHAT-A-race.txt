@@ -1,0 +1,38 @@
+# WEB-CHAT-A of github-skill-sources-probe.mjs (A15, WEB-002): delivery's integrated-state rerun and its cause
+# command: node autobyteus-web/tests/e2e/github-skill-sources-probe.mjs <fresh dir>  (PLAYWRIGHT_CHROME_EXECUTABLE_PATH=Chrome)
+
+## 1. merged state (ticket branch + origin/personal a6fbab07eb = autobyteus-674), head 2da617c87d, server rebuilt
+merged run 1 (load 73 when the A15 probes began): exit=0 (passed; its JSON was printed truncated, so only the exit code is recorded)
+merged run 2 (load not recorded): result=Fail  WEB-001-import-explorer=Pass WEB-CHAT-A=Fail
+merged run 3 (load 26): result=Fail  WEB-001-import-explorer=Pass WEB-CHAT-A=Fail
+merged run 4 (load 27): exit=0 (passed; the summary script read a passing result without an 'error' key)
+=> merged: 2 failed of 4
+
+## 2. the same probe on the pre-merge commit 5a208d8701 (API/E2E's validated commit; temporary worktree, own install, server build and nuxt prepare)
+pre-merge run 1: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+pre-merge run 2: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+pre-merge run 3: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+pre-merge run 4: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+pre-merge run 5: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+pre-merge run 6: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+=> pre-merge: 0 failed of 6
+
+## 3. cause: the failing runs' recorded page state
+merged run 2: locator.click: Timeout 30000ms exceeded.
+   Call log: / - waiting for locator('[data-test="chat-model-option-skill-fixture-model"]') / - locator resolved to <button data-row="" type="button" role="menuitemradio" aria-checked="false" title="Skill fixture model" aria-label="Skill fixture model" data-test="chat-model-option-skill-fixture-model" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] text-gray-900 hover:bg-gray-100 
+   page text at failure, runtime menu: Runtimes |  | AutoByteus | 33 | Codex App Server | 1 | Claude Agent SDK | 4 | Grok Build | DeepSeek Harness | 3 | deepseek-v4-flash | DeepSeek-V4-Pro | Stronger agentic coding, knowledge, and difficult reasoning; suited to complex or quality-critical tasks at higher cost. | DeepSeek-V4.1-Flash | Refresh models | Antigravity CLI | Not signed in on this node. Run 
+   model catalogs fetched so far: GetProviderModelCatalogSnapshots:autobyteus, GetProviderModelCatalogSnapshots:codex_app_server, GetProviderModelCatalogSnapshots:claude_agent_sdk, GetProviderModelCatalogSnapshots:deepseek_harness
+merged run 3: locator.click: Timeout 30000ms exceeded.
+   Call log: / - waiting for locator('[data-test="chat-model-option-skill-fixture-model"]') / - locator resolved to <button data-row="" type="button" role="menuitemradio" aria-checked="false" title="Skill fixture model" aria-label="Skill fixture model" data-test="chat-model-option-skill-fixture-model" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[0.8125rem] text-gray-900 hover:bg-gray-100 
+   page text at failure, runtime menu: Runtimes |  | AutoByteus | 33 | Codex App Server | 1 | Claude Agent SDK | Grok Build | 2 | DeepSeek Harness | Antigravity CLI | Not signed in on this node. Run `agy` to sign in. | Unavailable | High
+   model catalogs fetched so far: GetProviderModelCatalogSnapshots:autobyteus, GetProviderModelCatalogSnapshots:codex_app_server, GetProviderModelCatalogSnapshots:grok_build
+   (a menu that expands DeepSeek Harness / Grok Build instead of Codex App Server, and 'element was detached from the DOM, retrying' on the fixture model option: the runtime list re-rendered while the probe clicked, and the runtimes' catalogs had arrived in a different order each time)
+
+## 4. check of the cause: a throwaway copy of the probe (never committed, deleted) with one added line, a 6 s wait after the chat page loads (`await page.waitForTimeout(6000)` right after `chat-new` is visible), on the merged state
+merged + settle wait, run 1: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+merged + settle wait, run 2: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+merged + settle wait, run 3: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+merged + settle wait, run 4: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+merged + settle wait, run 5: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+merged + settle wait, run 6: result=Pass  WEB-001-import-explorer=Pass WEB-CHAT-A=Pass WEB-002-check-cancel=Pass WEB-003-failed-update-retains-install=Pass WEB-004-retry-update-and-reopen=Pass WEB-CHAT-B-header-plus-after-update=Pass WEB-INTERRUPT-download-restart=Pass WEB-005-reload-restart-remove=Pass
+=> 0 failed of 6 (run 6 at load 103)

@@ -208,6 +208,7 @@
     "SetExtensionEnabled": "extensions",
     "SetModelRouterLaunch": "settings",
     "SetModelRoutingEnabled": "settings",
+    "SetPersonAvatar": "settings",
     "SetRemoteCollaborationEnabled": "peers",
     "SetSearchConfig": "settings",
     "SetUpdateCheckInterval": "settings",
