@@ -8,7 +8,8 @@ const { apolloClientMock, apiMock } = vi.hoisted(() => ({
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: vi.fn(() => apolloClientMock) }))
 vi.mock('~/services/api', () => ({ default: apiMock }))
 
-import { addressFormOf, isPrivateNetworkAddress, usePrivateNetworkNodesStore } from '../privateNetworkNodesStore'
+import { addressFormOf, boundNodePort, isPrivateNetworkAddress, usePrivateNetworkNodesStore } from '../privateNetworkNodesStore'
+import { useWindowNodeContextStore } from '../windowNodeContextStore'
 
 /** autobyteus-661 T-6: Manage Nodes' private and local network (Product spec UXJ-103…UXJ-107). */
 
@@ -116,5 +117,18 @@ describe('privateNetworkNodesStore', () => {
     expect(apiMock.put).toHaveBeenCalledWith('/remote-access/network/local-networks/gw_1', { allowed: true })
     expect(store.visibility.localNetwork).toBe(true)
     expect(store.localAllowed).toBe(true)
+  })
+
+  it('CR-T6-001: "Visible as … at" carries the bound node\'s port, not the app page\'s; a node on :8000 shows :8000', async () => {
+    const store = usePrivateNetworkNodesStore()
+    store.localNetwork = { networkId: 'gw_1', addresses: ['192.168.2.10'], allowed: true } as never
+    const windowNode = useWindowNodeContextStore()
+    windowNode.bindNodeContext('remote-1', 'http://192.168.2.10:8000')
+    expect(store.localAddress).toBe('192.168.2.10:8000')
+    windowNode.bindNodeContext('embedded', 'http://127.0.0.1:29695')
+    expect(store.localAddress).toBe('192.168.2.10:29695')
+    expect(boundNodePort('https://node.example.com')).toBe(443)
+    expect(boundNodePort('http://node.example.com')).toBe(80)
+    expect(boundNodePort('')).toBe(29695)
   })
 })

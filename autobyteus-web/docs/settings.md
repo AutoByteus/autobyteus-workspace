@@ -308,7 +308,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   address); its private-network line (`PrivateNetworkCard.vue` part `thisNode`: Set up Private
   Network, installed but off, the network's own message while not ready, or the network and
   "Visible on my private network"); "Visible on my local network" (`LocalNetworkVisibility.vue`,
-  asking to allow the local network first, `LocalAllowPrompt.vue`). In owner windows (the
+  asking to allow the local network first, `LocalAllowPrompt.vue`). While on, it shows "Visible as
+  <name> at <address>": this node's local-network address with the port of the window's node (its
+  URL's port), never the app page's own port. In owner windows (the
   desktop's own node, or a node this desktop holds a key for) also:
   - **Controlled by** (`ThisNodeControllers.vue`, `stores/thisNodeAccessStore.ts`): the node's
     owner credentials (`GET /rest/node-access/owner-credentials`): name, since, last used;

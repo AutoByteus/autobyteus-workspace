@@ -6,6 +6,7 @@ import apiService from '~/services/api'
 import { GetFoundNodes, GetNodeVisibility, GetPairRequests, GetPrivateNetworkOverview } from '~/graphql/queries/privateNetworkNodesQueries'
 import { AcceptPairRequest, CancelPairRequest, RejectPairRequest, SetNodeVisibility } from '~/graphql/mutations/privateNetworkNodesMutations'
 import { useRemoteCollaborationStore, type PeerNode } from '~/stores/remoteCollaborationStore'
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { NodeSettingsError, throwSettingsErrors } from '~/utils/nodeSettingsError'
 import type { NodeNetwork } from '~/types/remoteAccess'
 
@@ -58,6 +59,16 @@ export const addressFormOf = (text: string): string | null => {
   return m ? `${m[1]!.toLowerCase()}:${m[2] ?? DEFAULT_PORT}` : null
 }
 
+/** The port of the window's bound node: from its URL, else the scheme's default (http 80, https 443), else 29695. */
+export const boundNodePort = (nodeBaseUrl: string | null | undefined): number => {
+  try {
+    const url = new URL(String(nodeBaseUrl ?? ''))
+    return url.port ? Number(url.port) : url.protocol === 'https:' ? 443 : 80
+  } catch {
+    return DEFAULT_PORT
+  }
+}
+
 const isLoopback = (address: string): boolean => /^(localhost|127\.|\[?::1)/i.test(address.replace(/^https?:\/\//i, ''))
 
 export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', () => {
@@ -87,8 +98,14 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   /** An access code whose address only a machine on the private network reaches, while this computer's node is not on it. */
   const needsJoinFor = (address: string | null | undefined) => Boolean(address && isPrivateNetworkAddress(address) && !thisComputerReady.value)
   const localAllowed = computed(() => localNetwork.value?.allowed === true)
-  /** This node's address on its local network: what colleagues see. */
-  const localAddress = computed(() => (localNetwork.value?.addresses[0] ? `${localNetwork.value.addresses[0]}:${location.port || DEFAULT_PORT}` : null))
+  /**
+   * This node's address on its local network: what colleagues see. The port is the bound node's (the window's node URL:
+   * its port, else its scheme's default), the port other computers reach it on; never the app page's own port.
+   */
+  const localAddress = computed(() => {
+    const address = localNetwork.value?.addresses[0]
+    return address ? `${address}:${boundNodePort(useWindowNodeContextStore().nodeBaseUrl)}` : null
+  })
   /** A plain address another node reaches over the local network, while this node does not accept that network. */
   const needsLocalAllow = (address: string) => !localAllowed.value && !isPrivateNetworkAddress(address) && !isLoopback(address)
   /** This node's own pair requests by address (Paired nodes, D-5): waiting for the other owner, or declined. */
