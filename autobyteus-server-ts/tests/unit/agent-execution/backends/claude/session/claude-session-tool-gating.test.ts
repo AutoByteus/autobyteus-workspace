@@ -117,10 +117,6 @@ const createSession = (requestedToolNames: string[] = [], input: {
       () => PROVIDER_SESSION_ID,
     ),
     dependencies: {
-      sessionMessageCache: {
-        appendMessage: vi.fn(),
-        migrateSessionMessages: vi.fn(),
-      } as any,
       sdkClient: sdkClient as any,
       toolingCoordinator: {
         handleToolPermissionCheck: vi.fn(async () => ({ behavior: "allow" })),

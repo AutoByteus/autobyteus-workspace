@@ -97,6 +97,25 @@ describe('CollaborationMessageReferenceViewer.vue', () => {
     document.body.innerHTML = '';
   });
 
+  // autobyteus-654 L10: the first render already shows the loading state, never an empty viewer or "unavailable".
+  it.each([
+    ['video', '/tmp/clip.mp4'],
+    ['file', '/tmp/handoff.md'],
+  ] as const)('shows the loading state from the first render of a %s reference until its read answers', async (type, path) => {
+    let answer: (value: unknown) => void = () => undefined;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => { answer = resolve; })));
+    const wrapper = mountSubject({ reference: { ...baseReference, type, path } });
+    expect(wrapper.text()).toContain('Loading reference file...');
+    expect(wrapper.find('[data-test="file-viewer"]').exists()).toBe(false);
+    expect(wrapper.text()).not.toContain('Reference file unavailable');
+    await flushPromises();
+    expect(wrapper.text()).toContain('Loading reference file...');
+    answer({ status: 200, ok: true, text: async () => '# Handoff', body: { cancel: async () => undefined } });
+    await flushPromises();
+    expect(wrapper.text()).not.toContain('Loading reference file...');
+    expect(wrapper.find('[data-test="file-viewer"]').exists()).toBe(true);
+  });
+
   it('fetches text reference bytes from the team-communication message-owned content route', async () => {
     mobileCredentialStorage.save(storedSession());
     useMobileNodeSessionStore().initializeFromStorage();

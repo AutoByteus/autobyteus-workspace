@@ -1,0 +1,16 @@
+# IMP-04 L1 one status-icon owner: conversation, progress and feed specs; icon bundle
+# command: (cd autobyteus-web && pnpm exec vitest run components/workspace/agent/__tests__/EventMonitorBrowseAssistantRow.spec.ts components/workspace/agent/__tests__/AgentConversationFeed.spec.ts components/conversation components/progress; pnpm icons:check)
+# commit: 2b582c83e2 + uncommitted L1 change
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T06:20:26Z
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'success' and shows the Activity's icon and tone 14ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'error' and shows the Activity's icon and tone 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'approved' and shows the Activity's icon and tone 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'awaiting-approval' and shows the Activity's icon and tone 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'denied' and shows the Activity's icon and tone 1ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'interrupted' and shows the Activity's icon and tone 3ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center status label for 'parsed' and shows the Activity's icon and tone 2ms
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts > ToolCallIndicator.vue > omits the center running label while preserving the executing spinner 6ms
+ Test Files  26 passed (26)
+      Tests  203 passed (203)
+[icons] the bundle is current.

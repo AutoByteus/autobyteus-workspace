@@ -31,7 +31,17 @@ export const toolActivityStatusPresentation = (status: ToolInvocationStatus): To
   }
 };
 
-export type ToolActivityDetailSectionKey = 'arguments' | 'logs' | 'result' | 'error';
+/** `note`: a call the run's stop interrupted says so as a neutral note, not an error (autobyteus-654 L7). */
+export type ToolActivityDetailSectionKey = 'arguments' | 'logs' | 'result' | 'error' | 'note';
+
+/**
+ * What a call the run's stop interrupted says, live and read back, in the window's language (autobyteus-654 L7,
+ * CR-654-01). A live stop carries only a reason code (`interrupted`, `user_interrupt`), so the note does not show it.
+ */
+export const TOOL_INTERRUPTED_NOTE_KEY = 'workspace.components.progress.ToolActivityItem.interrupted_note';
+
+/** The translation the surfaces pass (`useLocalization().t`). */
+export type ToolActivityTranslate = (key: string) => string;
 
 export interface ToolActivityDetailSection {
   key: ToolActivityDetailSectionKey;
@@ -52,13 +62,14 @@ export const formatToolActivityValue = (value: unknown): string => {
 };
 
 /** The sections of a tool activity's details, in order, each only when present. */
-export const toolActivityDetailSections = (activity: ToolActivity): ToolActivityDetailSection[] => {
+export const toolActivityDetailSections = (activity: ToolActivity, t: ToolActivityTranslate): ToolActivityDetailSection[] => {
   const sections: ToolActivityDetailSection[] = [];
   if (activity.arguments && Object.keys(activity.arguments).length > 0) {
     sections.push({ key: 'arguments', text: formatToolActivityValue(activity.arguments) });
   }
   if (activity.logs.length > 0) sections.push({ key: 'logs', text: activity.logs.join('\n'), lines: [...activity.logs] });
   if (activity.result) sections.push({ key: 'result', text: formatToolActivityValue(activity.result) });
-  if (activity.error) sections.push({ key: 'error', text: activity.error });
+  if (activity.status === 'interrupted') sections.push({ key: 'note', text: t(TOOL_INTERRUPTED_NOTE_KEY) });
+  else if (activity.error) sections.push({ key: 'error', text: activity.error });
   return sections;
 };

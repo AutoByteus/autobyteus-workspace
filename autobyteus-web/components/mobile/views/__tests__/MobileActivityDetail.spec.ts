@@ -86,6 +86,18 @@ describe('the phone Activity detail screen (autobyteus-590)', () => {
     expect(detail(wrapper).get('[data-testid="mobile-activity-detail-status"]').text()).toBe('Failed');
   });
 
+  // autobyteus-654 L7: a stopped call's "Tool execution interrupted." is a neutral note, never the error section.
+  it('a call the run\'s stop interrupted shows its text as a neutral note, not an error', async () => {
+    useAgentActivityStore().addToolActivity('run-1', tool({ status: 'interrupted', error: 'Tool execution interrupted.' }));
+    const { wrapper } = await open({ screen: 'activity', activityItem: 'call-1' });
+    const note = detail(wrapper).get('[data-testid="mobile-activity-detail-note"]');
+    expect(note.classes()).toContain('border-slate-200');
+    expect(detail(wrapper).get('[data-testid="mobile-activity-detail-note-toggle"]').text()).toBe('Note');
+    expect(detail(wrapper).get('[data-testid="mobile-activity-detail-note-text"]').text()).toBe('Tool execution interrupted.');
+    expect(detail(wrapper).find('[data-testid="mobile-activity-detail-error"]').exists()).toBe(false);
+    expect(detail(wrapper).get('[data-testid="mobile-activity-detail-status"]').text()).toBe('Stopped');
+  });
+
   it('a long section starts closed and opens on tap; a short one starts open', async () => {
     useAgentActivityStore().addToolActivity('run-1', tool({ logs: Array.from({ length: 400 }, (_, i) => `log line ${i} with some text`) }));
     const { wrapper } = await open({ screen: 'activity', activityItem: 'call-1' });

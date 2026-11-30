@@ -85,11 +85,11 @@ const skippedOf = (verdict: LayerVerdict | null, routerActive: boolean): LaunchC
   !verdict || verdict.usable === true || (verdict.usable === "runtime_only" && routerActive) ? null : verdict.fallback;
 
 /**
- * Turns new catalog-copy definition plans into entry plans (DS-001, supplement §§ 3–5). For each agent the first usable
+ * Turns new catalog delegation definition plans into entry plans (DS-001, supplement §§ 3–5). For each agent the first usable
  * layer wins, as one unit: its agent default, then (Team members) its Team's default, then the node's Model Router
  * (while Model Routing is on and the router is active), then (this node only) the run root's launch. With the
  * `defaults_only` base (a run started for a peer node) there is no run root's launch: an agent nothing covers refuses
- * the copy, with the router's state for the delegating node's wording (§ 6). Usability is `LaunchUsabilityCheck`'s:
+ * the delegated run, with the router's state for the delegating node's wording (§ 6). Usability is `LaunchUsabilityCheck`'s:
  * U3 and U4b only while Model Routing is on (DEC-022). Skipped layers are recorded as fallbacks (REQ-003). One routing
  * request covers every agent of the delegation that steps 1–2 did not cover.
  */

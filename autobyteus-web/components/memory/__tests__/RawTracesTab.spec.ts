@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import RawTracesTab from '../RawTracesTab.vue';
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 import type { RawTraceFileSummary } from '~/types/memory';
 
 vi.mock('@iconify/vue', () => ({ Icon: { props: ['icon'], template: '<span :data-icon="icon" />' } }));
@@ -14,6 +15,23 @@ const mountTab = (props: Partial<InstanceType<typeof RawTracesTab>['$props']> = 
 
 /** Raw Traces (autobyteus-608 DC-009, TR-006, TR-007; VIS-014, VIS-016, VIS-017). */
 describe('RawTracesTab', () => {
+  it('autobyteus-654 B: the trace labels are localized (zh-CN), the values kept', async () => {
+    await localizationRuntime.setPreference('zh-CN');
+    try {
+      const wrapper = mountTab({ traces: [{ traceType: 'tool', seq: 3, scope: 'turn', content: '', toolError: 'boom',
+        media: { images: ['a.png', 'b.png'], audio: ['c.mp3'], video: ['d.mp4'] } } as never] });
+      const text = wrapper.text();
+      expect(text).toContain('（无内容）');
+      expect(text).toContain('错误：boom');
+      expect(text).toContain('图片：2');
+      expect(text).toContain('音频：1');
+      expect(text).toContain('视频：1');
+      expect(text).not.toMatch(/no content|Error:|Images:|Audio:|Video:/);
+    } finally {
+      await localizationRuntime.setPreference('en');
+    }
+  });
+
   it('applies "Show" on Enter or when the field is left, only when the value changed; no Apply button, no spinner (TR-007)', async () => {
     const wrapper = mountTab();
     expect(wrapper.find('button').exists()).toBe(false);

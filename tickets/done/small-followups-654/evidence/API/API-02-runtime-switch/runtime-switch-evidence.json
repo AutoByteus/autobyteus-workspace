@@ -1,0 +1,137 @@
+{
+  "startedAt": "2026-11-30T12:29:21.997Z",
+  "steps": [
+    {
+      "text": "the native agent answered in the chat",
+      "details": null
+    },
+    {
+      "text": "the runtime menu of the stopped run offers the other agent runtimes",
+      "details": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "grok_build",
+        "deepseek_harness",
+        "antigravity_cli"
+      ]
+    },
+    {
+      "text": "saved: the server holds the pending switch",
+      "details": {
+        "runtimeKind": "antigravity_cli",
+        "model": "gemini-3.8-flash-low",
+        "platformAgentRunId": null,
+        "pendingFrom": "autobyteus"
+      }
+    },
+    {
+      "text": "the chat shows the marker after the first message",
+      "details": null
+    },
+    {
+      "text": "after the reload the chat shows everything and the settings show the new runtime",
+      "details": null
+    },
+    {
+      "text": "RSW-02: the Antigravity agent answered in the chat",
+      "details": null
+    },
+    {
+      "text": "RSW-02: saved, the switch to AutoByteus is pending",
+      "details": {
+        "runtimeKind": "autobyteus",
+        "model": "rsw-native:lmstudio@127.0.0.1:60102",
+        "pendingFrom": "antigravity_cli"
+      }
+    },
+    {
+      "text": "RSW-02: one \"Agent runtime changed\" row live and after the reload, no preface row",
+      "details": null
+    }
+  ],
+  "processes": [
+    {
+      "label": "backend",
+      "pid": 53987
+    },
+    {
+      "label": "frontend",
+      "pid": 54142
+    }
+  ],
+  "cleanup": [
+    {
+      "pid": 54142,
+      "stop": "SIGTERM"
+    },
+    {
+      "pid": 53987,
+      "stop": "SIGTERM"
+    },
+    {
+      "removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-NDU3vN"
+    }
+  ],
+  "browserErrors": [],
+  "ownedRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-NDU3vN",
+  "backendUrl": "http://127.0.0.1:60100",
+  "frontUrl": "http://127.0.0.1:60101",
+  "RSW01": {
+    "result": "Pass",
+    "details": {
+      "runId": "switch_probe_agent_9d074228a73b4778b4f40333af2c9116",
+      "firstRuntimeRows": [
+        "autobyteus"
+      ],
+      "runtimeRows": [
+        "autobyteus",
+        "codex_app_server",
+        "claude_agent_sdk",
+        "grok_build",
+        "deepseek_harness",
+        "antigravity_cli"
+      ],
+      "lockedRuntimeBanner": 0,
+      "hint": "An agent that changes its agent runtime keeps its run and chat. The new agent runtime takes over when that agent next receives a message.",
+      "unsavedBar": "Unsaved changes: Switch Probe Agent · they apply when this run resumes\n\nCancel\nSave",
+      "pending": {
+        "runtimeKind": "antigravity_cli",
+        "model": "gemini-3.8-flash-low",
+        "platformAgentRunId": null,
+        "pendingFrom": "autobyteus"
+      },
+      "liveChat": "SP NATIVE-UI-ONE please answer Idle You NATIVE-UI-ONE please answer SP Switch Probe Agent NATIVE-REPLY-1 Agent runtime changed Agent runtime changed from AutoByteus (rsw-native:lmstudio@127.0.0.1:60102) to Antigravity CLI (gemini-3.8-flash-low). You ECHO_INPUT SP Switch Probe Agent ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\\n\\nThe journals are in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-NDU3vN/server-data/memory/agents/switch_probe_agent_9d074228a73b4778b4f40333af2c9116/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\\nBefore you reply or continue the work, read /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-NDU3vN/server-data/memory/agents/switch_probe_agent_9d074228a73b4778b4f40333af2c9116/work_journal/work_journal_000001.md completely, from its first line to its last.\\nIf it is long, read it in parts until you reach the end.\\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\\n\\nAll journal files, oldest first (the earlier ones are there if you need to look f",
+      "liveMarkerCount": 1,
+      "livePosition": "before the next message",
+      "reloadedChat": "SP NATIVE-UI-ONE please answer Idle You NATIVE-UI-ONE please answer SP Switch Probe Agent NATIVE-REPLY-1 Agent runtime changed Agent runtime changed from AutoByteus (rsw-native:lmstudio@127.0.0.1:60102) to Antigravity CLI (gemini-3.8-flash-low). You ECHO_INPUT SP Switch Probe Agent ECHO:\"[System: runtime hand-over]\\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\\n\\nThe journals are in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-NDU3vN/server-data/memory/agents/switch_probe_agent_9d074228a73b4778b4f40333af2c9116/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\\nBefore you reply or continue the work, read /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-NDU3vN/server-data/memory/agents/switch_probe_agent_9d074228a73b4778b4f40333af2c9116/work_journal/work_journal_000001.md completely, from its first line to its last.\\nIf it is long, read it in parts until you reach the end.\\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\\n\\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\\n work_journal_000001.md | 2026-11-30 | 526 B, 6 lines\\n work_journal_active.md | 2026-11-30 | 527 B, 5 lines\\n\\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\\nlink to the full record. Long output is shortened.\\n\\nECHO_INPUT\" Context Files (0) (drag, paste, or upload) Projects Files Messages Terminal Activity Token Artifacts VN",
+      "markerCount": 1,
+      "reloadPosition": "before the next message",
+      "hintAfter": 0,
+      "settingsRuntime": "Workspace workspace Model Gemini test Antigravity CLI Thinking Not available for this model Tool approval Auto-approve"
+    },
+    "ms": 20765
+  },
+  "RSW02": {
+    "result": "Pass",
+    "details": {
+      "runId": "switch_probe_agent_two_dfb71fd45faa4dee897c82919c94bde4",
+      "pending": {
+        "runtimeKind": "autobyteus",
+        "model": "rsw-native:lmstudio@127.0.0.1:60102",
+        "pendingFrom": "antigravity_cli"
+      },
+      "nativeInput": {
+        "prefaceSent": true,
+        "head": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/r"
+      },
+      "liveMarkerCount": 1,
+      "livePrefaceRows": 0,
+      "reloadedChat": "SP ECHO_INPUT AGY-UI-ONE Idle You ECHO_INPUT AGY-UI-ONE SP Switch Probe Agent Two ECHO:\"ECHO_INPUT AGY-UI-ONE\" Agent runtime changed Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (rsw-native:lmstudio@127.0.0.1:60102). You NATIVE-AFTER-SWITCH please answer SP Switch Probe Agent Two NATIVE-REPLY-2 Context Files (0) (drag, paste, or upload) Projects Files Messages Terminal Activity Token Artifacts VNC Viewer Background Tasks Current count unavailable Activity 1 Events System instructions AutoByteus-supplied · AutoByteus configured system prompt Captured Nov 30, 2026, 1:30:30 PM · 5219 characters AVAILABLE",
+      "markerCount": 1,
+      "prefaceRows": 0
+    },
+    "ms": 19103
+  },
+  "completedAt": "2026-11-30T12:30:34.041Z"
+}

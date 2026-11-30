@@ -1,0 +1,12 @@
+# IMP-09 L3 phone relative links and L10 reference viewer loading from the first render: component specs, control
+# command: (cd autobyteus-web && pnpm exec vitest run components/fileExplorer/viewers/__tests__ components/workspace/collaboration/__tests__ components/mobile)
+# commit: 28e3ea9b6b (L3 committed) + uncommitted L10 change
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T06:50:14Z
+ ✓ components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts > CollaborationMessageReferenceViewer.vue > shows the loading state from the first render of a video reference until its read answers 17ms
+ ✓ components/workspace/collaboration/__tests__/CollaborationMessageReferenceViewer.spec.ts > CollaborationMessageReferenceViewer.vue > shows the loading state from the first render of a file reference until its read answers 7ms
+ ✓ components/fileExplorer/viewers/__tests__/MarkdownPreviewer.relativeLinks.spec.ts > MarkdownPreviewer relative links > on the phone, opens the linked workspace file through the phone navigation; outside links still open nothing 21ms
+ Test Files  32 passed (32)
+      Tests  317 passed (317)
+## control: isFetchingContent initial false (the base): the video first-render case fails (1 failed | 23 passed in the viewer spec; run during implementation); the text case passed on the base too (its type is determined, which showed loading already)
+## probe parts (MSP-44 phone assertion, MSP-92 MutationObserver) run with the whole phone probe (L9)

@@ -50,8 +50,7 @@ export async function registerWorkspaceRoutes(app: FastifyInstance): Promise<voi
       return sendUserFile(reply, {
         mimeType: (lookupMime(absolutePath) || "application/octet-stream").toString(),
         path: absolutePath,
-        size: stat.size,
-        modifiedMs: stat.mtimeMs,
+        stat,
       }, request);
     } catch (error) {
       if (error instanceof WorkspaceAccessError) {
@@ -102,8 +101,7 @@ export async function registerWorkspaceRoutes(app: FastifyInstance): Promise<voi
       return sendUserFile(reply, {
         mimeType: (lookupMime(absolutePath) || "application/octet-stream").toString(),
         path: absolutePath,
-        size: stat.size,
-        modifiedMs: stat.mtimeMs,
+        stat,
       }, request);
     } catch (error) {
       if (error instanceof WorkspaceAccessError) {

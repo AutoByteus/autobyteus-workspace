@@ -540,12 +540,4 @@ describe("ClaudeSdkClient", () => {
     expect((queryFn.mock.calls[1]?.[0] as { options: Record<string, unknown> }).options).not.toHaveProperty("canUseTool");
   });
 
-
-  it("returns null when getSessionMessages is unavailable or session id is empty", async () => {
-    const client = new ClaudeSdkClient();
-    client.setCachedModuleForTesting({});
-
-    await expect(client.getSessionMessages("")).resolves.toBeNull();
-    await expect(client.getSessionMessages("session-123")).resolves.toBeNull();
-  });
 });

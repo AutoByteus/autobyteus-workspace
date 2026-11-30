@@ -146,7 +146,7 @@ export class AgentTeamRunManager {
     teamDefinitionName: string;
     /** A Team run a peer node starts (autobyteus-247): its back-link, kept on the tree. */
     delegatedFrom?: DelegatedFrom;
-    /** A delegated Team run's origin (D-SCOPE): only a copy of a Team definition follows that definition. */
+    /** A delegated Team run's origin (D-SCOPE): only a delegated run of a Team definition follows that definition. */
     copiedFrom?: TeamRunCopiedFrom;
     containedIn?: TeamRunExecutionTreeSnapshot["containedIn"]; // A Team mounted in an Org: its container back-link, kept on the tree.
     /** The Project the Team run is started under: recorded by the Project before the tree is written (DS-002). */

@@ -11,15 +11,15 @@
     >
       <div class="flex items-center justify-between px-3 py-2 select-none">
         <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-          <div v-if="isExecuting" class="animate-spin h-5 w-5 border-[2.5px] border-blue-500 border-t-transparent rounded-full flex-shrink-0"></div>
-          <Icon v-else-if="presentation.statusKey === 'success'" icon="heroicons:check-circle-solid" class="w-5 h-5 text-green-500 flex-shrink-0" />
-          <Icon v-else-if="presentation.statusKey === 'error'" icon="heroicons:exclamation-circle-solid" class="w-5 h-5 text-red-500 flex-shrink-0" />
-          <Icon v-else-if="presentation.statusKey === 'approved'" icon="heroicons:check-badge-solid" class="w-5 h-5 text-cyan-500 flex-shrink-0" />
-          <Icon v-else-if="isAwaiting" icon="heroicons:hand-raised-solid" class="w-5 h-5 text-amber-500 animate-pulse flex-shrink-0" />
-          <Icon v-else-if="presentation.statusKey === 'denied'" icon="heroicons:x-circle-solid" class="w-5 h-5 text-gray-400 flex-shrink-0" />
-          <!-- A call the run's stop interrupted: the Activity's "Stopped" icon (autobyteus-609 D-D). -->
-          <Icon v-else-if="presentation.statusKey === 'interrupted'" :icon="STOPPED_ICON" class="w-5 h-5 text-gray-500 flex-shrink-0" data-testid="tool-call-status-stopped" />
-          <Icon v-else icon="heroicons:wrench-screwdriver-solid" class="w-5 h-5 text-gray-500 flex-shrink-0" />
+          <!-- Running shows as a spinner; every other status shows the Activity's icon and tone (one owner). -->
+          <div v-if="status.isRunning" class="animate-spin h-5 w-5 border-[2.5px] border-blue-500 border-t-transparent rounded-full flex-shrink-0"></div>
+          <Icon
+            v-else
+            :icon="status.icon"
+            class="w-5 h-5 flex-shrink-0"
+            :class="[TONE_ICON_CLASS[status.tone], isAwaiting ? 'animate-pulse' : '']"
+            :data-testid="presentation.statusKey === 'interrupted' ? 'tool-call-status-stopped' : undefined"
+          />
 
           <div class="min-w-0 flex flex-1 items-baseline gap-2 overflow-hidden">
             <span class="max-w-[12rem] truncate font-medium text-gray-700 text-sm">{{ presentation.toolName }}</span>
@@ -72,8 +72,9 @@ import { Icon } from '@iconify/vue';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { useRightSideTabs } from '~/composables/useRightSideTabs';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
-import type { ToolCardPresentation } from '~/utils/toolCardPresentation';
-import { toolActivityStatusPresentation } from '~/utils/activity/toolActivityPresentation';
+import type { ToolCardPresentation, ToolCardStatusPresentationKey } from '~/utils/toolCardPresentation';
+import { toolActivityStatusPresentation, type ToolActivityTone } from '~/utils/activity/toolActivityPresentation';
+import type { ToolInvocationStatus } from '~/types/segments';
 
 const props = defineProps<{
   presentation: ToolCardPresentation;
@@ -83,11 +84,31 @@ const activeContextStore = useActiveContextStore();
 const { setActiveTab } = useRightSideTabs();
 const activityStore = useAgentActivityStore();
 
-/** The stop icon has one source: the Activity's presentation of an interrupted call. */
-const STOPPED_ICON = toolActivityStatusPresentation('interrupted').icon;
+/** The status a card key stands for; its icon and tone come from the Activity's presentation (one owner). */
+const CARD_STATUS: Record<ToolCardStatusPresentationKey, ToolInvocationStatus> = {
+  running: 'executing',
+  success: 'success',
+  error: 'error',
+  approved: 'approved',
+  'awaiting-approval': 'awaiting-approval',
+  denied: 'denied',
+  interrupted: 'interrupted',
+  default: 'parsed',
+};
+/** The card's colour for each tone. */
+const TONE_ICON_CLASS: Record<ToolActivityTone, string> = {
+  green: 'text-green-500',
+  red: 'text-red-500',
+  cyan: 'text-cyan-500',
+  slate: 'text-slate-500',
+  blue: 'text-blue-500',
+  amber: 'text-amber-500',
+  gray: 'text-gray-400',
+  neutral: 'text-gray-500',
+};
+const status = computed(() => toolActivityStatusPresentation(CARD_STATUS[props.presentation.statusKey]));
 
 const isProcessing = ref(false);
-const isExecuting = computed(() => props.presentation.statusKey === 'running');
 const isAwaiting = computed(() => props.presentation.statusKey === 'awaiting-approval');
 const isNavigable = computed(() => !isAwaiting.value);
 

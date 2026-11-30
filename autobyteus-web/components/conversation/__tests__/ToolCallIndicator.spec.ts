@@ -40,6 +40,7 @@ vi.mock('~/stores/agentActivityStore', () => ({
 
 import ToolCallIndicator from '../ToolCallIndicator.vue';
 import { buildToolCardPresentation } from '~/utils/toolCardPresentation';
+import { toolActivityStatusPresentation } from '~/utils/activity/toolActivityPresentation';
 
 const baseSegment = {
   type: 'tool_call' as const,
@@ -81,38 +82,27 @@ describe('ToolCallIndicator.vue', () => {
     activeContextStoreMock.activeAgentContext.state.runId = 'run-1';
   });
 
+  // 654-L1: every status's icon and tone come from the Activity's presentation (one owner); the card adds no other.
   it.each([
-    {
-      status: 'success',
-      forbiddenLabel: 'success',
-      icon: 'heroicons:check-circle-solid',
-    },
-    {
-      status: 'error',
-      forbiddenLabel: 'failed',
-      icon: 'heroicons:exclamation-circle-solid',
-    },
-    {
-      status: 'approved',
-      forbiddenLabel: 'approved',
-      icon: 'heroicons:check-badge-solid',
-    },
-    {
-      status: 'denied',
-      forbiddenLabel: 'denied',
-      icon: 'heroicons:x-circle-solid',
-    },
+    { status: 'success', forbiddenLabel: 'success', tone: 'text-green-500' },
+    { status: 'error', forbiddenLabel: 'failed', tone: 'text-red-500' },
+    { status: 'approved', forbiddenLabel: 'approved', tone: 'text-cyan-500' },
+    { status: 'awaiting-approval', forbiddenLabel: 'review', tone: 'text-amber-500' },
+    { status: 'denied', forbiddenLabel: 'denied', tone: 'text-gray-400' },
     // autobyteus-609 D-D: a call the run's stop interrupted shows the Activity's "Stopped" icon, not the wrench.
-    {
-      status: 'interrupted',
-      forbiddenLabel: 'stopped',
-      icon: 'heroicons:stop-circle-solid',
-    },
-  ])('omits the center status label for $status while preserving the status icon', ({ status, forbiddenLabel, icon }) => {
+    { status: 'interrupted', forbiddenLabel: 'stopped', tone: 'text-gray-500' },
+    { status: 'parsed', forbiddenLabel: 'parsed', tone: 'text-slate-500' },
+  ] as const)('omits the center status label for $status and shows the Activity\'s icon and tone', ({ status, forbiddenLabel, tone }) => {
     const wrapper = mountIndicator({ status });
+    const icon = toolActivityStatusPresentation(status).icon;
 
     expect(wrapper.text().toLowerCase()).not.toContain(forbiddenLabel);
-    expect(wrapper.find(`[data-icon="${icon}"]`).exists()).toBe(true);
+    const statusIcon = wrapper.find(`[data-icon="${icon}"]`);
+    expect(statusIcon.exists()).toBe(true);
+    expect(statusIcon.classes()).toContain(tone);
+    expect(wrapper.find('[data-icon="heroicons:wrench-screwdriver-solid"]').exists()).toBe(false);
+    expect(wrapper.find('[data-icon="heroicons:exclamation-circle-solid"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="tool-call-status-stopped"]').exists()).toBe(status === 'interrupted');
   });
 
   it('omits the center running label while preserving the executing spinner', () => {
@@ -142,7 +132,7 @@ describe('ToolCallIndicator.vue', () => {
     const denied = mountIndicator({ toolName: 'generate_image', args: {}, status: 'denied',
       errorMessage: 'Antigravity denied this tool invocation.' });
     expect(denied.text()).toContain('generate_image');
-    expect(denied.find('[data-icon="heroicons:x-circle-solid"]').exists()).toBe(true);
+    expect(denied.find(`[data-icon="${toolActivityStatusPresentation('denied').icon}"]`).exists()).toBe(true);
     expect(denied.text()).not.toContain('PRIVATE_AGY_SECRET');
   });
 
@@ -170,7 +160,7 @@ describe('ToolCallIndicator.vue', () => {
     expect(wrapper.text()).not.toContain('Permission denied');
     expect(wrapper.text().toLowerCase()).not.toContain('failed');
     expect(wrapper.find('[data-test="tool-error-message"]').exists()).toBe(false);
-    expect(wrapper.find('[data-icon="heroicons:exclamation-circle-solid"]').exists()).toBe(true);
+    expect(wrapper.find(`[data-icon="${toolActivityStatusPresentation('error').icon}"]`).exists()).toBe(true);
   });
 
   it('does not copy a very large multiline diagnostic into center visible or DOM text', () => {

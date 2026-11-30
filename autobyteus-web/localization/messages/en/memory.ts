@@ -144,6 +144,19 @@ const memoryMessages = {
   'memory.inspector.records': '{{count}} records',
   'memory.semantic.copy_folder_path': 'Copy folder path',
   'memory.semantic.copied': 'Copied',
+  'memory.pagination.previous': 'Previous',
+  'memory.pagination.next': 'Next',
+  'memory.pagination.page': 'Page {{page}} / {{total}}',
+  'memory.pages.media.page_of': 'Page {{page}} of {{total}}',
+  'memory.pages.media.no_files_in_category': "There are no files in the '{{category}}' category.",
+  'memory.index.state.done': 'Done',
+  'memory.index.state.failed': 'Failed',
+  'memory.semantic.read_folder_failed': 'Failed to read the folder.',
+  'memory.components.memory.RawTracesTab.no_content': '(no content)',
+  'memory.components.memory.RawTracesTab.error': 'Error: {{error}}',
+  'memory.components.memory.RawTracesTab.images': 'Images: {{count}}',
+  'memory.components.memory.RawTracesTab.audio': 'Audio: {{count}}',
+  'memory.components.memory.RawTracesTab.video': 'Video: {{count}}',
 } satisfies TranslationCatalog;
 
 export default memoryMessages;

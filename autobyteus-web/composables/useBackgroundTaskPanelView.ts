@@ -98,12 +98,12 @@ export const useBackgroundTaskPanelView = (runId: Ref<string>, expanded: Ref<boo
   }, { immediate: true, flush: 'sync' });
 
   // A change of the same run's liveness only: switching to another run (whose status may still be the initial Offline) is
-  // no stop or restart of either.
+  // no stop or restart of either. A stop only ends this panel's polling: the run's status owner ends its running tasks
+  // (agentRuntimeStatusState, autobyteus-654 L2), with or without this panel.
   watch([runId, runStopped], ([selected, stopped], [previousRun, wasStopped]) => {
     if (!selected || selected !== previousRun) return;
     if (stopped && wasStopped === false) {
       clearTimer();
-      stream.endRunningTasksForRunEnd(selected);
     } else if (!stopped && wasStopped) {
       void refresh();
     }

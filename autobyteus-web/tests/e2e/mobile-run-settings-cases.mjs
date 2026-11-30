@@ -164,6 +164,10 @@ export const runRunSettingsCases = async (probe) => {
     await sheet.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => undefined);
   };
 
+  // A runtime's models load after it is chosen: Grok Build's discovery waits up to 3 s for the models update the fake Grok
+  // CLI never sends (GROK_MODELS_UPDATE_WAIT_MS), so the row reads "Loading…" until then (autobyteus-654 L4; 609 FU-006).
+  const modelsLoaded = () => waitFor('the model row loaded', async () => (await settingsState()).model !== 'Loading…', 15_000);
+
   await runCase('MSP-66', async () => {
     await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success message}}', { id: team.teamRunId });
     const facts = {};
@@ -488,7 +492,7 @@ export const runRunSettingsCases = async (probe) => {
     const opened = await settingsState();
     await shot(page, 'MSP-61-settings-stopped');
     await choose('runtime', /Grok/i);
-    await sleep(500);
+    await modelsLoaded();
     const runtimeChanged = await settingsState();
     await choose('model', /grok/i);
     await sleep(300);

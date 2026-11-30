@@ -1,0 +1,29 @@
+# IMP-11 K1 read_file size first, 2 MiB cap, streamed ranges, binary prefix rule, terminators kept: tests, control, typecheck
+# command: (cd autobyteus-ts && pnpm exec vitest run tests/integration/tools/file tests/unit/tools/file; control: the new tests against HEAD's read-file.ts; npx tsc -p tsconfig.build.json --noEmit)
+# commit: b3d3e0bccb + uncommitted K1 change
+# environment: macOS 26.5.2, node v22.23.1, temp folders (files up to 4 MB)
+# date: 2026-11-30T07:25:24Z
+## finding: the design cites today's split /.*(?:\n|$)/g as keeping \r\n; it does not ('.' stops at \r, \u2028, \u2029):
+"a\r\nb\r\n" => ["\n","\n",""]
+"a\nb" => ["a\n","b",""]
+"x y\nz" => ["y\n","z",""]
+"a\rb\n" => ["b\n",""]
+## so both paths split with /[^\n]*(?:\n|$)/g (line numbers unchanged; the dropped text comes back). See the CRLF cases.
+## tests:
+ ✓ read_file over 2 MiB > refuses a whole read with the size and how to read it in parts, without loading the file 398ms
+ ✓ read_file over 2 MiB > streams a line range of a big file: exactly the asked lines, numbered 232ms
+ ✓ read_file over 2 MiB > stops a range at 2 MiB with where to continue; the next call continues there 196ms
+ ✓ read_file over 2 MiB > refuses a first selected line longer than 2 MiB with its size (R-7) 34ms
+ ✓ read_file over 2 MiB > returns the lines before a long line, then the next call refuses it: no empty continuation (R-7) 137ms
+ ✓ read_file over 2 MiB > applies the binary rule to the first 64 KiB; a character cut at 64 KiB is not taken for broken UTF-8 243ms
+ ✓ read_file: the streamed range path and the whole-file path give the same text (R-2 parity) > LF: identical, terminators kept 63ms
+ ✓ read_file: the streamed range path and the whole-file path give the same text (R-2 parity) > CRLF: identical, terminators kept 46ms
+ ✓ read_file: the streamed range path and the whole-file path give the same text (R-2 parity) > no final newline: identical, terminators kept 70ms
+ ✓ read_file: the streamed range path and the whole-file path give the same text (R-2 parity) > a lone CR and a line separator: identical, terminators kept 53ms
+ ✓ read_file: the streamed range path and the whole-file path give the same text (R-2 parity) > a multi-byte character across a stream chunk boundary stays whole 11ms
+ ✓ read_file: the streamed range path and the whole-file path give the same text (R-2 parity) > a CRLF file reads with its content (the old split dropped every CRLF line's text) 12ms
+ Test Files  15 passed (15)
+      Tests  164 passed (164)
+## control (HEAD's read-file.ts): 9 failed | 3 passed (12) (run during implementation; the 3 passing: LF, no final newline, multi-byte parity)
+## tsc -p tsconfig.build.json --noEmit:
+exit 0

@@ -751,12 +751,22 @@ try {
     assert(await noKeyLine(t6), 'New card has no key line');
 
     // Live: another client clears keys-board-2's dependency; its badge disappears without a task-list request (AC-011, AC-012).
+    // Timed from the change (autobyteus-654 D): the node's answer, the board's /ws/projects frame naming the Task, the badge
+    // gone; plus any page load or feed socket closing meanwhile, so a late badge names its cause.
     let refreshes = 0; const countRefresh = req => { if (req.url().endsWith('/graphql') && req.postData()?.includes('projectTasks(')) refreshes++; }; page.on('request', countRefresh);
+    const live = { frames: [], loads: [], socketsClosed: [] }; const cdp = await page.context().newCDPSession(page); await cdp.send('Network.enable');
+    const since = () => Date.now() - live.startedAt;
+    cdp.on('Network.webSocketFrameReceived', ({ response }) => { if (live.startedAt && String(response?.payloadData ?? '').includes(t2.taskId)) live.frames.push(since()); });
+    cdp.on('Network.webSocketClosed', () => { if (live.startedAt) live.socketsClosed.push(since()); });
+    const onLoad = () => { if (live.startedAt) live.loads.push(since()); }; page.on('load', onLoad);
     try {
-      await api.setDependsOn(nodeA, pid, (await api.tasks(nodeA, pid)).find(t => t.taskId === t2.taskId), []);
-      await waitFor('live badge clear', async () => await badgeOf(t2) === null, 10000);
-    } finally { page.off('request', countRefresh); }
-    assert(refreshes === 0, 'Live update needed no task-list request: ' + refreshes); obs.liveClear = true;
+      const current = (await api.tasks(nodeA, pid)).find(t => t.taskId === t2.taskId);
+      live.startedAt = Date.now();
+      await api.setDependsOn(nodeA, pid, current, []);
+      live.answeredMs = since();
+      await waitFor('live badge clear', async () => await badgeOf(t2) === null, 10000).finally(() => { live.clearedMs = since(); obs.liveClear = { ...live, refreshes }; });
+    } finally { page.off('request', countRefresh); page.off('load', onLoad); await cdp.detach().catch(() => undefined); }
+    assert(refreshes === 0, 'Live update needed no task-list request: ' + refreshes);
 
     // Delete keys-board-2 (others depend on it): dropped from dependents; their badges and lists update (AC-018).
     await row(t2.taskId).click(); await page.getByTestId('task-page-delete').click(); await page.getByTestId('task-page-delete-confirm').click(); await page.getByTestId('project-task-columns').waitFor();

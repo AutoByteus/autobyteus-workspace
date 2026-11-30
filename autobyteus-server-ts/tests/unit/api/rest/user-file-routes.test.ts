@@ -41,7 +41,7 @@ describe("user-file routes F3, F9–F15", () => {
   });
   const referenceContent = (url: string) => {
     const stat = fs.statSync(pathOf(url));
-    return { mimeType: fileOf(url).mime, path: pathOf(url), size: stat.size, modifiedMs: stat.mtimeMs };
+    return { mimeType: fileOf(url).mime, path: pathOf(url), stat };
   };
 
   beforeAll(async () => {
@@ -115,8 +115,43 @@ describe("user-file routes F3, F9–F15", () => {
     expect(ranged.headers["cache-control"]).toBe(cacheControl);
     expect(ranged.headers["content-security-policy"]).toBe("sandbox allow-scripts");
     const etag = String(ranged.headers.etag);
-    expect(etag).toMatch(/^"\d+-\d+"$/);
+    expect(etag).toMatch(/^"\d+-[\d.]+-[\d.]+-\d+"$/);
     expect((await app.inject({ method: "GET", url: urlFor(file.name), headers: { "if-none-match": etag } })).statusCode).toBe(304);
+  });
+
+  // 654-J1 (REQ-J1): a file rewritten with the same size and the same modification time (within the same second) gets a
+  // new ETag, so no route answers 304 for the old bytes: in place (its change time moves) or replaced (a new inode).
+  it.each(routes)("%s: a same-size, same-mtime rewrite gets a new ETag, in place or replaced", async (_label, urlFor) => {
+    const file = FILES[2];
+    const filePath = pathOf(file.name);
+    const etagNow = async () => String((await app.inject({ method: "GET", url: urlFor(file.name) })).headers.etag);
+    // A whole second, so the times set back are exactly the times read before.
+    const second = new Date(Math.floor(Date.now() / 1000) * 1000);
+    const rewrite = (write: (body: string) => void) => {
+      const body = file.body.replace("a", "b");
+      expect(body.length).toBe(file.body.length);
+      write(body);
+      fs.utimesSync(filePath, second, second);
+      expect(fs.statSync(filePath).mtimeMs).toBe(second.getTime());
+      return body;
+    };
+    try {
+      fs.utimesSync(filePath, second, second);
+      const original = await etagNow();
+      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body));
+      const afterInPlace = await etagNow();
+      expect(afterInPlace).not.toBe(original);
+      const stale = await app.inject({ method: "GET", url: urlFor(file.name), headers: { "if-none-match": original } });
+      expect(stale.statusCode).toBe(200);
+      expect(stale.body).toBe(inPlace);
+      rewrite((body) => {
+        fs.writeFileSync(`${filePath}.next`, body);
+        fs.renameSync(`${filePath}.next`, filePath);
+      });
+      expect(await etagNow()).not.toBe(afterInPlace);
+    } finally {
+      fs.writeFileSync(filePath, file.body);
+    }
   });
 
   // autobyteus-642 AC-001: a message reference answers a range outside the file with 416, and the whole file (200, its

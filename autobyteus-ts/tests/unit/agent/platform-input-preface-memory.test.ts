@@ -91,10 +91,15 @@ afterEach(() => {
 describe('platform input preface metadata', () => {
   it('round-trips the tag and rejects a malformed one', () => {
     const metadata = platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'Do the task.', noticeId: 'notice-1' });
-    expect(readPlatformInputPreface(metadata)).toEqual({ content: NOTICE, senderId: SENDER, originalContent: 'Do the task.', noticeId: 'notice-1' });
+    expect(readPlatformInputPreface(metadata)).toEqual({ content: NOTICE, senderId: SENDER, originalContent: 'Do the task.', noticeId: 'notice-1', recordAsNotice: true });
     // autobyteus-526: a message stored before notice ids reads with none.
     expect(readPlatformInputPreface({ platform_input_preface: { content: NOTICE, sender_id: SENDER, original_content: null } }))
-      .toEqual({ content: NOTICE, senderId: SENDER, originalContent: null, noticeId: null });
+      .toEqual({ content: NOTICE, senderId: SENDER, originalContent: null, noticeId: null, recordAsNotice: true });
+    // autobyteus-654 I1: the not-a-row tag travels as `record_as_notice: false`; absent reads as true.
+    const untracked = platformInputPrefaceMetadata({ content: NOTICE, senderId: SENDER, originalContent: 'x', noticeId: 'n', recordAsNotice: false });
+    expect(untracked).toMatchObject({ platform_input_preface: { record_as_notice: false } });
+    expect(readPlatformInputPreface(untracked)?.recordAsNotice).toBe(false);
+    expect(Object.hasOwn(metadata.platform_input_preface as object, 'record_as_notice')).toBe(false);
     expect(readPlatformInputPreface({ platform_input_preface: { content: '', sender_id: SENDER, original_content: null } })).toBeNull();
     expect(readPlatformInputPreface({ platform_input_preface: { content: NOTICE, sender_id: SENDER, original_content: 3 } })).toBeNull();
     expect(readPlatformInputPreface({})).toBeNull();
@@ -129,6 +134,21 @@ describe('native memory for an input carrying a platform notice (SR-004, N-1)', 
     expect(userEntry.content).toBe(`${NOTICE}\n\nPlease review PR 12.`);
     // N-1: linked explicitly to exactly the notice trace and the user trace (content lookup cannot match).
     expect(linkedTraceIds(userEntry).sort()).toEqual([traces[0]!.id, traces[1]!.id].sort());
+  });
+
+  // autobyteus-654 I1: a notice the conversation shows another way (the runtime hand-over, whose marker is its row) is
+  // not kept as its own trace; the model still reads it, and the working-context entry links the input trace only.
+  it('records only the input of a preface tagged recordAsNotice: false; the model still reads both', async () => {
+    const HANDOVER = '[System: runtime hand-over] Another agent worked on this run before you.';
+    const combined = new AgentInputUserMessage(`${HANDOVER}\n\nCarry on.`, SenderType.USER, null, {
+      message_id: 'msg-3',
+      ...platformInputPrefaceMetadata({ content: HANDOVER, senderId: 'system.runtime_handover', originalContent: 'Carry on.', noticeId: 'n-3', recordAsNotice: false }),
+    });
+    const { traces, userEntry } = await ingestAndAssemble(combined);
+
+    expect(traces.map((trace) => [trace.traceType, trace.content])).toEqual([['user', 'Carry on.']]);
+    expect(userEntry.content).toBe(`${HANDOVER}\n\nCarry on.`);
+    expect(linkedTraceIds(userEntry)).toEqual([traces[0]!.id]);
   });
 
   it('records a notice-only message as one system notice and no user message', async () => {

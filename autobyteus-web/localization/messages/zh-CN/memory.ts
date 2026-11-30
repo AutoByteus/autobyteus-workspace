@@ -144,6 +144,19 @@ const memoryMessages = {
   'memory.inspector.records': '{{count}} 条记录',
   'memory.semantic.copy_folder_path': '复制文件夹路径',
   'memory.semantic.copied': '已复制',
+  'memory.pagination.previous': '上一页',
+  'memory.pagination.next': '下一页',
+  'memory.pagination.page': '第 {{page}} / {{total}} 页',
+  'memory.pages.media.page_of': '第 {{page}} 页，共 {{total}} 页',
+  'memory.pages.media.no_files_in_category': '“{{category}}”类别中没有文件。',
+  'memory.index.state.done': '已完成',
+  'memory.index.state.failed': '失败',
+  'memory.semantic.read_folder_failed': '无法读取该文件夹。',
+  'memory.components.memory.RawTracesTab.no_content': '（无内容）',
+  'memory.components.memory.RawTracesTab.error': '错误：{{error}}',
+  'memory.components.memory.RawTracesTab.images': '图片：{{count}}',
+  'memory.components.memory.RawTracesTab.audio': '音频：{{count}}',
+  'memory.components.memory.RawTracesTab.video': '视频：{{count}}',
 } satisfies TranslationCatalog;
 
 export default memoryMessages;

@@ -301,8 +301,9 @@ try {
       }, agent.address);
     };
     const pickAgent = (pattern) => agents.find((a) => pattern.test(a.address ?? ''));
-    const writer = pickAgent(/\/studio\/writer$/) && await read(pickAgent(/\/studio\/writer$/));
-    const lead = pickAgent(/\/studio\/lead$/) && await read(pickAgent(/\/studio\/lead$/));
+    // The tree names a Team member by its address inside its Team (`/writer`), not under the Team's own address.
+    const writer = pickAgent(/^\/writer$/) && await read(pickAgent(/^\/writer$/));
+    const lead = pickAgent(/^\/lead$/) && await read(pickAgent(/^\/lead$/));
     const remote = pickAgent(/blank_slate/) && await read(pickAgent(/blank_slate/));
     evidence.observations.settingsCards = { hub, agents, writer, lead, remote };
     // Cards name the model by its display name (the scripted CLI calls alt-model "Retiring test model").

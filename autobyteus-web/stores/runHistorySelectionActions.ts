@@ -10,6 +10,7 @@ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore';
 import { useAgentRunConfigStore } from '~/stores/agentRunConfigStore';
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore';
+import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { openTeamRun, reopenTeamRunAfterStreamLoss } from '~/services/runOpen/teamRunOpenCoordinator';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import type { TeamMemberInspectionResult } from '~/services/runOpen/teamMemberInspectionCoordinator';
@@ -58,6 +59,29 @@ export const getTeamStreamRecoverySelectionFeedback = (
   return null;
 };
 
+/** How long a member open waits for a Team's recovery to end before it shows its message (autobyteus-654 H2, R-9). */
+export const TEAM_RECOVERY_OPEN_WAIT_MS = 30_000;
+
+/**
+ * Resolves when the Team's stream recovery ends: `ended` at its commit or close (the store clears it, or there was none),
+ * `exhausted` at once when it gives its notice, `timeout` after `TEAM_RECOVERY_OPEN_WAIT_MS`.
+ */
+const whenTeamRecoveryEnds = (teamRunId: string): Promise<'ended' | 'exhausted' | 'timeout'> => {
+  const recovery = useTeamStreamRecoveryStore();
+  const outcomeOf = (state: ReturnType<typeof recovery.stateOf>) =>
+    state === null ? 'ended' as const : state === 'exhausted' ? 'exhausted' as const : null;
+  const now = outcomeOf(recovery.stateOf(teamRunId));
+  if (now) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    const finish = (outcome: 'ended' | 'exhausted' | 'timeout') => { clearTimeout(timer); stop(); resolve(outcome); };
+    const timer = setTimeout(() => finish('timeout'), TEAM_RECOVERY_OPEN_WAIT_MS);
+    const stop = watch(() => recovery.stateOf(teamRunId), (state) => {
+      const outcome = outcomeOf(state);
+      if (outcome) finish(outcome);
+    }, { flush: 'sync' });
+  });
+};
+
 export const openTeamMemberRunFromHistory = async (
   store: RunHistorySelectionStoreLike,
   teamRunId: string,
@@ -77,10 +101,10 @@ export const openTeamMemberRunFromHistory = async (
   const stopWatching = watch(intent.isCurrent, (current) => {
     if (!current) { store.openingRun = false; clearOwned(); }
   }, { flush: 'sync' });
-  try {
+  const openOnce = () => {
     const open = useAgentTeamRunStore().isTeamStreamReopenRequired(teamRunId)
       ? reopenTeamRunAfterStreamLoss : openTeamRun;
-    return await open({
+    return open({
       teamRunId,
       agentRunId,
       selectionIntent: intent,
@@ -95,6 +119,18 @@ export const openTeamMemberRunFromHistory = async (
         clearOwned();
       },
     });
+  };
+  try {
+    try {
+      return await openOnce();
+    } catch (error) {
+      // The Team's recovery committed meanwhile (feedback `retry`): once it ends, one retry on the context it committed,
+      // still under this intent. An exhausted recovery or 30 s without an end shows today's message (autobyteus-654 H2).
+      if (getTeamStreamRecoverySelectionFeedback(error) !== 'retry' || !intent.isCurrent()) throw error;
+      if (await whenTeamRecoveryEnds(teamRunId) !== 'ended') throw error;
+      if (!intent.isCurrent()) return { disposition: 'superseded' };
+      return await openOnce();
+    }
   } catch (error) {
     if (!intent.isCurrent()) return { disposition: 'superseded' };
     if (store.teamMemberInspectionByIdentity[key] === attempt) {

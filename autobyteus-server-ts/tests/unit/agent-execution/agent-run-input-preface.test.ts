@@ -9,6 +9,7 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execut
 import type { AgentRunInputPreface, AgentRunPreface } from "../../../src/agent-execution/domain/agent-run-input-preface.js";
 import type { AgentRuntimeLifecycleSnapshot } from "../../../src/agent-execution/domain/agent-runtime-lifecycle-snapshot.js";
 import type { AgentRunBackendInputDispatch } from "../../../src/agent-execution/input/agent-run-input-contract.js";
+import { combinePreface } from "../../../src/agent-execution/domain/agent-run-input-preface-dispatch.js";
 
 // DEC-010 / DS-003: a pending platform notice is combined into the provider message of the run's
 // next external input at dispatch (one dispatch, one turn); admission and the backend contract
@@ -113,7 +114,7 @@ describe("AgentRun input preface (DS-003)", () => {
     expect(dispatch.message.metadata.input_origin).toBe("inter_agent_delivery");
     expect(readPlatformInputPreface(dispatch.message.metadata)).toEqual({
       // autobyteus-526: the notice's one id is the preface's: on the message, and on the published notice below.
-      content: NOTICE, senderId: SENDER, originalContent: "Please review PR 12.", noticeId: "preface-1",
+      content: NOTICE, senderId: SENDER, originalContent: "Please review PR 12.", noticeId: "preface-1", recordAsNotice: true,
     });
     expect(port.prefaceDelivered).toHaveBeenCalledWith(harness.run, expect.objectContaining({ id: "preface-1" }), "turn-1");
     expect(port.prefaceReturned).not.toHaveBeenCalled();
@@ -205,6 +206,18 @@ describe("AgentRun input preface (DS-003)", () => {
 
     await vi.waitFor(() => expect(port.prefaceDelivered).toHaveBeenCalledOnce());
     expect(dispatchedMessage(harness).content).toBe(`${NOTICE}\n\nreserved task`);
+  });
+
+  // autobyteus-654 I1: a preface the conversation shows another way (the runtime hand-over) travels tagged so memory keeps
+  // no notice row for it; other prefaces keep the default.
+  it("combinePreface carries the preface's recordAsNotice: false on the message; absent stays absent", () => {
+    const dispatch = { kind: "start_turn", message: new AgentInputUserMessage("Carry on.", SenderType.USER, null, {}) } as AgentRunBackendInputDispatch;
+    const handover = { id: "h-1", text: "[System: runtime hand-over] …", presentation: { senderId: "system.runtime_handover", content: "Runtime changed" }, recordAsNotice: false };
+    expect(readPlatformInputPreface(combinePreface(dispatch, handover).message.metadata)?.recordAsNotice).toBe(false);
+    const { recordAsNotice: _omitted, ...plain } = handover;
+    const metadata = combinePreface(dispatch, plain).message.metadata;
+    expect(readPlatformInputPreface(metadata)?.recordAsNotice).toBe(true);
+    expect(Object.hasOwn(metadata.platform_input_preface as object, "record_as_notice")).toBe(false);
   });
 
   it("never puts a notice in front of a message that already is a platform notice", async () => {

@@ -46,7 +46,6 @@ describe("ClaudeSessionManager", () => {
   it("propagates the exact run-session activator into every created and restored session", async () => {
     const activator = { activateForRun: vi.fn(), deactivateForRun: vi.fn(() => 0) };
     const manager = createManager({
-      getSessionMessages: vi.fn(async () => []),
       listModels: vi.fn(async () => []),
     }, activator);
 
@@ -62,7 +61,6 @@ describe("ClaudeSessionManager", () => {
 
   it("creates a run session with a reserved provider UUID and no local-id placeholder", async () => {
     const manager = createManager({
-      getSessionMessages: vi.fn(async () => []),
       listModels: vi.fn(async () => []),
     });
     const runContext = createRunContext({ runId: "run-create" });
@@ -81,7 +79,6 @@ describe("ClaudeSessionManager", () => {
 
   it("restores a run session with the exact persisted provider UUID ready for resume", async () => {
     const manager = createManager({
-      getSessionMessages: vi.fn(async () => []),
       listModels: vi.fn(async () => []),
     });
     const runContext = createRunContext({ runId: "run-restore" });
@@ -95,80 +92,8 @@ describe("ClaudeSessionManager", () => {
     expect(session.runContext.runtimeContext.activeTurnId).toBe(null);
   });
 
-  it("uses the provided session id directly when fetching session messages", async () => {
-    const sdkClient = {
-      getSessionMessages: vi.fn(async () => []),
-      listModels: vi.fn(async () => []),
-    } as const;
-    const manager = createManager(sdkClient);
-
-    await manager.getSessionMessages("session-123");
-
-    expect(sdkClient.getSessionMessages).toHaveBeenCalledWith("session-123");
-  });
-
-  it("falls back to cached messages when the SDK returns no history", async () => {
-    const sdkClient = {
-      getSessionMessages: vi.fn(async () => []),
-      listModels: vi.fn(async () => []),
-    } as const;
-    const manager = createManager(sdkClient);
-    const cache = (manager as any).sessionMessageCache;
-    cache.appendMessage("claude-session-1", {
-      role: "user",
-      content: "cached message",
-      createdAt: 1,
-    });
-
-    const messages = await manager.getSessionMessages("claude-session-1");
-
-    expect(messages).toEqual([
-      {
-        role: "user",
-        content: "cached message",
-        createdAt: 1,
-      },
-    ]);
-  });
-
-  it("merges normalized SDK history with cached messages when both are available", async () => {
-    const sdkClient = {
-      getSessionMessages: vi.fn(async () => [
-        {
-          role: "assistant",
-          content: "sdk message",
-          createdAt: 2,
-        },
-      ]),
-      listModels: vi.fn(async () => []),
-    } as const;
-    const manager = createManager(sdkClient);
-    const cache = (manager as any).sessionMessageCache;
-    cache.appendMessage("claude-session-2", {
-      role: "user",
-      content: "cached message",
-      createdAt: 1,
-    });
-
-    const messages = await manager.getSessionMessages("claude-session-2");
-
-    expect(messages).toEqual([
-      {
-        role: "assistant",
-        content: "sdk message",
-        createdAt: 2,
-      },
-      {
-        role: "user",
-        content: "cached message",
-        createdAt: 1,
-      },
-    ]);
-  });
-
   it("terminates a run session, emits SESSION_TERMINATED, and removes the run session", async () => {
     const manager = createManager({
-      getSessionMessages: vi.fn(async () => []),
       listModels: vi.fn(async () => []),
     });
     const session = await manager.createRunSession(createRunContext({ runId: "run-terminate" }) as never, () => undefined);

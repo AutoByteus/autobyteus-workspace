@@ -49,8 +49,8 @@ const actionLink = (actionId: string, label: string): string => (
   `<a href="#" role="button" class="event-monitor-file-action-link" data-event-monitor-file-action-id="${escapeHtml(actionId)}" data-event-monitor-file-action-control="true">${escapeHtml(label)}</a>`
 );
 
-// A heading's text as written, for its anchor: the tokenizer's typographer rewrites text ("--", quotes),
-// which GitHub's slugs do not see, so the heading's inline source is read again without it.
+// A heading's text as written, for its anchor: the tokenizer's KaTeX plugin turns math ("$x^2$", "\(a\)") into math
+// tokens, which GitHub's slugs read as text, so the heading's inline source is read again by a plain parser.
 const headingTextParser = new MarkdownIt({ html: true });
 const headingText = (inlineSource: string): string => headingTextParser
   .parseInline(inlineSource, {})
@@ -88,11 +88,12 @@ export const useMarkdownSegments = (
   };
 
   // Instance for tokenizing structure
+  // No typographer: text an agent or person wrote reads exactly as written, "(c)", "--" and straight quotes included
+  // (autobyteus-654 L8, DEC-001).
   const md = new MarkdownIt({
     html: true,
     breaks: true,
     linkify: true,
-    typographer: true,
   });
   allowFileUriLinkTokens(md, options.enableEventMonitorFileActions === true);
 
@@ -123,7 +124,7 @@ export const useMarkdownSegments = (
   
   // Re-initialize md for Prism to ensure clean rule setup, and include KaTeX for rendering math
   const mdWithPrism = new MarkdownIt({
-    html: true, breaks: true, linkify: true, typographer: true,
+    html: true, breaks: true, linkify: true,
   })
   .use(markdownItPrism) // Prism for syntax highlighting of normal code blocks
   .use(markdownItScrollableTables) // Each table in its own horizontal scroll box

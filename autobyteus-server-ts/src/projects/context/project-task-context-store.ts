@@ -155,7 +155,8 @@ export class ProjectTaskContextStore {
     } catch (error) {
       for (const filePath of written) await fs.unlink(filePath).catch(() => undefined);
       if (error instanceof ProjectError) throw error;
-      throw unavailableSource(current, "could not be copied.");
+      const diskFull = (error as NodeJS.ErrnoException | undefined)?.code === "ENOSPC";
+      throw unavailableSource(current, diskFull ? "could not be copied: the node has no free disk space." : "could not be copied.");
     }
     return { files, consumed: [] };
   }

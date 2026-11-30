@@ -48,32 +48,8 @@ export const buildLegacyTraceFingerprint = (trace: MemoryTurnTraceEvent): string
   ...(trace.fileAttachments?.length ? [JSON.stringify(trace.fileAttachments)] : []),
 ].map(lengthPrefixed).join("|"));
 
-export const buildProviderRowFingerprint = (fields: readonly unknown[]): string => digest(
-  fields.map((field) => lengthPrefixed(
-    typeof field === "number" && Number.isFinite(field) ? String(field) : normalized(field),
-  )).join("|"),
-);
-
 export const buildLegacyReplayEventId = (fingerprint: string, occurrence: number): string =>
   `legacy:v1:${fingerprint}:${occurrence}`;
-
-export const resolveProviderReplayIdentity = (input: {
-  provider: string;
-  nativeId?: string | null;
-  turnId?: string | null;
-  fingerprintFields: readonly unknown[];
-  nextOccurrence: (fingerprint: string) => number;
-}): { eventId: string; turnGroupId: string } => {
-  const nativeId = normalized(input.nativeId);
-  const provider = normalized(input.provider) || "provider";
-  const eventId = nativeId
-    ? `provider:${lengthPrefixed(provider)}:${lengthPrefixed(nativeId)}`
-    : (() => {
-        const fingerprint = buildProviderRowFingerprint([provider, ...input.fingerprintFields]);
-        return buildLegacyReplayEventId(fingerprint, input.nextOccurrence(fingerprint));
-      })();
-  return { eventId, turnGroupId: buildReplayTurnGroupId(input.turnId, eventId) };
-};
 
 export const createLegacyOccurrenceAllocator = (): ((fingerprint: string) => number) => {
   const occurrences = new Map<string, number>();

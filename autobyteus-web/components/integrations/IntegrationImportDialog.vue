@@ -36,7 +36,7 @@
             autocomplete="off"
             spellcheck="false"
             aria-describedby="integration-import-hint"
-            class="h-10 min-w-0 flex-1 basis-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-[13px] text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50 disabled:text-slate-400 sm:basis-auto"
+            class="h-10 min-w-0 flex-1 basis-full rounded-lg border border-slate-300 bg-white px-3 font-mono text-[0.8125rem] text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50 disabled:text-slate-400 sm:basis-auto"
             :placeholder="t('integrations.import.placeholder')"
             :disabled="store.importing"
             data-testid="integration-import-input"
@@ -64,7 +64,7 @@
 
         <p
           v-if="errorText"
-          class="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] leading-5 text-red-800"
+          class="mt-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[0.8125rem] leading-5 text-red-800"
           role="alert"
           data-testid="integration-import-error"
         >

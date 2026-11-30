@@ -60,7 +60,7 @@ type RecordedTeamDefinitions = Readonly<{
 }>;
 
 /**
- * The definitions a team instance's tree record carries: a configured team node's, or a Team copy's
+ * The definitions a team instance's tree record carries: a configured team node's, or a delegated Team run's
  * from its own source.
  */
 export const instanceDefinitionsFromSource = (

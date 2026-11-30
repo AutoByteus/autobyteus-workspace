@@ -40,8 +40,7 @@ export async function registerFileRoutes(app: FastifyInstance): Promise<void> {
     return sendUserFile(reply, {
       mimeType: (lookupMime(resolvedPath) || "application/octet-stream").toString(),
       path: resolvedPath,
-      size: stat.size,
-      modifiedMs: stat.mtimeMs,
+      stat,
     }, request);
   });
 }

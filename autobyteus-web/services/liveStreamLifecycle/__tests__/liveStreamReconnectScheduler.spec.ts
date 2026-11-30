@@ -41,6 +41,61 @@ describe('LiveStreamReconnectScheduler', () => {
     return waits
   }
 
+  // autobyteus-654 H4 (R-9, N-3): told to wait, the scheduler tries again after a fixed 10 s, counting no failure.
+  describe('waitAndAttemptAgain', () => {
+    it('waits a fixed 10 s, uncounted: the failure step and the persistent-failure count stay where they were', () => {
+      scheduler.attemptNow()
+      for (let index = 0; index < 6; index += 1) {
+        scheduler.waitAndAttemptAgain()
+        expect(scheduler.state).toBe('waiting')
+        expect(scheduler.isRecovering()).toBe(true)
+        const before = Date.now()
+        vi.advanceTimersToNextTimer()
+        expect(Date.now() - before).toBe(10_000)
+        expect(scheduler.state).toBe('attempting')
+      }
+      expect(attempt).toHaveBeenCalledTimes(7)
+      expect(onPersistentFailure).not.toHaveBeenCalled()
+      // The first real failure after the waits still takes the first step (1 s).
+      scheduler.connectionLost()
+      const before = Date.now()
+      vi.advanceTimersToNextTimer()
+      expect(Date.now() - before).toBe(1_000)
+    })
+
+    it('holds on a hidden page and attempts on the page resume', () => {
+      scheduler.attemptNow()
+      hidePage()
+      scheduler.waitAndAttemptAgain()
+      expect(scheduler.state).toBe('held')
+      vi.advanceTimersByTime(60_000)
+      expect(attempt).toHaveBeenCalledTimes(1)
+      showPage()
+      expect(attempt).toHaveBeenCalledTimes(2)
+      expect(scheduler.state).toBe('attempting')
+    })
+
+    it('is a no-op when already waiting, held or disposed', () => {
+      scheduler.attemptNow()
+      scheduler.connectionLost()
+      scheduler.waitAndAttemptAgain()
+      const before = Date.now()
+      vi.advanceTimersToNextTimer()
+      expect(Date.now() - before).toBe(1_000) // the loss's wait, not replaced by 10 s
+      hidePage()
+      scheduler.connectionLost()
+      expect(scheduler.state).toBe('held')
+      scheduler.waitAndAttemptAgain()
+      expect(scheduler.state).toBe('held')
+      expect(vi.getTimerCount()).toBe(0)
+      showPage()
+      scheduler.dispose()
+      scheduler.waitAndAttemptAgain()
+      expect(scheduler.state).toBe('idle')
+      expect(vi.getTimerCount()).toBe(0)
+    })
+  })
+
   it('starts idle and is not recovering', () => {
     expect(scheduler.state).toBe('idle')
     expect(scheduler.isRecovering()).toBe(false)

@@ -6,7 +6,7 @@
 // Servers (`autobyteus-server-ts/dist/app.js`, each with its own temp data root and HOME): alpha is the window's node
 // (fresh, so its switch is off). Before the list opens with alpha's switch on, the probe uses the servers' GraphQL to
 // create what earlier use of the app leaves behind:
-// - beta collaborates both ways and shares 3 Agents. The browser's desktop list has it as `http://localhost:<port>`.
+// - beta collaborates both ways and shares 3 Agents, plus the built-in Daily Assistant every node offers (autobyteus-455). The browser's desktop list has it as `http://localhost:<port>`.
 //   This is the user's "http://localhost:8001" + peer "docker" case. The list is in the shape the current release
 //   writes, with `capabilities` and `capabilityProbeState`.
 // - gamma collaborates and is stopped. It also has a desktop entry ("gamma box") that was never reached.
@@ -242,7 +242,8 @@ try {
   // main process, which attaches each node's (fixtures/probe-node-access.mjs).
   await attachToBrowserContext(context);
   await context.addInitScript(({ key, registry }) => {
-    localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+    // English, unless a case asked for another language (NP-P: `probe-locale`).
+    localStorage.setItem('autobyteus.localization.preference-mode', localStorage.getItem('probe-locale') ?? 'en');
     // Only the first page load gets the release-shaped list; later loads keep what the page saved.
     if (!localStorage.getItem('probe-seeded')) { localStorage.setItem(key, JSON.stringify(registry)); localStorage.setItem('probe-seeded', '1'); }
   }, { key: RELEASED_REGISTRY_KEY, registry: seededRegistry });
@@ -277,7 +278,13 @@ try {
   const asksAboutNodes = entry => (entry.to !== 'alpha' && !entry.to.startsWith('other:')) || NODE_OPS.has(entry.op) || entry.path === '/rest/remote-access/status';
   const offerAsks = (since, nodeId) => requestsSince(since, entry => entry.op === 'GetPeerNodeOffer' && (!nodeId || entry.nodeId === nodeId));
   const clean = value => value.trim().replace(/\s+/g, ' ');
-  const text = async locator => (await locator.count()) ? clean(await locator.first().innerText()) : null;
+  /** A locator's text, null when it is not there. An element removed between the count and the read (a row's "Checking…" line
+   *  ends when its check settles) is not there either: the read does not wait 30 s for it (autobyteus-654, NP-02). */
+  const text = async locator => {
+    if (!(await locator.count())) return null;
+    const value = await locator.first().innerText({ timeout: 2_000 }).catch(() => null);
+    return value === null ? null : clean(value);
+  };
   const row = key => page.locator(`[data-testid="node-row-${key}"]`);
   /** A row's line without its button: "Remote collaboration is off on delta." (363: a tone icon, no text mark). */
   const line = async key => {
@@ -390,6 +397,9 @@ try {
     await page.locator(`[data-testid="node-offer-${beta.nodeId}-toggle"]`).click();
     const betaSummary = await text(page.locator(`[data-testid="node-offer-${beta.nodeId}-summary"]`));
     const betaEntries = await page.locator(`[data-testid="node-offer-${beta.nodeId}-list-entry"]`).count();
+    // What beta offers, named, so a different count says which Agent it is (autobyteus-654 CR-654-04).
+    const betaEntryNames = (await page.locator(`[data-testid="node-offer-${beta.nodeId}-list-entry"]`).allInnerTexts()).map(clean);
+    const betaOffer = await offerOf(alpha, beta).catch((error) => ({ error: String(error) }));
     const usableWhileTheta = await line(thetaId);
     await shot('NP-03-theta-checking-others-settled');
     await waitFor('theta settled', async () => settledAt.theta, BOUND_MS + 15_000);
@@ -411,7 +421,11 @@ try {
     for (const [name, want] of Object.entries(expected)) {
       expect(lines[name].line === want.line && lines[name].tone === want.tone && lines[name].fix === want.fix, `${name}: ${JSON.stringify(lines[name])}`);
     }
-    expect(betaSummary?.startsWith('3 Agents') && betaEntries === 3, `beta's offer: ${betaSummary} ${betaEntries}`);
+    // beta's 3 shared Agents and the built-in Daily Assistant, an ordinary collaborator since autobyteus-455 (CR-654-04).
+    const offeredNames = (betaOffer.entries ?? []).map((entry) => entry.name).sort();
+    expect(betaSummary?.startsWith('4 Agents') && betaEntries === 4
+      && JSON.stringify(offeredNames) === JSON.stringify(['Copy Editor', 'Daily Assistant', 'Planner', 'Researcher']),
+      `beta's offer: ${betaSummary} ${betaEntries}: ${JSON.stringify(betaEntryNames)}; the node's answer: ${JSON.stringify(betaOffer)}`);
     expect(betaDirections.out?.startsWith(`This node → beta Working via ${beta.baseUrl}`) && betaDirections.in?.startsWith(`beta → this node Working via ${alpha.baseUrl}`),
       `beta's directions: ${JSON.stringify(betaDirections)}`);
     expect(settledAt.theta.ms >= BOUND_MS - 1_000 && settledAt.theta.ms <= BOUND_MS + 8_000, `theta at the bound: ${settledAt.theta.ms}`);
@@ -547,6 +561,59 @@ try {
     expect(offers.alphaAsksKappa.refusalCode === null && offers.alphaAsksKappa.entries.some(entry => entry.name === 'Kappa Helper')
       && offers.kappaAsksAlpha.refusalCode === null && offers.kappaAsksAlpha.entries.some(entry => entry.name === 'Alpha Helper'), `each lists the other's Agents: ${JSON.stringify(offers)}`);
     return { steps, onAlpha, onKappa, kappaFile: await peersFile(kappa), kappaDirections, offers };
+  });
+
+  // autobyteus-654 P (DEC-002: the compact two-column row), on this list (alpha, beta, gamma's entry, delta, epsilon, zeta,
+  // theta, iota, kappa; invented nodes): the smallest and a very wide window, the three Display sizes, English and Chinese.
+  // Asserted: from the md width (48rem of the Nodes card) the two-column grid, below it the stacked rows; never a sideways
+  // scroll.
+  await runCase('NP-P', async () => {
+    const original = page.viewportSize();
+    const nodesUrl = `${frontendUrl}/nodes`;
+    const facts = [];
+    try {
+      for (const [widthName, width] of [['smallest', 800], ['very-wide', 2560]]) {
+        for (const size of ['default', 'large', 'extra-large']) {
+          for (const locale of ['en', 'zh-CN']) {
+            await page.setViewportSize({ width, height: 1200 });
+            await page.evaluate(({ size, locale }) => {
+              localStorage.setItem('autobyteus.display.app-font-size', size);
+              localStorage.setItem('probe-locale', locale);
+            }, { size, locale });
+            await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+            await page.locator('[data-testid^="node-row-"]').first().waitFor({ timeout: 30_000 });
+            await sleep(1_500);
+            const measured = await page.evaluate(() => {
+              const card = document.querySelector('.nodes-card');
+              const grids = [...document.querySelectorAll('[data-testid^="node-row-"] .nr-grid')];
+              return {
+                cardRem: card ? card.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : null,
+                areas: [...new Set(grids.map((grid) => getComputedStyle(grid).gridTemplateAreas))],
+                rows: grids.length,
+                sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
+              };
+            });
+            const wide = measured.cardRem !== null && measured.cardRem >= 48;
+            const expected = !wide ? '"name actions" "server server" "offer offer" "collab collab"'
+              : '"name name collab actions" "server offer offer offer"';
+            const ok = measured.areas.length === 1
+              && measured.areas[0] === expected && !measured.sideways && measured.rows >= 5;
+            facts.push({ widthName, size, locale, ...measured, wide, ok });
+            expect(ok, `${widthName} ${size} ${locale}: ${JSON.stringify(measured)} expected ${expected}`);
+            await shot(`P-compact-${widthName}-${size}-${locale}`);
+          }
+        }
+      }
+    } finally {
+      await page.evaluate(() => {
+        localStorage.removeItem('autobyteus.display.app-font-size');
+        localStorage.removeItem('probe-locale');
+      });
+      if (original) await page.setViewportSize(original);
+      await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+      await page.locator('[data-testid^="node-row-"]').first().waitFor({ timeout: 30_000 });
+    }
+    return { facts };
   });
 
   await runCase('NP-13', async () => {

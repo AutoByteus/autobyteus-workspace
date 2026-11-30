@@ -65,6 +65,9 @@ export const localizationMigrationScopes: LocalizationMigrationScope[] = [
     status: 'closed',
     description: 'memory and media UI',
     include: ['pages/memory.vue', 'pages/media.vue', 'components/memory/'],
+    // autobyteus-654 B: strict, so short words ("Prev"), labels with values ("Images: {{n}}") and literals inside template
+    // expressions are flagged too.
+    strictVueLiterals: true,
   },
   {
     scopeId: 'M-008',

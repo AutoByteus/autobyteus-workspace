@@ -11,7 +11,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-semibold">{{ activity.phase === 'stopped' ? 'Stopped' : activity.message }}</span>
-            <span class="rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide" :class="chipClasses">
+            <span class="rounded-full border px-2 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide" :class="chipClasses">
               {{ presentation.label }}
             </span>
           </div>

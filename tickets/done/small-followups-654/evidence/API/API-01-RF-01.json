@@ -1,0 +1,23 @@
+{
+  "bigSize": 5460000,
+  "lines": 60000,
+  "whole": "Error: Error executing tool 'read_file' (ID: call-ad10bed4-bd2): Error: '/private/tmp/read-file-e2e-euYwlc/workspace/big.log' is 5.2 MiB (5460000 bytes), too large to read whole. Read it in parts with start_line and end_line (for example start_line=1, end_line=2000).",
+  "parts": [
+    {
+      "bytes": 2097147,
+      "first": "1: LINE-000001 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n2: LINE-000002 xxxxxxxxxxx",
+      "last": "512 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[read_file stopped after line 21512 at 2 MiB; continue with start_line=21513]"
+    },
+    {
+      "bytes": 2097179,
+      "first": "21513: LINE-021513 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n21514: LINE-021514 xxx",
+      "last": "911 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[read_file stopped after line 42911 at 2 MiB; continue with start_line=42912]"
+    },
+    {
+      "bytes": 1674722,
+      "first": "42912: LINE-042912 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n42913: LINE-042913 xxx",
+      "last": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n60000: LINE-060000 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+    }
+  ],
+  "crlf": "\"1: first\\r\\n2: second\\r\\n\""
+}

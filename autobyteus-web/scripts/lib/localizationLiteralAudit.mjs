@@ -11,7 +11,7 @@ const TEMPLATE_EXPRESSION_PATTERN = /{{([\s\S]*?)}}/g;
 const MIXED_TEXT_NODE_PATTERN = />\s*([^<\n]*{{[\s\S]*?}}[^<\n]*)\s*</g;
 const TEXT_NODE_PATTERN = />\s*([^<>{\n][^<>{]*?)\s*</g;
 const IGNORED_FILE_PATTERNS = [/\.spec\./, /\.test\./, /\/__tests__\//, /\/tests\//];
-const VUE_SCRIPT_AUDIT_FILE_PATTERN = /components\/(?:notifications\/NotificationRow|settings\/AboutSettingsManager|settings\/VoiceInputExtensionCard)\.vue$/;
+const VUE_SCRIPT_AUDIT_FILE_PATTERN = /components\/(?:notifications\/NotificationRow|settings\/AboutSettingsManager|settings\/extensions\/(?:ExtensionCard|ExtensionDialogs|VoiceMicrophonePanel))\.vue$/;
 const TS_FEEDBACK_FILE_PATTERN = /(useRightSideTabs|appUpdate|extensions|voiceInput).*?\.(?:t|j)sx?$/i;
 const UI_PROPERTY_NAMES = new Set([
   'label',
@@ -53,6 +53,8 @@ function shouldIgnoreLiteral(literal) {
   const value = literal.trim();
   if (!value) return true;
   if (value.includes('{{expr}}') && !/[A-Za-z]/.test(value.replaceAll('{{expr}}', ''))) return true;
+  // A translation key built with an interpolated segment (`memory.index.step.${id}.name`) is a key, not product text.
+  if (value.includes('{{expr}}') && /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$/.test(value.replaceAll('{{expr}}', 'x'))) return true;
   if (!/[A-Za-z]/.test(value)) return true;
   if (value.includes('$t(') || value.includes('localizationRuntime.translate(') || value.includes('t(')) {
     return true;

@@ -1,0 +1,42 @@
+# IMP-10 H2, H3, H4 Team stream recovery: specs, a control per item (its fix disabled), web typecheck
+# command: (cd autobyteus-web && pnpm exec vitest run services/liveStreamLifecycle services/runOpen services/agentStreaming/__tests__/TeamStreamingService* stores/__tests__/runHistorySelectionActions.spec.ts services/workspace/__tests__/workspaceNavigationService.spec.ts; pnpm typecheck)
+# commit: 4459b8d2e4 + uncommitted H2/H3/H4 changes
+# environment: macOS 26.5.2, node v22.23.1, jsdom, fake timers; machine under the D load runs (load ~400)
+# date: 2026-11-30T07:10:55Z
+## specs:
+ ✓ services/runOpen/__tests__/teamStreamAutoRecovery.spec.ts > teamStreamAutoRecovery (autobyteus-541 D-A2) > waits through a long turn (TEAM_STREAM_RECOVERY_WAIT) every 10 s with no notice; the turn's end commits 33ms
+ ✓ services/agentStreaming/__tests__/TeamStreamingService.spec.ts > TeamStreamingService: an invalid in-band snapshot > a snapshot the view rejects (another root) enters reopen_required and asks for recovery 1ms
+ ✓ services/agentStreaming/__tests__/TeamStreamingService.spec.ts > TeamStreamingService: an invalid in-band snapshot > a snapshot that cannot be parsed (its raw type names a snapshot) enters reopen_required 1ms
+ ✓ services/agentStreaming/__tests__/TeamStreamingService.spec.ts > TeamStreamingService: an invalid in-band snapshot > a snapshot in a wrong phase (before the connected root) enters reopen_required 0ms
+ ✓ services/agentStreaming/__tests__/TeamStreamingService.spec.ts > TeamStreamingService: an invalid in-band snapshot > any other invalid message, or one that is not JSON, is logged and dropped: the stream stays ready 1ms
+ ✓ services/runOpen/__tests__/teamStreamAutoRecovery.spec.ts > teamStreamAutoRecovery (autobyteus-541 D-A2) > a real failure after waits takes the first step (1 s); waits never add to the failure count 23ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts > openTeamMemberRunFromHistory around a Team recovery commit > a recovery that commits within 30 s: one retry after its end focuses the linked member 3ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts > openTeamMemberRunFromHistory around a Team recovery commit > no recovery under way: the retry runs at once 1ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts > openTeamMemberRunFromHistory around a Team recovery commit > an exhausted recovery during the click shows the message within one tick, with no retry 25ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts > openTeamMemberRunFromHistory around a Team recovery commit > a recovery that does not end within 30 s shows the message; nothing loads for ever 2ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts > openTeamMemberRunFromHistory around a Team recovery commit > a refusal that is not a recovery commit (wait, or any other) is not retried 1ms
+ ✓ services/liveStreamLifecycle/__tests__/liveStreamReconnectScheduler.spec.ts > LiveStreamReconnectScheduler > waitAndAttemptAgain > waits a fixed 10 s, uncounted: the failure step and the persistent-failure count stay where they were 4ms
+ ✓ services/liveStreamLifecycle/__tests__/liveStreamReconnectScheduler.spec.ts > LiveStreamReconnectScheduler > waitAndAttemptAgain > holds on a hidden page and attempts on the page resume 1ms
+ ✓ services/liveStreamLifecycle/__tests__/liveStreamReconnectScheduler.spec.ts > LiveStreamReconnectScheduler > waitAndAttemptAgain > is a no-op when already waiting, held or disposed 1ms
+ ✓ services/workspace/__tests__/workspaceNavigationService.spec.ts > workspaceNavigationService > routes a member link of a mounted Team in recovery through the history facade, a healthy one through inspection 1ms
+ Test Files  15 passed (15)
+      Tests  164 passed (164)
+## control H4 (the wait branch removed from teamStreamAutoRecovery):
+   × teamStreamAutoRecovery (autobyteus-541 D-A2) > waits through a long turn (TEAM_STREAM_RECOVERY_WAIT) every 10 s with no notice; the turn's end commits 20ms
+   × teamStreamAutoRecovery (autobyteus-541 D-A2) > a real failure after waits takes the first step (1 s); waits never add to the failure count 17ms
+      Tests  2 failed | 10 passed (12)
+## control H3 (the snapshot branch disabled in handleMessage):
+   × TeamStreamingService: an invalid in-band snapshot > a snapshot the view rejects (another root) enters reopen_required and asks for recovery 6ms
+   × TeamStreamingService: an invalid in-band snapshot > a snapshot that cannot be parsed (its raw type names a snapshot) enters reopen_required 2ms
+   × TeamStreamingService: an invalid in-band snapshot > a snapshot in a wrong phase (before the connected root) enters reopen_required 1ms
+      Tests  3 failed | 17 passed (20)
+## control H2 (the retry branch disabled in openTeamMemberRunFromHistory):
+   × openTeamMemberRunFromHistory around a Team recovery commit > a recovery that commits within 30 s: one retry after its end focuses the linked member 46ms
+   × openTeamMemberRunFromHistory around a Team recovery commit > no recovery under way: the retry runs at once 22ms
+   × openTeamMemberRunFromHistory around a Team recovery commit > an exhausted recovery during the click shows the message within one tick, with no retry 13ms
+   × openTeamMemberRunFromHistory around a Team recovery commit > a recovery that does not end within 30 s shows the message; nothing loads for ever 2ms
+      Tests  4 failed | 10 passed (14)
+## restored:  3 files changed, 66 insertions(+), 7 deletions(-)
+## web typecheck:
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

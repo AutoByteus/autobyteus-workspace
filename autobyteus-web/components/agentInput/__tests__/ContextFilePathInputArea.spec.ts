@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withActiveComposerTarget } from '~/test-support/activeComposerTargetHarness'
 import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick, reactive } from 'vue';
+import { Icon } from '@iconify/vue';
 import ContextFilePathInputArea from '../ContextFilePathInputArea.vue';
 import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 import { ContextFileUploadError } from '~/utils/contextFiles/contextFileUploadFailure';
@@ -791,6 +792,18 @@ describe('ContextFilePathInputArea', () => {
         expect(wrapper.find('[data-testid="context-file-upload-progress"]').exists()).toBe(false);
         expect(wrapper.find('[role="alert"]').exists()).toBe(false);
         expect(context.contextFilePaths).toEqual([]);
+      });
+
+      it('autobyteus-654 A: the upload spinner, the type icons and Clear all render as local Iconify icons, never a blank Font Awesome <i>', async () => {
+        selectDelegatedChild('agent_run_task_agent');
+        contextFileUploadStoreMock.uploadAttachment.mockImplementation(() => new Promise(() => undefined));
+        const wrapper = mountComposer();
+
+        await pasteFiles(wrapper, [fileOfSize('report.pdf', 'application/pdf', MB)]);
+
+        const icons = wrapper.findAllComponents(Icon).map((icon) => icon.props('icon'));
+        expect(icons).toEqual(expect.arrayContaining(['svg-spinners:180-ring', 'mdi:file-pdf-box', 'heroicons:trash']));
+        expect(wrapper.html()).not.toMatch(/class="fas?\b|fa-spinner|fa-trash/);
       });
 
       it('zh-CN: the cancel control has a localized accessible name', async () => {

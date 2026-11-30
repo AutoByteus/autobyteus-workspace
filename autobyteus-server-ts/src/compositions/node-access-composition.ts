@@ -21,7 +21,7 @@ export type NodeAccess = Readonly<{
   setupCodes: SetupCodeService;
   mcpGatewayTokens: McpGatewayTokenService;
   mcpGatewayAccess: McpGatewayAccessGate;
-  /** Closes the local control socket and stops the admission refresh. */
+  /** Closes the local control socket, stops the admission refresh and waits for the last-seen writes in progress. */
   close(): Promise<void>;
 }>;
 
@@ -56,6 +56,7 @@ export const startNodeAccess = async (input: Readonly<{
   const close = async (): Promise<void> => {
     admission.stop();
     await localControlSocket.close();
+    await Promise.all([ownerCredentials.settled(), phoneCredentials.settled()]);
   };
   try {
     admission.start();

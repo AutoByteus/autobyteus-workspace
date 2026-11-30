@@ -1,0 +1,15 @@
+# IMP-17 L7 a stopped call's text is a neutral note: presentation, desktop card and phone detail specs, localization, typecheck
+# command: (cd autobyteus-web && pnpm exec vitest run utils/activity components/progress components/mobile/views localization; pnpm audit:localization-literals; pnpm typecheck)
+# commit: 031198476c + uncommitted L7 change
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T07:45:03Z
+ ✓ components/mobile/views/__tests__/MobileActivityDetail.spec.ts > the phone Activity detail screen (autobyteus-590) > a call the run's stop interrupted shows its text as a neutral note, not an error 9ms
+ ✓ components/progress/__tests__/ToolActivityItem.spec.ts > ToolActivityItem.vue > shows a stopped call's text as a neutral note, with no error section 5ms
+ ✓ utils/activity/__tests__/toolActivityPresentation.spec.ts > toolActivityDetailSections > gives a stopped call's text as a note; a failed call keeps its error 0ms
+ Test Files  36 passed (36)
+      Tests  236 passed (236)
+## audit:localization-literals: exit 0
+## typecheck:
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## on screen, live and read back: MSP-102 (live: desktop Activity card, phone detail) and MSP-103 (read back: desktop member loaded from the node, a fresh phone's detail) assert it; run with the whole phone probe (L9)

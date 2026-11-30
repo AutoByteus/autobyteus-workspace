@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.15-beta.4 test:e2e:stopped-delegator-views /Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web
+> node tests/e2e/stopped-delegator-views-probe.mjs --cases SDV-03 --output-dir /tmp/api654/sdv
+
+Stopped delegator views probe: Pass. Evidence: /tmp/api654/sdv/evidence.json

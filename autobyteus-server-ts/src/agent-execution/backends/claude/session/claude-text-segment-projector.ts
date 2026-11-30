@@ -84,10 +84,6 @@ export class ClaudeTextSegmentProjector {
 
   constructor(private readonly input: ClaudeTextSegmentProjectorInput) {}
 
-  getAssistantOutput(): string {
-    return this.assistantOutput;
-  }
-
   processAssistantContentBlock(input: {
     chunk: Record<string, unknown>;
     message: Record<string, unknown>;

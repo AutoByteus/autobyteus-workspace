@@ -10,7 +10,6 @@ import { ClaudeAgentRunBackend } from "../../../src/agent-execution/backends/cla
 import { ClaudeAgentRunContext } from "../../../src/agent-execution/backends/claude/backend/claude-agent-run-context.js";
 import { ClaudeSession } from "../../../src/agent-execution/backends/claude/session/claude-session.js";
 import { buildClaudeSessionConfig } from "../../../src/agent-execution/backends/claude/session/claude-session-config.js";
-import { ClaudeSessionMessageCache } from "../../../src/agent-execution/backends/claude/session/claude-session-message-cache.js";
 import { ClaudeSessionToolUseCoordinator } from "../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.js";
 import { ClaudeProviderSessionLifecycle } from "../../../src/agent-execution/backends/claude/session/claude-provider-session-lifecycle.js";
 import type { ResolvedInterAgentMessageDeliveryRequest } from "../../../src/agent-team-execution/domain/inter-agent-message-delivery.js";
@@ -56,7 +55,6 @@ const PROVIDER_SESSION_ID = "12345678-1234-4234-8234-123456789abc";
 describe("teammate input admission into a running Claude turn (the teammate path: reserve, commit, release)", () => {
   it("delivers a task-peer message into the running Claude turn without waiting for it to end (AC-004)", async () => {
     const sdkClient = createFakeClaudeSdkClient({ providerSessionId: PROVIDER_SESSION_ID });
-    const messageCache = new ClaudeSessionMessageCache();
     const runContext = new AgentRunContext({
       runId: "student-one-task-run",
       config: new AgentRunConfig({
@@ -87,7 +85,6 @@ describe("teammate input admission into a running Claude turn (the teammate path
         () => PROVIDER_SESSION_ID,
       ),
       dependencies: {
-        sessionMessageCache: messageCache,
         sdkClient: sdkClient as never,
         toolingCoordinator: new ClaudeSessionToolUseCoordinator(
           new Map(),

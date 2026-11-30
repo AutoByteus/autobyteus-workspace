@@ -10,7 +10,9 @@ const {
   openTeamMemberRunMock,
   inspectTeamMemberMock,
   selectRunMock,
+  isReopenRequiredMock,
 } = vi.hoisted(() => ({
+  isReopenRequiredMock: vi.fn(() => false),
   openAgentRunMock: vi.fn(),
   openTeamRunMock: vi.fn(),
   ensureWorkspaceByRootPathMock: vi.fn(),
@@ -38,6 +40,9 @@ vi.mock('~/stores/agentTeamContextsStore', () => ({
   useAgentTeamContextsStore: () => ({ getTeamContextById: getTeamContextByIdMock }),
 }))
 
+vi.mock('~/stores/agentTeamRunStore', () => ({
+  useAgentTeamRunStore: () => ({ isTeamStreamReopenRequired: isReopenRequiredMock }),
+}))
 vi.mock('~/stores/runHistoryStore', () => ({
   useRunHistoryStore: () => ({
     openTeamMemberRun: openTeamMemberRunMock,
@@ -159,5 +164,25 @@ describe('workspaceNavigationService', () => {
 
     expect(openTeamMemberRunMock).toHaveBeenCalledWith('team-run-1', 'writer-run-1', expect.objectContaining({ selectionIntent: expect.any(Object) }))
     expect(openTeamRunMock).not.toHaveBeenCalled()
+  })
+
+  // autobyteus-654 H2: a mounted Team whose stream needs recovery opens the linked member through the recovery's
+  // reopen (which retries once around a recovery commit), as the tree does; a healthy mounted Team is inspected.
+  it('routes a member link of a mounted Team in recovery through the history facade, a healthy one through inspection', async () => {
+    openTeamMemberRunMock.mockReset()
+    inspectTeamMemberMock.mockReset()
+    getTeamContextByIdMock.mockReturnValue({})
+    isReopenRequiredMock.mockReturnValue(true)
+    openTeamMemberRunMock.mockResolvedValue({ disposition: 'committed' })
+    await openWorkspaceExecutionLink({ kind: 'team', teamRunId: 'team-run-1', agentRunId: 'writer-run-1' })
+    expect(openTeamMemberRunMock).toHaveBeenCalledWith('team-run-1', 'writer-run-1', expect.objectContaining({ selectionIntent: expect.any(Object) }))
+    expect(inspectTeamMemberMock).not.toHaveBeenCalled()
+
+    isReopenRequiredMock.mockReturnValue(false)
+    inspectTeamMemberMock.mockResolvedValue({ disposition: 'committed' })
+    await openWorkspaceExecutionLink({ kind: 'team', teamRunId: 'team-run-1', agentRunId: 'writer-run-1' })
+    expect(inspectTeamMemberMock).toHaveBeenCalledTimes(1)
+    expect(openTeamMemberRunMock).toHaveBeenCalledTimes(1)
+    getTeamContextByIdMock.mockReset()
   })
 })

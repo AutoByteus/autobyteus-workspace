@@ -96,7 +96,7 @@ export type RunTreeSources = Readonly<{
 
 /**
  * SR-010 (AR-007, AR-009): the member rows of one team run, for every path (the run's own rows, and a delegated Team
- * copy's rows under its delegating run). A former member marked `leaving` is a member row tagged leaving only while the
+ * delegated run's rows under its delegating run). A former member marked `leaving` is a member row tagged leaving only while the
  * run is live; outside a live run nothing executes, so it reads as former and has no row.
  */
 export const teamMemberRowsOf = <T extends RunOwnMember>(members: readonly T[], isLive: boolean): readonly T[] =>

@@ -110,14 +110,14 @@ export class RemoteRunLinks {
   }
 
   /**
-   * The remote Team link with this team run ID (autobyteus-247): the existing-copy refusal (G-3), the closure fence
-   * (G-4) and the team-run-ID guidance (G-6) look Teams up by their team run ID, as local Team copies are.
+   * The remote Team link with this team run ID (autobyteus-247): the existing-delegated-run refusal (G-3), the closure fence
+   * (G-4) and the team-run-ID guidance (G-6) look Teams up by their team run ID, as local delegated Team runs are.
    */
   teamLinkFor(teamRunId: string): PeerTeamRunLink | null {
     return this.options.peerRuns().find((link): link is PeerTeamRunLink => link.kind === "agent_team" && link.teamRunId === teamRunId) ?? null;
   }
 
-  /** The remote Agent link with this agent run ID (autobyteus-278: the user's Stop of a remote Agent copy). */
+  /** The remote Agent link with this agent run ID (autobyteus-278: the user's Stop of a remote delegated Agent run). */
   agentLinkFor(agentRunId: string): PeerAgentRunLink | null {
     return this.options.peerRuns().find((link): link is PeerAgentRunLink => link.kind === "agent" && link.agentRunId === agentRunId) ?? null;
   }
