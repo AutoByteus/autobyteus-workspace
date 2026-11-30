@@ -1,0 +1,667 @@
+{
+  "startedAt": "2026-11-30T14:33:21.297Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "PLN-01": {
+      "result": "Pass",
+      "description": "353 AC-001 (user's case): a Workspaces run hosting Tasks of 3 Projects is in no Project; it stays in Workspaces with its work; modes keep the run; mode remembered",
+      "startedAt": "2026-11-30T14:34:21.647Z",
+      "finishedAt": "2026-11-30T14:34:35.074Z",
+      "details": {
+        "W": "project_task_manager_cc02_87241d1df8584f7abbbb978febfcee7a",
+        "wCopies": [
+          "release_notes_writer_cc02_6cc97345ba55418dac790f080cc928ac",
+          "release_notes_writer_cc02_024f670937be4e9eacb14a5d0505d841",
+          "fact_checker_cc02_9ffb50ab49fb45e49ee57dd5097e03bf"
+        ],
+        "projectNames": [],
+        "hints": {
+          "noRuns": "No Project has a run yet\n\nA Project is listed here once it has a run. Your Projects are on the Projects page."
+        },
+        "inProjects": {
+          "runRows": 0,
+          "copyRows": 0,
+          "orgGroups": 0
+        },
+        "marked": [
+          "project_task_manager_cc02_87241d1df8584f7abbbb978febfcee7a"
+        ],
+        "remembered": "Projects"
+      }
+    },
+    "PLN-02": {
+      "result": "Pass",
+      "description": "347 AC-003: \"+\" on P → agent → send → listed under P at once; P folder; ## Project prompt; in Workspaces under its folder",
+      "startedAt": "2026-11-30T14:34:35.078Z",
+      "finishedAt": "2026-11-30T14:34:45.518Z",
+      "details": {
+        "runId": "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989",
+        "chip": "Prototype Launch cc02",
+        "chipAria": "Project: Prototype Launch cc02",
+        "listedMs": 669,
+        "startedUnder": [
+          {
+            "kind": "agent",
+            "runId": "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+          }
+        ],
+        "workspaceRootPath": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder",
+        "promptSection": "## Project\n\nYou work in the Project Prototype Launch cc02 (Project ID project_f9e8a3c2-0045-49b6-84ee-4e756693eba5). Use this Project ID with the Project tools; ask the user before working on another Project.\n\n## Semantic Memory\n\nYour seman"
+      }
+    },
+    "PLN-03": {
+      "result": "Pass",
+      "description": "347 AC-015/AC-004: chip — first of two folders, temp for none, picked folder kept, \"No project\" plain",
+      "startedAt": "2026-11-30T14:34:45.520Z",
+      "finishedAt": "2026-11-30T14:35:13.734Z",
+      "details": {
+        "chipBefore": "Temp workspace",
+        "chipR": "Website cc02",
+        "rFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/r-first",
+        "chipQ": "Docs Site cc02",
+        "qFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/temp_workspace",
+        "chipPicked": "Website cc02 · picked-folder",
+        "pickedFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/picked-folder",
+        "chipNone": "p-folder",
+        "runtimeOfRuns": [
+          "antigravity_cli",
+          "antigravity_cli",
+          "antigravity_cli",
+          "antigravity_cli"
+        ],
+        "rListed": [
+          "project_task_manager_cc02_fb30457cba554566b4bbe0bd690b09b6",
+          "project_task_manager_cc02_eef08d9088e14add8523d0c3fe6b475b"
+        ],
+        "rRun": "project_task_manager_cc02_eef08d9088e14add8523d0c3fe6b475b",
+        "qRun": "project_task_manager_cc02_01897883f164417aab820176214a3186",
+        "pickedRun": "project_task_manager_cc02_fb30457cba554566b4bbe0bd690b09b6",
+        "plainRun": "project_task_manager_cc02_1100fea8228e4d3abce320814453e3e3"
+      }
+    },
+    "PLN-04": {
+      "result": "Pass",
+      "description": "353 AC-003, 347 AC-005: Team under P listed once; \"+\" on P's agent group",
+      "startedAt": "2026-11-30T14:35:13.744Z",
+      "finishedAt": "2026-11-30T14:35:25.859Z",
+      "details": {
+        "chip": "Prototype Launch cc02",
+        "teamRunId": "docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b",
+        "recordedMs": 234,
+        "listedMs": 361,
+        "teamWorkspace": true,
+        "chipGroup": "Prototype Launch cc02",
+        "second": "project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7",
+        "secondFolder": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder"
+      }
+    },
+    "PLN-05": {
+      "result": "Pass",
+      "description": "353 AC-002, 347 AC-006/010: P Team with Task line and members, Q and Temp work all nested under the run in P live; not under Q; board",
+      "startedAt": "2026-11-30T14:35:25.863Z",
+      "finishedAt": "2026-11-30T14:36:05.526Z",
+      "details": {
+        "teamRowMs": 815,
+        "taskLine": "Review the launch checklist",
+        "memberOpened": "R\nreviewer\nIdle\nYou\nYou have a new task from the agent with sender address \"/project_task_manager_cc02\" and sender run id \"project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_addr",
+        "qTaskLineUnderP": "Check the docs links",
+        "rowsOfAInProjectsMode": 1,
+        "aUnderQ": 0,
+        "copiesUnderQ": 0,
+        "boardProject": "project:project_f9e8a3c2-0045-49b6-84ee-4e756693eba5",
+        "locatedTaskId": "project_task_20377032-5978-44c1-aae7-f239b73d5455",
+        "qCopy": "fact_checker_cc02_79b7305520c54e70b67682f81d5ccc27",
+        "tempCopy": "release_notes_writer_cc02_9b9ee07b980346979e25308cde0dac5d",
+        "wCopy": "release_notes_writer_cc02_31edb178f6f646609c6b8b4a0d31da9f",
+        "squad": "docs_review_team_cc02_3ddc6c7c5960443b99adcdb45606ddbd"
+      }
+    },
+    "PLN-06": {
+      "result": "Pass",
+      "description": "347 AC-008: DONE removes rows live; reopen + message brings them back",
+      "startedAt": "2026-11-30T14:36:05.527Z",
+      "finishedAt": "2026-11-30T14:36:12.014Z",
+      "details": {
+        "closed": "docs_review_team_cc02_3ddc6c7c5960443b99adcdb45606ddbd",
+        "memberConversationEntries": 2
+      }
+    },
+    "PLN-07": {
+      "result": "Pass",
+      "description": "353 REQ-001/DEC-003: 6 newest only, no pinning; listed again after archives and opens",
+      "startedAt": "2026-11-30T14:36:12.015Z",
+      "finishedAt": "2026-11-30T14:36:25.306Z",
+      "details": {
+        "pListed": [
+          "project_task_manager_cc02_5a503cb450344f4e8355361e438718c4",
+          "project_task_manager_cc02_3a9055296cbd4863853b7c3320cb97e0",
+          "project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2",
+          "project_task_manager_cc02_301d2283bd3e4d9b8ec6c7d9af795e49",
+          "project_task_manager_cc02_51355529bc8248c8999302eba79fd249",
+          "project_task_manager_cc02_0179eeb0d1174704bcca08044582cac4"
+        ],
+        "pListedAfterArchive": [
+          "project_task_manager_cc02_5a503cb450344f4e8355361e438718c4",
+          "project_task_manager_cc02_3a9055296cbd4863853b7c3320cb97e0",
+          "project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2",
+          "project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7",
+          "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+        ],
+        "newer": [
+          "project_task_manager_cc02_0179eeb0d1174704bcca08044582cac4",
+          "project_task_manager_cc02_51355529bc8248c8999302eba79fd249",
+          "project_task_manager_cc02_301d2283bd3e4d9b8ec6c7d9af795e49",
+          "project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2",
+          "project_task_manager_cc02_3a9055296cbd4863853b7c3320cb97e0",
+          "project_task_manager_cc02_5a503cb450344f4e8355361e438718c4"
+        ],
+        "A": "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+      }
+    },
+    "PLN-08": {
+      "result": "Pass",
+      "description": "353 AC-004 reconnect: real backend restart keeps the tree; a Project created after it is listed within one poll of a run started elsewhere, view kept open (388 AC-003); work dispatched after it live; current after reload",
+      "startedAt": "2026-11-30T14:36:25.307Z",
+      "finishedAt": "2026-11-30T14:36:53.401Z",
+      "details": {
+        "restart": {
+          "before": 9414,
+          "after": 61425,
+          "starts": 2
+        },
+        "treeKept": true,
+        "lateProjectUnlistedWithoutRun": true,
+        "copy": "fact_checker_cc02_6107a5cee78c41a3afd1feb4ec112abc",
+        "copyInStoredTree": true,
+        "liveInSamePage": true,
+        "lateRun": "project_task_manager_cc02_40fd47eab64942a49c34c91b75d66784",
+        "lateProjectListedMs": 2347,
+        "lateProjectListed": true,
+        "toleratedNetworkErrors": 24
+      }
+    },
+    "PLN-09-stop-observation": {
+      "running": [
+        "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+      ],
+      "serverActiveAfterStop": [
+        false
+      ],
+      "projectsStopButtonsAfter5s": 0,
+      "teamStopShownBefore": 1,
+      "teamStopShownAfter5s": 0,
+      "workspacesStopButtons": [
+        "project_task_manager_cc02_1100fea8228e4d3abce320814453e3e3"
+      ],
+      "projectsStopButtonsAfterModeSwitch": 0
+    },
+    "PLN-09-archive-diagnostics": {
+      "listedBefore": [
+        "project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2",
+        "project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7",
+        "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+      ],
+      "requests": [
+        {
+          "op": "ArchiveStoredRun",
+          "variables": {
+            "runId": "project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2"
+          },
+          "at": 1796049421927
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_1726c87b-a470-4e47-a08a-b770a1b1208f"
+          },
+          "at": 1796049421979
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_fc56b849-f580-4672-afa5-d81a37ab6469"
+          },
+          "at": 1796049421980
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3"
+          },
+          "at": 1796049421980
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_f9e8a3c2-0045-49b6-84ee-4e756693eba5"
+          },
+          "at": 1796049421980
+        },
+        {
+          "op": "ArchiveStoredRun",
+          "variables": {
+            "runId": "project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7"
+          },
+          "at": 1796049421981
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_1726c87b-a470-4e47-a08a-b770a1b1208f"
+          },
+          "at": 1796049422021
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_fc56b849-f580-4672-afa5-d81a37ab6469"
+          },
+          "at": 1796049422023
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3"
+          },
+          "at": 1796049422024
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_f9e8a3c2-0045-49b6-84ee-4e756693eba5"
+          },
+          "at": 1796049422024
+        },
+        {
+          "op": "ArchiveStoredRun",
+          "variables": {
+            "runId": "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+          },
+          "at": 1796049422024
+        },
+        {
+          "op": "ListWorkspaceRunHistory",
+          "variables": {
+            "limitPerAgent": null
+          },
+          "at": 1796049422047
+        },
+        {
+          "op": "ListCollaborationRootHistory",
+          "variables": {},
+          "at": 1796049422047
+        },
+        {
+          "op": "ListWorkspaceRunHistory",
+          "variables": {
+            "limitPerAgent": null
+          },
+          "at": 1796049422777
+        },
+        {
+          "op": "ListCollaborationRootHistory",
+          "variables": {},
+          "at": 1796049422777
+        },
+        {
+          "op": "ListWorkspaceRunHistory",
+          "variables": {
+            "limitPerAgent": null
+          },
+          "at": 1796049427759
+        },
+        {
+          "op": "ListCollaborationRootHistory",
+          "variables": {},
+          "at": 1796049427759
+        }
+      ],
+      "answers": [
+        {
+          "op": "ArchiveStoredRun",
+          "variables": {
+            "runId": "project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"archiveStoredRun\":{\"success\":true,\"message\":\"Run 'project_task_manager_cc02_fbaca37e04414d7faf5b38c2a2f236e2' archived.\",\"__typename\":\"ArchiveStoredRunMutationResult\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_1726c87b-a470-4e47-a08a-b770a1b1208f"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_1726c87b-a470-4e47-a08a-b770a1b1208f\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_40fd47eab64942a49c34c91b75d66784\",\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:46.402Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:46.839Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[],\"__typename\":\"ProjectRunHistoryObject\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_fb30457cba554566b4bbe0bd690b09b6\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:03.590Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_eef08d9088e14add8523d0c3fe6b475b\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:34:51.610Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[],\"__typename\":\"ProjectRunHistoryObject\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_fc56b849-f580-4672-afa5-d81a37ab6469"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_fc56b849-f580-4672-afa5-d81a37ab6469\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_01897883f164417aab820176214a3186\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:34:57.137Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[],\"__typename\":\"ProjectRunHistoryObject\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_f9e8a3c2-0045-49b6-84ee-4e756693eba5"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_f9e8a3c2-0045-49b6-84ee-4e756693eba5\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:25.036Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"HISTORICAL_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:34:44.640Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:37:00.171Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":true,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[{\"teamDefinitionId\":\"docs-review-team-cc02\",\"teamDefinitionName\":\"Docs Review Team cc02\",\"runs\":[{\"teamRunId\":\"docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b\",\"teamDefinitionId\":\"docs-review-team-cc02\",\"teamDefinitionName\":\"Docs Review Team cc02\",\"coordinatorAddress\":\"/reviewer\",\"workspaceRootPath\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:19.996Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:37:00.483Z\",\"isActive\":false"
+        },
+        {
+          "op": "ArchiveStoredRun",
+          "variables": {
+            "runId": "project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"archiveStoredRun\":{\"success\":true,\"message\":\"Run 'project_task_manager_cc02_3acba5646b3d46899dac7ec7583648a7' archived.\",\"__typename\":\"ArchiveStoredRunMutationResult\"}}}"
+        },
+        {
+          "op": "ArchiveStoredRun",
+          "variables": {
+            "runId": "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"archiveStoredRun\":{\"success\":false,\"message\":\"This run can't be archived while a run it delegated to is working (/fact_checker_cc02). Try again when it has finished, or stop it first.\",\"__typename\":\"ArchiveStoredRunMutationResult\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_1726c87b-a470-4e47-a08a-b770a1b1208f"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_1726c87b-a470-4e47-a08a-b770a1b1208f\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_40fd47eab64942a49c34c91b75d66784\",\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:46.402Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:46.839Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[],\"__typename\":\"ProjectRunHistoryObject\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_fc56b849-f580-4672-afa5-d81a37ab6469"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_fc56b849-f580-4672-afa5-d81a37ab6469\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_01897883f164417aab820176214a3186\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:34:57.137Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[],\"__typename\":\"ProjectRunHistoryObject\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_fb30457cba554566b4bbe0bd690b09b6\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:03.590Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_eef08d9088e14add8523d0c3fe6b475b\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:34:51.610Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[],\"__typename\":\"ProjectRunHistoryObject\"}}}"
+        },
+        {
+          "op": "GetProjectRunHistory",
+          "variables": {
+            "limitPerAgent": 6,
+            "projectId": "project_f9e8a3c2-0045-49b6-84ee-4e756693eba5"
+          },
+          "status": 200,
+          "body": "{\"data\":{\"projectRunHistory\":{\"projectId\":\"project_f9e8a3c2-0045-49b6-84ee-4e756693eba5\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:34:44.640Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:37:00.171Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":true,\"__typename\":\"RunHistoryItemObject\"}],\"__typename\":\"RunHistoryAgentGroupObject\"}],\"teamDefinitions\":[{\"teamDefinitionId\":\"docs-review-team-cc02\",\"teamDefinitionName\":\"Docs Review Team cc02\",\"runs\":[{\"teamRunId\":\"docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b\",\"teamDefinitionId\":\"docs-review-team-cc02\",\"teamDefinitionName\":\"Docs Review Team cc02\",\"coordinatorAddress\":\"/reviewer\",\"workspaceRootPath\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder\",\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:19.996Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:37:00.483Z\",\"isActive\":false,\"rootTeam\":{\"address\":\"/\",\"team_definition_id\":\"docs-review-team-cc02\",\"team_definition_name\":\"Docs Review Team cc02\",\"team_run_id\":\"docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b\",\"coordinator_address\":\"/reviewer\",\"default_launch_configuration\":{\"runtime_kind\":\"antigravity_cli\",\"llm_model_identifier\":\"gemini-3.8-flash-lo"
+        },
+        {
+          "op": "ListWorkspaceRunHistory",
+          "variables": {
+            "limitPerAgent": null
+          },
+          "status": 200,
+          "body": "{\"data\":{\"listWorkspaceRunHistory\":[{\"workspaceRootPath\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder\",\"workspaceName\":\"p-folder\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_2bbf41370018450ba26b62643d381b8a\",\"displayName\":null,\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:53.408Z\",\"lastActivityAt\":\"2026-11-30T14:36:53.408Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:53.827Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_40fd47eab64942a49c34c91b75d66784\",\"displayName\":null,\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:46.402Z\",\"lastActivityAt\":\"2026-11-30T14:36:46.402Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:46.839Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_1100fea8228e4d3abce320814453e3e3\",\"displayName\":null,\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:09.267Z\",\"lastActivityAt\":\"2026-11-30T14:35:09.582Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\""
+        },
+        {
+          "op": "ListCollaborationRootHistory",
+          "variables": {},
+          "status": 200,
+          "body": "{\"data\":{\"listCollaborationRootHistory\":[{\"__typename\":\"AgentTeamRootHistoryObject\",\"root_subject_kind\":\"agent_team\",\"root_run_id\":\"docs_review_team_cc02_3ddc6c7c5960443b99adcdb45606ddbd\"},{\"__typename\":\"AgentTeamRootHistoryObject\",\"root_subject_kind\":\"agent_team\",\"root_run_id\":\"docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b\"}]}}"
+        },
+        {
+          "op": "ListWorkspaceRunHistory",
+          "variables": {
+            "limitPerAgent": null
+          },
+          "status": 200,
+          "body": "{\"data\":{\"listWorkspaceRunHistory\":[{\"workspaceRootPath\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder\",\"workspaceName\":\"p-folder\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_2bbf41370018450ba26b62643d381b8a\",\"displayName\":null,\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:53.408Z\",\"lastActivityAt\":\"2026-11-30T14:36:53.408Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:53.827Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_40fd47eab64942a49c34c91b75d66784\",\"displayName\":null,\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:46.402Z\",\"lastActivityAt\":\"2026-11-30T14:36:46.402Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:46.839Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_1100fea8228e4d3abce320814453e3e3\",\"displayName\":null,\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:09.267Z\",\"lastActivityAt\":\"2026-11-30T14:35:09.582Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\""
+        },
+        {
+          "op": "ListCollaborationRootHistory",
+          "variables": {},
+          "status": 200,
+          "body": "{\"data\":{\"listCollaborationRootHistory\":[{\"__typename\":\"AgentTeamRootHistoryObject\",\"root_subject_kind\":\"agent_team\",\"root_run_id\":\"docs_review_team_cc02_3ddc6c7c5960443b99adcdb45606ddbd\"},{\"__typename\":\"AgentTeamRootHistoryObject\",\"root_subject_kind\":\"agent_team\",\"root_run_id\":\"docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b\"}]}}"
+        },
+        {
+          "op": "ListWorkspaceRunHistory",
+          "variables": {
+            "limitPerAgent": null
+          },
+          "status": 200,
+          "body": "{\"data\":{\"listWorkspaceRunHistory\":[{\"workspaceRootPath\":\"/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6/p-folder\",\"workspaceName\":\"p-folder\",\"agentDefinitions\":[{\"agentDefinitionId\":\"project-task-manager-cc02\",\"agentName\":\"Project Task Manager cc02\",\"runs\":[{\"runId\":\"project_task_manager_cc02_2bbf41370018450ba26b62643d381b8a\",\"displayName\":null,\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:53.408Z\",\"lastActivityAt\":\"2026-11-30T14:36:53.408Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:53.827Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_40fd47eab64942a49c34c91b75d66784\",\"displayName\":null,\"summary\":\"\",\"createdAt\":\"2026-11-30T14:36:46.402Z\",\"lastActivityAt\":\"2026-11-30T14:36:46.402Z\",\"archivedAt\":null,\"terminatedAt\":\"2026-11-30T14:36:46.839Z\",\"status\":\"offline\",\"isActive\":false,\"shouldConnectStream\":false,\"statusSource\":\"TERMINATED_METADATA\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\"},{\"runId\":\"project_task_manager_cc02_1100fea8228e4d3abce320814453e3e3\",\"displayName\":null,\"summary\":\"Reply OK.\",\"createdAt\":\"2026-11-30T14:35:09.267Z\",\"lastActivityAt\":\"2026-11-30T14:35:09.582Z\",\"archivedAt\":null,\"terminatedAt\":null,\"status\":\"idle\",\"isActive\":true,\"shouldConnectStream\":true,\"statusSource\":\"ACTIVE_RUNTIME\",\"hasCollaboration\":false,\"__typename\":\"RunHistoryItemObject\""
+        },
+        {
+          "op": "ListCollaborationRootHistory",
+          "variables": {},
+          "status": 200,
+          "body": "{\"data\":{\"listCollaborationRootHistory\":[{\"__typename\":\"AgentTeamRootHistoryObject\",\"root_subject_kind\":\"agent_team\",\"root_run_id\":\"docs_review_team_cc02_3ddc6c7c5960443b99adcdb45606ddbd\"},{\"__typename\":\"AgentTeamRootHistoryObject\",\"root_subject_kind\":\"agent_team\",\"root_run_id\":\"docs_review_team_cc02_01eafd999d9d4924aed5e613d56b0a9b\"}]}}"
+        }
+      ],
+      "consoleErrors": [],
+      "windowNotices": [
+        "Run archived.",
+        "Archived 2 runs. 1 failed. This run can't be archived while a run it delegated to is working (/fact_checker_cc02). Try again when it has finished, or stop it first."
+      ],
+      "listedAfter": [
+        "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+      ],
+      "serverAnswerForLeft": [
+        {
+          "runId": "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989",
+          "answer": {
+            "archiveStoredRun": {
+              "success": false,
+              "message": "This run can't be archived while a run it delegated to is working (/fact_checker_cc02). Try again when it has finished, or stop it first."
+            }
+          }
+        }
+      ],
+      "refusals": [
+        "This run can't be archived while a run it delegated to is working (/fact_checker_cc02). Try again when it has finished, or stop it first."
+      ],
+      "stoppedDelegated": [
+        {
+          "id": "docs_review_team_cc02_3ddc6c7c5960443b99adcdb45606ddbd",
+          "success": false
+        },
+        {
+          "id": "release_notes_writer_cc02_def3928ce1c04becb19b7f23574d5ac9",
+          "success": false
+        },
+        {
+          "id": "fact_checker_cc02_d118d7fa278d4983b0c6957a4bf3de16",
+          "success": false
+        },
+        {
+          "id": "fact_checker_cc02_79b7305520c54e70b67682f81d5ccc27",
+          "success": false
+        },
+        {
+          "id": "release_notes_writer_cc02_9b9ee07b980346979e25308cde0dac5d",
+          "success": false
+        },
+        {
+          "id": "release_notes_writer_cc02_31edb178f6f646609c6b8b4a0d31da9f",
+          "success": false
+        },
+        {
+          "id": "fact_checker_cc02_6107a5cee78c41a3afd1feb4ec112abc",
+          "success": true
+        }
+      ]
+    },
+    "PLN-09-after-archive-text": "Chat Agents Agent Teams Agent Orgs Projects Skills Memory Nodes Integrations Projects After Restart a846 Docs Site cc02 Prototype Launch cc02 PT Project Task Manager cc02 (1) Reply OK. now docs review team cc02 Review the launch checklist FC fact checker cc02 Check the docs links RN release notes writer cc02 Draft a short summary. RN release notes writer cc02 Write the release notes FC fact checker cc02 Work after the restart TEAMS Docs Review Team cc02 (1) Website cc02 Settings No agent or team run selected Choose an agent or team, or open run history to continue. Choose an agent or team Open runs/history Projects Files Terminal Activity Token Artifacts VNC Viewer ➜ Terminal initialized The default interactive shell is now zsh. To update your account to use zsh, please run `chsh -s /bin/zsh`. For more details, please visit https://support.appl e.com/kb/HT208050. ~ $ ",
+    "PLN-09": {
+      "result": "Pass",
+      "description": "353 AC-004: archive and delete in Projects mode, Agent and Team Stop read stopped, group Archive all scoped, deleted Project leaves live",
+      "startedAt": "2026-11-30T14:36:53.404Z",
+      "finishedAt": "2026-11-30T14:37:10.767Z",
+      "details": {
+        "stopDiag": {
+          "running": [
+            "project_task_manager_cc02_88706e24447a4762b0e1ae52698d4989"
+          ],
+          "serverActiveAfterStop": [
+            false
+          ],
+          "projectsStopButtonsAfter5s": 0,
+          "teamStopShownBefore": 1,
+          "teamStopShownAfter5s": 0,
+          "workspacesStopButtons": [
+            "project_task_manager_cc02_1100fea8228e4d3abce320814453e3e3"
+          ],
+          "projectsStopButtonsAfterModeSwitch": 0
+        },
+        "aButtons": [
+          "terminate-agent-run"
+        ],
+        "archived": "project_task_manager_cc02_5a503cb450344f4e8355361e438718c4",
+        "deleted": "project_task_manager_cc02_3a9055296cbd4863853b7c3320cb97e0",
+        "blockedToast": true,
+        "dialogText": "Archive all runs? Project Task Manager cc02 · 3 runs will be hidden from history. Cancel Archive all",
+        "remainingInP": [],
+        "outsider": "project_task_manager_cc02_2bbf41370018450ba26b62643d381b8a",
+        "rRuns": [
+          "project_task_manager_cc02_eef08d9088e14add8523d0c3fe6b475b",
+          "project_task_manager_cc02_fb30457cba554566b4bbe0bd690b09b6"
+        ]
+      }
+    },
+    "PLN-10": {
+      "result": "Pass",
+      "description": "347 AC-013/016/017: keyboard, zh-CN, narrow, briefcase, reference screenshots",
+      "startedAt": "2026-11-30T14:37:10.770Z",
+      "finishedAt": "2026-11-30T14:39:34.166Z",
+      "details": {
+        "keyboardSwitch": true,
+        "keyboardExpanded": "true",
+        "briefcaseInTree": 7,
+        "stripLabel": "Workspaces",
+        "narrowMenuVisible": true,
+        "zhViews": [
+          "运行",
+          "工作区",
+          "项目"
+        ]
+      }
+    },
+    "PLN-11": {
+      "result": "Pass",
+      "description": "388 AC-003: runs started and archived elsewhere list and unlist their Project within one poll, view kept open (incl. a run older than its folder's 6 newest); hidden, no Project read",
+      "startedAt": "2026-11-30T14:39:34.170Z",
+      "finishedAt": "2026-11-30T14:40:12.698Z",
+      "details": {
+        "nRun": "project_task_manager_cc02_2b3b4c0d2e9a4f2fae6b19d615f8ab22",
+        "nListedMs": 3569,
+        "nUnlistedMs": 4934,
+        "hiddenRun": "project_task_manager_cc02_6d1dce3672394f1aab2a9c6b99366f12",
+        "readsWhileHidden": 0,
+        "mRun": "project_task_manager_cc02_464ea4b55cc24921825916596ef1b9c1",
+        "mNewer": [
+          "project_task_manager_cc02_3a17f434632741108c0783e466dd5012",
+          "project_task_manager_cc02_a19f85319a27489ab0c8795743414de8",
+          "project_task_manager_cc02_faa564496f75494fb6351d707362c554",
+          "project_task_manager_cc02_5bfe35985fe64655ad16e25815bcc63b",
+          "project_task_manager_cc02_90fb8e227b6646508c73497741829950",
+          "project_task_manager_cc02_8644544d46bf45a492077289c9dbe406"
+        ],
+        "mListedMs": 2,
+        "mUnlistedMs": true,
+        "readsAfterOlderArchive": 5
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 11919,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 61425,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:64763",
+    "frontendUrl": "http://127.0.0.1:64764",
+    "dataRoot": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/projects-left-navigation-RR8gN6"
+  },
+  "seed": {
+    "ids": {
+      "manager": "project-task-manager-cc02",
+      "writer": "release-notes-writer-cc02",
+      "checker": "fact-checker-cc02",
+      "squad": "docs-review-team-cc02"
+    },
+    "names": {
+      "manager": "Project Task Manager cc02",
+      "writer": "Release Notes Writer cc02",
+      "checker": "Fact Checker cc02",
+      "squad": "Docs Review Team cc02"
+    },
+    "projects": {
+      "P": {
+        "projectId": "project_f9e8a3c2-0045-49b6-84ee-4e756693eba5",
+        "name": "Prototype Launch cc02"
+      },
+      "Q": {
+        "projectId": "project_fc56b849-f580-4672-afa5-d81a37ab6469",
+        "name": "Docs Site cc02"
+      },
+      "R": {
+        "projectId": "project_40dcda87-d1a7-43cb-9ba0-91256fd60fa3",
+        "name": "Website cc02"
+      },
+      "L": {
+        "projectId": "project_1726c87b-a470-4e47-a08a-b770a1b1208f",
+        "name": "After Restart a846"
+      }
+    },
+    "tasks": {
+      "P1": "project_task_20377032-5978-44c1-aae7-f239b73d5455",
+      "P2": "project_task_2bec7fc2-fa11-40a7-8baa-8a54bcd7183e",
+      "P3": "project_task_7793d34b-f9b1-4967-beb5-343ef2d3a098",
+      "P4": "project_task_e3a228ba-9048-41fd-bea1-00e264d76339",
+      "P5": "project_task_43f39bef-1c6d-4281-87de-52fe70a2bc96",
+      "Q1": "project_task_81566ddc-058e-4da1-8a8f-fdbad8fb0c48",
+      "Q2": "project_task_490ec8ac-931a-45de-8158-5fd69d3df88a",
+      "Q3": "project_task_98efb85b-d91a-436f-930b-2abf07650516",
+      "R1": "project_task_4c904589-07dc-442d-a39b-c7f16da19ea5"
+    }
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Pass",
+  "finishedAt": "2026-11-30T14:40:42.995Z"
+}

@@ -13,6 +13,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { chooseLiveModel } from "../helpers/live-model-choice.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 /**
  * Workspace skill links with the real Claude, Codex and Grok CLIs (workspace-skill-collision-fix, REQ-101/102/105).
@@ -250,9 +251,8 @@ describeLive("workspace skill links with real runtimes (REQ-105)", () => {
       stream.socket.close();
       await wait(300);
       expect((await terminateRun(runId)).terminateAgentRun.success).toBe(true);
-      const restored = await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string | null } }>(
-        "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message runId } }", { agentRunId: runId });
-      expect(restored.restoreAgentRun, restored.restoreAgentRun.message).toMatchObject({ success: true, runId });
+      const restored = await restoreStoppedAgentRun(runId);
+      expect(restored, restored.message).toMatchObject({ success: true, runId });
       expect(await fs.realpath(runtimeLink(name, workspace))).toBe(skillDir);
 
       stream = await openSocket(`/ws/agent/${runId}`);

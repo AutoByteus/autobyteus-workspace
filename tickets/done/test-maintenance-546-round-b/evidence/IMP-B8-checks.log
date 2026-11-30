@@ -1,0 +1,29 @@
+# Static checks, unit and integration
+# Steps: pnpm -C autobyteus-web codegen:local / codegen:check; typechecks; pnpm -C autobyteus-server-ts test:unit; integration folders
+# Worktree: test-maintenance-546-round-b (base 445f5f2c9f + Round B changes); Date: 2026-11-30
+
+## codegen:check
+  autobyteus-web/generated/graphql.ts is current.
+## web typecheck
+  [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+  [typecheck] PASS
+## server typecheck
+  [typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+  [typecheck] PASS
+## server test:unit (full, load ~100)
+  Test Files  2 failed | 1117 passed | 5 skipped (1124)
+  Tests  2 failed | 9303 passed | 9 skipped (9314)
+  FAIL  tests/architecture/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+  FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migratin
+  FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migratin
+  tracked-imports: the new helper was not staged yet (staged before the reruns); both failures then timed out at 5 s under load:
+  tracked-imports: Tests  1 failed | 1 passed (2) Error: Test timed out in 5000ms.
+  def-nonmutation: Tests  1 failed | 3 passed (4) Error: Test timed out in 5000ms.
+  tracked-imports-60s: Tests  2 passed (2) 
+  def-nonmutation-60s: Tests  4 passed (4) 
+## integration (agent-execution, agent, run-history, standalone-agent-run-root)
+  Test Files  34 passed | 6 skipped (40)
+  Tests  200 passed | 38 skipped (238)
+## test:native-input-history (pre-existing break, independent of Round B)
+  Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  Test Files  1 failed (1)

@@ -11,6 +11,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // Several AGY native images in one turn of an active run: every image must stay listable and previewable
 // while the run is active, after it is terminated, and after it is restored, without a server restart.
@@ -247,9 +248,7 @@ suite("AGY multi-image turn: every generated image stays previewable (fake AGY t
 
     // Re-activation of a run that already has file_changes.json: earlier and new images are all served.
     const secondTurn = scriptImageTurn(conversationId, [4, 5]);
-    const restored = (await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message runId } }",
-      { agentRunId: runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(runId);
     expect(restored, restored.message).toMatchObject({ success: true, runId });
     await expectListed(owner, images);
     await expectPreviews(owner, images);

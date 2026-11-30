@@ -1,0 +1,17 @@
+# delivery checks on the Round B head 192d43de30, 2026-11-30 (after the base was confirmed unchanged: origin/personal 445f5f2c9f)
+## server typecheck
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS
+server-typecheck-exit=0
+## web typecheck, first run (run in parallel with the server typecheck): FAILED with 4 production errors, all unresolved imports of installed packages
+[typecheck] FAIL
+[typecheck] production errors: 4; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+build/scripts/arm64AppImageRuntime.ts(5,25): error TS2307: Cannot find module '7zip-bin' or its corresponding type declarations.
+utils/pdf/sharedPdfWorker.ts(3,32): error TS2307: Cannot find module 'pdfjs-dist' or its corresponding type declarations.
+## then pnpm install --frozen-lockfile (no lockfile or package.json change in Round B; 'Done in 1.7s'), and the web typecheck again: PASS
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## codegen:check (rebuilds the server dist and diffs the generated web client)
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+## resolver unit test: tests/unit/api/graphql/types/agent-run.test.ts: the file holds 2 tests (grep of `it(`), both pass: `Tests 2 passed (2)` in three reruns, one of them verbose (it lists both). My very first run printed `Tests 3 passed (3)`; that count was not reproduced and is unexplained (all passed); API/E2E's B01 also read 2.

@@ -230,11 +230,22 @@ const createAgentRun = async (extra = {}, workspace = folder('p-folder')) => {
   assert(r.success, r.message); return r.runId;
 };
 const isActive = async (runId) => (await gql('query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}', { id: runId })).getAgentRunResumeConfig.isActive;
-/** Reopens a stopped run as the app does before sending to it. */
+/**
+ * Reopens a stopped run as the app does: its stream serves it from its stored conversation, and the user's message restores
+ * it (autobyteus-546 REQ-009: no restore mutation is left).
+ */
 const restoreAgent = async (runId) => {
   if (await isActive(runId)) return;
-  const r = (await gql('mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}', { id: runId })).restoreAgentRun;
-  assert(r.success, r.message);
+  const socket = new WebSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent/${runId}`);
+  const frames = [];
+  socket.on('message', (raw) => frames.push(JSON.parse(String(raw))));
+  await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+  try {
+    await until('agent stream connected', () => frames.some((f) => f.type === 'CONNECTED'), 30000);
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: runId, message_id: `e2e-${randomUUID()}`,
+      dedupe_key: `agent_run_input:e2e:${randomUUID()}`, content: 'Continue.', context_file_paths: [], image_urls: [] } }));
+    await until('agent restored by the message', () => isActive(runId), 60000);
+  } finally { socket.close(); }
 };
 const teamIsActive = async (teamRunId) => (await gql('query{listWorkspaceRunHistory{teamDefinitions{runs{teamRunId isActive}}}}'))
   .listWorkspaceRunHistory.flatMap((g) => g.teamDefinitions.flatMap((d) => d.runs)).find((r) => r.teamRunId === teamRunId)?.isActive ?? false;

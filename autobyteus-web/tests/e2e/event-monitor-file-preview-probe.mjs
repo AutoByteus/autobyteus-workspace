@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Current-worktree packaged Electron regression; graphical macOS/Linux + pnpm dependencies.
 // Builds by default. --skip-build requires this worktree's source-current packaged artifact.
-// Saved Org/member GraphQL projections and initial metadata failure are controlled; later
+// The saved Team copy's GraphQL reads and initial metadata failure are controlled; later
 // metadata HTTP, real Markdown action/lazy monitor/shell/Files, preload/main/bytes are real.
 // No model/credentials/user app/data. Device metrics cases are renderer emulation, NOT OS resize.
 // pnpm test:e2e:event-monitor-file-preview [--skip-build] [--output-dir <fresh-dir>] [--ledger-file <file>]
@@ -26,7 +26,7 @@ const evidencePath = path.join(output, 'evidence.json'), ledgerFile = arg('ledge
 try { await fs.access(evidencePath); throw new Error(`Refusing existing evidence: ${evidencePath}`); }
 catch (error) { if (error.code !== 'ENOENT') throw error; }
 const evidence = { startedAt: new Date().toISOString(), platform: `${process.platform}-${process.arch}`,
-  boundaries: 'GraphQL saved Org/member fixture + initial metadata failure; subsequent metadata/registration HTTP, native IPC/bytes, production renderer/shell real. Responsive device metrics explicitly emulated.',
+  boundaries: 'GraphQL saved Team copy (its own Team run) fixture + initial metadata failure; subsequent metadata/registration HTTP, native IPC/bytes, production renderer/shell real. Responsive device metrics explicitly emulated.',
   cases: {}, requests: [], pageErrors: [], cleanup: {} };
 const save = () => fs.writeFile(evidencePath, JSON.stringify(evidence, null, 2) + '\n');
 const ledger = async (id, event) => { if (ledgerFile) await fs.appendFile(path.resolve(ledgerFile), `\n- ${new Date().toISOString()} ${id}: ${event}; ${evidencePath}.\n`); };
@@ -129,11 +129,19 @@ const activate = async (label, options = {}) => {
   }
   return result;
 };
-const navigate = async (orgRunId, memberAddress = '/team/lead', agentRunId = selectedId) => {
-  await page.evaluate(({ orgRunId, memberAddress, agentRunId }) => {
-    location.hash = `/workspace?rootSubjectKind=agent_org&orgRunId=${orgRunId}&mode=history&memberAddress=${encodeURIComponent(memberAddress)}&agentRunId=${agentRunId}`;
-  }, { orgRunId, memberAddress, agentRunId });
-  return waitState(s => s.target.runId === agentRunId && s.url.includes(orgRunId));
+/**
+ * The selected agent is a member of a Team copy an Org's director delegated. Since autobyteus-461 a copy is a run of its
+ * own and opens as its own Team run, as its tree row's open target does (`workspaceExecutionKind=team`: the Team's resume
+ * config, then its member's projection; autobyteus-546 REQ-015). One copy per scope: `scope` reveals B, `-pending` holds C.
+ */
+const copyOf = (scopeId) => `${scopeId}-team-copy`;
+const openCopy = async (scopeId, agentRunId = selectedId) => {
+  const teamRunId = copyOf(scopeId);
+  await page.evaluate(({ teamRunId, agentRunId }) => {
+    location.hash = `/workspace?workspaceExecutionKind=team&workspaceExecutionRunId=${teamRunId}&workspaceExecutionAgentRunId=${agentRunId}`;
+  }, { teamRunId, agentRunId });
+  // The app takes the link off the URL once it has opened it: the opened agent is the sign.
+  return waitState(s => s.target.runId === agentRunId);
 };
 async function screenshot(name) { await page.screenshot({ path: path.join(output, `${name}.png`) }); }
 try {
@@ -160,57 +168,53 @@ try {
     evidence.engine = await browser.version(); page.on('pageerror', error => evidence.pageErrors.push(String(error)));
     session = await page.context().newCDPSession(page);
     const org = loadWebModule(path.join(webRoot, 'services/agentOrgExecution/__tests__/taskBearingOrgFixture.ts'));
-    const runTrees = loadWebModule(path.join(webRoot, 'test-support/runTreeFixtures.ts'));
     /**
-     * The Org run as its records have it, for one Org run id: its own parts (the view) and its tree rows, where the
-     * delegated Team copy is a row since autobyteus-461 (SR-084; autobyteus-546 A13). A deep copy: the fixture's members
-     * share one launch configuration object.
+     * The copy's own Team run as its records have it: the fixture's recorded copy of the Org's `/team` (its members' run ids
+     * and the launch snapshot it started from), addressed from its own root, in this scope's folder (B, or C when pending).
      */
-    const recordedOrg = (id) => {
-      const tree = JSON.parse(JSON.stringify(org.taskBearingRecordedTree()));
-      const root = tree.rootOrg; root.orgRunId = id;
-      root.members[0].launchConfiguration.workspaceRootPath = rootA;
-      const selectedRoot = id === `${scope}-pending` ? rootC : rootB;
-      root.members[2].defaultLaunchConfiguration.workspaceRootPath = selectedRoot;
-      root.members[2].members.forEach(member => { member.launchConfiguration.workspaceRootPath = selectedRoot; });
-      // The selected agent is a delegated copy of that Team: a copy runs from the launch snapshot it recorded.
-      const copy = root.taskExecutions.find(execution => execution.teamRunId === 'team-task');
-      copy.source.defaultLaunchConfiguration.workspaceRootPath = selectedRoot;
-      copy.source.members.forEach(member => { member.launchConfiguration.workspaceRootPath = selectedRoot; });
-      return tree;
-    };
+    const recordedCopy = org.taskBearingRecordedTree().rootOrg.taskExecutions.find(execution => execution.teamRunId === 'team-task');
+    const ownAddress = (address) => address.slice(recordedCopy.address.length) || '/';
+    const copyRoot = (teamRunId) => teamRunId === copyOf(`${scope}-pending`) ? rootC : rootB;
+    const copyLaunch = (launch, root) => ({ runtime_kind: launch.runtimeKind, llm_model_identifier: launch.llmModelIdentifier,
+      llm_config: launch.llmConfig, auto_execute_tools: launch.autoExecuteTools, workspace_root_path: root });
+    const copyTree = (teamRunId) => ({ created_at: recordedCopy.startedAt, archived_at: null, application_binding: null, handoffs: [],
+      root_team: { address: '/', team_definition_id: recordedCopy.source.teamDefinitionId, team_definition_name: 'Restored Team', team_run_id: teamRunId,
+        coordinator_address: ownAddress(recordedCopy.source.coordinatorAddress),
+        default_launch_configuration: copyLaunch(recordedCopy.source.defaultLaunchConfiguration, copyRoot(teamRunId)),
+        members: recordedCopy.source.members.map(member => ({ kind: 'configured_agent', address: ownAddress(member.address),
+          agent_definition_id: member.agentDefinitionId, role: null, description: null,
+          agent_run_id: recordedCopy.members.find(run => run.address === member.address).agentRunId, platform_agent_run_id: null,
+          launch_configuration: copyLaunch(member.launchConfiguration, copyRoot(teamRunId)) })) } });
+    const isCopy = (teamRunId) => [copyOf(scope), copyOf(`${scope}-pending`)].includes(teamRunId);
+    /** The selected agent's saved conversation: the file links each case opens. */
+    const selectedConversation = (pending) => [{ kind: 'message', role: 'assistant', ts: 1791309600,
+      content: pending ? `[Open pending](${path.join(rootC, 'brief.md')})` : Object.entries(files).map(([name, file]) => `[${{ brief: 'Open brief', user: 'Open user tab', missing: 'Missing file', directory: 'Directory file', unreadable: 'Unreadable file' }[name]}](${file})`).join('\n\n') }];
     await page.route('**/graphql', async route => {
       if (route.request().method() !== 'POST') return route.continue();
       const body = route.request().postDataJSON(), op = opOf(body), variables = body.variables || {};
       evidence.requests.push({ op, variables, metadataEnabled });
       let response;
-      if (op === 'GetAgentOrgRunInspection') {
-        const id = variables.orgRunId;
-        const view = { ...JSON.parse(JSON.stringify(org.taskBearingView())), execution_tree: runTrees.ownOrgTree(recordedOrg(id)), is_active: false, agent_statuses: [] };
-        response = { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: id, root_org: view } } };
+      if (op === 'GetTeamRunResumeConfig' && isCopy(variables.teamRunId)) {
+        response = { data: { getTeamRunResumeConfig: { teamRunId: variables.teamRunId, displayName: 'Restored Team', isActive: false,
+          executionTree: copyTree(variables.teamRunId), modelConfigEditability: { editable: true, reason: null },
+          liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: null } } };
       }
-      if (op === 'GetRunTree' && variables.kind === 'agent_org' && String(variables.runId).startsWith(scope)) {
-        response = { data: { runTree: { kind: 'agent_org', runId: variables.runId, rows: runTrees.orgRunTreeRows(variables.runId, recordedOrg(variables.runId)) } } };
-      }
-      if (op === 'GetAgentOrgMemberRunProjection') {
-        const pending = variables.orgRunId === `${scope}-pending`;
-        response = { data: { getAgentOrgMemberRunProjection: { ...variables, summary: 'Owned member', lastActivityAt: '2026-10-06T18:00:00.000Z',
-          conversation: variables.agentRunId === selectedId ? [{ kind: 'message', role: 'assistant', ts: 1791309600,
-            content: pending ? `[Open pending](${path.join(rootC, 'brief.md')})` : Object.entries(files).map(([name, file]) => `[${{ brief: 'Open brief', user: 'Open user tab', missing: 'Missing file', directory: 'Directory file', unreadable: 'Unreadable file' }[name]}](${file})`).join('\n\n') }] : [],
+      if (op === 'GetTeamMemberRunProjection' && isCopy(variables.teamRunId)) {
+        response = { data: { getTeamMemberRunProjection: { agentRunId: variables.agentRunId, summary: 'Owned member', lastActivityAt: '2026-10-06T18:00:00.000Z',
+          conversation: variables.agentRunId === selectedId ? selectedConversation(variables.teamRunId === copyOf(`${scope}-pending`)) : [],
           activities: [], hasEarlierActiveTraceEvents: false } } };
       }
+      if (op === 'GetTeamMemberFileChanges' && isCopy(variables.teamRunId)) response = { data: { getTeamMemberFileChanges: [] } };
       if (op === 'GetWorkspaceMetadata' && !metadataEnabled) response = { errors: [{ message: 'Controlled initial metadata unavailable' }], data: null };
       if (op === 'GetWorkspaceMetadata' && metadataEnabled && variables.rootPath === holdRoot) {
         let release; const held = new Promise(resolve => { release = resolve; });
         pendingMetadata.add(release); await held; pendingMetadata.delete(release);
       }
       if (op === 'GetRunFileChanges') response = { data: { getRunFileChanges: [] } };
-      // The saved Org exists only in this fixture, so its member's file changes are answered here too.
-      if (op === 'GetAgentOrgMemberFileChanges') response = { data: { getAgentOrgMemberFileChanges: [] } };
       if (response) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) });
       return route.continue();
     });
-    await navigate(scope); await link('Open brief').waitFor(); await page.waitForTimeout(300);
+    await openCopy(scope); await link('Open brief').waitFor(); await page.waitForTimeout(300);
     const result = await state(); assert.equal(result.target.root, rootB); assert.equal(result.target.id, null); assert.equal(result.target.metadata, null);
     assert.equal(result.visible, false); assert.equal(result.files.length, 0); return result;
   });
@@ -274,16 +278,16 @@ try {
     return { workspaceId, inside, outside };
   });
   await run('N-006', 'pending exact-source metadata cannot reveal after normal member navigation', async () => {
-    metadataEnabled = false; await navigate(`${scope}-pending`); await link('Open pending').waitFor();
+    metadataEnabled = false; await openCopy(`${scope}-pending`); await link('Open pending').waitFor();
     const before = await state(); assert.equal(before.target.id, null);
     metadataEnabled = true; holdRoot = rootC; await link('Open pending').click();
     const until = Date.now() + 10000;
     while (!pendingMetadata.size && Date.now() < until) await page.waitForTimeout(50);
     assert(pendingMetadata.size > 0, 'No held metadata query from explicit activation');
-    await navigate(`${scope}-pending`, '/director', 'agent-director');
+    await openCopy(`${scope}-pending`, 'agent-task-worker');
     for (const release of pendingMetadata) release(); holdRoot = null;
     await page.waitForTimeout(500); const result = await state();
-    assert.equal(result.target.runId, 'agent-director'); assert.equal(result.visible, false);
+    assert.equal(result.target.runId, 'agent-task-worker'); assert.equal(result.visible, false);
     assert(!result.text?.includes('C MUST NOT REVEAL')); return { before, after: result };
   });
   await run('N-007', 'no page errors/write requests/owned file mutations', async () => {

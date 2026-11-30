@@ -325,6 +325,40 @@ describe("ClaudeBackgroundTaskRegistry shell commands (DS-004, REQ-002, REQ-007)
     expect(emitted.at(-1)).toEqual(running("mon1", "Tick monitor", "shell", monitored));
   });
 
+  // autobyteus-622: Monitor and TaskStop are offered to Claude sessions; a monitor ends like any background task.
+  it("ends a running monitor stopped by TaskStop, from the CLI's killed and stopped frames (live probe-taskstop, AC-003)", () => {
+    const { emitted, feed } = createRegistry();
+    const monitored = "while true; do echo beat; sleep 5; done";
+    feed(
+      toolUse("toolu_m", "Monitor", { command: monitored, description: "Heartbeat" }),
+      bgChanged([["mon1", "Heartbeat"]]),
+      taskStarted("mon1", false, { description: "Heartbeat", tool_use_id: "toolu_m" }),
+      toolUse("toolu_s", "TaskStop", { task_id: "mon1" }),
+      taskUpdated("mon1", { status: "killed" }),
+      taskNotification("mon1", "stopped", "Monitor \"Heartbeat\" stopped"),
+    );
+
+    // Repeated snapshots (the command, then the summary, filled in) collapse to the path the view shows.
+    expect(emitted.map((task) => task.status).filter((status, index, all) => index === 0 || all[index - 1] !== status))
+      .toEqual(["running", "stopped"]);
+    expect(emitted.at(-1)).toMatchObject({ taskId: "mon1", kind: "shell", command: monitored, status: "stopped" });
+  });
+
+  it("marks a running monitor stopped with end reason run_ended when the run's process ends (AC-004)", () => {
+    const { registry, emitted, feed } = createRegistry();
+    const monitored = "tail -f /tmp/app.log";
+    feed(
+      toolUse("toolu_m", "Monitor", { command: monitored, description: "App log" }),
+      bgChanged([["mon1", "App log"]]),
+      taskStarted("mon1", false, { description: "App log", tool_use_id: "toolu_m" }),
+    );
+    emitted.length = 0;
+
+    registry.clear();
+
+    expect(emitted).toEqual([{ ...running("mon1", "App log", "shell", monitored), status: "stopped", endReason: "run_ended" }]);
+  });
+
   it("keeps the command of a task moved to the background after it started (UNK-001)", () => {
     const { emitted, feed } = createRegistry();
 
