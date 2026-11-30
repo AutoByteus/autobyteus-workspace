@@ -18,8 +18,8 @@
         <img :src="made.qr" :alt="t(k('qrAlt'))" class="h-[132px] w-[132px] flex-none rounded-md border border-slate-200 bg-white p-1" :class="expired || used ? 'opacity-30' : ''">
         <div class="min-w-0">
           <h4 class="text-sm font-semibold text-slate-900">{{ t(k('title'), { node: nodeName }) }}</h4>
-          <p class="mt-1 text-[13px] leading-[18px] text-slate-600">{{ t(k('where')) }}</p>
-          <p class="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] leading-[18px] text-amber-900">
+          <p class="mt-1 text-[0.8125rem] leading-[1.125rem] text-slate-600">{{ t(k('where')) }}</p>
+          <p class="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[0.8125rem] leading-[1.125rem] text-amber-900">
             <NodeNoticeIcon class="mt-0.5" tone="warn" />{{ t(k('secret')) }}
           </p>
           <p class="mt-2 text-xs tabular-nums" :class="used ? 'text-emerald-700' : 'text-slate-600'" aria-live="polite" data-testid="node-code-state">
