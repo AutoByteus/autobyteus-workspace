@@ -3,6 +3,7 @@ import { openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator'
 import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
+import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore'
 import { useAgentSelectionStore, type WorkspaceSelectionIntent, type WorkspaceSelectionOutcome } from '~/stores/agentSelectionStore'
 import {
   ensureRunHistoryWorkspaceByRootPath,
@@ -136,6 +137,11 @@ export const openWorkspaceExecutionLink = async (
   }
 
   const mounted = useAgentTeamContextsStore().getTeamContextById(link.teamRunId)
+  // A mounted Team whose stream needs recovery opens its member as the tree does: by the recovery's reopen, which retries
+  // once around a recovery commit (autobyteus-654 H2).
+  if (mounted && link.agentRunId && useAgentTeamRunStore().isTeamStreamReopenRequired(link.teamRunId)) {
+    return useRunHistoryStore().openTeamMemberRun(link.teamRunId, link.agentRunId, { selectionIntent: intent })
+  }
   if (mounted && link.agentRunId) {
     const result = await useRunHistoryStore().inspectTeamMember(link.teamRunId, link.agentRunId, { selectionIntent: intent })
     if (result.disposition === 'rejected') throw new Error(result.message)
