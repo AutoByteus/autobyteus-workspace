@@ -1,6 +1,7 @@
 # The PowerShell Docker launcher's access code on Windows (autobyteus-661 T-7, evidence decision DEC-661-03). It runs
 # the real autobyteus-docker.ps1 in a child pwsh against a fake Docker (docker.ps1 here, first on PATH):
-#   1. new-container prints an access code, addressed at 127.0.0.1 with the "this computer only" note (no Tailscale);
+#   1. new-container prints an access code, addressed at 127.0.0.1 with the "this computer only" note (no Tailscale), with
+#      no, one and two nodes already in the state;
 #   2. access-code prints a new one; setup-code points to access-code;
 #   3. a node older than access codes: the launcher asks to update it at once, without the 90-second wait;
 #   4. new-container --allow-local-network: the code carries this computer's local-network address, read through the
@@ -48,6 +49,17 @@ if (-not $tailscale) {
   Check ($created.Output -match 'It connects to 127\.0\.0\.1:\d+\.') 'the code carries 127.0.0.1:<backend port>' $created
   Check ($created.Output -match 'Only AutoByteus on this computer can use it') 'the "this computer only" note' $created
 }
+
+# 1b. new-container with one and with two nodes already in the state (autobyteus-680 FU-001): the used ports arrive
+#     as one int and as an array once a function returns them unrolled; each new node still gets its own port.
+$portOf = { param($Result) if ($Result.Output -match 'It connects to [^\s:]+:(\d+)\.') { [int]$Matches[1] } else { $null } }
+$ports = @(& $portOf $created)
+foreach ($name in @('autobyteus-server-1', 'autobyteus-server-2')) {
+  $next = Invoke-Launcher @('new-container', '--image', 'autobyteus/test', '--tag', 'v1')
+  Check ($next.Code -eq 0 -and $next.Output -match "Access code for ${name}: abps_fake-$name") "new-container with $($ports.Count) existing node(s) creates $name" $next
+  $ports += & $portOf $next
+}
+Check (($ports | Where-Object { $_ }).Count -eq 3 -and ($ports | Select-Object -Unique).Count -eq 3) "three nodes, three different backend ports ($($ports -join ', '))" ([pscustomobject]@{ Output = '' })
 
 # 2. access-code prints another; setup-code points to access-code.
 $again = Invoke-Launcher @('access-code', '--name', 'autobyteus-server-0')
