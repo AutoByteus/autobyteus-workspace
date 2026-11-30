@@ -452,6 +452,8 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
                 origin: z.ZodEnum<{
                     agent_default: "agent_default";
                     team_default: "team_default";
+                    agent_history: "agent_history";
+                    node_fallback: "node_fallback";
                     inherited: "inherited";
                     configured: "configured";
                     settings: "settings";
@@ -510,6 +512,7 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
             reachable: z.ZodNullable<z.ZodBoolean>;
         }, z.core.$strict>>;
         leaving: z.ZodOptional<z.ZodLiteral<true>>;
+        definitionId: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     removed: z.ZodArray<z.ZodString>;
     updated: z.ZodArray<z.ZodObject<{
@@ -549,6 +552,8 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
                 origin: z.ZodEnum<{
                     agent_default: "agent_default";
                     team_default: "team_default";
+                    agent_history: "agent_history";
+                    node_fallback: "node_fallback";
                     inherited: "inherited";
                     configured: "configured";
                     settings: "settings";
@@ -607,6 +612,7 @@ export declare const agentOrgExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z
             reachable: z.ZodNullable<z.ZodBoolean>;
         }, z.core.$strict>>;
         leaving: z.ZodOptional<z.ZodLiteral<true>>;
+        definitionId: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     kind: z.ZodLiteral<"run_tree_changed">;
 }, z.core.$strict>], "kind">;

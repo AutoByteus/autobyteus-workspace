@@ -1,0 +1,109 @@
+{
+  "cases": {
+    "MSP-53": {
+      "result": "Pass",
+      "seconds": 0.8,
+      "fileType": "video/mp4",
+      "percentagesSeen": [
+        0,
+        6
+      ],
+      "sendBlockedWhileUploading": true,
+      "uploadStatuses": [
+        200
+      ],
+      "draftSize": 27262976,
+      "finalSize": 27262976,
+      "referenceFilesLine": [
+        "<eta data dir>/memory/agents/size_checker_6e5efc8c6b3743ee8fd81d951a221133/context_files/ctx_0da0f6fd546a__video-26mib.mp4"
+      ],
+      "agentOpenedWholeFileSha256Matches": true,
+      "pathInAgentInput": true
+    },
+    "MSP-55": {
+      "result": "Pass",
+      "seconds": 3.2,
+      "cancelLabel": "\u53d6\u6d88\u4e0a\u4f20 drop-clip.mp4",
+      "cancelLines": [],
+      "cancelUploadRequests": 1,
+      "dropLines": [
+        "\u65e0\u6cd5\u9644\u52a0 drop-clip.mp4\uff1a\u4e0a\u4f20\u4e2d\u65ad\uff0c\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5\u3002"
+      ],
+      "draftFilesAfterDrop": 0,
+      "itemAfterDrop": 0,
+      "sendUsable": true
+    },
+    "MSP-122": {
+      "result": "Pass",
+      "seconds": 5,
+      "uploadStatuses": [
+        200,
+        200
+      ],
+      "addresses": [
+        "<phone origin>/rest/context-files/upload",
+        "<phone origin>/rest/context-files/upload"
+      ],
+      "authorizationHeaders": [
+        "Bearer <phone credential>",
+        "Bearer <phone credential>"
+      ],
+      "draftSizes": [
+        [
+          "large-deck-600mib.pptx",
+          629145600
+        ],
+        [
+          "large-film-3gib.mp4",
+          3221225472
+        ]
+      ],
+      "nodeRssMiB": {
+        "baseline": 322,
+        "peak": 391
+      },
+      "errorLines": [],
+      "draftsLeft": 0,
+      "sizeLimitReads": 0,
+      "sizeLimitsStatus": 404
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "size-setup",
+      "line": "phone-eta console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's own favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-55",
+      "line": "phone-eta console: Context file upload failed for 'drop-clip.mp4': ContextFileUploadError: Context file upload failed: interrupted\n    at rre (http://192.168.77.40:49924/mobile/_nuxt/d4TeP5yB.js:1068:1599)\n    at Proxy.uploadAttachment (http://192.168.77.40:49924/mobile/_nuxt/d4TeP5yB.js:1068:2662)\n    at async http://192.168.77.40:49924/mobile/_nuxt/0JUqu2O3.js:2:5296\n    at async Promise.all (index 0)\n    at async z (http://192.168.77.40:49924/mobile/_nuxt/0JUqu2O3.js:2:5053)\n    at async Ne (http://192.168.77.40:49924/mobile/_nuxt/0JUqu2O3.js:2:16038)",
+      "known": true,
+      "cause": "the link reset of the interrupted-upload case, provoked on purpose"
+    },
+    {
+      "case": "MSP-55",
+      "line": "phone-eta console: Failed to load resource: net::ERR_CONNECTION_RESET",
+      "known": true,
+      "cause": "the link reset of the interrupted-upload case, provoked on purpose"
+    }
+  ]
+}

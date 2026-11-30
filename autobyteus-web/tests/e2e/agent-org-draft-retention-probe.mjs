@@ -197,11 +197,6 @@ const restServer = http.createServer(async (request, response) => {
       sendJson(response, 200, { status: 'ok' });
       return;
     }
-    // The composer reads the node's context-file size limits before it uploads (generous here: no file is refused).
-    if (request.url === '/rest/context-files/size-limits' && request.method === 'GET') {
-      sendJson(response, 200, { otherFileMaxBytes: 100 * 1024 * 1024, audioVideoMaxBytes: 1024 * 1024 * 1024, audioVideoMimeTypes: [] });
-      return;
-    }
     if (request.url === '/rest/context-files/upload' && request.method === 'POST') {
       const body = await readBody(request);
       const text = body.toString('utf8');

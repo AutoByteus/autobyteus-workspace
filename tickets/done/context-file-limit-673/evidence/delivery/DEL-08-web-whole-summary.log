@@ -1,0 +1,7 @@
+### web-whole: env NUXT_TEST=true pnpm -C autobyteus-web test:nuxt --run
+16:00  up 8 days,  2:18, 9 users, load averages: 3.10 3.83 7.52
+ Test Files  820 passed (820)
+      Tests  6384 passed | 2 skipped (6386)
+   Start at  16:00:54
+   Duration  267.63s (transform 28.14s, setup 1768.20s, collect 167.91s, tests 92.06s, environment 145.44s, prepare 89.88s)
+exit 0

@@ -292,7 +292,7 @@ one canonical AutoByteus tool name. The default adapter set
 - `publish_artifacts` from `src/agent-tools/published-artifacts`
 - `list_available_agents`, `list_peer_nodes` and `list_running_agents` from `src/agent-tools/agent-discovery`
 - `list_available_agent_runtimes` from `src/agent-tools/agent-runtimes`
-- `submit_launch_choices` (the Model Router's decision tool) from `src/agent-tools/model-routing`
+- `submit_launch_choices` and `submit_runtime_switch` (the Model Router's decision tools; autobyteus-646) from `src/agent-tools/model-routing`
 - `list_projects`, `list_project_tasks`, `search_project_tasks`, `get_project_task`, `create_project`, `update_project`,
   `create_task`, `update_task` from
   `src/agent-tools/project-tasks`
@@ -423,8 +423,7 @@ category-wide native task exposure are not restored.
   automatically: an agent has them only when its definition selects them.
   `context_files` (array of absolute node-local file paths, Project Tasks only)
   copies each file into the Task's saved context. A patch appends and never
-  removes. The app's file types and size limits apply (audio and video up to the audio/video limit, other files
-  up to the other-file limit; both are node settings), and any invalid entry
+  removes. The app's file types apply, with no size limit, and any invalid entry
   fails the whole call with no change. When files were attached, the result's
   `task` also lists them as `attachedContextFiles: [{name, path}]`. See
   [Projects](projects.md#project-and-task-agent-tools).

@@ -62,6 +62,10 @@ describe('NodeRow', () => {
   it('labels a sandbox peer "sandbox" next to its name, and a normal peer not', () => {
     const sandbox = mountRow(row({ peer: { ...peer, name: 'sbx_0a1b2c3d4e', sandbox: true }, name: 'sbx_0a1b2c3d4e' }), settled())
     expect(get(sandbox, 'node-sandbox-label').text()).toBe('sandbox')
+    // autobyteus-670 REQ-002: it sizes by the app's rem scale (11 px at the default Text size, 100% = 16 px), not by pixels.
+    const classes = get(sandbox, 'node-sandbox-label').classes()
+    expect(classes).toContain('text-[0.6875rem]')
+    expect(classes.filter((name) => /^text-\[\d+px\]$/.test(name))).toEqual([])
     const normal = mountRow(row(), settled())
     expect(normal.find(`[data-testid="node-sandbox-label-${B}"]`).exists()).toBe(false)
   })

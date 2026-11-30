@@ -97,7 +97,7 @@ is invalid, so a broken Team-local Agent does not make its Team unavailable.
 
 Normal Team input readers extract supported root/member/handoff/default fields and
 ignore unused metadata, including `schemaVersion` and member `refType`. Missing
-or null `defaultLaunchConfig` means no package defaults. Missing or null `avatarUrl` means no image. Other required fields
+or null `defaultLaunchConfig` means no package defaults. Missing or null `avatarUrl` means no configured image: the picture a client shows is the definition's computed `avatarUrl` (the user's picture, else the config's, else the `avatar.*` file in the team's folder, see [Agent Packages](./agent_packages.md#package-pictures) and [Agent Definition](./agent_definition.md#avatar)). Other required fields
 and supplied value types remain validated; `llmConfig`
 retains its provider-specific contents. Actual scoped Agent resolution and
 handoff validation still determine availability: nested-Team references do not
@@ -195,3 +195,5 @@ A supplied string retains its value; malformed non-null Team values still fail.
 Canonical builders and transaction validation retain their complete strict output
 contract. Optional images do not relax scoped Agent references, coordinator,
 handoffs or launch configuration. No image generation or migration is needed.
+The `avatarUrl` in `team.md` is the config's own value; a picture file in the
+team's folder is not written into it (autobyteus-669).

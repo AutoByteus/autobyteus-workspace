@@ -14,16 +14,18 @@ const messages = {
   'agentInput.components.agentInput.ContextFilePathInputArea.remove_failed': 'Couldn\'t remove {{name}}.',
   'agentInput.components.agentInput.ContextFilePathInputArea.remove_file': 'Remove file',
   'agentInput.components.agentInput.ContextFilePathInputArea.remove_this_file': 'Remove this file',
+  'agentInput.components.agentInput.ContextFilePathInputArea.upload_disk_full': 'Couldn\'t attach {{name}}: the node has no free disk space for this file.',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_failed': 'Couldn\'t attach {{name}}.',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_files': 'Upload files',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_interrupted': 'Couldn\'t attach {{name}}: the upload was interrupted. Check your connection and try again.',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_progress': '{{percent}}%',
-  'agentInput.components.agentInput.ContextFilePathInputArea.upload_too_large': 'Couldn\'t attach {{name}}: over the {{limit}} size limit.',
   'agentInput.components.agentInput.ContextFilePathInputArea.upload_unsupported_type': 'Couldn\'t attach {{name}}: this file type isn\'t supported.',
   'agentInput.components.agentInput.ContextFilePathInputArea.uploads_unavailable': 'This agent can\'t receive uploaded files right now.',
   'agentInput.components.agentInput.GroupedSelect.auto_execute_tools': 'Auto-execute Tools',
   'agentInput.components.agentInput.GroupedSelect.no_models_found': 'No models found.',
   'agentInput.components.agentInput.GroupedSelect.search_models': 'Search models...',
+  'agentInput.components.agentInput.MessagePrimaryActionButton.send_message': 'Send message',
+  'agentInput.components.agentInput.MessagePrimaryActionButton.stop_generation': 'Stop generation',
 } satisfies TranslationCatalog;
 
 export default messages;

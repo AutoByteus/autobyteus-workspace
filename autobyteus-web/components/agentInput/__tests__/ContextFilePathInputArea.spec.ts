@@ -81,14 +81,8 @@ const agentTeamContextsStoreMock = reactive({
 });
 
 const MB = 1024 * 1024;
-const nodeLimits = {
-  otherFileMaxBytes: 25 * MB,
-  audioVideoMaxBytes: 2048 * MB,
-  audioVideoMimeTypes: ['video/mp4', 'video/quicktime', 'audio/mpeg'],
-};
 const contextFileUploadStoreMock = reactive({
   isUploading: false,
-  readSizeLimits: vi.fn(),
   uploadAttachment: vi.fn(),
   deleteDraftAttachment: vi.fn(),
 });
@@ -193,7 +187,6 @@ describe('ContextFilePathInputArea', () => {
     activeContextStoreMock.delegatedChild = null;
     contextFileUploadStoreMock.deleteDraftAttachment.mockReset();
     contextFileUploadStoreMock.uploadAttachment.mockReset();
-    contextFileUploadStoreMock.readSizeLimits.mockReset().mockResolvedValue(nodeLimits);
     agentSelectionStoreMock.selectedType = 'agent';
     agentTeamContextsStoreMock.activeTeamContext = null;
     agentTeamContextsStoreMock.activeExecutionFocusedMemberContext = null;
@@ -693,7 +686,7 @@ describe('ContextFilePathInputArea', () => {
       consoleError.mockRestore();
     });
 
-    describe('size limits, progress and cancel (AC-005 … AC-009)', () => {
+    describe('uploads of any size, progress and cancel (AC-005 … AC-009)', () => {
       const fileOfSize = (name: string, type: string, bytes: number) => {
         const file = new File(['x'], name, { type });
         Object.defineProperty(file, 'size', { value: bytes });
@@ -703,46 +696,36 @@ describe('ContextFilePathInputArea', () => {
         wrapper.findAll('[data-testid="context-file-error-line"]').map((line) => line.text());
       afterEach(async () => { await localizationRuntime.setPreference('en'); });
 
-      it('zh-CN: three over-limit videos give one message with the names and the limit, and no request is made', async () => {
+      // autobyteus-673 SR-004 (REQ-001): no size limit and no limits read; the composer sends any size.
+      it('a 3 GB video and a 600 MB document are sent, with no message', async () => {
+        contextFileUploadStoreMock.uploadAttachment.mockImplementation(({ file }: { file: File }) =>
+          Promise.resolve(collaborationDraft(`ctx_big__${file.name}`, file.name)));
+        selectDelegatedChild('agent_run_task_agent');
+        const wrapper = mountComposer();
+
+        await pasteFiles(wrapper, [fileOfSize('film.mp4', 'video/mp4', 3 * 1024 * MB), fileOfSize('deck.pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 600 * MB)]);
+
+        expect(contextFileUploadStoreMock.uploadAttachment).toHaveBeenCalledTimes(2);
+        expect(errorLines(wrapper)).toEqual([]);
+      });
+
+      it('zh-CN: a full disk on the node names the file, never the server text', async () => {
         await localizationRuntime.setPreference('zh-CN');
         selectDelegatedChild('agent_run_task_agent');
-        const wrapper = mountComposer();
-
-        await pasteFiles(wrapper, ['VID_1.mp4', 'VID_2.mp4', 'VID_3.mp4'].map((name) => fileOfSize(name, 'video/mp4', 3 * 1024 * MB)));
-
-        expect(errorLines(wrapper)).toEqual(['无法附加 VID_1.mp4, VID_2.mp4, VID_3.mp4：文件超过 2 GB 大小限制。']);
-        expect(contextFileUploadStoreMock.uploadAttachment).not.toHaveBeenCalled();
-        expect(wrapper.text()).not.toContain('Uploaded file is too large');
-      });
-
-      it('English: files over different limits get one message per limit, each with its own limit', async () => {
-        selectDelegatedChild('agent_run_task_agent');
-        const wrapper = mountComposer();
-
-        await pasteFiles(wrapper, [fileOfSize('a.mp4', 'video/mp4', 3 * 1024 * MB), fileOfSize('b.pdf', 'application/pdf', 30 * MB)]);
-
-        expect(errorLines(wrapper)).toEqual([
-          "Couldn't attach a.mp4: over the 2 GB size limit.",
-          "Couldn't attach b.pdf: over the 25 MB size limit.",
-        ]);
-        expect(contextFileUploadStoreMock.uploadAttachment).not.toHaveBeenCalled();
-      });
-
-      it('a server refusal after the pre-check shows the same message with the server\'s limit (AC-006)', async () => {
-        selectDelegatedChild('agent_run_task_agent');
-        contextFileUploadStoreMock.uploadAttachment.mockRejectedValue(new ContextFileUploadError({ reason: 'too_large', maxBytes: 1572864000 }));
+        contextFileUploadStoreMock.uploadAttachment.mockRejectedValue(new ContextFileUploadError({ reason: 'disk_full' }));
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
         const wrapper = mountComposer();
 
-        await pasteFiles(wrapper, [fileOfSize('a.mp4', 'video/mp4', 100 * MB)]);
+        await pasteFiles(wrapper, [fileOfSize('film.mp4', 'video/mp4', 3 * 1024 * MB)]);
 
-        expect(errorLines(wrapper)).toEqual(["Couldn't attach a.mp4: over the 1.5 GB size limit."]);
+        expect(errorLines(wrapper)).toEqual(['无法附加 film.mp4：节点没有足够的磁盘空间存放此文件。']);
       });
 
       it.each([
         [{ reason: 'unsupported_type' }, "Couldn't attach a.exe: this file type isn't supported."],
         [{ reason: 'interrupted' }, "Couldn't attach a.exe: the upload was interrupted. Check your connection and try again."],
         [{ reason: 'other' }, "Couldn't attach a.exe."],
+        [{ reason: 'disk_full' }, "Couldn't attach a.exe: the node has no free disk space for this file."],
       ] as const)('shows the %j failure as a localized line without any server text (AC-009)', async (failure, expected) => {
         selectDelegatedChild('agent_run_task_agent');
         const error = Object.assign(new ContextFileUploadError(failure), { response: { data: { detail: 'Unsupported file type: x' } } });

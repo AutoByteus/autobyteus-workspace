@@ -1,0 +1,84 @@
+# v1.5.15-beta.4 (BETA) published state, 2026-11-28T20:34:27Z
+## workflow runs (final)
+Desktop Release run 46184408513: completed success, attempt 1
+Server Docker Release run 46184408523: completed success, attempt 1
+Android APK Release run 46184408535: completed success, attempt 1
+iOS App Store Connect Release run 46184408522: completed success, attempt 1
+## jobs of run 46184408513 (latest attempt)
+  Resolve Release Metadata: success
+  Build Linux x64: success
+  Build Linux ARM64: success
+  Build macOS ARM64: success
+  Build Windows x64: success
+  Build macOS Intel x64: success
+  Sign authenticated Linux desktop releases: success
+  Publish GitHub Release: success
+## jobs of run 46184408523 (latest attempt)
+  Resolve Release Metadata: success
+  Build Server Image (linux/arm64): success
+  Build Server Image (linux/amd64): success
+  Publish Server Image: success
+  Publish Server Package (linux/arm64): success
+  Publish Server Package (linux/amd64): success
+## jobs of run 46184408535 (latest attempt)
+  Resolve Android Release Metadata: success
+  Build Android APK: success
+  Publish Android APK To GitHub Release: success
+## jobs of run 46184408522 (latest attempt)
+  Resolve iOS Release Metadata: success
+  Build And Test iOS App: success
+  Validate iOS Publish Secrets: success
+  Archive And Upload To App Store Connect: success
+## release
+name v1.5.15-beta.4; prerelease true draft false tag v1.5.15-beta.4 target 4a9115cda3afce10e34fc2948d795f735474f276
+GitHub Latest: v1.5.14
+assets: 27
+2026-11-28T20:10:39Z	AutoByteus_personal_android-1.5.15-beta.4-release.apk
+2026-11-28T20:10:39Z	AutoByteus_personal_android-1.5.15-beta.4-release.apk.sha256
+2026-11-28T20:12:11Z	autobyteus-server-1.5.15-beta.4-linux-arm64.tar.gz
+2026-11-28T20:12:16Z	autobyteus-server-1.5.15-beta.4-linux-x64.tar.gz
+2026-11-28T20:12:18Z	autobyteus-server-1.5.15-beta.4-linux-arm64.json
+2026-11-28T20:12:19Z	autobyteus-server-1.5.15-beta.4-linux-arm64.json.sig
+2026-11-28T20:12:22Z	autobyteus-server-1.5.15-beta.4-linux-x64.json
+2026-11-28T20:12:23Z	autobyteus-server-1.5.15-beta.4-linux-x64.json.sig
+2026-11-28T20:28:28Z	AutoByteus_personal_linux-arm64-1.5.15-beta.4.AppImage
+2026-11-28T20:28:28Z	AutoByteus_personal_linux-arm64-1.5.15-beta.4.AppImage.release.json
+2026-11-28T20:28:28Z	AutoByteus_personal_linux-arm64-1.5.15-beta.4.AppImage.release.json.sig
+2026-11-28T20:28:28Z	AutoByteus_personal_linux-x64-1.5.15-beta.4.AppImage
+2026-11-28T20:28:28Z	AutoByteus_personal_linux-x64-1.5.15-beta.4.AppImage.release.json
+2026-11-28T20:28:28Z	AutoByteus_personal_linux-x64-1.5.15-beta.4.AppImage.release.json.sig
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-arm64-1.5.15-beta.4.dmg
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-arm64-1.5.15-beta.4.dmg.blockmap
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-arm64-1.5.15-beta.4.zip
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-arm64-1.5.15-beta.4.zip.blockmap
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-x64-1.5.15-beta.4.dmg
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-x64-1.5.15-beta.4.dmg.blockmap
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-x64-1.5.15-beta.4.zip
+2026-11-28T20:28:28Z	AutoByteus_personal_macos-x64-1.5.15-beta.4.zip.blockmap
+2026-11-28T20:28:28Z	AutoByteus_personal_windows-1.5.15-beta.4.exe
+2026-11-28T20:28:50Z	latest-linux-arm64.yml
+2026-11-28T20:28:50Z	latest-linux.yml
+2026-11-28T20:28:50Z	latest-mac.yml
+2026-11-28T20:28:50Z	latest.yml
+ORDER: 27 assets; 6 server files, last 2026-11-28T20:12:23Z ; latest*.yml 4 first 2026-11-28T20:28:50Z ; every latest*.yml newer than all server files: True
+{'android': 2, 'server': 6, 'latest': 4, 'desktop': 15}
+## docker (registry API)
+autobyteus/autobyteus-server:1.5.15-beta.4 -> sha256:949f43b9f077ebff3e5e63ef189c743c9b8c11726891ce8907722deb11f9b5ac
+autobyteus/autobyteus-server:beta -> sha256:949f43b9f077ebff3e5e63ef189c743c9b8c11726891ce8907722deb11f9b5ac
+autobyteus/autobyteus-server:latest -> sha256:70dee9a69e29e055e7608dc621ec6e4dffa8171fc0f260af81ae2ddb9060161f
+autobyteus/autobyteus-server:1.5.14 -> sha256:70dee9a69e29e055e7608dc621ec6e4dffa8171fc0f260af81ae2ddb9060161f
+autobyteus/autobyteus-server:1.5.15-beta.3 -> sha256:3563156dab41b78577ce121f4048f9b89f5e08d9dba1602eb090a88107ade1cb
+  index entry linux/amd64 sha256:94107bf880b5f6e6117dcac0f34799e6f0b99a2346b76d8486a318813974d734
+  index entry linux/arm64 sha256:6925b8ebd879f91417c22c04f2172105916a6e451623ecdd7b59517fde4996c2
+## docker run log: system level and digests
+  Build Server Image (linux/arm64) | 2026-11-28T20:05:29.2319418Z System level 2: the system part is unchanged (61cd87f9a8cca3c3df207db0d7b36807f3dace192b9288b00102ff9c809725b7)
+  Build Server Image (linux/arm64) | 2026-11-28T20:08:32.5417211Z #46 22.39 Wrote server-package.json: 1.5.15-beta.4 linux-arm64, Node modules 127, system level 2, 66 migrations
+  Build Server Image (linux/amd64) | 2026-11-28T20:05:32.9609457Z System level 2: the system part is unchanged (61cd87f9a8cca3c3df207db0d7b36807f3dace192b9288b00102ff9c809725b7)
+  Build Server Image (linux/amd64) | 2026-11-28T20:08:19.1462519Z #46 14.79 Wrote server-package.json: 1.5.15-beta.4 linux-x64, Node modules 127, system level 2, 66 migrations
+  Publish Server Image | 2026-11-28T20:10:35.4654466Z The pushed ***/***-server:1.5.15-beta.4 index lists linux/amd64 sha256:94107bf880b5f6e6117dcac0f34799e6f0b99a2346b76d8486a318813974d734 and linux/arm64 sha256:6925b8ebd879f91417c22c04f2172105916a6e451623ecdd7b59517fde4996c2.
+  Publish Server Image | 2026-11-28T20:10:42.9043727Z Moved `***/***-server:beta` to `***/***-server:1.5.15-beta.4`.
+## released server package descriptions: systemLevel
+  x64 1.5.15-beta.4 systemLevel 2
+  arm64 1.5.15-beta.4 systemLevel 2
+## release body (generated)
+first line: **Full Changelog**: https://github.com/AutoByteus/autobyteus-workspace/compare/v1.5.15-beta.3...v1.5.15-beta.4; length 222; Full Changelog lines: 2

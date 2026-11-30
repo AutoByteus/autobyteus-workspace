@@ -43,12 +43,6 @@ import {
   TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY,
 } from "../config/task-execution-idle-shutdown-setting.js";
 import {
-  CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY,
-  CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY,
-  normalizeContextFileAudioVideoMaxMbForPersistence,
-  normalizeContextFileOtherMaxMbForPersistence,
-} from "../config/context-file-size-limit-settings.js";
-import {
   normalizeReceivedFileMaxMbForPersistence,
   RECEIVED_FILE_MAX_MB_SETTING_KEY,
 } from "../config/received-file-size-limit-setting.js";
@@ -65,6 +59,8 @@ import {
   normalizeModelRouterModelForPersistence,
   normalizeModelRouterRuntimeForPersistence,
   normalizeModelRoutingEnabledForPersistence,
+  normalizeUsageLimitSwitchEnabledForPersistence,
+  USAGE_LIMIT_SWITCH_ENABLED_SETTING_KEY,
 } from "../model-routing/model-routing-settings.js";
 import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import {
@@ -231,20 +227,6 @@ export class ServerSettingsService {
     );
 
     this.registerPredefinedSetting(
-      CONTEXT_FILE_AUDIO_VIDEO_MAX_MB_SETTING_KEY,
-      "Largest audio or video file a user can attach, in MiB. Applies to the next upload. Default: 2048 (2 GiB); allowed range 1 to 10240.",
-      true,
-      { normalizeForPersistence: normalizeContextFileAudioVideoMaxMbForPersistence },
-    );
-
-    this.registerPredefinedSetting(
-      CONTEXT_FILE_OTHER_MAX_MB_SETTING_KEY,
-      "Largest image, document or other non-audio/video file a user can attach, in MiB. Applies to the next upload. Default: 25; allowed range 1 to 1024.",
-      true,
-      { normalizeForPersistence: normalizeContextFileOtherMaxMbForPersistence },
-    );
-
-    this.registerPredefinedSetting(
       RECEIVED_FILE_MAX_MB_SETTING_KEY,
       "Largest file this node accepts from another node with a message or delegation, in MiB. Applies to the next file. Default: 2048 (2 GiB); allowed range 1 to 4096.",
       true,
@@ -256,6 +238,13 @@ export class ServerSettingsService {
       "Model Routing: the node's Model Router chooses a runtime and model for delegated agents that have no usable default (true/false). Default: false. Set on Settings → Model Routing.",
       true,
       { normalizeForPersistence: normalizeModelRoutingEnabledForPersistence },
+    );
+
+    this.registerPredefinedSetting(
+      USAGE_LIMIT_SWITCH_ENABLED_SETTING_KEY,
+      "Switch runtime when a usage limit is reached: a run whose runtime reached its usage limit continues on another usable runtime, chosen by the Model Router when it is on, else from the agent's history (true/false). Default: true. Set on Settings → Model Routing.",
+      true,
+      { normalizeForPersistence: normalizeUsageLimitSwitchEnabledForPersistence },
     );
 
     this.registerPredefinedSetting(

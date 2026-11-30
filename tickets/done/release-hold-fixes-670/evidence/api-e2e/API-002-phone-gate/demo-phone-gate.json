@@ -1,0 +1,27 @@
+{
+  "requests": [],
+  "errors": [],
+  "start": {
+    "url": "http://127.0.0.1:<port>/",
+    "runTree": 1,
+    "rows": 14
+  },
+  "afterRouterPush": {
+    "pushed": {
+      "router": true,
+      "path": "/?unsupported=desktopSettings"
+    },
+    "url": "http://127.0.0.1:<port>/?unsupported=desktopSettings",
+    "panel": 0,
+    "switch": 0,
+    "text": "Demo Sample data Unsupported on phone Desktop settings are managed from the desktop app. Phone Access exposes only phone connection controls. Welcome to the demo These agents, Teams and runs are samples. Nothing here is real, and nothing le"
+  },
+  "afterAddress": {
+    "url": "http://127.0.0.1:<port>/?unsupported=desktopSettings",
+    "panel": 0,
+    "switch": 0,
+    "text": "Demo Sample data Unsupported on phone Desktop settings are managed from the desktop app. Phone Access exposes only phone connection controls. Welcome to the demo These agents, Teams and runs are samples. Nothing here is real, and nothing le"
+  },
+  "opsSeen": [],
+  "sentUsageLimitSwitch": false
+}

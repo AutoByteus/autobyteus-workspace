@@ -1,0 +1,38 @@
+# git log --merges --first-parent v1.5.15-beta.3..HEAD at 92d4d0dbdc, 2026-11-28 (94 commits since v1.5.15-beta.3)
+7c43abb1b3 merge(release-hold-fixes-670): list SetUsageLimitSwitchEnabled as unreachable on the phone demo; the Nodes sandbox label by rem (autobyteus-670)
+54208c82c4 merge(agent-avatars-669): agent, team and org packages can carry a picture, shown on every surface in the user, package, fallback order (autobyteus-669)
+df0897c216 Merge usage-limit-fallback-646: a run whose runtime reaches its usage limit continues on another usable runtime (chosen by the Model Router, else the agent's history, else the node's most-used runtime), with a notice and a continue message; a delegated or peer-started run does not start o
+3482be4d4e merge(team-stream-recovery-541): a Team stream recovers by itself; opening and refreshing a run show its real status; localized composer labels (autobyteus-541)
+
+# direct (non-merge, first-parent) commits since v1.5.15-beta.3
+92d4d0dbdc docs(release-hold-fixes-670): record the finalization (autobyteus-670)
+730ccd18bb docs(agent-avatars-669): record the finalization (autobyteus-669)
+ea787a37b1 docs(delivery): record usage-limit-fallback-646 finalization on personal, no release, held (autobyteus-646, DR-001)
+8517441116 docs(team-stream-recovery-541): record the finalization (autobyteus-541)
+ff912496ff docs(release-v1.5.15-beta.3): released and verified (4/4 workflows on attempt 1, 27/27 assets, pre-release, iOS 1.5.15 (364), Docker :beta moved and :latest unchanged at system level 2; Ext
+
+# released app-data migrations, client-data migrations, prisma, docker, workflows, scripts, RELEASE.md changed since v1.5.15-beta.3 (non-ticket): 0 files
+# Codex-named files changed since v1.5.15-beta.3 (non-ticket): 5
+autobyteus-server-ts/src/agent-execution/backends/codex/events/codex-error-kind.ts
+autobyteus-server-ts/src/agent-execution/backends/codex/events/codex-thread-lifecycle-event-converter.ts
+autobyteus-server-ts/src/agent-execution/backends/codex/events/codex-turn-event-converter.ts
+autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs
+autobyteus-server-ts/tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts
+# Android / iOS paths changed: android 0, ios 0
+# extensions catalog source changed:        0 files
+# lockfile / package.json changes:
+# top-level areas changed (non-ticket files):
+ 106 autobyteus-server-ts/src
+  59 autobyteus-web/components
+  50 autobyteus-server-ts/tests
+  25 autobyteus-web/services
+  16 autobyteus-web/stores
+  14 autobyteus-web/localization
+  14 autobyteus-server-ts/docs
+  14 autobyteus-collaboration-stream-contracts/dist
+  12 autobyteus-web/tests
+   8 autobyteus-web/graphql
+   7 autobyteus-web/composables
+   6 autobyteus-web/docs
+   5 autobyteus-web/utils
+   3 autobyteus-web/demo

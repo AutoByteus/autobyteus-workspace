@@ -1,0 +1,225 @@
+{
+  "startedAt": "2026-11-29T13:03:04.221Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "CF-013": {
+      "result": "Pass",
+      "description": "Size limits: over-limit refused before upload; progress and cancel on a throttled upload; retry attaches",
+      "details": {
+        "refused": "Couldn't attach clip-big.mp4: over the 2 MB limit set on this node (Settings → Server Settings).\n\nCouldn't attach doc-big.pdf: over the 1 MB limit set on this node (Settings → Server Settings).",
+        "progressSeen": 1,
+        "stored": [
+          "ctx_b2c6d7f5258d__clip-big.mp4"
+        ],
+        "uploadRequests": 3,
+        "net": [
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "status": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/rest/drafts/agent-runs/release_notes_writer_4e23_bfe7e4befd1f440eb64643c23b903318/context-files/ctx_b2c6d7f5258d__clip-big.mp4",
+            "status": 204
+          }
+        ]
+      }
+    },
+    "CF-014": {
+      "result": "Pass",
+      "description": "Server Settings page: invalid limit refused, saved limits apply to the open composer's next pick (zh-CN), no reload",
+      "details": {
+        "listedAtStart": {
+          "video": false,
+          "other": false
+        },
+        "refusal": "Audio/video size limit must be a whole number of MiB from 1 through 10240.",
+        "editRefusal": "Audio/video size limit must be a whole number of MiB from 1 through 10240.",
+        "listed": {
+          "video": "3",
+          "other": "1",
+          "videoDescription": "AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB Largest audio or video file a user can attach, in MiB. Leave empty for no limit; an invalid value means no limit. Applies to the next upload. Allowed range 1"
+        },
+        "lines": [
+          "无法附加 clip-big.mp4：文件超过此节点设置的 3 MB 限制（设置 → 服务器设置）。",
+          "无法附加 doc-big.pdf：文件超过此节点设置的 1 MB 限制（设置 → 服务器设置）。"
+        ]
+      }
+    },
+    "CF-015": {
+      "result": "Pass",
+      "description": "Default settings: a 600 MiB .pptx and a 3 GiB .mp4 attach from the desktop composer, streamed (autobyteus-673 AC-001)",
+      "details": {
+        "limits": {
+          "otherFileMaxBytes": null,
+          "audioVideoMaxBytes": null,
+          "audioVideoMimeTypes": [
+            "audio/mpeg",
+            "audio/wav",
+            "audio/mp4",
+            "audio/aac",
+            "audio/flac",
+            "audio/ogg",
+            "video/mp4",
+            "video/quicktime",
+            "video/x-msvideo",
+            "video/x-matroska",
+            "video/webm"
+          ]
+        },
+        "seconds": 5,
+        "line": null,
+        "stored": [
+          {
+            "file": "ctx_8d9bdbb2ea18__film-3g.mp4",
+            "size": 3221225472
+          },
+          {
+            "file": "ctx_b78441c9bd47__deck-600m.pptx",
+            "size": 629145600
+          }
+        ],
+        "uploads": [
+          {
+            "status": 200,
+            "failed": null
+          },
+          {
+            "status": 200,
+            "failed": null
+          }
+        ],
+        "backendRss": {
+          "baselineMiB": 278,
+          "peakMiB": 366,
+          "samples": 45
+        },
+        "errors": []
+      }
+    },
+    "CF-016": {
+      "result": "Fail",
+      "description": "A real full disk (64 MiB volume): the composer (en, zh-CN) and the Task editor show the disk-full line; nothing left (autobyteus-673 AC-005)",
+      "message": "Task editor: 507 and the same line",
+      "details": {
+        "enLine": "Couldn't attach doc-100m.pdf: the node has no free disk space for this file.",
+        "enUpload": {
+          "method": "POST",
+          "path": "/rest/context-files/upload",
+          "status": 507
+        },
+        "enCount": 0,
+        "leftOnVolume": [],
+        "zhLine": "无法附加 doc-100m.pdf：节点没有足够的磁盘空间存放此文件。",
+        "taskLine": "Couldn't attach doc-100m.pdf.",
+        "taskUploads": [
+          400
+        ],
+        "taskLeft": []
+      }
+    }
+  },
+  "cleanup": {
+    "cf016Images": [
+      {
+        "mountPoint": "projects/project_43f58532-09eb-4f03-9118-24f065bd228e/drafts"
+      },
+      {
+        "mountPoint": "draft_context_files"
+      }
+    ],
+    "browser": "closed",
+    "frontend": {
+      "pid": 75435,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 73952,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [
+    {
+      "id": "CF-016",
+      "message": "Task editor: 507 and the same line"
+    }
+  ],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:56399",
+    "frontendUrl": "http://127.0.0.1:56400",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/composer-context-file-removal-guB8si"
+  },
+  "world": {
+    "names": {
+      "manager": "Manager 4e23",
+      "worker": "Release Notes Writer 4e23",
+      "helper": "Fact Checker 4e23",
+      "squad": "Docs Review Team 4e23",
+      "team": "Delivery Team 4e23",
+      "org": "Delivery Org 4e23"
+    },
+    "agentRoot": "manager_4e23_80a92129d7604c57bbed27e6c73b78d6",
+    "agentCopy": "release_notes_writer_4e23_bfe7e4befd1f440eb64643c23b903318",
+    "teamCopy": {
+      "teamRunId": "docs_review_team_4e23_bddb0738ce574a0c809f5b7073edef2f",
+      "members": [
+        {
+          "address": "/reviewer",
+          "agentRunId": "release_notes_writer_4e23_9c16bff0593b42e581d234261a902702"
+        },
+        {
+          "address": "/editor",
+          "agentRunId": "fact_checker_4e23_6280fe8fce6a407d95412111278b3331"
+        }
+      ]
+    },
+    "teamCopyCoordinator": {
+      "address": "/reviewer",
+      "agentRunId": "release_notes_writer_4e23_9c16bff0593b42e581d234261a902702"
+    },
+    "teamRoot": "delivery_team_4e23_855e5a4346b744229ffa350ef92a38cb",
+    "orgRoot": "delivery_org_4e23_bfc6af1862cd40e4b81387934a2c4363",
+    "orgManager": "manager_4e23_b48c2bf7dc4d487385f6ffc782926377",
+    "orgSquad": "docs_review_team_4e23_f6342617dab54fcea215fee7bee42855",
+    "orgSquadMember": "release_notes_writer_4e23_1cedf750a8074d1eaedd917a928f838f",
+    "orgTask": "release_notes_writer_4e23_21d36761f2b542fa86e83ca7e16ba761",
+    "workspaceFile": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/composer-context-file-removal-guB8si/workspace/release-checklist.md"
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Fail",
+  "finishedAt": "2026-11-29T13:04:00.632Z"
+}

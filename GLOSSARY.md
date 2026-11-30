@@ -464,17 +464,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   agent can read it from disk. An uploaded one is a *draft* until the message
   is sent (deleted after 24 hours when never sent), then *final* in the run's
   `context_files`. The agent gets its absolute path under `Reference files:`.
-- **Audio/video limit:** the largest accepted size of a context file whose
-  type is audio or video (`audioVideoMaxBytes`; node setting
-  `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB`, default 2048 MiB). The types it
-  covers are published as `audioVideoMimeTypes`.
-- **Other-file limit:** the largest accepted size of every other accepted
-  context file, images and documents included (`otherFileMaxBytes`; node
-  setting `AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB`, default 25 MiB).
-- **Context-file size limits:** the two limits together, as a node publishes
-  them at `GET /rest/context-files/size-limits`. Context-file limits never use
-  the word *media*: media means image, audio and video (media default models,
-  media storage, the native runtime's media input).
+- **Context-file size:** a context file has no size limit (autobyteus-673): the
+  node's free disk is the bound. A full disk refuses the file
+  (`507 CONTEXT_FILE_DISK_FULL`) and leaves nothing.
 
 ## Received Files
 
@@ -534,7 +526,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   at the Agent's next input. The agent runtime can stay the same (a **model hand-over**,
   autobyteus-53): choosing another AutoByteus model whose context window is smaller
   or unknown than the one the run last ran on switches the same way, because there
-  is no saved context to resume into unchecked.
+  is no saved context to resume into unchecked. Since autobyteus-646 a usage limit
+  can also make the switch without the user (an **automatic runtime switch**): when a
+  run's turn fails because its runtime reached a usage limit, the run continues on
+  another usable runtime, chosen by the Model Router, else by the agent's history, else
+  by the node's most-used usable runtime (the switch listener; see
+  [Run Events](autobyteus-server-ts/docs/modules/run_events.md) and
+  [Model Routing](autobyteus-server-ts/docs/modules/model_routing.md#runtime-switch-on-a-usage-limit)).
 - **Lost runtime session:** a run's saved external runtime session that its
   runtime itself reports as not existing when the run is restored (for example
   Claude Code's "No conversation found with session ID", Codex's "no rollout

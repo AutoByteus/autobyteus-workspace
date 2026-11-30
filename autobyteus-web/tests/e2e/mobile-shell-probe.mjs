@@ -161,12 +161,12 @@
 //                  indentation, line numbers and highlighting stay, nothing scrolls sideways; Toggle Word Wrap turns it off
 //                  and on again; a wrapped file is edited and saved, and the file on disk holds exactly the edits:
 //                  `mobile-file-word-wrap-cases.mjs` (on alpha, after the code-wrap cases).
-//   MSP-53…55 autobyteus-workspace-6  Context-file size limits on the phone, in zh-CN: a 26 MiB video (above the old 25 MiB
-//                  limit) attaches with a visible percentage, Send blocked meanwhile, and is sent (draft and final file whole on
-//                  the node); over-limit picks are refused before any upload as one line per limit, the same pick attaches
-//                  after the limits were raised with no reload, and a stale read of the limits gets the node's 413 as the same
-//                  line; cancel mid-upload leaves no message and no draft, a network drop shows the interrupted line and leaves
-//                  no draft: `mobile-context-file-size-cases.mjs` (its own node eta).
+//   MSP-53, MSP-55, MSP-122 autobyteus-workspace-6, autobyteus-673  Context files on the phone, in zh-CN, with no size
+//                  limit: a 26 MiB video attaches with a visible percentage, Send blocked meanwhile, and is sent (draft and final
+//                  file whole on the node); cancel mid-upload leaves no message and no draft, a network drop shows the
+//                  interrupted line and leaves no draft; a 600 MiB `.pptx` and a 3 GiB `.mp4` attach with no limits read
+//                  (MSP-54, the size-limit refusals, was removed with the limit): `mobile-context-file-size-cases.mjs` (its own
+//                  node eta).
 //   MSP-75 autobyteus-526  A native run restarted twice (each time with a background build running), on the phone in
 //                  Europe/Berlin: live and after a reload, every input and reply once and one reminder card per restart, its
 //                  time in the viewer's zone; the agent got UTC. MSP-76, MSP-77 (SR-002): a Team's coordinator and an Org's
@@ -192,6 +192,17 @@
 //                  reconnects start their turns (a standalone run); a lost message shows text (a) or (b) with its text back
 //                  (a standalone run, an Org member, a run on beta, whose not-bound send waits 10 s):
 //                  `mobile-send-delivery-cases.mjs` (after 533's cases, before MSP-13; about 5 minutes).
+//   MSP-119 autobyteus-541 AC-001  A Team member's stream given a real gap (a frame withheld by the phone's wire) recovers
+//                  by itself, with no reselect, within one attempt; the member Idle, no notice, a message right after is
+//                  answered. MSP-120 AC-002: with the recovery's reads refused, a message meanwhile comes back with text (a),
+//                  the fifth failure shows the notice, and the recovery succeeds once the reads pass:
+//                  `mobile-team-stream-recovery-cases.mjs` (after 540's cases, before MSP-13).
+//   MSP-121 autobyteus-669 REQ-004, DEC-006  A peer node's run shows the fallback avatar, though this node has a picture
+//                  for a definition of the same ID: the PTM's row of beta's Publisher run, on the phone and the desktop
+//                  Workspaces tree: `mobile-definition-avatar-cases.mjs` (after 541's cases, before MSP-13).
+//   MSP-123 autobyteus-673 SR-004 REQ-001, REQ-002  The Project Task Manager's real `create_task` copies a local 600 MiB
+//                  `.pptx` into a Task whole; with both removed size keys stored at 1 MiB (ordinary removable rows) an 11 MiB
+//                  `.pdf` and a 3 MiB `.mp4` are copied too: `mobile-task-context-tool-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -248,6 +259,9 @@ import { runRunSettingsCases } from './mobile-run-settings-cases.mjs';
 import { runEveryRunSettingsCases } from './mobile-every-run-settings-cases.mjs';
 import { runStopGenerationCases } from './mobile-stop-generation-cases.mjs';
 import { runSendDeliveryCases } from './mobile-send-delivery-cases.mjs';
+import { runTeamStreamRecoveryCases } from './mobile-team-stream-recovery-cases.mjs';
+import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.mjs';
+import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
 
 const require = createRequire(import.meta.url);
@@ -601,6 +615,8 @@ const EXPECTED_BY_CASE = {
   'MSP-13': /status of 40[13]|Response not successful: Received status code 40[13]/,
   // Phone Access off (403 PHONE_ACCESS_DISABLED), then the node stopped.
   'MSP-18': /status of 403|Response not successful: Received status code 403|Failed to load resource: net::ERR_CONNECTION_REFUSED|Error: Bound backend is not ready/,
+  // autobyteus-541 AC-002: the recovery's checkpoint reads refused on purpose (the node unreachable for them).
+  'MSP-120': /Failed to load resource: net::ERR_FAILED/,
 };
 const recordBrowserError = (label, text) => {
   const line = redact(`${label}: ${text}`);
@@ -2634,6 +2650,12 @@ const runCases = async () => {
   await runStopGenerationCases({ runCase, page, stack, alpha, beta, peer: PEER, sel, toList, openRow, ensureUnfolded, rowsOf, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
   // autobyteus-540: messages are never lost silently on the phone (`mobile-send-delivery-cases.mjs`), before MSP-13.
   await runSendDeliveryCases({ runCase, page, stack, alpha, peer: PEER, sel, toList, openRow, ensureUnfolded, rowsOf, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
+  // autobyteus-541: a Team stream recovers by itself on the phone (`mobile-team-stream-recovery-cases.mjs`), before MSP-13.
+  await runTeamStreamRecoveryCases({ runCase, page, stack, alpha, sel, toList, openRow, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
+  // autobyteus-669: a peer node's run shows the fallback avatar on the phone and the desktop (`mobile-definition-avatar-cases.mjs`), before MSP-13.
+  await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
+  // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
+  await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next

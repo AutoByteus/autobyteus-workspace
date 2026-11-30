@@ -216,28 +216,6 @@ anything and refuses a larger file; this node enforces it again on every piece. 
 [GLOSSARY.md](../../GLOSSARY.md) "Received Files". It is an ordinary predefined server setting, set like the context
 file limits below.
 
-## Server Settings: Context File Size Limits
-
-Two node settings bound the size of a context file (a file attached to a message or a Project
-Task); terms are in [GLOSSARY.md](../../GLOSSARY.md) "Context Files".
-
-| Setting | Applies to | Default | Allowed |
-| --- | --- | --- | --- |
-| `AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB` | audio and video files (the audio/video limit) | 2048 (2 GiB) | whole MiB, 1–10240 |
-| `AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB` | every other accepted file, images and documents included (the other-file limit) | 25 | whole MiB, 1–1024 |
-
-- They are ordinary predefined server settings: set them as environment variables or in Settings ->
-  Server Settings. A predefined setting that has no value is not listed (the node uses its default),
-  so on a node that never set them the owner adds each key with the advanced list's new-setting row;
-  once it has a value it is listed with its description. The server refuses an invalid value on save
-  and uses the default for an invalid value that is already present.
-- A change applies to the next upload on that node without a restart; the composer reads the
-  limits at each pick (`GET /rest/context-files/size-limits`), so it needs no reload either.
-- Disk use grows with large videos: lower the audio/video limit to cap it. Draft uploads of any size
-  are removed after 24 hours if never sent.
-- The native AutoByteus runtime does not send a local media file larger than 25 MiB inline in a
-  model request, whatever these limits are; the agent opens it from its path.
-
 ## Server Settings: Claude Runtime
 
 Settings -> Server Settings -> Basics contains a node-bound **Claude runtime**
@@ -767,6 +745,14 @@ shows what its Model Router chose (server side:
   keeps the saved launch. The controls are inert and dimmed while Model Routing
   is off or a save runs. A changed launch starts a new router run (its
   `knowledge.md` stays).
+  Below it, the switch **Switch runtime when a usage limit is reached**
+  (autobyteus-646, `setUsageLimitSwitchEnabled`, the status's
+  `usageLimitSwitchEnabled`, on by default) is usable whether or not Model
+  Routing is on: a run whose runtime reaches its usage limit continues on another
+  usable runtime, chosen by the router when Model Routing is on, otherwise the
+  one the agent used most ([Run Events](../../autobyteus-server-ts/docs/modules/run_events.md)).
+  Decisions sources "Agent history" and "Node fallback" mark a delegated launch
+  chosen after an exhausted default (autobyteus-646 R-8, R-17).
 - **Names** (autobyteus-313): the page names runtimes and models as the rest of
   the app does (`modelRoutingNames.ts`): a runtime by its one name
   (`agentRuntimeName`, "Claude Agent SDK"; `GLOSSARY.md`, Agent Runtimes), a model

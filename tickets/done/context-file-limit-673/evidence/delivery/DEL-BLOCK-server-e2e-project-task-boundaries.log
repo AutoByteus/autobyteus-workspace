@@ -1,0 +1,25 @@
+### server-e2e-folders: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/context-files tests/e2e/projects
+15:58  up 8 days,  2:16, 9 users, load averages: 3.16 3.88 8.12
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/projects/project-task-boundaries.e2e.test.ts > Project Task production HTTP boundaries > CTX-E2E-002: invalid context_files fail with a path-naming error and change nothing, including no DONE closure (AC-004, 005, 008)
+Error: Expected native rejection, got {"task":{"projectId":"project_8f01b927-aeaa-4f67-8e9d-ad9d827328b6","taskId":"context-file-errors-2","title":"Must not be created","status":"TODO","attachedContextFiles":[{"name":"valid.png","path":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/project-task-http-e2e-Si0PJk/projects/project_8f01b927-aeaa-4f67-8e9d-ad9d827328b6/tasks/project_task_616dffe0-fc5b-4bbe-adb0-01bfd5db39dc/context/ctx_7f71a51aef04__valid.png"},{"name":"huge.txt","path":"/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/project-task-http-e2e-Si0PJk/projects/project_8f01b927-aeaa-4f67-8e9d-ad9d827328b6/tasks/project_task_616dffe0-fc5b-4bbe-adb0-01bfd5db39dc/context/ctx_d4d21747baa8__huge.txt"}]}}
+ ❯ tests/e2e/projects/project-task-boundaries.e2e.test.ts:626:28
+    624|       args = titled(args);
+    625|       const native = await (mode === "update_task" ? new UpdateTaskToo…
+    626|         (value) => { throw new Error(`Expected native rejection, got $…
+       |                            ^
+    627|       expect(native.error.code, JSON.stringify({ args, native })).toBe…
+    628|       if (named) expect(native.error.message).toContain(named);
+ ❯ expectTaskError tests/e2e/projects/project-task-boundaries.e2e.test.ts:625:22
+ ❯ tests/e2e/projects/project-task-boundaries.e2e.test.ts:646:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed | 35 skipped (43)
+      Tests  1 failed | 57 passed | 145 skipped (203)
+   Start at  15:58:43
+   Duration  128.85s (transform 7.77s, setup 856ms, import 68.14s, tests 56.12s, environment 2ms)
+
+exit 1

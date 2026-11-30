@@ -1,0 +1,140 @@
+{
+  "startedAt": "2026-11-29T12:19:30.051Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 38653,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 37721,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:65060",
+    "frontendUrl": "http://127.0.0.1:65061",
+    "dataRoot": "<tmp>/composer-context-file-removal-5nOkfE"
+  },
+  "world": {
+    "names": {
+      "manager": "Manager 26e3",
+      "worker": "Release Notes Writer 26e3",
+      "helper": "Fact Checker 26e3",
+      "squad": "Docs Review Team 26e3",
+      "team": "Delivery Team 26e3",
+      "org": "Delivery Org 26e3"
+    },
+    "agentRoot": "manager_26e3_f8874277f385476eb01a6f8c0521dfc3",
+    "agentCopy": "release_notes_writer_26e3_55b3658b52824ac9b9fa394d1b8e353b",
+    "teamCopy": {
+      "teamRunId": "docs_review_team_26e3_da88beedaa474473b84b238aa22f00cb",
+      "members": [
+        {
+          "address": "/reviewer",
+          "agentRunId": "release_notes_writer_26e3_cbc5616e3ab849ad88173af544d35d9e"
+        },
+        {
+          "address": "/editor",
+          "agentRunId": "fact_checker_26e3_e22ee8b045f3463aa3eca62f41bd049f"
+        }
+      ]
+    },
+    "teamCopyCoordinator": {
+      "address": "/reviewer",
+      "agentRunId": "release_notes_writer_26e3_cbc5616e3ab849ad88173af544d35d9e"
+    },
+    "teamRoot": "delivery_team_26e3_bacae50292174a8ea3743c34bb5b160f",
+    "orgRoot": "delivery_org_26e3_126769a64d09404da63ef70dd04ad0c8",
+    "orgManager": "manager_26e3_3cd052683e0d4f67a8ff91e2265b9a79",
+    "orgSquad": "docs_review_team_26e3_1d744d85774c4d05a8fcc08ea99d309b",
+    "orgSquadMember": "release_notes_writer_26e3_c0f07406a0cf45088582dc9599e06148",
+    "orgTask": "release_notes_writer_26e3_3f9ff1f41ac24894836b17e9a79e1082",
+    "workspaceFile": "<tmp>/composer-context-file-removal-5nOkfE/workspace/release-checklist.md"
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Pass",
+  "finishedAt": "2026-11-29T12:19:55.182Z",
+  "cases": {
+    "CF-013": {
+      "result": "Pass",
+      "description": "Size limits: over-limit refused before upload; progress and cancel on a throttled upload; retry attaches",
+      "details": {
+        "refused": "Couldn't attach clip-big.mp4: over the 2 MB limit set on this node (Settings \u2192 Server Settings).\n\nCouldn't attach doc-big.pdf: over the 1 MB limit set on this node (Settings \u2192 Server Settings).",
+        "progressSeen": 1,
+        "stored": [
+          "ctx_c6de8a4bad0e__clip-big.mp4"
+        ],
+        "uploadRequests": 3,
+        "net": [
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "failed": "net::ERR_ABORTED"
+          },
+          {
+            "method": "GET",
+            "path": "/rest/context-files/size-limits",
+            "status": 200
+          },
+          {
+            "method": "POST",
+            "path": "/rest/context-files/upload",
+            "status": 200
+          },
+          {
+            "method": "DELETE",
+            "path": "/rest/drafts/agent-runs/release_notes_writer_26e3_55b3658b52824ac9b9fa394d1b8e353b/context-files/ctx_c6de8a4bad0e__clip-big.mp4",
+            "status": 204
+          }
+        ]
+      }
+    },
+    "CF-014": {
+      "result": "Pass",
+      "description": "Server Settings page: invalid limit refused, saved limits apply to the open composer's next pick (zh-CN), no reload",
+      "details": {
+        "listedAtStart": {
+          "video": false,
+          "other": false
+        },
+        "refusal": "Audio/video size limit must be a whole number of MiB from 1 through 10240.",
+        "editRefusal": "Audio/video size limit must be a whole number of MiB from 1 through 10240.",
+        "listed": {
+          "video": "3",
+          "other": "1",
+          "videoDescription": "AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB Largest audio or video file a user can attach, in MiB. Leave empty for no limit; an invalid value means no limit. Applies to the next upload. Allowed range 1"
+        },
+        "lines": [
+          "\u65e0\u6cd5\u9644\u52a0 clip-big.mp4\uff1a\u6587\u4ef6\u8d85\u8fc7\u6b64\u8282\u70b9\u8bbe\u7f6e\u7684 3 MB \u9650\u5236\uff08\u8bbe\u7f6e \u2192 \u670d\u52a1\u5668\u8bbe\u7f6e\uff09\u3002",
+          "\u65e0\u6cd5\u9644\u52a0 doc-big.pdf\uff1a\u6587\u4ef6\u8d85\u8fc7\u6b64\u8282\u70b9\u8bbe\u7f6e\u7684 1 MB \u9650\u5236\uff08\u8bbe\u7f6e \u2192 \u670d\u52a1\u5668\u8bbe\u7f6e\uff09\u3002"
+        ]
+      }
+    }
+  }
+}

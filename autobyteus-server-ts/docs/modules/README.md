@@ -52,6 +52,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Private Network (the caller socket, visibility, Found lists, the network relay, local DNS-SD discovery) | [private_network.md](./private_network.md) |
 | Search | [search.md](./search.md) |
 | Secret Management | [secret_management.md](./secret_management.md) |
+| Run Events (the node's stream of run moments; a usage limit reached, exhaustion, the runtime switch) | [run_events.md](./run_events.md) |
 | Skill Update Notices (tell active runs when a used skill changes) | [skill_update_notices.md](./skill_update_notices.md) |
 | Restart Resume (busy runs are told after a restart; woken after an update) | [restart_resume.md](./restart_resume.md) |
 | Skills | [skills.md](./skills.md) |
