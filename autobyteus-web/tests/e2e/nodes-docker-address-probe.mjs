@@ -15,10 +15,10 @@
 // The user's node containers are never touched. The container is removed with `docker rm -f -v`.
 //
 // Cases:
-// - ND-01 (AC-704): in the window on desk, add the Docker node at `http://127.0.0.1:<published port>` with its switch
-//   off, and turn collaboration on in the one confirmation (turn on there, then pair by invite, autobyteus-437). desk
-//   registers the Docker node at the first of its own address candidates that answers (`localhost:<port>`, M-9). The
-//   Docker node registers desk at
+// - ND-01 (AC-704; autobyteus-661 FU-661-02, decision (b)): in the window on desk, add the Docker node by address at
+//   `http://127.0.0.1:<published port>` (listed under Controlled nodes), then Pair on its row: one click, no confirmation
+//   (extensions-ui-516 TR-011; a grant from the Docker node, autobyteus-661). desk registers the Docker node at the first of
+//   its own address candidates that answers (`localhost:<port>`, M-9). The Docker node keeps desk at
 //   `host.docker.internal:<desk port>`, the address that reaches desk from inside the container; it finds that address
 //   itself while pairing. Both directions show Working, and each node lists the other's Agents.
 // - ND-04 (design § Loopback Hint Surface): the add form never shows the Docker hint. An unreachable loopback address
@@ -28,10 +28,12 @@
 //   http://host.docker.internal:<port>". Use this saves that address on the Docker node.
 // - ND-03 (AC-707): from inside the container, each cause is named. Change address to a name that does not resolve, to
 //   a black-holed address and to another node's address shows each cause, never "fetch failed".
-// - ND-05 (REQ-713): in the window on the Docker node, "This node" is the Docker node, and desk is a row there.
+// - ND-05 (REQ-713): in the window on the Docker node, "This node" is the Docker node, and desk is a row there (paired).
 //
 // Prerequisites: `pnpm -C autobyteus-server-ts build`, Docker. Run: `pnpm -C autobyteus-web test:e2e:nodes-docker-address`.
-// Options: `--output-dir=<dir>` for the evidence, `--docker-image=<image>`, `--browser-executable=<path>`. Takes about
+// Options: `--output-dir=<dir>` for the evidence, `--docker-image=<image>`, `--server-package=<dir>` (this worktree's
+// server package built for the image's platform, TESTING.md § Docker server nodes; needed when the image's own
+// packages are older than this worktree's `dist` needs), `--browser-executable=<path>`. Takes about
 // 4–6 minutes.
 import { createWriteStream, existsSync, mkdtempSync, realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -59,6 +61,9 @@ const arg = (name, fallback) => {
 };
 const outputDir = path.resolve(webDir, arg('output-dir', 'test-results/nodes-docker-address'));
 const image = arg('docker-image', 'autobyteus/autobyteus-server:beta');
+/** This worktree's server package for the image's platform (TESTING.md § Docker server nodes), mounted over the image's whole
+ * package; without it only `autobyteus-server-ts/dist` is mounted, for a change only in `dist`. */
+const serverPackage = arg('server-package', null) ? path.resolve(arg('server-package', null)) : null;
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const containerName = `one-nodes-api-docker-${crypto.randomBytes(3).toString('hex')}`;
@@ -160,7 +165,7 @@ const imageDistDiff = async () => {
 
 const startContainer = async port => {
   await run('docker', ['run', '-d', '--name', containerName, '-p', `127.0.0.1:${port}:8000`,
-    '-v', `${distDir}:/opt/autobyteus/server-package/dist:ro`, '-e', `AUTOBYTEUS_SERVER_HOST=http://localhost:${port}`, '-e', `AUTOBYTEUS_ALLOWED_ORIGINS=${frontendOrigins}`,
+    '-v', serverPackage ? `${serverPackage}:/opt/autobyteus/server-package:ro` : `${distDir}:/opt/autobyteus/server-package/dist:ro`, '-e', `AUTOBYTEUS_SERVER_HOST=http://localhost:${port}`, '-e', `AUTOBYTEUS_ALLOWED_ORIGINS=${frontendOrigins}`,
     '-e', `AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL=${probeNodeEnvironment().AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL}`, image]);
   containerStarted = true;
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -171,9 +176,7 @@ const startContainer = async port => {
   return { name: 'docker', port, baseUrl, nodeId, gql: graphqlClient('docker', baseUrl) };
 };
 
-const peersOf = async server => (await server.gql('{ peerNodes { nodeId name baseUrl } }')).peerNodes;
-const switchOf = async server => (await server.gql('{ remoteCollaborationCapability { enabled } }')).remoteCollaborationCapability.enabled;
-const setSwitch = (server, enabled) => server.gql('mutation($e:Boolean!){setRemoteCollaborationEnabled(enabled:$e){enabled}}', { e: enabled });
+const peersOf = async server => (await server.gql('{ peerNodes { nodeId name address paired } }')).peerNodes;
 const shareAgent = (server, name) => server.gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
   { i: { name, role: 'assistant', description: `${name} on ${server.name}`, instructions: 'Help.', toolNames: [] } });
 const offerOf = async (on, peer) => (await on.gql('query($id:String!){peerNodeOffer(nodeId:$id){refusalCode unreachableReason entries{name}}}', { id: peer.nodeId })).peerNodeOffer;
@@ -255,11 +258,10 @@ const openWindow = async (front, backendName, nodeHosts) => {
       const mark = /^[•✓✗○]/.test(value) ? value[0] : '';
       return { id, mark, text: clean(mark ? value.slice(1) : value) };
     }),
-    addNode: async (address, name, collaborate) => {
+    /** Add a node by address (no access code: the browser window has no desktop shell to exchange one). */
+    addNode: async (address, name) => {
       await page.locator('[data-testid="add-node-address"]').fill(address);
       await page.locator('[data-testid="add-node-name"]').fill(name);
-      const toggle = page.locator('[data-testid="add-node-collaborate"]');
-      if ((await toggle.getAttribute('aria-checked')) !== String(collaborate)) await toggle.click();
       await page.locator('[data-testid="add-node-submit"]').click();
     },
     shot: name => page.screenshot({ path: path.join(outputDir, `${name}.png`), fullPage: true }),
@@ -271,12 +273,11 @@ await fs.mkdir(outputDir, { recursive: true });
 try {
   assert(existsSync(appEntry), 'Build the worktree server first: pnpm -C autobyteus-server-ts build');
   await run('docker', ['version', '--format', '{{.Server.Version}}']).catch(() => { throw new Error('Docker is not available (needed for the Docker node)'); });
-  evidence.imageDistDiff = await imageDistDiff();
+  evidence.imageDistDiff = serverPackage ? { serverPackage } : await imageDistDiff();
   const [deskPort, otherPort, dockerPort, deadPort] = await Promise.all([freePort(), freePort(), freePort(), freePort()]);
   const [desk, other] = await Promise.all([startServer('desk', deskPort), startServer('other', otherPort)]);
   const docker = await startContainer(dockerPort);
   assert(evidence.servers.docker.dockerenv, 'the Docker node runs in a container (/.dockerenv)');
-  await setSwitch(desk, true);
   await shareAgent(desk, 'Desk Helper');
   await shareAgent(docker, 'Docker Helper');
   const nodeHosts = {};
@@ -288,14 +289,12 @@ try {
   let w = await openWindow(front, 'desk', nodeHosts);
 
   await runCase('ND-01', async () => {
-    const dockerSwitchBefore = await switchOf(docker);
-    await w.addNode(docker.baseUrl, 'docker', true);
-    await w.dialog().waitFor({ state: 'visible', timeout: 15_000 });
-    await waitFor('the here address found', async () => !((await w.text(w.dialog())) ?? '').includes('Finding the address'), 25_000);
-    const confirm = { text: await w.text(w.dialog()), steps: await w.dialogSteps() };
-    await w.shot('ND-01-confirmation');
-    await w.page.locator('[data-testid="node-change-confirm"]').click();
-    await waitFor('the dialog closes', async () => (await w.dialog().count()) === 0, 45_000);
+    await w.addNode(docker.baseUrl, 'docker');
+    await waitFor('docker listed with Pair', async () => (await w.page.locator(`[data-testid="node-pair-${docker.nodeId}"]`).count()) === 1, 30_000);
+    await w.shot('ND-01-listed');
+    await w.page.locator(`[data-testid="node-pair-${docker.nodeId}"]`).click();
+    const dialogShown = await w.dialog().count();
+    await waitFor('docker paired', async () => (await w.page.locator(`[data-testid="node-paired-mark-${docker.nodeId}"]`).count()) === 1, 45_000);
     await waitFor('docker working', async () => await w.settled(docker.nodeId) && (await w.line(docker.nodeId)) === null, 30_000);
     await w.openDetails(docker.nodeId);
     await waitFor('both directions', async () => (await w.directions(docker.nodeId)).in?.includes('Working'), 30_000);
@@ -304,24 +303,22 @@ try {
     const onDesk = (await peersOf(desk)).find(peer => peer.nodeId === docker.nodeId);
     const onDocker = await peersOf(docker);
     const offers = { deskAsksDocker: await offerOf(desk, docker), dockerAsksDesk: await offerOf(docker, desk) };
-    expect(dockerSwitchBefore === false, 'the Docker node starts with its switch off');
-    expect(JSON.stringify(confirm.steps.map(entry => entry.id)) === JSON.stringify(['turnOnThere', 'pair'])
-      && confirm.steps[1]?.text.includes('docker calls this node “Embedded Node”.'), `confirmation: ${JSON.stringify(confirm.steps)}`);
+    expect(dialogShown === 0, 'Pair asks no confirmation');
     // Pairing (design M-9): desk takes the first of the Docker node's own address candidates that answers as it, here its
     // AUTOBYTEUS_SERVER_HOST `http://localhost:<published port>`, which reaches the same published port.
     const dockerOnDesk = `http://localhost:${docker.port}`;
-    assert(onDesk?.baseUrl === dockerOnDesk && onDesk.name === 'docker', `the Docker node on desk: ${JSON.stringify(onDesk)}`);
-    assert(onDocker.length === 1 && onDocker[0].nodeId === desk.nodeId && onDocker[0].baseUrl === `http://host.docker.internal:${desk.port}`,
+    assert(onDesk?.address === dockerOnDesk && onDesk.name === 'docker' && onDesk.paired, `the Docker node on desk: ${JSON.stringify(onDesk)}`);
+    assert(onDocker.length === 1 && onDocker[0].nodeId === desk.nodeId && onDocker[0].address === `http://host.docker.internal:${desk.port}`,
       `desk on the Docker node, at the address that reaches it from inside the container: ${JSON.stringify(onDocker)}`);
     expect(directions.out?.startsWith(`This node → docker Working via ${dockerOnDesk}`) && directions.in?.startsWith(`docker → this node Working via http://host.docker.internal:${desk.port}`),
       `directions: ${JSON.stringify(directions)}`);
     expect(offers.deskAsksDocker.refusalCode === null && offers.deskAsksDocker.entries.some(entry => entry.name === 'Docker Helper')
       && offers.dockerAsksDesk.refusalCode === null && offers.dockerAsksDesk.entries.some(entry => entry.name === 'Desk Helper'), `each lists the other's Agents: ${JSON.stringify(offers)}`);
-    return { dockerSwitchBefore, confirm, onDesk, onDocker, directions, offers };
+    return { dialogShown, onDesk, onDocker, directions, offers };
   });
 
   await runCase('ND-04', async () => {
-    await w.addNode(`http://127.0.0.1:${deadPort}`, 'ghost', true);
+    await w.addNode(`http://127.0.0.1:${deadPort}`, 'ghost');
     await waitFor('ghost listed', async () => (await w.page.locator('[data-testid^="node-name-"]').allInnerTexts()).includes('ghost'), 10_000);
     await sleep(2_500);
     const ghostKey = await w.page.locator('[data-testid^="node-row-d:"]').first().getAttribute('data-testid').then(value => value.slice('node-row-'.length));
@@ -341,11 +338,11 @@ try {
 
   await runCase('ND-05', async () => {
     await waitFor('desk row settled', async () => await w.settled(desk.nodeId), 30_000);
-    const thisNode = { url: await w.text(w.page.locator('[data-testid="this-node-url"]')), switch: await w.text(w.page.locator('[data-testid="this-node-switch-status"]')) };
+    const thisNode = { url: await w.text(w.page.locator('[data-testid="this-node-url"]')), pairedMark: await w.page.locator(`[data-testid="node-paired-mark-${desk.nodeId}"]`).count() };
     const deskRow = { name: await w.text(w.page.locator(`[data-testid="node-name-${desk.nodeId}"]`)), url: await w.text(w.page.locator(`[data-testid="node-url-${desk.nodeId}"]`)),
       line: await w.line(desk.nodeId), dot: await w.page.locator(`[data-testid="node-dot-${desk.nodeId}"]`).getAttribute('aria-label') };
     await w.shot('ND-05-window-on-docker');
-    expect(thisNode.url === docker.baseUrl && thisNode.switch === 'On', `this node is the Docker node: ${JSON.stringify(thisNode)}`);
+    expect(thisNode.url === docker.baseUrl && thisNode.pairedMark === 1, `this node is the Docker node, paired with desk: ${JSON.stringify(thisNode)}`);
     expect(deskRow.name === 'Embedded Node' && deskRow.url === `host.docker.internal:${desk.port}`, `desk's row: ${JSON.stringify(deskRow)}`);
     expect(deskRow.line === null && deskRow.dot === 'Reachable now', `desk reachable from the Docker node: ${JSON.stringify(deskRow)}`);
     return { thisNode, deskRow };
@@ -376,9 +373,9 @@ try {
     expect(hintText?.includes(`can't reach http://127.0.0.1:${desk.port}.`) && hintText.includes('runs in Docker, where 127.0.0.1 is the container itself.')
       && hintText.includes(`Try http://host.docker.internal:${desk.port}`) && hintText.includes('Use this') && hintText.includes('Docker Guide'), `hint: ${hintText}`);
     expect(!/fetch failed/i.test(hintText ?? ''), 'no "fetch failed"');
-    expect(peerBeforeUse?.baseUrl !== `http://127.0.0.1:${desk.port}`, `the loopback address was not saved: ${JSON.stringify(peerBeforeUse)}`);
-    assert(peerAfter?.baseUrl === `http://host.docker.internal:${desk.port}`, `Use this saved host.docker.internal: ${JSON.stringify(peerAfter)}`);
-    expect(saves.length === 1 && saves[0].baseUrl === `http://host.docker.internal:${desk.port}`, `one save with the suggested address: ${JSON.stringify(saves)}`);
+    expect(peerBeforeUse?.address !== `http://127.0.0.1:${desk.port}`, `the loopback address was not saved: ${JSON.stringify(peerBeforeUse)}`);
+    assert(peerAfter?.address === `http://host.docker.internal:${desk.port}`, `Use this saved host.docker.internal: ${JSON.stringify(peerAfter)}`);
+    expect(saves.length === 1 && saves[0].address === `http://host.docker.internal:${desk.port}`, `one save with the suggested address: ${JSON.stringify(saves)}`);
     expect(directions.out?.startsWith(`This node → Embedded Node Working via http://host.docker.internal:${desk.port}`), `directions: ${JSON.stringify(directions)}`);
     return { hintText, peerBeforeUse, peerAfter, saves, directions };
   });
@@ -403,7 +400,7 @@ try {
     expect(blackHole.text === 'No answer within 20 seconds.' || blackHole.text === 'No answer from that address.', `black hole: ${JSON.stringify(blackHole)}`);
     expect(different.text === 'A different node answers there than the one registered.', `different: ${JSON.stringify(different)}`);
     for (const entry of [dns, blackHole, different]) expect(!/fetch failed/i.test(entry.text ?? ''), `no "fetch failed": ${entry.text}`);
-    expect(peerAfter?.baseUrl === `http://host.docker.internal:${desk.port}`, `nothing wrong was saved: ${JSON.stringify(peerAfter)}`);
+    expect(peerAfter?.address === `http://host.docker.internal:${desk.port}`, `nothing wrong was saved: ${JSON.stringify(peerAfter)}`);
     return { dns, blackHole, different, peerAfter };
   });
 
