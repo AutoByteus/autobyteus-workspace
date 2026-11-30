@@ -155,10 +155,7 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.access.connect': 'Connect',
   'settings.components.settings.NodesPage.access.connecting': 'Connecting…',
   'settings.components.settings.NodesPage.access.disconnect': 'Disconnect this desktop from {{name}}',
-  'settings.components.settings.NodesPage.access.errorCode': 'The access code was used or has expired. Create a new one on the node’s computer.',
-  'settings.components.settings.NodesPage.access.errorMalformed': 'This is not a whole access code. Copy it again, from “abps_” to its end.',
-  'settings.components.settings.NodesPage.access.errorExpired': 'This access code has expired. Create a new one on the node’s computer.',
-  'settings.components.settings.NodesPage.access.errorAnotherNode': 'This access code is for another node, not {{name}}.',
+  'settings.components.settings.NodesPage.access.errorCode': 'This access code is not valid: it was used, expired or mistyped. Create a new one on the node.',
   'settings.components.settings.NodesPage.access.errorOther': '{{name}} could not be connected: {{message}}',
 } satisfies TranslationCatalog;
 

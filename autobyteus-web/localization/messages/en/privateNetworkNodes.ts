@@ -46,6 +46,7 @@ const privateNetworkNodesMessages = {
   'nodes.nodeCode.copy': "Copy",
   'nodes.nodeCode.copied': "Copied",
   'nodes.nodeCode.done': "Done",
+  'nodes.nodeCode.errorCreate': "No code was created: {{message}}",
   'nodes.nodeCode.pastePlaceholder': "Paste an access code (abps_…)",
   'nodes.sections.networkLine': "On {{network}}.",
   'nodes.sections.requestsLead': "Nodes of other people that ask to pair with this node. Accepting lets agents work together; it never gives control of this node.",

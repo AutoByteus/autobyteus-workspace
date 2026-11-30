@@ -21,7 +21,7 @@ const row = (overrides: Partial<Row> = {}): Row => ({
 const encode = (value: unknown): string => `abps_${Buffer.from(JSON.stringify(value), 'utf8').toString('base64url')}`
 const inAnHour = (): string => new Date(Date.now() + 3_600_000).toISOString()
 const code = (overrides: Record<string, unknown> = {}): string =>
-  encode({ nodeId: B, address: '100.88.1.2:8001', setupCode: 'made-up-setup-code', expiresAt: inAnHour(), ...overrides })
+  encode({ nodeId: B, address: '192.168.2.31:8001', setupCode: 'made-up-setup-code', expiresAt: inAnHour(), ...overrides })
 
 const submit = async (current: Row, text: string) => {
   const wrapper = mount(NodeAccessNotice, { props: { row: current } })
@@ -44,16 +44,17 @@ describe('NodeAccessNotice', () => {
 
   it('names the access-code commands and exchanges the setup code inside the access code', async () => {
     const wrapper = await submit(row(), `  ${code()}  `)
-    expect(wrapper.text()).toContain('autobyteus-docker access-code --name <node>')
+    expect(wrapper.text()).toContain('“autobyteus-docker access-code studio” (Docker node)')
+    expect(wrapper.text()).toContain('This node → Create access code')
     expect(connect).toHaveBeenCalledWith('remote-1', 'made-up-setup-code')
     expect(h.list.askAgain).toHaveBeenCalledWith(B)
   })
 
   it('refuses a malformed, an expired or another node\'s code without connecting', async () => {
     const cases: Array<[string, string]> = [
-      [code().slice(0, 25), 'This is not a whole access code. Copy it again, from “abps_” to its end.'],
-      [code({ expiresAt: new Date(Date.now() - 1000).toISOString() }), 'This access code has expired. Create a new one on the node’s computer.'],
-      [code({ nodeId: 'srv_anotherNodeXXXXXXXX' }), 'This access code is for another node, not studio.'],
+      [code().slice(0, 25), 'This is not an access code. Copy the whole code from the node, starting with abps_.'],
+      [code({ expiresAt: new Date(Date.now() - 1000).toISOString() }), 'This access code expired before it was used. Create a new one on the node.'],
+      [code({ nodeId: 'srv_anotherNodeXXXXXXXX' }), 'This access code is for another node, not studio. Create one on studio.'],
     ]
     for (const [text, message] of cases) {
       expect(errorText(await submit(row(), text)).text()).toBe(message)
@@ -63,7 +64,7 @@ describe('NodeAccessNotice', () => {
 
   it('a used code is refused by the node; a row whose node ID is unknown takes any node\'s code', async () => {
     connect.mockResolvedValueOnce({ ok: false, code: 'NODE_SETUP_CODE_INVALID', message: 'x' })
-    expect(errorText(await submit(row(), code())).text()).toBe('The access code was used or has expired. Create a new one on the node’s computer.')
+    expect(errorText(await submit(row(), code())).text()).toBe('This access code is not valid: it was used, expired or mistyped. Create a new one on the node.')
     await submit(row({ nodeId: null }), code({ nodeId: 'srv_anotherNodeXXXXXXXX' }))
     expect(connect).toHaveBeenLastCalledWith('remote-1', 'made-up-setup-code')
   })
@@ -71,5 +72,11 @@ describe('NodeAccessNotice', () => {
   it('a bare setup code, as an older node prints, is exchanged as it is', async () => {
     await submit(row(), 'a-bare-setup-code')
     expect(connect).toHaveBeenCalledWith('remote-1', 'a-bare-setup-code')
+  })
+
+  it('REQ-010: a code for a private-network address waits for this computer to join first (no connect)', async () => {
+    const wrapper = await submit(row(), code({ address: '100.88.1.2:8000' }))
+    expect(connect).not.toHaveBeenCalled()
+    expect(wrapper.get(`[data-testid="node-access-connect-${B}"]`).attributes('disabled')).toBeDefined()
   })
 })

@@ -155,10 +155,7 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.access.connect': '连接',
   'settings.components.settings.NodesPage.access.connecting': '正在连接…',
   'settings.components.settings.NodesPage.access.disconnect': '断开此桌面与 {{name}} 的连接',
-  'settings.components.settings.NodesPage.access.errorCode': '此访问码已被使用或已过期。请在节点所在的计算机上创建新的访问码。',
-  'settings.components.settings.NodesPage.access.errorMalformed': '这不是完整的访问码。请重新复制，从“abps_”一直到末尾。',
-  'settings.components.settings.NodesPage.access.errorExpired': '此访问码已过期。请在节点所在的计算机上创建新的访问码。',
-  'settings.components.settings.NodesPage.access.errorAnotherNode': '此访问码属于另一个节点，不是 {{name}}。',
+  'settings.components.settings.NodesPage.access.errorCode': '此访问码无效：它已被使用、已过期或输入有误。请在节点上重新创建。',
   'settings.components.settings.NodesPage.access.errorOther': '无法连接 {{name}}：{{message}}',
 } satisfies TranslationCatalog;
 

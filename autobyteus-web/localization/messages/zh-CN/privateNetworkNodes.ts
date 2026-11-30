@@ -46,6 +46,7 @@ const privateNetworkNodesMessages = {
   'nodes.nodeCode.copy': "复制",
   'nodes.nodeCode.copied': "已复制",
   'nodes.nodeCode.done': "完成",
+  'nodes.nodeCode.errorCreate': "未能创建访问码：{{message}}",
   'nodes.nodeCode.pastePlaceholder': "粘贴访问码（abps_…）",
   'nodes.sections.networkLine': "已加入 {{network}}。",
   'nodes.sections.requestsLead': "其他人的节点请求与本节点配对。接受后智能体可以协作；永远不会获得本节点的控制权。",
