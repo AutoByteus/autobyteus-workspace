@@ -1,0 +1,22 @@
+# IMP-01 I3 teardown race: search-files-through-gate e2e, 8 quiet + 8 under load
+# command: (cd autobyteus-server-ts && pnpm exec vitest run tests/e2e/workspaces/search-files-through-gate.e2e.test.ts) x8; then x8 with 'yes > /dev/null' x 10
+# commit: 544bb019e4 + uncommitted I3 change (settled() awaited in node access close)
+# environment: macOS 26.5.2, node v22.23.1, temp data dirs (mkdtemp), no user data
+# date: 2026-11-30T05:59:19Z
+# before the fix (same command, base 544bb019e4): 4 of 8 runs failed afterAll: 3 ENOTEMPTY rmdir .../remote-access, 1 'last-seen of paired device ... was not saved: ENOENT'
+quiet run 1:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 2:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 3:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 4:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 5:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 6:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 7:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+quiet run 8:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 1:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 2:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 3:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 4:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 5:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 6:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 7:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0
+load run 8:  Test Files 1 passed (1) | ENOTEMPTY=0 not-saved=0

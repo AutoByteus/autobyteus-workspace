@@ -45,6 +45,11 @@ export class PhoneCredentialVerifier implements BearerCredentialVerifier, Client
     return { ok: true, identity: { kind: "phone", deviceId: device.deviceId } };
   }
 
+  /** Resolves once the paired phones' last-seen writes started so far have finished. */
+  settled(): Promise<void> {
+    return this.deviceService.settled();
+  }
+
   onClientRevoked(listener: ClientRevocationListener): () => void {
     this.events.on("revoked", listener);
     return () => this.events.off("revoked", listener);

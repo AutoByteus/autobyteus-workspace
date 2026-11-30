@@ -49,6 +49,7 @@ describe("searchFiles through the node access gate", () => {
   }, 60_000);
 
   afterAll(async () => {
+    // Closing stops the node, including its last-seen writes into dataDir; only then are the folders removed.
     await started?.fastify.close();
     await fs.rm(dataDir, { recursive: true, force: true });
     await fs.rm(folder, { recursive: true, force: true });
