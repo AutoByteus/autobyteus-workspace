@@ -14,8 +14,36 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Solution Revision`. Revision record: `implementation-revision-record.md`. Current revision: `IR-002`. Related solution revisions: `SR-001`, `SR-002`, `SR-003` (DEC-005, DEC-006). Other revision types: `N/A`.
-- IR-002 changes no code. It records the Solution Designer's decisions on IR-001's two open points (see Known And Owned Elsewhere).
+- Implementation cycle: `Local Fix`. Revision record: `implementation-revision-record.md`. Current revision: `IR-003`. Related solution revisions: `SR-001`, `SR-002`, `SR-003` (DEC-005, DEC-006). Related delivery revision: `DR-001`.
+- IR-002 changed no code. It recorded the Solution Designer's decisions on IR-001's two open points (see Known And Owned Elsewhere).
+- IR-003 (Local Fix, delivery DR-001): the WEB-CHAT-A race in `github-skill-sources-probe.mjs` on the merged head. See "IR-003: WEB-CHAT-A" below.
+
+### IR-003: WEB-CHAT-A (A15), Local Fix requested by delivery
+
+- **Symptom:** on the merged head `2da617c87d` (this branch plus autobyteus-674), delivery saw WEB-CHAT-A fail 2 of 4 runs: the click on `chat-model-option-skill-fixture-model` timed out, with "element was detached", and another runtime's models were open.
+- **Cause (Rule 9, reproduced with an instrumented throwaway copy, 1 failure in 8 runs at load 113–143):**
+  - The chat page reads each runtime's availability in the background (`GetRuntimeAvailability` per runtime), and the answers land in any order.
+  - The probe opened the model menu when only two runtimes had answered.
+  - The menu opens upward, anchored at its bottom. Each later answer added a row and moved the rows above it up.
+  - The pointer stayed where Codex had been clicked. Claude, then DeepSeek, then Antigravity moved under it, and each hovered row opened its own models in place of Codex's (`ChatModelMenu.vue` opens a runtime's flyout on `mouseenter`).
+  - The catalog reads delivery saw are a consequence of the hovering, not the cause.
+  - autobyteus-674 only shifted the timing. In passing runs every availability except Antigravity's had answered before the open.
+- **Fix (`autobyteus-web/tests/e2e/github-skill-sources-probe.mjs`):** a condition, not a sleep.
+  - `runtimeAvailabilitySettled` reads the page's `runtimeAvailability` store: it has fetched (or recorded its inventory error), it is not loading, and no runtime's request is pending.
+  - WEB-CHAT-A opens the menu only once that holds.
+  - It chooses Codex only once the re-check the opening starts has answered. Opening the menu re-checks unavailable runtimes, here Antigravity.
+  - Before the option click it waits for `chat-model-list-codex_app_server`.
+  - No assertion changed.
+- **Instrumented confirmation:** in three runs the menu kept one layout for the whole pick, and Codex was the only runtime row under the pointer.
+- **Other probes that open the model menu after loading `/chat` (checked, unchanged):**
+  - `openRuntimeList` (hover, check, click only when needed, then enter the flyout sideways): chat-composer-polish, chat-composer-menus-open-upward, chat-draft-rows-live, chat-entry-live, cross-scope-agent-mentions-live.
+  - `chooseModel`/`chooseRuntime` (hover or click retried until `chat-model-list-<runtime>` shows, or until the runtime row exists): run-settings-live, delegated-launch-defaults, model-list-journeys, runtime-switch-members.
+  - Search instead of the runtime list: delegated-copy-own-file-cases.
+  - Retry loops: projects-left-navigation, project-manager-ux.
+  - `fresh-run-auto-approval-probe.mjs` `chooseModel` has the same three unguarded clicks. It first waits for "New chat model ready", and that label is set only after `resolveStartModel` has awaited every runtime's availability (`startModelDefaults.ts`), so it is not affected.
+  - `chat-entry-live` C12 uses the narrow drill-in sheet, which does not open flyouts on hover.
+  - So WEB-CHAT-A was the only unguarded instance.
+- **Result:** the fixed probe passed 6 of 6 full runs on the merged head, at loads 41, 55, 173, 185, 124 and 62. Every run cleaned up: browser, processes, ports and data. Evidence: `evidence/IMP-A15-webchat-race.log`.
 - No product source changed. Round A touched tests, probes, fixtures, the iOS icon set and TESTING.md only.
 - Commits:
   - `dc2d293742` (A1, A2)
@@ -32,6 +60,7 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546`
   - `1a02ea39db` (A13)
   - `9b826a0d31` (ticket documents and evidence, IR-001)
   - the IR-002 documents commit (SR-003 decisions)
+  - the IR-003 commit (WEB-CHAT-A condition wait, delivery DR-001), on top of delivery's merge `2da617c87d` and `8ecff4552d`
 
 ### The two new failures (DEC-004): both test drift, no product defect
 
@@ -188,6 +217,7 @@ Evidence: `tickets/in-progress/test-maintenance-546/evidence/IMP-A*.log`.
 | IMP-A13 | file-preview probe on the packaged build; forced stop | A13 | probe | AC-006 | Round A repairs Pass; journey known (Round B) | `IMP-A13-file-preview-probe.log` | `running after: []`; N-001 Fail (journey, REQ-015) |
 | IMP-A14 | SIR-002 via delegated-launch-defaults | A14 | cases | AC-006 | Pass | `IMP-A14-sir-002.log` | run 4 `SIR-002 Pass` |
 | IMP-A15 | internal-agents, runtime-switch, github-skill-sources probes | A15 | probes | AC-006 | Pass | `IMP-A15-browser-probes.log` | `Pass IP-03`; `RSW-01 Pass`; `WEB-002-check-cancel: Pass` |
+| IMP-A15-R | `github-skill-sources-probe.mjs` 6 full runs on the merged head (`env -i`), plus the instrumented reproduction | `8ecff4552d` + IR-003 | WEB-CHAT-A | AC-006 | Pass 6/6 (loads 41–185) | `IMP-A15-webchat-race.log` | failing timeline `over el=chat-runtime-claude_agent_sdk`; fixed `runtime rows hovered: ['chat-runtime-codex_app_server']`; `fixed run 1..6 … result=Pass` |
 | IMP-TC | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | final | all TS | — | Pass | this table | server `(baseline 972 in 299 files)` PASS; web `(baseline 85 in 35 files)` PASS |
 
 - Not run:

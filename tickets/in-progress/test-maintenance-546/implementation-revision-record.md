@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | IR-001 | Solution Designer, `handoff-implementation-round-a.md`, SR-002 (Round A, direct route) | N/A | `Initial Baseline` | SR-001, SR-002; ARCH-REV N/A; CRR N/A; API-REV N/A; DR N/A | A1–A15 done or recorded; A1 and A2 were test drift (no product defect); one possible product defect found (FU-004, large-hub L-010) → Solution Designer |
 
 | IR-002 | Solution Designer, SR-003 decisions (DEC-005, DEC-006) on IR-001's open points | N/A | `Solution Revision` | SR-003 | No code change; L-010 known and owned by Round C (REQ-014); A13 journey known and owned by Round B (REQ-015); Round A → API/E2E |
+| IR-003 | Delivery Engineer, `delivery-revision-record.md` DR-001 (Blocked) | WEB-CHAT-A race on the merged head | `Local Fix` | SR-003; DR-001 | `github-skill-sources-probe.mjs` waits for every runtime's availability before opening the model menu and for the opening's re-check before choosing a runtime; 6/6 on the merged head; → API/E2E |
 
 ## Revision Entries
 
@@ -42,3 +43,17 @@ The current code and `implementation-handoff.md` are the authority. This record 
 - Local validation and result: unchanged from IR-001.
 - Next recipient or routing: `get_handoff_rules`, Medium/Low direct route → `/api_e2e_engineer`.
 - Remaining limitations or risks: L-010 and N-001..N-009 fail on this branch by decision; RR-11 skipped (needs a pre-526 build); the root-skip cases not run as root.
+
+### IR-003 — WEB-CHAT-A waits for runtime availability (Local Fix, delivery DR-001)
+
+- Triggering role, report path, and round: Delivery Engineer, `delivery-revision-record.md` DR-001 and `evidence/delivery/rerun-API-R1-github-skill-sources-WEB-CHAT-A-race.txt`, after the merge of `origin/personal` (`2da617c87d`).
+- Triggering finding IDs: WEB-CHAT-A (A15) failing 2 of 4 runs on the merged head.
+- Classification: `Local Fix` (a race in test code).
+- Prior authoritative result: IR-002.
+- Current authoritative result: the IR-003 commit and `implementation-handoff.md` § "IR-003: WEB-CHAT-A".
+- Cause: the probe opened the model menu before every runtime's availability had answered. The menu opens upward, so later answers moved the runtime rows under the resting pointer, and the hovered row replaced Codex's models with its own. Reproduced with an instrumented throwaway copy, now deleted.
+- Implementation delta: `autobyteus-web/tests/e2e/github-skill-sources-probe.mjs` adds `runtimeAvailabilitySettled` (the page's `runtimeAvailability` store) and waits on it before opening the menu and again before choosing the runtime. It waits for the Codex list before the option click. No assertion changed.
+- Other probes checked: listed in the handoff. Only WEB-CHAT-A was unguarded.
+- Local validation and result: 6 of 6 full runs on the merged head at loads 41–185 (`evidence/IMP-A15-webchat-race.log`).
+- Next recipient or routing: `get_handoff_rules`, Medium/Low direct route → `/api_e2e_engineer`, which re-validates A15 on the merged state for delivery.
+- Remaining limitations or risks: unchanged from IR-002.
