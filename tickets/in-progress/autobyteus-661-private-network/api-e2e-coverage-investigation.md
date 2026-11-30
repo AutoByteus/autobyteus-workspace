@@ -318,3 +318,11 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 - Method: a test-owned signed catalog; the developer program folder with a test wrapper that passes testcontrol's `--control-url` (the extension passes none); testcontrol with an `/online` switch (offline vs online peers).
 - Not possible here: a real Tailscale sign-in and access rules (PoC phase C); opening a real https link (it would open the owner's own browser), so the bridge and Electron specs cover that.
 - Stopped at F-T5-01 after step 2.
+
+## T-6, Round 13 (API-REV-015, CRR-037)
+
+- Gap found in Round 12 (F-T6-05): the overview resolver's `possiblyBlocked` (REQ-017) had no repository coverage, and NAS-08's owner case still expected the shape from before it.
+- Durable coverage added in `autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts` (7c51154e41):
+  - not joined → `possiblyBlocked: []`;
+  - joined → the peers the reachability list holds, filtered to the peers still paired, under their current names. Mutation-checked.
+- The expiry panel (REQ-021), which was not finished in Round 12, is covered by a packaged run (`probes/api-e2e-t6/expiry-start3.mjs`, `expiry-check2.mjs`).
