@@ -1,0 +1,5 @@
+# before: Monitor and TaskStop removed from CLAUDE_BUILT_IN_TOOLS_ENABLED_BY_AUTOBYTEUS (temporary, restored), MON-01 path-claude
+     × MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude) 3321ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: Monitor is not among this Claude session's tools (Bash, Edit, Glob, Grep, NotebookEdit, Read, Skill, WebFetch, WebSearch, Write, mcp__autobyteus_agent_tools__search_memory): either AutoByteus does not offer it, or Anthropic's flag tengu_amber_sentinel is off for this account. The case cannot run.: expected [ Array(11) ] to include 'Monitor'
+      Tests  1 failed | 5 skipped (6)
