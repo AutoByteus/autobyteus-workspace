@@ -1,0 +1,7 @@
+# delivery rerun of SIR-002 on the merged state (head 2da617c87d); 2026-11-30T08:41:32Z; load 56.55 48.58 54.51
+# command: node autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs --output-dir <fresh> --cases SIR-002
+(node:93678) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+SIR-002 Pass AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused
+Summary: 1 Pass, 0 Fail
+# exit=0; end 2026-11-30T08:43:23Z
