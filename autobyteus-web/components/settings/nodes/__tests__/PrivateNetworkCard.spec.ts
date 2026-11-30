@@ -90,6 +90,23 @@ describe('PrivateNetworkCard', () => {
     expect(offline.find('[data-testid="private-network-request-dave-pc"]').exists()).toBe(true)
   })
 
+  it('autobyteus-661 CR-T6-006: "{account}\'s node" names someone else only; with the owner\'s own account the text without it, never "you\'s"', async () => {
+    network.pending = [
+      { id: 'r1', nodeId: 'srv_carolCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC', name: 'carol-server', address: 'http://100.64.7.7:8000', machine: 'm-carol', account: 'carol@example.com', receivedAt: 'x' },
+      { id: 'r3', nodeId: 'srv_mineEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE', name: 'my-box', address: 'http://100.64.8.8:8000', machine: 'm-mine', account: ME, receivedAt: 'x' },
+    ]
+    const requests = mount(PrivateNetworkCard, { props: { part: 'requests' } })
+    expect(requests.get('[data-testid="private-network-request-carol-server"]').text()).toContain('A node of carol@example.com’s.')
+    expect(requests.get('[data-testid="private-network-request-my-box"]').text()).toContain('Accepting pairs it as a teammate')
+    expect(requests.text()).not.toMatch(/you[’']s/)
+    // A Found machine shared from the owner's own account (not "mine"): the text without an account.
+    network.foundOnPrivate = [{ ...found[0], nodeId: 'srv_sharedSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', name: 'shared-box', mine: false,
+      machine: { id: 'm-s', name: 'shared-box', account: 'bob@example.com', sharedBy: ME } }] as never
+    const foundCard = mount(PrivateNetworkCard, { props: { part: 'found' } })
+    expect(foundCard.text()).not.toMatch(/you[’']s/)
+    expect(foundCard.text()).toContain('Someone else’s node: pairs as a teammate when its owner accepts, never with control')
+  })
+
   it('TR-013 Found, someone else\'s node: Pair asks its owner; waiting shows Cancel', async () => {
     const requestPair = vi.spyOn(network, 'requestPair').mockImplementation(async (input) => { network.phases = { [input.key]: 'waiting' }; return 'waiting' })
     const wrapper = mount(PrivateNetworkCard, { props: { part: 'found' } })

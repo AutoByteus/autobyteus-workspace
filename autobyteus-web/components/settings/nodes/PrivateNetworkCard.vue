@@ -49,7 +49,7 @@
               <p class="text-sm font-semibold text-slate-900">{{ t(k('requests.wants'), { name: request.name, account: who(request.account) }) }}</p>
               <p class="mt-0.5 text-xs text-slate-500"><span class="font-mono">{{ network.machineOf(request.machine)?.ip ?? plainAddress(request.address) }}</span></p>
             </template>
-            <p class="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{{ request.machine && request.account ? t(k('requests.teammate'), { account: who(request.account) }) : t(k('requests.teammateAddress')) }}</p>
+            <p class="mt-1.5 max-w-2xl text-sm leading-5 text-slate-600">{{ request.machine && network.othersAccount(request.account) ? t(k('requests.teammate'), { account: network.othersAccount(request.account)! }) : t(k('requests.teammateAddress')) }}</p>
             <p v-if="requestError[request.id]" class="mt-1.5 text-sm text-red-600" role="alert">{{ requestError[request.id] }}</p>
           </div>
           <div class="flex flex-shrink-0 items-center gap-2">
@@ -221,9 +221,12 @@ const addedBy = (node: FoundOnPrivateNetwork): string => {
 const owner = (node: FoundOnPrivateNetwork): string => who(node.machine.sharedBy || node.machine.account)
 const KIND_CLASS: Record<'teammate' | 'unknown', string> = { teammate: 'text-slate-600', unknown: 'text-amber-700' }
 const kindOf = (node: FoundOnPrivateNetwork): 'teammate' | 'unknown' => (node.mine ? 'unknown' : 'teammate')
-const kindLine = (node: FoundOnPrivateNetwork): string => (kindOf(node) === 'teammate'
-  ? (owner(node) ? t(k('found.kindTeammate'), { account: owner(node) }) : t(k('found.kindTeammateUnknown')))
-  : t(k('found.kindUnknown')))
+const kindLine = (node: FoundOnPrivateNetwork): string => {
+  if (kindOf(node) !== 'teammate') return t(k('found.kindUnknown'))
+  // "{{account}}'s node" names someone else's account only, never the owner's ("you's"; CR-T6-006).
+  const account = network.othersAccount(node.machine.sharedBy || node.machine.account)
+  return account ? t(k('found.kindTeammate'), { account }) : t(k('found.kindTeammateUnknown'))
+}
 /** Found lists nodes in neither "Controlled nodes" (a desktop entry) nor "Paired nodes" (a peer of this node). */
 const shown = computed(() => network.foundOnPrivate.filter((node) => !nodeStore.nodes.some((entry) => entry.nodeId === node.nodeId)
   && !list.rows.some((row) => row.nodeId === node.nodeId)))

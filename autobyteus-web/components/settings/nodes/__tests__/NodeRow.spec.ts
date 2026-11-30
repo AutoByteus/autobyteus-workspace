@@ -9,6 +9,7 @@ vi.mock('~/stores/nodeChangeDialogStore', () => ({ useNodeChangeDialogStore: () 
 
 import NodeRow from '../NodeRow.vue'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 /**
  * one-nodes-tab UIS-002 (VIS-013, VIS-015, VIS-019, VIS-024, VIS-027): one row per node, one line, one fixing button.
@@ -168,6 +169,40 @@ describe('NodeRow', () => {
     expect(wrapper.find(`[data-testid="node-open-${B}"]`).exists()).toBe(false)
     expect(wrapper.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(false)
     expect(wrapper.findAllComponents({ name: 'NodeServerUpdate' })).toEqual([])
+  })
+
+  it('autobyteus-661 CR-T6-006: whose node it is comes from the pairing record only; peer-only own rows read own; nothing reads "you\'s"', async () => {
+    const network = usePrivateNetworkNodesStore()
+    network.overview = { state: 'joined', message: '', machine: { name: 'home-mac', ip: '100.88.10.10', id: 'm', account: 'alex@example.com' }, machines: [], possiblyBlocked: [] } as never
+    const peerOnly = (relation: 'own' | 'teammate', account: string | null, machine: string | null) => row({ entryIds: [], peer: { ...peer, relation, account, machine } })
+    const texts = async (current: Row) => {
+      const wrapper = mountRow(current, settled())
+      const paired = get(wrapper, 'node-paired').text()
+      await get(wrapper, 'node-unpair').trigger('click')
+      return { wrapper, paired, unpair: get(wrapper, 'node-unpair-confirm').text() }
+    }
+    // Own, paired by an own grant, not in this desktop's list: own over the private network (the owner's account) and by address.
+    for (const current of [peerOnly('own', 'alex@example.com', 'm-b'), peerOnly('own', null, null)]) {
+      const { wrapper, paired, unpair } = await texts(current)
+      expect(paired).toContain('Agents on both nodes can work together.')
+      expect(paired).not.toContain('Teammate')
+      expect(unpair).toContain('It leaves your list')
+      // Not controlled from this desktop: no owner actions.
+      expect(wrapper.find(`[data-testid="node-open-${B}"]`).exists()).toBe(false)
+      expect(wrapper.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(false)
+      expect(wrapper.text()).not.toMatch(/you[’']s/)
+    }
+    // Someone else's: the teammate line with their account; a teammate record on the owner's own account never reads "you's".
+    const carol = await texts(peerOnly('teammate', 'carol@example.com', 'm-c'))
+    expect(carol.paired).toContain('Teammate · carol@example.com’s node · peer only')
+    expect(carol.unpair).toContain('carol@example.com’s node has to ask to pair again')
+    const ownAccount = await texts(peerOnly('teammate', 'alex@example.com', 'm-d'))
+    expect(ownAccount.paired).toContain('Teammate · peer only')
+    expect(ownAccount.wrapper.text()).not.toMatch(/you[’']s/)
+    // An own node this desktop controls: the own line and its owner actions, as before.
+    const controlled = mountRow(row({ peer: { ...peer, relation: 'own', account: 'alex@example.com', machine: 'm-b' } }), settled())
+    expect(get(controlled, 'node-paired').text()).not.toContain('Teammate')
+    expect(controlled.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(true)
   })
 
   it('D-3 a pairing made before node keys: Pair again (own node: one click), no fixing line', async () => {

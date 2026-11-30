@@ -350,9 +350,12 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   icons (a slot is kept for Open only when the host can open windows, and for Remove on the
   embedded node), and at most one notice with one fixing button. Pair on a controlled node is one
   click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). A paired
-  node shows "Paired · [Private network] · Unpair" and whose it is; Unpair asks below the row
-  (`unpairDirect` for a controlled node; someone else's node is unpaired here and told). Someone
-  else's node has no Open, no Remove and no server version. A pairing made before node keys
+  node shows "Paired · [Private network] · Unpair" and whose it is, from the pairing record's
+  `relation` only (an own node paired by an own grant reads own also when it is not in this
+  desktop's list); a "{account}'s node" text names someone else's account only, never the owner's.
+  Unpair asks below the row (`unpairDirect` for a controlled node; someone else's node is unpaired
+  here and told). Open, Remove and the server version are owner actions: only for a node in this
+  desktop's list that is not someone else's. A pairing made before node keys
   (`peer.paired` false) shows "Paired before the update" with Pair again (own: one click;
   someone else's: their Accept). A node this desktop has no key for shows "Needs connecting"
   with its access-code field (`NodeAccessNotice.vue`; a bare setup code from an older node is

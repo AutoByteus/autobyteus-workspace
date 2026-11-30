@@ -55,7 +55,7 @@
           <button v-if="!unpairAsk && !unpairing" type="button" class="rounded px-1 font-medium text-slate-600 underline-offset-2 hover:text-red-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="`node-unpair-${row.key}`" @click="askUnpair">{{ t('nodes.privateNetwork.unpair') }}</button>
           <span v-if="unpairing" class="inline-flex items-center gap-1.5" role="status"><span class="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-slate-500 motion-reduce:animate-none" aria-hidden="true" />{{ t('nodes.privateNetwork.unpairing') }}</span>
         </p>
-        <p class="mt-1">{{ privateMark?.role === 'teammate' ? (privateMark.account ? t('nodes.privateNetwork.rowTeammate', { account: network.accountLabel(privateMark.account) }) : t('nodes.privateNetwork.rowTeammateAddress')) : t('nodes.privateNetwork.pairedLine') }}</p>
+        <p class="mt-1">{{ privateMark?.role === 'teammate' ? (network.othersAccount(privateMark.account) ? t('nodes.privateNetwork.rowTeammate', { account: network.othersAccount(privateMark.account)! }) : t('nodes.privateNetwork.rowTeammateAddress')) : t('nodes.privateNetwork.pairedLine') }}</p>
       </div>
 
       <!-- private-network-661 (D-3, REQ-012): a pairing made before the update; Pair again (own: one click; someone else's: their Accept) -->
@@ -110,7 +110,7 @@
       <!-- actions: Open and Remove, in fixed slots so the rows line up -->
       <div class="nr-actions flex items-center justify-end gap-1">
         <button
-          v-if="store.canOpen(row.key) && !teammate"
+          v-if="store.canOpen(row.key) && ownerActions"
           type="button"
           class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           :title="t(k('row.openNode'), { name: row.name })"
@@ -122,7 +122,7 @@
         </button>
         <span v-else-if="store.hasOpen" class="inline-block h-8 w-8" aria-hidden="true" />
         <button
-          v-if="!row.isEmbedded && !teammate"
+          v-if="!row.isEmbedded && ownerActions"
           type="button"
           class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
           :title="t(k('row.removeNode'), { name: row.name })"
@@ -140,7 +140,7 @@
     <LocalAllowPrompt v-if="askLocal" class="mx-5 mb-3.5 sm:ml-[2.75rem]" @allowed="askLocal = false; pairAgainTeammate()" @cancel="askLocal = false" />
     <!-- extensions-ui-516: Unpair confirmation, below the row like its notices -->
     <div v-if="unpairAsk && paired" class="mx-5 mb-3.5 -mt-0.5 flex max-w-2xl sm:ml-[2.75rem] flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-700" role="alertdialog" :aria-label="t('nodes.privateNetwork.unpair')" :data-testid="`node-unpair-confirm-${row.key}`">
-      <span class="min-w-0 flex-1 basis-56">{{ privateMark?.role === 'teammate' ? (privateMark.account ? t('nodes.privateNetwork.unpairTeammate', { name: row.name, account: network.accountLabel(privateMark.account) }) : t('nodes.privateNetwork.unpairTeammateAddress', { name: row.name })) : t('nodes.privateNetwork.unpairOwn', { name: row.name }) }}</span>
+      <span class="min-w-0 flex-1 basis-56">{{ unpairText }}</span>
       <button type="button" class="h-7 rounded-md bg-red-600 px-2.5 font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="`node-unpair-yes-${row.key}`" @click="unpair">{{ t('nodes.privateNetwork.unpair') }}</button>
       <button type="button" class="h-7 rounded-md border border-slate-300 bg-white px-2.5 font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="unpairAsk = false">{{ t('nodes.privateNetwork.cancel') }}</button>
     </div>
@@ -231,7 +231,7 @@ import { causeText, failureText, NODES_PAGE_KEY } from '~/utils/nodeConnectionEr
  */
 const props = defineProps<{ row: NodeRow }>()
 // The node's server version is an owner read: a node this desktop has no key for, or someone else's, cannot answer it.
-const serverAsked = computed(() => !props.row.isEmbedded && !needsConnecting.value && !teammate.value)
+const serverAsked = computed(() => !props.row.isEmbedded && !needsConnecting.value && ownerActions.value)
 const emit = defineEmits<{ guide: [] }>()
 
 const { t } = useLocalization()
@@ -255,7 +255,9 @@ const privateMark = computed(() => {
   if (!peer || !peer.paired) return null
   return {
     via: peer.machine ? 'network' as const : 'address' as const,
-    role: peer.relation === 'teammate' || !props.row.entryIds.length ? 'teammate' as const : 'own' as const,
+    // CR-T6-006: whose node it is is the pairing record's fact (contract §1), never this desktop's list. A paired record
+    // always has it (pairing saves it); only a pair made before node keys has none, and that is `legacy` below, not here.
+    role: peer.relation,
     account: peer.account,
   }
 })
@@ -270,8 +272,22 @@ const legacy = computed(() => {
     phase: dialog.pairing.includes(props.row.key) || phase === 'reaching' ? 'pairing' as const : phase === 'waiting' ? 'waiting' as const : null,
   }
 })
-/** Someone else's node (paired, or paired before node keys): no Open, no server version, no Remove (owner actions). */
+/** Someone else's node (paired, or paired before node keys). */
 const teammate = computed(() => privateMark.value?.role === 'teammate' || legacy.value?.role === 'teammate')
+/**
+ * Open, the server version and Remove are owner actions: this desktop controls the node (its entry is in this desktop's
+ * list), and it is not someone else's. An own node paired here but not in this list gets none (CR-T6-006).
+ */
+const ownerActions = computed(() => !teammate.value && (props.row.isEmbedded || props.row.entryIds.length > 0))
+/** Unpair's question: someone else's node names its account (never the owner's: no "you's"); a node not in this list leaves it. */
+const unpairText = computed(() => {
+  const name = props.row.name
+  if (privateMark.value?.role === 'teammate') {
+    const account = network.othersAccount(privateMark.value.account)
+    return account ? t('nodes.privateNetwork.unpairTeammate', { name, account }) : t('nodes.privateNetwork.unpairTeammateAddress', { name })
+  }
+  return ownerActions.value ? t('nodes.privateNetwork.unpairOwn', { name }) : t('nodes.privateNetwork.unpairTeammateAddress', { name })
+})
 /** It runs an older AutoByteus than this app: pairing again works once it is updated (REQ-012). */
 const serverUpdates = useNodeServerUpdateStore()
 const legacyOlder = computed(() => Boolean(legacy.value) && serverUpdates.entries[props.row.key]?.status?.target?.relation === 'newer')

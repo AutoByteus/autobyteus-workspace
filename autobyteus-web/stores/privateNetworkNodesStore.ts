@@ -105,6 +105,11 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const machineOf = (id: string | null) => (id ? overview.value?.machines.find((machine) => machine.id === id) ?? null : null)
   /** "you" for the owner's own account; the account otherwise; '' when not known. */
   const accountLabel = (account: string | null) => (!account ? '' : account === ownerAccount.value ? 'you' : account)
+  /**
+   * The account to name in a "{{account}}'s node" text (CR-T6-006): someone else's account only. The owner's own account
+   * or none gives null, and the text's no-account variant is used, so no text ever reads "you's".
+   */
+  const othersAccount = (account: string | null | undefined): string | null => (!account || account === ownerAccount.value ? null : account)
   /** An access code whose address only a machine on the private network reaches, while this computer's node is not on it. */
   const needsJoinFor = (address: string | null | undefined) => Boolean(address && isPrivateNetworkAddress(address) && !thisComputerReady.value)
   const localAllowed = computed(() => localNetwork.value?.allowed === true)
@@ -308,7 +313,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
 
   return {
     overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, thisComputerMachines, phases,
-    state, joined, ready, thisMachine, ownerAccount, networkLabel, possiblyBlocked, machineOf, accountLabel, needsJoinFor, localAllowed, localAddress,
+    state, joined, ready, thisMachine, ownerAccount, networkLabel, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
     setVisibility, allowLocal, allowLocalAndShow,
