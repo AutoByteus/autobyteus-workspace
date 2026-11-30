@@ -43,7 +43,7 @@ const withWorkPacket = (agent: DemoAgent, entries: Entry[]): Entry[] => {
   const delegator = agent.run.delegator;
   if (!delegator || agent !== agent.run.coordinator || entries.length === 0) return entries;
   const [first, ...rest] = entries;
-  const packet = workPacketOf(agent.run, delegator, first!.ts ?? 0);
+  const packet = workPacketOf(agent.run, delegator, typeof first!.ts === 'number' ? first!.ts : 0);
   return first!.kind === 'message' && first!.role === 'user' ? [packet, ...rest] : [packet, ...entries];
 };
 

@@ -173,6 +173,7 @@ export declare const AgentOrgRootExecutionViewDtoSchema: z.ZodObject<{
                         agent: "agent";
                         system: "system";
                     }>;
+                    sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     file_attachments: z.ZodArray<z.ZodObject<{
                         uri: z.ZodString;
                         file_type: z.ZodString;
@@ -387,6 +388,7 @@ export declare const RootExecutionViewDtoSchema: z.ZodDiscriminatedUnion<[z.ZodO
                         agent: "agent";
                         system: "system";
                     }>;
+                    sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     file_attachments: z.ZodArray<z.ZodObject<{
                         uri: z.ZodString;
                         file_type: z.ZodString;
@@ -1100,6 +1102,7 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             agent: "agent";
                             system: "system";
                         }>;
+                        sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                         file_attachments: z.ZodArray<z.ZodObject<{
                             uri: z.ZodString;
                             file_type: z.ZodString;
