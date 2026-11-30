@@ -226,10 +226,17 @@ try {
 
   // 3. unsaved edits block; text alone leaves the required secret blocking; the secret opens the gate
   await page.fill('#application-configuration-operator', 'Ada Lovelace');
+  await page.selectOption('#application-configuration-draftTone', 'direct');
+  await page.getByLabel('Hacker News').check();
+  await page.locator('#application-configuration-verbose').check();
   assert(await enter().isDisabled(), 'unsaved edits must block Enter');
   const unsavedReason = (await page.locator(test('application-pre-entry-gate')).innerText()).replace(/\s+/g, ' ');
   await save.click();
   await waitFor('text saved', async () => (await configurationView()).fields.find(entry => entry.field.key === 'operator').state.source === 'SAVED');
+  const savedStates = Object.fromEntries((await configurationView()).fields.map(entry => [entry.field.key, entry.state.value]));
+  assert(savedStates.draftTone === 'direct' && savedStates.verbose === true && JSON.stringify(savedStates.platforms) === JSON.stringify(['reddit', 'hackernews']) && savedStates.maxLeads === 20,
+    `the node saved every kind the page edited: ${JSON.stringify(savedStates)}`);
+  evidence.cases['API-30c-kinds'] = { result: 'Pass', savedStates };
   assert(await enter().isDisabled(), 'a required secret that is not set must still block Enter');
   const secretReason = (await page.locator(test('application-pre-entry-gate')).innerText()).replace(/\s+/g, ' ');
   await page.click(test('application-configuration-secret-replace-apiKey'));
