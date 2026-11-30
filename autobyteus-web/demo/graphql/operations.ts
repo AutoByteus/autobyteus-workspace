@@ -34,6 +34,7 @@ export type DemoOperations = {
   GetCollaboratorMentionCandidates: [G.GetCollaboratorMentionCandidatesQueryVariables, G.GetCollaboratorMentionCandidatesQuery];
   GetFileContent: [G.GetFileContentQueryVariables, G.GetFileContentQuery];
   GetFolderChildren: [G.GetFolderChildrenQueryVariables, G.GetFolderChildrenQuery];
+  GetPersonProfile: [G.GetPersonProfileQueryVariables, G.GetPersonProfileQuery];
   GetProviderModelCatalogSnapshots: [G.GetProviderModelCatalogSnapshotsQueryVariables, G.GetProviderModelCatalogSnapshotsQuery];
   GetRunFileChanges: [G.GetRunFileChangesQueryVariables, G.GetRunFileChangesQuery];
   GetRunProjection: [G.GetRunProjectionQueryVariables, G.GetRunProjectionQuery];

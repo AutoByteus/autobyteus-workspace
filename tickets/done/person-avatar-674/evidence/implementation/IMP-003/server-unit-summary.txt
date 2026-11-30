@@ -1,0 +1,13 @@
+# tail of the server-unit run (full log trimmed to keep the ticket light)
+ ✓ tests/unit/utils/artifact-utils.test.ts (1 test) 2ms
+ ✓ tests/unit/remote-access/ip-address-ranges.test.ts (2 tests) 3ms
+ ✓ tests/unit/node-desktop/node-desktop-availability.test.ts (2 tests) 2ms
+ ✓ tests/unit/utils/download-path-resolver.test.ts (1 test) 2ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 3ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+
+ Test Files  1119 passed | 5 skipped (1124)
+      Tests  9306 passed | 9 skipped (9315)
+   Start at  06:39:08
+   Duration  878.19s (transform 22.89s, setup 29.33s, import 397.84s, tests 339.38s, environment 1.34s)
+

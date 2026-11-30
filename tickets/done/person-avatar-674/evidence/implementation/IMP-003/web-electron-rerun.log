@@ -1,0 +1,14 @@
+
+ RUN  v3.2.7 <worktree>/autobyteus-web/electron
+
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1002,"pid":51060,"absent":true}
+
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 2542ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1005ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  07:12:18
+   Duration  2.87s (transform 30ms, setup 0ms, collect 23ms, tests 2.54s, environment 0ms, prepare 59ms)
+

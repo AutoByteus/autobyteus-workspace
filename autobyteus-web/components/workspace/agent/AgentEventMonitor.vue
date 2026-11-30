@@ -12,6 +12,7 @@
       :run-id="effectiveRunId"
       :agent-name="agentName"
       :agent-avatar-url="agentAvatarUrl"
+      :user-avatar-url="userAvatarUrl"
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :compaction-activities="compactionActivities"
       :presentation-revision="presentationRevision"
@@ -70,6 +71,7 @@ import {
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 import { FILE_ON_OTHER_NODE_MESSAGE_KEY, RUN_VIEW_FILES_KEY, remoteRunFileNode } from '~/composables/remoteRuns/remoteRunFile';
 import { useLocalization } from '~/composables/useLocalization';
+import { usePersonProfileStore } from '~/stores/personProfileStore';
 
 const props = defineProps<{
   conversation: Conversation;
@@ -90,6 +92,11 @@ const props = defineProps<{
 
 const activityStore = useAgentActivityStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
+// The person's picture beside their messages (autobyteus-674 W-3): this node's person only, so a run of another node
+// shows the default icon (REQ-004). Read once per page.
+const personProfileStore = usePersonProfileStore();
+void personProfileStore.ensureLoaded();
+const userAvatarUrl = computed(() => (remoteRunFileNode(effectiveRunId.value) ? null : personProfileStore.avatarUrl));
 const compactionActivities = computed(() => activityStore.getCompactionActivities(effectiveRunId.value));
 const filePreviewStatus = ref('');
 // The monitor is reused across runs: a status line about one run's file does not stay on another (autobyteus-647 D-6).
