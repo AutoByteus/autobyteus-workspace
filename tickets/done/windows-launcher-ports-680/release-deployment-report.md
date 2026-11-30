@@ -1,6 +1,6 @@
 # Delivery / Release / Deployment Report — windows-launcher-ports-680 (autobyteus-680)
 
-Status: **in progress — verified and docs synced; archived and merged next; the finalization facts replace the pending lines in the record commit.**
+Status: **finalized on `origin/personal`, no release** — verified from evidence, docs synced, ticket archived, merged with `--no-ff` as `a57e77f03e` and pushed; the served launcher script carries the fix; the founder's checkout is up to date; the worktree and local branches are removed.
 
 ## Release / Publication / Deployment Scope
 
@@ -79,17 +79,17 @@ Finalize the verified ticket on `origin/personal`, without a release. API/E2E's 
 
 - Bootstrap context source: the Solution Designer's bootstrap (`codex/windows-launcher-ports-680` in a dedicated worktree, finalization target `origin/personal`) and `RELEASE.md` (Finalization Target)
 - Ticket branch: `codex/windows-launcher-ports-680` (local only; no remote branch existed)
-- Ticket branch commit result: @TICKET_COMMIT@
+- Ticket branch commit result: `Completed`: `a7471d41f5` (the delivery documents, `RELEASE.md`, the ticket moved to `done`), on top of the implementation's `8db27ed23a` and `6c1ca63ebd` and API/E2E's `05db6f45be`
 - Ticket branch push result: `Not applicable` (ticket branches are not pushed; the Secret Gate over `origin/personal..codex/windows-launcher-ports-680` passed before the finalize branch was made)
 - Finalization target remote / branch: `origin` / `personal`
 - Target advanced after verification / acceptance: `No` (`a6fbab07eb` at the start, before the merge and before each push)
 - Delivery-owned edits protected before re-integration: `Not needed`
 - Re-integration before final merge result: `Not needed`
 - Target branch update result: `Completed`: `finalize/windows-launcher-ports-680` created from `origin/personal` `a6fbab07eb`
-- Merge into target result: @MERGE@
-- Push target branch result: @PUSH@
-- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): @CHECKOUT@
-- Repository finalization status: @FINAL@
+- Merge into target result: `Completed`: `git merge --no-ff` as **`a57e77f03e`** (parents `a6fbab07eb` and `a7471d41f5`); the merged tree equals the ticket branch's tree; Secret Gate on the merged state (`origin/personal..HEAD`, 5 commits) `PASS`; `check_repository_artifact_hygiene.py` `passed` (107002 files)
+- Push target branch result: `Completed`: `a6fbab07eb..a57e77f03e` on `origin/personal`, then the record commit
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to a57e77f03e` (it was on `personal` at `a6fbab07eb` with no commit the remote lacks; `git fetch` and `git merge --ff-only origin/personal`). Its 47 uncommitted files are untouched (the count is the same before and after). The record commit that follows is fast-forwarded the same way; the terminal message gives the final commit.
+- Repository finalization status: `Completed`
 - Blocker (if applicable): None
 
 ## Release / Publication / Deployment
@@ -97,7 +97,7 @@ Finalize the verified ticket on `origin/personal`, without a release. API/E2E's 
 - Applicable: `No` (no release). The merge publishes the launcher script (Scope).
 - Method: `Project Release Guide` (default: no release)
 - Pipelines triggered and their results: none (no tag). **Pushing to `personal` starts no workflow for this change** (the launcher check exists only on the 661 branch, FU-001).
-- Published artifacts checked against what the release should produce: @RAW@
+- Published artifacts checked against what the release should produce: after the push, `curl` of `https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1` (cache-busted) returned the file with exactly one `return ,$ports` line, on the first try: **the fix is live for the install command**. Not run: the install command itself on a Windows computer.
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` (`release-notes.md` is ready for the release that includes this change)
 - Blocker (if applicable): None
@@ -105,7 +105,7 @@ Finalize the verified ticket on `origin/personal`, without a release. API/E2E's 
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/windows-launcher-ports-680`
-- Worktree cleanup result: @CLEAN@
+- Worktree cleanup result: `Completed` (after the record commit; the worktree held no uncommitted file)
 - Remote branch cleanup result: `Not required`: the throwaway proof branch `codex/autobyteus-680-windows-proof`, which API/E2E said could be deleted, is already gone from the remote (`git ls-remote` empty; `gh api …/branches/codex/autobyteus-680-windows-proof` answers 404). Its two runs and commits remain readable; its sources are kept in `evidence/proof-sources/`.
 - Blocker (if applicable): None
 
@@ -139,10 +139,10 @@ Finalize the verified ticket on `origin/personal`, without a release. API/E2E's 
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: @FINALYN@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: @CLEANYN@
+- Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: @ELIGIBLE@
-- Terminal package sent to the Solution Designer: @SENT@
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`
 - Terminal message/reference: `send_message_to` the Solution Designer, `Delivery Completed`, 2026-11-30
