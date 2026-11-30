@@ -1,0 +1,606 @@
+# cd autobyteus-ts && pnpm exec vitest run tests/integration/agent/agent-loop-event-sequence.test.ts, before CR-001 (branch head c6e56b54f6); env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30
+
+ RUN  v4.1.12 <worktree>/autobyteus-ts
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning
+Registered AgentContext for agent_id 'golden_tester_6071'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning
+Unregistered AgentContext for agent_id 'golden_tester_6071'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle
+Registered AgentContext for agent_id 'golden_tester_6263'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle
+Unregistered AgentContext for agent_id 'golden_tester_6263'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success
+Registered AgentContext for agent_id 'golden_tester_4131'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success
+Unregistered AgentContext for agent_id 'golden_tester_4131'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed
+Registered AgentContext for agent_id 'golden_tester_8423'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed
+Unregistered AgentContext for agent_id 'golden_tester_8423'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries
+Registered AgentContext for agent_id 'golden_tester_3472'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries
+Unregistered AgentContext for agent_id 'golden_tester_3472'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+Registered AgentContext for agent_id 'golden_tester_4524'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+Unregistered AgentContext for agent_id 'golden_tester_4524'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+Registered AgentContext for agent_id 'golden_tester_4232'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+Unregistered AgentContext for agent_id 'golden_tester_4232'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream
+Registered AgentContext for agent_id 'golden_tester_1011'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream
+Unregistered AgentContext for agent_id 'golden_tester_1011'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error
+Registered AgentContext for agent_id 'golden_tester_5125'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error
+Unregistered AgentContext for agent_id 'golden_tester_5125'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues
+Registered AgentContext for agent_id 'golden_tester_1248'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues
+Unregistered AgentContext for agent_id 'golden_tester_1248'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed
+Registered AgentContext for agent_id 'golden_tester_5990'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed
+Unregistered AgentContext for agent_id 'golden_tester_5990'.
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn
+Registered AgentContext for agent_id 'golden_tester_6419'. Total registered contexts: 1
+
+stdout | tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn
+Unregistered AgentContext for agent_id 'golden_tester_6419'.
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts (12 tests | 12 failed) 5035ms
+     × final text answer with reasoning 152ms
+     × one tool cycle 158ms
+     × output-limit recovery: a cut tool call, then success 168ms
+     × output-limit recovery: text cut, then resumed 141ms
+     × output-limit exhaustion after 3 recoveries 144ms
+     × interrupt mid-stream 133ms
+     × interrupt at post_llm_stream after reasoning was streamed (R-3) 125ms
+     × provider error mid-stream 116ms
+     × content_filter stop error 128ms
+     × malformed tool call is rejected, then the turn continues 170ms
+     × after-final compaction requested and executed 307ms
+     × compaction_blocked, then the retry runs the held turn 3293ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > final text answer with reasoning
+Error: Snapshot `agent loop golden event sequences > final text answer with reasoning 1` mismatched
+
+- Expected
++ Received
+
+@@ -128,11 +128,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:290:27
+    288|     await send(h, 'Say hello.', 1);
+    289|     await settle();
+    290|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    291|   });
+    292|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle
+Error: Snapshot `agent loop golden event sequences > one tool cycle 1` mismatched
+
+- Expected
++ Received
+
+@@ -207,11 +207,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:301:27
+    299|     await settle();
+    300|     expect(weatherCalls).toEqual(['Berlin']);
+    301|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    302|   });
+    303|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: a cut tool call, then success
+Error: Snapshot `agent loop golden event sequences > output-limit recovery: a cut tool call, then success 1` mismatched
+
+- Expected
++ Received
+
+@@ -218,11 +218,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:313:27
+    311|     await settle();
+    312|     expect(weatherCalls).toEqual(['Berlin']);
+    313|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    314|   });
+    315|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit recovery: text cut, then resumed
+Error: Snapshot `agent loop golden event sequences > output-limit recovery: text cut, then resumed 1` mismatched
+
+- Expected
++ Received
+
+@@ -154,11 +154,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:323:27
+    321|     await send(h, 'Write a long answer.', 1);
+    322|     await settle();
+    323|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    324|   });
+    325|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > output-limit exhaustion after 3 recoveries
+Error: Snapshot `agent loop golden event sequences > output-limit exhaustion after 3 recoveries 1` mismatched
+
+- Expected
++ Received
+
+@@ -154,11 +154,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:332:27
+    330|     await settle();
+    331|     expect(h.llm.callIndex).toBe(4);
+    332|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    333|   });
+    334|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt mid-stream
+Error: Snapshot `agent loop golden event sequences > interrupt mid-stream 1` mismatched
+
+- Expected
++ Received
+
+@@ -141,11 +141,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:350:27
+    348|     release();
+    349|     await settle();
+    350|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    351|   });
+    352|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3)
+Error: Snapshot `agent loop golden event sequences > interrupt at post_llm_stream after reasoning was streamed (R-3) 1` mismatched
+
+- Expected
++ Received
+
+@@ -134,11 +134,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:364:27
+    362|     expect(await waitForCondition(() => h.agent.context.state.activeTu…
+    363|     await settle();
+    364|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    365|   });
+    366|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > provider error mid-stream
+Error: Snapshot `agent loop golden event sequences > provider error mid-stream 1` mismatched
+
+- Expected
++ Received
+
+@@ -109,11 +109,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:375:27
+    373|     await send(h, 'Do it.', 1);
+    374|     await settle();
+    375|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    376|   });
+    377|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > content_filter stop error
+Error: Snapshot `agent loop golden event sequences > content_filter stop error 1` mismatched
+
+- Expected
++ Received
+
+@@ -109,11 +109,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:383:27
+    381|     await settle();
+    382|     expect(weatherCalls).toEqual([]);
+    383|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    384|   });
+    385|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > malformed tool call is rejected, then the turn continues
+Error: Snapshot `agent loop golden event sequences > malformed tool call is rejected, then the turn continues 1` mismatched
+
+- Expected
++ Received
+
+@@ -195,11 +195,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:394:27
+    392|     await settle();
+    393|     expect(weatherCalls).toEqual([]);
+    394|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    395|   });
+    396|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > after-final compaction requested and executed
+Error: Snapshot `agent loop golden event sequences > after-final compaction requested and executed 1` mismatched
+
+- Expected
++ Received
+
+@@ -303,11 +303,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -525,11 +527,13 @@
+          },
+          "turn_0002",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -759,11 +763,13 @@
+          },
+          "turn_0003",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -1005,11 +1011,13 @@
+          },
+          "turn_0004",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -1366,11 +1374,13 @@
+          },
+          "turn_0005",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:414:27
+    412|     await settle();
+    413|     expect(h.llm.summaryCalls).toBe(1);
+    414|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    415|   }, 30_000);
+    416|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > compaction_blocked, then the retry runs the held turn
+Error: Snapshot `agent loop golden event sequences > compaction_blocked, then the retry runs the held turn 1` mismatched
+
+- Expected
++ Received
+
+@@ -310,11 +310,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -532,11 +534,13 @@
+          },
+          "turn_0002",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -766,11 +770,13 @@
+          },
+          "turn_0003",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -1012,11 +1018,13 @@
+          },
+          "turn_0004",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+@@ -1544,11 +1552,13 @@
+          },
+          "turn_0005",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:438:27
+    436|     expect(await waitForCondition(() => h.llm.callIndex === 5 && h.age…
+    437|     await settle();
+    438|     expect(snapshotOf(h)).toMatchSnapshot();
+       |                           ^
+    439|   }, 30_000);
+    440| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+  Snapshots  12 failed
+ Test Files  1 failed (1)
+      Tests  12 failed (12)
+   Start at  15:22:45
+   Duration  6.37s (transform 850ms, setup 55ms, import 1.15s, tests 5.03s, environment 0ms)
+

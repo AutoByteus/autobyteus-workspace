@@ -16,15 +16,15 @@ Paths are relative to `<worktree>/tickets/in-progress/message-sender-677`.
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`.
+- Implementation cycle: `Rework` (IR-002, Local Fix CR-001 from CRR-002; IR-001 is the initial baseline).
 - Implementation revision record: `implementation-revision-record.md`.
-- Current implementation revision ID: `IR-001`.
+- Current implementation revision ID: `IR-002`.
 - Related solution revision IDs: SR-001, SR-002, SR-003.
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002.
-- Related code-review revision IDs: N/A.
-- Related API/E2E revision IDs: N/A.
+- Related code-review revision IDs: CRR-001 (Pass), CRR-002 (failure-origin review of API/E2E F-1: CR-001, Local Fix).
+- Related API/E2E revision IDs: API/E2E round 1 on IR-001 (Fail on F-1; `ddfbcdad91`).
 - Related delivery revision IDs: N/A.
-- Triggering finding IDs: N/A (ARCH-REV-002 notes N-2 … N-6 applied, below).
+- Triggering finding IDs: CR-001 (IR-002). IR-001 applied ARCH-REV-002 notes N-2 … N-6.
 
 A row says "You" and shows the person's picture only for a message this node's person wrote.
 
@@ -42,7 +42,8 @@ Commits on `codex/message-sender-677` (base `origin/personal` @ `a6fbab07eb`; de
 | `15cf083fe1` | The built-server E2E (MS-E2E-001 … 004); the migration's byte pre-check |
 | `03f263d9d4` | Docs and the rendered probe |
 | `67f9349d08` | Dependent contract dist (collaboration stream), the earlier migrations' pinned lists, a demo type fix |
-| (IR-001 tail) | This handoff, the revision record, the migration checklist, follow-ups and the evidence |
+| `4e8f1d9fbf` | This handoff, the revision record, the migration checklist, follow-ups and the evidence |
+| (IR-002) | CR-001: `peerOwnerNode` absent, not `null`, in native ingestion's options for this node's person; IMP-08 |
 
 ## Routing Classification (Mandatory)
 
@@ -154,6 +155,8 @@ Commits on `codex/message-sender-677` (base `origin/personal` @ `a6fbab07eb`; de
 | IMP-05 | Migration cost on a synthetic founder-size root | `15cf083fe1` dist | same | the migration | AC-004 (§9) | 21.6 s first, 15.3 s retry | `IMP-05-migration-cost.txt`, `.mjs` | `"firstConversion"` |
 | IMP-06 | Rendered probe `autobyteus-web/tests/e2e/message-sender-probe.mjs` | `03f263d9d4` | two built nodes, `nuxt dev`, phone bundle, headless Chrome | the rows, desktop and phone | AC-001, AC-002, AC-003 | Pass 4/4 | `IMP-06/` (9 screenshots, `evidence.json`), `IMP-06-probe.md` | the screenshots named there |
 | IMP-07 | Touched E2E folders (person-profile, agent-collaboration, app-data-migrations, run-events, remote-collaboration, projects, agent-team-runs, agent-org-runs) | `67f9349d08` | same, scripted AGY CLI | as named | AC-005 and regressions | Pass for 677 (326 passed); 7 Org failures that fail identically on base `a6fbab07eb` | `IMP-07-e2e-folders.md`, `IMP-07/` | `Tests 7 failed \| 326 passed \| 24 skipped (357)`; base: `Tests 7 failed \| 20 passed \| 3 skipped (30)` |
+
+| IMP-08 | IR-002 (CR-001): `pnpm -C autobyteus-ts test` (unit and integration) after the fix; the golden test before it | IR-002 commit (on `c6e56b54f6`) | darwin-arm64, node 22 | native ingestion (`memory-ingest-input-processor.ts`) | S-5, CR-001 | Pass: 403 files, 2511 tests (golden 12/12); before the fix 12/12 golden failed; `tsc` exit 0 | `IMP-08/green-autobyteus-ts-full.txt`, `IMP-08/red-golden.log` | `Tests  2511 passed \| 111 skipped (2622)`; red: `"peerOwnerNode": null` |
 
 - Not run, and why: cold-cache migration cost (macOS page cache cannot be dropped without sudo); real user data (never used).
 - Base condition found: seven Org-root E2E tests fail on `origin/personal` too (IMP-07): `no member at /ceo_agent`, "a released Org tree that was not converted", and others. Another agent's test-maintenance worktree may already own these; they are not 677's.

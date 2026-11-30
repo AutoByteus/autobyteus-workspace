@@ -47,7 +47,7 @@ describe('MemoryIngestInputProcessor', () => {
     await new MemoryIngestInputProcessor().process(processed, context, { agentInputUserMessage: original } as any);
     expect(context.state.memoryManager!.ingestUserMessage).toHaveBeenCalledWith(
       expect.objectContaining({ content: 'processed' }), 'turn-1', 'LLMUserMessageReadyEvent', [], null,
-      { messageId: 'A', dedupeKey: 'token', peerOwnerNode: null },
+      { messageId: 'A', dedupeKey: 'token' },
     );
   });
 
@@ -70,7 +70,7 @@ describe('MemoryIngestInputProcessor', () => {
       'LLMUserMessageReadyEvent',
       [],
       null,
-      { messageId: undefined, dedupeKey: undefined, peerOwnerNode: null }
+      { messageId: undefined, dedupeKey: undefined }
     );
   });
 

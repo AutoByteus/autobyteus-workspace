@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | `/architecture_reviewer`, `design-review-report.md`, ARCH-REV-002 (Pass) | N/A (notes N-2 … N-6 applied) | `Initial Baseline` | SR-001, SR-002, SR-003; ARCH-REV-001, ARCH-REV-002 | Implementation complete; next `/code_reviewer` |
+| IR-002 | `/code_reviewer`, `code-review-report.md` "Round 2 Failure-Origin Finding", CRR-002 (API/E2E F-1) | CR-001 | `Local Fix` | CRR-001, CRR-002; API/E2E round 1 | Fixed; next `/code_reviewer` (targeted delta review) |
 
 ## Revision Entries
 
@@ -37,3 +38,29 @@
   - the live Team/Org notice frame is proven by unit specs only;
   - cold-cache migration cost was not measured;
   - FU-001: earlier trace pages show no notices.
+
+### IR-002 — CR-001: no `peerOwnerNode: null` for this node's person
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` "Round 2 Failure-Origin Finding" (CRR-002), from API/E2E round 1 F-1.
+- Triggering finding IDs: CR-001.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-001. Native ingestion passed `peerOwnerNode: null` in `ingestUserMessage`'s options for a message from this node's own person, where its siblings are absent. The golden event-sequence snapshots of `autobyteus-ts` (integration) failed 12/12. Stored traces were not affected: `peer_owner_node` is written only when set.
+- Current authoritative result: `peerOwnerNode: readPeerOwnerNode(original.metadata) ?? undefined`, absent like `messageId` and `dedupeKey`. The golden snapshots pass unchanged.
+- Related solution revision IDs: N/A.
+- Related architecture-review revision IDs: N/A.
+- Related code-review revision IDs: CRR-001, CRR-002.
+- Related API/E2E revision IDs: API/E2E round 1 on IR-001 (`ddfbcdad91`).
+- Related delivery revision IDs: N/A.
+- Why this implementation revision is recorded: a Local Fix.
+- Approved behavior or requirement IDs affected: S-5 (unchanged intent: absent for this node's person).
+- Implementation delta:
+  - `autobyteus-ts/src/agent/input-processor/memory-ingest-input-processor.ts` (one line and its comment);
+  - `autobyteus-ts/tests/unit/agent/input-processor/memory-ingest-input-processor.test.ts`: the two exact expectations that IR-001 had changed to include `peerOwnerNode: null` are restored to their base form. They now fail on a stray `null`.
+- Changed files or areas: as above.
+- Local validation and result (IMP-08):
+  - before the fix, the golden test failed 12/12 (`"peerOwnerNode": null`);
+  - after it, all of `pnpm -C autobyteus-ts test` (unit and integration) passes: 403 files, 2511 tests;
+  - `tsc` exit 0.
+  - The IR-001 gap (IMP-03 ran only `tests/unit` of `autobyteus-ts`) is closed by running the whole suite.
+- Next recipient or routing: `/code_reviewer`, a targeted delta review.
+- Remaining limitations or risks: none new.
