@@ -1,6 +1,51 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 9, slice T-5 (program 4d9d0f7): Pass**; the REQ-017 window side moves to the T-6 round. Round 8 (T-6: Fail F-T6-03), Round 7 (T-5: Fail F-T5-01), Round 6 (T-6, preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+Latest result: **Round 10, slice T-6 on e11b9b3545: Fail** (F-T6-04); F-T6-03 resolved; T-5's REQ-017 window side passes here. Round 9 (T-5: Pass), Round 8 (T-6: Fail F-T6-03), Round 7 (T-5: Fail F-T5-01), Round 6 (T-6, preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+
+# Round 10 — slice T-6 on e11b9b3545 (after CR-T6-005), with T-5's window side: Fail (F-T6-04)
+
+## Round
+
+- Trigger:
+  - `/code_reviewer` CRR-031 (CR-T6-005, e11b9b3545; T-6 had no open code findings);
+  - CRR-032 (record O-T5-4 as a T-6 finding in this round; check whether an own node shows as Teammate).
+- Revision `API-REV-012`.
+- **Commit under test: e11b9b3545**, in API/E2E's clone `/tmp/661-api/t6c/clone`. The packaged desktop (D1, D2) was built from it. The program is **4d9d0f7**, behind the guard (closed proxy beyond this computer).
+- Environment as in Round 8: testcontrol in its own process; the stack (B joined at 100.64.0.1 through the stand-in running the real program; C on loopback; E on 0.0.0.0); D1's embedded node joined at 100.64.0.2.
+- Order: F-T6-03 first, then the fix's new behaviours, then T-5's window side (carried from Round 9), then the own-node labels. **Stopped at F-T6-04.** Not run in this round: the rest of T-6 (Create access code used/expiry, CR-T6-001 with Pair by address, Remove on loopback, migrated data, MN/ND, repository checks). Their results on 46c1160a6d stay preliminary.
+- Evidence: `evidence/api-e2e-t6-r3/`. Probes: `probes/api-e2e-t6/`.
+
+## Cases
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T6C-01 | F-T6-03: D2's window on B after D1's revoke | **Pass** | D1 (controlling B at 100.64.0.1:8000 through Found → Control) revokes D2. D2's window on B shows "**This desktop is not connected to this node. Connect it on the Nodes page.**" (twice, the Workspaces panel) and no raw status text, **also after a reload**. D2's row: Needs connecting with the code box, no Pair. Stale content: the This node card still shows B's name, its private-network line and "Visible on my private network: On" (`d2-b-window-reloaded.png`). |
+| API-T6C-02 | A remote entry added by address, never connected | **Pass** | D2 adds C by address (no code); C's window shows the same approved text, with no raw status text (`d2-c-window-never-connected.png`) |
+| API-T6C-03 | The 20 s main-process timeout | **Pass** | Add node with a code at a server that accepts and never answers: "No answer within 20 seconds.", 25.5 s after the click (the form's own steps plus 20 s). With B's program dead, main's credential check returned at **20 005 ms**. |
+| API-T6C-04 | `NODE_UNREACHABLE` plain-words causes (Add node and the row's Connect) | **Pass** | A closed port: "No answer from that address."; a name that doesn't resolve: "http://nohost-apie2e.invalid can't be found from here."; the row's Connect at a closed port: "Closed port could not be connected: Nothing answers at that address and port."; no "fetch failed", no `HTTP_…`, no status text. O-T6-1 below. |
+| API-T6C-05 | A 5xx or a timeout never drops a credential | **Pass** | **Timeout:** D1's private entry for B with B's program dead → `checkNodeAccess` 20 s → still `connected`; after B is restored, the window's GraphQL is 200 with the same credential. **5xx:** a fake node (a test double) answered the real setup exchange (credential stored), then main's owner check with **500** → still `connected`; then with **401 `NODE_CREDENTIAL_INVALID`** (the control) → `needs_connecting`. |
+| API-T6C-06 | T-5 REQ-017 window side (carried from Round 9): controlled rows classified only against the embedded node's machines | **Pass** | B controlled at 100.64.0.1:8000 in D1; B's program dead, its machine online. In **D1's main window** and in **C's window** (C is on no private network): "Not reachable. normy's MacBook Pro is online on your private network but doesn't answer AutoByteus. Your tailnet's access rules may block it." So the window used the embedded node's list, not the bound node's (`req017-window-main.png`, `req017-window-c.png`). |
+| **API-T6C-07** | O-T5-4, recorded as a T-6 finding; does an own node show as Teammate? | **Fail: F-T6-04** | D1's node paired with **E** by a grant of relation `own` (loopback, no account): record `relation: own`, row "**Teammate** · peer only". Paired with **B** by a grant of relation `own` over the private network (account = the owner's): record `relation: own, account: user-123@…`, row "**Teammate · you's node** · peer only". `own-node-label.png`, `own-node-label-private.png` |
+
+## Finding
+
+| ID | Classification (suggested) | What |
+| --- | --- | --- |
+| **F-T6-04** | Local Fix (T-6 rows) | A paired peer whose relation is `own` is labelled "Teammate". When it has the owner's own account, the label also reads "**you's node**" (should be the owner's own node, e.g. "your node", or no account line). Seen on the Paired nodes rows (peer only), both over loopback and over the private network. |
+
+## Observations (not findings)
+
+- **O-T6-1:** the same closed port reads "No answer from that address." in Add node, but "Nothing answers at that address and port." on the row's Connect.
+- **O-T6-2:** a desktop whose credential was revoked still shows the node's stale This node content (name, private-network line, "Visible on my private network: On") under the approved notice. The reviewer asked for this to be noted.
+
+## Latest Authoritative Result (T-6, round 10)
+
+- Result: **Fail** (F-T6-04).
+- Pass: F-T6-03 is resolved, along with the never-connected window, the 20 s timeout, plain-words causes, credential kept on a 5xx and on a timeout, and T-5's REQ-017 window side.
+- Next: `/code_reviewer`. The next round: F-T6-04 first, then the rest of T-6.
+
+
+---
 
 # Round 9 — slice T-5 continued after CR-T2-002 (program 4d9d0f7): Pass; the window side moves to the T-6 round
 

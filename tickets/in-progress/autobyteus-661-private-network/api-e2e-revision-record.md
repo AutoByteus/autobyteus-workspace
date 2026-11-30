@@ -17,6 +17,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-009 | Code reviewer, code-review-report-t5.md, CRR-020/023/025/026 (slice T-5) | IR-009, IR-009a | Fail (T-6) | **Fail** (F-T5-01) |
 | API-REV-010 | Code reviewer, CRR-027 (T-6 fix CR-T6-002/003/004, 7815fdf636) | CRR-027 | Fail (T-6, API-REV-008) | **Fail** (F-T6-03) |
 | API-REV-011 | Code reviewer, CRR-030 (CR-T2-002, program 4d9d0f7), T-5 continued | CRR-028, CRR-030 | Fail (F-T5-01, API-REV-009) | **Pass** (window side → T-6 round) |
+| API-REV-012 | Code reviewer, CRR-031 (CR-T6-005, e11b9b3545) + CRR-032 (O-T5-4 as a T-6 finding) | CRR-031, CRR-032 | Fail (F-T6-03, API-REV-010) | **Fail** (F-T6-04) |
 
 ## Revision Entries
 
@@ -205,3 +206,14 @@ None (prior rounds passed).
   - main's https-only check, with the link never logged.
 - The REQ-017 window side needs a controlled private-address row, which needs F-T6-01's fix; it moves to the T-6 round on e11b9b3545.
 - Observations O-T5-1…4.
+
+### API-REV-012 — T-6 on e11b9b3545: Fail (F-T6-04)
+
+- **F-T6-03 resolved:** the revoked desktop's window shows the approved "This desktop is not connected to this node. Connect it on the Nodes page.", also after a reload; a never-connected entry's window shows the same.
+- **The fix's new behaviours pass:**
+  - the 20 s timeout;
+  - plain-words causes in Add node and on the row's Connect;
+  - a 5xx (fake node) and a timeout keep the credential, and 401 INVALID forgets it.
+- **T-5's REQ-017 window side passes:** a controlled private row is classified against the embedded node's machines in the main window and in a window bound to a node with no private network.
+- **F-T6-04:** an own peer is labelled "Teammate", and with the owner's account "you's node".
+- Stopped at the Fail. The rest of T-6 is not run in this round.

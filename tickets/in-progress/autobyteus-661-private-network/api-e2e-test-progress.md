@@ -78,3 +78,10 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 14:30 | API-T5-17n | Completed | Pass | REQ-017 node side: possiblyBlocked (notice + advice + row), offline, cleared |
 | 2026-11-30 14:32 | API-T5-OU | Completed | Pass | main refuses non-https links, never logs them |
 | 2026-11-30 14:34 | API-T5-17w | Moved | — | needs a controlled private-address row (F-T6-01 fix); run in the T-6 round on e11b9b3545 |
+| 2026-11-30 14:50 | T-6 round 10 setup | Completed | — | clone e11b9b3545; packaged app; program 4d9d0f7 guarded; stack; D1 joined |
+| 2026-11-30 14:58 | API-T6C-01/02 | Completed | Pass | F-T6-03 resolved: approved text, no raw status, also after reload; never-connected window too |
+| 2026-11-30 15:02 | API-T6C-03/04 | Completed | Pass | 20 s timeout; plain-words causes (Add node, row Connect) |
+| 2026-11-30 15:08 | API-T6C-05 | Completed | Pass | timeout (real) and 5xx (fake node) keep the credential; 401 INVALID forgets it |
+| 2026-11-30 15:12 | API-T6C-06 | Completed | Pass | T-5 REQ-017 window side: main window and C's window classify B against the embedded node's machines |
+| 2026-11-30 15:16 | API-T6C-07 | Completed | **Fail** | F-T6-04: own peers labelled "Teammate" / "you's node" |
+| 2026-11-30 15:18 | T-6 round 10 | Stopped | — | at the Fail; instances, stack and test network removed |
