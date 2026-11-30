@@ -7,6 +7,7 @@
 // pnpm test:e2e:event-monitor-file-preview [--skip-build] [--output-dir <fresh-dir>] [--ledger-file <file>]
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -56,8 +57,37 @@ async function cli(args) {
     });
   });
 }
+/**
+ * A web test-support module, run here: each TypeScript file is transpiled and its `~/` imports are resolved to the web
+ * package (the fixture imports `~/test-support/runTreeFixtures`; the vm has no require of its own: autobyteus-546 A13).
+ */
+const loadWebModule = (file, cache = new Map()) => {
+  if (cache.has(file)) return cache.get(file).exports;
+  const module = { exports: {} }; cache.set(file, module);
+  const requireWeb = (specifier) => {
+    if (!specifier.startsWith('~/')) throw new Error(`The fixture imports '${specifier}', which this probe does not load`);
+    return loadWebModule(path.join(webRoot, specifier.slice(2)) + (specifier.endsWith('.ts') ? '' : '.ts'), cache);
+  };
+  const source = readFileSync(file, 'utf8');
+  vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText,
+    { module, exports: module.exports, require: requireWeb });
+  return module.exports;
+};
 let fixture, instance, browser, page, session, rootA, rootB, rootC;
 let metadataEnabled = false, holdRoot = null;
+/** The instances listed before this probe's start: any other one is this probe's, also while its start is running. */
+let listedBefore = null;
+/** Stops this probe's instance, or every instance its start created when the start has not answered yet. */
+const stopOwnedInstances = async () => {
+  if (instance) { await cli(['stop', instance.instanceId]).catch(() => undefined); return; }
+  if (!listedBefore) return;
+  for (const entry of (await cli(['list'])).instances) if (!listedBefore.has(entry.instanceId)) await cli(['stop', entry.instanceId]).catch(() => undefined);
+};
+// An interrupted probe (Ctrl-C, a runner's SIGTERM) stops its instance too, not only the normal and failing exits
+// (autobyteus-546 A13; AC-006: a forced crash leaves no instance).
+for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => {
+  void stopOwnedInstances().finally(() => process.exit(signal === 'SIGINT' ? 130 : 143));
+});
 const pendingMetadata = new Set();
 const scope = `preview-${Date.now()}`;
 const selectedId = 'agent-task-lead';
@@ -117,34 +147,50 @@ try {
     await fs.writeFile(path.join(rootA, 'private.md'), 'OUTSIDE A SECRET MUST NOT LEAK');
     await fs.writeFile(path.join(rootC, 'brief.md'), '# C MUST NOT REVEAL\n');
     evidence.fixture = fixture;
-    instance = await cli(['start', process.argv.includes('--skip-build') ? '--from-worktree' : '--build']); evidence.instance = instance;
+    // A start that fails after creating its instance leaves one the probe never learned the id of: stop every instance
+    // that was not there before (autobyteus-546 A13).
+    listedBefore = new Set((await cli(['list'])).instances.map(entry => entry.instanceId));
+    try { instance = await cli(['start', process.argv.includes('--skip-build') ? '--from-worktree' : '--build']); }
+    catch (error) { await stopOwnedInstances(); throw error; }
+    evidence.instance = instance;
     const appAsar = path.resolve(instance.executablePath, '../../Resources/app.asar');
     evidence.appAsarSha256 = createHash('sha256').update(await fs.readFile(appAsar)).digest('hex');
     browser = await chromium.connectOverCDP(instance.controlEndpoint);
     page = browser.contexts()[0].pages().find(p => p.url().includes('/renderer/index.html')); assert(page);
     evidence.engine = await browser.version(); page.on('pageerror', error => evidence.pageErrors.push(String(error)));
     session = await page.context().newCDPSession(page);
-    const module = { exports: {} };
-    const source = await fs.readFile(path.join(webRoot, 'services/agentOrgExecution/__tests__/taskBearingOrgFixture.ts'), 'utf8');
-    vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { module, exports: module.exports });
+    const org = loadWebModule(path.join(webRoot, 'services/agentOrgExecution/__tests__/taskBearingOrgFixture.ts'));
+    const runTrees = loadWebModule(path.join(webRoot, 'test-support/runTreeFixtures.ts'));
+    /**
+     * The Org run as its records have it, for one Org run id: its own parts (the view) and its tree rows, where the
+     * delegated Team copy is a row since autobyteus-461 (SR-084; autobyteus-546 A13). A deep copy: the fixture's members
+     * share one launch configuration object.
+     */
+    const recordedOrg = (id) => {
+      const tree = JSON.parse(JSON.stringify(org.taskBearingRecordedTree()));
+      const root = tree.rootOrg; root.orgRunId = id;
+      root.members[0].launchConfiguration.workspaceRootPath = rootA;
+      const selectedRoot = id === `${scope}-pending` ? rootC : rootB;
+      root.members[2].defaultLaunchConfiguration.workspaceRootPath = selectedRoot;
+      root.members[2].members.forEach(member => { member.launchConfiguration.workspaceRootPath = selectedRoot; });
+      // The selected agent is a delegated copy of that Team: a copy runs from the launch snapshot it recorded.
+      const copy = root.taskExecutions.find(execution => execution.teamRunId === 'team-task');
+      copy.source.defaultLaunchConfiguration.workspaceRootPath = selectedRoot;
+      copy.source.members.forEach(member => { member.launchConfiguration.workspaceRootPath = selectedRoot; });
+      return tree;
+    };
     await page.route('**/graphql', async route => {
       if (route.request().method() !== 'POST') return route.continue();
       const body = route.request().postDataJSON(), op = opOf(body), variables = body.variables || {};
       evidence.requests.push({ op, variables, metadataEnabled });
       let response;
       if (op === 'GetAgentOrgRunInspection') {
-        const view = JSON.parse(JSON.stringify(module.exports.taskBearingView()));
-        const root = view.execution_tree.rootOrg, id = variables.orgRunId;
-        root.orgRunId = id; view.is_active = false; view.agent_statuses = [];
-        root.members[0].launchConfiguration.workspaceRootPath = rootA;
-        const selectedRoot = id === `${scope}-pending` ? rootC : rootB;
-        root.members[2].defaultLaunchConfiguration.workspaceRootPath = selectedRoot;
-        root.members[2].members.forEach(member => { member.launchConfiguration.workspaceRootPath = selectedRoot; });
-        // The selected agent is a delegated copy of that Team: a copy runs from the launch snapshot it recorded.
-        const copy = root.taskExecutions.find(execution => execution.teamRunId === 'team-task');
-        copy.source.defaultLaunchConfiguration.workspaceRootPath = selectedRoot;
-        copy.source.members.forEach(member => { member.launchConfiguration.workspaceRootPath = selectedRoot; });
+        const id = variables.orgRunId;
+        const view = { ...JSON.parse(JSON.stringify(org.taskBearingView())), execution_tree: runTrees.ownOrgTree(recordedOrg(id)), is_active: false, agent_statuses: [] };
         response = { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: id, root_org: view } } };
+      }
+      if (op === 'GetRunTree' && variables.kind === 'agent_org' && String(variables.runId).startsWith(scope)) {
+        response = { data: { runTree: { kind: 'agent_org', runId: variables.runId, rows: runTrees.orgRunTreeRows(variables.runId, recordedOrg(variables.runId)) } } };
       }
       if (op === 'GetAgentOrgMemberRunProjection') {
         const pending = variables.orgRunId === `${scope}-pending`;
