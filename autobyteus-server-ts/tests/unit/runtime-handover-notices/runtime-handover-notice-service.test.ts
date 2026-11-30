@@ -43,6 +43,8 @@ describe("RuntimeHandoverNoticeService (REQ-002, REQ-003)", () => {
     expect(preface?.text).toContain("[System: runtime hand-over]");
     expect(preface?.text).toContain("/mem/agents/run-1/work_journal/");
     expect(preface?.presentation).toEqual({ senderId: "system.runtime_handover", content: MARKER.markerText });
+    // autobyteus-654 I1: the marker is the notice's one row; memory does not keep the text as a second one.
+    expect(preface?.recordAsNotice).toBe(false);
   });
 
   it("is sent once per switch: while it is in flight there is no second one, and delivery settles it for good", async () => {

@@ -8,7 +8,7 @@
       <Icon :icon="source.kind === 'LOCAL_PATH' ? 'heroicons:folder' : 'mdi:github'" class="h-[18px] w-[18px]" />
     </span>
     <span class="min-w-0 truncate text-sm font-medium leading-5 text-slate-900" :title="nameOf(source)">{{ nameOf(source) }}</span>
-    <span class="hidden whitespace-nowrap text-right text-[13px] leading-5 tabular-nums text-slate-700 sm:block">
+    <span class="hidden whitespace-nowrap text-right text-[0.8125rem] leading-5 tabular-nums text-slate-700 sm:block">
       {{ countLabel }}
     </span>
     <span class="-my-1.5 flex justify-end">
@@ -34,7 +34,7 @@
         <span v-else class="h-1.5 w-1.5 rounded-full" :class="statusTone(source).dot" aria-hidden="true" />
         {{ statusLabel(source) }}
       </span>
-      <span class="text-[13px] tabular-nums text-slate-500 sm:hidden">{{ countLabel }}</span>
+      <span class="text-[0.8125rem] tabular-nums text-slate-500 sm:hidden">{{ countLabel }}</span>
       <button
         v-if="source.kind === 'GITHUB_REPOSITORY' && updateAvailable(source) && !store.sourceBusy[source.sourceId]"
         type="button"

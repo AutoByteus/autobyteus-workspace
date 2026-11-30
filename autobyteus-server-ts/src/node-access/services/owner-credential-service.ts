@@ -130,6 +130,11 @@ export class OwnerCredentialService implements BearerCredentialVerifier, ClientR
     return this.loading;
   }
 
+  /** Resolves once every write started so far has finished (the node waits for it before it stops). */
+  settled(): Promise<void> {
+    return this.writes;
+  }
+
   private async update(change: (records: OwnerCredentialRecord[]) => OwnerCredentialRecord[]): Promise<void> {
     const next = this.writes.then(async () => {
       const records = change(await this.loadedRecords());

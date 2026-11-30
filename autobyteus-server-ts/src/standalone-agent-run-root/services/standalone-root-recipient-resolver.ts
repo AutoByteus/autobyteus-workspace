@@ -28,7 +28,7 @@ export class StandaloneRootRecipientResolver {
     });
   }
 
-  /** CM-1 refusal first, then a configured placement its address step 2 reaches (SR-059), then a catalog copy. */
+  /** CM-1 refusal first, then a configured placement its address step 2 reaches (SR-059), then a catalog delegated run. */
   resolveDelegationPlacement(sender: CollaborationMemberExecutionIdentity, addressInput: string, work: DelegationWork, newDelegatedRunFolder: string | null): Promise<DelegationPlacement> {
     const address = this.requireAddress(addressInput);
     return resolveDelegationPlacement({

@@ -7,7 +7,7 @@ import type {
 import type { LaunchConfigurationSource } from "../domain/launch-configuration-source.js";
 import type { CollaboratorEntryPlan } from "./collaborator-entry-builder.js";
 
-/** A fresh copy's origin as Decisions group it; a fresh copy is never `configured` or `settings` (a later edit). */
+/** A fresh delegated run's origin as Decisions group it; a fresh delegated run is never `configured` or `settings` (a later edit). */
 const decisionSourceOf = (source: LaunchConfigurationSource): DecisionLaunchSource =>
   source.origin === "configured" || source.origin === "settings" ? "inherited" : source.origin;
 
@@ -25,7 +25,7 @@ const agentOf = (address: string, launch: AgentLaunchConfiguration, source: Laun
 });
 
 /**
- * The decision records of a freshly resolved copy (REQ-012): every agent with its launch, source, router task kind and
+ * The decision records of a freshly resolved delegated run (REQ-012): every agent with its launch, source, router task kind and
  * reason, router failure and skipped defaults (SR-017: these structured fields are the only stored form; no rendered
  * notes). A Team member without a source of its own follows its Team's.
  */

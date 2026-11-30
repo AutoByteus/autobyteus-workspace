@@ -101,7 +101,7 @@ The automatic switch is its own operation, never the person's Settings Save; its
     (`agent-execution/input/post-as-notice.ts`), the one "show the notice once forwarded" of every input presented as a notice
     (a delegation's work packet uses it too, autobyteus-677), with the input's own `message_id` and the turn it went into.
   - The failed input is not sent again; the hand-over's work journal carries it.
-- An error is a live row only, as for every run. On AutoByteus the hand-over preface also shows as a notice after a reload (FU-646-02, pre-existing).
+- An error is a live row only, as for every run. After a switch to AutoByteus the reloaded conversation shows the switch's marker and no second row for the hand-over preface: native ingest no longer stores the preface as a notice, and the replay leaves out one an older run stored (autobyteus-654 I1; it was FU-646-02).
 
 ## Tests
 

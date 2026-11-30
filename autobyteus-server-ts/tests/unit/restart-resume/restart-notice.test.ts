@@ -73,7 +73,7 @@ describe("buildRestartNotice (the wake)", () => {
     expect(shouldSuppressSystemTaskNotification(message.metadata)).toBe(true);
     // autobyteus-526: the wake's message id is its notice id too.
     expect(readPlatformInputPreface(message.metadata)).toEqual({ content: message.content, senderId: RESTART_RESUME_NOTICE_SENDER_ID, originalContent: null,
-      noticeId: "restart-resume:2026-11-17T22:20:05.000Z:worker-1" });
+      noticeId: "restart-resume:2026-11-17T22:20:05.000Z:worker-1", recordAsNotice: true });
   });
 });
 

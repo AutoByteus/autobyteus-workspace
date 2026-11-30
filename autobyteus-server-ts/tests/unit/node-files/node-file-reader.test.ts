@@ -29,9 +29,10 @@ describe("NodeFileReader (autobyteus-436)", () => {
     if (!opened.ok) return;
     expect(opened.mimeType).toBe("text/markdown");
     // autobyteus-572 D-5: its length, from the opened handle, for the reply's Content-Length.
-    expect(opened.size).toBe(Buffer.byteLength("# Notes\n"));
-    // autobyteus-574 D-1: with its modification time, the file's version (the reply's ETag).
-    expect(opened.modifiedMs).toBe((await fs.stat(path.join(root, "folder", "notes.md"))).mtimeMs);
+    expect(opened.stat.size).toBe(Buffer.byteLength("# Notes\n"));
+    // autobyteus-574 D-1 / 654-J1: with its times and inode, the file's version (the reply's ETag).
+    const stat = await fs.stat(path.join(root, "folder", "notes.md"));
+    expect([opened.stat.mtimeMs, opened.stat.ctimeMs, opened.stat.ino]).toEqual([stat.mtimeMs, stat.ctimeMs, stat.ino]);
     expect(await readAll(opened)).toBe("# Notes\n");
   });
 

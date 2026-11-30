@@ -1,0 +1,30 @@
+test-owned exact retry receipt {"first":{"accepted":false,"code":"RUNTIME_COMMAND_FAILED","message":"Failed to terminate run for runtime 'codex_app_server': AggregateError: Codex exact thread cleanup failed."},"retry":{"accepted":true},"sameThread":"owned-thread-1","sameTurn":"owned-thread-1-turn","facts":[{"kind":"admitted"},{"kind":"forwarded","dispatchKind":"start_turn","turnId":"owned-thread-1-turn","acceptedAt":"2026-11-30T13:08:31.256Z"},{"kind":"turn_associated","turnId":"owned-thread-1-turn"},{"kind":"interrupted","turnId":"owned-thread-1-turn"}]}
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+stderr | tests/app-data-migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.test.ts > the per-run input gate (F-PENDING-FAILED, contract §5.4) > migrates ready runs, waits for a predecessor that can still convert a run, and preserves a tree no predecessor can read
+{"protocol":"autobyteus.embedded-server.platform-fatal.v1","code":"APP_DATA_STARTUP_GATE_FAILED","summary":"Failed to run app data migrations: Error: migration state store unavailable","logPath":"/tmp/server-runtime-gate/logs/server.log"}
+     ✓ refuses with SANDBOX_START_FAILED when the port never answers before the deadline, without exchanging  505ms
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+EXTENSION_FAILED: other: status exploded
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+RUN_FOLDER_DISCOVERY_SOURCE_FAILED {
+EPISODIC_CATALOG_PASS_FAILED { error: 'this.readiness.listDiagnostics is not a function' }
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+PROJECT_CHANGE_BUILD_FAILED {
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+ Test Files  1116 passed | 5 skipped (1121)
+      Tests  9299 passed | 9 skipped (9308)
+   Duration  1327.12s (transform 37.35s, setup 44.89s, import 733.62s, tests 406.02s, environment 1.67s)

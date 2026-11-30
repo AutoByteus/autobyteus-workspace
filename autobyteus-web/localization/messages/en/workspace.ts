@@ -369,6 +369,8 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.loading_video": "Loading video…",
   "workspace.components.conversation.segments.MediaSegment.play_audio": "Play audio",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "Loading audio…",
+  "workspace.components.progress.ToolActivityItem.note": "Note",
+  "workspace.components.progress.ToolActivityItem.interrupted_note": "Tool execution interrupted.",
 } satisfies TranslationCatalog;
 
 export default messages;

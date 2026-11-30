@@ -11,6 +11,9 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
  * that leaves the workspace root opens nothing, and external, `#heading` and root-absolute links and previews that are
  * not workspace files behave as before.
  */
+const phone = vi.hoisted(() => ({ on: false, openFile: vi.fn() }))
+vi.mock('~/utils/remoteAccess/mobileRuntime', () => ({ isMobileRemoteAccessRuntime: () => phone.on }))
+vi.mock('~/composables/mobile/useMobileNavigation', () => ({ useMobileNavigation: () => ({ openFile: phone.openFile }) }))
 vi.mock('~/components/conversation/segments/renderer/MermaidDiagram.vue', () => ({
   default: { name: 'MermaidDiagram', template: '<div></div>', props: ['content'] },
 }))
@@ -44,6 +47,8 @@ const click = (wrapper: VueWrapper, href: string): boolean => {
 const workspaceFile = { path: 'a/index.md', relativeResourceContext: { kind: 'workspace', workspaceId: 'ws-1' } }
 
 beforeEach(() => {
+  phone.on = false
+  phone.openFile.mockReset()
   pinia = createPinia()
   setActivePinia(pinia)
   useWindowNodeContextStore().bindNodeContext('node-1', 'http://node.example')
@@ -60,6 +65,20 @@ afterEach(() => {
 })
 
 describe('MarkdownPreviewer relative links', () => {
+  // autobyteus-654 L3 (REQ-L3): on the phone a relative link opens the file on the Files screen, not a desktop tab.
+  it('on the phone, opens the linked workspace file through the phone navigation; outside links still open nothing', () => {
+    phone.on = true
+    const wrapper = render(workspaceFile)
+    expect(click(wrapper, '../b/c.md#x')).toBe(true)
+    expect(phone.openFile).toHaveBeenCalledWith({ workspaceId: 'ws-1', path: 'b/c.md' })
+    click(wrapper, 'notes/today%20plan.md')
+    expect(phone.openFile).toHaveBeenLastCalledWith({ workspaceId: 'ws-1', path: 'a/notes/today plan.md' })
+    click(wrapper, '../../outside.md')
+    click(wrapper, '/etc/hosts')
+    expect(phone.openFile).toHaveBeenCalledTimes(2)
+    expect(openFilePreview).not.toHaveBeenCalled()
+  })
+
   it('opens a relative link, relative to the document and without its fragment, as a preview tab of the same workspace', () => {
     const wrapper = render(workspaceFile)
     expect(click(wrapper, '../b/c.md#x')).toBe(true)

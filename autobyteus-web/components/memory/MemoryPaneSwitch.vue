@@ -16,7 +16,7 @@
       <span v-else>{{ tab.label }}</span>
       <span
         v-if="tab.count !== undefined && tab.count !== null"
-        class="rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none"
+        class="rounded-full px-1.5 py-0.5 text-[0.6875rem] font-semibold leading-none"
         :class="selected === tab.id ? 'bg-gray-100 text-gray-600' : 'text-gray-500'"
         data-test="memory-pane-count"
       >{{ tab.count }}</span>

@@ -136,7 +136,7 @@ watch(() => [props.imported, folder.value?.folderPath, folder.value?.exists, fol
   } catch (cause: any) {
     if (mine !== generation) return;
     release();
-    workspaceError.value = cause?.message || 'Failed to read the folder.';
+    workspaceError.value = cause?.message || t('memory.semantic.read_folder_failed');
   }
 }, { immediate: true });
 

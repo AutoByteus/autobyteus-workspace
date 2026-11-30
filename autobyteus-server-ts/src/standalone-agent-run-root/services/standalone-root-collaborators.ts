@@ -46,7 +46,7 @@ export const standaloneRootCollaboratorPortFor = (
 export class StandaloneRootCollaborators {
   constructor(private readonly options: Readonly<{
     admission?: CollaboratorAdmission;
-    /** The run's own settings, as saved now; catalog copies snapshot them (REQ-004). */
+    /** The run's own settings, as saved now; catalog delegated runs snapshot them (REQ-004). */
     inheritedLaunch(): AgentLaunchConfiguration;
     agent: StandaloneRunAgent;
     /** What the run reaches by address step 2 (SR-059). */

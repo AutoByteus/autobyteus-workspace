@@ -34,7 +34,7 @@ export type MemberTaskCapability = Readonly<{
   root: RootExecutionIdentity;
   delegationSource(caller: CollaborationMemberExecutionIdentity): Promise<DelegationSource | DelegationRefusal>;
   /**
-   * The Task the caller works on: its copy's current Task (the root's `ownerOf` over its containment chain), or null
+   * The Task the caller works on: its delegated run's current Task (the root's `ownerOf` over its containment chain), or null
    * when it works on none. Throws `TASK_AGENT_RESOURCES_UNAVAILABLE` when that can't be told (damaged run data).
    */
   ownedTaskOf(caller: CollaborationMemberExecutionIdentity): TaskExecutionOwner | null;

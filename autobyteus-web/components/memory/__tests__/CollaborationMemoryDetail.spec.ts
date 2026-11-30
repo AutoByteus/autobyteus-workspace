@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import CollaborationMemoryDetail from '../CollaborationMemoryDetail.vue';
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 import type { CollaborationMemberMemoryTargetSummary, CollaborationMemoryGroup, CollaborationRunMemoryRow } from '~/types/memory';
 
 vi.mock('@iconify/vue', () => ({ Icon: { props: ['icon'], template: '<span :data-icon="icon" />' } }));
@@ -147,9 +148,22 @@ describe('CollaborationMemoryDetail', () => {
     expect(untitled.emitted('inspectMember')?.[0]?.[2]).toBeNull();
 
     await wrapper.findAll('button').find((button) => button.text() === 'Next')!.trigger('click');
-    await wrapper.findAll('button').find((button) => button.text() === 'Prev')!.trigger('click');
+    await wrapper.findAll('button').find((button) => button.text() === 'Previous')!.trigger('click');
     expect(wrapper.emitted('changePage')).toEqual([[3], [1]]);
     expect(wrapper.text()).toContain('Page 2 / 3');
+  });
+
+  it('autobyteus-654 B: zh-CN paging is localized', async () => {
+    await localizationRuntime.setPreference('zh-CN');
+    try {
+      const wrapper = mountDetail({ page: 2, totalPages: 3 });
+      const labels = wrapper.findAll('button').map((button) => button.text());
+      expect(labels).toEqual(expect.arrayContaining(['上一页', '下一页']));
+      expect(wrapper.text()).toContain('第 2 / 3 页');
+      expect(wrapper.text()).not.toMatch(/Prev|Next|Page /);
+    } finally {
+      await localizationRuntime.setPreference('en');
+    }
   });
 
   it('shows loading, error with retry and empty states', async () => {

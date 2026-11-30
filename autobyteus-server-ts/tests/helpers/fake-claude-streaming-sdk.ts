@@ -149,7 +149,6 @@ export class FakeClaudeStreamingSession implements ClaudeSdkStreamingSession {
 export type FakeClaudeSdkClient = {
   beginStreamingSession(input: { resolveOptions(): ClaudeSdkStreamingSessionOptions | Promise<ClaudeSdkStreamingSessionOptions> }): import("../../src/runtime-management/claude/client/claude-sdk-session-opening.js").ClaudeSdkSessionOpening;
   acquireStreamingSession: ReturnType<typeof vi.fn>;
-  getSessionMessages: ReturnType<typeof vi.fn>;
   listModels: ReturnType<typeof vi.fn>;
   sessions: Array<{ options: ClaudeSdkStreamingSessionOptions; session: FakeClaudeStreamingSession }>;
   /** Most recently opened fake process. */
@@ -199,7 +198,6 @@ export const createFakeClaudeSdkClient = (input: {
       input.onOpen?.(session, options);
       return session;
     }),
-    getSessionMessages: vi.fn(async () => null),
     listModels: vi.fn(async () => []),
     get current(): FakeClaudeStreamingSession {
       const last = sessions.at(-1);

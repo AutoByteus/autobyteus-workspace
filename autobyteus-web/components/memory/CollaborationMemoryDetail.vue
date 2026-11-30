@@ -62,9 +62,9 @@
     </div>
 
     <div v-if="totalPages > 1" class="flex items-center justify-center gap-4 text-xs text-gray-500">
-      <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="page <= 1" @click="$emit('changePage', page - 1)">Prev</button>
-      <span>Page {{ page }} / {{ totalPages }}</span>
-      <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="page >= totalPages" @click="$emit('changePage', page + 1)">Next</button>
+      <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="page <= 1" @click="$emit('changePage', page - 1)">{{ t('memory.pagination.previous') }}</button>
+      <span>{{ t('memory.pagination.page', { page, total: totalPages }) }}</span>
+      <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="page >= totalPages" @click="$emit('changePage', page + 1)">{{ t('memory.pagination.next') }}</button>
     </div>
   </div>
 </template>

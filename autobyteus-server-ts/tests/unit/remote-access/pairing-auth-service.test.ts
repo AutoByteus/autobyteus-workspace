@@ -28,8 +28,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   // A verified phone's last-seen is saved in the background (`markLastSeen`, by design). Removing the folder while that
-  // write runs fails with ENOTEMPTY (seen under the full suite's load), so wait for each service's write queue first.
-  await Promise.all(deviceServices.map((service) => (service as unknown as { writes: Promise<void> }).writes));
+  // write runs fails with ENOTEMPTY (seen under the full suite's load), so wait for each service's writes first.
+  await Promise.all(deviceServices.map((service) => service.settled()));
   deviceServices = [];
   await rm(tempDir, { recursive: true, force: true });
 });

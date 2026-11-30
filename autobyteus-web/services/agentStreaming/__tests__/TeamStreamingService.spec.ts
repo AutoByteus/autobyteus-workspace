@@ -531,3 +531,58 @@ describe('TeamStreamingService current AgentRun event dispatch', () => {
     expect(team.view.getChangeSequence()).toBe(0);
   });
 });
+
+// autobyteus-654 H3 (R-3, R-10): an invalid in-band snapshot on a ready stream needs recovery, as a gap does; any other
+// invalid message is logged and dropped.
+describe('TeamStreamingService: an invalid in-band snapshot', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const readyHarness = () => {
+    const harness = createHarness();
+    admitReady(harness.callbacks, harness.team);
+    expect(harness.service.isReady).toBe(true);
+    return harness;
+  };
+  const expectRecoveryRequired = (harness: ReturnType<typeof createHarness>) => {
+    expect(harness.service.isReopenRequired).toBe(true);
+    expect(harness.wsClient.disconnect).toHaveBeenCalledTimes(1);
+    expect(harness.recoveryRequired).toHaveBeenCalledWith({ kind: 'team_stream_recovery_required', rootTeamRunId });
+  };
+
+  it('a snapshot the view rejects (another root) enters reopen_required and asks for recovery', () => {
+    const harness = readyHarness();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    emit(harness.callbacks, 'TEAM_EXECUTION_VIEW_SNAPSHOT', { ...snapshotPayload(harness.team), root_team_run_id: 'foreign-root' });
+    expectRecoveryRequired(harness);
+    expect(error).toHaveBeenCalledWith('Rejected invalid Team snapshot; the Team stream needs recovery:', expect.anything());
+    error.mockRestore();
+  });
+
+  it('a snapshot that cannot be parsed (its raw type names a snapshot) enters reopen_required', () => {
+    const harness = readyHarness();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    emit(harness.callbacks, 'TEAM_EXECUTION_VIEW_SNAPSHOT', { root_team_run_id: rootTeamRunId, base_change_sequence: 'not a number' });
+    expectRecoveryRequired(harness);
+    error.mockRestore();
+  });
+
+  it('a snapshot in a wrong phase (before the connected root) enters reopen_required', () => {
+    const harness = createHarness();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    emit(harness.callbacks, 'TEAM_EXECUTION_VIEW_SNAPSHOT', snapshotPayload(harness.team));
+    expectRecoveryRequired(harness);
+    error.mockRestore();
+  });
+
+  it('any other invalid message, or one that is not JSON, is logged and dropped: the stream stays ready', () => {
+    const harness = readyHarness();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    emit(harness.callbacks, 'AGENT_STATUS', { change_sequence: 'x' });
+    harness.callbacks.get('onMessage')?.('{not json');
+    expect(harness.service.isReady).toBe(true);
+    expect(harness.service.isReopenRequired).toBe(false);
+    expect(harness.recoveryRequired).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith('Rejected invalid Team WebSocket message:', expect.anything());
+    error.mockRestore();
+  });
+});

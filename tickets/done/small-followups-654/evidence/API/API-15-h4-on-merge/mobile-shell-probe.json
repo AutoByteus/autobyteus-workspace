@@ -1,0 +1,224 @@
+{
+  "startedAt": "2026-11-30T20:44:28.312Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 60976,
+      "nodeId": "srv_5Mk5…",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 60977,
+      "nodeId": "srv_yDSc…",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_50d55eb1db51418f940596eff99d4294",
+    "writerRun": "release_notes_writer_651bab045999452da4d484cbb2cdcc2a",
+    "squadRun": "docs_review_team_ecfa7e6f3a9f41acad25c450fc32c940",
+    "reviewer": "release_notes_writer_a20f3375895d409a87e409b1ec406a4d",
+    "memberDelegated": "fact_checker_03637a7916f24cf3adf79aa70078ba2a",
+    "remoteAgentRun": "publisher_726d72cc040d43afa742fe3a7baa7ed7",
+    "remoteTeamRun": "studio_team_909233b1d81b41f8b711f3be8ba1f12c",
+    "plain": [
+      "fact_checker_db15edd67fab490c8143af81c45feadd",
+      "fact_checker_f2fa1ff438dd4e7ca4189ccad8801301",
+      "fact_checker_e213d651248b4b43b0029074684f4b7e"
+    ],
+    "org": "delivery_org_707c08460488434793b784cde1a2266f",
+    "orgPlanner": "release_notes_writer_0357967677ff4473a93aaf76cde3e83e",
+    "reviewOrg": "review_org_726df0ac9c55416da59332a9b46f08a8",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_0d763e17487049019366068c7ebb7b56",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_0ac4350d7c3e447d97bd94acaed3036d",
+    "deliveryLead": "fact_checker_67d906d199dd49e3b9ab6d077865772c",
+    "deliveryMate": "release_notes_writer_b03abd66e3e04d0580b250e4f66a26d7",
+    "leadDelegated": "changelog_helper_93b5407644154468a93be6bb272a653e",
+    "approver": "approver_c5720d7cdfc046339c6a72dd1543f02f",
+    "taskA": "launch-eee4c8-1",
+    "taskB": "launch-eee4c8-2"
+  },
+  "cases": {
+    "MSP-119": {
+      "result": "Pass",
+      "seconds": 6.5,
+      "teamRunId": "delivery_team_bea1c456c3ac4ac281fcf3c05637efeb",
+      "gap": {
+        "withheld": {
+          "type": "TURN_COMPLETED",
+          "seq": 34
+        },
+        "recoveredAfterMs": 37,
+        "gapSeen": true,
+        "failedAttempts": 0,
+        "replacementLink": 11
+      },
+      "after": {
+        "subtitle": "Idle · in Delivery Team",
+        "shown": true,
+        "recoveryNotice": 0,
+        "notDelivered": 0
+      },
+      "sentAfter": {
+        "shown": true,
+        "subtitle": "Idle · in Delivery Team",
+        "notDelivered": 0
+      },
+      "sends": [
+        11
+      ]
+    },
+    "MSP-120": {
+      "result": "Pass",
+      "seconds": 34.4,
+      "teamRunId": "delivery_team_f71b984359d94be98d331847b5e2b6e6",
+      "refusedReads": 5,
+      "sendable": true,
+      "noticeAfterMs": 10022,
+      "during": {
+        "notice": {
+          "certainty": "not_sent",
+          "text": "Your message was not sent: not connected to the node. It is back in the message box; send it again."
+        },
+        "draft": "PLAIN during-exhausted-kj90",
+        "shown": false
+      },
+      "failuresAtNotice": 5,
+      "noticeAfterGapMs": 15087,
+      "subtitle": "Idle · in Delivery Team",
+      "recovery": {
+        "withheld": {
+          "type": "AGENT_STATUS",
+          "seq": 20
+        },
+        "recoveredAfterMs": 31055,
+        "gapSeen": true,
+        "failedAttempts": 5,
+        "replacementLink": 13
+      },
+      "noticeAfterRecovery": 0,
+      "after": {
+        "subtitle": "Idle · in Delivery Team",
+        "shown": true
+      }
+    },
+    "MSP-654-1": {
+      "result": "Pass",
+      "seconds": 53.5,
+      "teamRunId": "delivery_team_541867482bee4529a26312e0e17e82b9",
+      "holdMs": 40000,
+      "failuresDuringTurn": 0,
+      "readsDuringTurn": 5,
+      "noticeDuringTurn": 0,
+      "replacedDuringTurn": false,
+      "subtitleDuringTurn": "Idle · in Delivery Team",
+      "recovery": {
+        "withheld": {
+          "type": "AGENT_STATUS",
+          "seq": 20
+        },
+        "recoveredAfterMs": 50055,
+        "gapSeen": true,
+        "failedAttempts": 0,
+        "replacementLink": 15
+      },
+      "replacedAfterEndMs": 9855,
+      "after": {
+        "notice": 0,
+        "anyRecoveryNotice": 0,
+        "subtitle": "Idle · in Delivery Team",
+        "marker": true,
+        "reply": true
+      }
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "MSP-120",
+      "line": "phone console: Failed to load resource: net::ERR_FAILED",
+      "known": true
+    },
+    {
+      "case": "MSP-120",
+      "line": "phone console: Failed to load resource: net::ERR_FAILED",
+      "known": true
+    },
+    {
+      "case": "MSP-120",
+      "line": "phone console: Failed to load resource: net::ERR_FAILED",
+      "known": true
+    },
+    {
+      "case": "MSP-120",
+      "line": "phone console: Failed to load resource: net::ERR_FAILED",
+      "known": true
+    },
+    {
+      "case": "MSP-120",
+      "line": "phone console: Failed to load resource: net::ERR_FAILED",
+      "known": true
+    }
+  ],
+  "failedRequests": [
+    {
+      "case": "MSP-120",
+      "label": "phone",
+      "url": "http://192.168.77.10:60976/graphql",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "case": "MSP-120",
+      "label": "phone",
+      "url": "http://192.168.77.10:60976/graphql",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "case": "MSP-120",
+      "label": "phone",
+      "url": "http://192.168.77.10:60976/graphql",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "case": "MSP-120",
+      "label": "phone",
+      "url": "http://192.168.77.10:60976/graphql",
+      "error": "net::ERR_FAILED"
+    },
+    {
+      "case": "MSP-120",
+      "label": "phone",
+      "url": "http://192.168.77.10:60976/graphql",
+      "error": "net::ERR_FAILED"
+    }
+  ],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-119": "Pass",
+      "MSP-120": "Pass",
+      "MSP-654-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T20:46:45.308Z"
+}

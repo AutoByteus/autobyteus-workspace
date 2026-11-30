@@ -91,4 +91,24 @@ describe('ToolActivityItem.vue', () => {
 
     expect(result.element.parentElement?.getAttribute('style')).toContain('display: none');
   });
+
+  // autobyteus-654 L7: a stopped call's "Tool execution interrupted." is a neutral note on the desktop card, not an error.
+  it('shows a stopped call\'s text as a neutral note, with no error section', () => {
+    const wrapper = mountItem({ status: 'interrupted', error: 'Tool execution interrupted.' })
+    expect(wrapper.get('[data-test="tool-activity-note-body"]').text()).toBe('Tool execution interrupted.')
+    expect(wrapper.get('[data-test="tool-activity-note"]').html()).not.toContain('red')
+    expect(wrapper.find('[data-test="tool-activity-error-toggle"]').exists()).toBe(false)
+  })
+
+  // CR-654-01: the note is in the window's language.
+  it('shows the stopped call\'s note in Chinese in a zh-CN window', async () => {
+    const { localizationRuntime } = await import('~/localization/runtime/localizationRuntime')
+    await localizationRuntime.setPreference('zh-CN')
+    try {
+      const wrapper = mountItem({ status: 'interrupted', error: 'interrupted' })
+      expect(wrapper.get('[data-test="tool-activity-note-body"]').text()).toBe('工具执行已中断。')
+    } finally {
+      await localizationRuntime.setPreference('en')
+    }
+  })
 });

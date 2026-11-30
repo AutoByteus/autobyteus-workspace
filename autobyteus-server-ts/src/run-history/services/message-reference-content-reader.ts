@@ -23,8 +23,7 @@ export class MessageReferenceContentError extends Error {
 export type ResolvedMessageReferenceContent = Readonly<{
   mimeType: string;
   path: string;
-  size: number;
-  modifiedMs: number;
+  stat: fs.Stats;
 }>;
 
 const required = (value: string, name: string): string => {
@@ -80,8 +79,7 @@ export class MessageReferenceContentReader {
     return Object.freeze({
       mimeType: String(lookupMime(filePath) || "text/plain"),
       path: filePath,
-      size: stat.size,
-      modifiedMs: stat.mtimeMs,
+      stat,
     });
   }
 }

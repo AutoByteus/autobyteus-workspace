@@ -8,6 +8,11 @@ export type AgentRunPreface = Readonly<{
   id: string;
   text: string;
   presentation: Readonly<{ senderId: string; content: string }>;
+  /**
+   * False when memory must not keep the text as its own notice row, because the conversation already shows the notice
+   * another way (the runtime hand-over's marker, autobyteus-654 I1). Absent: kept.
+   */
+  recordAsNotice?: boolean;
 }>;
 
 /** The dispatch a notice would ride on: a turn start, or input appended to the active turn. */

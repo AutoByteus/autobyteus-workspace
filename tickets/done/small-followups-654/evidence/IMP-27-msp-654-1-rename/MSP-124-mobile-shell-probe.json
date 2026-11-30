@@ -1,0 +1,140 @@
+{
+  "startedAt": "2026-11-30T20:40:51.800Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 60518,
+      "nodeId": "srv_cTpWj6ePjlxT3VOpkkoeROTTsjxYo3dV",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 60517,
+      "nodeId": "srv_Jm45SGSUue_a6M-NErlZ7MdXVIm54XDY",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_fcaa354d146b419ea0fdd1ab0e312cd8",
+    "writerRun": "release_notes_writer_d292857559384b45bc303e59c330e7f1",
+    "squadRun": "docs_review_team_66f0b5cdb038499894b2cb921edf37ee",
+    "reviewer": "release_notes_writer_08bdde937f1a423e81fb477e8cd08fba",
+    "memberDelegated": "fact_checker_59deeaf2f9c04badb8af4ea588cbfc02",
+    "remoteAgentRun": "publisher_5841a4b0e33248b2b1baf1ae289f1bf5",
+    "remoteTeamRun": "studio_team_ee98095be4524feb9faf28bf30704d04",
+    "plain": [
+      "fact_checker_c29d7a4cbe7e423688775a7db36af68e",
+      "fact_checker_1be4cee10a7f46468f6a8d7f80ca244e",
+      "fact_checker_604408b0539b47e1a90c35d21379bd6a"
+    ],
+    "org": "delivery_org_4f12ac89a6384ac29df553f3e8c06190",
+    "orgPlanner": "release_notes_writer_8aa3d639f40e43cf90c53837536759b1",
+    "reviewOrg": "review_org_7a8ec96a8c71421b8f6ea8411d137716",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_2e7cdef9ce9d46b0bc0fed1178fe5621",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_aa89cd84ba5c45779d4c9ce873b08ee7",
+    "deliveryLead": "fact_checker_84b54ec3efc7448a8b6ba2d68c672130",
+    "deliveryMate": "release_notes_writer_3f5890d50af149a2af06ca1ee8cd08ea",
+    "leadDelegated": "changelog_helper_968290978d6b436395df517b7903e24b",
+    "approver": "approver_f0f151a10628498d9cb2d4af12234de6",
+    "taskA": "launch-61eb62-1",
+    "taskB": "launch-61eb62-2"
+  },
+  "cases": {
+    "MSP-124": {
+      "result": "Pass",
+      "seconds": 4.1,
+      "alphaPicture": "/rest/files/images/52eb29a4-ae02-47bd-9319-95265cadffb9.png",
+      "betaPicture": "/rest/files/images/b2313028-2026-458f-a8a2-df90c6590728.png",
+      "ownRun": [
+        {
+          "state": "picture",
+          "label": "You",
+          "src": "blob:http://192.168.77.10:60517/cb4d8131-42e6-4fd2-8ff9-d558b5dcd182",
+          "drawn": true,
+          "icon": false
+        },
+        {
+          "state": "picture",
+          "label": "You",
+          "src": "blob:http://192.168.77.10:60517/cb4d8131-42e6-4fd2-8ff9-d558b5dcd182",
+          "drawn": true,
+          "icon": false
+        },
+        {
+          "state": "picture",
+          "label": "You",
+          "src": "blob:http://192.168.77.10:60517/cb4d8131-42e6-4fd2-8ff9-d558b5dcd182",
+          "drawn": true,
+          "icon": false
+        },
+        {
+          "state": "picture",
+          "label": "You",
+          "src": "blob:http://192.168.77.10:60517/cb4d8131-42e6-4fd2-8ff9-d558b5dcd182",
+          "drawn": true,
+          "icon": false
+        },
+        {
+          "state": "picture",
+          "label": "You",
+          "src": "blob:http://192.168.77.10:60517/cb4d8131-42e6-4fd2-8ff9-d558b5dcd182",
+          "drawn": true,
+          "icon": false
+        }
+      ],
+      "peerRun": {
+        "key": "agent:project_task_manager_fcaa354d146b419ea0fdd1ab0e312cd8/peer_agent:publisher_5841a4b0e33248b2b1baf1ae289f1bf5",
+        "rows": [
+          {
+            "state": "fallback",
+            "label": "You",
+            "src": null,
+            "drawn": false,
+            "icon": true
+          },
+          {
+            "state": "fallback",
+            "label": "You",
+            "src": null,
+            "drawn": false,
+            "icon": true
+          }
+        ],
+        "messageOnBeta": true
+      },
+      "pictureRequests": [
+        "/rest/files/images/52eb29a4-ae02-47bd-9319-95265cadffb9.png"
+      ],
+      "betaPictureRequested": false
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-124": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T20:41:31.708Z"
+}

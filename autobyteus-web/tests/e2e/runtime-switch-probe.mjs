@@ -12,6 +12,11 @@
 //         After a page reload the chat shows the earlier conversation (the native message and reply), the marker and the new
 //         agent's answer, and the settings show Antigravity with no pending hint.
 //
+// RSW-02  The reverse, to native AutoByteus (autobyteus-654 I1): an Antigravity run answers once; it is stopped and switched
+//         in its settings to AutoByteus and its model; the next message makes the switch. Live and after a page reload the
+//         chat shows exactly one "Agent runtime changed …" row and no hand-over preface row ("[System: runtime hand-over]"
+//         was stored by native ingest as a second notice before 654).
+//
 // Prerequisites: pnpm -C autobyteus-server-ts build; Google Chrome (--browser-executable or PLAYWRIGHT_CHROME_EXECUTABLE_PATH);
 //   ANTIGRAVITY_CLI_COMMAND = the absolute path of the scripted CLI (default: the repository's fixture).
 // Run: pnpm -C autobyteus-web test:e2e:runtime-switch   [--output-dir <dir>] [--keep]
@@ -83,6 +88,8 @@ const sel = (t) => `[data-test="${t}"]`
 /** A stand-in for LM Studio: the model list on GET, a streamed chat completion on POST. */
 const startFakeLmStudio = async () => {
   let calls = 0
+  /** Each chat request's user messages, joined, in order (RSW-02 checks the hand-over preface reached the native model). */
+  const userInputs = []
   const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       res.setHeader('content-type', 'application/json')
@@ -92,12 +99,14 @@ const startFakeLmStudio = async () => {
     let raw = ''
     for await (const chunk of req) raw += chunk
     const body = JSON.parse(raw); calls += 1
+    userInputs.push((body.messages ?? []).filter((m) => m.role === 'user')
+      .map((m) => (typeof m.content === 'string' ? m.content : JSON.stringify(m.content ?? null))).join('\n---\n'))
     const chunk = (delta, finish) => ({ id: `rsw-${calls}`, object: 'chat.completion.chunk', created: 1, model: body.model, choices: [{ index: 0, delta, finish_reason: finish }] })
     res.writeHead(200, { 'content-type': 'text/event-stream' })
     res.end(`data: ${JSON.stringify(chunk({ role: 'assistant', content: `NATIVE-REPLY-${calls}` }, null))}\n\ndata: ${JSON.stringify(chunk({}, 'stop'))}\n\ndata: [DONE]\n\n`)
   })
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-  return { origin: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); return new Promise((r) => server.close(r)) } }
+  return { origin: `http://127.0.0.1:${server.address().port}`, userInputs, close: () => { server.closeAllConnections(); return new Promise((r) => server.close(r)) } }
 }
 
 let ownedRoot, dataRoot, backend, frontend, browser, backendUrl, frontUrl, fake
@@ -223,6 +232,79 @@ const journey = async (page) => {
   return r
 }
 
+/** RSW-02: Antigravity → native AutoByteus; one marker row live and after a reload, no hand-over preface row. */
+const journeyToNative = async (page) => {
+  const r = {}
+  const nativeModel = (await gql('query($r:String){providerModelCatalogSnapshots(runtimeKind:$r){llmModels{modelIdentifier}}}', { r: NATIVE })).providerModelCatalogSnapshots
+    .flatMap((x) => x.llmModels.map((m) => m.modelIdentifier)).find((id) => id.startsWith('rsw-native:'))
+  assert(nativeModel, 'the native stand-in model is not offered')
+  const definitionId = (await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}', { input: { name: 'Switch Probe Agent Two', description: 'Runtime switch probe (to native).', role: 'assistant', instructions: 'Reply briefly.', category: 'runtime-e2e', toolNames: [] } })).createAgentDefinition.id
+  const workspace = path.join(ownedRoot, 'workspace-native'); await fs.mkdir(workspace, { recursive: true })
+  const created = (await gql('mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}', { input: { agentDefinitionId: definitionId, workspaceRootPath: workspace, llmModelIdentifier: AGY_MODEL, llmConfig: null, autoExecuteTools: true, runtimeKind: AGY } })).createAgentRun
+  assert(created.success, created.message)
+  const runId = created.runId; r.runId = runId
+  const open = async () => {
+    await page.goto(`${frontUrl}/chat?id=${runId}`, { waitUntil: 'domcontentloaded' })
+    await page.locator('[data-testid="agent-workspace-surface"]').waitFor({ timeout: 120000 }); await settle(page, 2500)
+  }
+  // 1. The Antigravity agent answers the first message.
+  await open()
+  await sendFromComposer(page, 'ECHO_INPUT AGY-UI-ONE')
+  await waitFor('the Antigravity reply in the chat', async () => /ECHO:.*AGY-UI-ONE/s.test(await pageText(page)), 120000, 1000)
+  step('RSW-02: the Antigravity agent answered in the chat')
+  // 2. Stopped; its settings switch it to AutoByteus and the native model; saved.
+  await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}', { id: runId })
+  await open()
+  await page.locator(sel('workspace-header-edit-config')).click()
+  const view = page.locator(sel('existing-run-settings')); await view.waitFor({ timeout: 60000 })
+  await waitFor('model editable', async () => (await view.locator(`${sel('existing-run-root-card')} ${sel('chat-model-trigger')}`).count()) > 0, 60000, 1000)
+  await view.locator(`${sel('existing-run-root-card')} ${sel('chat-model-trigger')}`).click()
+  await page.locator(sel('chat-model-menu')).first().waitFor()
+  await waitFor('the AutoByteus runtime row', async () => (await page.locator(sel(`chat-runtime-${NATIVE}`)).count()) > 0, 120000, 1000)
+  await page.locator(sel(`chat-runtime-${NATIVE}`)).hover(); await delay(500)
+  if (!(await page.locator(sel(`chat-model-list-${NATIVE}`)).isVisible().catch(() => false))) await page.locator(sel(`chat-runtime-${NATIVE}`)).click()
+  await page.locator(sel(`chat-model-list-${NATIVE}`)).waitFor({ timeout: 60000 })
+  const option = page.locator(sel(`chat-model-list-${NATIVE}`)).locator(sel(`chat-model-option-${nativeModel}`)).first()
+  await option.waitFor({ timeout: 60000 }); await option.scrollIntoViewIfNeeded().catch(() => {})
+  const list = await page.locator(sel(`chat-model-list-${NATIVE}`)).boundingBox(); const row = await page.locator(sel(`chat-runtime-${NATIVE}`)).boundingBox()
+  if (list && row && list.x > row.x) await page.mouse.move(list.x + 12, Math.min(Math.max(row.y + row.height / 2, list.y + 6), list.y + list.height - 6))
+  await option.click(); await settle(page, 800)
+  await page.locator(sel('save-existing-model-config')).click()
+  await waitFor('saved', async () => { const bar = await view.locator(sel('existing-run-save-bar')).innerText().catch(() => ''); return /\bSaved\b/.test(bar) && !/Unsaved|Saving/.test(bar) }, 60000, 500)
+  const pending = await readJson(path.join(runFolder(runId), 'run_metadata.json'))
+  r.pending = { runtimeKind: pending.runtimeKind, model: pending.llmModelIdentifier, pendingFrom: pending.pendingRuntimeSwitch?.from?.runtimeKind }
+  assert(pending.runtimeKind === NATIVE && pending.pendingRuntimeSwitch?.from?.runtimeKind === AGY, 'the server did not record the pending switch to AutoByteus', r.pending)
+  step('RSW-02: saved, the switch to AutoByteus is pending', r.pending)
+  // 3. The next message makes the switch: one marker row live, the native answer. The native model's input carries the
+  // hand-over preface (so the case reaches I1's path: the preface is sent, and must not be kept as a second row).
+  await open()
+  const requestsBefore = fake.userInputs.length
+  await sendFromComposer(page, 'NATIVE-AFTER-SWITCH please answer')
+  await waitFor('the marker and the native answer', async () => { const text = await pageText(page); return /Agent runtime changed from Antigravity/.test(text) && /NATIVE-REPLY-\d+/.test(text) }, 180000, 1000)
+  const switchInput = fake.userInputs.slice(requestsBefore).find((text) => text.includes('NATIVE-AFTER-SWITCH')) ?? ''
+  r.nativeInput = { prefaceSent: switchInput.includes('[System: runtime hand-over]'), head: switchInput.slice(0, 200) }
+  assert(r.nativeInput.prefaceSent, 'the native model\'s input did not carry the hand-over preface: the case would not reach I1', r.nativeInput)
+  const liveText = await pageText(page)
+  r.liveMarkerCount = (liveText.match(/Agent runtime changed from/g) ?? []).length
+  r.livePrefaceRows = (liveText.match(/\[System: runtime hand-over\]/g) ?? []).length
+  await shot(page, 'RSW-02-after-switch-live')
+  // 4. After a reload: the earlier conversation, exactly one marker row, no hand-over preface row (I1).
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.locator('[data-testid="agent-workspace-surface"]').waitFor({ timeout: 120000 })
+  const reloaded = await waitFor('the reloaded chat', async () => {
+    const text = await pageText(page)
+    return /AGY-UI-ONE/.test(text) && /Agent runtime changed from Antigravity/.test(text) && /NATIVE-AFTER-SWITCH/.test(text) && /NATIVE-REPLY-\d+/.test(text) ? text : null
+  }, 120000, 1000)
+  r.reloadedChat = reloaded.replace(/\s+/g, ' ').slice(0, 1600)
+  r.markerCount = (reloaded.match(/Agent runtime changed from/g) ?? []).length
+  r.prefaceRows = (reloaded.match(/\[System: runtime hand-over\]/g) ?? []).length
+  await shot(page, 'RSW-02-after-reload')
+  assert(r.liveMarkerCount === 1 && r.livePrefaceRows === 0, 'live: not exactly one marker, or a hand-over preface row', r)
+  assert(r.markerCount === 1 && r.prefaceRows === 0, 'after the reload: not exactly one marker, or a hand-over preface row (I1)', r)
+  step('RSW-02: one "Agent runtime changed" row live and after the reload, no preface row')
+  return r
+}
+
 let exitCode = 0
 try {
   assert(chrome && existsSync(chrome), 'Google Chrome not found (use --browser-executable)')
@@ -263,6 +345,15 @@ try {
     evidence.RSW01 = { result: 'Fail', error: error.message, details: error.details ?? null, ms: Date.now() - started }
   }
   console.log(`RSW-01 ${evidence.RSW01.result}${evidence.RSW01.error ? ` — ${evidence.RSW01.error}` : ''}`)
+  const started2 = Date.now()
+  try {
+    evidence.RSW02 = { result: 'Pass', details: await journeyToNative(page), ms: Date.now() - started2 }
+  } catch (error) {
+    exitCode = 1
+    await page.screenshot({ path: path.join(outDir, 'RSW-02-failure.png') }).catch(() => {})
+    evidence.RSW02 = { result: 'Fail', error: error.message, details: error.details ?? null, ms: Date.now() - started2 }
+  }
+  console.log(`RSW-02 ${evidence.RSW02.result}${evidence.RSW02.error ? ` — ${evidence.RSW02.error}` : ''}`)
   if (evidence.browserErrors.length) console.log(`  browser page errors: ${evidence.browserErrors.length} (see the evidence file)`)
 } catch (error) {
   exitCode = 1

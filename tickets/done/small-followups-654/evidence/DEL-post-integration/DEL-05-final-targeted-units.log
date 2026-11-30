@@ -1,0 +1,17 @@
+# Final state 87052bc3b1
+# autobyteus-ts: pnpm -C autobyteus-ts exec vitest run tests/unit/tools/file tests/unit/agent/input-processor
+ Test Files  12 passed (12)
+      Tests  109 passed (109)
+exit=0
+
+# server: tests/unit/{run-history,api,node-files,agent-execution/backends/claude,agent-memory,runtime-management} + tests/architecture
+ Test Files  213 passed (213)
+      Tests  1544 passed (1544)
+   Duration  200.10s (transform 8.41s, setup 5.03s, import 68.98s, tests 106.51s, environment 12ms)
+exit=0
+
+# web: services/{runOpen,agentStreaming,liveStreamLifecycle,runStatus}, runHistorySelectionActions, agentBackgroundTaskStore, components/{settings/nodes,progress}, useMarkdownSegments, tests/e2e/__tests__
+ Test Files  55 passed (55)
+      Tests  525 passed (525)
+   Duration  30.04s (transform 5.64s, setup 207.66s, collect 12.54s, tests 3.12s, environment 14.84s, prepare 8.93s)
+exit=0

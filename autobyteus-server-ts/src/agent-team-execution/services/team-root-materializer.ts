@@ -88,7 +88,7 @@ export const materializeTeamRoot = async (
     delegationSource: (caller) => requireActiveRoot().delegationSource({ identity: caller }),
     ownedTaskOf: (caller) => requireActiveRoot().ownedTaskOf({ identity: caller }),
   });
-  // DS-15 (SR-070): a delegated team run whose Task is closed takes no input, as base fenced a copy's every input.
+  // DS-15 (SR-070): a delegated team run whose Task is closed takes no input, as base fenced a delegated run's every input.
   const closedTasks = new ClosedTaskFence({ tree: input.delegationIndex, tasks: input.taskRecords });
   // The one live view of its members, coordinator and rules: the root, its TeamRun and the members' contexts read it.
   const membership = TeamRunMembership.ofTree(input.tree);

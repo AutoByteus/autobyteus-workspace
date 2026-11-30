@@ -9,10 +9,20 @@ import { resolveFileToolPath } from './workspace-path-utils.js';
 import { readMediaAsContextFile, type MediaReadContext } from './read-file-media.js';
 import type { ContextFile } from '../../agent/message/context-file.js';
 import { getMediaFileKindFromPath } from '../../utils/media-file-kind.js';
+import {
+  LINE_PATTERN,
+  READ_FILE_TEXT_LIMIT_BYTES,
+  describeSize,
+  formatLine,
+  isBinaryText,
+  readFilePrefix,
+  readLineRangeStreamed,
+} from './read-file-text.js';
 
 const DESCRIPTION = [
   'Reads content from a specified file. Supports optional 1-based inclusive line ranges via start_line/end_line.',
   'Each returned line is prefixed with its line number when include_line_numbers is true.',
+  'A text file over 2 MiB is read in parts with start_line/end_line; one call returns at most 2 MiB of text and says where to continue.',
   'Image, audio and video files (by extension) are attached for the model to see in the next turn instead of being returned as text; line ranges do not apply to them, a kind the current model cannot take is refused, and other binary files are refused.',
   "File paths use trusted-local semantics: absolute paths are used directly; relative paths require an explicit absolute base_dir and are never resolved from workspace, process, or shell cd state.",
   'Raises ValueError if a relative path is given without an absolute base_dir or if line range arguments are invalid.',
@@ -43,17 +53,6 @@ argumentSchema.addParameter(new ParameterDefinition({
 }));
 
 type AgentContextLike = { agentId: string; workspaceRootPath?: string | null } & MediaReadContext;
-
-const strictUtf8Decoder = new TextDecoder('utf-8', { fatal: true });
-
-function isValidUtf8(bytes: Uint8Array): boolean {
-  try {
-    strictUtf8Decoder.decode(bytes);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export async function readFile(
   context: AgentContextLike,
@@ -99,23 +98,50 @@ export async function readFile(
     throw new Error(`The file at resolved path ${finalPath} does not exist.`);
   }
 
+  const couldNotRead = (error: unknown) =>
+    new Error(`Could not read file at ${finalPath}: ${error instanceof Error ? error.message : String(error)}`);
+  const binary = () => new Error(
+    `The file '${finalPath}' is a binary file and cannot be read as text. read_file reads text files and image, audio and video files.`
+  );
+
+  // The size first (autobyteus-654 K1): a file over the limit is never loaded whole.
+  let size: number;
+  try {
+    size = (await fs.stat(finalPath)).size;
+  } catch (error) {
+    throw couldNotRead(error);
+  }
+  if (size > READ_FILE_TEXT_LIMIT_BYTES) {
+    let prefix: Uint8Array;
+    try {
+      prefix = await readFilePrefix(finalPath);
+    } catch (error) {
+      throw couldNotRead(error);
+    }
+    if (isBinaryText(prefix, true)) throw binary();
+    const hasRange = (startLine !== undefined && startLine !== null) || (endLine !== undefined && endLine !== null);
+    if (!hasRange) {
+      throw new Error(
+        `'${finalPath}' is ${describeSize(size)}, too large to read whole. ` +
+          'Read it in parts with start_line and end_line (for example start_line=1, end_line=2000).'
+      );
+    }
+    try {
+      return await readLineRangeStreamed(finalPath, { startLine: startLine ?? 1, endLine: endLine ?? null, includeLineNumbers });
+    } catch (error) {
+      throw (error as NodeJS.ErrnoException | undefined)?.code ? couldNotRead(error) : error;
+    }
+  }
+
   let fileBytes: Buffer;
   try {
     fileBytes = await fs.readFile(finalPath);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Could not read file at ${finalPath}: ${message}`);
+    throw couldNotRead(error);
   }
-  // Binary (DEC-007): a NUL byte AND bytes that are not valid UTF-8. Text with stray NULs (for example build logs) is
-  // valid UTF-8 and reads as before; files without a NUL byte are never refused.
-  if (fileBytes.includes(0) && !isValidUtf8(fileBytes)) {
-    throw new Error(
-      `The file '${finalPath}' is a binary file and cannot be read as text. read_file reads text files and image, audio and video files.`
-    );
-  }
+  if (isBinaryText(fileBytes, false)) throw binary();
 
-  const fileContents = fileBytes.toString('utf8');
-  const lines = fileContents.match(/.*(?:\n|$)/g) ?? [];
+  const lines = fileBytes.toString('utf8').match(LINE_PATTERN) ?? [];
   const selected: string[] = [];
   let lineNo = 0;
 
@@ -131,13 +157,7 @@ export async function readFile(
       break;
     }
 
-    if (includeLineNumbers) {
-      const hasNewline = line.endsWith('\n');
-      const lineText = hasNewline ? line.slice(0, -1) : line;
-      selected.push(`${lineNo}: ${lineText}${hasNewline ? '\n' : ''}`);
-    } else {
-      selected.push(line);
-    }
+    selected.push(formatLine(lineNo, line, includeLineNumbers));
   }
 
   return selected.join('');

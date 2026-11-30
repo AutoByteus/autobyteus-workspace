@@ -27,7 +27,7 @@ export type CollaboratorLaunchBase =
   | Readonly<{ kind: "inherited"; launch: AgentLaunchConfiguration }>
   | Readonly<{ kind: "defaults_only"; workspaceRootPath: string; autoExecuteTools: boolean }>;
 
-/** The base with another folder, so a copy's launches (and their usability check) resolve for the folder it runs in. */
+/** The base with another folder, so a delegated run's launches (and their usability check) resolve for the folder it runs in. */
 export const baseInFolder = (base: CollaboratorLaunchBase, workspaceRootPath: string): CollaboratorLaunchBase =>
   base.kind === "inherited"
     ? Object.freeze({ kind: "inherited", launch: Object.freeze({ ...base.launch, workspaceRootPath }) })
@@ -40,7 +40,7 @@ export const baseInFolder = (base: CollaboratorLaunchBase, workspaceRootPath: st
 export interface CollaboratorRootPort {
   /** Application-owned runs are excluded from `@` and from the catalog. */
   readonly isApplicationBound: boolean;
-  /** The launch base for new collaborator entries and catalog copies. */
+  /** The launch base for new collaborator entries and catalog delegated runs. */
   launchBase(): CollaboratorLaunchBase;
   /**
    * The viewer's own definition: never listed, mentioned or brought in. A Team root's own Team;

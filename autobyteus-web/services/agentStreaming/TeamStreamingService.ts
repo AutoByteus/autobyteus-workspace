@@ -60,6 +60,11 @@ export interface TeamStreamingServiceOptions {
 
 export interface TeamInterruptGenerationTarget { agentRunId: string }
 
+/** The `type` a raw frame names, read without validating the rest (null when it is not JSON). */
+const rawMessageType = (raw: string): unknown => {
+  try { return (JSON.parse(raw) as { type?: unknown } | null)?.type ?? null; } catch { return null; }
+};
+
 export class TeamStreamingService {
   private readonly wsClient: IWebSocketClient;
   private readonly wsEndpoint: string;
@@ -252,11 +257,26 @@ export class TeamStreamingService {
     return agentRunId;
   }
 
+  /**
+   * An invalid message is logged and dropped, except an invalid snapshot on a stream past its candidate readiness (one
+   * that cannot be parsed, comes in a wrong phase, names another base or the view rejects): the view can no longer be
+   * trusted, so the stream needs recovery, as after a gap (autobyteus-654 H3, R-3, R-10).
+   */
   private handleMessage = (raw: string): void => {
     if (!this.teamContext || !this.teamRunId || this.isReopenRequired) return;
-    try { this.dispatchMessage(parseTeamStreamServerMessage(raw), this.teamContext); }
-    catch (error) {
+    let type: unknown = null;
+    try {
+      const message = parseTeamStreamServerMessage(raw);
+      type = message.type;
+      this.dispatchMessage(message, this.teamContext);
+    } catch (error) {
+      type ??= rawMessageType(raw);
       if (this.candidateReadiness) this.failCandidate(error);
+      else if (type === 'TEAM_EXECUTION_VIEW_SNAPSHOT') {
+        console.error('Rejected invalid Team snapshot; the Team stream needs recovery:', error);
+        this.enterReopenRequired(true);
+        return;
+      }
       console.error('Rejected invalid Team WebSocket message:', error);
     }
   };

@@ -55,3 +55,14 @@ describe('useMarkdownSegments image resources', () => {
     expect(html).toContain('/tmp/fenced.csv')
   })
 })
+
+// autobyteus-654 L8 (DEC-001): text an agent or person wrote reads exactly as written; nothing turns "(c)" into ©,
+// "--" into a dash or straight quotes into curly ones.
+describe('useMarkdownSegments: no typographer', () => {
+  it('renders (c) (r) (tm) +- ... -- --- and straight quotes unchanged', () => {
+    const { parsedSegments } = useMarkdownSegments('Keep (c) (r) (tm) +- ... -- --- \'x\' "y" as written.')
+    const html = parsedSegments.value.map((segment) => segment.content).join('')
+    expect(html).toContain('<p>Keep (c) (r) (tm) +- ... -- --- \'x\' "y" as written.</p>')
+    for (const rewritten of ['©', '®', '™', '±', '…', '–', '—', '‘', '’', '“', '”']) expect(html).not.toContain(rewritten)
+  })
+})

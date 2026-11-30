@@ -1,0 +1,18 @@
+# IMP-15 K2 server setting descriptions localized: component spec, cross-package catalog spec, localization specs, audits, typecheck
+# command: (cd autobyteus-web && pnpm exec vitest run components/settings/__tests__/ServerSettingsManager.spec.ts tests/integration/server-setting-descriptions-catalog.integration.test.ts localization; pnpm guard:localization-boundary; pnpm audit:localization-literals; pnpm typecheck)
+# commit: d2aa7ee8a4 + uncommitted K2 change
+# environment: macOS 26.5.2, node v22.23.1, jsdom; the catalog spec imports the server's ServerSettingsService
+# date: 2026-11-30T07:38:58Z
+## the catalogs were generated from the running service's 39 predefined settings (key and text); zh-CN translated with the glossary's terms
+ ✓ components/settings/__tests__/ServerSettingsManager.spec.ts > ServerSettingsManager > shows setting descriptions in zh-CN by key, the custom label for a custom setting, and the server text otherwise 19ms
+ ✓ tests/integration/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the English catalog holds exactly the server's predefined settings, with the server's text 1ms
+ ✓ tests/integration/server-setting-descriptions-catalog.integration.test.ts > server setting descriptions: the server and the web catalogs > the Chinese catalog names the same settings, each with its own text 2ms
+ Test Files  21 passed (21)
+      Tests  69 passed (69)
+## guard:localization-boundary:
+[guard:localization-boundary] Passed.
+## audit:localization-literals: exit 0, "[audit:localization-literals] Passed with zero unresolved findings."
+## typecheck:
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

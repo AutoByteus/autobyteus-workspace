@@ -13,7 +13,7 @@
         data-testid="notification-row-summary"
         @click="expanded = !expanded"
       >
-        <span class="block truncate text-[13px] font-medium leading-5" :class="row.state === 'handled' && !showNewDot ? 'text-gray-500' : 'text-gray-900'" :title="name" data-testid="notification-row-name">
+        <span class="block truncate text-[0.8125rem] font-medium leading-5" :class="row.state === 'handled' && !showNewDot ? 'text-gray-500' : 'text-gray-900'" :title="name" data-testid="notification-row-name">
           <span v-if="showNewDot" class="sr-only">{{ $t('settings.notifications.new') }}: </span>{{ name }}
         </span>
         <span class="flex items-center gap-x-1.5 text-xs leading-5 text-gray-500" :class="row.state === 'handled' ? 'flex-nowrap' : 'flex-wrap'" data-testid="notification-row-change">
@@ -138,7 +138,7 @@ const handledTo = computed(() => props.row.kind === 'app'
   ? props.row.handledVersion ?? props.row.version
   : shown(props.row, props.row.handledRevision ?? props.row.latestRevision))
 /** Revisions are mono; versions (the app, a runtime) are plain. */
-const revisionClass = computed(() => props.row.kind === 'app' || props.row.kind === 'agent_runtime' ? '' : 'font-mono text-[11px]')
+const revisionClass = computed(() => props.row.kind === 'app' || props.row.kind === 'agent_runtime' ? '' : 'font-mono text-[0.6875rem]')
 /** An automatic update has applied this source, runtime (REQ-008) or the app (autobyteus-356). */
 const autoUpdated = computed(() => props.row.state === 'handled' && props.row.outcome === 'AUTO_UPDATED')
 const showNewDot = computed(() => (props.row.state !== 'handled' || autoUpdated.value) && (props.row.unread || center.isNew(props.row.id)))

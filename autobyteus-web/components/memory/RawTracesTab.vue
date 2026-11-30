@@ -49,7 +49,7 @@
           <span>{{ trace.scope === 'run' ? $t('memory.components.memory.RawTracesTab.run_scope') : `#${trace.seq}` }}</span>
         </div>
         <div class="mt-2 text-sm text-gray-800 whitespace-pre-wrap">
-          {{ trace.content || '(no content)' }}
+          {{ trace.content || t('memory.components.memory.RawTracesTab.no_content') }}
         </div>
         <div v-if="trace.toolName" class="mt-2 text-xs text-gray-500">
           <span class="font-semibold">{{ $t('memory.components.memory.RawTracesTab.tool') }}</span> {{ trace.toolName }}
@@ -63,12 +63,12 @@
           <pre class="mt-1 rounded-md bg-gray-50 p-2 text-xs text-gray-600 overflow-auto">{{ formatJson(trace.toolResult) }}</pre>
         </div>
         <div v-if="trace.toolError" class="mt-2 text-xs text-red-600">
-          Error: {{ trace.toolError }}
+          {{ t('memory.components.memory.RawTracesTab.error', { error: trace.toolError }) }}
         </div>
         <div v-if="trace.media" class="mt-2 text-xs text-gray-500">
-          <span v-if="trace.media.images?.length">Images: {{ trace.media.images.length }}</span>
-          <span v-if="trace.media.audio?.length" class="ml-2">Audio: {{ trace.media.audio.length }}</span>
-          <span v-if="trace.media.video?.length" class="ml-2">Video: {{ trace.media.video.length }}</span>
+          <span v-if="trace.media.images?.length">{{ t('memory.components.memory.RawTracesTab.images', { count: trace.media.images.length }) }}</span>
+          <span v-if="trace.media.audio?.length" class="ml-2">{{ t('memory.components.memory.RawTracesTab.audio', { count: trace.media.audio.length }) }}</span>
+          <span v-if="trace.media.video?.length" class="ml-2">{{ t('memory.components.memory.RawTracesTab.video', { count: trace.media.video.length }) }}</span>
         </div>
       </div>
     </div>

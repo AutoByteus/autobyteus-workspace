@@ -76,6 +76,8 @@ export class RuntimeHandoverNoticeService implements AgentRunPlatformNoticeSourc
       id,
       text,
       presentation: Object.freeze({ senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID, content: state.marker.markerText }),
+      // The marker is this notice's one row; the text the model reads is not kept as a second one (autobyteus-654 I1).
+      recordAsNotice: false,
     });
   }
 

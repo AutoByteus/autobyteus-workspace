@@ -1,0 +1,499 @@
+{
+  "startedAt": "2026-11-30T08:57:54.383Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 51869,
+      "nodeId": "srv_l0adE7h0demvNKZCYpEOprlYttBjRvml",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 51870,
+      "nodeId": "srv_ClFSPNZxieeGj6-o0TU0hHwzovCm9Rd5",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "eta": {
+      "port": 53432,
+      "nodeId": "srv_5pfVv280OCNW09vRJRiuWDodIHL994vy",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_8bbed110becd4ebd8f7a8f67d0bc9086",
+    "writerRun": "release_notes_writer_06c3d2c7086047659ea80d6b0c97e3e8",
+    "squadRun": "docs_review_team_dee4e260109a492584cf438d7f37973b",
+    "reviewer": "release_notes_writer_ed9be10dfa9949dfa2af367c241e9bbc",
+    "memberDelegated": "fact_checker_08051d1e4fae4efbbcd19024396dda16",
+    "remoteAgentRun": "publisher_302209bd139642088e305cb37ed350bb",
+    "remoteTeamRun": "studio_team_a8d1991b441942e0892c1582730c19c8",
+    "plain": [
+      "fact_checker_e390173a0809488d9bf2ff429569783c",
+      "fact_checker_9706b5ef610d400b9c2061e58e537fb7",
+      "fact_checker_3a0c400993874c43abc68a347c56b3dc"
+    ],
+    "org": "delivery_org_29d1fae293f84374a51415fa35e94334",
+    "orgPlanner": "release_notes_writer_12f7d6716c724d47be60794ddb9a3097",
+    "reviewOrg": "review_org_6465dd5b6b7648e8acfc1834d2036e54",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_0a5e3b58c11c427796db8009b27e6315",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_e7a206d2d3c3451dbc1246b20e7f5a89",
+    "deliveryLead": "fact_checker_c18aba1717fa4acd88abed926ae98ee5",
+    "deliveryMate": "release_notes_writer_417435df49a846feb6d7b27cd68c8ce6",
+    "leadDelegated": "changelog_helper_ed4ef9d509be47aa8be2647dbbacdbbe",
+    "approver": "approver_259694549c34424a8139d604b9c44f4c",
+    "taskA": "launch-4dab40-1",
+    "taskB": "launch-4dab40-2"
+  },
+  "cases": {
+    "MSP-17": {
+      "result": "Pass",
+      "seconds": 5.8,
+      "orgRunId": "delivery_org_476d41ed2f4c46f783b41727902be1bb",
+      "task": {
+        "address": "/changelog_helper",
+        "agentRunId": "changelog_helper_1dbec5ba04c84f4c838e3bf4e7f4bd8b",
+        "teamRunId": null
+      },
+      "echoed": true,
+      "terminated": true,
+      "taskKey": "org:delivery_org_476d41ed2f4c46f783b41727902be1bb/agent:changelog_helper_1dbec5ba04c84f4c838e3bf4e7f4bd8b",
+      "before": {
+        "links": 1,
+        "composer": 1,
+        "status": 0
+      },
+      "after": {
+        "status": 0,
+        "composer": 0,
+        "urlChanged": true,
+        "nodeFile": "/private/tmp/mobile-shell-probe-zeUDPx/alpha/outside-426/old-notes.txt",
+        "viewer": 1,
+        "text": true
+      },
+      "backToList": {
+        "backs": [
+          {
+            "step": 0,
+            "count": 1,
+            "enabled": true,
+            "screen": "open",
+            "query": "?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_476d41ed2f4c46f783b41727902be1bb&mode=history&memberAddress=/changelog_helper&agentRunId=changelog_helper_1dbec5ba04c84f4c838e3bf4e7f4bd8b&screen=run"
+          }
+        ],
+        "list": 1
+      }
+    },
+    "MSP-65": {
+      "result": "Pass",
+      "seconds": 3,
+      "orgRunId": "delivery_org_f06d7410769446d1a519843219b77173",
+      "live": {
+        "open": true,
+        "subject": "plannerRunning · in Delivery Org",
+        "status": "Running · in Delivery Org",
+        "runtime": "Antigravity CLI",
+        "model": "Gemini test",
+        "runtimeDisabled": true,
+        "saveDisabled": true,
+        "stop": {
+          "label": "Stop run",
+          "title": "Stop run",
+          "text": ""
+        },
+        "error": null
+      },
+      "stopped": {
+        "open": true,
+        "subject": "plannerStopped · in Delivery Org",
+        "status": "Stopped · in Delivery Org",
+        "runtime": "Antigravity CLI",
+        "model": "Gemini test",
+        "runtimeDisabled": false,
+        "saveDisabled": true,
+        "stop": null,
+        "error": null
+      },
+      "url": "/mobile/?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_f06d7410769446d1a519843219b77173&mode=active&memberAddress=/planner&screen=settings",
+      "nodeAfterStop": false
+    },
+    "MSP-82": {
+      "result": "Fail",
+      "seconds": 62.6,
+      "error": "The message \"MSP-82-org-member-start\" did not start a turn (a lost send)",
+      "details": {
+        "marker": "MSP-82-org-member-start",
+        "at": "2026-11-30T08:58:51.882Z",
+        "button": "Stop generation",
+        "draft": "",
+        "frames": [
+          {
+            "at": 74,
+            "link": 16,
+            "dir": "up",
+            "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+            "type": "SEND_MESSAGE",
+            "commandType": null,
+            "commandId": "3902d232-e503-427c-a956-46613bf1fd8b",
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": "release_notes_writer_32fba62d773b4a158a98091e8d48e53c",
+            "messageId": "58eda6eb-1938-4acf-a6a2-ee0e9191353d",
+            "seq": null
+          },
+          {
+            "at": 78,
+            "link": 16,
+            "dir": "down",
+            "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+            "type": "ROOT_EXECUTION_VIEW_SNAPSHOT",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": null,
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 79,
+            "link": 16,
+            "dir": "down",
+            "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+            "type": "RUN_TREE_SNAPSHOT",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": null,
+            "messageId": null,
+            "seq": 1
+          },
+          {
+            "at": 294,
+            "link": 2,
+            "dir": "down",
+            "url": "/ws/run-status",
+            "type": "RUN_STATUS_CHANGED",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": "initializing",
+            "agentRunId": null,
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 297,
+            "link": 2,
+            "dir": "down",
+            "url": "/ws/run-status",
+            "type": "RUN_STATUS_CHANGED",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": "running",
+            "agentRunId": null,
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 330,
+            "link": 16,
+            "dir": "node",
+            "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+            "type": "AGENT_COMMAND_ACK",
+            "commandType": "SEND_MESSAGE",
+            "commandId": "3902d232-e503-427c-a956-46613bf1fd8b",
+            "state": "accepted",
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": "release_notes_writer_32fba62d773b4a158a98091e8d48e53c",
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 330,
+            "link": 16,
+            "dir": "down",
+            "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+            "type": "AGENT_COMMAND_ACK",
+            "commandType": "SEND_MESSAGE",
+            "commandId": "3902d232-e503-427c-a956-46613bf1fd8b",
+            "state": "accepted",
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": "release_notes_writer_32fba62d773b4a158a98091e8d48e53c",
+            "messageId": null,
+            "seq": null
+          }
+        ],
+        "sends": 1,
+        "sendStalls": [
+          {
+            "marker": "MSP-82-org-member-start",
+            "at": "2026-11-30T08:58:51.882Z",
+            "button": "Stop generation",
+            "draft": "",
+            "frames": [
+              {
+                "at": 74,
+                "link": 16,
+                "dir": "up",
+                "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+                "type": "SEND_MESSAGE",
+                "commandType": null,
+                "commandId": "3902d232-e503-427c-a956-46613bf1fd8b",
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": "release_notes_writer_32fba62d773b4a158a98091e8d48e53c",
+                "messageId": "58eda6eb-1938-4acf-a6a2-ee0e9191353d",
+                "seq": null
+              },
+              {
+                "at": 78,
+                "link": 16,
+                "dir": "down",
+                "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+                "type": "ROOT_EXECUTION_VIEW_SNAPSHOT",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": null,
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 79,
+                "link": 16,
+                "dir": "down",
+                "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+                "type": "RUN_TREE_SNAPSHOT",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": null,
+                "messageId": null,
+                "seq": 1
+              },
+              {
+                "at": 294,
+                "link": 2,
+                "dir": "down",
+                "url": "/ws/run-status",
+                "type": "RUN_STATUS_CHANGED",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": "initializing",
+                "agentRunId": null,
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 297,
+                "link": 2,
+                "dir": "down",
+                "url": "/ws/run-status",
+                "type": "RUN_STATUS_CHANGED",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": "running",
+                "agentRunId": null,
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 330,
+                "link": 16,
+                "dir": "node",
+                "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+                "type": "AGENT_COMMAND_ACK",
+                "commandType": "SEND_MESSAGE",
+                "commandId": "3902d232-e503-427c-a956-46613bf1fd8b",
+                "state": "accepted",
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": "release_notes_writer_32fba62d773b4a158a98091e8d48e53c",
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 330,
+                "link": 16,
+                "dir": "down",
+                "url": "/ws/agent-org/delivery_org_a316f998c38846e3a617fa2b124b503f",
+                "type": "AGENT_COMMAND_ACK",
+                "commandType": "SEND_MESSAGE",
+                "commandId": "3902d232-e503-427c-a956-46613bf1fd8b",
+                "state": "accepted",
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": "release_notes_writer_32fba62d773b4a158a98091e8d48e53c",
+                "messageId": null,
+                "seq": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "MSP-87": {
+      "result": "Fail",
+      "seconds": 64.8,
+      "error": "Timed out waiting for Send enabled",
+      "details": null
+    },
+    "MSP-121": {
+      "result": "Pass",
+      "seconds": 21.9,
+      "peerDefinitionId": "publisher",
+      "pickedUpBy": "the folder watcher",
+      "alphaPicture": "/rest/definition-avatars/agent/publisher?v=9d37f1c22167",
+      "phone": {
+        "key": "agent:project_task_manager_8bbed110becd4ebd8f7a8f67d0bc9086/peer_agent:publisher_302209bd139642088e305cb37ed350bb",
+        "state": "fallback",
+        "kind": "agent",
+        "src": null
+      },
+      "desktop": {
+        "state": "fallback",
+        "kind": "agent",
+        "src": null,
+        "text": [
+          "beta-node",
+          "P",
+          "publisher"
+        ],
+        "matchedBy": "run id"
+      }
+    },
+    "MSP-58": {
+      "result": "Pass",
+      "seconds": 29.2,
+      "root": {
+        "kind": "org",
+        "rootId": "org_org_397c_a7ae4d694225493ab81ad5dca94d9f8c",
+        "worker": "worker_org_397c_a2e9385268984da9a699349a7e74db14"
+      },
+      "rootRowStatus": {
+        "listed while stopped": [
+          "offline",
+          "offline",
+          "offline",
+          "offline"
+        ],
+        "after a child command": [
+          "offline",
+          "offline",
+          "offline",
+          "offline",
+          "offline",
+          "offline",
+          "offline",
+          "offline",
+          "offline",
+          "offline"
+        ]
+      },
+      "rootActiveAfterOpen": false,
+      "workerTopLevelRows": [],
+      "markerInWorkerRun": true,
+      "rootActiveAfterChild": false,
+      "workerTopLevelRowsAfterOpen": [],
+      "ownRows": [
+        {
+          "key": "mobile-run-row-org:org_org_397c_a7ae4d694225493ab81ad5dca94d9f8c",
+          "name": "Org org 397c"
+        },
+        {
+          "key": "mobile-run-row-org:org_org_397c_a7ae4d694225493ab81ad5dca94d9f8c/org_agent:org_org_397c_a7ae4d694225493ab81ad5dca94d9f8c:manager_org_397c_fb095381a5294499ab881e445b19cbb1",
+          "name": "manager"
+        },
+        {
+          "key": "mobile-run-row-org:org_org_397c_a7ae4d694225493ab81ad5dca94d9f8c/agent:worker_org_397c_a2e9385268984da9a699349a7e74db14",
+          "name": "worker org 397c"
+        }
+      ],
+      "rootStartedOnOwnMember": true
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "stoppedDelegatorRoots": {
+    "agent": {
+      "rootId": "manager_agent_d2e8_cf6db82a91c3495aa3417519bcc7fff8",
+      "worker": "worker_agent_d2e8_88cac04c77a9483eaf4f4511c96dd1bd"
+    },
+    "team": {
+      "rootId": "team_team_daeb_559ef360ca1f4161ae313c3847c4812c",
+      "worker": "worker_team_daeb_eaf72e6f4434462591b18b544a6e626b"
+    },
+    "org": {
+      "rootId": "org_org_397c_a7ae4d694225493ab81ad5dca94d9f8c",
+      "worker": "worker_org_397c_a2e9385268984da9a699349a7e74db14"
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-17": "Pass",
+      "MSP-65": "Pass",
+      "MSP-82": "Fail",
+      "MSP-87": "Fail",
+      "MSP-121": "Pass",
+      "MSP-58": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T09:02:38.444Z"
+}

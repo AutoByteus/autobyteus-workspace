@@ -16,16 +16,22 @@ export type UserFileContent = Readonly<{
   mimeType: string;
   /** The resolved path the route checked; read here, from the requested offset. */
   path: string;
-  /** Length in bytes and modification time, from the route's `stat`: together the file's version. */
-  size: number;
-  modifiedMs: number;
+  /** The route's `stat` of that path: its length, and with its times and inode the file's version. */
+  stat: UserFileStat;
 }>;
+
+/** What a file's version is made of (a `fs.Stats` has it). */
+export type UserFileStat = Readonly<Pick<fs.Stats, "size" | "mtimeMs" | "ctimeMs" | "ino">>;
 
 type ByteRange = Readonly<{ start: number; end: number }>;
 
-/** The file's version: its size and modification time, so a rewrite changes it. Strong: the bytes are the file's. */
-const versionOf = (content: Readonly<{ size: number; modifiedMs: number }>): string =>
-  `"${content.size}-${Math.floor(content.modifiedMs)}"`;
+/**
+ * The file's version: its size, modification and change times (full milliseconds) and inode, so a rewrite changes it,
+ * a same-size one within the same second too (its change time, or its inode when it was replaced). Strong: the bytes
+ * are the file's.
+ */
+const versionOf = (stat: UserFileStat): string =>
+  `"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-${stat.ino}"`;
 
 const opaqueTag = (tag: string): string => tag.trim().replace(/^W\//, "");
 
@@ -69,7 +75,7 @@ export const sendUserFile = (reply: FastifyReply, content: UserFileContent, requ
   reply.header("Content-Security-Policy", USER_FILE_SANDBOX);
   reply.header("X-Content-Type-Options", "nosniff");
   reply.type(content.mimeType);
-  const version = versionOf(content);
+  const version = versionOf(content.stat);
   reply.header("Accept-Ranges", "bytes");
   reply.header("ETag", version);
   // Revalidate before every reuse (a 304 when unchanged, the new bytes when rewritten), so no cache shows an old copy
@@ -77,16 +83,16 @@ export const sendUserFile = (reply: FastifyReply, content: UserFileContent, requ
   if (!reply.hasHeader("cache-control")) reply.header("Cache-Control", "no-cache");
   if (matchesNoneMatch(request.headers["if-none-match"], version)) return reply.code(304).send();
 
-  const range = requestedRange(request, content.size, version);
+  const range = requestedRange(request, content.stat.size, version);
   if (range === "unsatisfiable") {
-    reply.header("Content-Range", `bytes */${content.size}`);
+    reply.header("Content-Range", `bytes */${content.stat.size}`);
     return reply.code(416).send();
   }
   if (range === null) {
-    reply.header("Content-Length", String(content.size));
+    reply.header("Content-Length", String(content.stat.size));
     return reply.send(fs.createReadStream(content.path));
   }
-  reply.header("Content-Range", `bytes ${range.start}-${range.end}/${content.size}`);
+  reply.header("Content-Range", `bytes ${range.start}-${range.end}/${content.stat.size}`);
   reply.header("Content-Length", String(range.end - range.start + 1));
   return reply.code(206).send(fs.createReadStream(content.path, { start: range.start, end: range.end }));
 };

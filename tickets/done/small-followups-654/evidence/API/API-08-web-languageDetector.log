@@ -1,0 +1,72 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ ❯ utils/highlighting/__tests__/languageDetector.spec.ts (38 tests | 38 skipped) 10011ms
+   ↓ languageDetector (autobyteus-642 D-4) > config/app.yaml: Monaco yaml
+   ↓ languageDetector (autobyteus-642 D-4) > config/app.yml: Monaco yaml
+   ↓ languageDetector (autobyteus-642 D-4) > Cargo.toml: Monaco ini
+   ↓ languageDetector (autobyteus-642 D-4) > scripts/build.sh: Monaco shell
+   ↓ languageDetector (autobyteus-642 D-4) > scripts/env.bash: Monaco shell
+   ↓ languageDetector (autobyteus-642 D-4) > scripts/rc.zsh: Monaco shell
+   ↓ languageDetector (autobyteus-642 D-4) > cmd/main.go: Monaco go
+   ↓ languageDetector (autobyteus-642 D-4) > src/lib.rs: Monaco rust
+   ↓ languageDetector (autobyteus-642 D-4) > src/App.java: Monaco java
+   ↓ languageDetector (autobyteus-642 D-4) > pom.xml: Monaco xml
+   ↓ languageDetector (autobyteus-642 D-4) > settings.ini: Monaco ini
+   ↓ languageDetector (autobyteus-642 D-4) > Dockerfile: Monaco dockerfile
+   ↓ languageDetector (autobyteus-642 D-4) > web/index.html: Monaco html
+   ↓ languageDetector (autobyteus-642 D-4) > web/App.vue: Monaco html
+   ↓ languageDetector (autobyteus-642 D-4) > app/main.py keeps Monaco python
+   ↓ languageDetector (autobyteus-642 D-4) > src/index.ts keeps Monaco typescript
+   ↓ languageDetector (autobyteus-642 D-4) > package.json keeps Monaco json
+   ↓ languageDetector (autobyteus-642 D-4) > README.md keeps Monaco markdown
+   ↓ languageDetector (autobyteus-642 D-4) > notes.txt is plain text
+   ↓ languageDetector (autobyteus-642 D-4) > Makefile is plain text
+   ↓ languageDetector (autobyteus-642 D-4) > archive.tar.gz is plain text
+   ↓ languageDetector (autobyteus-642 D-4) > .env is plain text
+   ↓ languageDetector (autobyteus-642 D-4) > src/dockerfile.md.bak is plain text
+   ↓ languageDetector (autobyteus-642 D-4) > matches by the file name, not a folder, and ignores case
+   ↓ languageDetector (autobyteus-642 D-4) > config/app.yaml is highlighted by Monaco (its yaml grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > config/app.yml is highlighted by Monaco (its yaml grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > Cargo.toml is highlighted by Monaco (its ini grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > scripts/build.sh is highlighted by Monaco (its shell grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > scripts/env.bash is highlighted by Monaco (its shell grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > scripts/rc.zsh is highlighted by Monaco (its shell grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > cmd/main.go is highlighted by Monaco (its go grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > src/lib.rs is highlighted by Monaco (its rust grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > src/App.java is highlighted by Monaco (its java grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > pom.xml is highlighted by Monaco (its xml grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > settings.ini is highlighted by Monaco (its ini grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > Dockerfile is highlighted by Monaco (its dockerfile grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > web/index.html is highlighted by Monaco (its html grammar gives several token kinds)
+   ↓ languageDetector (autobyteus-642 D-4) > web/App.vue is highlighted by Monaco (its html grammar gives several token kinds)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  utils/highlighting/__tests__/languageDetector.spec.ts [ utils/highlighting/__tests__/languageDetector.spec.ts ]
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ utils/highlighting/__tests__/languageDetector.spec.ts:37:1
+     35| let monaco: MonacoApi;
+     36| 
+     37| beforeAll(async () => {
+       | ^
+     38|   // Monaco's theme service reads the OS colour scheme; jsdom has no m…
+     39|   window.matchMedia = (() => ({ matches: false, addEventListener() {},…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  38 skipped (38)
+   Start at  14:40:20
+   Duration  12.67s (transform 5.87s, setup 321ms, collect 218ms, tests 10.01s, environment 1.29s, prepare 150ms)
+

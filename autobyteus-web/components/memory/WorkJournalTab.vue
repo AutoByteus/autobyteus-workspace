@@ -44,11 +44,11 @@
             >
               <span class="flex items-center gap-1.5">
                 <span class="min-w-0 truncate font-mono text-xs font-semibold text-gray-800">{{ item.name }}</span>
-                <span v-if="item.open" class="flex-shrink-0 rounded-full bg-emerald-50 px-1.5 text-[10px] font-semibold text-emerald-700">{{ $t('memory.journal.active') }}</span>
+                <span v-if="item.open" class="flex-shrink-0 rounded-full bg-emerald-50 px-1.5 text-[0.625rem] font-semibold text-emerald-700">{{ $t('memory.journal.active') }}</span>
               </span>
-              <span class="mt-0.5 block text-[11px] text-gray-500">{{ dayRange(item) }}</span>
-              <span class="block text-[11px] text-gray-500">{{ $t('memory.journal.file_size', { lines: item.lines.toLocaleString(resolvedLocale), size: formatSize(item.sizeKb) }) }}</span>
-              <span v-if="matchCount(item.name)" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700" data-test="work-journal-file-marker">
+              <span class="mt-0.5 block text-[0.6875rem] text-gray-500">{{ dayRange(item) }}</span>
+              <span class="block text-[0.6875rem] text-gray-500">{{ $t('memory.journal.file_size', { lines: item.lines.toLocaleString(resolvedLocale), size: formatSize(item.sizeKb) }) }}</span>
+              <span v-if="matchCount(item.name)" class="mt-1 inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-amber-700" data-test="work-journal-file-marker">
                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />{{ $t('memory.journal.matched_in_file', { count: matchCount(item.name) }) }}
               </span>
             </button>
@@ -73,7 +73,7 @@
               >
                 <option v-for="item in store.files" :key="item.name" :value="item.name">{{ item.name }}{{ item.open ? ` (${$t('memory.journal.active')})` : '' }}</option>
               </MemoryPicker>
-              <p class="text-[11px] text-gray-500">{{ $t('memory.journal.file_size', { lines: store.current.lines.toLocaleString(resolvedLocale), size: formatSize(store.current.sizeKb) }) }} · {{ dayRange(store.current) }}</p>
+              <p class="text-[0.6875rem] text-gray-500">{{ $t('memory.journal.file_size', { lines: store.current.lines.toLocaleString(resolvedLocale), size: formatSize(store.current.sizeKb) }) }} · {{ dayRange(store.current) }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <MemoryPicker id="work-journal-day" size="xs" :label="$t('memory.journal.jump_to_day')" :value="''" data-test="work-journal-day" @change="jumpToDay($event)">
@@ -106,7 +106,7 @@
             </button>
           </div>
 
-          <div class="flex flex-col gap-1 border-t border-gray-100 px-3 py-2 text-[11px] text-gray-500 md:flex-row md:items-center md:justify-between">
+          <div class="flex flex-col gap-1 border-t border-gray-100 px-3 py-2 text-[0.6875rem] text-gray-500 md:flex-row md:items-center md:justify-between">
             <span data-test="work-journal-range">{{ $t('memory.journal.showing', { from: store.from.toLocaleString(resolvedLocale), to: store.to.toLocaleString(resolvedLocale), total: store.current.lines.toLocaleString(resolvedLocale) }) }}</span>
             <span v-if="store.current.lines > 5000">{{ $t('memory.journal.large_file') }}</span>
           </div>

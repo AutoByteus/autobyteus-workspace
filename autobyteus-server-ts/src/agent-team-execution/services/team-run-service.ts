@@ -69,7 +69,7 @@ export interface CreateTeamRunInput {
   applicationBinding?: { applicationId: string; bindingId: string } | null;
   /** A delegated Team run (local or a peer's, autobyteus-247): the back-link to its delegator, kept on the tree. */
   delegatedFrom?: DelegatedFrom;
-  /** A delegated Team run's origin (only with `delegatedFrom`): only a Team definition's copy follows that definition. */
+  /** A delegated Team run's origin (only with `delegatedFrom`): only a delegated run of a Team definition follows that definition. */
   copiedFrom?: TeamRunCopiedFrom;
   /** A Team mounted in an Org (org-teams-follow-definition): its container back-link, kept on the tree. Not with `delegatedFrom`. */
   containedIn?: ContainedIn;

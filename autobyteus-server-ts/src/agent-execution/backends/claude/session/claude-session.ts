@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import {
   logger,
-  nowTimestampSeconds,
   type ClaudeSessionEvent,
 } from "../claude-runtime-shared.js";
 import { resolveClaudeStreamChunkSessionId } from "../claude-runtime-message-normalizers.js";
@@ -34,7 +33,6 @@ import {
 import { ClaudeSessionProcess, type ClaudeSessionProcessOpened } from "./claude-session-process.js";
 import {
   buildClaudeUserMessage,
-  describeClaudeUserMessageText,
   hasClaudeUserMessageContent,
 } from "./claude-user-message-builder.js";
 import { CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../../domain/system-task-notification-senders.js";
@@ -234,11 +232,6 @@ export class ClaudeSession {
     if (!registration.accepted) {
       return registration;
     }
-    this.dependencies.sessionMessageCache.appendMessage(this.sessionId, {
-      role: "user",
-      content: describeClaudeUserMessageText(message),
-      createdAt: nowTimestampSeconds(),
-    });
     try {
       await this.process.ensureOpen();
       const carryOver = this.taskRegistry.peekCarryOver();
@@ -514,14 +507,6 @@ export class ClaudeSession {
         params: { turnId, sessionId: this.sessionId },
       });
       return;
-    }
-    const assistantOutput = textProjector?.getAssistantOutput() ?? "";
-    if (assistantOutput.length > 0) {
-      this.dependencies.sessionMessageCache.appendMessage(this.sessionId, {
-        role: "assistant",
-        content: assistantOutput,
-        createdAt: nowTimestampSeconds(),
-      });
     }
     this.runContext.runtimeContext.hasCompletedTurn = true;
     this.emitRuntimeEvent({

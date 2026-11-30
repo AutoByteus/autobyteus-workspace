@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { selectTreeRunFromHistory, openTeamMemberRunFromHistory } from '../runHistorySelectionActions';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { selectTreeRunFromHistory, openTeamMemberRunFromHistory, TEAM_RECOVERY_OPEN_WAIT_MS } from '../runHistorySelectionActions';
+import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
 
 const {
@@ -169,6 +171,91 @@ describe('runHistorySelectionActions failed Team stream recovery', () => {
     expect(store.error).toBeNull();
     expect(store.selectedTeamRunId).toBe('team-recovery');
     expect(store.selectedTeamMemberAddress).toBe('/member-a');
+  });
+});
+
+// autobyteus-654 H2 (R-3, R-9): a member open that meets a recovery commit (feedback `retry`) retries once on the
+// committed context, after the recovery ends; an exhausted recovery or 30 s shows today's message.
+describe('openTeamMemberRunFromHistory around a Team recovery commit', () => {
+  const committedOpen = async (input: any) => {
+    const result = {
+      disposition: 'committed', teamRunId: 'team-recovery', focusedAgentRunId: 'run-a', focusedMemberAddress: '/member-a',
+      resumeConfig: { teamRunId: 'team-recovery', isActive: true, executionTree: {} },
+    };
+    input.onCommitted(result);
+    return result;
+  };
+  const changed = () => new Error('TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED: Team activity changed.');
+  let releaseOwner: () => void = () => undefined;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+    setActivePinia(createPinia());
+    releaseOwner = useTeamStreamRecoveryStore().registerOwner();
+    isReopenRequiredMock.mockReturnValue(true);
+  });
+  afterEach(() => {
+    releaseOwner();
+    vi.useRealTimers();
+  });
+
+  it('a recovery that commits within 30 s: one retry after its end focuses the linked member', async () => {
+    const recovery = useTeamStreamRecoveryStore();
+    recovery.publishRequired('team-recovery');
+    recovery.setProgress('team-recovery', 'recovering');
+    reopenMock.mockRejectedValueOnce(changed()).mockImplementationOnce(committedOpen);
+    const store = buildStore();
+    const opening = openTeamMemberRunFromHistory(store, 'team-recovery', 'run-a');
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(reopenMock).toHaveBeenCalledTimes(1);
+    expect(store.openingRun).toBe(true);
+    recovery.clear('team-recovery'); // the commit
+    await expect(opening).resolves.toMatchObject({ disposition: 'committed' });
+    expect(reopenMock).toHaveBeenCalledTimes(2);
+    expect(store.selectedTeamMemberAddress).toBe('/member-a');
+    expect(store.openingRun).toBe(false);
+  });
+
+  it('no recovery under way: the retry runs at once', async () => {
+    reopenMock.mockRejectedValueOnce(new Error('TEAM_STREAM_SNAPSHOT_BASE_MISMATCH: Expected 3, received 4.')).mockImplementationOnce(committedOpen);
+    await expect(openTeamMemberRunFromHistory(buildStore(), 'team-recovery', 'run-a')).resolves.toMatchObject({ disposition: 'committed' });
+    expect(reopenMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('an exhausted recovery during the click shows the message within one tick, with no retry', async () => {
+    const recovery = useTeamStreamRecoveryStore();
+    recovery.publishRequired('team-recovery');
+    reopenMock.mockRejectedValue(changed());
+    const store = buildStore();
+    const opening = openTeamMemberRunFromHistory(store, 'team-recovery', 'run-a').catch((error: Error) => error);
+    await vi.advanceTimersByTimeAsync(1_000);
+    recovery.setProgress('team-recovery', 'exhausted');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await opening).toMatchObject({ message: expect.stringContaining('TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED') });
+    expect(reopenMock).toHaveBeenCalledTimes(1);
+    expect(store.openingRun).toBe(false);
+  });
+
+  it('a recovery that does not end within 30 s shows the message; nothing loads for ever', async () => {
+    useTeamStreamRecoveryStore().publishRequired('team-recovery');
+    reopenMock.mockRejectedValue(changed());
+    const store = buildStore();
+    const opening = openTeamMemberRunFromHistory(store, 'team-recovery', 'run-a').catch((error: Error) => error);
+    await vi.advanceTimersByTimeAsync(TEAM_RECOVERY_OPEN_WAIT_MS - 1);
+    expect(store.openingRun).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await opening).toBeInstanceOf(Error);
+    expect(reopenMock).toHaveBeenCalledTimes(1);
+    expect(store.openingRun).toBe(false);
+  });
+
+  it('a refusal that is not a recovery commit (wait, or any other) is not retried', async () => {
+    reopenMock.mockRejectedValueOnce(new Error('TEAM_STREAM_RECOVERY_WAIT: still working'));
+    await expect(openTeamMemberRunFromHistory(buildStore(), 'team-recovery', 'run-a')).rejects.toThrow('TEAM_STREAM_RECOVERY_WAIT');
+    reopenMock.mockRejectedValueOnce(new Error('network down'));
+    await expect(openTeamMemberRunFromHistory(buildStore(), 'team-recovery', 'run-a')).rejects.toThrow('network down');
+    expect(reopenMock).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -42,11 +42,11 @@
         </div>
 
         <form @submit.prevent="handleAdd">
-          <label for="skill-source-input" class="mb-2 block text-[13px] font-medium text-slate-700">{{ t('skills.sources.addSource') }}</label>
+          <label for="skill-source-input" class="mb-2 block text-[0.8125rem] font-medium text-slate-700">{{ t('skills.sources.addSource') }}</label>
           <div class="input-group flex gap-2">
             <input id="skill-source-input" ref="inputRef" v-model="newPath" :disabled="busy" type="text" autocomplete="off" spellcheck="false"
               aria-describedby="skill-source-hint"
-              class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 font-mono text-[13px] text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50 disabled:text-slate-400"
+              class="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 font-mono text-[0.8125rem] text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-50 disabled:text-slate-400"
               :placeholder="t('skills.sources.inputPlaceholder')" />
             <button v-if="pickerEligible" type="button" class="browse btn-secondary-sm" :disabled="busy || picking" @click="browse">
               {{ t('skills.sources.browse') }}

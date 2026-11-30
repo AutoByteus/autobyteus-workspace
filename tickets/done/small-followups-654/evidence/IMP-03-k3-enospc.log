@@ -1,0 +1,9 @@
+# IMP-03 K3 full disk named: Project Task local context files unit suite
+# command: (cd autobyteus-server-ts && pnpm exec vitest run tests/unit/projects/project-task-local-context-files.test.ts)
+# commit: 31e33041a6 + uncommitted K3 change
+# environment: macOS 26.5.2, node v22.23.1, temp app data; ENOSPC injected on fs.copyFile
+# date: 2026-11-30T06:18:11Z
+ ✓ tests/unit/projects/project-task-local-context-files.test.ts > Project Task local context files > removes this call's copies and names the path when a copy fails after validation (R-3) 28ms
+ ✓ tests/unit/projects/project-task-local-context-files.test.ts > Project Task local context files > 654-K3: a copy that fails on a full disk (ENOSPC) says so, and removes this call's copies 36ms
+ Test Files  1 passed (1)
+      Tests  19 passed (19)

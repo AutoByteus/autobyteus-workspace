@@ -17,16 +17,16 @@ export type ConfiguredAgentExecutionSpec = Readonly<{
 export type ConfiguredAgentActivationMode = "fresh" | "restore";
 
 /**
- * What a stopped member's next activation runs with, as the copy's effective launch or the saved member says (autobyteus-348):
+ * What a stopped member's next activation runs with, as the delegated run's effective launch or the saved member says (autobyteus-348):
  * the agent runtime, model and settings (DEC-005 and the runtime), the session ID and the pending switch. A node of a Team,
- * Org or copy satisfies it as it is.
+ * Org or delegated run satisfies it as it is.
  */
 export type ConfiguredAgentSelection = Readonly<
   Pick<ConfiguredAgentExecutionSpec, "runtimeKind" | "llmModelIdentifier" | "llmConfig" | "platformAgentRunId" | "pendingRuntimeSwitch">
 >;
 
 /**
- * User control of one retained agent execution of a delegated copy (DS-001,
+ * User control of one retained agent execution of a delegated run (DS-001,
  * DS-002): whether it is stopped, a fence that holds its activation, a restorable forced stop
  * (input stays open, so the next message restores it), and the selection swap for its next activation.
  */

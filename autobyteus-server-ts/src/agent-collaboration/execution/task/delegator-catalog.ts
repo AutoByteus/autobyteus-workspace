@@ -11,10 +11,10 @@ import { runReferenceOf } from "./task-execution-resource-port.js";
 import type { LocalDelegationPlacement } from "./task-delegation.js";
 
 /**
- * A delegated run's catalog copy at an address its own catalog does not offer (autobyteus-461 CR-461-041): the catalog
- * copy its delegator's agent would get at that address, with its delegator's launch base and launch notes, as base
- * answered a hosted copy from its host's catalog. One hop; never the run's own definition (it never delegates to
- * itself, U7); `null` for a run no Task names or an address its delegator has no catalog copy at.
+ * What a delegated run gets at an address its own catalog does not offer (autobyteus-461 CR-461-041): the catalog
+ * delegated run its delegator's agent would get at that address, with its delegator's launch base and launch notes, as base
+ * answered a hosted delegated run from its host's catalog. One hop; never the run's own definition (it never delegates to
+ * itself, U7); `null` for a run no Task names or an address its delegator has no catalog delegated run at.
  */
 export class DelegatorCatalog {
   constructor(private readonly dependencies: Readonly<{

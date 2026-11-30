@@ -1,0 +1,22 @@
+== node specs
+ ✓ components/settings/nodes/__tests__/NodeChangeDialog.spec.ts (7 tests) 37ms
+ ✓ components/settings/nodes/__tests__/AddNodePanel.spec.ts (3 tests) 48ms
+ ✓ components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts (9 tests) 121ms
+ ✓ components/settings/nodes/__tests__/NodeServerUpdate.spec.ts (13 tests) 134ms
+ ✓ components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts (18 tests) 308ms
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (19 tests) 352ms
+ Test Files  6 passed (6)
+      Tests  69 passed (69)
+== pnpm guard:web-boundary
+[guard:web-boundary] Passed.
+== pnpm guard:localization-boundary
+[guard:localization-boundary] Passed.
+== pnpm audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+== pnpm typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 42.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

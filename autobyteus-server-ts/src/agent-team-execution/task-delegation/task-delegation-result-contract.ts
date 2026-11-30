@@ -4,14 +4,14 @@ const NonBlankTaskResultStringSchema = z.string().trim().min(1);
 const LaunchNotesSchema = z.array(NonBlankTaskResultStringSchema).min(1);
 
 /**
- * The `delegate_task` result. Success names the copy for what it is: an Agent copy by its
- * `target_agent_run_id`; a Team copy by its `target_team_run_id` and its coordinator's
+ * The `delegate_task` result. Success names the delegated run for what it is: a delegated Agent run by its
+ * `target_agent_run_id`; a delegated Team run by its `target_team_run_id` and its coordinator's
  * `target_team_coordinator_agent_run_id`. `task_id` is present only when the delegation created a Task
  * with no Project. `node` is present only when the task agent runs on a peer node (the peer's name here);
  * `files_sent` only when reference files were copied to that node (autobyteus-587 RF-6).
- * `launch_notes` is present only when the new copy's configured launch layer could not
+ * `launch_notes` is present only when the new delegated run's configured launch layer could not
  * be used and a fallback was taken (one note per skipped layer). Failure (`delegated: false`) carries the
- * reason and no copy ID.
+ * reason and no run ID.
  */
 export const DelegateTaskResultSchema = z.union([
   z.strictObject({

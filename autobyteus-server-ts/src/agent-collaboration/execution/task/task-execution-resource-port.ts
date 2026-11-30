@@ -95,7 +95,7 @@ export interface TaskExecutionResourcePort {
   /** A Task's identity by its ID (a task agent's own Task, when it delegates part of its work; autobyteus-32 D1). */
   describeTask(taskId: string): Promise<DelegatedTaskIdentityView>;
   /**
-   * Where a new local copy of this Project's Task runs: its first linked folder, or `null` when it has none (the copy
+   * Where a new local delegated run of this Project's Task runs: its first linked folder, or `null` when it has none (the delegated run
    * inherits). Rejects `TASK_PROJECT_FOLDER_UNAVAILABLE` when that link is not an existing folder on this node.
    */
   projectFolderForNewDelegatedRun(projectId: string): Promise<string | null>;
@@ -110,33 +110,33 @@ export interface TaskExecutionResourcePort {
   /** Rejects TASK_AGENT_RESOURCES_UNAVAILABLE while any Task's resource data is unreadable. */
   assertResourceDataReadable(): void;
   /**
-   * Read-only, advisory reactivation eligibility of a copy's current assignment: its Task exists and is
+   * Read-only, advisory reactivation eligibility of a delegated run's current assignment: its Task exists and is
    * not DONE or CANCELLED, `requestedBy` is the entry's assigner and the assignment started. When the
-   * current Task is closed but an earlier Task of the copy was reopened, the refusal names the current
-   * Task and points to `delegate_task` with the copy's ID. Rejects with a coded error (one of
+   * current Task is closed but an earlier Task of the delegated run was reopened, the refusal names the current
+   * Task and points to `delegate_task` with the delegated run's ID. Rejects with a coded error (one of
    * TASK_REACTIVATION_REJECTION_CODES).
    */
   assertReopenable(input: TaskExecutionReopenInput): Promise<void>;
   /**
-   * Reopens that one entry under the copy's and then the Task's ordering (DONE or CANCELLED is entirely
+   * Reopens that one entry under the delegated run's and then the Task's ordering (DONE or CANCELLED is entirely
    * before or after), re-validating every condition. Never writes the Task status. `reopened: false`
    * when the entry was already open.
    */
   reopenAssignment(input: TaskExecutionReopenInput): Promise<TaskExecutionReopenResult>;
   /**
-   * Read-only, advisory eligibility of assigning Task `taskId` to an existing copy (run before any
+   * Read-only, advisory eligibility of assigning Task `taskId` to an existing delegated run (run before any
    * runtime step): all Task resource data readable; the Task exists, is unique and is not DONE or
-   * CANCELLED; the copy's current entry is an `assigned` entry made by `requestedBy` (it may hold other open
-   * Tasks); some entry of the copy ever started; and `taskId` is not its closed current Task. A run no Task names any
+   * CANCELLED; the delegated run's current entry is an `assigned` entry made by `requestedBy` (it may hold other open
+   * Tasks); some entry of the delegated run ever started; and `taskId` is not its closed current Task. A run no Task names any
    * more is assignable by the delegator its own file names, `ownDelegatorAgentRunId` (SR-072 F-24). Rejects with a
    * coded error.
    */
   assertAssignable(input: Readonly<{ execution: TaskExecutionReference; requestedBy: string; taskId: string; ownDelegatorAgentRunId?: string }>): Promise<void>;
-  /** The agent-facing references of the copy's open Tasks other than `exceptTaskId`, oldest first (for the given-Task message). */
+  /** The agent-facing references of the delegated run's open Tasks other than `exceptTaskId`, oldest first (for the given-Task message). */
   openTaskReferencesOf(execution: TaskExecutionReference, exceptTaskId: string): Promise<string[]>;
   /**
-   * The commit: re-checks every eligibility condition under the copy's and then the Task's ordering
-   * and appends the copy's new `starting` assignment entry to the Task (earlier entries are kept).
+   * The commit: re-checks every eligibility condition under the delegated run's and then the Task's ordering
+   * and appends the delegated run's new `starting` assignment entry to the Task (earlier entries are kept).
    */
   assignExistingTaskExecution(input: ExistingTaskExecutionAssignInput): Promise<void>;
 }

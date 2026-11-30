@@ -1,0 +1,23 @@
+# IMP-12 D PT-E2E-017 live badge clear: timed from the change, 1 quiet run + 5 runs under load
+# command: env -i HOME=<mktemp> PATH=... node autobyteus-web/tests/e2e/projects-feature-probe.mjs --skip-server-build --output-dir=/tmp/654-d/<run>; load: 26 x 'yes > /dev/null' on 10 cores plus other sessions' work
+# commit: 4459b8d2e4 + the uncommitted PT-E2E-017 instrumentation (server dist built at d4d42fa9b5 + L5)
+# environment: macOS 26.5.2, node v22.23.1, Chrome headless, disposable nodes and nuxt dev; isolated HOME
+# date: 2026-11-30T07:26:07Z
+## per run: probe result, PT-E2E-017 result, times in ms after the change was sent (node answered / /ws/projects frame naming the Task / badge gone), page loads and feed sockets closed meanwhile, task-list requests
+quiet-1: probe Pass (failed: none); PT-E2E-017 Pass; answered 34 / frame [38] / cleared 39; loads []; socketsClosed []; refreshes 0
+load-1: probe Pass (failed: none); PT-E2E-017 Pass; answered 76 / frame [83] / cleared 92; loads []; socketsClosed []; refreshes 0
+load-2: probe Pass (failed: none); PT-E2E-017 Pass; answered 42 / frame [48] / cleared 50; loads []; socketsClosed []; refreshes 0
+load-3: probe Fail (failed: ['PT-E2E-008']); PT-E2E-017 Pass; answered 29 / frame [29] / cleared 32; loads []; socketsClosed []; refreshes 0
+load-4: probe Pass (failed: none); PT-E2E-017 Pass; answered 32 / frame [33] / cleared 36; loads []; socketsClosed []; refreshes 0
+load-5: probe Pass (failed: none); PT-E2E-017 Pass; answered 83 / frame [84] / cleared 87; loads []; socketsClosed []; refreshes 0
+## load average at the end of each run:
+load-1 exit 0 416s load={ 419.81 355.17 229.66 }
+load-2 exit 0 354s load={ 445.93 417.22 303.20 }
+load-3 exit 1 339s load={ 447.13 431.47 346.92 }
+load-4 exit 0 283s load={ 341.15 382.27 349.01 }
+load-5 exit 0 335s load={ 338.79 353.69 345.60 }
+done
+## load-3's other failure: PT-E2E-008 'Error does not auto-dismiss' (outside D; follow-up FU-002)
+## conclusion: under a load average of 340-450 (FU-004 saw ~26) the live update reaches the board in 29-83 ms and the badge clears in 32-92 ms, against the 10 s wait;
+## neither the product (late update) nor the wait is the cause. The one path that could make it late is the feed socket closing (reconnect backoff up to 10 s);
+## the case now records the timings, page loads and socket closes, so a future failure names its cause. The wait stays 10 s.

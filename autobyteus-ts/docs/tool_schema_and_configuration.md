@@ -144,9 +144,18 @@ files `start_line`/`end_line` are refused with a message saying the file was
 not loaded, `include_line_numbers` is ignored, an
 empty file is refused, and a kind the current model's capability marks
 `unsupported` is refused with a message saying the file was not loaded
-(`unknown` loads). The same path contract and denied paths apply. Any other
-file is read once; it is refused as binary (PDF, Office documents, archives,
-executables) when it contains a NUL byte and is not valid UTF-8. Otherwise those
+(`unknown` loads). The same path contract and denied paths apply. A text file
+is checked by its size first (autobyteus-654): one call returns at most 2 MiB of
+text (`READ_FILE_TEXT_LIMIT_BYTES`, `src/tools/file/read-file-text.ts`). A whole
+read of a larger file is refused with a message that says to read it in parts
+with `start_line` and `end_line`; a line range of a larger file is read as a
+stream, never loaded whole, and stops at the limit with the line to continue
+from (`[read_file stopped after line N at 2 MiB; continue with start_line=N+1]`),
+and a single selected line longer than the limit is refused. Lines keep their
+own terminator, so `\r\n` reads back as `\r\n`. A text file within the limit
+is read once. A file is refused as binary (PDF, Office documents, archives,
+executables) when it contains a NUL byte and is not valid UTF-8; for a file above
+the limit the first 64 KiB decide (`READ_FILE_BINARY_PREFIX_BYTES`). Otherwise those
 bytes are decoded as UTF-8 text exactly as before, including text with stray NUL
 bytes such as build logs. A binary file with no NUL byte at all (rare; 2 of 400
 sampled PDFs) is still decoded as text, and a UTF-16 file that starts with a

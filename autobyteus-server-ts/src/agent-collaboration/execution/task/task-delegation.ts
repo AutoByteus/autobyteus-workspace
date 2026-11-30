@@ -76,7 +76,7 @@ const TASK_DISPATCH_FAILED = "TASK_DISPATCH_FAILED";
 
 /**
  * CM-1 for a delegated run (CR-461-050): the address it was delegated to (its Task entry's `recipientAddress`), or one
- * inside it, is itself, as base's hosted copy at that address was; refused before any placement. `null` otherwise.
+ * inside it, is itself, as base's hosted delegated run at that address was; refused before any placement. `null` otherwise.
  */
 const ownNameRefusal = (senderRun: RootExecutionIdentity, ownName: string | undefined, address: string): CollaborationContractError | null => {
   const target = address.trim();
@@ -134,7 +134,7 @@ export class TaskDelegation {
     outgoing: Pick<OutgoingFiles, "send">;
     /** A message to a run on a peer node, over its link, with the files already on that node (`deliverMessageToPeerRun`, autobyteus-591 DN-8). */
     deliverToPeerRun(input: RunWorkMessage & Readonly<{ nodeId: string; files: readonly TransferredFile[] }>): Promise<AgentOperationResult>;
-    /** autobyteus-587 RF-14 (SR-011): the node a copy is on, checked before a saved Task is given to it. */
+    /** autobyteus-587 RF-14 (SR-011): the node a delegated run is on, checked before a saved Task is given to it. */
     nodes: Pick<PeerRunNodes, "check">;
     /** What a peer run's node is told of its delegation state, in the run's order (autobyteus-591 DN-1b). */
     peerNotices: Pick<PeerRunStateNotices, "changed">;
@@ -249,7 +249,7 @@ export class TaskDelegation {
     } catch (error) {
       // Today's refusal of the placement step: nothing at the address the sender can delegate to; anything else throws.
       if ((error as { code?: unknown } | null)?.code !== "COLLABORATION_TARGET_NOT_FOUND") throw error;
-      // A delegated run's member gets its delegator's catalog copy at that address, as base's hosted copy did (CR-461-041).
+      // A delegated run's member gets its delegator's catalog delegated run at that address, as base's hosted delegated run did (CR-461-041).
       let fromDelegator: LocalDelegationPlacement | null;
       try {
         fromDelegator = await this.dependencies.delegatorCatalog.placementAt({ senderRun: input.senderRun, senderAgentRunId: input.sender.agentRunId,
@@ -403,7 +403,7 @@ export class TaskDelegation {
       if (current && !sameRootExecutionIdentity(tree.topOf(runIdentityOf(execution)), tree.topOf(input.senderRun))) throw notADelegatedRunOfThisRun(execution);
       const last = current ?? own!;
       entryAgentRunId = last.entryAgentRunId;
-      // autobyteus-587 RF-14 (SR-011): a copy on another node is named with its node, a local one never; read only, first.
+      // autobyteus-587 RF-14 (SR-011): a delegated run on another node is named with its node, a local one never; read only, first.
       const peer = await this.peerNamed(input.assign.node);
       if (peer && "delegated" in peer) return peer;
       const wrongNode = await this.dependencies.nodes.check({ sender: input.sender, targetAgentRunId: entryAgentRunId, node: peer, localTarget: nodeId === undefined });
@@ -415,7 +415,7 @@ export class TaskDelegation {
       if (conversation && conversation.activity.kind !== "present") {
         throw taskExecutionConversationUnavailable({ execution, address: last.recipientAddress, entryAddress: conversation.entryAddress, activity: conversation.activity });
       }
-      // DEC-009: a copy on another node gets the Task's context files, all uploaded before anything changes (SR-010 R3).
+      // DEC-009: a delegated run on another node gets the Task's context files, all uploaded before anything changes (SR-010 R3).
       if (nodeId !== undefined && referenceFiles.length) {
         const sent = await this.dependencies.outgoing.send({ senderAgentRunId: input.sender.agentRunId, nodeId, peerName: peer!.name,
           referenceFiles, taskContextFiles: referenceFiles });

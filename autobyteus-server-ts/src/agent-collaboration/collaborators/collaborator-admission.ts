@@ -45,21 +45,21 @@ export const toCollaboratorMentions = (
 export type { CollaboratorMention };
 
 /**
- * A catalog task copy's definition snapshot (REQ-005): no collaborator entry, no identities.
+ * A catalog delegated run's definition snapshot (REQ-005): no collaborator entry, no identities.
  * `launchNotes` describe this admission's skipped configured layers (empty when none).
  */
 export type CatalogTaskSource = Readonly<{
   name: string;
   source: TaskExecutionSource;
   launchNotes: readonly string[];
-  /** Present only when the copy was resolved while Model Routing was on: its decision records once it starts (REQ-012). */
+  /** Present only when the delegated run was resolved while Model Routing was on: its decision records once it starts (REQ-012). */
   routingDecision?: RoutingDecisionDraft;
 }>;
 
 /**
  * Stateless catalog coordinator. `@` only resolves: `resolveMentions` validates each mentioned
  * definition and answers its address without adding anything. Delegation reads
- * `catalogTaskSource`, the definition snapshot a fresh catalog copy starts from. Nothing here
+ * `catalogTaskSource`, the definition snapshot a fresh catalog delegated run starts from. Nothing here
  * ever creates a run or an entry. The `@` mention note is composed by the `@` callers, not here.
  */
 export class CollaboratorAdmission {
@@ -120,17 +120,17 @@ export class CollaboratorAdmission {
   }
 
   /**
-   * The source snapshot of a task copy of the catalog definition at `address` (DS-003): the
+   * The source snapshot of a delegated run of the catalog definition at `address` (DS-003): the
    * definition, its Team layout and handoffs, and each agent's launch resolved by the layer
    * order, with this admission's launch notes. Null when `address` is no catalog
-   * address. Throws `CollaboratorAddError` when the copy cannot run.
+   * address. Throws `CollaboratorAddError` when the delegated run cannot run.
    */
   async catalogTaskSource(port: CollaboratorRootPort, input: Readonly<{
     address: string;
     senderRunId: string;
-    /** The work the copy is started for (the Model Router is told it). */
+    /** The work the delegated run is started for (the Model Router is told it). */
     work: DelegationWork;
-    /** The copy's own folder (its Task's Project's); `null` takes the launch base's. */
+    /** The delegated run's own folder (its Task's Project's); `null` takes the launch base's. */
     workspaceRootPath: string | null;
   }>): Promise<CatalogTaskSource | null> {
     const ref = await this.catalogDefinitionAt(port, input.address);
@@ -141,10 +141,10 @@ export class CollaboratorAdmission {
   }
 
   /**
-   * The source snapshot of a task copy of the catalog definition `ref` at `address`, with launches resolved
+   * The source snapshot of a delegated run of the catalog definition `ref` at `address`, with launches resolved
    * from `port.launchBase()`. A caller that must decide by kind first (a run started for a peer node) calls
    * `catalogDefinitionAt` and then this. Throws `CollaboratorAddError` (or its `CollaboratorNoDefaultLaunchError`)
-   * when the copy cannot run.
+   * when the delegated run cannot run.
    */
   async catalogTaskSourceOf(port: CollaboratorRootPort, input: Readonly<{
     ref: CatalogDefinitionRef;
@@ -170,7 +170,7 @@ export class CollaboratorAdmission {
     });
   }
 
-  /** Catalog copies: never a second instance of a definition already in the run. */
+  /** Catalog delegated runs: never a second instance of a definition already in the run. */
   private admissible(port: CollaboratorRootPort, ref: CollaboratorMention): Promise<AdmissibleCollaboratorDefinition> {
     return this.checked(() => this.dependencies.policy.requireAdmissible(port, ref), ref);
   }

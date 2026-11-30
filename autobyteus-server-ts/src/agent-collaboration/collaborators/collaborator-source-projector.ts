@@ -4,7 +4,7 @@ import type { LaunchConfigurationSource } from "../domain/launch-configuration-s
 import type { AgentLaunchConfiguration } from "../../agent-team-execution/domain/team-run-config.js";
 import { type ConfiguredAgentExecutionNode, type ConfiguredTeamExecutionNode, type TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
 
-/** A copy started from a configured placement records this provenance (D-6): "As configured in this run". */
+/** A delegated run started from a configured placement records this provenance (D-6): "As configured in this run". */
 const CONFIGURED_PLACEMENT_LAUNCH_SOURCE: LaunchConfigurationSource = Object.freeze({ origin: "configured", fallbacks: Object.freeze([]) });
 
 /**
@@ -18,7 +18,7 @@ const followsConfiguredTeam = (team: AgentLaunchConfiguration, member: AgentLaun
   && isDeepStrictEqual(member.llmConfig ?? null, team.llmConfig ?? null);
 
 /**
- * The snapshot a copy of a configured placement starts from (DS-001, D-1): the placement's definition
+ * The snapshot a delegated run of a configured placement starts from (DS-001, D-1): the placement's definition
  * and launch as they are now. A Team snapshot records each member's complete launch and whether it follows
  * the Team (configured rule), and the handoff rules its members have in the coordinating run (D-4: every
  * rule that starts at a member, also one that leads out of the Team).

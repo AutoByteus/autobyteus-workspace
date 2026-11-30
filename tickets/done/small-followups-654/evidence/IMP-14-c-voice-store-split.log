@@ -1,0 +1,11 @@
+# IMP-14 C voice store split: every spec that uses the voice store, the composer voice integration test, web typecheck, sizes
+# command: (cd autobyteus-web && pnpm exec vitest run <the voice specs below> tests/integration/composer-voice-lifetime.integration.test.ts composables/voiceInput components/voiceInput components/settings; pnpm typecheck)
+# commit: f6bda14742 + uncommitted C change
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T07:33:37Z
+## non-empty lines: store 130 (was 496), localVoiceInput 102, voiceRecording 312
+ Test Files  87 passed (87)
+      Tests  675 passed (675)
+## typecheck:
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
