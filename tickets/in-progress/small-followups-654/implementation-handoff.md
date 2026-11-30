@@ -18,7 +18,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 
 - Implementation cycle: `Rework` (IR-002: CRR-001 Local Fixes; see the revision record)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-003`
+- Current implementation revision ID: `IR-004`
 - Related solution revision IDs: SR-001, SR-002, SR-003
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
 - Related code-review revision IDs: CRR-001
@@ -39,7 +39,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 | H1 | Verified already fixed (autobyteus-670, `7c43abb1b3`) | — | requirements |
 | H2 Member link during a recovery commit | Fixed | `b3d3e0bccb` | IMP-10 |
 | H3 Invalid in-band snapshot | Fixed | `4dcaff5532` | IMP-10 |
-| H4 Recovery wait counted as failure | Fixed | `89e7378e21` | IMP-10 |
+| H4 Recovery wait counted as failure | Fixed; its phone case renamed MSP-654-1 after the base refresh (IR-004) | `89e7378e21` | IMP-10, IMP-27 |
 | I1 Native hand-over preface as a second row | Fixed | `f6bda14742`, `8d839da14c` (test expectations) | IMP-13, IMP-23 |
 | I2 MRD-04 stale address | Fixed | `544bb019e4` (run `711817a408`) | IMP-19 |
 | I3 Teardown race | Fixed | `2500cec80d` | IMP-01 |
@@ -204,6 +204,7 @@ Each evidence file's header names its command, tree, environment and date. "Tree
 | IMP-22 | Nodes page probe with NP-P | `23a10a9f38` | Chrome, nuxt dev, invented nodes | `NodeRow.vue` layouts | REQ-P | Pass (NP-03 Fail: FU-004) | IMP-22-p-node-row-layouts.log (+ 24 screenshots) | 24 × `ok=True`, `sideways=False` |
 | IMP-24 | CR-654-02: removed-name search, server typecheck, Claude unit tests; the five changed gated live tests on the test vault | `4bbbcc27cd` | node 22; vault, throwaway HOME | Claude backend session, SDK client | REQ-L6 | Pass (unit); live: not runnable on the vault (FU-006) | IMP-24-cr-654-02-claude-session-reads-removed.log | `Tests 373 passed (373)`; search `(end)` with no hit |
 | IMP-26 | P after DEC-002: the whole Nodes page probe | `48e92a5677` | Chrome, nuxt dev, invented nodes | `NodeRow.vue` compact row | REQ-P | Pass | IMP-26-p-compact-node-row.log (+ 12 screenshots) | 14 × `Pass`; 12 × `ok=True`, `sideways=False` |
+| IMP-27 | IR-004: H4's phone case renamed MSP-124 → MSP-654-1 on the merged branch | `e88ff9d7b2` + the rename | Chrome headless, built server and phone bundle, the probe's own nodes; isolated HOME | `mobile-team-stream-recovery-cases.mjs` | REQ-H4 (its case) | Pass | IMP-27-msp-654-1-rename.log (+ 4 screenshots, 2 probe JSONs) | case-ID spec 4 passed; both typechecks at baseline; `--cases=MSP-654-1` Pass, `--cases=MSP-124` Pass |
 | IMP-25 | CR-654-04: the whole Nodes page probe | `b5083fd639` | Chrome, nuxt dev | NP-03, NP-P | REQ-P | Pass | IMP-25-cr-654-04-np-03.log | 14 × `Pass` |
 | IMP-23 | full suites: server typecheck, unit, integration; autobyteus-ts; web typecheck, guards, audit, icons, codegen, test:nuxt | `23a10a9f38`, then the red steps after `9ebe092e82` | node 22, shared machine | all packages | all | Pass after the two test fixes; the LM Studio suites are environment (see notes) | IMP-23-full-suites.log | server unit `9301 passed` + the 2 fixed; integration `532 passed`; web `6423 passed`; guards, audit, icons, codegen passed; typechecks at baseline |
 

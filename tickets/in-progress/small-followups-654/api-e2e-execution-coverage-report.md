@@ -12,7 +12,7 @@
     - it adds J1 at the phone's file route: a same-size rewrite with the old mtime gets 200, the new bytes and a new ETag;
     - a control with the base's form fails (304).
   - **RSW-02's check was strengthened.** Its first run proved one marker row and no preface row, but not that the hand-over preface was sent at all. The LM Studio stand-in now records each request's user input. The case asserts that the native model received "[System: runtime hand-over]".
-  - **MSP-121 was taken** (the definition-avatar case), so H4's phone case is MSP-124.
+  - **MSP-121 was taken** (the definition-avatar case), so H4's phone case was MSP-124. At delivery's base refresh it collided with autobyteus-674's MSP-124 and was renamed **MSP-654-1** (TESTING.md's per-ticket form; IR-004, implementation evidence IMP-27). The evidence files below keep their old names.
   - **Two failures from my environment or the machine, not this branch:**
     - the terminal PTY test (my `HOME` was under the `/tmp` symlink);
     - `languageDetector.spec.ts` (Monaco's import against a 10 s hook timeout at load ~100; FU-008).
@@ -39,7 +39,7 @@
 | API-02 | REQ-I1 | desktop browser; built server; AGY → native | `pnpm -C autobyteus-web test:e2e:runtime-switch --output-dir <dir>` | ENV-1 | Pass | `API-02-runtime-switch.log`, `API-02-runtime-switch/` (evidence JSON, RSW-02 screenshots) | `RSW-01 Pass`, `RSW-02 Pass`. `nativeInput.prefaceSent: true` (starts "[System: runtime hand-over]"). `liveMarkerCount 1, livePrefaceRows 0, markerCount 1, prefaceRows 0` after the reload | New RSW-02. The pending switch is recorded `{runtimeKind: autobyteus, pendingFrom: antigravity_cli}` |
 | API-03 | REQ-J1 | desktop viewer and phone, live | `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-39,MSP-124 --output-dir <dir>` | ENV-1 | Pass | `API-03-04-msp-39-124.log`, `API-03-04-msp-39-124/` | `inPlaceSameSizeSameSecond: shownMs {desktop: 558, phone-live: 557}, version A-VERSION-5` | Same size; mtime set back to the version just read |
 | API-03b | REQ-J1 | server file route (phone credential) | `env -i … vitest run tests/e2e/node-files/node-files.e2e.test.ts`; control with the base's `versionOf` | ENV-1 | Pass; control Fail as intended | `API-07-node-files.log`, `API-07-node-files-control.log` | `Tests 6 passed`. Control: `expected 304 to be 200` | Stale assertion rewritten (above) |
-| API-04 | REQ-H4 | phone; built server; a real Team turn held open | same command (MSP-124) | ENV-1 | Pass | as API-03; `MSP-124-team-long-turn-*.png` | `holdMs 40000, readsDuringTurn 5, failuresDuringTurn 0, noticeDuringTurn 0, replacedDuringTurn false`. Then `replacedAfterEndMs 9881, failedAttempts 0`; the reply shown; the member Idle | New MSP-124. The turn is a scripted `get_handoff_rules` call that waits for a file the case creates |
+| API-04 | REQ-H4 | phone; built server; a real Team turn held open | same command (MSP-124, now `--cases=MSP-654-1`) | ENV-1 | Pass | as API-03; `MSP-124-team-long-turn-*.png`; after the rename: IMP-27 (`MSP-654-1-team-long-turn-*.png`) | `holdMs 40000, readsDuringTurn 5, failuresDuringTurn 0, noticeDuringTurn 0, replacedDuringTurn false`. Then `replacedAfterEndMs 9881, failedAttempts 0`; the reply shown; the member Idle | New MSP-124 (now MSP-654-1). The turn is a scripted `get_handoff_rules` call that waits for a file the case creates |
 | API-05 | REQ-L9 (and the L3, L4, L7, L10 cases) | the whole phone probe | `pnpm -C autobyteus-web build:mobile-web`; `test:e2e:mobile-shell --output-dir <dir>` | ENV-1 | 116/119 Pass. MSP-82, MSP-87 Fail (FU-003, known). MSP-105 Fail once (FU-007, base race) | `API-05-whole-phone-probe.log`, `API-05-whole-phone-probe/`, `API-05-msp-105-alone.log` | MSP-17, -58, -65 (stopped Org), -61, -44, -92, -119, -120, -124, -39 `Pass`. MSP-105: "Team context '…' became mounted while it was loading." from `openTeamMemberRun` ← `onSelectTeamMember`; alone: `Pass` | MSP-105's cause: the history sync's own mount of the live Team (`runHistoryLoadActions.ts:379`) commits during the tap's open; neither file changed on this branch |
 | API-06 | REQ-L9 on the desktop | desktop browser; a stopped Org opened from the run list | `pnpm -C autobyteus-web test:e2e:stopped-delegator-views --cases SDV-03 --output-dir <dir>` | ENV-1 | Pass | `API-06-sdv-03.log`, `API-06-sdv-03/` | `Stopped delegator views probe: Pass`; the root stays shown stopped; the worker answers live; the Org restores on its member's message | The desktop's open reads the same inspection (`agentOrgContextsStore.ts:246-252`) that failed before L9 |
 | API-07 | all server items | whole ungated server E2E | `env -i … pnpm test:e2e` (root); the failed files alone | ENV-1 | Pass after the J1 test rewrite; terminal is environment | `API-07-server-e2e-summary.log`, `API-07-server-e2e-full.log.gz`, `API-07-terminal*.log` | `Test Files 2 failed \| 127 passed \| 179 skipped (308)`, `Tests 2 failed \| 576 passed`. Node-files: rewritten, `6 passed`. Terminal "server home": with `HOME=/tmp/…` the shell printed `__AB_TERMINAL_HOME_OK__:/private/tmp/api654/home-e2e`; with HOME on its real path, `4 passed` | RF-01 is gated, so it is run in API-01 |
@@ -80,7 +80,7 @@
 | Environment, configuration, identity, fixture fidelity | 85% | 94% | `env -i`, owned roots, fresh clone | — |
 | Failure, edge-case, lifecycle, recovery | 80% | 93% | long turn, reload, same-second rewrite, stopped Org, control runs | H2's commit window |
 | User-surface / browser | 85% | 92% | the whole phone probe, desktop RSW-02 and SDV-03 | MSP-82/87, MSP-105 |
-| Durable regression coverage | 80% | 95% | RF-01, RSW-02, MSP-39, MSP-124, node-files J1 | — |
+| Durable regression coverage | 80% | 95% | RF-01, RSW-02, MSP-39, MSP-654-1 (was MSP-124), node-files J1 | — |
 
 - Overall final confidence: 93%. Every High item is proven by its stated method, and K1, I1 and H4 at their real boundary too. The 95% target is not met for two reasons:
   - H2 and H3 can't be driven end to end without a product hook;
@@ -110,7 +110,7 @@
 | `autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts` | New: RF-01 (gated `RUN_READ_FILE_E2E=1`); each part ≤ 2 MiB without the note (CR-654-T01) | API-01 |
 | `autobyteus-web/tests/e2e/runtime-switch-probe.mjs` | New RSW-02; the LM Studio stand-in records each request's user input | API-02 |
 | `autobyteus-web/tests/e2e/mobile-live-file-refresh-cases.mjs` | MSP-39: a same-size, same-second rewrite | API-03 |
-| `autobyteus-web/tests/e2e/mobile-team-stream-recovery-cases.mjs` | New MSP-124 | API-04 |
+| `autobyteus-web/tests/e2e/mobile-team-stream-recovery-cases.mjs` | New MSP-654-1 (was MSP-124) | API-04 |
 | `autobyteus-server-ts/tests/e2e/node-files/node-files.e2e.test.ts` | Stale ETag assertion rewritten (exact); J1 at the phone's file route | API-03b, API-07 |
 | `autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs` | `text()` does not wait 30 s for an element removed after its count (round 3) | API-13 |
 

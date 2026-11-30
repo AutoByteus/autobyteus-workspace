@@ -9,6 +9,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md), ARCH-REV-003 Pass; Rounds 1–3 | N/A | `Initial Baseline` | SR-001, SR-002, SR-003; ARCH-REV-001, ARCH-REV-002, ARCH-REV-003 | Rounds 1 and 2 implemented; Round 3 (P) built as two runnable layouts and stopped for the founder (DEC-002) |
 | IR-002 | Code reviewer, [code-review-report.md](code-review-report.md), CRR-001 Fail (four Local Fixes) | CR-654-01, CR-654-02, CR-654-03, CR-654-04 | `Local Fix` | CRR-001 | All four fixed; FU-001 and FU-004 resolved, FU-006 added |
 | IR-003 | Solution Designer, SR-004 (DEC-002 decided: compact row) | N/A | `Design follow-through` (approved round 3) | SR-004 | The compact layout kept; the columns layout and the switch removed |
+| IR-004 | Delivery engineer, [release-deployment-report.md](release-deployment-report.md) § Delivery Round 2 | the duplicate case ID MSP-124 | `Local Fix` (merge-created) | N/A | H4's phone case renamed MSP-654-1 |
 
 ## Revision Entries
 
@@ -75,6 +76,26 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 - Local validation and result: IMP-26: the whole Nodes probe 14/14 (NP-P all 12 combinations as expected); web typecheck PASS; `components/settings/nodes` specs 69 passed.
 - Next recipient or routing: `get_handoff_rules` → code review (Large / High), then API/E2E and delivery.
 - Remaining limitations or risks: none new. Delivery refreshes the base (40+ commits ahead; 546 removed `restoreAgentRun` and `agentRunCollaborationMemberProjection`).
+
+### IR-004 — Delivery Local Fix: H4's phone case is MSP-654-1
+
+- Triggering role, report path, and round: delivery engineer, `release-deployment-report.md` § Delivery Round 2 (the base refresh, merge `e751b8b6bc` of `origin/personal` `393eb49593`); evidence `evidence/DEL-post-integration/DEL-01-mobile-shell-case-ids-spec-FAIL-MSP-124.log`.
+- Triggering finding IDs: the duplicate phone-probe case ID `MSP-124` (this ticket's H4 and autobyteus-674's person-picture case).
+- Classification: `Local Fix` (created by the merge; each side alone was correct).
+- Prior authoritative result: IR-003 plus delivery's merge (`e88ff9d7b2`).
+- Current authoritative result: the commit carrying this entry.
+- Related solution revision IDs: N/A.
+- Related architecture-review revision IDs: N/A.
+- Related code-review revision IDs: N/A (CRR-005 passed IR-003).
+- Related API/E2E revision IDs: N/A (API-04 is the case's API/E2E scenario).
+- Related delivery revision IDs: delivery round 2.
+- Why this baseline or implementation revision is recorded: the probe's case-ID guard refuses the duplicate, so the phone probe cannot run on the merged branch.
+- Approved behavior or requirement IDs affected: none (REQ-H4's test case renamed; no product code).
+- Implementation delta: `autobyteus-web/tests/e2e/mobile-team-stream-recovery-cases.mjs`: the case, its selection check, its header comment, its temp folder prefix (`msp-654-1-`) and its two screenshots take the per-ticket ID `MSP-654-1` (TESTING.md). The base's `MSP-124` (`mobile-person-avatar-cases.mjs`) is unchanged. `mobile-shell-probe.mjs`'s registry comment never listed H4's case. `api-e2e-execution-coverage-report.md` names the new ID (at delivery's request); the older API/E2E progress and revision entries keep the ID they had then.
+- Changed files or areas: the case file above; this record; the handoff; the API/E2E execution report.
+- Local validation and result: IMP-27: the case-ID spec 4 passed; web typecheck 85 in 35 files (baseline) PASS; server typecheck 971 in 298 files (baseline) PASS; server and phone bundle rebuilt; the phone probe alone `--cases=MSP-654-1` Pass (`holdMs 40000, readsDuringTurn 5, failuresDuringTurn 0, noticeDuringTurn 0`; recovered with 0 failed attempts) and `--cases=MSP-124` Pass (autobyteus-674's case).
+- Next recipient or routing: `get_handoff_rules` → code review (Large / High), then API/E2E (owns the H4 evidence) and delivery.
+- Remaining limitations or risks: none.
 
 ## Review notices
 

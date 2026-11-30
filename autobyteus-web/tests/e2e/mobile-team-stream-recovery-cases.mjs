@@ -12,7 +12,7 @@
 //                   message sent meanwhile waits 10 s and comes back with text (a); the fifth failed attempt shows "Live
 //                   updates could not recover automatically…" on the phone; once the reads pass again, the next attempt
 //                   recovers and the notice goes.
-//   MSP-124 654 H4  The gap in a long turn: another window sends the member a turn kept open by the scripted runtime (a
+//   MSP-654-1 H4    The gap in a long turn: another window sends the member a turn kept open by the scripted runtime (a
 //                   tool call waiting for a file the case creates), and the wire withholds the turn's first frame. For
 //                   40 s the recovery asks again (every 10 s, the checkpoint read) without counting a failure: no "Team
 //                   stream recovery of … failed" line and no "Live updates could not recover automatically…" notice.
@@ -32,7 +32,7 @@ const EXHAUSTED = 'Live updates could not recover automatically. Select this Tea
  */
 export const runTeamStreamRecoveryCases = async (probe) => {
   const { runCase, page, stack, alpha, sel, toList, openRow, runScreen, shot, waitFor, sleep, assert, phoneWire: wire } = probe;
-  if (probe.selected && !['MSP-119', 'MSP-120', 'MSP-124'].some((id) => probe.selected.has(id))) return;
+  if (probe.selected && !['MSP-119', 'MSP-120', 'MSP-654-1'].some((id) => probe.selected.has(id))) return;
   const gql = (query, variables) => alpha.gql(query, variables);
   const SCOPE = sel('mobile-run-conversation');
   const textarea = () => page.locator(`${SCOPE} textarea`).last();
@@ -161,11 +161,11 @@ export const runTeamStreamRecoveryCases = async (probe) => {
     }
   });
 
-  await runCase('MSP-124', async () => {
+  await runCase('MSP-654-1', async () => {
     const consoleLines = [];
     const { teamRunId, lead, tag, close } = await openTeam(consoleLines);
     const exhausted = () => page.locator(sel('mobile-run-recovery-notice'), { hasText: EXHAUSTED }).count();
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'msp124-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'msp-654-1-'));
     const untilFile = path.join(dir, 'turn-may-end');
     const checkpointReads = [];
     const onRequest = (request) => {
@@ -186,14 +186,14 @@ export const runTeamStreamRecoveryCases = async (probe) => {
       const replacedDuringTurn = wire.since(gap.from).some((f) => f.url === gap.path && f.dir === 'down' && f.type === 'TEAM_EXECUTION_VIEW_SNAPSHOT'
         && f.at >= gap.withheld.at && !gap.linksBefore.has(f.link));
       const subtitleDuringTurn = (await runScreen(page)).subtitle;
-      await shot(page, 'MSP-124-team-long-turn-waiting');
+      await shot(page, 'MSP-654-1-team-long-turn-waiting');
       // The turn may end now: its tool call returns and the member replies.
       const endedAt = Date.now();
       await fs.writeFile(untilFile, 'end');
       const recovery = await waitForTeamStreamReplacement(gap, { wire, until: waitFor, consoleLines, timeoutMs: 45_000 });
       const replacedAfterEndMs = wire.since(gap.from).find((f) => f.link === recovery.replacementLink && f.type === 'TEAM_EXECUTION_VIEW_SNAPSHOT').at - endedAt;
       await waitFor('the turn\'s reply on the phone', async () => (await shows('CALLED_ALL')) && idle(), 30_000).catch(() => undefined);
-      await shot(page, 'MSP-124-team-long-turn-recovered');
+      await shot(page, 'MSP-654-1-team-long-turn-recovered');
       const details = { teamRunId, holdMs, failuresDuringTurn, readsDuringTurn, noticeDuringTurn, replacedDuringTurn, subtitleDuringTurn,
         recovery, replacedAfterEndMs, after: { notice: await exhausted(), anyRecoveryNotice: await page.locator(sel('mobile-run-recovery-notice')).count(),
           subtitle: (await runScreen(page)).subtitle, marker: await shows(marker), reply: await shows('CALLED_ALL') } };
