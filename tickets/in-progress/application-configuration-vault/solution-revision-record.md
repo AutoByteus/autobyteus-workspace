@@ -53,3 +53,7 @@
 - Downstream impact: architecture re-review before implementation.
 - Remaining gaps: none.
 - Next action: architecture re-review.
+
+## Review Status Log
+
+- 2026-11-30: ARCH-REV-002 Pass for SR-002 (with SR-001); AR-001, AR-002, AR-003 and N-1 resolved; reviewer note N-2 (keep `JsonLineFrameWriter`'s queue, limits and drain for frames) went to implementation with the package. Report: `design-review-report.md`; record: `architecture-review-revision-record.md`. The reviewer handed the package to `/implementation_engineer`; no Solution Designer handoff for this Pass.
