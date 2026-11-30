@@ -53,6 +53,8 @@ function shouldIgnoreLiteral(literal) {
   const value = literal.trim();
   if (!value) return true;
   if (value.includes('{{expr}}') && !/[A-Za-z]/.test(value.replaceAll('{{expr}}', ''))) return true;
+  // A translation key built with an interpolated segment (`memory.index.step.${id}.name`) is a key, not product text.
+  if (value.includes('{{expr}}') && /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$/.test(value.replaceAll('{{expr}}', 'x'))) return true;
   if (!/[A-Za-z]/.test(value)) return true;
   if (value.includes('$t(') || value.includes('localizationRuntime.translate(') || value.includes('t(')) {
     return true;

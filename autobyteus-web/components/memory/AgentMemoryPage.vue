@@ -43,9 +43,9 @@
           </button>
         </div>
         <div v-if="episodes.totalPages > 1" class="flex items-center justify-center gap-4 text-xs text-gray-500">
-          <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="episodes.page <= 1" @click="explorer.changeEpisodesPage(selector, episodes.page - 1)">Prev</button>
-          <span>Page {{ episodes.page }} / {{ episodes.totalPages }}</span>
-          <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="episodes.page >= episodes.totalPages" @click="explorer.changeEpisodesPage(selector, episodes.page + 1)">Next</button>
+          <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="episodes.page <= 1" @click="explorer.changeEpisodesPage(selector, episodes.page - 1)">{{ t('memory.pagination.previous') }}</button>
+          <span>{{ t('memory.pagination.page', { page: episodes.page, total: episodes.totalPages }) }}</span>
+          <button class="rounded-md border border-gray-200 bg-white px-3 py-1 disabled:opacity-50" :disabled="episodes.page >= episodes.totalPages" @click="explorer.changeEpisodesPage(selector, episodes.page + 1)">{{ t('memory.pagination.next') }}</button>
         </div>
       </template>
     </template>

@@ -184,6 +184,30 @@ const save = () => {
     ]));
   });
 
+  it('autobyteus-654 B: the strict memory scope flags paging words, labels with values and expression literals; a dynamic key is not a literal', () => {
+    const appRoot = createFixtureDir({
+      'components/memory/MemoryFixture.vue': `
+<template>
+  <div>
+    <button @click="go(page - 1)">Prev</button>
+    <span>Page {{ page }} / {{ totalPages }}</span>
+    <p>{{ trace.content || '(no content)' }}</p>
+    <span>Images: {{ count }}</span>
+    <h3>{{ $t(\`memory.index.step.\${step.id}.name\`) }}</h3>
+  </div>
+</template>
+`,
+    });
+
+    const findings = auditLocalizationLiterals({
+      appRoot,
+      scopes: [{ scopeId: 'M-007', include: ['components/memory/'], strictVueLiterals: true }],
+    }).map((finding) => finding.finding);
+
+    expect(findings).toEqual(expect.arrayContaining(['Prev', 'Page  /', '(no content)', 'Images:']));
+    expect(findings.filter((finding) => finding.startsWith('memory.index.step'))).toEqual([]);
+  });
+
   it('accepts localized Agent Org template and script presentation', () => {
     const appRoot = createFixtureDir({
       'components/agentOrgs/LocalizedAgentOrg.vue': `
