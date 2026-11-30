@@ -194,6 +194,8 @@ const installed = computed(() => item.value?.state === 'installed')
  * Without the extension list (a window that cannot read it), the node's own overview decides.
  */
 const mode = computed<'setup' | 'notReady' | 'found'>(() => {
+  // Starting right after Install or On: not "turned off"; the extension's own message ("Starting the network program…").
+  if (item.value?.starting) return 'notReady'
   if (item.value && (!installed.value || item.value.enabled === false)) return 'setup'
   if (network.ready) return 'found'
   return network.state === 'notSetUp' ? 'setup' : 'notReady'
@@ -201,7 +203,7 @@ const mode = computed<'setup' | 'notReady' | 'found'>(() => {
 /** Requests over the private network need it ready; a request by plain address (D-5) arrives without it. */
 const shownRequests = computed(() => network.pending.filter((request) => !request.machine || mode.value === 'found'))
 const setupText = computed(() => {
-  if (mode.value === 'notReady') return network.overview?.message ?? ''
+  if (mode.value === 'notReady') return (item.value?.starting ? item.value.message : null) ?? network.overview?.message ?? ''
   return installed.value ? t(k('setup.off')) : t(k('setup.lead'))
 })
 const setupAction = computed(() => (mode.value === 'setup' && !installed.value ? t(k('setup.action')) : t(k('setup.open'))))

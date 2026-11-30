@@ -57,6 +57,10 @@ describe('PrivateNetworkCard', () => {
     network.overview = { ...joined, state: 'signedOut', message: 'Signed out of Tailscale. Sign in again.' }
     wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
     expect(wrapper.get('[data-testid="private-network-card-notReady"]').text()).toContain('Signed out of Tailscale. Sign in again.')
+    // Right after Install or On, while the extension starts: its own message, not "turned off".
+    setExtension({ state: 'installed', enabled: false, ready: false, starting: true, message: 'Starting the network program…' })
+    wrapper = mount(PrivateNetworkCard, { props: { part: 'thisNode' } })
+    expect(wrapper.get('[data-testid="private-network-card-notReady"]').text()).toContain('Starting the network program…')
   })
 
   it('TR-010 joined: the network line and "Visible on my private network" switches this node\'s visibility', async () => {
