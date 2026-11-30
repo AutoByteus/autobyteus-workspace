@@ -165,7 +165,7 @@ export const runTeamStreamRecoveryCases = async (probe) => {
     const consoleLines = [];
     const { teamRunId, lead, tag, close } = await openTeam(consoleLines);
     const exhausted = () => page.locator(sel('mobile-run-recovery-notice'), { hasText: EXHAUSTED }).count();
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'msp121-'));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'msp124-'));
     const untilFile = path.join(dir, 'turn-may-end');
     const checkpointReads = [];
     const onRequest = (request) => {

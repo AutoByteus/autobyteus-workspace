@@ -56,9 +56,6 @@ const textOf = (content: unknown): string => typeof content === "string" ? conte
 class ScriptedModel {
   readonly requests: ModelRequest[] = [];
   private readonly scripts = new Map<string, Step[]>();
-  /** Model-list (GET) requests seen, and how long each is held before its answer (RUN-03/04 slow the restore with it). */
-  modelListRequests = 0;
-  modelListDelayMs = 0;
   private server: Server | null = null;
   origin = "";
   script(caseId: string, steps: Step[]): void { this.scripts.set(caseId, [...steps]); }
@@ -72,8 +69,6 @@ class ScriptedModel {
   async close(): Promise<void> { this.server?.closeAllConnections(); await new Promise<void>((resolve) => this.server ? this.server.close(() => resolve()) : resolve()); }
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     if (req.method === "GET") {
-      this.modelListRequests += 1;
-      if (this.modelListDelayMs) await wait(this.modelListDelayMs);
       res.setHeader("content-type", "application/json");
       res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 65536, loaded_instances: [{ config: { context_length: 65536 } }] }] }));
       return;
@@ -244,7 +239,7 @@ describe.skipIf(!ENABLED)("read_file on a real agent run (built server, scripted
     expect(continuations.slice(0, -1).every((value) => value !== null), "each part but the last says where to continue").toBe(true);
     expect(continuations.at(-1), "the last part has no continuation").toBeNull();
     for (const part of parts) expect(Buffer.byteLength(part.replace(/\n?\[read_file stopped after line \d+ at 2 MiB; continue with start_line=\d+\]$/, "")), "a part within 2 MiB of text")
-      .toBeLessThanOrEqual(2 * 1024 * 1024 + 64 * 1024);
+      .toBeLessThanOrEqual(2 * 1024 * 1024);
     // The CRLF file keeps its CR LF.
     expect(crlf, JSON.stringify(crlf)).toContain("first\r\n");
     expect(crlf).toContain("second\r\n");
