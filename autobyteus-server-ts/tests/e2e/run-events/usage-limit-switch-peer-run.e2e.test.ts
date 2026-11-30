@@ -12,7 +12,9 @@
  * has no inherited launch, so the copy starts on beta's node fallback (its most-used usable launch, AutoByteus), recorded
  * as `node_fallback`, with no Codex turn, and alpha's result names the choice.
  * Beta has Model Routing on with no router set (autobyteus-675: the one switch turns usage-limit switching on; no router
- * set, so history and the node choose).
+ * set, so history and the node choose). With it on, beta reads its runtimes for each delegation, and a default that
+ * read shows blocked would be refused on a peer with no router (no inherited launch). So Codex's limits read does not
+ * show the limit (`reported: false`): the worker starts on its Codex default and its first turn hits the limit there.
  *
  * Gate: RUN_USAGE_LIMIT_PEER_E2E=1. Prerequisite: `pnpm -C autobyteus-server-ts build`. No credentials. About 1 minute.
  * Run (in autobyteus-server-ts):
@@ -146,7 +148,7 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
     model = await scriptedModel();
     const betaRoot = path.join(root, "beta");
     await fs.mkdir(betaRoot, { recursive: true });
-    await fs.writeFile(path.join(betaRoot, "codex-state.json"), JSON.stringify({ mode: "limit" }));
+    await fs.writeFile(path.join(betaRoot, "codex-state.json"), JSON.stringify({ mode: "limit", reported: false }));
     const resetAt = new Date(Math.ceil((Date.now() + 3 * 3_600_000) / 60_000) * 60_000).toISOString();
     [alpha, beta] = await Promise.all([
       startNode("alpha", path.join(root, "alpha"), {}),
