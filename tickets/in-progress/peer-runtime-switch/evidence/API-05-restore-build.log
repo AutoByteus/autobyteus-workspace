@@ -1,0 +1,9 @@
+# Case: API-05 restore: dist rebuilt from the real source after git checkout of the eligibility file
+# Command: pnpm -C autobyteus-server-ts build
+# Commit: source 98cdf9395f (implementation 1b82e85896) + new test file (committed with this evidence)
+# Environment: Linux, Node v22.23.2, pnpm 10.28.2 (corepack), worktree root /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch
+# Date: 2026-11-30
+# ---
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
