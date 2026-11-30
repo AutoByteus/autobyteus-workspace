@@ -9,16 +9,19 @@
 // (`pnpm build:mobile-web` first), reached as http://192.168.77.69:<port> in a Chrome that maps that address to
 // 127.0.0.1, paired through Phone Access.
 //
-// Data: an agent run with one exchange ("Please draft the plan."), a stopped (stored) agent run, and a Team run whose
-// member `editor` got a message from the person.
+// Data: an agent run with one exchange ("Please draft the plan."), a stopped (stored) agent run, a Team run whose
+// member `editor` got a message from the person, and an Org run whose member `planner` got one.
 // Cases:
 //   S-001 AC-001  Desktop Settings → Profile (1440×900): first in the menu; the default icon; Upload picture → the preview
 //                 shows it, the node keeps it (`personProfile`, `<data>/person-profile.json`), Change and Remove appear.
 //   D-001 AC-002  Desktop conversation of the agent run: the person's message shows the picture, 36×36, round, named "You".
 //   D-002 AC-002  Desktop conversation of the Team member: the same.
 //   D-003 AC-002  Desktop conversation of the stored run: the same.
+//   O-001 AC-002  Desktop conversation of an Org member (`planner` of an Org run, messaged by the person): the same
+//                 (API/E2E, autobyteus-674: REQ-003 names Org runs).
 //   P-001 AC-002, AC-004  Phone (390×844): the agent run's and the stored run's conversations show the picture (22×22);
 //                 the picture is read with the credential in the Authorization header and nowhere in the address.
+//   P-002 AC-002  Phone (390×844): the Team member and the Org member show the picture, 22×22, "You" (API/E2E).
 //   B-001 AC-002  A broken address (a file that does not exist): the desktop and the phone show the default icon.
 //   R-001 AC-001, AC-002  Settings → Remove: the default icon in Settings and in the conversation; the node keeps none.
 //
@@ -64,6 +67,7 @@ const MODEL = 'gemini-3.8-flash-low';
 const AGENT_TEXT = 'Please draft the plan.';
 const STORED_TEXT = 'Stored run: summarise the notes.';
 const MEMBER_TEXT = 'Please check the facts.';
+const ORG_TEXT = 'Please plan the release.';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const waitFor = async (what, predicate, timeout = 60_000) => {
@@ -189,10 +193,21 @@ const channel = async (route) => {
   socket.on('message', (raw) => { try { frames.push(JSON.parse(String(raw))); } catch { /* not JSON */ } });
   await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
   await waitRunSocketReady(frames, route);
-  const send = async (agentRunId, content) => {
+  const send = async (agentRunId, content, orgMemberAddress = null) => {
     const mark = frames.length;
-    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: agentRunId, message_id: `pa-${randomUUID()}`, dedupe_key: `agent_run_input:pa:${randomUUID()}`, content, context_file_paths: [], image_urls: [] } }));
-    await waitFor(`${route}: the reply to "${content}"`, () => frames.slice(mark).some((f) => f?.type === 'TURN_COMPLETED' || f?.type === 'ERROR'), 90_000);
+    // An Org run's channel names its root and the member (autobyteus-461); an agent or Team channel names the agent run.
+    const target = route.startsWith('agent-org/')
+      ? { root_subject_kind: 'agent_org', root_run_id: route.slice('agent-org/'.length), target_agent_run_id: agentRunId, command_id: randomUUID() }
+      : { agent_run_id: agentRunId };
+    socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { ...target, message_id: `pa-${randomUUID()}`, dedupe_key: `agent_run_input:pa:${randomUUID()}`, content, context_file_paths: [], image_urls: [] } }));
+    if (route.startsWith('agent-org/')) {
+      // An Org member's turn: the message is stored in the member's projection (what its "You" row is drawn from).
+      const stored = async () => JSON.stringify((await gql('query($id:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
+        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? '').includes(content);
+      await waitFor(`${route}: "${content}" stored (frames: ${[...new Set(frames.slice(mark).map((f) => f?.type))].join(', ')})`, stored, 90_000);
+    } else {
+      await waitFor(`${route}: the reply to "${content}"`, () => frames.slice(mark).some((f) => f?.type === 'TURN_COMPLETED' || f?.type === 'ERROR'), 90_000);
+    }
     const errors = frames.slice(mark).filter((f) => f?.type === 'ERROR');
     assert(errors.length === 0, `${route}: the turn failed`, errors.map((f) => f.payload));
   };
@@ -246,6 +261,13 @@ const openTeamMember = async (page, teamName, teamRunId, member, text) => {
   await page.locator(`[data-test="workspace-team-member-${teamRunId}-/${member}"]`).click({ timeout: 30_000 });
   await page.locator('[data-speaker="user"]', { hasText: text }).first().waitFor({ timeout: 60_000 });
 };
+const openOrgMember = async (page, orgName, orgRunId, memberRunId, text) => {
+  await openWorkspace(page);
+  await page.locator(`[data-test="agent-org-definition-${slug(orgName)}"]`).click({ timeout: 60_000 });
+  await page.locator(`[data-test="agent-org-run-open-${orgRunId}"]`).click({ timeout: 30_000 });
+  await page.locator(`[data-test="agent-org-agent-row-${memberRunId}"]`).click({ timeout: 30_000 });
+  await page.locator('[data-speaker="user"]', { hasText: text }).first().waitFor({ timeout: 60_000 });
+};
 /** Waits until the person's avatars settle in `state` (a picture drawn, or the icon). */
 const settled = async (page, state, what) => {
   let seen = [];
@@ -272,6 +294,18 @@ const pairPhone = async () => {
   });
   assert(credential, 'the phone holds its credential');
   return { context, page, phoneOrigin, credential };
+};
+/** Opens a member of a Team or Org run on the phone: the root row unfolded, then the member's row by its name. */
+const openPhoneMember = async (phone, rootId, memberName, text) => {
+  await phone.page.goto(`${phone.phoneOrigin}/mobile/`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await phone.page.locator('[data-testid="mobile-run-tree"]').waitFor({ timeout: 60_000 });
+  const root = phone.page.locator(`[data-testid^="mobile-run-row-"][data-testid$="${rootId}"]`).first();
+  await root.waitFor({ timeout: 60_000 });
+  if ((await root.getAttribute('aria-expanded')) === 'false') await root.locator('[data-testid="mobile-run-toggle"]').click();
+  const member = phone.page.locator('[data-test="mobile-run-row"]').filter({ has: phone.page.locator('[data-testid="mobile-run-name"]', { hasText: new RegExp(`^\\s*${memberName}\\s*$`, 'i') }) }).first();
+  await member.waitFor({ timeout: 30_000 });
+  await member.locator('[data-testid="mobile-run-open"]').click();
+  await phone.page.locator('[data-speaker="user"]', { hasText: text }).first().waitFor({ timeout: 60_000 });
 };
 const openPhoneRun = async (phone, runId, text) => {
   await phone.page.goto(`${phone.phoneOrigin}/mobile/`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
@@ -325,6 +359,18 @@ const main = async () => {
   ids.editorRun = tree.root_team.members.find((m) => m.address === '/editor').agent_run_id;
   const teamChannel = await channel(`agent-team/${ids.teamRun}`);
   await teamChannel.send(ids.editorRun, MEMBER_TEXT);
+  // An Org run whose member `planner` got a message from the person (API/E2E: REQ-003 names Org runs too).
+  ids.org = (await gql('mutation($i:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$i){id}}', { i: { name: 'Plan Org', description: 'Plan Org',
+    instructions: 'Deliver.', handoffs: [], members: [{ memberName: 'planner', ref: ids.writer, refType: 'AGENT', refScope: 'SHARED' }] } })).createAgentOrgDefinition.id;
+  const orgRun = (await gql('mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}',
+    { i: { agentOrgDefinitionId: ids.org, rootConfiguration: config(), agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+  assert(orgRun.success, orgRun.message);
+  ids.orgRun = orgRun.agentOrgRunId;
+  const orgTree = (await gql('query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}', { id: ids.orgRun })).getAgentOrgRunConfig.executionTree;
+  ids.orgPlanner = orgTree.rootOrg.members.find((m) => m.address === '/planner')?.agentRunId;
+  assert(ids.orgPlanner, 'the Org member planner', orgTree);
+  const orgChannel = await channel(`agent-org/${ids.orgRun}`);
+  await orgChannel.send(ids.orgPlanner, ORG_TEXT, '/planner');
   evidence.data = sanitize({ ...ids });
   await save();
   await frontendStarting;
@@ -387,6 +433,7 @@ const main = async () => {
   await conversationCase('D-001', 'agent run', (page) => openAgentRun(page, ids.writer, ids.agentRun, AGENT_TEXT), 'agent-run');
   await conversationCase('D-002', 'Team member', (page) => openTeamMember(page, 'Plan Crew', ids.teamRun, 'editor', MEMBER_TEXT), 'team-member');
   await conversationCase('D-003', 'stored run', (page) => openAgentRun(page, ids.writer, ids.storedRun, STORED_TEXT), 'stored-run');
+  await conversationCase('O-001', 'Org member', (page) => openOrgMember(page, 'Plan Org', ids.orgRun, ids.orgPlanner, ORG_TEXT), 'org-member');
 
   await runCase('P-001', 'Phone (390×844): the agent run and the stored run show the picture (22×22); read with the credential in the Authorization header only', async () => {
     const phone = await pairPhone(); casePage = phone.page;
@@ -406,6 +453,21 @@ const main = async () => {
     assert(fetches.length >= 1 && fetches.every((f) => f.path === ids.picture && f.authorization === 'Bearer <phone credential>'), 'the picture read with the credential in the Authorization header', fetches);
     assert(!credentialInAddress, 'no credential in the picture\'s address', fetches);
     return { shown: out, fetches };
+  });
+
+  await runCase('P-002', 'Phone (390×844): a Team member and an Org member show the picture (22×22, "You")', async () => {
+    const phone = await pairPhone(); casePage = phone.page;
+    const out = {};
+    await openPhoneMember(phone, ids.teamRun, 'editor', MEMBER_TEXT);
+    out.teamMember = await settled(phone.page, 'picture', 'phone Team member');
+    await shot(phone.page, 'phone-390x844-team-member');
+    await openPhoneMember(phone, ids.orgRun, 'planner', ORG_TEXT);
+    out.orgMember = await settled(phone.page, 'picture', 'phone Org member');
+    await shot(phone.page, 'phone-390x844-org-member');
+    await phone.context.close();
+    const all = Object.values(out).flat();
+    assert(all.every((a) => a.width === 22 && a.height === 22 && a.label === 'You' && (a.src ?? '').startsWith('blob:') && a.drawn), 'the phone: 22×22, "You", drawn from an object URL', out);
+    return { shown: out };
   });
 
   await runCase('B-001', 'A broken address: the desktop and the phone show the default icon', async () => {

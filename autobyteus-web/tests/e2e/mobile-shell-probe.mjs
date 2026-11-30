@@ -203,6 +203,9 @@
 //   MSP-123 autobyteus-673 SR-004 REQ-001, REQ-002  The Project Task Manager's real `create_task` copies a local 600 MiB
 //                  `.pptx` into a Task whole; with both removed size keys stored at 1 MiB (ordinary removable rows) an 11 MiB
 //                  `.pdf` and a 3 MiB `.mp4` are copied too: `mobile-task-context-tool-cases.mjs`.
+//   MSP-124 autobyteus-674 REQ-004, AC-003  alpha and beta each hold their own person picture; on alpha's phone the Project
+//                  Task Manager's own run shows alpha's, and the peer run (beta's Publisher), after the phone's message into
+//                  it, shows the default icon on its "You" rows; beta's picture is never requested: `mobile-person-avatar-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -262,6 +265,7 @@ import { runSendDeliveryCases } from './mobile-send-delivery-cases.mjs';
 import { runTeamStreamRecoveryCases } from './mobile-team-stream-recovery-cases.mjs';
 import { runDefinitionAvatarPeerCases } from './mobile-definition-avatar-cases.mjs';
 import { runTaskContextToolCases } from './mobile-task-context-tool-cases.mjs';
+import { runPersonAvatarPeerCases } from './mobile-person-avatar-cases.mjs';
 import { createStopWire } from './fixtures/stop-generation-wire.mjs';
 
 const require = createRequire(import.meta.url);
@@ -2657,6 +2661,8 @@ const runCases = async () => {
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
+  // autobyteus-674: a peer node's run shows the person's default icon on its "You" rows (`mobile-person-avatar-cases.mjs`), before MSP-13.
+  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next
