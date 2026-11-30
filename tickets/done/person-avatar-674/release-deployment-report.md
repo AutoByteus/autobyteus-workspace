@@ -85,7 +85,7 @@ None (no release).
 ## Repository Finalization
 
 - Bootstrap context source: the Solution Designer's bootstrap (worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674`, branch `codex/person-avatar-674`, base `origin/personal`) and `RELEASE.md` "Finalization Target".
-- Ticket branch: `codex/person-avatar-674` (delivery pushes with the explicit refspec; the branch had not been pushed before delivery).
+- Ticket branch: `codex/person-avatar-674` (delivery pushes with the explicit refspec; the remote copy was at implementation's `de060194e9`).
 - Finalization target remote / branch: `origin` / `personal`, `--no-ff` merge from a `finalize/person-avatar-674` branch (RELEASE.md).
 - The outcome (commits, push, the user's checkout, cleanup) is in the "Finalization Record" at the end of this report, written after the push.
 
@@ -120,3 +120,16 @@ Revert the finalization merge on `personal`. Nothing persisted changes shape: a 
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Ticket branch `codex/person-avatar-674`: committed (tip `afe33b1e19`) and pushed to `origin` with the explicit refspec `HEAD:refs/heads/codex/person-avatar-674` (`de060194e9..afe33b1e19`; the remote copy was at implementation's `de060194e9`, and API/E2E's and delivery's local commits went up with this push). Secret Gate on `origin/personal..HEAD` before the push: `PASS`, 7 commits.
+- Target refreshed before the merge: `git fetch origin personal` showed `0fdf69b620`, which the ticket branch already contained (the base never moved); no re-integration and no re-verification were needed.
+- Merge: on `finalize/person-avatar-674` (from `origin/personal` `0fdf69b620`), `git merge --no-ff codex/person-avatar-674` = `fb7d6eadd9` (parents `0fdf69b620` and `afe33b1e19`; the merged tree equals the ticket branch's tree, `a044dfb65d`). Secret Gate on the merged state: `PASS`, 8 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`) on the archived tree: passed (106 981 tracked files).
+- Push: `git push origin HEAD:personal` `0fdf69b620..fb7d6eadd9`; `origin/personal` = `fb7d6eadd9` afterwards.
+- Release: none (no tag, no version bump, no pipeline).
+- This record: committed on `finalize/person-avatar-674` and pushed to `origin/personal` as the commit that follows `fb7d6eadd9`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: `git worktree remove --force /Users/normy/autobyteus_org/autobyteus-worktrees/person-avatar-674` (only git-ignored and untracked build output remains), `git worktree prune`, delete the local branches `finalize/person-avatar-674` and `codex/person-avatar-674`, and delete delivery's own `/tmp/del674` and `/tmp/del674-*.txt`. Remote branch: `Not required` (the repository keeps pushed `codex/*` branches). API/E2E keeps `/tmp/api674` (including its fresh clone).
