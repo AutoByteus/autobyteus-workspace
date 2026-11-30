@@ -11,6 +11,7 @@
 | CRR-005 | [code-review-report.md](code-review-report.md) | Implementation Review round 3, IR-003 (item P after DEC-002, SR-004) from `/implementation_engineer` | Pass | Pass | None |
 | CRR-006 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 3, API-REV-003 from `/api_e2e_engineer` | Pass | Pass | None |
 | CRR-007 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Delivery round 2's test Local Fix (IR-004: MSP-124 → MSP-654-1) and the base refresh merge | Pass | Pass, one small API/E2E item | CR-654-T03 |
+| CRR-008 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 5, API-REV-004 from `/api_e2e_engineer` | Pass (T03 open) | Pass | CR-654-T03 resolved |
 
 ## Revision Entries
 
@@ -233,4 +234,33 @@ None (no open finding before this round)
 - New or remaining finding IDs: CR-654-T03
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: FU-003 (urgent), FU-006, FU-007
+
+### CRR-008 — CR-654-T03 and H4 on the merged branch (API-REV-004)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 5)
+- Review entry point and round: post-API/E2E durable test-code review, round 5
+- Review scope: `N/A` (test review; `3621336e81`)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-004; CR-654-T03, MSP-654-1
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: delivery round 2
+- Prior authoritative result: Pass with CR-654-T03 open (CRR-007)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The case list line is added (comment only).
+  - H4 re-ran on the merged branch with builds made after the merge: MSP-119, MSP-120 and MSP-654-1 pass, and the H4 specs pass (60).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-654-T03 | Open | Resolved | `3621336e81` | The `MSP-654-1 autobyteus-654 H4` entry in `mobile-shell-probe.mjs`; `node --check` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: FU-003 (urgent), FU-006, FU-007

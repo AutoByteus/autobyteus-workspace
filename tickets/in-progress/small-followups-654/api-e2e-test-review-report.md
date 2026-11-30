@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 4 (round 1: CRR-003, Fail; round 2: CRR-004, Pass; round 3: CRR-006, item P's probe; round 4: CRR-007, delivery's base refresh and the MSP-654-1 rename)
+- Review Round: 4 (round 1: CRR-003, Fail; round 2: CRR-004, Pass; round 3: CRR-006, item P's probe; round 4: CRR-007, delivery's base refresh and the MSP-654-1 rename; round 5: CRR-008, CR-654-T03)
 - Trigger: `/api_e2e_engineer`, API/E2E round 1 Pass (API-REV-001, 93%); test commits `d7bd55d7af`, `41baa7e362`; documents and evidence `12efaf8c51`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-001)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: IR-002
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-002 Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-007`
+- Current Code Review Revision ID: `CRR-008`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-001)
@@ -109,12 +109,21 @@ The diff `cce22c91bc..04764b0724` outside the ticket folder touches exactly thes
 - **CR-654-T03 (`Local Fix`, `api_e2e_engineer`; small):** the case list comment at the top of `mobile-shell-probe.mjs` names each case with its ticket (`MSP-119 autobyteus-541`, `MSP-121 autobyteus-669`, `MSP-124 autobyteus-674`). H4's case was never listed there, under either ID, and this ticket edits that file (L9's `openRow`). Add the line `MSP-654-1 autobyteus-654 H4 …` when re-running the H4 evidence.
 - **Result:** the rename and the merge Pass. CR-654-T03 is open (a comment line; no re-run beyond the H4 evidence API/E2E owns).
 
+## Round 5 — CR-654-T03 and H4 on the merged branch (API-REV-004, `3621336e81`)
+
+- **CR-654-T03: resolved.** `mobile-shell-probe.mjs`'s case list now has `MSP-654-1 autobyteus-654 H4 …` (4 comment lines, after MSP-119/120's entry, naming its case file). `node --check` passes. It is the only non-ticket change in `1685e756bf..0cc091bb79`.
+- **H4 on the merged branch (API-15):**
+  - The server dist and the phone bundle were built after the merge; only test files and docs changed since.
+  - `--cases=MSP-119,MSP-120,MSP-654-1`: 3 × Pass. MSP-654-1: 40 s hold, 5 reads, 0 failures, 0 notices, no early replacement, replaced 9.9 s after the turn's end with 0 failed attempts, the reply shown.
+  - H4's specs: 60 passed.
+- **Result:** Pass.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` with one small open Local Fix (round 4: CR-654-T03, a case list comment line, API/E2E-owned)
+- Result: `Pass` (round 5)
 - Changed durable test paths reviewed: the five above, plus `remote-nodes-page-probe.mjs` (rounds 3 and CRR-005)
-- Unresolved finding IDs: CR-654-T03 (a comment line)
-- Recommended Recipient: `api_e2e_engineer` (re-runs the H4 evidence on the merged branch and adds the case list line), then `delivery_engineer`
+- Unresolved finding IDs: none
+- Recommended Recipient: `delivery_engineer`
 - Notes:
   - P's delivery condition is met (CRR-005).
   - Follow-ups to send: FU-002, FU-003 (urgent), FU-005, FU-006, FU-007, FU-008.
