@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-001 from `/implementation_engineer` | N/A | Fail (Local Fix; 9.3/10) | CR-654-01, CR-654-02, CR-654-03, CR-654-04 |
+| CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-002 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-654-01…04 resolved |
 
 ## Revision Entries
 
@@ -43,3 +44,38 @@ None
   - FU-003 (urgent);
   - D not reproduced;
   - the whole phone probe not re-run on the final head.
+
+### CRR-002 — Recheck of the Local Fixes (IR-002)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 2)
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review` of `cbd19d0ad2..06e8f976c1`, with a re-audit of each touched file
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, IR-002; CR-654-01…04
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass
+- What changed in the review result and why: all four fixes are verified (see the table in the report); none of the removed names is left. FU-006, new, is accepted as a follow-up: the live Claude suites can't run on the vault, which predates this change and is test infrastructure.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-654-01 | Open | Resolved | `e78367852e` | Localized key, `t` passed by both surfaces, zh-CN spec, MSP-102/103 run-5 |
+| CR-654-02 | Open | Resolved | `4bbbcc27cd` | Removal complete, search clean, 373 Claude unit tests, typecheck at baseline (IMP-24) |
+| CR-654-03 | Open | Resolved | `a79aee3bf4` | One doc comment |
+| CR-654-04 | Open | Resolved | `b5083fd639` | Stale case (the Daily Assistant offered since autobyteus-455); Nodes probe 14/14 (IMP-25) |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: 9.3 → 9.5; every category ≥ 9.2
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - P awaits DEC-002;
+  - FU-003 (urgent);
+  - FU-006 (the live Claude suites aren't run);
+  - D not reproduced;
+  - the whole phone probe not re-run end to end on the final head.

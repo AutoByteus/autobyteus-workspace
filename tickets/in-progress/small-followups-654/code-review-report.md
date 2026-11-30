@@ -16,12 +16,13 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Trigger: `/implementation_engineer`, IR-001, `Large`/`High`
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review` of `cbd19d0ad2..06e8f976c1` (CR-654-01…04), with a re-audit of each file the fixes touch
+- Review Scope Evidence (round 2): 28 changed files read in full (the Claude backend removal, the localized note, the comment, NP-03); a search for every removed name (`getSessionMessages`, `ClaudeSessionMessageCache`, `normalizeSessionMessages`, `nowTimestampSeconds`, `getAssistantOutput`): none left in `src`, tests or docs. `describeClaudeUserMessageText` keeps two callers in its own module
+- Trigger: round 1 `/implementation_engineer`, IR-001; round 2 IR-002 (the four Local Fixes), `Large`/`High`
+- Prior Review Round Reviewed: 1 (CRR-001, Fail, Local Fix)
+- Latest Authoritative Round: 2
 - Failure-origin / delivery fields: N/A
 
 Reviewed: the commits `f0144263f9..750b0ed876` (one per item; 267 files, about 1,850 source lines changed outside the evidence). I read them with `git show`/`git diff` on the commits. The working tree holds only the architecture reviewer's two uncommitted files.
@@ -253,16 +254,37 @@ None new or reclassified. The K1 regex premise is recorded under the basis confi
 - **The whole phone probe** has not been re-run end to end on the final head; the affected cases were re-run alone.
 - **Q:** about 30 reworded comment lines are now longer than 120 characters (no project rule).
 
+## Round 2 — Recheck of the Local Fixes (IR-002)
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-654-01 | Resolved (`e78367852e`) | Key `workspace.components.progress.ToolActivityItem.interrupted_note` (en "Tool execution interrupted.", zh-CN "工具执行已中断。"). `toolActivityDetailSections(activity, t)` takes each surface's `t`; both callers (`ToolActivityItem.vue`, `MobileActivityDetail.vue`) pass it. The zh-CN spec renders the Chinese note. MSP-102/103 pass again (IMP-20 run-5) |
+| CR-654-02 | Resolved (`4bbbcc27cd`) | Removed: the manager's and the SDK client's `getSessionMessages`, the SDK function name, `ClaudeSessionMessageCache` with its two writes and its dependency field, `normalizeSessionMessages`, `nowTimestampSeconds` and the projector's `getAssistantOutput`. The projector's `assistantOutput` field stays: the delta logic in `claude-session-output-events.ts` reads it. The tests' session reads go through the SDK (`tests/helpers/claude-session-messages.ts`). Typecheck at baseline; 373 Claude unit tests pass; no removed name left (IMP-24) |
+| CR-654-03 | Resolved (`a79aee3bf4`) | The stale one-liner is gone; one doc comment remains |
+| CR-654-04 | Resolved (`b5083fd639`) | NP-03 names beta's offer. The cause is a stale case: the built-in Daily Assistant has been an ordinary collaborator offered to peers since autobyteus-455. The expectation is the exact set of four names. The whole Nodes probe passes 14/14 (IMP-25); FU-004 dropped |
+
+New follow-up **FU-006**, checked with the three questions and accepted:
+
+- **The gap:** the three gated live Claude integration suites can't run on the test vault. They never initialize it, relying on the host's Claude login, which TESTING.md forbids. The backend-factory suite also fails in setup on a stale builder (`nativeCommandProcessScope`).
+- **Why a follow-up:**
+  - This change didn't cause it (question 1): both problems predate it.
+  - It isn't in the functionality this ticket changes (question 2): only the suites' session reads changed.
+  - Making in-process live Claude suites run on the vault is test infrastructure (api-key mode reaching the CLI child, a throwaway HOME and `CLAUDE_CONFIG_DIR`, as autobyteus-638's external-runtime E2E does), not a small fix (question 3).
+- **Residual:** the reworked session reads in those three suites are type-checked but not run live.
+
+Round 2 scorecard changes: Naming 9.0 → 9.4; Cleanup Completeness 8.8 → 9.4; API/E2E Readiness 9.3 → 9.4. Every category is now ≥ 9.2 (overall 9.5).
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (Local Fix)
+- Review Decision: `Pass` (round 2)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.3 / 10; below 9.2: Naming 9.0, Cleanup 8.8
-- Failure Origin: implementation
-- Recommended Recipient: `/implementation_engineer`
+- Score Summary: 9.5 / 10; every category ≥ 9.2
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
 - Notes:
-  - The three High items (K1, I1, H2–H4) are correct and well tested.
-  - The K1 split and the H2 mounted-Team routing are the right reading of the design.
-  - The L9 Org fix is right per the view contract.
+  - CR-654-01…04 are resolved.
+  - Delivery condition: P's layout switch and the layout not chosen are removed after DEC-002.
+  - FU-003 (urgent) leaves MSP-82 and MSP-87 red.
+  - FU-006 means the live Claude integration suites are not run.
