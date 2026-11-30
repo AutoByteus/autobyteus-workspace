@@ -8,6 +8,7 @@
 
 | SR-002 | Design | ARCH-REV-001 Fail | AR-001..AR-005 | design SR-001 | design SR-002 | I1, K1, H2–H4, L2, L6 | R-1..R-5 |
 | SR-003 | Design | ARCH-REV-002 Fail (about 8.5) | AR-006..AR-009, N-1 | design SR-002 | design SR-003 | I1, K1, L2, H2–H4 | R-6..R-10 |
+| SR-004 | Requirements | DEC-002 answered (delivery hold) | N/A | Approved SR-001 | Approved SR-004 | REQ-P, DEC-002 | (b) compact kept; (a) and the switch removed |
 ## Revision Entries
 
 ### SR-001 — Verified items, rounds and design
@@ -48,3 +49,9 @@
   - H2 waits at most 30 s and stops on `exhausted`.
 - **N-1 → R-10.**
 - Next: ARCH-REV-003 (only AR-006..AR-009).
+
+### SR-004 — The Nodes row layout (DEC-002)
+
+- Trigger: the delivery hold for DEC-002, then the founder, 2026-11-30. He asked whether it was only UI and said "If it's UI, I would definitely choose that that looks better layout", leaving the choice to the Solution Designer.
+- Decision: **(b) compact.** The switch and delete sit at the right end, aligned with the "Add node" and "Remote collaboration" rows, and the rows are shorter.
+- Next: the implementer keeps `nr-compact` and removes the `nr-columns` layout, `nodeRowLayout.ts` (the localStorage switch) and the probe's NP-P layout comparison. The reviewers re-check, then delivery.

@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-004`
 - Package identifier: `small-followups-654`
 - Request: autobyteus-654 (description and comments up to 2026-11-30)
 - Requested by: `/project_task_manager` (for the founder)
@@ -96,7 +96,7 @@ Many small defects and cleanups from the November deliveries are carried as one 
 | ID | Question | Reasoning and recommendation | Owner | Status |
 | --- | --- | --- | --- | --- |
 | DEC-001 | L8: keep the markdown typographer? | It changes what agents and people wrote: "(C)" becomes ©, "--" an en dash, straight quotes become curly. Messages, code-like text and file previews must read exactly as written; nothing in the product relies on smart punctuation (the heading anchor code already works around the rewrite, `useMarkdownSegments.ts:52`). **Switch it off** | Solution Designer | Decided |
-| DEC-002 | P: which arrangement of a node row? | The Task: ask the founder with two runnable options when not obvious. Two reasonable layouts exist (three columns vs a compact two-column grid). **Show both** (Round 3), then build the chosen one | Founder | Needs user (Round 3) |
+| DEC-002 | P: which arrangement of a node row? | Only the look of the rows; the same functions and texts. Two runnable options were shown (IMP-22 screenshots) | (a) three columns; (b) compact | The founder, 2026-11-30: "If it's UI, I would definitely choose that that looks better layout"; he left the choice to the Solution Designer. **(b) compact**: the collaboration switch and delete sit together at the right end, so the switches line up with the "Add node" and "Remote collaboration" rows, and the rows are shorter | Founder (delegated to the Solution Designer) | Decided (b), 2026-11-30 |
 | DEC-003 | J2, N: split files that are not over 500? | The team's measure is non-empty lines (code-reviewer skill; the deliveries quote it). None of these files is over it today. Splitting without a limit crossed or a concern boundary that hurts adds churn. **Drop**; C stays because the Task asks it before the next voice change crosses | Solution Designer | Decided |
 
 ## Rounds (smallest and safest first)
