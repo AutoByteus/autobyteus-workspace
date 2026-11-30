@@ -367,6 +367,7 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.loading_video": "Loading video…",
   "workspace.components.conversation.segments.MediaSegment.play_audio": "Play audio",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "Loading audio…",
+  "workspace.components.progress.ToolActivityItem.note": "Note",
 } satisfies TranslationCatalog;
 
 export default messages;

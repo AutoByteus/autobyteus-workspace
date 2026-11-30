@@ -133,6 +133,7 @@ const sectionTitle = (section: ToolActivityDetailSection): string => {
     case 'logs': return t('workspace.components.mobile.views.MobileActivityDetail.logs', { count: section.lines?.length ?? 0 });
     case 'result': return t('workspace.components.progress.ToolActivityItem.result');
     case 'error': return t('workspace.components.progress.ToolActivityItem.error');
+    case 'note': return t('workspace.components.progress.ToolActivityItem.note');
     default: return section.key;
   }
 };

@@ -94,6 +94,14 @@
           </div>
         </div>
 
+        <!-- A stopped call's note (autobyteus-654 L7): neutral, not an error. -->
+        <div v-if="sections.note" data-test="tool-activity-note">
+          <div class="mb-1.5 text-xs font-semibold text-gray-600">{{ $t('workspace.components.progress.ToolActivityItem.note') }}</div>
+          <div class="pl-5">
+            <div class="rounded border border-gray-200 bg-gray-50 p-2.5 text-xs text-gray-700 whitespace-pre-wrap" data-test="tool-activity-note-body">{{ sections.note.text }}</div>
+          </div>
+        </div>
+
         <!-- Error Section -->
         <div v-if="sections.error">
           <div

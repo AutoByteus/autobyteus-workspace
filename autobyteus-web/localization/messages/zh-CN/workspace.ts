@@ -366,6 +366,7 @@ const messages = {
   "workspace.components.conversation.segments.MediaSegment.loading_video": "正在加载视频…",
   "workspace.components.conversation.segments.MediaSegment.play_audio": "播放音频",
   "workspace.components.conversation.segments.MediaSegment.loading_audio": "正在加载音频…",
+  "workspace.components.progress.ToolActivityItem.note": "说明",
 } satisfies TranslationCatalog;
 
 export default messages;

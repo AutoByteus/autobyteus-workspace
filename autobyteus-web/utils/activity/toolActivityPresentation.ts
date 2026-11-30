@@ -31,7 +31,8 @@ export const toolActivityStatusPresentation = (status: ToolInvocationStatus): To
   }
 };
 
-export type ToolActivityDetailSectionKey = 'arguments' | 'logs' | 'result' | 'error';
+/** `note`: a call the run's stop interrupted says so as a neutral note, not an error (autobyteus-654 L7). */
+export type ToolActivityDetailSectionKey = 'arguments' | 'logs' | 'result' | 'error' | 'note';
 
 export interface ToolActivityDetailSection {
   key: ToolActivityDetailSectionKey;
@@ -59,6 +60,6 @@ export const toolActivityDetailSections = (activity: ToolActivity): ToolActivity
   }
   if (activity.logs.length > 0) sections.push({ key: 'logs', text: activity.logs.join('\n'), lines: [...activity.logs] });
   if (activity.result) sections.push({ key: 'result', text: formatToolActivityValue(activity.result) });
-  if (activity.error) sections.push({ key: 'error', text: activity.error });
+  if (activity.error) sections.push({ key: activity.status === 'interrupted' ? 'note' : 'error', text: activity.error });
   return sections;
 };
