@@ -12,11 +12,12 @@
 - Implementation Revision Record: `tickets/in-progress/test-maintenance-546/implementation-revision-record.md`
 - Code Review Report / Revision Record: `N/A — not applicable`
 - API/E2E Revision Record: `tickets/in-progress/test-maintenance-546/api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `API-REV-001`
+- Current API/E2E Revision ID: `API-REV-002`
 - Current Investigation Round: 1 (Round A)
 - Trigger: implementation handoff IR-002
 - Prior Investigation Reviewed: None
 - Latest Authoritative Investigation: this file
+- Round 2 (API-REV-002): IR-003, the Local Fix for delivery DR-001. Plan: rerun the changed probe (`github-skill-sources-probe.mjs`) 6 times on the merged head (API-05), and review the fix against the product code it waits on (API-06). The other Round A cases still stand: IR-003 changes only that probe, and delivery reran the rest by impact on the merge.
 
 ## Current Requirement And Design Basis
 
