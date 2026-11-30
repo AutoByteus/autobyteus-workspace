@@ -131,6 +131,7 @@
 import { ref, computed, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { ToolActivity } from '~/types/activity/RunActivity';
+import { useLocalization } from '~/composables/useLocalization';
 import {
   toolActivityDetailSections,
   toolActivityStatusPresentation,
@@ -138,6 +139,8 @@ import {
   type ToolActivityDetailSectionKey,
   type ToolActivityTone,
 } from '~/utils/activity/toolActivityPresentation';
+
+const { t } = useLocalization();
 
 const props = defineProps<{
   activity: ToolActivity;
@@ -166,7 +169,7 @@ const shortId = computed(() => props.activity.invocationId.slice(0, 6));
 // The status and the details sections come from their one owner, shared with the phone (autobyteus-590 D-3); the classes
 // for each tone are the panel's own.
 const status = computed(() => toolActivityStatusPresentation(props.activity.status));
-const sections = computed(() => Object.fromEntries(toolActivityDetailSections(props.activity).map((section) => [section.key, section])) as Partial<Record<ToolActivityDetailSectionKey, ToolActivityDetailSection>>);
+const sections = computed(() => Object.fromEntries(toolActivityDetailSections(props.activity, t).map((section) => [section.key, section])) as Partial<Record<ToolActivityDetailSectionKey, ToolActivityDetailSection>>);
 
 const statusIconName = computed(() => status.value.icon);
 const statusLabel = computed(() => status.value.label);

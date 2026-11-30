@@ -99,4 +99,16 @@ describe('ToolActivityItem.vue', () => {
     expect(wrapper.get('[data-test="tool-activity-note"]').html()).not.toContain('red')
     expect(wrapper.find('[data-test="tool-activity-error-toggle"]').exists()).toBe(false)
   })
+
+  // CR-654-01: the note is in the window's language.
+  it('shows the stopped call\'s note in Chinese in a zh-CN window', async () => {
+    const { localizationRuntime } = await import('~/localization/runtime/localizationRuntime')
+    await localizationRuntime.setPreference('zh-CN')
+    try {
+      const wrapper = mountItem({ status: 'interrupted', error: 'interrupted' })
+      expect(wrapper.get('[data-test="tool-activity-note-body"]').text()).toBe('工具执行已中断。')
+    } finally {
+      await localizationRuntime.setPreference('en')
+    }
+  })
 });
