@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error a plain .mjs module of the probes, without types
 import { caseModulesOf, duplicateCaseIds } from '../mobile-shell-case-ids.mjs';
 
 /** The mobile-shell probe's case-ID guard (autobyteus-546 A11, AC-008). */
