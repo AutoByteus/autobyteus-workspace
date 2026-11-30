@@ -1,0 +1,27 @@
+# IMP-24 CR-654-02 (L6): the Claude session-message read side and its cache removed; tests reworked
+# command: git grep for the removed names; (cd autobyteus-server-ts && pnpm typecheck; pnpm exec vitest run tests/unit/agent-execution/backends/claude tests/unit/runtime-management/claude tests/unit/agent-team-execution/teammate-input-claude-active-turn-admission.test.ts); the five changed gated live tests with RUN_CLAUDE_E2E=1, CLAUDE_AGENT_SDK_AUTH_MODE=api-key, AUTOBYTEUS_TEST_VAULT, a throwaway HOME and CLAUDE_CONFIG_DIR
+# commit: e78367852e + uncommitted CR-654-02 change
+# environment: macOS 26.5.2, node v22.23.1
+# date: 2026-11-30T10:34:16Z
+## removed: ClaudeSessionManager.getSessionMessages; ClaudeSdkClient.getSessionMessages and its SDK function name; ClaudeSessionMessageCache (only getSessionMessages read it) with its ensureSession/appendMessage calls and its dependency field; normalizeSessionMessages; nowTimestampSeconds; ClaudeTextSegmentProjector.getAssistantOutput (the field stays: its delta logic reads it)
+## search after (src and tests, expect only the new SDK-reading test helper):
+(end)
+1:import { getSessionMessages } from "@anthropic-ai/claude-agent-sdk";
+7:export const readClaudeSessionMessages = (sessionId: string): Promise<unknown> => getSessionMessages(sessionId);
+## typecheck:
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+## Claude unit tests:
+ Test Files  38 passed (38)
+      Tests  373 passed (373)
+## gated live tests (the five that changed): they cannot run on the test vault as written
+ FAIL  tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts > ClaudeAgentRunBackendFactory integration (live transport) > restores a Claude backend after a tool-using turn and continues the same conversation
+Error: Agent provider factory builder autoByteus.nativeCommandProcessScope is required.
+ FAIL  tests/integration/agent-execution/claude-session-manager.integration.test.ts > ClaudeSessionManager integration (live Claude SDK) > creates a run session, adopts the SDK session id, and serves conversation from the session boundary
+ FAIL  tests/integration/agent-execution/claude-session-manager.integration.test.ts > ClaudeSessionManager integration (live Claude SDK) > restores a run session against the same Claude session id and continues the conversation
+ FAIL  tests/integration/agent-execution/claude-session-manager.integration.test.ts > ClaudeSessionManager integration (live Claude SDK) > restores the Claude session after an auto-executed tool turn and continues the same conversation
+ FAIL  tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts > ClaudeSdkClient integration (live streaming transport) > lists live models and answers consecutive messages on one streaming session
+ Test Files  3 failed (3)
+      Tests  5 failed | 17 skipped (22)
+   the result frames (debug print, run again alone): {"subtype":"success","is_error":true,"result":"Not logged in · Please run /login"} x2
+   cause: these in-process suites never initialize the test vault (they relied on the host's own Claude login, which TESTING.md forbids); with the vault initialized in-process the CLI still reports Not logged in, so the key does not reach it on this path; the backend-factory suite also fails in setup ('autoByteus.nativeCommandProcessScope is required', a stale builder). Not run on the user's login. -> follow-up FU-006

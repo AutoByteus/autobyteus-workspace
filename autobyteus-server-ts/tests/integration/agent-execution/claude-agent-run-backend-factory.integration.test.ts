@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { readClaudeSessionMessages } from "../../helpers/claude-session-messages.js";
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -807,7 +808,7 @@ describeClaudeBackendIntegration("ClaudeAgentRunBackendFactory integration (live
             event.payload.status === "idle",
         );
 
-        const messages = await sessionManager.getSessionMessages(sessionId!);
+        const messages = await readClaudeSessionMessages(sessionId!);
         const renderedConversation = collectText(messages);
         expect(renderedConversation).toContain(path.basename(targetFilePath));
         expect(renderedConversation).toContain(targetLines[0]);

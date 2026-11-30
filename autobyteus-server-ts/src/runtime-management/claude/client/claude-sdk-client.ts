@@ -31,16 +31,12 @@ import {
   ClaudeSdkInputChannel,
 } from "./claude-sdk-streaming-session.js";
 
-type ClaudeSdkFunctionName =
-  | "query"
-  | "getSessionMessages";
+type ClaudeSdkFunctionName = "query";
 
 export type ClaudeSdkModuleLike = {
   query?: (...args: unknown[]) => unknown;
-  getSessionMessages?: (...args: unknown[]) => unknown;
   default?: {
     query?: (...args: unknown[]) => unknown;
-    getSessionMessages?: (...args: unknown[]) => unknown;
   };
 };
 
@@ -217,25 +213,6 @@ export class ClaudeSdkClient {
       if (typeof usage !== "function") throw new Error("Claude SDK usage request is unavailable.");
       return (usage as (opts: { skipBehaviors: boolean }) => Promise<unknown>).call(control, { skipBehaviors: true });
     });
-  }
-
-  async getSessionMessages(sessionId: string): Promise<unknown | null> {
-    const normalizedSessionId = asString(sessionId);
-    if (!normalizedSessionId) {
-      return null;
-    }
-
-    const sdk = await this.loadModuleSafe();
-    const getSessionMessagesFn = this.resolveFunction(sdk, "getSessionMessages");
-    if (!getSessionMessagesFn) {
-      return null;
-    }
-
-    try {
-      return await getSessionMessagesFn(normalizedSessionId);
-    } catch {
-      return null;
-    }
   }
 
   beginStreamingSession(input: { resolveOptions(): ClaudeSdkStreamingSessionOptions | Promise<ClaudeSdkStreamingSessionOptions> }): ClaudeSdkSessionOpening {

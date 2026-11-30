@@ -129,7 +129,7 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
   };
 
   it(
-    "lists live models, answers consecutive messages on one streaming session, and fetches session messages",
+    "lists live models and answers consecutive messages on one streaming session",
     async () => {
       const workspaceRoot = await createWorkspace("claude-sdk-client-live");
       createdWorkspaces.add(workspaceRoot);
@@ -154,8 +154,6 @@ describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming 
       expect(resultMentions(live, firstToken)).toBe(true);
       expect(resultMentions(live, secondToken)).toBe(true);
       expect(live.frames.every((frame) => !frame.session_id || frame.session_id === binding.sessionId)).toBe(true);
-      const rawMessages = await client.getSessionMessages(binding.sessionId);
-      expect(JSON.stringify(rawMessages)).toContain(secondToken);
     },
     FLOW_TEST_TIMEOUT_MS,
   );
