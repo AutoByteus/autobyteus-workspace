@@ -10,7 +10,7 @@
     </div>
 
     <!-- extensions-ui-516 (pairing-contract §9): no node-level collaboration switch; a node works with the nodes it is paired with. -->
-    <slot name="privateNetwork" />
+    <PrivateNetworkCard part="thisNode" />
 
     <!-- private-network-661 (D-6, REQ-018): visible on the local network, with or without Private Network -->
     <LocalNetworkVisibility :node-name="nodeName" />
@@ -45,6 +45,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import LocalNetworkVisibility from '~/components/settings/nodes/LocalNetworkVisibility.vue'
 import NodeCodePanel from '~/components/settings/nodes/NodeCodePanel.vue'
+import PrivateNetworkCard from '~/components/settings/nodes/PrivateNetworkCard.vue'
 import ThisNodeControllers from '~/components/settings/nodes/ThisNodeControllers.vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
@@ -53,8 +54,8 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 
 /**
- * "This node" (extensions-ui-516 UIS-004; autobyteus-661): its name, type and address; its private-network line (the
- * `privateNetwork` slot); "Visible on my local network"; in owner windows, Controlled by and Create access code.
+ * "This node" (extensions-ui-516 UIS-004; autobyteus-661): its name, type and address; its private-network line
+ * (`PrivateNetworkCard part="thisNode"`); "Visible on my local network"; in owner windows, Controlled by and Create access code.
  * Pairing is per node, in the lists below (pairing-contract §9).
  */
 defineProps<{ nodeName: string; nodeTypeLabel: string; baseUrl?: string }>()

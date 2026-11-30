@@ -25,7 +25,7 @@ const answer = (status: number, body?: unknown) => new Response(body === undefin
 
 const mountCard = () => mount(ThisNodeCard, {
   props: { nodeName: 'home-mac', nodeTypeLabel: 'embedded', baseUrl: 'http://127.0.0.1:29695' },
-  global: { stubs: { LocalNetworkVisibility: { props: ['nodeName'], template: '<div data-testid="local-network-visibility" />' } } },
+  global: { stubs: { LocalNetworkVisibility: { props: ['nodeName'], template: '<div data-testid="local-network-visibility" />' }, PrivateNetworkCard: { props: ['part'], template: '<div data-testid="private-network-this-node" />' } } },
 })
 
 describe('ThisNodeCard', () => {
