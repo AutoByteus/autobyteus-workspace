@@ -5,16 +5,16 @@
 - Upstream Requirements Doc: `tickets/in-progress/application-configuration-vault/requirements-doc.md` (SR-001, Approved)
 - Upstream Investigation Notes: `tickets/in-progress/application-configuration-vault/investigation-notes.md`
 - Upstream Solution Revision Record: `tickets/in-progress/application-configuration-vault/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/application-configuration-vault/design-spec.md` (SR-001, at commit `fa72967b84`)
+- Reviewed Design Spec: `tickets/in-progress/application-configuration-vault/design-spec.md` (SR-002, at commit `575152358c`)
 - Supplemental Task Artifacts Reviewed: `prototype/application-configuration-contract.prototype.test.ts`; `follow-ups.md`; `handoff.md`
-- Relevant Solution Revision IDs: SR-001
+- Relevant Solution Revision IDs: SR-001, SR-002
 - Architecture Review Revision Record: `tickets/in-progress/application-configuration-vault/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete, SR-001 (Large / High)
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Current-State Evidence Basis: code read in the worktree at `fa72967b84` (base `origin/personal` @ `445f5f2c9f`); one Node probe of the proposed text redaction (below, AR-001).
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: SR-002 design revision answering ARCH-REV-001 (AR-001…AR-003, N-1); requirements unchanged
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Fail)
+- Latest Authoritative Round: 2
+- Current-State Evidence Basis: code read in the worktree at `fa72967b84`, rechecked at `575152358c` (base `origin/personal` @ `445f5f2c9f`). Round 1: one Node probe of the SR-001 text redaction (MP-001). Round 2: the SR-002 prototype redactor was run independently with secret `1234`, extracted from the prototype file. The `id`, number and Date fields came out valid, string values and keys were redacted, and the console line got the text pass. The worker's frame shapes in `protocol.ts` were checked against the closed member list. The `application-platform-state-store.ts` lines in A-14 were checked: l.145, 159, 176 and 187.
 
 ## Routing Classification Review
 
@@ -50,8 +50,8 @@
 | BEH-002 | User | Pass | Pass | Pass (DS-001) | Confirmed | — |
 | BEH-003 | User | Pass | Pass | Pass (DS-001) | Confirmed | — |
 | BEH-004 | System | Pass | Pass | Pass (DS-002) | Confirmed | — |
-| BEH-005 | System | Pass | Pass | Fail: the redactor can break the preserved protocol (DS-003) | Confirmed (basis); design needs correction | AR-001 |
-| BEH-006 | Operational | Pass | Pass | Pass with a gap in the storage access path (DS-004) | Confirmed | AR-003 |
+| BEH-005 | System | Pass | Pass | Pass (DS-003 SR-002: frames redacted at the value level, protocol members exempt) | Confirmed | — (AR-001 resolved) |
+| BEH-006 | Operational | Pass | Pass | Pass (DS-004 uses `withExisting…`, A-14) | Confirmed | — (AR-003 resolved) |
 | BEH-007 | Contract | Pass | Pass | Pass (DS-005) | Confirmed | — |
 | BEH-008 | Operational | Pass | Pass | Pass (same service, no rows → defaults/NOT_SET without a vault call) | Confirmed | — |
 
@@ -59,7 +59,7 @@
 
 | Artifact | Purpose/Scope | Linked | Complete | Consistent | Status/Approval | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| `prototype/application-configuration-contract.prototype.test.ts` | Pass | Pass (investigation inventory, design A-03/A-05) | Pass | Pass. W9 uses a secret containing `"` and `\`, which stays inside JSON strings, so it cannot show AR-001. | Pass (evidence, not behavior-defining) | Add a walk for AR-001's case when revised |
+| `prototype/application-configuration-contract.prototype.test.ts` | Pass | Pass (investigation inventory, design A-03/A-05) | Pass | Pass. SR-002 rewrote W9 for the new redactor and added W10 with digits-only and one-character secrets; 10/10 pass. I reproduced W10 independently. | Pass (evidence, not behavior-defining) | — |
 | `follow-ups.md` | Pass | Pass | Pass | Pass | Pass | — |
 
 ## Task Design Health Assessment Verdict
@@ -81,16 +81,16 @@
 | Configuration view / readiness (REST GET/PUT) | Pass | Pass | Pass | Pass | Pass (declaration carried once) | Pass |
 | Save request `changes[]` | Pass | Pass | Pass (W3, W5) | Pass | Pass | Pass |
 | Backend snapshot / resolve / error codes / `ApplicationSecret` | Pass | Pass (host ID only) | Pass (W4, W6) | Pass | Pass | Pass |
-| Worker output (frames, console, logs), redacted form | Pass | N/A | Partial: W9 covers only secrets that occur inside JSON strings | Fail: not checked for a secret that matches a JSON number, literal or key (AR-001) | Pass | Fail (AR-001) |
+| Worker→host frame (app-data member vs protocol members) and other output | Pass (closed member list matches `protocol.ts` and the worker's frame builders) | N/A | Pass (W9, W10) | Pass (real Node child; reproduced) | Pass | Pass |
 
 ## Spine Inventory Verdict
 
 | Spine ID | Scope | Readable | Narrative | Facade vs Owner | Naming | One Owner / Call Order | Off-Spine Off Main Line | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | Pass (REST facade → service) | Pass | Pass | Pass | Pass |
-| DS-002 | Primary | Pass | Pass | Pass | Pass | Pass. Who calls `remember` is implicit; see Residual Risks note N-1. | Pass | Pass |
-| DS-003 | Bounded local | Pass | Pass | N/A | Pass | Pass | Pass | Fail (AR-001: the local spine's output is not always a valid frame) |
-| DS-004 | Primary | Pass | Pass | Pass (transition drives the sequence; service owns the effect) | Pass | Pass | Pass | Pass (storage access gap: AR-003) |
+| DS-002 | Primary | Pass | Pass | Pass | Pass | Pass. `remember` is passed in from the worker entry through `ApplicationBackendHost` (N-1 resolved). | Pass | Pass |
+| DS-003 | Bounded local | Pass | Pass | N/A | Pass | Pass (two local spines, one owner) | Pass | Pass |
+| DS-004 | Primary | Pass | Pass | Pass (transition drives the sequence; service owns the effect) | Pass | Pass | Pass | Pass |
 | DS-005 | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 
 ## Boundary Encapsulation Verdict
@@ -159,7 +159,7 @@ Empty indirection check: `Pass`. `ApplicationConfigurationSecrets` owns referenc
 
 Derived consumers listed with a decision (Principle 11): `Pass`. The bundle model, GraphQL `Application` (unchanged), the devkit and the gate are each decided.
 
-Vocabulary (Principle 15): `Fail` (AR-002, low). "Configuration reference" is a second name for the glossary's existing "Secret reference".
+Vocabulary (Principle 15): `Pass`. SR-002 widens the existing "Secret reference" and scopes "Secret field" against the MCP entry (AR-002 resolved).
 
 ## File Responsibility Mapping Verdict
 
@@ -167,7 +167,7 @@ Vocabulary (Principle 15): `Fail` (AR-002, low). "Configuration reference" is a 
 | --- | --- | --- | --- | --- | --- |
 | `application-configuration.ts` (contracts) | Pass | Pass | Pass | Pass | Holds types plus parser/validator/error; one feature contract |
 | `application-configuration-service.ts` / `-value-store.ts` / `-secrets.ts` | Pass | Pass | Pass | Pass | — |
-| `application-worker-output-redactor.ts` | Pass | Pass | N/A | Pass | Form per AR-001 |
+| `application-worker-output-redactor.ts` | Pass | Pass | N/A | Pass | Frames by value, other writes by text, crash handlers |
 | Web section / field input / composable / REST client | Pass | Pass | N/A | Pass | — |
 
 ## Subsystem / Folder / File Placement Verdict
@@ -208,7 +208,7 @@ Vocabulary (Principle 15): `Fail` (AR-002, low). "Configuration reference" is a 
 | Topic | Needed | Present | Bad Shape | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
 | Manifest, row, view, PUT, backend use | Yes | Pass | Pass | Pass | — |
-| Redaction of a frame | Yes | Pass for string content | Fail: no example of a secret that matches a non-string token | Fail | AR-001 |
+| Redaction of a frame | Yes | Pass (DS-003 local spines; W10) | Pass (SR-001 text replacement shown as the avoided shape) | Pass | — |
 
 ## Material Premise Validation
 
@@ -227,7 +227,7 @@ Vocabulary (Principle 15): `Fail` (AR-002, low). "Configuration reference" is a 
   5. The host's `handleLine` silently drops the line (l.186-191), so the pending request is never settled.
 - Lifecycle preconditions and consequence: measured with the design's own algorithm (`node -e`, secret `"1234"`). `{"id":1234,…}` became `{"id":<redacted-secret>,…}` and `{"count":51234}` became `{"count":5<redacted-secret>}`. Neither parses. A string occurrence (`"pin 1234"`) stays valid. Consequence: queries, commands, tool calls or capability requests of that application silently hang or fail for the worker's lifetime. That breaks the preserved protocol and completion coupling. A tool call's agent also gets no result.
 - Reachability: `Reachable`.
-- Review consequence: AR-001.
+- Review consequence: AR-001 in round 1. Resolved in SR-002: protocol members, numbers, booleans and null are never redacted (W10, reproduced).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -235,59 +235,31 @@ None.
 
 ## Review Decision
 
-`Fail`. The basis is confirmed and the architecture is sound and well evidenced. One material correctness gap in the redactor (AR-001) and two small corrections (AR-002, AR-003) need a design revision before implementation.
+`Pass`. The basis is confirmed. SR-002 resolves AR-001, AR-002, AR-003 and note N-1 in the canonical design spec. Nothing else changed, and the round-1 verdicts for unaffected sections stand. The design is ready for implementation.
 
 ## Findings
 
-### AR-001 — Text redaction of serialized frames can break the worker protocol
-
-- Type: `Design Impact`
-- Severity: Medium-High (blocking)
-- Protects: BEH-005 preserved behavior ("the protocol, its completion coupling"); REQ-006 / AC-005 (backend calls keep working after a resolve); REQ-008.
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`.
-- Problem: DS-003 replaces each remembered value as plain text in every chunk written to stdout, and protocol frames are such chunks. When a secret matches text outside a JSON string, the frame becomes invalid JSON. Examples are a digit run inside a number, `true`/`null`, or an object key. The host drops invalid lines silently, so the request that frame answers never completes. The design's Risks row says over-redaction "only affects output text". That is true for string content, but false for the protocol.
-- Evidence: MP-001 (measured). W9 used only a secret that appears inside strings, so the prototype could not show this.
-- Required update: state in the design how a protocol frame stays well-formed JSON whatever the secret value, and correct the Risks row. One way: the worker redacts a frame at the value level (string values and keys) before serializing it, and applies text replacement only to non-frame writes (console, direct writes, stderr, crash output). Choose the shape and the owner. The redactor owns the whole stdout path, and the frame writer hands it frames, so one owner drives both. Add a prototype or test walk with a digits-only secret appearing in a number and in a response `id`.
-- Why proportionate: the change stays inside the one new owner (`WorkerOutputRedactor`). It adds no new product behavior and no secret-format policy. Without it, a supported user input can silently break an application for the life of its worker.
-- Recommended recipient: Solution Designer.
-
-### AR-002 — "Configuration reference" is a second name for "Secret reference"
-
-- Type: `Design Impact`
-- Severity: Low
-- Protects: REQ-012 (glossary in docs); Principle 15 via the project glossary as vocabulary authority (DESIGN.md "Domain vocabulary").
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`.
-- Problem: `GLOSSARY.md` l.286 already defines **Secret reference** as what an owner stores in place of a secret value (`mcp.<uuid>`). The design's Terminology adds **Configuration reference** for the same concept (`app-config.<uuid>` stored in the row). A reader will also take "configuration reference" to mean a reference to configuration. The code side is consistent: the column is `vault_secret_id`.
-- Required update: use the existing term. Widen the glossary's "Secret reference" beyond `mcps.json` (an MCP or application-configuration owner's stored `vaultSecretId`) instead of adding a new word. Also confirm that "Secret field" in the new section is scoped against the MCP section's "Secret field (`field`)", as the design already does for "Secret state".
-- Recommended recipient: Solution Designer.
-
-### AR-003 — DS-004 must open a removed application's `platform.sqlite` without the catalog check
-
-- Type: `Design Impact`
-- Severity: Low
-- Protects: REQ-009 / AC-008.
-- Scope status: `Within Approved Scope`. Changes approved behavior: `No`.
-- Problem: DS-004 runs after the commit, when the removed applications are no longer in the catalog. The store's `withTransaction`/`withDatabase` path calls `ensurePlatformStatePrepared` → `requireApplicationBundle`, which throws for those IDs (`application-storage-lifecycle-service.ts` l.61-66, l.102-103). The design names neither this fact nor the method to use. A natural implementation, reusing the write path of the save flow, would then fail every removal. The prototype opened its SQLite file directly, so it did not show this.
-- Required update: state that the removal step uses `ApplicationPlatformStateStore.withExistingTransaction` / `withExistingDatabase`, which work by storage layout without the catalog. A removed app with no `platform.sqlite` has nothing to remove. Cite the lines.
-- Recommended recipient: Solution Designer.
+None open. Round-1 findings AR-001, AR-002 and AR-003 are resolved; see `architecture-review-revision-record.md` ARCH-REV-002.
 
 ## Classification
 
-`Design Impact` (AR-001, AR-002, AR-003). No requirement gap.
+N/A (Pass). Round 1 was `Design Impact`.
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`). The Solution Designer gets an informational notification.
 
 ## Residual Risks
 
-- N-1 (note, not a finding): DS-002 has the worker remember the value before app code receives it, but the design does not say how the context factory reaches the redactor. Keep it visible: the worker entry, as composition root, passes the redactor (or `Pick<…, "remember">`) through `ApplicationBackendHost` to `ApplicationHandlerContextFactory`. Do not use a module singleton. Worth one line while revising AR-001.
-- A package reload that drops a whole application from a package leaves that app's secret rows and entries in place. A later removal of the package does not include it, because `oldApplicationIds` come from the live snapshot. REQ-009/REQ-010 cover explicit removal and dropped fields, not dropped applications. This is not a finding and no machinery is required. If it matters, it is a follow-up.
+- N-1: resolved in SR-002. The worker entry passes `Pick<WorkerOutputRedactor, "remember">` through `ApplicationBackendHost`'s constructor.
+- N-2 (implementation guidance, not a finding): DS-003 writes frames "through the raw stdout write". Keep `JsonLineFrameWriter`'s queue, its 512-frame / 4 MiB limits and its drain handling for frames. For example, the redactor redacts the app-data member and then hands the frame to the existing writer, whose stream write is the raw one. Bypassing the writer would quietly drop the preserved backpressure behavior (BEH-005). The prototype's `writeFrame` has no queue because it is only a probe.
+- Over-redaction inside app data is accepted and documented (SR-002 Risks). It can change identifiers that app code passes in a capability `input`, such as a `bindingId` containing the secret's digits (W10 shows `b-<redacted-secret>`). The frame still completes, so the call fails visibly instead of hanging. With realistic secret lengths this is unlikely, and a one-character secret is contrived. No machinery required.
+- FU-004 records applications dropped by a reload.
 - Output written outside `process.stdout`/`stderr.write`, such as `fs.writeSync(1, …)` or a child process with inherited stdio, bypasses redaction. ASM-001 accepts this: the backend is trusted code and redaction covers accidental exposure. The design's escalation trigger covers any other path found during implementation.
 - Redaction keeps resolved values in worker memory for the worker's lifetime. They are not used to serve later reads, so DEC-004's "no caching" intent holds. The design records this.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001 Reachable; no machinery rests on an unsupported premise)
-- Notes: classification `Large` / `High` confirmed. The rest of the package (data contract, spines, ownership, vault consumer, bridge, removal sequencing, web gate, persisted-data decision) passes and needs no rework. On re-review, only AR-001…AR-003 and the sections they touch need rechecking.
+- Review Decision: `Pass` (ARCH-REV-002)
+- Material-Premise Gate: `Pass` (MP-001 Reachable, now handled by the design)
+- Notes: classification `Large` / `High` confirmed. Next: implementation, with notes N-2 and the over-redaction residual risk.
