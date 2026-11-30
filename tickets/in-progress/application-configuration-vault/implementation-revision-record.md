@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md` ARCH-REV-002 (Pass), initial implementation | N/A | `Initial Baseline` | SR-001, SR-002; ARCH-REV-001, ARCH-REV-002; CRR `N/A`; API-REV `N/A`; DR `N/A` | Design steps 1-9 implemented; checks IMP-01…IMP-12; routed to Code Review (Large / High) |
+| IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail, Local Fix) | CR-001, CR-002 | `Local Fix` | CRR-001; SR/ARCH-REV unchanged | CR-001 and CR-002 fixed; classification Large / High unchanged |
 
 ## Revision Entries
 
@@ -38,3 +39,22 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: `implementation-handoff.md` Checks Run (IMP-01…IMP-12). Both typechecks pass at their baselines; every new and changed spec passes; the full server unit suite fails only in tests that fail the same way without this change or that time out under host load (see the handoff).
 - Next recipient or routing: `Code Reviewer` (Large / High), per `get_handoff_rules`.
 - Remaining limitations or risks: see "Known Risks" in the handoff.
+
+### IR-002 — Local Fix for CRR-001 (CR-001, CR-002)
+
+- Triggering role, report path, and round: Code reviewer, `code-review-report.md`, CRR-001.
+- Triggering finding IDs: CR-001, CR-002 (a, b).
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-001.
+- Current authoritative result: IR-001 plus the three fixes below; `task_size` Large and `architectural_risk` High rechecked and unchanged.
+- Related solution / architecture-review revision IDs: SR-002 / ARCH-REV-002 (unchanged). Code-review: CRR-001. API/E2E, delivery: N/A.
+- Why recorded: the reviewer found cleanup gaps, no design or behavior change.
+- Approved behavior or requirement IDs affected: none (BEH-001…BEH-008 unchanged).
+- Implementation delta:
+  - CR-001: `git rm -r --cached autobyteus-application-backend-sdk/dist` (12 generated files re-tracked by `c48c04d05b`; files stay on disk, untracked as on base).
+  - CR-002(a): `ApplicationConfigurationValueStore` takes a required `platformStateStore`; the silent default construction is gone.
+  - CR-002(b): `ApplicationConfigurationSaveRequest` is used by the REST route body (`Partial<…>`) and by the composable's `PUT` body (`satisfies`).
+- Changed files or areas: `autobyteus-application-backend-sdk/dist/` (untracked), `autobyteus-server-ts/src/application-platform/configuration/application-configuration-value-store.ts`, `autobyteus-server-ts/src/api/rest/application-configuration.ts`, `autobyteus-web/composables/useApplicationConfiguration.ts`.
+- Local validation and result: server typecheck `production errors: 0; test-file errors: 972 … (baseline 972 …) PASS`; web typecheck `production errors: 0; … 85 in 35 files (baseline 85 …) PASS`; service + real-worker integration and REST route unit: 3 files / 18 tests pass; web composable + `components/applications`: 11 files / 46 tests pass. All on the IR-002 commit. Earlier IMP rows for unchanged code stay valid.
+- Next recipient or routing: `/code_reviewer` (targeted delta review), per `get_handoff_rules` (Large / High).
+- Remaining limitations or risks: as in `implementation-handoff.md`.

@@ -4,6 +4,7 @@ import {
   type ApplicationConfigurationChange,
   type ApplicationConfigurationFieldDeclaration,
   type ApplicationConfigurationFieldState,
+  type ApplicationConfigurationSaveRequest,
   type ApplicationConfigurationValue,
   type ApplicationConfigurationValueFieldDeclaration,
   type ApplicationConfigurationView,
@@ -161,7 +162,7 @@ export const useApplicationConfiguration = (input: {
       adopt(await fetchApplicationJson<ApplicationConfigurationView>(input.restBaseUrl.value, path(), {
         method: 'PUT',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ changes: changes.value }),
+        body: JSON.stringify({ changes: changes.value } satisfies ApplicationConfigurationSaveRequest),
       }))
       saveMessage.value = t('applications.components.applications.ApplicationConfigurationSection.saved')
     } catch (error) {

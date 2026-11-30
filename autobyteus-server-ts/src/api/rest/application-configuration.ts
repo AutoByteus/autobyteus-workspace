@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import type { ApplicationConfigurationChange } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationConfigurationSaveRequest } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationConfigurationRestContract } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 import { sendApplicationRouteError } from "./application-route-error.js";
 
@@ -17,7 +17,7 @@ export async function registerApplicationConfigurationRoutes(
   );
   app.put<{
     Params: { applicationId: string };
-    Body: { changes?: ApplicationConfigurationChange[] };
+    Body: Partial<ApplicationConfigurationSaveRequest>;
   }>(
     "/applications/:applicationId/configuration",
     async (request, reply) => {

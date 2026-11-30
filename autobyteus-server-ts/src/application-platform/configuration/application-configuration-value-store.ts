@@ -45,12 +45,10 @@ const listRowsOf = (db: DatabaseSync): ApplicationConfigurationRow[] => {
  * The `…Existing…` methods reach the storage of an application that has left the catalog.
  */
 export class ApplicationConfigurationValueStore {
-  constructor(
-    private readonly dependencies: { platformStateStore?: ApplicationPlatformStateStore } = {},
-  ) {}
+  constructor(private readonly dependencies: { platformStateStore: ApplicationPlatformStateStore }) {}
 
   private get platformStateStore(): ApplicationPlatformStateStore {
-    return this.dependencies.platformStateStore ?? new ApplicationPlatformStateStore();
+    return this.dependencies.platformStateStore;
   }
 
   /** Every saved row; empty when the application has no platform state or no table yet. */
