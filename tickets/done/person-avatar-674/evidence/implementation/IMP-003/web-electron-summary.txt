@@ -1,0 +1,13 @@
+# tail of the web-electron run (full log trimmed to keep the ticket light)
+     82|     expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining…
+     83|     // Restore guard for the shared sentinel checks; no production cal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 64 passed (65)
+      Tests  1 failed | 542 passed (543)
+   Start at  07:10:39
+   Duration  88.99s (transform 3.84s, setup 0ms, collect 15.97s, tests 183.09s, environment 7ms, prepare 8.57s)
+
+ ELIFECYCLE  Command failed with exit code 1.

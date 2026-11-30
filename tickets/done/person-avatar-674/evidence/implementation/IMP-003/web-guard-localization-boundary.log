@@ -1,0 +1,5 @@
+
+> autobyteus@1.5.15-beta.4 guard:localization-boundary <worktree>/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.

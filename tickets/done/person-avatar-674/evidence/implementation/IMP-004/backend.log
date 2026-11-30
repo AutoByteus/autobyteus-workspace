@@ -1,0 +1,470 @@
+Platform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <probe-root>/desktop/server-data
+Config file path: <probe-root>/desktop/server-data/.env
+Loading environment from: <probe-root>/desktop/server-data/.env
+◇ injected env (0) from ../../../../../..<probe-root>/desktop/server-data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:52642
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <worktree>/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:52642
+APP ROOT DIRECTORY: <worktree>/autobyteus-server-ts
+APP DATA DIRECTORY: <probe-root>/desktop/server-data
+DB DIRECTORY: <probe-root>/desktop/server-data/db
+LOGS DIRECTORY: <probe-root>/desktop/server-data/logs
+DOWNLOAD DIRECTORY: <probe-root>/desktop/server-data/download
+MEMORY DIRECTORY: <probe-root>/desktop/server-data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: <worktree>/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:<probe-root>/desktop/server-data/db/production.db"
+
+SQLite database production.db created at file:<probe-root>/desktop/server-data/db/production.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:25994) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-11-30T06:19:22.820Z] [INFO] [secret-management.vault] Secret vault: application database
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 134 bytes, longer than the 103 bytes a Unix socket path may have: <probe-root>/desktop/server-data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: <probe-root>/desktop/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/server-data/temp_workspace.
+Initialized TempWorkspace at <probe-root>/desktop/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796019563441,"pid":25994,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:52663"}
+{"level":30,"time":1796019563467,"pid":25994,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:52642"}
+[2026-11-30T06:19:23.468Z] [INFO] [server.runtime] Server listening on 127.0.0.1:52642
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Created and registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+Agent Definition created successfully with ID: plan-writer
+Agent Definition created successfully with ID: crew-lead
+Agent Definition created successfully with ID: fact-editor
+Agent Team Definition created successfully with ID: plan-crew
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Reusing registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Reusing registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+AGY compaction detection off for run plan_writer_f28f6619756e4a209cac30b4470af2ba: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_f28f6619756e4a209cac30b4470af2ba/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_f28f6619756e4a209cac30b4470af2ba
+Created agent session 76390e03-bbb4-4612-8797-9d99b9aa0ff0 for run plan_writer_f28f6619756e4a209cac30b4470af2ba
+Agent WebSocket connected: session=76390e03-bbb4-4612-8797-9d99b9aa0ff0, run=plan_writer_f28f6619756e4a209cac30b4470af2ba
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_f28f6619756e4a209cac30b4470af2ba/raw_traces_manifest.json
+Closed agent session 76390e03-bbb4-4612-8797-9d99b9aa0ff0
+Agent WebSocket disconnected: 76390e03-bbb4-4612-8797-9d99b9aa0ff0
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Reusing registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Reusing registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+AGY compaction detection off for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session 9ee172c0-3540-4335-83e1-714ee71f80af for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=9ee172c0-3540-4335-83e1-714ee71f80af, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Reusing registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+Created agent session cf37a89e-fa30-4d03-a7c8-2858232fd459 for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=cf37a89e-fa30-4d03-a7c8-2858232fd459, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Creating new workspace for rootPath: <probe-root>/desktop/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/desktop/workspace.
+Reusing registered workspace ID: agent_ws_8b94cba2ca52b5898cfd3a33555fbb4cf42b412c703aba93fe50063342b41155
+AGY compaction detection off for run fact_editor_60e3264bb73d48fe871ac77bcc7eb05c: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/fact_editor_60e3264bb73d48fe871ac77bcc7eb05c/raw_traces_manifest.json
+Created terminal session b6622502-5025-4985-8bb8-b0fdda27fe8b using backend IsolatedPtySession for target <probe-root>/home
+Terminal WebSocket connected: b6622502-5025-4985-8bb8-b0fdda27fe8b
+Terminal websocket attached for cwd <probe-root>/home
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session bcc36b53-36b1-4847-ba17-ac4eec16209f for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=bcc36b53-36b1-4847-ba17-ac4eec16209f, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 8515cbe6-ae16-4be5-a078-5aca314c7b44 for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=8515cbe6-ae16-4be5-a078-5aca314c7b44, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Closed agent session bcc36b53-36b1-4847-ba17-ac4eec16209f
+Agent WebSocket disconnected: bcc36b53-36b1-4847-ba17-ac4eec16209f
+Closed agent session 8515cbe6-ae16-4be5-a078-5aca314c7b44
+Closed PTY session b6622502-5025-4985-8bb8-b0fdda27fe8b
+Terminal WebSocket disconnected: b6622502-5025-4985-8bb8-b0fdda27fe8b
+MediaStorageService initialized. Media root: <probe-root>/desktop/server-data/media
+File saved successfully to persistent storage: <probe-root>/desktop/server-data/media/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png
+Returning file URL: /rest/files/images/ab0d345b-5482-4ffc-8026-e57a1d34d6c2.png
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session ced5004b-c8a4-4def-855b-ab98c1f35c06 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=ced5004b-c8a4-4def-855b-ab98c1f35c06, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Created terminal session 49f0ab6f-0b02-42be-a43f-507cca4d4a12 using backend IsolatedPtySession for target <probe-root>/home
+Terminal WebSocket connected: 49f0ab6f-0b02-42be-a43f-507cca4d4a12
+Terminal websocket attached for cwd <probe-root>/home
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 05ab2b12-1508-4209-b41c-6f224af737ec for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=05ab2b12-1508-4209-b41c-6f224af737ec, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Closed PTY session 49f0ab6f-0b02-42be-a43f-507cca4d4a12
+Terminal WebSocket disconnected: 49f0ab6f-0b02-42be-a43f-507cca4d4a12
+Closed agent session 05ab2b12-1508-4209-b41c-6f224af737ec
+Closed agent session ced5004b-c8a4-4def-855b-ab98c1f35c06
+Agent WebSocket disconnected: ced5004b-c8a4-4def-855b-ab98c1f35c06
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Created terminal session 757a48c0-bfd9-4173-82b4-e2d9d850cc9f using backend IsolatedPtySession for target <probe-root>/home
+Terminal WebSocket connected: 757a48c0-bfd9-4173-82b4-e2d9d850cc9f
+Terminal websocket attached for cwd <probe-root>/home
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session a916898f-ac87-4310-b1c9-739821a53a1a for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=a916898f-ac87-4310-b1c9-739821a53a1a, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session d0bc23e5-e94d-4a55-9b37-39d48b718703 for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=d0bc23e5-e94d-4a55-9b37-39d48b718703, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/fact_editor_60e3264bb73d48fe871ac77bcc7eb05c/raw_traces_manifest.json
+Closed agent session a916898f-ac87-4310-b1c9-739821a53a1a
+Agent WebSocket disconnected: a916898f-ac87-4310-b1c9-739821a53a1a
+Closed agent session d0bc23e5-e94d-4a55-9b37-39d48b718703
+Closed PTY session 757a48c0-bfd9-4173-82b4-e2d9d850cc9f
+Terminal WebSocket disconnected: 757a48c0-bfd9-4173-82b4-e2d9d850cc9f
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Created terminal session 73ed30ff-6fff-4f0a-9937-836a78d02b77 using backend IsolatedPtySession for target <probe-root>/home
+Terminal WebSocket connected: 73ed30ff-6fff-4f0a-9937-836a78d02b77
+Terminal websocket attached for cwd <probe-root>/home
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session 16594dc0-8330-449d-af1f-9c5166a104f0 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=16594dc0-8330-449d-af1f-9c5166a104f0, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 8eee2dd1-bec7-4649-8465-b2ab255bca9f for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=8eee2dd1-bec7-4649-8465-b2ab255bca9f, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_f28f6619756e4a209cac30b4470af2ba/raw_traces_manifest.json
+Closed PTY session 73ed30ff-6fff-4f0a-9937-836a78d02b77
+Terminal WebSocket disconnected: 73ed30ff-6fff-4f0a-9937-836a78d02b77
+Closed agent session 8eee2dd1-bec7-4649-8465-b2ab255bca9f
+Closed agent session 16594dc0-8330-449d-af1f-9c5166a104f0
+Agent WebSocket disconnected: 16594dc0-8330-449d-af1f-9c5166a104f0
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019590394,"pid":25994,"hostname":"MacBookPro","reqId":"req-7d","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.3789169999981823,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019590629,"pid":25994,"hostname":"MacBookPro","reqId":"req-7n","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.7544579999994312,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session e37070a0-ddd5-488e-bcc6-77cd5d76e1e5 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=e37070a0-ddd5-488e-bcc6-77cd5d76e1e5, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session b78da819-5da8-41c6-bdeb-716eeaff0c1c for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=b78da819-5da8-41c6-bdeb-716eeaff0c1c, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Closed agent session b78da819-5da8-41c6-bdeb-716eeaff0c1c
+Closed agent session e37070a0-ddd5-488e-bcc6-77cd5d76e1e5
+Agent WebSocket disconnected: e37070a0-ddd5-488e-bcc6-77cd5d76e1e5
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019590784,"pid":25994,"hostname":"MacBookPro","reqId":"req-9p","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.19970899999680114,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session e80c22b2-300a-40fb-b511-92c8fe3027c9 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=e80c22b2-300a-40fb-b511-92c8fe3027c9, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 636a8a68-760c-48b9-9cf2-cc3d2469338e for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=636a8a68-760c-48b9-9cf2-cc3d2469338e, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019590933,"pid":25994,"hostname":"MacBookPro","reqId":"req-ah","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.38808399999834364,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019590954,"pid":25994,"hostname":"MacBookPro","reqId":"req-al","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.2584999999999127,"msg":"http request completed"}
+Closed agent session 636a8a68-760c-48b9-9cf2-cc3d2469338e
+Closed agent session e80c22b2-300a-40fb-b511-92c8fe3027c9
+Agent WebSocket disconnected: e80c22b2-300a-40fb-b511-92c8fe3027c9
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019591144,"pid":25994,"hostname":"MacBookPro","reqId":"req-c7","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.16079200000240235,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session c054b1d4-3b2d-46b6-a228-d1072247bc1a for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=c054b1d4-3b2d-46b6-a228-d1072247bc1a, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session ebc18a44-f54d-4795-a2a5-6569d086321d for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=ebc18a44-f54d-4795-a2a5-6569d086321d, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019591284,"pid":25994,"hostname":"MacBookPro","reqId":"req-cz","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.38012499999967986,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_f28f6619756e4a209cac30b4470af2ba/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019591303,"pid":25994,"hostname":"MacBookPro","reqId":"req-d3","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.25437500000043656,"msg":"http request completed"}
+Closed agent session ebc18a44-f54d-4795-a2a5-6569d086321d
+Closed agent session c054b1d4-3b2d-46b6-a228-d1072247bc1a
+Agent WebSocket disconnected: c054b1d4-3b2d-46b6-a228-d1072247bc1a
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Created terminal session de888197-527e-49ce-90d3-456dde0225e1 using backend IsolatedPtySession for target <probe-root>/home
+Terminal WebSocket connected: de888197-527e-49ce-90d3-456dde0225e1
+Terminal websocket attached for cwd <probe-root>/home
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session 9dde8f3e-172a-48f2-a68d-18d186f5f199 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=9dde8f3e-172a-48f2-a68d-18d186f5f199, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 95804fd9-1641-4823-b51f-4688b775c20d for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=95804fd9-1641-4823-b51f-4688b775c20d, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+{"level":40,"time":1796019592855,"pid":25994,"hostname":"MacBookPro","reqId":"req-eh","method":"GET","url":"/rest/files/images/00000000-0000-0000-0000-000000000000.png","statusCode":404,"elapsedMs":0.3980830000000424,"msg":"http request completed"}
+Closed PTY session de888197-527e-49ce-90d3-456dde0225e1
+Terminal WebSocket disconnected: de888197-527e-49ce-90d3-456dde0225e1
+Closed agent session 9dde8f3e-172a-48f2-a68d-18d186f5f199
+Agent WebSocket disconnected: 9dde8f3e-172a-48f2-a68d-18d186f5f199
+Closed agent session 95804fd9-1641-4823-b51f-4688b775c20d
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019593434,"pid":25994,"hostname":"MacBookPro","reqId":"req-g3","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.2813330000062706,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019593659,"pid":25994,"hostname":"MacBookPro","reqId":"req-gb","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.21291699999710545,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session 76aeeb2b-0933-4688-b422-38dcf3ee1bb0 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=76aeeb2b-0933-4688-b422-38dcf3ee1bb0, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 83c0f795-0260-43cf-824c-0affa0e9485e for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=83c0f795-0260-43cf-824c-0affa0e9485e, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Closed agent session 83c0f795-0260-43cf-824c-0affa0e9485e
+Closed agent session 76aeeb2b-0933-4688-b422-38dcf3ee1bb0
+Agent WebSocket disconnected: 76aeeb2b-0933-4688-b422-38dcf3ee1bb0
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019593816,"pid":25994,"hostname":"MacBookPro","reqId":"req-ig","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.4022919999988517,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session f6195d4a-9a18-4c69-897c-6bed0e257b66 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=f6195d4a-9a18-4c69-897c-6bed0e257b66, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 7e39df65-97a0-4fd2-8da5-491fd1aa0cac for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=7e39df65-97a0-4fd2-8da5-491fd1aa0cac, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019593950,"pid":25994,"hostname":"MacBookPro","reqId":"req-j8","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.27520799999911105,"msg":"http request completed"}
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796019593988,"pid":25994,"hostname":"MacBookPro","reqId":"req-jf","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.15666600000258768,"msg":"http request completed"}
+{"level":40,"time":1796019593995,"pid":25994,"hostname":"MacBookPro","reqId":"req-jg","method":"GET","url":"/rest/files/images/00000000-0000-0000-0000-000000000000.png","statusCode":404,"elapsedMs":0.3207079999992857,"msg":"http request completed"}
+Closed agent session 7e39df65-97a0-4fd2-8da5-491fd1aa0cac
+Closed agent session f6195d4a-9a18-4c69-897c-6bed0e257b66
+Agent WebSocket disconnected: f6195d4a-9a18-4c69-897c-6bed0e257b66
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created agent session e400cf62-c7a3-46a9-a04e-e650eccfe4c7 for run plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Agent WebSocket connected: session=e400cf62-c7a3-46a9-a04e-e650eccfe4c7, run=plan_writer_6c714e119a004cc49d16c0f8af2f40c5
+Created terminal session 6412e62f-30e0-43c7-8445-fdab7c4e3d57 using backend IsolatedPtySession for target <probe-root>/home
+Terminal WebSocket connected: 6412e62f-30e0-43c7-8445-fdab7c4e3d57
+Terminal websocket attached for cwd <probe-root>/home
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Created agent session 978ec9cb-d70a-417e-95bd-49fd18411de2 for run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent team websocket attached for team run plan_crew_b6c973e734bb404a90d404d1df529826
+Agent Team WebSocket connected: session=978ec9cb-d70a-417e-95bd-49fd18411de2, run=plan_crew_b6c973e734bb404a90d404d1df529826
+Memory file missing: <probe-root>/desktop/server-data/memory/agent_teams/plan_crew_b6c973e734bb404a90d404d1df529826/crew_lead_f80fa288e4804d4294f9a16b5a629ab1/raw_traces_manifest.json
+Memory file missing: <probe-root>/desktop/server-data/memory/agents/plan_writer_6c714e119a004cc49d16c0f8af2f40c5/raw_traces_manifest.json
+Closed PTY session 6412e62f-30e0-43c7-8445-fdab7c4e3d57
+Terminal WebSocket disconnected: 6412e62f-30e0-43c7-8445-fdab7c4e3d57
+Closed agent session e400cf62-c7a3-46a9-a04e-e650eccfe4c7
+Agent WebSocket disconnected: e400cf62-c7a3-46a9-a04e-e650eccfe4c7
+Closed agent session 978ec9cb-d70a-417e-95bd-49fd18411de2
+Closed agent session cf37a89e-fa30-4d03-a7c8-2858232fd459
+Closed agent session 9ee172c0-3540-4335-83e1-714ee71f80af
+Agent WebSocket disconnected: 9ee172c0-3540-4335-83e1-714ee71f80af
+Recorded 1 running run(s) to bring back after the restart

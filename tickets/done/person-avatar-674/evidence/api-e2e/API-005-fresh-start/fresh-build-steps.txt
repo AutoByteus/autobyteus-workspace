@@ -1,0 +1,10 @@
+head fb98445b12 (product code 3ed8a6c847; my commit adds only probe files)
+git clone --no-local <worktree> /tmp/api674/fresh; checkout fb98445b12; Node v22.23.1, pnpm 10.28.2
+08:27:24 start
+install 0 (pnpm install --frozen-lockfile)        08:29:10
+build 0 (cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64)   08:35:19
+verify-prisma 0 (release-desktop.yml "Verify bundled Prisma ARM64 engine target")
+verify-terminal 0 (release-desktop.yml "Verify packaged terminal runtime ARM64", with the Electron spawn probe)
+git status after the build: only untracked SDK dist/ (build outputs); no tracked file changed
+08:35:26 end
+Not tested (the runner's): signing, notarization, macOS x64, Windows, Linux, the server Docker image.

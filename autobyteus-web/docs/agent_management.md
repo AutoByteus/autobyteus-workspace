@@ -282,6 +282,27 @@ for an org, also when a picture cannot be loaded.
   unsaved Remove the preview shows the fallback until the save, whose refill
   shows the package's picture again.
 
+### The person's picture
+
+The person's own messages ("You") show their picture, set in Settings → Profile
+(autobyteus-674), else today's sky person icon, also when the picture cannot be
+loaded. It is per node ([server contract](../../autobyteus-server-ts/docs/modules/person_profile.md)).
+
+- `components/common/PersonAvatar.vue` is that avatar: the picture or the icon
+  in the slot the caller sized (`class`), accessible name "You", read through
+  `useAvatarObjectUrl` as a definition's picture is (`/rest/files/` is a
+  protected prefix, so a phone sends its credential in the `Authorization`
+  header).
+- `stores/personProfileStore.ts` keeps the address: one `personProfile` read
+  per page (desktop and phone) on first use, and this window's own save. A
+  failed read leaves the icon.
+- `AgentEventMonitor.vue` gives the address to its feed
+  (`AgentConversationFeed.vue`, `EventMonitorLatestRow.vue`), which passes it to
+  `UserMessage.vue` (36 px, round; 22 px on the phone). For a run another node
+  runs (`remoteRunFileNode(runId)` names that node) it gives null: the messages
+  there are that node's person's, so they show the icon. Agent runs, Team
+  members, Org members and stored runs all render through it.
+
 ## Package Refresh Behavior
 
 Agent package import, removal, local reload, and managed GitHub update flows

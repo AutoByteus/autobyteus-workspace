@@ -1,0 +1,85 @@
+{
+ "startedAt": "2026-11-30T06:29:26.099Z",
+ "finishedAt": "2026-11-30T06:30:20.845Z",
+ "summary": {
+  "cases": {
+   "MSP-124": "Pass"
+  },
+  "unknownBrowserErrors": 0
+ },
+ "cleanup": {
+  "frontendExited": true,
+  "serversLeft": 0,
+  "rootRemoved": true
+ },
+ "browserErrors": [],
+ "cases": {
+  "MSP-124": {
+   "result": "Pass",
+   "seconds": 4.5,
+   "alphaPicture": "/rest/files/images/64710728-226d-4cb2-b8bb-ce7815ca75eb.png",
+   "betaPicture": "/rest/files/images/d1117872-6805-47ee-a5cf-dbc13f8e620f.png",
+   "ownRun": [
+    {
+     "state": "picture",
+     "label": "You",
+     "src": "blob:http://192.168.77.10:56701/380669db-b952-4e50-9f09-862d9d973286",
+     "drawn": true,
+     "icon": false
+    },
+    {
+     "state": "picture",
+     "label": "You",
+     "src": "blob:http://192.168.77.10:56701/380669db-b952-4e50-9f09-862d9d973286",
+     "drawn": true,
+     "icon": false
+    },
+    {
+     "state": "picture",
+     "label": "You",
+     "src": "blob:http://192.168.77.10:56701/380669db-b952-4e50-9f09-862d9d973286",
+     "drawn": true,
+     "icon": false
+    },
+    {
+     "state": "picture",
+     "label": "You",
+     "src": "blob:http://192.168.77.10:56701/380669db-b952-4e50-9f09-862d9d973286",
+     "drawn": true,
+     "icon": false
+    },
+    {
+     "state": "picture",
+     "label": "You",
+     "src": "blob:http://192.168.77.10:56701/380669db-b952-4e50-9f09-862d9d973286",
+     "drawn": true,
+     "icon": false
+    }
+   ],
+   "peerRun": {
+    "key": "agent:project_task_manager_93a219a1c96e4f1f8113c789f87de564/peer_agent:publisher_6a70f50487c64b758d86e93277f3c3e4",
+    "rows": [
+     {
+      "state": "fallback",
+      "label": "You",
+      "src": null,
+      "drawn": false,
+      "icon": true
+     },
+     {
+      "state": "fallback",
+      "label": "You",
+      "src": null,
+      "drawn": false,
+      "icon": true
+     }
+    ],
+    "messageOnBeta": true
+   },
+   "pictureRequests": [
+    "/rest/files/images/64710728-226d-4cb2-b8bb-ce7815ca75eb.png"
+   ],
+   "betaPictureRequested": false
+  }
+ }
+}

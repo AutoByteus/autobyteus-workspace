@@ -1,0 +1,5 @@
+ FAIL  utils/highlighting/__tests__/languageDetector.spec.ts [ utils/highlighting/__tests__/languageDetector.spec.ts ]
+ Test Files  1 failed | 823 passed (824)
+      Tests  6362 passed | 40 skipped (6402)
+   Start at  07:53:26
+   Duration  779.60s (transform 52.04s, setup 5445.12s, collect 403.78s, tests 121.76s, environment 426.17s, prepare 257.45s)

@@ -14,6 +14,7 @@ const translationMap: Record<string, string> = {
   'settings.page.resizeNavigationLabel': 'Resize Settings menu',
   'settings.page.empty.title': 'Settings',
   'settings.page.empty.description': 'Select a category to configure settings.',
+  'settings.page.sections.profile': 'Profile',
   'settings.page.sections.apiKeys': 'API Keys',
   'settings.page.sections.tokenUsage': 'Token Statistics',
   'settings.page.sections.display': 'Display',
@@ -68,6 +69,7 @@ const mountSettings = () =>
   mount(SettingsPage, {
     global: {
       stubs: {
+        ProfileSettings: { template: '<div data-testid="section-profile" />' },
         ProviderAPIKeyManager: { template: '<div data-testid="section-api-keys" />' },
         TokenUsageStatistics: { template: '<div data-testid="section-token-usage" />' },
         ConversationHistoryManager: { template: '<div data-testid="section-conversation-logs" />' },
@@ -390,6 +392,20 @@ describe('settings page', () => {
 
     expect(setupState.activeSection).toBe('language')
     expect(wrapper.find('[data-testid="section-language"]').exists()).toBe(true)
+  })
+
+  it('lists Profile first and opens it from the menu and the profile section query (autobyteus-674 W-4)', async () => {
+    const wrapper = mountSettings()
+    const menuItems = wrapper.get('nav').findAll('li > button').filter((button) => button.attributes('data-testid') !== 'settings-nav-back')
+    expect(menuItems[0]!.attributes('data-testid')).toBe('settings-nav-profile')
+    expect(menuItems[0]!.text()).toBe('Profile')
+    await wrapper.get('[data-testid="settings-nav-profile"]').trigger('click')
+    expect(wrapper.find('[data-testid="section-profile"]').exists()).toBe(true)
+
+    routeMock.query = { section: 'profile' }
+    const fromQuery = mountSettings()
+    await nextTick()
+    expect(fromQuery.find('[data-testid="section-profile"]').exists()).toBe(true)
   })
 
   it('supports display section query and activates the display settings section', async () => {
