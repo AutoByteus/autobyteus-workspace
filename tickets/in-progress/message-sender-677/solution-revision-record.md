@@ -24,3 +24,11 @@
 - AR-003: the pending input-state entry carries `sender_peer_node`.
 - N-1 and N-2 adopted. Walks for standalone, Team and Org, live and read back.
 - AR-001: DEC-002 (runs stored before) moves to **Needs user**. Recommendation: (a) a registered migration with a per-file backup. The requirements hold at `Ready for Approval` until the founder answers; routing waits.
+
+## SR-003 (2026-11-30)
+
+- Trigger: the founder's decision on DEC-002 (ARCH-REV-001 AR-001), in this conversation.
+- Decision: option (a), a one-time registered migration, with each backup removed automatically by the migration after its file verifies. His words: "if the migration after migration is successful done we should remove the backup automatically by The Script itself".
+- Requirements: REQ-004 and AC-004 rewritten; DEC-002 decided by the founder; status Approved.
+- Design: S-6 becomes the migration (frozen matchers; backup → rewrite → verify → delete backup; restore and retry on failure); the runtime replay has no old-shape rule.
+- Classification: `Large` / `High` (a stored-data migration). Routing: architecture review (ARCH-REV-002).
