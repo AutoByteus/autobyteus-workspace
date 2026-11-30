@@ -49,3 +49,4 @@
    MSP-61 (609 FU-006): stale case, fixed by L4 -> Pass (run-1)
    MSP-121: Fail in run-1 only (the desktop found no peer row); Pass in run-4: not reproduced
    MSP-82, MSP-87 (red on the base): product defect, left as follow-up FU-003. A fresh Org started by the phone's first message: the node accepts it and runs the turn (run status running, Stop offered), but the Org's view socket relays no live frame for 60 s (only its connect snapshot, run tree and the ack); MSP-82 sees no held turn, MSP-87 never sees the member idle again
+## run-5 (after CR-654-01, e78367852e; phone bundle rebuilt): MSP-102 Pass, MSP-103 Pass (the note localized; the probe's window is English)

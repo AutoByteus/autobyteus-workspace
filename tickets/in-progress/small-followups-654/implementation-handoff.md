@@ -7,7 +7,7 @@
 - Investigation notes: [investigation-notes.md](investigation-notes.md)
 - Solution revision record: [solution-revision-record.md](solution-revision-record.md) (SR-001…SR-003)
 - Design spec (required on every route): [design-spec.md](design-spec.md) (Round plan; SR-002 R-1…R-5; SR-003 R-6…R-10)
-- Supplemental task artifacts: [follow-ups.md](follow-ups.md) (FU-001…FU-005 added by this implementation; FU-003 is urgent)
+- Supplemental task artifacts: [follow-ups.md](follow-ups.md) (FU-002, FU-003 (urgent), FU-005, FU-006; FU-001 done in CR-654-02, FU-004 resolved in CR-654-04)
 - Design review report: [design-review-report.md](design-review-report.md) (ARCH-REV-003; its uncommitted edits in this worktree are the reviewer's and are not committed by me)
 - Architecture review revision record: [architecture-review-revision-record.md](architecture-review-revision-record.md)
 - Triggering rework report, revision record, or evidence, when applicable: N/A (initial)
@@ -16,15 +16,15 @@
 
 Every Round 1 and Round 2 item is done, one commit per item named by its letter, on `codex/small-followups-654` from `f0144263f9` (base `origin/personal` `0fdf69b620`). Round 3 (P) is built as two runnable layouts with their screenshots and stops there for the founder (DEC-002). The Item Status table says, for each item, fixed, verified already fixed, or left, with the commit and the evidence.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: CRR-001 Local Fixes; see the revision record)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: SR-001, SR-002, SR-003
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-654-01, CR-654-02, CR-654-03, CR-654-04
 
 ### Item Status
 
@@ -53,15 +53,15 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 | L3 Phone relative links | Fixed | `02149467d9` | IMP-09, IMP-20 (MSP-44) |
 | L4 MSP-61 wait | Fixed | `28e3ea9b6b` | IMP-20 (MSP-61) |
 | L5 Snapshot skips sockets | Fixed | `97e355f950` | IMP-06 |
-| L6 Dead Claude provider | Fixed (removed) | `d5976c73e6` | IMP-07 |
-| L7 Interrupted tool call as an error | Fixed | `a7ae203be2`, `4f3445d017` | IMP-17, IMP-20 (MSP-102, MSP-103) |
+| L6 Dead Claude provider | Fixed (removed), with the session reads it left (CR-654-02) | `d5976c73e6`, `4bbbcc27cd` | IMP-07, IMP-24 |
+| L7 Interrupted tool call as an error | Fixed; the note localized (CR-654-01) | `a7ae203be2`, `4f3445d017`, `e78367852e` | IMP-17, IMP-20 (MSP-102, MSP-103, run-5) |
 | L8 Typographer | Fixed | `de455591f2` | IMP-08 |
 | L9 Phone probe red | Fixed except MSP-82 and MSP-87 (product defect left as FU-003, named); every red case's cause stated | `ff5ac9eae8` | IMP-20 |
 | L10 Reference viewer flash | Fixed | `4459b8d2e4` | IMP-09, IMP-20 (MSP-92) |
 | L11 Wrong comment | Fixed | `381149a1cf` | review |
 | M Fixed-pixel text classes | Fixed | `6ae0488e3e`, `9ebe092e82` (fixture type) | IMP-21 |
 | O Stale settings doc | Verified already fixed (requirements) | — | requirements |
-| P Nodes page layout | Two runnable layouts + screenshots; stopped for the founder (DEC-002) | `23a10a9f38` | IMP-22 |
+| P Nodes page layout | Two runnable layouts + screenshots; stopped for the founder (DEC-002); NP-03's stale expectation fixed (CR-654-04) | `23a10a9f38`, `b5083fd639` | IMP-22, IMP-25 |
 | Q "copy" wording | Fixed | `031198476c` | IMP-16 |
 
 ## Routing Classification (Mandatory)
@@ -132,6 +132,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 - **K2 drift.** The en catalog copies the server's 39 descriptions. The cross-package spec fails when the server adds or rewords one, until both catalogs follow.
 - **K1 cap counting.** The 2 MiB cap counts the returned text's UTF-8 bytes, line-number prefixes included. A range over a file just above 2 MiB may end with a continuation note instead of the whole file.
 - **L1 visible change.** The conversation's failed card shows x-circle (was exclamation-circle) and a denied card no-symbol (was x-circle): the Activity's icons, by the one-owner rule.
+- **FU-006.** The gated live Claude integration suites cannot run on the test vault as written; CR-654-02's changes to them (session reads through the SDK) are typechecked but not run live.
 - **D unexplained.** FU-004's single failure is not reproduced; the instrumentation names the cause if it recurs. PT-E2E-008 failed once under the same load (FU-002).
 - **The Org fix (L9) is outside the listed items' files.** `AgentOrgContainers.storedSnapshot` now returns no statuses for a stopped Org. It is the cause of MSP-17/58/65, fixed in L9 as the design allows ("fix the product"); the stream session's stored mode already sent none.
 - **L9 not fully green.** MSP-82 and MSP-87 stay red: FU-003 (urgent: an Org started from its own open view shows nothing live until reopened).
@@ -151,7 +152,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 - Backward-compatibility mechanisms introduced: `None`. I1's read rule is the approved `Directly Usable — No Migration` reader rule for runs stored before (R-1), not a dual path.
 - Legacy old-behavior retained in scope: `No`
 - Dead code in the touched files and modules removed (Core Principle 7): `Yes` (L6 with the two identity helpers only it used; the panel's duplicate stop call)
-- Dead code found elsewhere, added to `follow-ups.md`: FU-001 (`ClaudeSessionManager.getSessionMessages`)
+- Dead code found elsewhere, added to `follow-ups.md`: none (FU-001's reads were removed in CR-654-02)
 - Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes` (`UserFileStat` is a `Pick` of `fs.Stats`; `recordAsNotice` is one optional field)
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
@@ -201,6 +202,8 @@ Each evidence file's header names its command, tree, environment and date. "Tree
 | IMP-20 | the whole phone probe, then the red cases alone after each fix | `a7ae203be2` → `ff5ac9eae8` | Chrome, phone bundle, alpha/beta/eta | the phone, L3/L4/L7/L10 cases, the stopped Org | REQ-L3, L4, L7, L9, L10 | Pass except MSP-82, MSP-87 (FU-003) | IMP-20-l9-whole-phone-probe.log (+ folder) | run-1 `118 cases, 110 Pass`; run-4 MSP-17/58/65/121 `Pass` |
 | IMP-21 | display-size probe (fixture page) | `6ae0488e3e` | Chrome 1280×1000, nuxt dev | 28 desktop components | REQ-M | Pass | IMP-21-m-display-size.log (+ screenshots) | `0.6875rem` sizes `[11]`, `[12.375]`, `[13.75]` |
 | IMP-22 | Nodes page probe with NP-P | `23a10a9f38` | Chrome, nuxt dev, invented nodes | `NodeRow.vue` layouts | REQ-P | Pass (NP-03 Fail: FU-004) | IMP-22-p-node-row-layouts.log (+ 24 screenshots) | 24 × `ok=True`, `sideways=False` |
+| IMP-24 | CR-654-02: removed-name search, server typecheck, Claude unit tests; the five changed gated live tests on the test vault | `4bbbcc27cd` | node 22; vault, throwaway HOME | Claude backend session, SDK client | REQ-L6 | Pass (unit); live: not runnable on the vault (FU-006) | IMP-24-cr-654-02-claude-session-reads-removed.log | `Tests 373 passed (373)`; search `(end)` with no hit |
+| IMP-25 | CR-654-04: the whole Nodes page probe | `b5083fd639` | Chrome, nuxt dev | NP-03, NP-P | REQ-P | Pass | IMP-25-cr-654-04-np-03.log | 14 × `Pass` |
 | IMP-23 | full suites: server typecheck, unit, integration; autobyteus-ts; web typecheck, guards, audit, icons, codegen, test:nuxt | `23a10a9f38`, then the red steps after `9ebe092e82` | node 22, shared machine | all packages | all | Pass after the two test fixes; the LM Studio suites are environment (see notes) | IMP-23-full-suites.log | server unit `9301 passed` + the 2 fixed; integration `532 passed`; web `6423 passed`; guards, audit, icons, codegen passed; typechecks at baseline |
 
 - IMP-23 notes: the whole autobyteus-ts run included four LM Studio suites (they run when `LMSTUDIO_HOSTS` is set) in parallel against this machine's LM Studio, against TESTING.md's one-at-a-time rule; they timed out while models loaded just in time. `memory-tool-call-flow` alone, warm, passes. The models my runs loaded were unloaded. `native-command-process-scope` failed once under the full run and passes 3 of 3 alone.
