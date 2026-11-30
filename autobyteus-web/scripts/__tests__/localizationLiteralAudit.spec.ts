@@ -208,6 +208,26 @@ const save = () => {
     expect(findings.filter((finding) => finding.startsWith('memory.index.step'))).toEqual([]);
   });
 
+  it('autobyteus-654 E: the extension card, dialogs and microphone panel scripts are audited', () => {
+    const script = `<template><div /></template>
+<script setup lang="ts">
+const errorText = ref('');
+const fail = () => { errorText.value = 'Could not install the extension.'; };
+</script>
+`;
+    const appRoot = createFixtureDir({
+      'components/settings/extensions/ExtensionCard.vue': script,
+      'components/settings/extensions/ExtensionDialogs.vue': script,
+      'components/settings/extensions/VoiceMicrophonePanel.vue': script,
+    });
+
+    const files = auditLocalizationLiterals({ appRoot, scopes: [{ scopeId: 'M-002', include: ['components/settings/'] }] })
+      .filter((finding) => finding.finding === 'Could not install the extension.').map((finding) => finding.file.split('#')[0]).sort();
+
+    expect(files).toEqual(['components/settings/extensions/ExtensionCard.vue', 'components/settings/extensions/ExtensionDialogs.vue',
+      'components/settings/extensions/VoiceMicrophonePanel.vue']);
+  });
+
   it('accepts localized Agent Org template and script presentation', () => {
     const appRoot = createFixtureDir({
       'components/agentOrgs/LocalizedAgentOrg.vue': `
