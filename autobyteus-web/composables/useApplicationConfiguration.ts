@@ -63,19 +63,19 @@ const sameValue = (draft: ApplicationConfigurationDraft, baseline: ApplicationCo
 export const buildConfigurationChanges = (
   view: ApplicationConfigurationView,
   drafts: Readonly<Record<string, ApplicationConfigurationDraft>>,
-): ApplicationConfigurationChange[] => view.fields.flatMap(({ field, state }) => {
+): ApplicationConfigurationChange[] => view.fields.flatMap(({ field, state }): ApplicationConfigurationChange[] => {
   const draft = drafts[field.key]
   if (!draft) return []
   if (draft.kind === 'secret') {
-    if (draft.mode === 'remove') return [{ key: field.key, action: 'CLEAR' as const }]
-    if (draft.mode === 'replace' && draft.value !== '') return [{ key: field.key, action: 'SET_SECRET' as const, secret: draft.value }]
+    if (draft.mode === 'remove') return [{ key: field.key, action: 'CLEAR' }]
+    if (draft.mode === 'replace' && draft.value !== '') return [{ key: field.key, action: 'SET_SECRET', secret: draft.value }]
     return []
   }
   if (sameValue(draft, buildConfigurationDraft(field, state))) return []
   const value = draftValue(draft)
   return value === undefined
-    ? [{ key: field.key, action: 'CLEAR' as const }]
-    : [{ key: field.key, action: 'SET_VALUE' as const, value }]
+    ? [{ key: field.key, action: 'CLEAR' }]
+    : [{ key: field.key, action: 'SET_VALUE', value }]
 })
 
 /** A refusal the form can state before saving (the server's validation is the authority). */
