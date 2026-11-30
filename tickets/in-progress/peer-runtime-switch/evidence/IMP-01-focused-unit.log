@@ -1,0 +1,202 @@
+# Check: IMP-01 focused server unit tests (full log)
+# Command (from repository root): pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts tests/unit/agent-team-execution/team-run-model-selection-save.test.ts tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts tests/unit/run-history/services/studio-run-model-config-service.test.ts tests/unit/run-history/store/agent-run-metadata-store.test.ts --no-watch --reporter=verbose
+# Commit: 1b82e85896 (working tree clean apart from untracked build output and this evidence folder)
+# Environment: Linux 7.0.0-44-generic, Node v22.23.2, pnpm 10.28.2 (corepack), worktree peer-runtime-switch
+# Date: 2026-11-30
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/peer-runtime-switch/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:275710) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > rejects a omitted root-selected model validator 20ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > rejects a null root-selected model validator 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > rejects a undefined root-selected model validator 1ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > rejects a pre-existing run before any provider candidate is constructed while history is degraded 11ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > shares one prepared activation and durably records the provider UUID before publication 63ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > attaches the root-built agent member context at config build and requires it for an eligible run (AR-003) 4ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > activates application-owned runs without a member context and refuses one 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > stops a live host and records it terminated; a host that is not running is left as is 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > restores a started external run from only its exact durable provider identity 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > G-5 (b): a started run whose saved model its runtime no longer offers is refused at restore; nothing starts 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > G-5 R2 (SR-015, F-1 / E-002): the run of a retired agent answers as at base, its own not-found, not the model refusal 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > G-5 (c, d): a stored model that is offered restores as before 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > G-5 (c, d): a stored model that is list_unreadable restores as before 1ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > fails closed for an invalid external provider identity null 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > fails closed for an invalid external provider identity standalone-run-1 1ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > restores native local state through the generic path and clears a legacy self binding 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > aborts a prepared candidate and permits retry only when unchanged prepared metadata is confirmed 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > quarantines an indeterminate started commit and never creates a replacement in-process 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > validates and commits only the model configuration of an inactive run 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > refuses a model-configuration update when the run became active 1ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > holds restore behind a stopped-model-config commit in the same per-run lane 65ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > orders the exact external command resolver after a stopped Save and restores the committed config 69ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > returns RUN_ACTIVE when the exact external command resolver activates before Save 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > hands mentions to the run's root and maps its admission outcome to the command ack 6ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > returns the plain retryable error as the command ack and accepts the next send (AC-004, AC-008) 7ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > never quarantines a reclaim refused while the previous runtime still owes its release 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService > keeps application-owned runs on the plain path: a mention is unavailable and nothing is posted 5ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService previous runtime release > releases a runtime that stopped by itself, then restores the same conversation (AC-002, AC-003) 22ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService previous runtime release > starts exactly one replacement, only after the previous runtime has stopped (AC-005) 67ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService previous runtime release > stops waiting after 30 s with the retryable error; a later send finds the finished release (QR-001) 64ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService previous runtime release > a later send joins a release still in flight after a timed-out wait 21ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService previous runtime release > a failed release is not quarantined and the next send retries it (AC-004, AC-008) 13ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > takes a ticket, starts a fresh session of the new agent runtime, records the marker, commits without the pending switch and publishes (AC-002) 10ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > the explicit pending field decides, not the missing session ID: a started run with no pending switch and no session is not a switch 4ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > a failure to start the new session leaves nothing: the records it wrote are discarded, no marker, no commit 5ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > a candidate for another agent runtime is aborted and discarded before the archive step 4ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > a failure of the archive step aborts the candidate first and only then discards; sending again completes the switch with a new ticket 5ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > nothing is discarded when the candidate's release cannot be confirmed: it may still write 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > when the preparation threw and its own cleanup is not confirmed, nothing is discarded 3ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > a commit that did not land leaves the marker and the pending original: the candidate is aborted, nothing is discarded, sending again retries (generalized retry rule) 4ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > an existing restore whose commit did not land is still indeterminate, never retried as unchanged (the retry flag is false for a plain restore) 2ms
+ ✓ tests/unit/agent-execution/standalone-agent-run-lifecycle-service.test.ts > StandaloneAgentRunLifecycleService agent runtime switch (autobyteus-316) > a lifecycle built without the port fails closed on a pending switch before anything changes 2ms
+stdout | tests/unit/agent-team-execution/team-run-model-selection-save.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:275749) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > rejects a non-admitted root before model selection or writing 13ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > validates every native original baseline independently: a decreasing model on a configured member hands over instead of being refused (autobyteus-53 AC-004, AC-008), while the Team default (no session, DEC-007) is checked but never reads capacity 6ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > autobyteus-18 AC-005: a stopped Team run a peer node delegated here saves a configured member's runtime switch with its pending switch, as a local Team, and keeps its back-link 4ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > an unavailable model on one scope refuses the whole save and writes nothing, independently of another scope’s valid selection (does not omit an incompatible child) 3ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > commits one native tree preserving configured identities and task records; later Save uses new baseline, and a decreasing Team default (no session) is still accepted directly (DEC-007) 6ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'committed' / 'ok' through Team owner, Studio and resolver 4ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'committed' / 'throws' through Team owner, Studio and resolver 3ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'committed' / 'missing' through Team owner, Studio and resolver 3ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'finalization_indeterminate' / 'ok' through Team owner, Studio and resolver 4ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'finalization_indeterminate' / 'throws' through Team owner, Studio and resolver 3ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'finalization_indeterminate' / 'missing' through Team owner, Studio and resolver 3ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'not_committed' / 'ok' through Team owner, Studio and resolver 2ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'not_committed' / 'throws' through Team owner, Studio and resolver 2ms
+ ✓ tests/unit/agent-team-execution/team-run-model-selection-save.test.ts > configured Team model selection Save > preserves 'not_committed' / 'missing' through Team owner, Studio and resolver 2ms
+ ✓ tests/unit/run-history/store/agent-run-metadata-store.test.ts > AgentRunMetadataStore > round-trips V2 resume/config metadata without durable history status fields 8ms
+ ✓ tests/unit/run-history/store/agent-run-metadata-store.test.ts > AgentRunMetadataStore > ignores legacy durable status fields when reading older metadata files 2ms
+ ✓ tests/unit/run-history/store/agent-run-metadata-store.test.ts > AgentRunMetadataStore > projects an old application execution-context superset without rewriting it 7ms
+ ✓ tests/unit/run-history/store/agent-run-metadata-store.test.ts > AgentRunMetadataStore > reads and writes a delegated run's own delegatedFrom, address and launchSource exactly; a malformed delegatedFrom makes the file unreadable (contract §2.2) 8ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > which stopped runs may switch their agent runtime (REQ-013) > a started standalone Agent run may, whoever delegated it; a prepared run, an application-owned and a system-owned run may not 2ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > which stopped runs may switch their agent runtime (REQ-013) > autobyteus-18 AC-002: a started peer-started run can hand over, as a local one; only application/system-owned runs cannot 0ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > the selection context (a fresh selection of another agent runtime) > keeps the stored model as the current one only on the run's own agent runtime 1ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > the selection context (a fresh selection of another agent runtime) > while a switch is pending, the reference model is the pending switch's `from` (DEC-005, autobyteus-53): no current model on the pending (never-run) binding's own runtime, but the session's model on the reference's runtime 0ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > a switch validates the pair as a fresh selection of the new agent runtime and records the pending switch 3ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > autobyteus-53 AC-001: a native model hand-over (same agent runtime) makes a pending switch too, with its own Save message 1ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > autobyteus-18 AC-001: a stopped run a peer node delegated here saves another agent runtime as a pending switch, as a local run 1ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > a model-only edit on the run's own agent runtime validates against the stored model as before 2ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > choosing the original agent runtime again says the change was cancelled 1ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > rejects a switch for a prepared run, changes nothing and says why (autobyteus-18 AC-006) 1ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > rejects a switch for an application-owned run, changes nothing and says why (autobyteus-18 AC-006) 0ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > rejects a switch for a system-owned run, changes nothing and says why (autobyteus-18 AC-006) 0ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > an unavailable model of the new agent runtime changes nothing 1ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > an unreadable model list of the new agent runtime is its own outcome and changes nothing (AC-013) 0ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > StandaloneStoppedRunSelectionUpdater (AC-001) > a running or an archived run is not edited at all 0ms
+ ✓ tests/unit/agent-execution/standalone-stopped-run-selection-updater.test.ts > a second save while a switch is pending (CRR-002 F-3) > a model-only edit of the pending agent runtime is validated as a fresh selection, not as a replacement of the pending model 1ms
+ ✓ tests/unit/run-history/services/studio-run-model-config-service.test.ts > StudioRunModelConfigService > projects exactly root and direct configured Agent model-option contexts from flat Team V2 6ms
+ ✓ tests/unit/run-history/services/studio-run-model-config-service.test.ts > StudioRunModelConfigService > overlays Application-owned Agent and Team reads with the existing active lock 2ms
+ ✓ tests/unit/run-history/services/studio-run-model-config-service.test.ts > StudioRunModelConfigService > returns unchanged General read results after Application release 1ms
+ ✓ tests/unit/run-history/services/studio-run-model-config-service.test.ts > StudioRunModelConfigService > rejects Application-owned Agent and Team updates with canonical state and zero General write 2ms
+ ✓ tests/unit/run-history/services/studio-run-model-config-service.test.ts > StudioRunModelConfigService > delegates exact updates to unchanged General facades only after release 1ms
+ ✓ tests/unit/run-history/services/studio-run-model-config-service.test.ts > StudioRunModelConfigService > fails reads closed and returns INTERNAL_ERROR/no write when ownership is unreadable 2ms
+ ✓ tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts > StandaloneAutomaticRuntimeSwitch > commits the validated fresh selection with its continuation and cause through the commit primitive 7ms
+ ✓ tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts > StandaloneAutomaticRuntimeSwitch > R-12: a run no longer on the failed launch, or with a switch pending, is already switched 1ms
+ ✓ tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts > StandaloneAutomaticRuntimeSwitch > a run another node delegated here switches too (CM-10): the person's Settings rule is not applied 0ms
+ ✓ tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts > StandaloneAutomaticRuntimeSwitch > its own refusals and texts: archived, not found, still running, a model that can't run 1ms
+
+ Test Files  6 passed (6)
+      Tests  86 passed (86)
+   Start at  22:10:23
+   Duration  57.08s (transform 9.23s, setup 257ms, import 14.13s, tests 653ms, environment 1ms)
+
