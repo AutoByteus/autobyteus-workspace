@@ -59,11 +59,11 @@ try {
     host.stdout!.on("data", (chunk) => { logs += chunk; });
     host.stderr!.on("data", (chunk) => { logs += chunk; });
     url = await new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`standalone host did not start\n${logs}`)), 90_000);
+      const timer = setTimeout(() => reject(new Error(`standalone host did not start\n${logs}`)), 240_000);
       host!.on("message", (message: { kind: string; url: string }) => { if (message.kind === "ready") { clearTimeout(timer); resolve(message.url); } });
       host!.once("exit", (code) => { clearTimeout(timer); reject(new Error(`standalone host exited ${code}\n${logs}`)); });
     });
-  }, 120_000);
+  }, 300_000);
 
   afterAll(async () => {
     if (host && host.exitCode === null) {

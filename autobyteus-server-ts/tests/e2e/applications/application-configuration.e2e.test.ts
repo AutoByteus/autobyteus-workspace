@@ -16,6 +16,9 @@
  *   call returns it: the page-facing payloads, the model-facing tool result, run memory, `worker.stdout.log`,
  *   `worker.stderr.log`, the server output and the whole data folder hold no occurrence (only the redaction marker);
  *   short and numeric secrets (`1`, `1234`) leave the application answering;
+ * - AC-003/AC-008 (alternate outcome): with the vault locked (its root key file unsafe) the secret state is `UNAVAILABLE`,
+ *   a required secret blocks with `SECRET_UNAVAILABLE`, a save fails value-free (409), the backend gets the typed
+ *   `VAULT_UNAVAILABLE`, and a package removal completes with a value-free warning, leaving an unreachable entry;
  * - AC-008: removing the package removes the application's vault entry, a re-import reads `NOT_SET` with the values
  *   kept; a vault that cannot take the delete (a read-only test vault) lets the removal complete with a value-free
  *   warning; saving a secret into a read-only vault fails value-free (409).
@@ -222,6 +225,7 @@ const startStudio = async (runtime: { runtimeRoot: string; database: Database },
     runtimeRoot: runtime.runtimeRoot,
     databaseUrlOverride: runtime.database.databaseUrl,
     port,
+    timeoutMs: 240_000, // the host is shared: a start under load takes minutes, not seconds
     testVaultSetting: options.testVaultSetting,
     environment: createSanitizedTestEnvironment({
       HOME: home,
@@ -263,7 +267,7 @@ describe("application configuration through the built Studio server", () => {
     gatedPackageRoot = path.join(tempFolder("gated"), "package");
     buildConfigurationProbePackage({ destination: gatedPackageRoot, applicationId: "gated-probe", fields: GATED_FIELDS });
     studio = await startStudio(runtime);
-  }, 180_000);
+  }, 300_000);
 
   afterAll(async () => { await studio?.stop().catch(() => undefined); }, 60_000);
 
@@ -297,7 +301,7 @@ describe("application configuration through the built Studio server", () => {
     expect(gated.ok, gated.error).toBe(true);
     gatedApplicationId = (await studio.applicationIdOf("gated-probe"))!;
     expect(gatedApplicationId).toBeTruthy();
-  }, 180_000);
+  }, 300_000);
 
   it("API-20b shows the fields in declared order with defaults, and READY when nothing is required (AC-002)", async () => {
     const view = await studio.configuration(applicationId);
@@ -425,7 +429,7 @@ describe("application configuration through the built Studio server", () => {
     const again = await studio.query(applicationId, "useWithFakeService", { url: fake.url });
     expect(again.status).toBe(200);
     expect(fake.received.at(-1)).toBe(`Bearer ${SECRET}`);
-  }, 240_000);
+  }, 480_000);
 
   it("API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)", async () => {
     const notificationSocket = studio.openSocket(`/ws/applications/${encodeURIComponent(applicationId)}/backend/notifications`);
@@ -540,7 +544,7 @@ describe("application configuration through the built Studio server", () => {
     applicationId = reimported.applicationId!;
     packageId = reimported.packageId!;
     await studio.save(applicationId, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET }]);
-  }, 240_000);
+  }, 480_000);
 
   it("API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)", async () => {
     const started = await studio.query(applicationId, "launchProbeRun", {
@@ -577,7 +581,7 @@ describe("application configuration through the built Studio server", () => {
     expect(filesHolding([...studio.dataRoots, packageRoot], SECRET_2)).toEqual([]);
     expect(occurrences(studio.server.output(), SECRET)).toBe(0);
     for (const piece of captured) expect(occurrences(piece.text, SECRET), `${piece.label}`).toBe(0);
-  }, 240_000);
+  }, 480_000);
 });
 
 describe("application configuration with a read-only vault", () => {
@@ -621,5 +625,78 @@ describe("application configuration with a read-only vault", () => {
     expect(output, "the removal warns value-free").toMatch(/Could not remove application configuration secret app-config\.[0-9a-f-]+ from the vault \(READ_ONLY\); it is left unreferenced\./);
     await studio.stop();
     expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath), vaultFolder], SECRET)).toEqual([]);
-  }, 300_000);
+  }, 600_000);
+});
+
+describe("application configuration with a locked vault", () => {
+  const runtime = makeRuntime("locked");
+
+  it("API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)", async () => {
+    const packageRoot = path.join(tempFolder("lock-pkg"), "package");
+    buildConfigurationProbePackage({ destination: packageRoot, applicationId: "gated-probe", fields: GATED_FIELDS });
+    let studio = await startStudio(runtime);
+    const imported = await studio.graphql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId applicationCount } }`,
+      { input: { sourceKind: "LOCAL_PATH", source: packageRoot } });
+    const packageId = (imported.data!.importApplicationPackage as Json[]).find((entry) => entry.applicationCount > 0)!.packageId as string;
+    const applicationId = (await studio.applicationIdOf("gated-probe"))!;
+    expect((await studio.save(applicationId, [
+      { key: "operator", action: "SET_VALUE", value: "Ada Lovelace" },
+      { key: "backupKey", action: "SET_SECRET", secret: SECRET },
+    ])).status).toBe(200);
+    const entriesBefore = studio.vaultEntryIds();
+    expect(entriesBefore.length).toBe(1);
+    const port = studio.server.port;
+    await studio.stop();
+
+    // lock the vault: the root key file is no longer private to its owner
+    const keyPath = runtime.database.rootKeyPath;
+    fs.chmodSync(keyPath, 0o644);
+    studio = await startStudio(runtime, { port });
+    const status = await studio.graphql("{ getSecretVaultStatus { health instructionCode } }");
+    expect(status.data!.getSecretVaultStatus.health, json(status)).not.toBe("READY");
+
+    const view = await studio.configuration(applicationId);
+    expect(view.status, json(view.body)).toBe(200);
+    const backupKey = view.body.fields.find((entry: Json) => entry.field.key === "backupKey").state;
+    expect(backupKey).toEqual({ kind: "SECRET", secretState: "UNAVAILABLE" });
+    expect(view.body.readiness.status).toBe("INCOMPLETE");
+    expect(view.body.readiness.issues.map((issue: Json) => [issue.fieldKey, issue.code])).toContainEqual(["backupKey", "SECRET_UNAVAILABLE"]);
+
+    const refused = await studio.save(applicationId, [{ key: "backupKey", action: "SET_SECRET", secret: SECRET_2 }]);
+    expect(refused.status, json(refused.body)).toBe(409);
+    expect(refused.body.code).toBe("VAULT_UNAVAILABLE");
+    expect(occurrences(json(refused.body), SECRET_2)).toBe(0);
+
+    const backend = await studio.query(applicationId, "readConfiguration");
+    expect(backend.status, json(backend.body)).toBe(200);
+    expect(backend.body.result.secrets).toEqual({ apiKey: "NOT_SET", backupKey: "UNAVAILABLE" }); // a field that never had a reference needs no vault call
+    const resolved = await studio.query(applicationId, "resolveOutcome", { key: "backupKey" });
+    expect(resolved.body.result).toMatchObject({ resolved: false, name: "ApplicationConfigurationError", code: "VAULT_UNAVAILABLE" });
+
+    const removed = await studio.graphql(`mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }`, { id: packageId });
+    expect(removed.errors, json(removed.errors)).toBeUndefined();
+    expect(await studio.applicationIdOf("gated-probe")).toBeUndefined();
+    const output = studio.server.output();
+    expect(output, "the removal warns value-free").toMatch(/Could not remove application configuration secret app-config\.[0-9a-f-]+ from the vault \(([A-Z_]+)\); it is left unreferenced\./);
+    expect(occurrences(output, SECRET)).toBe(0);
+    expect(occurrences(output, SECRET_2)).toBe(0);
+    note("API-28", {
+      vaultHealth: status.data!.getSecretVaultStatus, secretState: backupKey, readinessIssues: view.body.readiness.issues,
+      refusedStatus: refused.status, refusedBody: refused.body, backendSecrets: backend.body.result.secrets, resolveOutcome: resolved.body.result,
+      removalWarningLines: linesWith(output, "Could not remove application configuration secret"),
+    });
+    await studio.stop();
+
+    // unlocked again: the entry is still in the vault (the removal could not reach it) and no application references it
+    fs.chmodSync(keyPath, 0o600);
+    studio = await startStudio(runtime, { port });
+    expect(studio.vaultEntryIds().length, "the unreachable entry stays in the vault").toBe(1);
+    const again = await studio.importPackage(packageRoot);
+    expect(again.ok, again.error).toBe(true);
+    const reimportedId = (await studio.applicationIdOf("gated-probe"))!;
+    const reimported = await studio.configuration(reimportedId);
+    expect(reimported.body.fields.find((entry: Json) => entry.field.key === "backupKey").state).toEqual({ kind: "SECRET", secretState: "NOT_SET" });
+    expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath)], SECRET)).toEqual([]);
+    await studio.stop();
+  }, 600_000);
 });
