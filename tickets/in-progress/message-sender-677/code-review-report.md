@@ -1,0 +1,125 @@
+# Code Review Report
+
+## Review Round Meta
+
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (REQ-001…005, AC-001…005; DEC-002 is the founder's one-time migration)
+- Design Spec Reviewed As Context: `design-spec.md` (SR-003: S-1…S-7, W-1, W-2, walks)
+- Design Review Report: `design-review-report.md` (ARCH-REV-002 Pass; N-2…N-6). It is untracked and was left as found.
+- Implementation Handoff / Revision Record / Migration Checklist: IR-001; `migration-checklist.md` (guideline §2)
+- Code Review Revision Record: `code-review-revision-record.md`
+- Current Code Review Revision ID: `CRR-001`
+- Current Review Round: `1`
+- Review Scope: `Full Review` of `a6fbab07eb..4e8f1d9fbf` (code `31475fac2b`…`67f9349d08`)
+- Trigger: implementation engineer, IR-001, Large / High
+
+## Routing Classification Review
+
+Large / High: a startup migration rewrites users' stored traces, plus contract additions across three packages. `Implementation Review`. Confirmed.
+
+## Review Scope
+
+- **Read:**
+  - the migration (`message-sender-marks-app-data-migration.ts`, `-trace-conversion.ts`, `-trace-files.ts`, `released-sender-shapes.ts`, `-predecessors.ts`), its registry entry, and where startup runs it (`server-runtime.ts`: app-data migrations finish before `buildStudioServer`, so no run can append meanwhile);
+  - `post-as-notice.ts`, `team-run-message-delivery.ts`, `standalone-root-message-delivery.ts`, the usage-limit switch (N-2);
+  - `run-agent-access.remoteOwnerUserMessage` (the only writer of `peer_owner`, from the authenticated peer's node name);
+  - `peer-owner-metadata.ts` and its readers (the memory recorders, admission state, member input builders);
+  - the web `UserMessage.vue`, `AgentEventMonitor.vue`, `AgentConversationFeed.vue`, `EventMonitorLatestRow.vue`, `teamStreamDtoAdapters.ts` and `SystemTaskNotificationSegment.vue`.
+- **Re-run by me at `4e8f1d9fbf`:**
+  - server: `app-data-migrations`, `agent-execution`, `remote-collaboration`, `run-events`, `agent-team-execution` and the recording spec; 260 files and 2,435 tests passed (6 skipped);
+  - autobyteus-ts: 5 files and 32 tests passed;
+  - web: conversation, agent workspace, streaming, hydration and demo; 73 files and 612 tests passed.
+- **Excluded:** the built-server E2E, the two-node and migration startup runs, the founder-size cost run and the rendered probe (IMP-04…IMP-07 used).
+
+## Upstream Behavior And Production-Path Basis Confirmation
+
+Behavior-basis status: `Confirmed`.
+
+| Behavior | Status | Evidence |
+| --- | --- | --- |
+| REQ-002 (a delegation packet is a "New task" notice, live and read back, every run kind) | Confirmed | `buildTaskAssigneeWorkPacket` is tagged present-as-notice from `system.task_delegation`. `postAsNotice` posts through the run's own input path (standalone `postUserMessage`; members through `executeAgentCommand post_message` with post options) and publishes the notice once forwarded. The recorder records it as a notice; the model's input is unchanged. The delegation-only key and its adapter branch are deleted |
+| REQ-003 (a peer owner's message is "Owner of node <name>") | Confirmed | `peer_owner { node_name }` is set only by `remoteOwnerUserMessage`, from the authenticated `RemoteOwner`. It is carried as `peerOwnerNode` on the user trace, replay, pending entries (`sender_peer_node`) and member input. The web shows the localized label with the default icon, and never this node's picture |
+| REQ-001 (the picture and "You" only for this node's person) | Confirmed for runs of this node | Peer runs follow 674's rule (W-2, deviation 3); see FU-002 |
+| REQ-004 (the one-time migration) | Confirmed | See "Migration safety" below |
+| REQ-005 (674's privacy) | Confirmed | No picture address enters a request, frame, memory or journal (IMP-07: 674's PA-E2E-002 passes) |
+
+### Migration safety (S-6)
+
+- **Startup order:** registered last, with the four first-user-trace readers as prerequisites and every other predecessor classified. It runs before the server builds runs (`server-runtime.ts`), and a failed attempt warns and retries at the next start.
+- **Scope:** every `raw_traces*.jsonl` under `memory/`. It skips `imports/` (Memory Sync's mirror), dot entries and the run folders that hold no traces (`context_files`, `work_journal`).
+- **Matching:** frozen copies of every released task-header shape (v1.4.91…, v1.5.5…, the node reply variants, Task lines) and of the one peer heading. It matches only a whole header, a `user` trace with no `sender_id`, attachments or media. A near miss stays the person's own message.
+- **Conversion:** untouched lines are returned as the same string. Only matched lines are re-serialized, keeping key order and the same id, ts, turn and content. A converted trace is no longer recognized, so a retry finds the file current (idempotent).
+- **Per file:**
+  1. a byte copy into `app-data-migration-backups/<id>/`, written atomically;
+  2. an atomic rewrite (a temporary file, `fsync`, `rename`);
+  3. a re-read that must equal what was written;
+  4. the copy deleted.
+
+  A failure restores from the copy, checked byte for byte, before the copy is deleted. Only a copy whose restore failed is kept, and then the backup folder stays. When nothing is kept, the backup folder (and the shared one, if empty) is removed. A stale temporary file is removed first.
+- **Unparseable files:** a line that is not a JSON object leaves the whole file exactly as it is, counted, with up to 20 examples in a warning.
+- **Cost:** a byte pre-check (`SENDER_SHAPE_MARKERS`) means most files are never decoded. On a founder-size root (7,514 files, 8.6 GB, largest file 42 MB) the first run took 21.6 s and a retry 15.3 s (IMP-05).
+
+## Supported Product Scenario And Reachability Gate
+
+| ID | Scenario | Validity | Use |
+| --- | --- | --- | --- |
+| S-1 | A delegation to a standalone agent, a Team or an Org member, live and after a reload, desktop and phone | Supported Normal | Use |
+| S-2 | Another node's owner posts into a run here | Supported Normal | Use |
+| S-3 | The founder's data root starts on this build (the migration) | Supported Normal | Use |
+| S-4 | Viewing a run another node runs (a peer run) | Supported Normal | Investigate |
+
+### Candidate Finding And Mechanism Gate
+
+| ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-1 | In a peer run, that node's owner's own messages still read "You". Only this window's messages are really "You" | Follow-up (FU-002) | It predates this change. The design's W-2 scopes the rule to runs of this node and leaves peer runs on 674's rule, and deviation 3 follows it. Fixing it needs a way to recognize this node's own posts robustly (node names need not be unique) |
+| C-2 | The conversion decodes a candidate file as UTF-8. An invalid byte sequence on an untouched line would be re-encoded as U+FFFD, so those bytes would change | Reject (note) | Node's writers never produce invalid UTF-8. A crash-truncated line is invalid JSON, so that file is left untouched. Cheap hardening if ever wanted: treat a file whose bytes do not survive `Buffer.from(text)` as unparseable |
+| C-3 | The migration reads each candidate file whole | Reject (note) | The largest measured file is 42 MB. A file of several hundred MB would cost memory once, at startup |
+| C-4 | A typed message that reproduces a released header exactly, or starts with `From the owner of node "X":\n\n`, would be converted | Reject | Contrived: the full multi-line header and its exact reply line are required |
+| C-5 | Deviations 1, 2, 4 and 5 | Pass, deviation recorded, reason holds | 1: the observer has no run, so the publisher is passed in, and the options builder is shared with the usage-limit switch. 2: an optional `sender_id` on Team and Org system notices (the contract dist was rebuilt, and `check:contract-dist` passes); other platform notices gain live labels too. 4: the release script records the order. 5: the Org direct-agent path follows S-4 |
+
+## Structural / Design Checks
+
+All pass:
+- one notice helper for delegations and the usage-limit switch;
+- one owner of the peer mark (writer and reader);
+- the migration in its own folder with frozen shapes and a classified-predecessors file;
+- the delegation key, its adapter branch and its helpers removed;
+- every changed source file under the size limit;
+- the specs red on the base (IMP-02).
+
+## Legacy / Compatibility
+
+Pass. The migration replaces any read-time rule (no recognizer in the runtime: AR-001), and the contract fields are optional additions as built (rule 9).
+
+## Docs-Impact Verdict
+
+Yes, done in the change: `agent_execution_architecture.md`, `agent_management.md`, design case 35, and `migration-checklist.md`.
+
+## Review Scorecard
+
+- Overall: 9.4 / 10; every category ≥ 9.3.
+
+## Findings
+
+None.
+
+## Follow-ups
+
+- FU-002 (added): peer-run labels for the run's own node's owner. FU-001 is the implementer's (notices on earlier trace pages).
+
+## Recommended Recipient
+
+`/api_e2e_engineer`
+
+## Residual Risks
+
+- C-2 and C-3 (notes).
+- IMP-07: seven Org-root e2e tests fail identically on the base `a6fbab07eb` (a base condition).
+
+## Latest Authoritative Result
+
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
+- Score Summary: 9.4 / 10
+- Recommended Recipient: `/api_e2e_engineer`
