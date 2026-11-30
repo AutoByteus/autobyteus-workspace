@@ -47,9 +47,17 @@
       </div>
     </div>
 
-    <p class="mt-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-medium text-blue-900">
-      {{ t('settings.components.settings.DockerNodeStartGuideCard.nextStep') }}
-    </p>
+    <!-- extensions-ui-516 (pairing-contract §6), autobyteus-661 T-7: the node's access code connects it; joining the private network
+         comes after, in the node's own window -->
+    <div class="mt-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900" data-testid="docker-guide-connect">
+      <p class="font-semibold">{{ t('nodes.dockerGuide.connectTitle') }}</p>
+      <ol class="mt-1.5 list-decimal space-y-1 pl-5 leading-6">
+        <li>{{ t('nodes.dockerGuide.connectStep1') }}</li>
+        <li>{{ t('nodes.dockerGuide.connectStep2') }}</li>
+        <li>{{ t('nodes.dockerGuide.connectStep3') }}</li>
+      </ol>
+      <p class="mt-2 leading-6 text-blue-800">{{ t('nodes.dockerGuide.phone') }}</p>
+    </div>
     <p v-if="copyError" class="mt-2 text-xs text-red-700" data-testid="docker-launcher-copy-error">
       {{ copyError }}
     </p>
