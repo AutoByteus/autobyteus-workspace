@@ -23,6 +23,8 @@ export interface EventMonitorApprovalTarget {
 interface VisualBase { visualId: string; eventId: string; kindOrdinal: number }
 export interface EventMonitorUserVisual extends VisualBase {
   kind: "user"; text: string; attachments: EventMonitorActiveTraceAttachment[];
+  /** The peer node whose owner wrote it (autobyteus-677 REQ-003); null for this node's person. */
+  peerOwnerNode: string | null;
 }
 /**
  * An agent-to-agent delivery (a user trace with a recorded sender), shown as "From <Sender>:" as

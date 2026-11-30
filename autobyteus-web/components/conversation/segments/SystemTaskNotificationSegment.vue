@@ -60,6 +60,8 @@ const RUNTIME_HANDOVER_NOTICE_SENDER_ID = 'system.runtime_handover';
 const USAGE_LIMIT_NOTICE_SENDER_ID = 'system.usage_limit';
 /** The platform's background task notice: its sender, or its header (replayed history, Team streams). */
 const BACKGROUND_TASK_NOTICE_SENDER_ID = 'system.background_task_notifier';
+/** A delegation's work packet: the delegated run's first message, from the agent that gave it (autobyteus-677 W-1). */
+const TASK_DELEGATION_NOTICE_SENDER_ID = 'system.task_delegation';
 const BACKGROUND_TASK_NOTICE_HEADER = '[Platform notice — background tasks finished]';
 /** A platform notice's first line names it for the agent; the row's label names it for the reader. */
 const PLATFORM_NOTICE_HEADER_LINE = /^\[Platform notice — [^\]]+\]$/;
@@ -97,6 +99,7 @@ const isBackgroundTasksFinished = computed(() =>
 /** Every notice is labelled: by its sender, then by its header, otherwise "Platform notice" (autobyteus-585). */
 const label = computed(() => {
   const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment';
+  if (props.segment.senderId === TASK_DELEGATION_NOTICE_SENDER_ID) return t(`${key}.newTask`);
   if (isRuntimeChange.value) return t(`${key}.runtimeChanged`);
   if (isRestartReminder.value) return t(`${key}.applicationRestarted`);
   if (isSkillUpdate.value) return t(`${key}.skillUpdated`);

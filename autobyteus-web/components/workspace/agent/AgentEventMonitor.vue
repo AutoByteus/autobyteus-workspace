@@ -13,6 +13,7 @@
       :agent-name="agentName"
       :agent-avatar-url="agentAvatarUrl"
       :user-avatar-url="userAvatarUrl"
+      :peer-run="peerRun"
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :compaction-activities="compactionActivities"
       :presentation-revision="presentationRevision"
@@ -96,7 +97,8 @@ const effectiveRunId = computed(() => props.runId || props.conversation.id);
 // shows the default icon (REQ-004). Read once per page.
 const personProfileStore = usePersonProfileStore();
 void personProfileStore.ensureLoaded();
-const userAvatarUrl = computed(() => (remoteRunFileNode(effectiveRunId.value) ? null : personProfileStore.avatarUrl));
+const peerRun = computed(() => remoteRunFileNode(effectiveRunId.value) !== null);
+const userAvatarUrl = computed(() => (peerRun.value ? null : personProfileStore.avatarUrl));
 const compactionActivities = computed(() => activityStore.getCompactionActivities(effectiveRunId.value));
 const filePreviewStatus = ref('');
 // The monitor is reused across runs: a status line about one run's file does not stay on another (autobyteus-647 D-6).

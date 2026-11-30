@@ -1,7 +1,7 @@
 <template>
   <template v-if="item.kind === 'message'">
     <div>
-      <UserMessage v-if="item.message.type === 'user'" :message="item.message" user-display-name="You" :user-avatar-url="userAvatarUrl" />
+      <UserMessage v-if="item.message.type === 'user'" :message="item.message" user-display-name="You" :user-avatar-url="userAvatarUrl" :peer-run="peerRun" />
       <AIMessage v-else :message="item.message" :run-id="runId"
         :agent-name="agentName"
         :agent-avatar-url="agentAvatarUrl"
@@ -44,6 +44,8 @@ const props = defineProps<{
   agentAvatarUrl?: string | null;
   /** The person's picture, or null (autobyteus-674). */
   userAvatarUrl?: string | null;
+  /** A run another node runs (autobyteus-677). */
+  peerRun?: boolean;
   interAgentSenderNameById?: Record<string, string>;
   showTokenCosts: boolean;
   enableEventMonitorFileActions: boolean;

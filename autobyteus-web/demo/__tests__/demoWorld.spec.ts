@@ -20,6 +20,17 @@ describe('the demo world', () => {
     }
   });
 
+  it('opens each delegated run with its work packet as a "New task" notice, never a message of the person\'s (autobyteus-677)', () => {
+    const delegated = world.allRuns().filter((run) => run.delegator && !run.startedInDemo);
+    expect(delegated.length).toBeGreaterThan(0);
+    for (const run of delegated) {
+      const [first] = conversationOf(world, run.coordinator);
+      expect(first, run.key).toMatchObject({ kind: 'system_task_notification', senderId: 'system.task_delegation' });
+      expect(first!.content, run.key).toContain(`sender run id "${run.delegator!.agentRunId}"`);
+      expect(first!.content, run.key).toContain(run.summary);
+    }
+  });
+
   it('gives every sample agent Activity, a stopped run\'s too (REQ-004)', () => {
     const without = agents.filter((agent) => !agent.run.startedInDemo && activitiesOf(world, agent).length === 0).map((agent) => agent.key);
     expect(without).toEqual([]);
