@@ -1,18 +1,12 @@
 <template>
   <div>
     <div class="conv-turn conv-turn-user flex items-start gap-3 pr-8">
-      <div class="conv-avatar h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white border border-sky-200 flex items-center justify-center">
-        <img
-          v-if="showAvatarImage"
-          :src="userAvatarUrl || ''"
-          :alt="`${displayUserName} avatar`"
-          class="h-full w-full object-cover"
-          @error="avatarLoadError = true"
-        />
-        <svg v-else class="h-8 w-8 text-sky-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-3.86 0-7 2.24-7 5a1 1 0 1 0 2 0c0-1.42 2.22-3 5-3s5 1.58 5 3a1 1 0 1 0 2 0c0-2.76-3.14-5-7-5Z" />
-        </svg>
-      </div>
+      <!-- The person's picture (autobyteus-674): given for a run of this node; a run of another node shows the icon. -->
+      <PersonAvatar
+        class="conv-avatar h-9 w-9 shrink-0 rounded-full bg-white border border-sky-200"
+        :avatar-url="userAvatarUrl"
+        :label="displayUserName"
+      />
 
       <!-- The phone's speaker line (autobyteus-506); hidden on the desktop. -->
       <span class="conv-speaker" aria-hidden="true">{{ displayUserName }}</span>
@@ -87,6 +81,7 @@ import { skillRequestInstruction } from '~/utils/skills/skillRequestInstruction'
 import { presentSentUserMessage, splitMentionText } from '~/utils/collaborators/collaboratorMentionText';
 import SkillRequestChips from '~/components/conversation/SkillRequestChips.vue';
 import MessageAttachmentThumbnail from '~/components/conversation/MessageAttachmentThumbnail.vue';
+import PersonAvatar from '~/components/common/PersonAvatar.vue';
 import { useMobileAttachmentOpening } from '~/composables/mobile/useMobileAttachmentOpening';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
@@ -94,13 +89,13 @@ import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
 const props = defineProps<{
   message: UserMessage;
   userDisplayName?: string;
+  /** The person's picture address, or null (the default icon): null for a run of another node (autobyteus-674 REQ-004). */
   userAvatarUrl?: string | null;
 }>();
 
 const fileExplorerStore = useFileExplorerStore();
 const windowNodeContextStore = useWindowNodeContextStore();
 const workspaceStore = useWorkspaceStore();
-const avatarLoadError = ref(false);
 // The phone opens attachments in its own viewer (autobyteus-450). Taken in setup: its navigation reads the route through inject.
 const mobileAttachments = isMobileRemoteAccessRuntime() ? useMobileAttachmentOpening() : null;
 const failedAttachmentPreviewKeys = ref(new Set<string>());
@@ -115,7 +110,6 @@ const displayText = computed(() => presentation.value.text);
 const displayParts = computed(() => splitMentionText(displayText.value, presentation.value.mentionNames));
 
 const displayUserName = computed(() => props.userDisplayName?.trim() || 'You');
-const showAvatarImage = computed(() => Boolean(props.userAvatarUrl) && !avatarLoadError.value);
 const workspaceId = computed(() => workspaceStore.activeWorkspace?.workspaceId ?? null);
 const isEmbeddedElectronRuntime = computed(
   () => windowNodeContextStore.isEmbeddedWindow && typeof window !== 'undefined' && Boolean(window.electronAPI),
@@ -132,10 +126,6 @@ const displayedAttachments = computed(() =>
     }),
   })),
 );
-
-watch(() => props.userAvatarUrl, () => {
-  avatarLoadError.value = false;
-});
 
 watch(
   () => (props.message.contextFilePaths ?? []).map((attachment) => attachment.id),

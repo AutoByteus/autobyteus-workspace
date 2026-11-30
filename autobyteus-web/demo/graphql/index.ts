@@ -13,6 +13,8 @@ import { taskHandlers } from './tasks';
 export const demoGraphqlHandlers: DemoGraphqlHandlers = {
   // The phone's credential check (`mobileNodeSessionStore`): the demo session is valid.
   PhoneCredentialCheck: () => ({ __typename: 'Query' }),
+  // The demo's person has no picture (autobyteus-674): their messages show the default icon.
+  GetPersonProfile: () => ({ __typename: 'Query', personProfile: { __typename: 'PersonProfile', avatarUrl: null } }),
   ...runHistoryHandlers,
   ...definitionHandlers,
   ...fileHandlers,
