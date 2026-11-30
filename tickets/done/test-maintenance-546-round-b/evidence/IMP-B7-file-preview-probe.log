@@ -1,0 +1,18 @@
+# REQ-015: the file-preview probe opens the delegated copy as its own Team run
+# Steps: pnpm -C autobyteus-web test:e2e:event-monitor-file-preview [--skip-build] --output-dir <fresh> (fp-1 built the packaged app; fp-2..4 reuse it, only the probe changed)
+# Worktree: test-maintenance-546-round-b (base 445f5f2c9f + Round B changes); Date: 2026-11-30
+
+## run 1 (fresh --build): copy opened as its own Team; N-006 still opened the Org director through the Org view
+  N-001=Pass N-002=Pass N-003=Pass N-004=Pass N-005=Pass N-009=Pass N-006=Fail N-008=Pass  pageErrors=[]
+  ! N-006: Error: State timeout: {"url":"file:///Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace?rootSubjectKind=agent_org&o
+## run 2: N-006 navigates to the copy's /worker; wait still on the URL
+  N-001=Pass N-002=Pass N-003=Pass N-004=Pass N-005=Pass N-009=Pass N-006=Fail N-008=Pass  pageErrors=[]
+  ! N-006: Error: State timeout: {"url":"file:///Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/workspace","width":1200,"height":768,
+## run 3: wait on the opened agent
+  N-001=Pass N-002=Pass N-003=Pass N-004=Pass N-005=Pass N-009=Pass N-006=Pass N-007=Pass N-008=Pass  pageErrors=[]
+  requests: CreateWorkspace, GetAgentDefinitionAvatars, GetAgentTeamDefinitionAvatars, GetExtensions, GetFileContent, GetFolderChildren, GetPersonProfile, GetProviderModelCatalogSnapshots, GetRunTree, GetServerSettings, GetTeamMemberFileChanges, GetTeamMemberRunProjection, GetTeamRunResumeConfig, GetWorkspaceMetadata, ListCollaborationRootHistory, ListWorkspaceRunHistory
+  cleanup: dataRootRemoved=True controlPortReleased=True serverPortReleased=True fixtureRemoved=True
+## run 4 (stability)
+  N-001=Pass N-002=Pass N-003=Pass N-004=Pass N-005=Pass N-009=Pass N-006=Pass N-007=Pass N-008=Pass  pageErrors=[]
+  requests: CreateWorkspace, GetAgentDefinitionAvatars, GetAgentTeamDefinitionAvatars, GetExtensions, GetFileContent, GetFolderChildren, GetPersonProfile, GetProviderModelCatalogSnapshots, GetRunTree, GetServerSettings, GetTeamMemberFileChanges, GetTeamMemberRunProjection, GetTeamRunResumeConfig, GetWorkspaceMetadata, ListCollaborationRootHistory, ListWorkspaceRunHistory
+  cleanup: dataRootRemoved=True controlPortReleased=True serverPortReleased=True fixtureRemoved=True

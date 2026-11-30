@@ -1,0 +1,117 @@
+{
+  "startedAt": "2026-11-30T15:00:53.803Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "BR-012": {
+      "result": "Pass",
+      "description": "Agent root follow-up Task to an existing copy: Team and Agent copy rows return live, board roots, repeated close of the earlier Task keeps them",
+      "details": {
+        "root": {
+          "kind": "agent",
+          "rootId": "manager_exagent_c252_f73537469f4648e393fc6a7f460b0c0e",
+          "managerRunId": "manager_exagent_c252_f73537469f4648e393fc6a7f460b0c0e"
+        },
+        "teamRef": {
+          "teamRunId": "docs_review_team_exagent_c252_2ead37f5e68543fda3f9858963c4cf4c"
+        },
+        "coordinator": "release_notes_writer_exagent_c252_aff7177ffec1437b892ea799a8004d7b",
+        "taskB2": "project_task_5907dbb3-087c-43ad-a6b7-519291cebba9",
+        "taskA2": "project_task_c086ec56-1a4b-46ea-a3fa-ca84298e7888",
+        "reappearMs": 82,
+        "b2Root": {
+          "state": "idle",
+          "name": "docs review team exagent c252"
+        },
+        "bRoot": {
+          "state": "offline",
+          "name": "docs review team exagent c252"
+        }
+      }
+    },
+    "BR-013": {
+      "result": "Pass",
+      "description": "Agent Team root follow-up Task to an existing copy (same journey)",
+      "details": {
+        "root": {
+          "kind": "team",
+          "rootId": "delivery_team_exteam_45a9_bc15ecbe75b04366a8ea6678882f177e",
+          "managerRunId": "manager_exteam_45a9_f075e33d8d8747b98c0c4255e3b2f630"
+        },
+        "teamRef": {
+          "teamRunId": "docs_review_team_exteam_45a9_7966b6cc894a4a529c6d9ac1410ee36b"
+        },
+        "coordinator": "release_notes_writer_exteam_45a9_95ce7b334b0d47b78c8d2a2d51840015",
+        "taskB2": "project_task_d21bc5a8-a49c-4d51-a646-f52c0bf2ce1a",
+        "taskA2": "project_task_212ca82c-21c0-4bc6-8b48-fef5f3977dcb",
+        "reappearMs": 49,
+        "b2Root": {
+          "state": "idle",
+          "name": "docs review team exteam 45a9"
+        },
+        "bRoot": {
+          "state": "offline",
+          "name": "docs review team exteam 45a9"
+        }
+      }
+    },
+    "BR-014": {
+      "result": "Pass",
+      "description": "Agent Org root follow-up Task to an existing copy (same journey)",
+      "details": {
+        "root": {
+          "kind": "org",
+          "rootId": "delivery_org_exorg_02e7_9576d582fa874bb598c424fc4cf1bd46",
+          "managerRunId": "manager_exorg_02e7_9806a1cb522043babf8e0ea4ae73c09c"
+        },
+        "teamRef": {
+          "teamRunId": "docs_review_team_exorg_02e7_600a7467b5cf43ccbb3dee935c342fca"
+        },
+        "coordinator": "release_notes_writer_exorg_02e7_42e59a6a3cee43d88e7ca7ddbc727a4a",
+        "taskB2": "project_task_1bfe0d6c-49c6-43b3-9e3f-2785d078fc97",
+        "taskA2": "project_task_2db16f53-ac33-4f0d-8874-fa1a5b054fbf",
+        "reappearMs": 102,
+        "b2Root": {
+          "state": "idle",
+          "name": "squad"
+        },
+        "bRoot": {
+          "state": "offline",
+          "name": "squad"
+        }
+      }
+    },
+    "BR-015": {
+      "result": "Fail",
+      "description": "Real backend restart: a stopped copy takes a follow-up Task live with its conversation; the assignment and row persist across another restart",
+      "message": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"workspace-team-transient-execution-row\"][data-delegated-run-kind=\"task_team\"]') to be visible\n"
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 56359,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 87275,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [
+    {
+      "id": "BR-015",
+      "message": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-test=\"workspace-team-transient-execution-row\"][data-delegated-run-kind=\"task_team\"]') to be visible\n"
+    }
+  ],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:57117",
+    "frontendUrl": "http://127.0.0.1:57118",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-closure-tree-irpM5E"
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Fail",
+  "finishedAt": "2026-11-30T15:03:13.227Z"
+}

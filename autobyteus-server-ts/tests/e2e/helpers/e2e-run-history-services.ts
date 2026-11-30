@@ -9,9 +9,6 @@ import {
 import {
   AgentOrgMemberRunViewProjectionService, setProcessAgentOrgMemberRunViewProjectionService,
 } from "../../../src/run-history/services/agent-org-member-run-view-projection-service.js";
-import {
-  StandaloneRootMemberViewProjectionService, setProcessStandaloneRootMemberViewProjectionService,
-} from "../../../src/standalone-agent-run-root/services/standalone-root-member-view-projection-service.js";
 import { noDelegations, noWorkGuard, noEpisodicCatalog } from "../../helpers/no-delegations.js";
 import { NO_PEER_CHANNEL } from "../../helpers/explicit-host-collaborators.js";
 import { NO_CLOSED_DELEGATIONS } from "../../../src/remote-collaboration/inbound/closed-delegations.js";
@@ -39,7 +36,6 @@ export const setE2eRunHistoryServices = (input: Readonly<{
     setProcessWorkspaceRunHistoryService(new WorkspaceRunHistoryService({ tree, closedDelegations: NO_CLOSED_DELEGATIONS, agentRunHistoryService, teamRunHistoryService })),
     setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: input.memoryDir, tree, peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) })),
     ...(input.orgMembers ? [setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir: input.memoryDir, tree, peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) }))] : []),
-    setProcessStandaloneRootMemberViewProjectionService(new StandaloneRootMemberViewProjectionService({ peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) })),
   ];
   return () => { for (const release of releases.splice(0).reverse()) release(); };
 };

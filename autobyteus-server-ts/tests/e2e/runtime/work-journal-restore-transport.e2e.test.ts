@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // Work Journal through the real server, with no model (REQ-W5, REQ-W6; SCN-W5, SCN-W6). The scripted
 // AGY CLI tests/fixtures/agy-failure-cli.mjs (case auto_compaction) streams an automatic compaction on
@@ -175,9 +176,7 @@ suite("Work Journal kept current, closed files written once, and rebuilt for an 
       .terminateAgentRun.success).toBe(true);
     socket.close();
     await fs.rm(path.join(await memoryDir(), "work_journal"), { recursive: true, force: true });
-    const restored = (await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message runId } }",
-      { agentRunId: runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(runId);
     expect(restored, restored.message).toMatchObject({ success: true, runId });
     socket = await connect();
     sendE2eSendMessageCommand(socket, { agent_run_id: runId, content: "Fourth message after restore." });

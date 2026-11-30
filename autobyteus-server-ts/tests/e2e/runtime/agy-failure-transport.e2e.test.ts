@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AgyRuntimeErrorFixture, until, type Scope } from "../helpers/agy-runtime-error-fixture.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // TESTING.md: deterministic CLI only. Optional RUN_AGY_ERROR_BROWSER=1 closes the real public-stream→DOM boundary.
 // RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<absolute>/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run <this file> --no-watch
@@ -117,8 +118,8 @@ suite("controlled AGY failure through real Agent/Team/Org public transport", () 
     const config = await readConfig();
     await fixture.terminate(run);
     process.env["AGY_FAKE_CASE"] = "runtime_error";
-    const restored = await fixture.graphql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message runId}}`, { id: run.runId });
-    expect(restored.restoreAgentRun).toMatchObject({ success: true, runId: run.runId });
+    const restored = await restoreStoppedAgentRun(run.runId);
+    expect(restored).toMatchObject({ success: true, runId: run.runId });
     expect(await readConfig()).toEqual(config);
     const resumed = await fixture.connect(run);
     resumed.send("Continue the same work.");

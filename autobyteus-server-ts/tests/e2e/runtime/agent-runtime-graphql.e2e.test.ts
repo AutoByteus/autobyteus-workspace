@@ -29,6 +29,7 @@ import { SkillService } from "../../../src/skills/services/skill-service.js";
 import { closeLiveServerVault, initializeLiveServerVault } from "../../../../test-support/test-vault/live-server-vault.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { NO_ELIGIBLE_STANDALONE_RUNS } from "../../helpers/explicit-host-collaborators.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 const DEFAULT_LMSTUDIO_TEXT_MODEL = "qwen3.6-35b-a3b";
 const lmStudioRuntimeEnabled = process.env.RUN_LMSTUDIO_E2E === "1";
@@ -572,20 +573,9 @@ const defineRuntimeSuite = (input: {
     };
 
     const restoreAgentRun = async (runId: string): Promise<void> => {
-      const mutation = `
-        mutation RestoreAgentRun($agentRunId: String!) {
-          restoreAgentRun(agentRunId: $agentRunId) {
-            success
-            message
-            runId
-          }
-        }
-      `;
-      const result = await execGraphql<{
-        restoreAgentRun: { success: boolean; message: string; runId: string | null };
-      }>(mutation, { agentRunId: runId });
-      expect(result.restoreAgentRun.success).toBe(true);
-      expect(result.restoreAgentRun.runId).toBe(runId);
+      const result = await restoreStoppedAgentRun(runId);
+      expect(result.success, result.message).toBe(true);
+      expect(result.runId).toBe(runId);
     };
 
     const waitForRuntimeBootstrap = async (runId: string): Promise<void> => {
