@@ -58,6 +58,15 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
   let phone: PairingExchangeResult;
   let warnings: string[];
   let startWarnings: string[];
+  /**
+   * The settings this suite configures in its own `.env`. dotenv never overrides a variable the process already has, and
+   * an E2E run inherits the shell, which may carry the live app's values (TESTING.md "Clean environment elsewhere"; the
+   * app's `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:<port>` made the configured name a 403, autobyteus-546 A1). The suite
+   * removes the inherited ones so its `.env` decides them, and puts them back after.
+   */
+  const OWN_SETTINGS = ["AUTOBYTEUS_SERVER_HOST", "AUTOBYTEUS_ALLOWED_ORIGINS", "AUTOBYTEUS_ALLOWED_HOSTS",
+    "AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS"] as const;
+  const inheritedSettings = new Map<string, string | undefined>();
 
   const upgrade = (pathname: string, headers: Record<string, string> = {}): Promise<UpgradeOutcome> =>
     new Promise((resolve) => {
@@ -107,6 +116,10 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
   const refusalLines = (): string[] => warnings.filter((line) => line.startsWith("Node request refused"));
 
   beforeAll(async () => {
+    for (const name of OWN_SETTINGS) {
+      inheritedSettings.set(name, process.env[name]);
+      delete process.env[name];
+    }
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "request-origin-and-phone-routes-"));
     await fs.writeFile(
       path.join(appDataDir, ".env"),
@@ -136,6 +149,9 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
     vi.restoreAllMocks();
     await started?.fastify.close();
     await fs.rm(appDataDir, { recursive: true, force: true });
+    for (const [name, value] of inheritedSettings) {
+      if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    }
   });
 
   beforeEach(() => {
