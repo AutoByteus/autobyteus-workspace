@@ -384,43 +384,77 @@ describe("application configuration contract prototype (autobyteus-37)", () => {
     expect((await config.read("lead-radar", fields)).secrets).toEqual({ tavilyApiKey: "NOT_SET" });
   });
 
-  it("W9 worker output: exact values are redacted in frames, console, direct writes and both log files", async () => {
-    const script = path.join(dir, "worker-redaction-probe.mjs");
-    const stdoutLog = path.join(dir, "worker.stdout.log");
-    const stderrLog = path.join(dir, "worker.stderr.log");
-    await fs.writeFile(script, `
-      const MARK = "<redacted-secret>";
-      const revealed = new Set();
-      const forms = (v) => [v, JSON.stringify(v).slice(1, -1)];
-      const redact = (text) => { let out = text; for (const v of revealed) for (const f of forms(v)) out = out.split(f).join(MARK); return out; };
-      for (const stream of [process.stdout, process.stderr]) {
-        const write = stream.write.bind(stream);
-        stream.write = (chunk, ...rest) => write(typeof chunk === "string" ? redact(chunk) : Buffer.isBuffer(chunk) ? Buffer.from(redact(chunk.toString("utf8"))) : chunk, ...rest);
-      }
-      // resolveSecret arrives host->worker on stdin; the worker records the value before giving it to app code.
-      const secret = process.argv[2]; revealed.add(secret);
-      class AppSecret { #v; constructor(v) { this.#v = v; } reveal() { return this.#v; } toString() { return MARK; } toJSON() { return MARK; } [Symbol.for("nodejs.util.inspect.custom")]() { return MARK; } }
-      const wrapped = new AppSecret(secret);
-      // A careless app: returns it in a query result, a tool result, a notification; prints it; interpolates the wrapper.
-      process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { leaked: wrapped.reveal() } }) + "\\n");
-      process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: 2, result: { content: [{ type: "text", text: "key=" + wrapped.reveal() }] } }) + "\\n");
-      process.stdout.write(JSON.stringify({ jsonrpc: "2.0", method: "application.notification", params: { payload: { k: wrapped } } }) + "\\n");
+  // Redactor prototype (ARCH-REV-001 AR-001): frames are redacted at the value level (string values and object keys of
+  // the app-data member only) and written through the raw stdout write; protocol members (jsonrpc, id, method,
+  // params.capability/operation/action/sessionId, error.code) are never touched. Every other write to stdout/stderr
+  // (console, direct writes, crash output) gets the text pass (exact and JSON-escaped forms).
+  const REDACTOR = `
+    const MARK = "<redacted-secret>";
+    const revealed = new Set();
+    const plain = (s) => { let o = s; for (const v of revealed) o = o.split(v).join(MARK); return o; };
+    const text = (s) => { let o = s; for (const v of revealed) for (const f of [v, JSON.stringify(v).slice(1, -1)]) o = o.split(f).join(MARK); return o; };
+    const redactData = (value) => revealed.size === 0 || value === undefined ? value : JSON.parse(JSON.stringify(value, function (key, v) {
+      if (typeof v === "string") return plain(v);
+      if (v && typeof v === "object" && !Array.isArray(v)) { const o = {}; for (const [k, x] of Object.entries(v)) o[plain(k)] = x; return o; }
+      return v;
+    }));
+    const rawStdout = process.stdout.write.bind(process.stdout);
+    const writeFrame = (frame) => rawStdout(JSON.stringify(frame) + "\\n");
+    for (const stream of [process.stdout, process.stderr]) {
+      const write = stream.write.bind(stream);
+      stream.write = (chunk, ...rest) => write(typeof chunk === "string" ? text(chunk) : Buffer.isBuffer(chunk) ? Buffer.from(text(chunk.toString("utf8"))) : chunk, ...rest);
+    }
+    process.on("uncaughtException", (error) => { console.error(error); process.exit(1); });
+    class AppSecret { #v; constructor(v) { this.#v = v; } reveal() { return this.#v; } toString() { return MARK; } toJSON() { return MARK; } [Symbol.for("nodejs.util.inspect.custom")]() { return MARK; } }
+  `;
+
+  const runWorker = async (secret: string, body: string) => {
+    const script = path.join(dir, `worker-probe-${randomUUID()}.mjs`);
+    await fs.writeFile(script, `${REDACTOR}\n const secret = process.argv[2]; revealed.add(secret); const wrapped = new AppSecret(secret);\n${body}`);
+    const result = spawnSync(process.execPath, [script, secret], { encoding: "utf8" });
+    const lines = result.stdout.split("\n").filter((l) => l.startsWith("{"));
+    return { stdout: result.stdout, stderr: result.stderr, frames: lines.map((l) => JSON.parse(l)) };
+  };
+
+  it("W9 worker output: careless app code; frames, console, direct and Buffer writes, crash output all redacted", async () => {
+    const out = await runWorker(SECRET, `
+      writeFrame({ jsonrpc: "2.0", id: 1, result: redactData({ leaked: wrapped.reveal() }) });
+      writeFrame({ jsonrpc: "2.0", id: 2, result: redactData({ content: [{ type: "text", text: "key=" + wrapped.reveal() }] }) });
+      writeFrame({ jsonrpc: "2.0", method: "application.notification", params: { topic: redactData("t"), payload: redactData({ k: wrapped }), publishedAt: "x" } });
       console.log("console.log", wrapped.reveal());
       console.error("console.error", wrapped.reveal(), String(wrapped), wrapped);
       process.stdout.write(Buffer.from("buffer " + wrapped.reveal() + "\\n"));
+      setTimeout(() => { throw new Error("crash " + wrapped.reveal()); });
     `);
-    const result = spawnSync(process.execPath, [script, SECRET], { encoding: "utf8" });
-    await fs.writeFile(stdoutLog, result.stdout);
-    await fs.writeFile(stderrLog, result.stderr);
-    const frames = result.stdout.split("\n").filter((l) => l.startsWith("{")).map((l) => JSON.parse(l));
-    expect(frames).toHaveLength(3);
-    expect(frames[0].result.leaked).toBe("<redacted-secret>");
-    expect(frames[1].result.content[0].text).toBe("key=<redacted-secret>");
-    expect(frames[2].params.payload.k).toBe("<redacted-secret>");
-    for (const file of [stdoutLog, stderrLog]) {
-      const text = await fs.readFile(file, "utf8");
+    expect(out.frames).toHaveLength(3);
+    expect(out.frames[0].result.leaked).toBe("<redacted-secret>");
+    expect(out.frames[1].result.content[0].text).toBe("key=<redacted-secret>");
+    expect(out.frames[2].params.payload.k).toBe("<redacted-secret>");
+    for (const text of [out.stdout, out.stderr]) {
       expect(text.includes("tvly-dummy")).toBe(false);
       expect(text).toContain("<redacted-secret>");
     }
+    expect(out.stderr).toContain("crash <redacted-secret>");
+  });
+
+  it("W10 digits-only and one-character secrets: every frame stays valid JSON and routable (AR-001)", async () => {
+    const digits = await runWorker("1234", `
+      writeFrame({ jsonrpc: "2.0", id: 1234, result: redactData({ count: 51234, pin: "pin 1234", byKey: { "1234": "k" }, flag: true }) });
+      writeFrame({ jsonrpc: "2.0", id: 12345, method: "invokeContextCapability", params: { capability: "agentExecution", operation: "sendInput", input: redactData({ bindingId: "b-1234", text: "use 1234" }) } });
+      console.log("printed", 1234, "1234");
+    `);
+    expect(digits.frames).toHaveLength(2); // both lines parse
+    expect(digits.frames[0]).toEqual({ jsonrpc: "2.0", id: 1234, result: { count: 51234, pin: "pin <redacted-secret>", byKey: { "<redacted-secret>": "k" }, flag: true } });
+    expect(digits.frames[1]).toMatchObject({ id: 12345, method: "invokeContextCapability", params: { capability: "agentExecution", operation: "sendInput", input: { bindingId: "b-<redacted-secret>", text: "use <redacted-secret>" } } });
+    expect(digits.stdout).toContain("printed <redacted-secret> <redacted-secret>");
+
+    const single = await runWorker("2", `
+      writeFrame({ jsonrpc: "2.0", id: 2, result: redactData({ note: "v2", n: 2 }) });
+      writeFrame({ jsonrpc: "2.0", method: "application.notification", params: { topic: redactData("t2"), payload: redactData({}), publishedAt: "2026-11-30T00:00:00.000Z" } });
+    `);
+    expect(single.frames).toEqual([
+      { jsonrpc: "2.0", id: 2, result: { note: "v<redacted-secret>", n: 2 } },
+      { jsonrpc: "2.0", method: "application.notification", params: { topic: "t<redacted-secret>", payload: {}, publishedAt: "2026-11-30T00:00:00.000Z" } },
+    ]);
   });
 });

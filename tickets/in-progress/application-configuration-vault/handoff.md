@@ -43,3 +43,13 @@ Independent architecture review of the design spec against the approved requirem
 ## Files
 
 Requirements, investigation notes, design spec, solution revision record, follow-ups and the prototype are in the ticket folder.
+
+## SR-002 — revision for ARCH-REV-001 (2026-11-30)
+
+- Result: `Architecture Design Complete` (revised), SR-002. Classification unchanged: `Large` / `High`. Route (get_handoff_rules): revised Large/High package → `/architecture_reviewer`.
+- AR-001: the worker's frames are now redacted at the value level: string values and object keys of the frame's app-data member only, after `toJSON`. Frames are written through the raw stdout write. Protocol members (`jsonrpc`, `id`, `method`, `error.code`, `params.capability`/`operation`/`action`/`sessionId`/`code`/`publishedAt`) are never redacted, and numbers, booleans and null are never touched. The text pass applies only to other writes (console, direct writes, stderr, crash output). The Risks row is corrected. The closed member list is in design-spec "Bounded Local / Internal Spines". Evidence: A-13 and prototype W10 (secrets `1234` and `2`: every frame valid and routable); re-run 10/10.
+- AR-002: the existing glossary term "Secret reference" is widened instead of adding a new word. "Secret field" is scoped against the MCP entry.
+- AR-003: DS-004 uses `ApplicationPlatformStateStore.withExistingDatabase`/`withExistingTransaction` (A-14, with lines).
+- N-1: the worker entry creates the redactor; `remember` is passed through `ApplicationBackendHost`'s constructor to the context factory; frame builders receive `writeFrame`. No module singleton.
+- A-10 citation corrected (`server-runtime.ts` l.162). The reviewer's reload-dropped-application note is recorded as FU-004.
+- Requirements are unchanged; no renewed approval is needed.

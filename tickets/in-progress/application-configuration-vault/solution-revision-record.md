@@ -5,6 +5,7 @@
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Task autobyteus-37 (initial baseline and design) | N/A | N/A | Requirements Approved; Design Ready | BEH-001…BEH-008, REQ-001…REQ-012, AC-001…AC-011 | Requirements approved within the direction; design complete, Large/High |
+| SR-002 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002, AR-003, N-1 | Design Ready (SR-001), review Fail | Design Ready (revised) | BEH-005, BEH-006; REQ-006, REQ-008, REQ-009, REQ-012; AC-005, AC-006, AC-008 | Frame redaction by value with protocol members exempt; glossary term reused; removal via `withExisting…`; redactor wiring explicit |
 
 ## Revision Entries
 
@@ -30,3 +31,25 @@
 - Downstream impact: architecture review before implementation.
 - Remaining gaps: ASM-002 (reload is the update path) holds by code reading (A-07); none blocking.
 - Next action: architecture review.
+
+### SR-002 — Design revision for ARCH-REV-001
+
+- Phase and classification: `Design Impact` (design only).
+- Trigger: architecture review ARCH-REV-001 (`design-review-report.md`), Fail.
+- Finding IDs: AR-001, AR-002, AR-003; note N-1; residual risk on reload-dropped applications.
+- Prior status: requirements Approved (SR-001); design Ready (SR-001), review Fail.
+- Current status: requirements Approved, unchanged; design Ready (revised).
+- IDs affected: BEH-005, BEH-006; REQ-006, REQ-008, REQ-009, REQ-012; AC-005, AC-006, AC-008; DS-003, DS-004.
+- Scenario-basis changes: none. MP-001 (digits-only secret) is a supported input of SCN-003, now walked (W10).
+- Why: AR-001: SR-001's text redaction over serialized frames could make a frame invalid JSON for a secret matching a number, literal or key, so the request would hang. AR-002: a second name for "Secret reference". AR-003: the removal step must not use the catalog-checking store methods.
+- Sections changed: design-spec Basis, A-03/A-10 (citation corrected)/A-13/A-14, Terminology, Data Contract (worker frame row, validation rows), DS-003 inventory/narrative/bounded local spine (frame member list), DS-004 spine, Ownership Map (redactor wiring, N-1), Dependency Rules, File Mapping (entry, backend host, bridge client), Examples, Risks, Escalation trigger, Change Scope follow-ups. Investigation notes A-13, A-14 and the prototype re-run. `follow-ups.md` FU-004.
+- Supplements: prototype W9 rewritten to the SR-002 redactor; W10 added; 10/10 pass.
+- Product design: none.
+- Intended behavior changed: `No`. No renewed approval is needed: the requirements and ACs are unchanged.
+- Approval: unchanged (SR-001 baseline, Solution Designer within the direction, user informed).
+- Design/review basis: ARCH-REV-001 passed everything except AR-001…AR-003. Re-review needs only those findings and the sections they touch.
+- Classification: unchanged, `Large` / `High`.
+- Handoff: `handoff.md` (SR-002 section).
+- Downstream impact: architecture re-review before implementation.
+- Remaining gaps: none.
+- Next action: architecture re-review.

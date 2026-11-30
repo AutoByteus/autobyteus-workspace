@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (revises SR-001 for ARCH-REV-001 AR-001…AR-003 and note N-1)
 - Approved requirements baseline: `requirements-doc.md` SR-001, approved by the Solution Designer within the direction (user informed), reference: the Solution Designer's message to the user of 2026-11-30 announcing SR-001
 - Behavior-defining supplements: none
 - User approval of the design: `Not required` (the Task asks for architecture review, not the user's design approval)
-- Design status: `Ready`
+- Design status: `Ready` (revised for ARCH-REV-001)
 - Canonical investigation notes: `tickets/in-progress/application-configuration-vault/investigation-notes.md`
 - Authorities read (2026-11-30): `references/architecture-design.md`, `references/design-principles.md`, `references/project-documents.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`; project `DESIGN.md` (rules 1-13, project-specific documents); `autobyteus-server-ts/docs/design/data_migration_guideline.md` §2; `autobyteus-server-ts/docs/design/node_access_model.md` (route permissions); `GLOSSARY.md` (MCP Secrets section); `autobyteus-server-ts/docs/modules/{applications,application_engine,application_storage,secret_management}.md`; `autobyteus-web/docs/applications.md`; `docs/custom-application-development.md`
 - Project design-principle conflicts or discrepancies: none found
@@ -28,7 +28,7 @@ No structural problem blocks the feature; it extends existing owners and adds on
 - Size rationale: five workspace packages (sdk-contracts, backend-sdk, devkit, server, web); new manifest contract, new per-app table, new vault consumer, new worker capability, worker output redaction, new REST routes, new web section and gate input, package-removal hook; about 20 files added or changed (Final File Responsibility Mapping).
 - Architectural risk: `High`
 - Risk rationale: changes the manifest contract and backend SDK context (author-facing contracts), adds a security boundary (a new vault consumer and value-free APIs), changes the worker's process I/O (all output passes through a redactor), adds persisted data, and hooks package removal.
-- Escalation trigger: if implementation finds that some worker→host output path bypasses `process.stdout.write`/`process.stderr.write` (beyond Node's native uncaught-exception printing, which this design handles), or that the catalog transition cannot report removed application IDs after commit, return a `Design Impact`.
+- Escalation trigger: if implementation finds that some worker→host output path bypasses `process.stdout.write`/`process.stderr.write` (beyond Node's native uncaught-exception printing, which this design handles), or that the catalog transition cannot report removed application IDs after commit, or a worker frame builder whose app-data member is not in the DS-003 member list, return a `Design Impact`.
 
 ## Architecture Investigation Evidence
 
@@ -36,14 +36,16 @@ No structural problem blocks the feature; it extends existing owners and adds on
 | --- | --- | --- | --- | --- |
 | A-01 Code | `autobyteus-application-sdk-contracts/src/application-agent-tools.ts`; `application-root-validator.ts` l.5,107,126; `application-manifest.ts` l.429,480 | Shared strict declaration parser in sdk-contracts, called by server and devkit | Configuration declaration parser and value validator live in sdk-contracts (one owner) | — |
 | A-02 Code | `application-worker-entry.ts` l.35; `application-worker-supervisor.ts` l.66-72; `application-engine-client.ts` l.44-46, 186-191 | stdout is protocol + log; stdin not logged | Secret travels host→worker only; redaction at the worker's two output streams | — |
-| A-03 Probe | prototype W9 (`prototype/application-configuration-contract.prototype.test.ts`) | Patching `process.stdout.write`/`process.stderr.write` in a Node child redacts exact and JSON-escaped values in frames, `console.log`/`console.error`, direct and Buffer writes; both log files clean | `WorkerOutputRedactor` design | Measured |
+| A-03 Probe | prototype W9 (`prototype/application-configuration-contract.prototype.test.ts`), revised in SR-002 | With the SR-002 redactor (value-level redaction of frame app data written through the raw stdout write; text pass on every other stdout/stderr write; crash handler), a careless app's values are redacted in frames, `console.log`/`console.error`, direct and Buffer writes and crash output | `WorkerOutputRedactor` design | Measured |
+| A-13 Review + Probe | ARCH-REV-001 MP-001 (reviewer's `node -e` with the SR-001 algorithm); prototype W10 (SR-002) | SR-001's text replacement over serialized frames breaks JSON when a secret matches a number, literal or key (`{"id":<redacted-secret>}`), and the host drops such lines silently (`application-engine-client.ts` l.186-191), so the request hangs. With SR-002's value-level frame redaction, secrets `1234` and `2` leave every frame valid and routable: ids `1234`/`12345`, `jsonrpc:"2.0"`, numbers, `capability`/`operation` unchanged; string values and keys redacted | Frame redaction at the value level, protocol members never redacted (AR-001) | Measured, 10/10 |
+| A-14 Code | `application-platform-state-store.ts` l.145, 159, 176, 187; `application-storage-lifecycle-service.ts` l.61-66, 102-103 | `withDatabase`/`withTransaction` prepare platform state through `requireApplicationBundle`, which throws for an app no longer in the catalog; `withExistingDatabase`/`withExistingTransaction` open by storage layout without the catalog | DS-004 uses the `withExisting…` methods (AR-003) | Read (reviewer-verified) |
 | A-04 Probe | `/tmp` probe (recorded in investigation notes R-02) | Node's default uncaught-exception printing bypasses the patched `stderr.write` (1 occurrence); with an `uncaughtException` handler printing via `console.error`, 0 | Worker installs crash handlers that print through the redactor and exit 1 | Measured |
 | A-05 Probe | prototype W1-W8 with real `SecretManagementService`, real vault bootstrap, real SQLite | Contract walks pass: declare, first visit, save, refusals, read, resolve, rotate, clear, update, remove, re-import, vault-closed removal | Data contract below | Measured, 9/9 pass |
 | A-06 Code | `application-engine-client.ts` l.259-268; `application-worker-host-bridge-client.ts` l.54-77 | Typed error code passthrough exists for stream-subscribe errors | `ApplicationConfigurationError` codes cross the same way | — |
 | A-07 Code | `application-catalog-transition-service.ts` l.79-118, 120-133 | `runPackageTransitionExclusive` knows `mutation.kind`; `commitAndRecover` builds the plan with `removedApplicationIds` | Removal hook in the transition owner, after commit, for `kind: "remove"` | — |
 | A-08 Code | `api/security/node-route-permissions.ts` (`routeAccessFor`) | Unlisted REST paths are open to owners and phones, as the execution-resource routes are | New routes need no node-access change (same class as setup routes) | — |
 | A-09 Code | `create-application-orchestration-services.ts` l.154-213; `application-engine-launcher.ts` l.31-43 | Launcher constructs the capability handler from injected deps; launch configuration built in the services factory | Configuration service built there and injected | — |
-| A-10 Code | `build-studio-server.ts` (503 lines), `start-standalone-application-host.ts` l.165, 319 | Both hosts initialize the vault runtime before building the application runtime | Vault provider supplied in `build-application-platform-runtime.ts`, not in each host | — |
+| A-10 Code | Studio: `server-runtime.ts` l.162 (vault initialized) before `buildStudioServer` l.200, which builds the runtime at `build-studio-server.ts` l.135 (file 503 lines); standalone: `start-standalone-application-host.ts` l.165 before l.319 (citation corrected in SR-002, ARCH-REV-001) | Both hosts initialize the vault runtime before building the application runtime | Vault provider supplied in `build-application-platform-runtime.ts`, not in each host | — |
 | A-11 Code | `ApplicationLaunchSetupPanel.vue` l.257-268, 294, 530; empty state at "configurationViews.length === 0" | Panel owns its fetch helper and gate; already 534 lines | New section in its own component and composable; fetch helper moved out so the panel does not grow | — |
 
 ## Intended Change
@@ -55,7 +57,7 @@ Add an application configuration capability: a manifest declaration (`configurat
 - In scope: UC-001…UC-006. Areas: sdk-contracts (manifest, configuration contract, handler context), backend-sdk exports, devkit validator, server manifest parsing and bundle model, new `application-platform/configuration/`, secret-management consumer and catalog, application-engine protocol/capability handler/worker context/worker entry, catalog transition removal hook, platform runtime wiring and REST contract, REST routes, web setup section/composable/gate, localization, docs, a test-fixture application.
 - Derived consumers: `ApplicationBundle` model (bundle domain) gains `configurationFields`; readers: `ApplicationConfigurationService` only. GraphQL `Application` type: unchanged (decision: the setup panel reads declarations from the configuration view; catalog cards keep summarizing slots only). Devkit validator: accepts and validates the new key. `ApplicationLaunchSetupGateState`: gains configuration input (decision below).
 - Deliberately left alone: execution-resource slots and their store/REST; provider/MCP/integration secrets; standalone host REST and UI (FU-002); app page isolation (FU-001); GraphQL schema; manifest version number.
-- Follow-ups: FU-001, FU-002, FU-003.
+- Follow-ups: FU-001, FU-002, FU-003, FU-004.
 
 ## Relevant Behavior And Production-Path Map (Mandatory)
 
@@ -100,10 +102,10 @@ Add an application configuration capability: a manifest declaration (`configurat
 
 Added to `GLOSSARY.md` (new section "Application Configuration") in this change:
 - **Configuration field**: one declared setting of an application (`configurationFields[]` in `application.json`), identified by its `key`.
-- **Secret field**: a configuration field of kind `secret`; its value lives only in the vault.
+- **Secret field** (application configuration): a configuration field of kind `secret`; its value lives only in the vault. Distinct from the MCP section's **Secret field (`field`)**, which names which value of an MCP server is meant; the glossary entry says so.
 - **Configuration value**: the saved value of a non-secret field (or its declared default when none is saved).
 - **Secret state** (application configuration): `SET`, `NOT_SET`, `UNAVAILABLE`. Distinct from `McpSecretState` and from vault health.
-- **Configuration reference**: the vault secret ID `app-config.<uuid>` stored in the app's `platform.sqlite` row in place of a secret value.
+- **Secret reference** (existing glossary term, widened, not a new word; ARCH-REV-001 AR-002): what an owner stores in place of a secret value, its `vaultSecretId`: `mcp.<uuid>` in `mcps.json`, or `app-config.<uuid>` in the `vault_secret_id` column of an application's configuration row. The `GLOSSARY.md` entry (l.286) is widened in this change; no "configuration reference" term is introduced.
 - **Redaction marker**: `<redacted-secret>` (the existing `REDACTED_SECRET_VALUE` text).
 
 ## Legacy Removal Policy (Mandatory)
@@ -142,6 +144,7 @@ Added to `GLOSSARY.md` (new section "Application Configuration") in this change:
 | | | `secrets: Record<key, "SET"\|"NOT_SET"\|"UNAVAILABLE">` | Secret state per secret field | Service | App backend |
 | Resolve (`resolveSecret(key)`) | worker→host request `{key}`; host→worker result `{value}` on stdin only | `value` | Plain secret; wrapped in `ApplicationSecret` in the worker | Service | Worker context → app code |
 | Configuration error | host → worker (bridge `error.code`) | `code`: `NOT_DECLARED` \| `NOT_SET` \| `VAULT_UNAVAILABLE` | Value-free failure | Service | App backend (`ApplicationConfigurationError`) |
+| Worker→host frame | worker stdout (protocol + `worker.stdout.log`) | app-data member vs protocol members | App data is redacted by value; protocol members never (list in Bounded Local Spines) | Worker frame builders via `WorkerOutputRedactor.writeFrame` | Host engine client; log readers |
 | `ApplicationSecret` (SDK type) | app code | `reveal(): string`; `toString`/`toJSON`/inspect → `<redacted-secret>` | Explicit unwrap only | Worker | App backend |
 
 - Identities and relationships: a field is identified by (application ID, key). The application ID is always the host's (route parameter in Studio, the engine's own in the bridge), never from the worker's input. A row refers to at most one vault entry (`vault_secret_id`); each vault entry is referenced by exactly one row of one application. A new reference is allocated per saved secret value.
@@ -212,10 +215,11 @@ if (secrets.tavilyApiKey === "SET") {
 | SCN-007 | Update: removed option → INVALID_VALUE blocks, backend gets null; dropped secret field → NOT_DECLARED | new declarations, rows | — | Yes (W6) |
 | SCN-008 | Remove package → entries and secret rows gone, value rows kept; re-import → NOT_SET | rows, vault | vault, rows | Yes (W7) |
 | SCN-008 alt | Vault closed: view UNAVAILABLE; removal completes, entry unreachable | rows | rows | Yes (W8) |
-| SCN-006 | Careless app returns/prints value: frames, console, Buffer writes, both logs redacted (exact + JSON-escaped) | — | — | Yes (W9) |
+| SCN-006 | Careless app returns/prints value: frames, console, Buffer writes, crash output redacted (exact + JSON-escaped) | — | — | Yes (W9, SR-002) |
+| SCN-003/006 | Digits-only (`1234`) and one-character (`2`) secrets: frames stay valid JSON and routable; numbers, ids, `jsonrpc`, routing params untouched; strings and keys redacted | — | — | Yes (W10, SR-002; AR-001) |
 
 - Checks run: the prototype ran with the real `SecretVaultBootstrap`/`SecretVaultRepository`/`SecretManagementService` on a fresh test-owned SQLite vault, real `node:sqlite`, and a real Node child process: `env -i … pnpm -C autobyteus-server-ts exec vitest run tests/prototype-acv --no-watch` (file copied in for the run, removed after) → 9/9 pass. Uncaught-exception probe → default printing leaks, handler printing redacts (A-04). Values were dummies.
-- Contract changes the validation caused: `updated_at` dropped (no reader); JSON-escaped form added to redaction (a secret containing `"` or `\` appears escaped inside frames — W9 uses such a value); crash handlers added (A-04).
+- Contract changes the validation caused: `updated_at` dropped (no reader); JSON-escaped form in the text pass (W9 uses a secret with `"` and `\`); crash handlers added (A-04); SR-002: frames redacted at the value level with protocol members exempt, after ARCH-REV-001 MP-001 showed text replacement can break frames (A-13, W10). Prototype re-run: 10/10 pass.
 
 ## Persisted Data / State Transition Decision
 
@@ -229,7 +233,7 @@ if (secrets.tavilyApiKey === "SET") {
 | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | BEH-002, BEH-003 | Studio user saves on the setup page | View with readiness; gate opens/closes | `ApplicationConfigurationService` | Configure before entry |
 | DS-002 | Primary | BEH-004, BEH-008 | App handler calls `context.configuration` | Snapshot / `ApplicationSecret` in app code | `ApplicationConfigurationService` (host) | Backend use |
-| DS-003 | Bounded local | BEH-005 | Any worker write to stdout/stderr | Redacted bytes in pipe/log | `WorkerOutputRedactor` | Keep values out of everything outbound |
+| DS-003 | Bounded local | BEH-005 | A protocol frame from a worker frame builder, or any other worker write to stdout/stderr | A valid frame with redacted app data, or redacted text, in the pipe/log | `WorkerOutputRedactor` | Keep values out of everything outbound without breaking the protocol |
 | DS-004 | Primary | BEH-006 | Package Remove | Secrets of removed apps gone | `ApplicationCatalogTransitionService` (sequence), `ApplicationConfigurationService` (effect) | Uninstall |
 | DS-005 | Primary | BEH-001, BEH-007 | Import/discovery or `autobyteus-app validate` | Bundle with parsed `configurationFields` or quarantine/validation error | Manifest parser (server), validator (devkit), shared parser (contracts) | Contract enforcement |
 
@@ -237,7 +241,7 @@ if (secrets.tavilyApiKey === "SET") {
 
 - DS-001: `Setup section (web) -> REST /applications/:id/configuration -> ApplicationConfigurationService -> (declarations: ApplicationBundleService) + ApplicationConfigurationValueStore + ApplicationConfigurationSecrets -> SecretManagementService -> view -> gate (applicationSetupGate)`
 - DS-002: `App handler -> context.configuration (worker context factory) -> host bridge client (invokeContextCapability) -> ApplicationEngineContextCapabilityHandler -> ApplicationConfigurationService -> ApplicationConfigurationSecrets -> SecretManagementService.resolveForUse -> result on stdin -> WorkerOutputRedactor.remember(value) -> ApplicationSecret to app code`
-- DS-004: `Settings Remove -> ApplicationPackageCommandService.removeApplicationPackage -> ApplicationCatalogTransitionService (commit, plan.removedApplicationIds) -> ApplicationConfigurationService.removeSecretsOfRemovedApplications -> ApplicationConfigurationSecrets.remove + store.deleteSecretRows`
+- DS-004: `Settings Remove -> ApplicationPackageCommandService.removeApplicationPackage -> ApplicationCatalogTransitionService (commitAndRecover returns plan.removedApplicationIds; step runs beside finalizeAfterCommit, l.119) -> ApplicationConfigurationService.removeSecretsOfRemovedApplications -> store.listSecretReferencesOfExisting / deleteSecretRowsOfExisting (ApplicationPlatformStateStore.withExistingDatabase / withExistingTransaction, A-14) -> ApplicationConfigurationSecrets.remove`. The removed applications are no longer in the catalog, so the catalog-checking `withDatabase`/`withTransaction` must not be used here; an application without a `platform.sqlite` has nothing to remove.
 - DS-005: `ApplicationBundleService/FileApplicationBundleProvider -> parseApplicationManifest -> parseApplicationConfigurationFields (contracts) -> ApplicationBundle.configurationFields` and `autobyteus-app validate -> application-root-validator -> parseApplicationConfigurationFields`
 
 ## Spine Narratives (Mandatory)
@@ -246,7 +250,7 @@ if (secrets.tavilyApiKey === "SET") {
 | --- | --- | --- | --- | --- |
 | DS-001 | The section loads the view; the user edits drafts; Save sends one PUT of changes; the service validates every change against the current declaration, saves new secrets to the vault first, writes all rows in one transaction, removes replaced/cleared entries, and returns the new view; the section reports readiness, dirty and saving state to the panel's gate. | configuration field, value, secret state, readiness | `ApplicationConfigurationService` | value store, secrets owner, shared validator |
 | DS-002 | App code calls `read()` or `resolveSecret(key)`; the worker sends a context-capability request with only the key; the host handler calls the service with its own application ID; the service checks the declaration and resolves just in time; the value returns on stdin; the worker records it in the redactor, then hands app code an `ApplicationSecret`. | snapshot, secret | `ApplicationConfigurationService` | secrets owner, redactor, error mapping |
-| DS-003 | Every write to `process.stdout`/`process.stderr` in the worker (protocol frames, console, direct writes) passes through the redactor, which replaces each remembered value and its JSON-escaped form with the marker; crash handlers print through it and exit 1. | output chunk | `WorkerOutputRedactor` | — |
+| DS-003 | The redactor owns the worker's stdout. Protocol frames: each frame builder hands the redactor the frame with its app-data member marked; the redactor redacts that member at the value level (every string value and object key, after `toJSON`; numbers, booleans and null untouched), leaves the protocol members alone, serializes and writes through the raw stdout write, so a frame is always valid JSON whatever the secret. Every other write (console, the app's direct writes, stderr, crash output) goes through the patched `process.stdout.write`/`process.stderr.write` and gets the text pass (exact and JSON-escaped forms). Crash handlers print through the text pass and exit 1. | frame, output chunk | `WorkerOutputRedactor` | — |
 | DS-004 | After the remove transition commits, the transition service passes the removed application IDs to the configuration service, which removes each referenced vault entry and deletes secret rows; failures are logged value-free and do not fail the removal. | removed application | transition (sequence) / configuration (effect) | — |
 | DS-005 | Server and devkit both call the shared parser; an invalid declaration quarantines the app (server) or fails validation (devkit) with the field named. | declaration | shared parser | — |
 
@@ -260,7 +264,7 @@ if (secrets.tavilyApiKey === "SET") {
 - `ApplicationConfigurationValueStore`: rows in `platform.sqlite` (read all, transactional apply, delete secret rows). No validation.
 - `ApplicationConfigurationSecrets`: the only code using the `applicationConfiguration` consumer: allocate references, save, status → `SET`/`NOT_SET`/`UNAVAILABLE`, resolve, remove with value-free warnings.
 - `parseApplicationConfigurationFields` / `validateApplicationConfigurationValue` (sdk-contracts): the one definition of declaration and value validity (server, devkit and web use it; the server's result is authoritative).
-- `WorkerOutputRedactor` (worker): remembered values and the redaction of both output streams for the worker's lifetime.
+- `WorkerOutputRedactor` (worker): remembered values for the worker's lifetime; the whole stdout path (frames by value, other writes by text) and the stderr text pass; crash handlers. Created once by the worker entry (the worker's composition root) before anything writes; the entry passes `writeFrame` to the frame builders (its own `respondSuccess`/`respondError`/notification publisher and `ApplicationWorkerHostBridgeClient`), and passes `Pick<WorkerOutputRedactor, "remember">` through `ApplicationBackendHost`'s constructor to `ApplicationHandlerContextFactory` (ARCH-REV-001 N-1). No module singleton.
 - `ApplicationCatalogTransitionService`: unchanged ownership of the transition sequence; adds one post-commit step for `remove`.
 - Web `useApplicationConfiguration`: view, drafts, dirty/saving state, save/reset calls; holds a typed secret only in the draft until save/cancel. `ApplicationConfigurationSection`: rendering. `applicationSetupGate`: combined gate decision.
 
@@ -285,7 +289,11 @@ No dead code found in the touched files by reading; implementation confirms with
 
 ## Bounded Local / Internal Spines
 
-- `WorkerOutputRedactor` (parent: worker process): `write(chunk) -> to string (utf8 for Buffer) -> replace each remembered value and its JSON-escaped form -> original write`. Matters because it is the single choke point for frames, console and both logs.
+- `WorkerOutputRedactor` (parent: worker process), two local spines with one owner:
+  - frames: `frame builder -> redactor.writeFrame(envelope, appData) -> redact appData by value (JSON.stringify replacer: string values and object keys; nothing when no value is remembered) -> JSON line -> raw stdout write (no text pass)`;
+  - other output: `console / app / crash handler -> patched process.stdout.write or process.stderr.write -> to string (utf8 for Buffer) -> replace each remembered value and its JSON-escaped form -> original write`.
+  - Frame members (closed set, from `protocol.ts` and the worker's frame builders). App data (redacted): `result`; `error.message`; notification `params.topic` and `params.payload`; context-capability request `params.input`; WebSocket action `params.frame` and `params.reason`. Protocol (never redacted): `jsonrpc`, `id`, `method`, `error.code`, `error.recoverable`, `params.capability`, `params.operation`, `params.action`, `params.sessionId`, `params.code`, `params.publishedAt`. A new frame shape names its app-data member when it is added.
+  - Why it matters: one choke point for everything outbound, and a frame stays parseable and routable whatever the secret (A-13).
 
 ## Off-Spine Concerns Around The Spine
 
@@ -315,6 +323,8 @@ No dead code found in the touched files by reading; implementation confirms with
 - Catalog transition → service (`Pick<…, "removeSecretsOfRemovedApplications">`), injected in `build-application-platform-runtime.ts`.
 - Service → `ApplicationBundleService` (declarations), `ApplicationConfigurationValueStore`, `ApplicationConfigurationSecrets`.
 - Secrets → `() => SecretManagementService` provider (the one lookup; conditions in Task Design Health).
+- Worker: the entry creates the redactor; the bridge client and the entry's builders receive `writeFrame`; the context factory receives `remember` through `ApplicationBackendHost` (constructor arguments, no module singleton; N-1).
+- The removal step reaches `platform.sqlite` only through `ApplicationPlatformStateStore.withExistingDatabase`/`withExistingTransaction` (A-14).
 - Package owners never depend on the configuration service (AFB-003). sdk-contracts depends on nothing new. Web depends on sdk-contracts types and the REST API only (AFB-002).
 - Collaborators are passed by constructor from the composition (`build-application-platform-runtime.ts` / `create-application-orchestration-services.ts`).
 
@@ -404,7 +414,9 @@ The shared structures are the sdk-contracts types (declaration union by kind, vi
 | `…/application-engine/worker/application-handler-context-factory.ts` | engine | `context.configuration` |
 | `…/application-engine/worker/application-worker-output-redactor.ts` (new) | engine | Redaction + crash handlers install |
 | `…/application-engine/worker/application-worker-secret.ts` (new) | engine | `ApplicationSecret` implementation |
-| `…/application-engine/worker/application-worker-entry.ts` | engine | Install redactor before anything writes |
+| `…/application-engine/worker/application-worker-entry.ts` | engine | Create and install the redactor first; frame builders write through `redactor.writeFrame`; pass `remember` into `ApplicationBackendHost` |
+| `…/application-engine/worker/application-backend-host.ts` | engine | Accept `Pick<WorkerOutputRedactor, "remember">` and pass it to the context factory |
+| `…/application-engine/worker/application-worker-host-bridge-client.ts` (also listed for errors) | engine | Its requests mark `params.input` / WebSocket `frame`/`reason` as app data via `writeFrame` |
 | `…/application-orchestration/services/application-catalog-transition-service.ts` | orchestration | Post-commit removal step for `remove` |
 | `…/application-platform/runtime/create-application-orchestration-services.ts`, `build-application-platform-runtime.ts`, `application-platform-runtime-contracts.ts` | platform runtime | Construct + inject; REST contract |
 | `autobyteus-server-ts/src/api/rest/application-configuration.ts` (new), `api/rest/index.ts` | REST | Routes |
@@ -440,7 +452,7 @@ New folder `autobyteus-server-ts/src/application-platform/configuration/` beside
 | Secret to the worker | Host→worker result on stdin; worker remembers the value, then wraps | Injecting values into worker env/start args or `storage` | Env/args could leak to child processes and logs |
 | Save ordering | vault entry → rows in one transaction → remove replaced entries | rows first, then vault | A crash leaves at most an unreferenced entry, never a row pointing at nothing new |
 | Web secret draft | component-local ref cleared after save/cancel; PUT body only | Pinia store / localStorage | Devtools/persistence exposure |
-| Redaction | patch both stream `write`s in the worker + crash handlers | Redact only protocol frames in `JsonLineFrameWriter` | Console and stderr would still leak (A-03, A-04) |
+| Redaction | Frames: value-level redaction of the app-data member, written raw; everything else: text pass on both patched stream `write`s; crash handlers | (a) Text replacement over serialized frames (SR-001): `{"id":<redacted-secret>}` with secret `1234` is invalid JSON and the request hangs (A-13). (b) Redacting only frames: console and stderr leak (A-03, A-04) | Both safety and protocol integrity |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -474,7 +486,7 @@ N/A.
 
 ## Risks
 
-- A secret shorter than a few characters could cause over-redaction of unrelated text. Mitigation: none needed for correctness (over-redaction only affects output text); documented.
+- A very short secret (`2`, `1234`) over-redacts matching text in app-data strings, keys and non-frame output, which changes that text. It never breaks a frame: protocol members are not redacted and numbers, booleans and null are not touched (A-13, W10). Documented for authors. A secret that app code converts to a number is a transformed copy and is not redacted (non-goal).
 - `pattern` regexes from authors run on the server and web: compile in the parser; keep `maxLength` checks before `pattern` (ReDoS risk bounded by the author's own app on the user's machine).
 - Vault read-only (test vault): saves fail `SECRET_VAULT_READ_ONLY` → surfaced value-free.
 

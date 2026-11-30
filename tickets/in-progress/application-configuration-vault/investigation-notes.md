@@ -119,13 +119,16 @@ Authorities read for the architecture phase (2026-11-30): `references/architectu
 | A-09 | `create-application-orchestration-services.ts` l.154-215; `application-engine-launcher.ts` l.31-43 | Injection points for the service | Read |
 | A-10 | `build-studio-server.ts` (503 lines) l.135; `start-standalone-application-host.ts` l.165, 319 | Vault runtime initialized before the application runtime is built, in both hosts | Read |
 | A-11 | `ApplicationLaunchSetupPanel.vue` (534 lines) l.257-268, 294, 530 | Panel-local fetch helper; gate emitted; empty state when no slots | Read |
+| A-13 | ARCH-REV-001 MP-001; prototype W10 (SR-002) | SR-001's text redaction over serialized frames breaks JSON for a secret matching a number/literal/key; the host drops the line (l.186-191) and the request hangs. Value-level frame redaction with protocol members exempt keeps frames valid for secrets `1234` and `2` | Measured (reviewer + W10) |
+| A-14 | `application-platform-state-store.ts` l.145, 159, 176, 187; `application-storage-lifecycle-service.ts` l.61-66, 102-103 | `withDatabase`/`withTransaction` require the app in the catalog; `withExisting…` do not | Read |
 | A-12 | `node_modules` setup: `corepack pnpm install --frozen-lockfile`; `pnpm -C autobyteus-server-ts prepare:source` (pnpm shim `/tmp/acv-bin/pnpm` → `corepack pnpm`) | Needed to run the prototype; install touched two tracked files (`autobyteus-web/docker-compose.yml`, a done-ticket log), restored with `git checkout --` | Ran |
 
 ### Contract prototype run
 
 - File: `tickets/in-progress/application-configuration-vault/prototype/application-configuration-contract.prototype.test.ts`
 - Command: copied to `autobyteus-server-ts/tests/prototype-acv/acv.test.ts`, then `env -i PATH="/tmp/acv-bin:$PATH" HOME=<mktemp> TMPDIR=/tmp corepack pnpm -C autobyteus-server-ts exec vitest run tests/prototype-acv --no-watch`; the copy was removed after the run.
-- Result: 9/9 pass (W1 declare/refusals, W2 first visit, W3 save/refusals/no value in stores, W4 read/resolve/isolation, W5 rotate/clear, W6 declaration update, W7 remove + re-import, W8 removal with closed vault, W9 worker output redaction).
+- SR-002 re-run (2026-11-30, same command): 10/10 pass; W9 rewritten to the SR-002 redactor (value-level frame redaction, text pass for other writes, crash handler) and W10 added (digits-only and one-character secrets keep frames valid and routable).
+- SR-001 result: 9/9 pass (W1 declare/refusals, W2 first visit, W3 save/refusals/no value in stores, W4 read/resolve/isolation, W5 rotate/clear, W6 declaration update, W7 remove + re-import, W8 removal with closed vault, W9 worker output redaction).
 - Temporary diagnostics: none left; the copied test and `/tmp` probes were removed.
 
 ## Requirement Implications
