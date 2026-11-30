@@ -45,9 +45,11 @@ describe('toolActivityDetailSections', () => {
   });
 
   // autobyteus-654 L7: a call the run's stop interrupted says so as a neutral note, not an error.
-  it('gives a stopped call\'s text as a note; a failed call keeps its error', () => {
-    expect(toolActivityDetailSections(tool({ status: 'interrupted', error: 'Tool execution interrupted.' })))
-      .toEqual([{ key: 'note', text: 'Tool execution interrupted.' }]);
+  it('gives a stopped call the node\'s sentence as a note, live or read back; a failed call keeps its error', () => {
+    for (const error of ['Tool execution interrupted.', 'interrupted', 'user_interrupt', null]) {
+      expect(toolActivityDetailSections(tool({ status: 'interrupted', error })))
+        .toEqual([{ key: 'note', text: 'Tool execution interrupted.' }]);
+    }
     expect(toolActivityDetailSections(tool({ status: 'error', error: 'boom' }))).toEqual([{ key: 'error', text: 'boom' }]);
   });
 

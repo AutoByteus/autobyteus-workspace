@@ -34,6 +34,12 @@ export const toolActivityStatusPresentation = (status: ToolInvocationStatus): To
 /** `note`: a call the run's stop interrupted says so as a neutral note, not an error (autobyteus-654 L7). */
 export type ToolActivityDetailSectionKey = 'arguments' | 'logs' | 'result' | 'error' | 'note';
 
+/**
+ * What a call the run's stop interrupted says, live and read back: the node's own sentence (the result it stores). A live
+ * stop carries only a reason code (`interrupted`, `user_interrupt`), so the note does not show the code.
+ */
+export const TOOL_INTERRUPTED_NOTE = 'Tool execution interrupted.';
+
 export interface ToolActivityDetailSection {
   key: ToolActivityDetailSectionKey;
   /** The section's text: arguments and result as indented JSON (a string as it is), the logs one per line. */
@@ -60,6 +66,7 @@ export const toolActivityDetailSections = (activity: ToolActivity): ToolActivity
   }
   if (activity.logs.length > 0) sections.push({ key: 'logs', text: activity.logs.join('\n'), lines: [...activity.logs] });
   if (activity.result) sections.push({ key: 'result', text: formatToolActivityValue(activity.result) });
-  if (activity.error) sections.push({ key: activity.status === 'interrupted' ? 'note' : 'error', text: activity.error });
+  if (activity.status === 'interrupted') sections.push({ key: 'note', text: TOOL_INTERRUPTED_NOTE });
+  else if (activity.error) sections.push({ key: 'error', text: activity.error });
   return sections;
 };
