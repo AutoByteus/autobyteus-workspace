@@ -3,17 +3,15 @@ import os from "node:os";
 import path from "node:path";
 import { once } from "node:events";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import { TASK_AGENT_OWN_RUN_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/task-agent-own-run-v1/task-agent-own-run-v1-app-data-migration.js";
 import { APPEND_ONLY_MESSAGE_LOGS_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/append-only-message-logs-v1/append-only-message-logs-v1-app-data-migration.js";
 import { DELEGATED_RUNS_OWN_RUNS_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/delegated-runs-own-runs-v1/delegated-runs-own-runs-v1-app-data-migration.js";
-import { AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/agent-org-units-own-runs-v1/agent-org-units-own-runs-v1-app-data-migration.js";
-import { ORG_UNITS_FOLLOW_UPS } from "../../../src/app-data-migrations/migrations/agent-org-units-own-runs-v1/agent-org-units-follow-ups.js";
 import { DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID } from "../../../src/app-data-migrations/migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.js";
 import { NEW_FOLDERS, OLD_FOLDERS, snapshot, writeOpenTaskRecordsOfReleasedData, writeReleasedDataRoot } from "../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
+import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
 // The startup migration `20261017_task_agent_own_run_v1` through the BUILT Studio server (`dist/app.js`) on a FAITHFUL
 // upgrade: the app-data folder of an install where every earlier released migration already completed and this one never
@@ -41,16 +39,6 @@ const ID = TASK_AGENT_OWN_RUN_V1_MIGRATION_ID;
 /** Registered after own-run: an install that never ran own-run never ran these either. */
 // The migrations registered after this one: they run again on the released data, as an upgrade runs them (autobyteus-461's,
 // registered last since CR-461-048, included).
-const LATER = [APPEND_ONLY_MESSAGE_LOGS_V1_MIGRATION_ID, DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID, DELEGATED_RUNS_OWN_RUNS_V1_MIGRATION_ID,
-  // SR-078 c, SR-079: one follow-up per classified predecessor (nine), registered after 461's.
-  "20261114_preserved_items_after_task_agent_own_run_v1", "20261114_preserved_items_after_own_file_complete_v1", "20261114_preserved_items_after_append_only_logs_v1",
-  "20261114_preserved_items_after_team_run_execution_tree_v1", "20261114_preserved_items_after_team_run_execution_tree_v2",
-  "20261114_preserved_items_after_org_flat_team_families_v1", "20261114_preserved_items_after_collaborators_to_delegated_runs_v1",
-  "20261114_preserved_items_after_team_run_history_index_v2", "20261114_preserved_items_after_remove_skill_improvement_data",
-  // autobyteus-491: the removal of the retired built-in agents' folders.
-  "20261118_remove_retired_built_in_agents",
-  // org-teams-follow-definition: Org units become runs of their own, then one follow-up per classified predecessor.
-  AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)];
 const AGY_CLI = path.resolve("tests/fixtures/agy-failure-cli.mjs");
 /** SR-078 c: the follow-ups of the predecessors TAU-2's blocked move leaves unfinished (20261017, and 20261019 that waits on it). */
 const WAITING_FOLLOW_UPS = ["20261114_preserved_items_after_task_agent_own_run_v1", "20261114_preserved_items_after_own_file_complete_v1"];
@@ -150,23 +138,34 @@ const faithfulRoot = async () => {
   await fs.mkdir(path.join(root, "home")); await fs.mkdir(path.join(root, "workspace"));
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
   const freshStart = Date.now();
-  const fresh = await studio(root);
-  startTimes.fresh = Date.now() - freshStart;
-  const recorded = (await fresh.gql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations as Json[];
-  await fresh.stop();
-  const db = new DatabaseSync(path.join(root, "db", "production.db"));
-  for (const id of [ID, ...LATER]) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
-  const remaining = db.prepare("SELECT migration_id, status FROM app_data_migration_records").all() as Json[];
-  db.close();
-  expect(remaining.some((row) => [ID, ...LATER].includes(row["migration_id"]))).toBe(false);
-  expect(remaining.length, "every earlier migration stays recorded").toBe(recorded.length - 1 - LATER.length);
+  // Ours and every migration registered after it never ran there (TESTING.md, autobyteus-619). The hand-kept list this
+  // replaced had missed seven of them, which then counted as done on data that predates them (autobyteus-546 A10).
+  await faithfulUpgradeLedger({
+    databaseFile: path.join(root, "db", "production.db"),
+    firstStart: async () => {
+      const fresh = await studio(root);
+      startTimes.fresh = Date.now() - freshStart;
+      const ids = ((await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Json[]).map((row) => row.migrationId as string);
+      await fresh.stop();
+      return ids;
+    },
+    neverRan: migrationsFrom(ID),
+  });
   const memory = path.join(root, "memory");
   await writeReleasedDataRoot(memory);
   // autobyteus-469: the installs this stands for keep a Task record per task agent; a top run's tree is built from them.
   await writeOpenTaskRecordsOfReleasedData(root);
   for (const file of await jsonFiles(memory)) await fs.writeFile(file, `${JSON.stringify(toScriptedRuntime(JSON.parse(await fs.readFile(file, "utf8"))), null, 2)}\n`);
-  return { root, memory, ledgerBefore: remaining };
+  return { root, memory };
 };
+
+/**
+ * The memory folder's files, by relative path → hash, without the derived episodic catalog: the server rebuilds it at start
+ * and drops a pending refresh at stop, so it changes between starts with no run changed (TESTING.md "Derived episodic
+ * catalog"; it appeared here once the faithful ledger's first start ran, autobyteus-546 A10). The folder is not walked at
+ * all: a running server may rename a catalog's temporary file between a listing and a read.
+ */
+const memoryWithoutCatalog = (memory: string): Promise<Record<string, string>> => snapshot(memory, memory, (folder) => folder === "episodic");
 
 /** The memory files of a task agent's folder (its memory, not the coordinating run's records), by relative path → hash. */
 const taskAgentFiles = (files: Record<string, string>, folder: string) => Object.fromEntries(Object.entries(files)
@@ -217,7 +216,7 @@ const hubTaskAgents = async (gql: (q: string, v?: Json) => Promise<any>) => obje
 describe("task agent own run: the built server upgrades a faithful released install at startup", () => {
   it("TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page attributes them, a second start changes nothing", async () => {
     const { root, memory } = await faithfulRoot();
-    const before = await snapshot(memory);
+    const before = await memoryWithoutCatalog(memory);
 
     // C27-02 (recorded): the first start after the upgrade on this corpus runs 461's migration and its nine follow-ups.
     const upgradeStart = Date.now();
@@ -243,7 +242,7 @@ describe("task agent own run: the built server upgrades a faithful released inst
     await expectOwnFilesComplete(memory);
 
     // AC-008: every task agent's memory is at its own folder (contract L1) with the same files and bytes; none is left at the old place.
-    const after = await snapshot(memory);
+    const after = await memoryWithoutCatalog(memory);
     for (const [id, old, now] of MOVED) {
       expect(taskAgentFiles(after, now), `${id} at ${now}`).toMatchObject(ownMemory(before, old));
       expect(Object.keys(taskAgentFiles(after, old)), `${id} left nothing at ${old}`).toEqual([]);
@@ -299,13 +298,13 @@ describe("task agent own run: the built server upgrades a faithful released inst
     const second = await studio(root);
     expect((await second.migration()).status).toBe("SUCCEEDED");
     expect(await second.migration(DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID)).toMatchObject({ status: "SUCCEEDED", attempts: 1 });
-    expect(await snapshot(memory)).toEqual(after);
+    expect(await memoryWithoutCatalog(memory)).toEqual(after);
     await second.stop();
   }, 300_000);
 
   it.skipIf(!modeBitsBlock)("TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is not editable yet and its follow-up waits (SR-077, SR-078); the next start converts it and the edit is saved; a later start changes nothing (needs POSIX mode bits that bind: not root, not Windows)", async () => {
     const { root, memory } = await faithfulRoot();
-    const before = await snapshot(memory);
+    const before = await memoryWithoutCatalog(memory);
     // The hub's task agents cannot be renamed out of its folder on this start (a step that fails).
     const blocked = path.join(memory, "agents", "hub", "collaboration");
     await fs.chmod(blocked, 0o555);
@@ -358,7 +357,7 @@ describe("task agent own run: the built server upgrades a faithful released inst
     const c1Own = JSON.parse(await fs.readFile(path.join(memory, NEW_FOLDERS["c1-reviewer"]!, "run_metadata.json"), "utf8"));
     expect(c1Own, "converted: an ordinary run file").not.toHaveProperty("taskAgent");
     expect(c1Own.delegatedFrom?.delegatingRun, "converted: it names its delegating run").toBeTruthy();
-    const after = await snapshot(memory);
+    const after = await memoryWithoutCatalog(memory);
     for (const [id, old, now] of MOVED) expect(taskAgentFiles(after, now), `${id} at ${now}`).toMatchObject(ownMemory(before, old));
     expect(await hubTaskAgents(second.gql)).toEqual(expect.arrayContaining(["c1-reviewer", "c2-team-a", "c2-team-b"]));
     const ndOwn = JSON.parse(await fs.readFile(path.join(memory, "agents", "nd-copy", "run_metadata.json"), "utf8"));
@@ -366,13 +365,13 @@ describe("task agent own run: the built server upgrades a faithful released inst
     // The own-file completion waited for the move on the first start and completes on this one.
     expect((await second.migration(DELEGATED_COPY_OWN_FILE_COMPLETE_V1_MIGRATION_ID)).status).toMatch(/^SUCCEEDED/);
     await expectOwnFilesComplete(memory);
-    const settled = await snapshot(memory);
+    const settled = await memoryWithoutCatalog(memory);
     await second.stop();
 
     // A later start changes nothing: the files are byte-identical and every follow-up stays done.
     const third = await studio(root);
     for (const id of WAITING_FOLLOW_UPS) expect((await third.migration(id))?.status, `${id} stays done`).toMatch(/^SUCCEEDED/);
-    expect(await snapshot(memory), "a later start changes nothing").toEqual(settled);
+    expect(await memoryWithoutCatalog(memory), "a later start changes nothing").toEqual(settled);
     expect((await ownSave(third, "c1-reviewer", MODEL)).success, "the save still works after another start").toBe(true);
     await third.stop();
   }, 300_000);
@@ -381,14 +380,14 @@ describe("task agent own run: the built server upgrades a faithful released inst
     const { root, memory } = await faithfulRoot();
     const first = await studio(root);
     expect((await first.migration()).status).toBe("SUCCEEDED");
-    const migrated = await snapshot(memory);
+    const migrated = await memoryWithoutCatalog(memory);
     const reviewer = ((await first.gql("{listAgentsWithMemory(pageSize:100){entries{attribution agentDefinitionId}}}")).listAgentsWithMemory.entries as Json[])
       .find((entry) => entry["agentDefinitionId"] === "code-reviewer")!;
     expect(reviewer, "the agent task agent is listed before the delete").toBeTruthy();
     const deleted = (await first.gql(`mutation($id:String!){deleteStoredRun(runId:$id){success message}}`, { id: "hub" })).deleteStoredRun;
     expect(deleted, JSON.stringify(deleted)).toMatchObject({ success: true });
     await expect(fs.stat(path.join(memory, "agents", "hub"))).rejects.toMatchObject({ code: "ENOENT" });
-    const after = await snapshot(memory);
+    const after = await memoryWithoutCatalog(memory);
     for (const id of ["c1-reviewer", "c2-team-a", "c2-team-b", "c7-helper", "never-ran"]) {
       expect(taskAgentFiles(after, NEW_FOLDERS[id]!), `${id} kept with every file`).toEqual(taskAgentFiles(migrated, NEW_FOLDERS[id]!));
     }
@@ -404,7 +403,7 @@ describe("task agent own run: the built server upgrades a faithful released inst
     // A later start keeps the detached folders and reports nothing about them.
     const second = await studio(root);
     expect(await second.health()).toBe(200);
-    for (const id of ["c1-reviewer", "c2-team-a"]) expect(taskAgentFiles(await snapshot(memory), NEW_FOLDERS[id]!)).toEqual(taskAgentFiles(migrated, NEW_FOLDERS[id]!));
+    for (const id of ["c1-reviewer", "c2-team-a"]) expect(taskAgentFiles(await memoryWithoutCatalog(memory), NEW_FOLDERS[id]!)).toEqual(taskAgentFiles(migrated, NEW_FOLDERS[id]!));
     expect(second.output()).not.toMatch(/c1-reviewer[^\n]*(error|invalid|unavailable)/i);
     await second.stop();
   }, 300_000);

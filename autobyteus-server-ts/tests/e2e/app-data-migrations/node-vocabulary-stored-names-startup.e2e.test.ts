@@ -20,6 +20,9 @@ import { pairNodes } from "../helpers/pair-nodes.js";
  * (`server-instance.json {serverInstanceId}`, `sourceNodeId`, `boundSourceNodeId`, `source-node.json`), and the records
  * of the two migrations are removed from each database, which is what a released build leaves (it never ran them).
  * The released names are the frozen shapes in `src/app-data-migrations/frozen/released-{node-identity-file,memory-sync-files}.ts`.
+ * The ledger is made this way, not with `faithful-upgrade-ledger.ts`: the rest of the data is this build's own, so only the
+ * two migrations of the turned-back files are pending; a faithful ledger would also mark every later migration as never run
+ * over data already in their shape (TESTING.md; autobyteus-546 A10).
  *
  * Prerequisites: `pnpm -C autobyteus-server-ts build`; `sqlite3` on PATH.
  * Run: env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \

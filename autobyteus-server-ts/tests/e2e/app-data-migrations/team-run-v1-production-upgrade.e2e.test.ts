@@ -145,6 +145,11 @@ const prepareReleasedSummarySchema = (database: DatabaseLocation): void => {
   }
 };
 
+/**
+ * The migration ledger of the modeled release, written row by row from `RELEASED_COHORT` (what that release ran): a
+ * faithful ledger built by hand, which `faithful-upgrade-ledger.ts` (a first start, then rows removed) could not make for a
+ * release whose cohort is not a prefix of this build's registration order (TESTING.md; autobyteus-546 A10).
+ */
 const seedReleasedLedger = async (
   database: DatabaseLocation,
   runtimeRoot: string,
