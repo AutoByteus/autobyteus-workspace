@@ -17,6 +17,7 @@ import { StudioRunModelConfigService } from '../../../src/run-history/services/s
 import { AgentTeamRunResolver } from '../../../src/api/graphql/types/agent-team-run.js';
 import { AgentMemoryLayout } from '../../../src/agent-memory/store/agent-memory-layout.js';
 import { TeamRunExecutionTreeStore } from '../../../src/run-history/store/team-run-execution-tree-store.js';
+import type { DelegatedFrom } from '../../../src/run-history/store/agent-run-metadata-types.js';
 
 const SETTINGS = { origin: 'settings', fallbacks: [] };
 import { writeAttachmentSidecars } from '../../fixtures/current-attachment-package-fixtures.js';
@@ -32,9 +33,10 @@ afterEach(async () => { await Promise.all(memoryDirs.splice(0).map((dir) => fs.r
  * the stored Team is a real admitted package on disk; reads and writes go through the
  * controlled store below.
  */
-const harness = async (physicalOutcome = 'committed', readback = 'ok', runtimeKind = 'codex_app_server') => {
+const harness = async (physicalOutcome = 'committed', readback = 'ok', runtimeKind = 'codex_app_server', delegatedFrom?: DelegatedFrom) => {
   let saved: any = testExecutionTree({ rootTeamRunId: 'root', coordinatorAddress: '/member', children: [testAgentNode('/member', { platformAgentRunId: 'retained-provider-id' })] });
   saved = structuredClone(saved);
+  if (delegatedFrom) saved.delegatedFrom = delegatedFrom;
   // A copy of the configured member: it records the member's snapshot from when it started (set below).
   saved.rootTeam.taskExecutions = [{ address: '/member', agentRunId: 'retained-task', platformAgentRunId: 'platform-task',
     delegatorAgentRunId: 'run-member', startedAt: '2026-09-01T00:00:00.000Z' }];
@@ -90,6 +92,21 @@ describe('configured Team model selection Save', () => {
       from: { runtimeKind: 'autobyteus', llmModelIdentifier: 'large', llmConfig: null, platformAgentRunId: 'retained-provider-id' } });
     // Only the member's (not-`no_session`) scope reads native capacity; the Team default accepts its own edit directly.
     expect(h.capacity.resolveMany).toHaveBeenCalledTimes(1);
+  });
+  it('autobyteus-18 AC-005: a stopped Team run a peer node delegated here saves a configured member\'s runtime switch with its pending switch, as a local Team, and keeps its back-link', async () => {
+    const peer: DelegatedFrom = { delegatingRun: { kind: 'agent', runId: 'peer-delegating-run' }, delegatorAgentRunId: 'peer-delegator', nodeId: 'peer-node' };
+    const h = await harness('committed', 'ok', 'codex_app_server', peer);
+    const result = await h.manager.updateStoppedSelections({ teamRunId: 'root', selectionPatches: [
+      { scopeKind: 'CONFIGURED_AGENT', scopeAddress: '/member', runtimeKind: RuntimeKind.AUTOBYTEUS, llmModelIdentifier: 'large', llmConfig: null },
+    ] });
+    expect(result).toMatchObject({ outcome: 'UPDATED', success: true, fieldErrors: [] });
+    expect(h.write).toHaveBeenCalledTimes(1);
+    const member = h.saved().rootTeam.members[0];
+    expect(member.launchConfiguration).toMatchObject({ runtimeKind: 'autobyteus', llmModelIdentifier: 'large' });
+    expect(member.platformAgentRunId).toBeNull();
+    expect(member.pendingRuntimeSwitch).toEqual({ switchId: expect.any(String),
+      from: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'large', llmConfig: null, platformAgentRunId: 'retained-provider-id' } });
+    expect(h.saved().delegatedFrom).toEqual(peer);
   });
   it('an unavailable model on one scope refuses the whole save and writes nothing, independently of another scope’s valid selection (does not omit an incompatible child)', async () => {
     const h = await harness('committed', 'ok', 'autobyteus'); const original = structuredClone(h.saved());

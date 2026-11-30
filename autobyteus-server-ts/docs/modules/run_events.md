@@ -83,7 +83,7 @@ The automatic switch is its own operation, never the person's Settings Save; its
   4. The root sets its own inherited launch from the committed metadata (R-15). The launch records who chose it as its source (R-19: `model_router`, `agent_history` or `node_fallback`; a person's Save records `settings`).
   5. The continue message.
 
-  A run another node delegated here switches too (CM-10): `canSwitchRuntime`'s peer rule is the person's Settings rule. The delegating node shows the new launch on its next read of the run's summary.
+  A run another node delegated here switches too (CM-10), automatically and from the person's Settings; this switch does not read `canSwitchRuntime`, the Settings rule. The delegating node shows the new launch on its next read of the run's summary.
 - **Team root:** `RootTeamRun.switchAgentRuntime` → `TeamMemberRuntimeSwitch`. In order:
   1. The same checks.
   2. The member's quiet stop.
