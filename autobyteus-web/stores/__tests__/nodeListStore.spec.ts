@@ -36,6 +36,7 @@ vi.mock('~/stores/remoteCollaborationOffersStore', () => ({ useRemoteCollaborati
 vi.mock('~/services/nodeCollaboration/windowNodeCollaborationConnector', () => ({ useNodeCollaborationConnector: () => h.connector }))
 
 import { useNodeListStore } from '../nodeListStore'
+import { usePrivateNetworkNodesStore } from '../privateNetworkNodesStore'
 
 const entry = (id: string, name: string, baseUrl: string, extra: Record<string, unknown> = {}) => ({
   id, name, baseUrl, nodeType: id === 'embedded-local' ? 'embedded' : 'remote',
@@ -93,6 +94,24 @@ describe('nodeListStore', () => {
       [NAS, 'nas', [], 'nas'],
     ])
     expect(store.thisNodeId).toBe(A)
+  })
+
+  it('autobyteus-661 CR-T5-002: a controlled node at a listed online private address that does not answer is possibly blocked; offline is offline', async () => {
+    const network = usePrivateNetworkNodesStore()
+    network.overview = { state: 'joined', message: '', machine: null, possiblyBlocked: [],
+      machines: [{ name: 'mini', ip: '100.64.0.7', id: 'm1', account: null, sharedBy: null, online: true }, { name: 'nas', ip: '100.64.0.8', id: 'm2', account: null, sharedBy: null, online: false }] }
+    const PN = 'srv_pnPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP'
+    const OFF = 'srv_offOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO'
+    const GONE = 'srv_goneGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG'
+    h.nodeStore.nodes.push(entry('remote-pn', 'mini', 'http://100.64.0.7:8000', { order: 5, nodeId: PN }), entry('remote-off', 'nas', 'http://100.64.0.8:8000', { order: 6, nodeId: OFF }),
+      entry('remote-gone', 'gone', 'http://100.64.0.9:8000', { order: 7, nodeId: GONE }))
+    for (const ip of ['100.64.0.7', '100.64.0.8', '100.64.0.9']) h.probes.set(`http://${ip}:8000`, { ok: false, cause: 'timeout' })
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'possiblyBlocked' })
+    expect(store.facts[OFF]?.probe).toEqual({ ok: false, cause: 'offline' })
+    expect(store.facts[GONE]?.probe).toEqual({ ok: false, cause: 'timeout' })
   })
 
   it('a node never reached is its own row until it is reached (REQ-702)', async () => {

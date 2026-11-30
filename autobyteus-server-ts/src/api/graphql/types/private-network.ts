@@ -122,7 +122,8 @@ export class PrivateNetworkResolver {
       state: overview.state, message: overview.message,
       machine: overview.machine ? { ...overview.machine } : null,
       machines: overview.machines.map((machine) => ({ ...machine })),
-      possiblyBlocked: overview.state === "joined" ? getProcessRemoteCollaboration().reachability.possiblyBlocked().map((node) => ({ ...node })) : [],
+      possiblyBlocked: overview.state === "joined"
+        ? getProcessRemoteCollaboration().reachability.possiblyBlocked(await getProcessRemoteCollaboration().peers.list()).map((node) => ({ ...node })) : [],
     };
   }
 

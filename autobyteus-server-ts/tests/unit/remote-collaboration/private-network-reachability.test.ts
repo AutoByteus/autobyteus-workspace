@@ -54,7 +54,7 @@ describe("PrivateNetworkReachability with the peer client (REQ-017)", () => {
     await expect(reasonOf("off")).resolves.toMatchObject({ reason: "offline" });
     await expect(reasonOf("gone")).resolves.toMatchObject({ reason: "timeout" });
     await expect(reasonOf("fine")).resolves.toBe("answers");
-    expect(f.reachability.possiblyBlocked()).toEqual([{ nodeId: f.peers[0]!.nodeId, name: "blocked" }]);
+    expect(f.reachability.possiblyBlocked(f.peers)).toEqual([{ nodeId: f.peers[0]!.nodeId, name: "blocked" }]);
   });
 
   it("a peer not on the private network is never asked about; a blocked peer that answers again leaves the list", async () => {
@@ -63,10 +63,24 @@ describe("PrivateNetworkReachability with the peer client (REQ-017)", () => {
     await expect(f.discovery.checkAvailabilityOf(f.peers[4]!.nodeId)).resolves.toMatchObject({ reason: "timeout" });
     expect(f.machineOnline).not.toHaveBeenCalled();
     await f.discovery.checkAvailabilityOf(f.peers[0]!.nodeId);
-    expect(f.reachability.possiblyBlocked()).toHaveLength(1);
+    expect(f.reachability.possiblyBlocked(f.peers)).toHaveLength(1);
     answers.add("blocked");
     await expect(f.discovery.checkAvailabilityOf(f.peers[0]!.nodeId)).resolves.toMatchObject({ accepted: true });
-    expect(f.reachability.possiblyBlocked()).toEqual([]);
+    expect(f.reachability.possiblyBlocked(f.peers)).toEqual([]);
+  });
+
+  it("CR-T5-003: the list is read against the current peers: renamed → the new name; unpaired, removed or off the network → gone", async () => {
+    const f = setup({ mBlocked: true }, new Set());
+    await f.discovery.checkAvailabilityOf(f.peers[0]!.nodeId);
+    const blocked = f.peers[0]!;
+    expect(f.reachability.possiblyBlocked([{ ...blocked, name: "studio" }])).toEqual([{ nodeId: blocked.nodeId, name: "studio" }]);
+    expect(f.reachability.possiblyBlocked([{ ...blocked, paired: false }])).toEqual([]);
+    await f.discovery.checkAvailabilityOf(blocked.nodeId);
+    expect(f.reachability.possiblyBlocked([])).toEqual([]);
+    await f.discovery.checkAvailabilityOf(blocked.nodeId);
+    expect(f.reachability.possiblyBlocked([{ ...blocked, machine: null }])).toEqual([]);
+    // Dropped for good: the peer back as it was is not listed until it looks blocked again.
+    expect(f.reachability.possiblyBlocked(f.peers)).toEqual([]);
   });
 
   it("without a private network the transport's reason stays", async () => {

@@ -41,7 +41,19 @@ export class PrivateNetworkReachability {
     this.blocked.delete(nodeId);
   }
 
-  possiblyBlocked(): readonly Readonly<{ nodeId: string; name: string }>[] {
-    return Object.freeze([...this.blocked.values()]);
+  /**
+   * The peers that last looked blocked, read against the current peers (CR-T5-003): only a peer still paired over the
+   * private network, under its current name. One removed, unpaired or no longer on the network is dropped.
+   */
+  possiblyBlocked(current: readonly Readonly<{ nodeId: string; name: string; paired: boolean; machine: string | null }>[]):
+    readonly Readonly<{ nodeId: string; name: string }>[] {
+    const byId = new Map(current.map((peer) => [peer.nodeId, peer]));
+    const listed: Readonly<{ nodeId: string; name: string }>[] = [];
+    for (const nodeId of [...this.blocked.keys()]) {
+      const peer = byId.get(nodeId);
+      if (!peer || !peer.paired || !peer.machine) { this.blocked.delete(nodeId); continue; }
+      listed.push(Object.freeze({ nodeId, name: peer.name }));
+    }
+    return Object.freeze(listed);
   }
 }

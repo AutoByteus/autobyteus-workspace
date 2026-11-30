@@ -11,6 +11,8 @@ import { useNodeCollaborationConnector } from '~/services/nodeCollaboration/wind
 import type { NodeChangePlan, NodeChangeStep, NodeChangeTarget } from '~/services/nodeCollaboration/nodeChangePlan'
 import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints'
 import { hostOf, probeNodeIdentity, type NodeIdentityProbeResult } from '~/utils/nodeIdentityProbe'
+import { classifyOnPrivateNetwork } from '~/utils/privateNetworkReachability'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { asSettingsFailure, type NodeSettingsFailure } from '~/utils/nodeSettingsError'
 
 
@@ -133,7 +135,10 @@ export const useNodeListStore = defineStore('nodeList', () => {
     facts.value[row.key] = { probe: null, remote: undefined, availability: undefined, checkedAt: null }
     const offerAsked = row.peer ? offers.ask(row.peer.nodeId) : Promise.resolve()
     const address = probeAddressOf(row)
-    const probe: NodeIdentityProbeResult = address ? await probeNodeIdentity(address) : { ok: false, cause: 'unreachable' }
+    const probed: NodeIdentityProbeResult = address ? await probeNodeIdentity(address) : { ok: false, cause: 'unreachable' }
+    // autobyteus-661 REQ-017: a node at a private address that does not answer is told apart by its machine's state.
+    const probe: NodeIdentityProbeResult = probed.ok ? probed
+      : { ok: false, cause: classifyOnPrivateNetwork(probed.cause, address, usePrivateNetworkNodesStore().overview?.machines ?? []) }
     if (!update(row.key, token, { probe, checkedAt: new Date().toISOString() })) return
     const key = await learn(row, probe, token)
     // The entry's node ID was just learned: the row is now the node's row (perhaps joined with its peer); ask that.
