@@ -53,3 +53,11 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 10:20 | API-T7-06 | Completed | Pass (1 blocked) | sandbox-live rerun with the documented HOME + SBX-05 fix: 7/8; SBX-01 blocked (vault OpenAI key expired) |
 | 2026-11-30 10:50 | API-T7-07 | Completed | Pass | packaged desktop Needs connecting D-00…D-07 9/9 |
 | 2026-11-30 10:55 | cleanup | Completed | — | test nodes, images, isolated instance removed; founder nodes and :beta unchanged; server typecheck at baseline |
+| 2026-11-30 11:20 | T-6 setup | Completed | — | clone at 46c1160a6d; packaged app; testcontrol; stack (B joined, C, E); D1 joined through the real program |
+| 2026-11-30 11:25 | API-T6-P01…P07 | Completed | Pass | the proxy in a packaged app (listed → relay with B's node ID; unlisted / Off / program dead → DIRECT; in-app browser no PAC; no credential to others) |
+| 2026-11-30 11:35 | CR-T2-001 | Completed | Fail (T-2) | the program's signIn during a restart's reconnect drops the membership; reproduced on the bare binary; sent to /code_reviewer |
+| 2026-11-30 11:47 | API-T6-F01 | Completed | **Fail** | F-T6-01: Add node / Found → Control at a private address → "fetch failed" (main-process fetch bypasses the PAC); sent to /code_reviewer |
+| 2026-11-30 11:50 | API-T6-R22a/b | Completed | Fail (F-T6-02); rest preliminary | Controlled by across D1/D2 as specified; the revoked D2 shows "Not reachable." and raw 401; F-T6-02 sent |
+| 2026-11-30 12:05 | CR-T2-001 rerun | Completed | Pass | 36ff2d7: bare binary ALREADY_JOINED + reaches B; desktop Off → On keeps the membership |
+| 2026-11-30 12:20 | T-6 others | Completed | preliminary | create/used/expiry (server), CR-T6-001 + Pair by address, Remove, migrated Pair again, MN 8/8, ND 5/5, repository checks: all on 46c1160a6d, after the Fail (process error) |
+| 2026-11-30 12:35 | T-6 | Stopped | — | at the founder's request: no further T-6 checks until the CR-T6-002/003/004 fix passes review; instances, stack, test networks, migrated-data containers and volumes removed |

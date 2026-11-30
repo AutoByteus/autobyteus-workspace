@@ -1,0 +1,30 @@
+// REQ-021: Create access code in one desktop's This node; another desktop adds the node with it through the real
+// Add node form (the real exchange); the first panel turns "used". The code stays in memory.
+import { uiEntry } from "./ui.mjs";
+const [maker, adder] = [Number(process.argv[2]), Number(process.argv[3])];
+const m = await uiEntry(maker);
+await m.nav("#/nodes");
+await m.click("this-node-control-toggle");
+await m.wait("node-code-make", 10000);
+await m.click("node-code-make");
+await m.wait("node-code", 15000);
+const code = await m.js(`(() => { const e = document.querySelector('[data-testid="node-code-text"]'); return e?.value ?? e?.textContent?.trim() ?? null; })()`);
+const stateBefore = await m.text("node-code-state");
+const panel = await m.js(`(() => { const p = document.querySelector('[data-testid="node-code-panel"]'); return { qr: !!p.querySelector('svg, canvas, img'), copy: !!p.querySelector('[data-testid="node-code-copy"]'), text: p.textContent.replace(/\\s+/g, ' ').replace(/abps_[A-Za-z0-9_-]+/g, 'abps_<masked>').trim().slice(0, 400) }; })()`);
+await m.js(`(() => { const e = document.querySelector('[data-testid="node-code-text"]'); if (e && 'value' in e) e.value = 'abps_<masked>'; else if (e) e.textContent = 'abps_<masked>'; document.querySelector('[data-testid="node-code-panel"]')?.scrollIntoView({ block: 'center' }); })()`);
+await m.shot("shots/code-made.png");
+const a = await uiEntry(adder);
+await a.nav("#/nodes");
+await a.set("add-node-code", code);
+await new Promise((r) => setTimeout(r, 800));
+const read = await a.text("add-node-code-read");
+await a.set("add-node-name", "Desktop 2 node");
+await a.click("add-node-submit");
+const addedAt = Date.now();
+const usedText = await m.waitText("node-code-state", /used/i, 20000);
+const usedAfterMs = Date.now() - addedAt;
+const adderRows = await a.js(`[...document.querySelectorAll('[data-testid^="node-row-"]')].map((e) => ({ text: e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120), needsConnecting: !!e.querySelector('[data-testid^="node-access-code-"]') }))`);
+const controllers = await m.js(`[...document.querySelectorAll('[data-testid^="this-node-controller-"]')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`);
+await m.js(`document.querySelector('[data-testid="node-code-panel"]')?.scrollIntoView({ block: 'center' })`);
+await m.shot("shots/code-used.png");
+console.log(JSON.stringify({ panel, stateBefore, adderRead: read, usedText, usedAfterMs, again: await m.exists("node-code-again"), adderRows, makerControllersAfter: controllers }, null, 1));

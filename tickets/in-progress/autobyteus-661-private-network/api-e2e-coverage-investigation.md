@@ -271,3 +271,34 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 | API-T7-05 | launcher against a real container | Probe | `launcher-real.sh` (L-01…L-08) with the guard shim |
 | API-T7-06 | Docker e2e using `access-code` | Existing Test (gated) | running-runs, github-private, sandbox-live (this branch's package / image) |
 | API-T7-07 | desktop Needs-connecting | Probe | isolated packaged app from the clone, over CDP, against two test-owned Docker nodes (current and released) |
+
+---
+
+# Round 6 — slice T-6 (Manage Nodes)
+
+- Trigger: `/code_reviewer` CRR-019. Handoff `implementation-handoff-t6.md`. **Commit under test: 46c1160a6d.**
+- Basis:
+  - REQ-020 (the sections), REQ-021 (the app side of access codes), REQ-022 (Controlled by), UC-013/014;
+  - 661's REQ-008/010/012/016/018/019 on the page;
+  - DS-7 / AR-004 (the desktop's proxy);
+  - the UI specs `extensions-ui-516` and `private-network-661`.
+
+## Gaps and how they are closed (T-6)
+
+| Behaviour | Repository evidence | Executed here |
+| --- | --- | --- |
+| Electron `PrivateNetworkProxy` in a packaged app | `privateNetworkProxy.spec.ts` (PAC text, login, apply) | a packaged instance whose embedded node joins through the real program on testcontrol: listed → relay (B's node ID through `/rest/remote/info`), unlisted → DIRECT, Off / program dead → DIRECT, in-app browser no PAC, another server's 401 gets no credential |
+| Controlling a node at a private address | unit specs with a fake fetch | Add node with a code at 100.64.0.1:8000, and Found → Control, in the packaged app |
+| Controlled by across two desktops; Revoke | server part c units, NAS-04 e2e | two packaged instances, three nodes |
+| Create access code: shown, used, expiry | `NodeCodePanel` and `thisNodeAccessStore` specs | real nodes: loopback-only (hidden), 0.0.0.0, private address; "used" through another desktop's real exchange; expiry at 30 min (server and panel) |
+| CR-T6-001 local address and Pair by address | store spec | a node on 0.0.0.0:<port>, real LAN IP, a colleague's Pair by address and Accept |
+| "Paired before the update" / Pair again | `NodeRow` spec | real migrated data: the released image paired by invite, then this package |
+| Sections, rows, Remove, Docker Guide | browser probes MN-01…08, ND-01…05 | rerun and judged |
+
+## Not tested (T-6)
+
+| Behaviour | Reason |
+| --- | --- |
+| Found on your private network → Pair with someone else's node, Asking to pair over the private network, with real accounts | testcontrol `AllNodesSameUser`; T-5 and the PoC (real tailnet) |
+| zh-CN screens | the localization specs and audits cover the catalogs |
+| `openUrl` opening a real https page | T-5 |

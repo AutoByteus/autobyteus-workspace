@@ -1,6 +1,81 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 5, slice T-7 (the access code)** (below). The merge check, Rounds 4 and 3 (T-2), 2 (T-4) and 1 (T-3) follow unchanged.
+Latest result: **Round 6, slice T-6: Fail** (F-T6-01, F-T6-02; the other results are preliminary). Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+
+# Round 6 — slice T-6 (Manage Nodes): Fail; the other results are preliminary
+
+> **Stopped after the Fail, at the founder's request (code reviewer's message after CRR-022).** A product failure ends
+> the round with the failure-origin request. Here, other checks went on after F-T6-01 was found, and that was a process
+> error of mine. Every result below except F-T6-01, F-T6-02 and the proxy cases P01–P07 is **preliminary**: it is from
+> 46c1160a6d, before the fix for CR-T6-002/003/004. That fix changes the main process's requests to nodes and the
+> handling of a refused credential, the flows behind Controlled by, Revoke, Create access code and Remove. The next round
+> starts fresh on the fixed commit, F-T6-01/02 and the checks the fix touches first. The panel half of the expiry check
+> (D2) was stopped before its time.
+
+## Round
+
+- Coverage investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md) § Round 6. Revision `API-REV-008`; progress log [api-e2e-test-progress.md](api-e2e-test-progress.md).
+- Trigger: `/code_reviewer`, `code-review-report-t6.md` CRR-019 (Pass after CR-T6-001). Handoff `implementation-handoff-t6.md`.
+- **Commit under test: 46c1160a6d** (the reviewed T-6 head), in API/E2E's clone `/tmp/661-api/t6/clone`.
+  - The packaged desktop was built from it with `isolated-app start --build`; two isolated instances, D1 and D2.
+  - The network program: autobyteus-network 417ddfa, then 36ff2d7 for the CR-T2-001 rerun. Both are README builds.
+- Evidence: `evidence/api-e2e-t6/`. Node IDs are shortened, and codes and credentials are masked. No screenshot showing a code or its QR is kept. Probes: `probes/api-e2e-t6/`.
+
+## Environment
+
+| Env | What |
+| --- | --- |
+| T6-NET | Tailscale's testcontrol, DERP and STUN on 127.0.0.1 in their own process (`AllOnline`, `AllNodesSameUser`) |
+| T6-STACK | `t6-stack.probe.e2e.test.ts`: the signed catalog with `pn-real` (a stand-in server part that runs the real program), node B (built server of the clone, joined at 100.64.0.1 through its program, Visible on the private network), C (built server on 127.0.0.1 only), E (built server on 0.0.0.0) |
+| D1 | packaged desktop, isolated instance; its embedded node got the catalog and the program settings through `server-data/.env`, installed `pn-real` and joined at 100.64.0.2 |
+| D2 | a second packaged desktop instance (no private network) |
+| REL | two nodes on the released image (local `:beta`, never pulled), paired the old way by invite, then the same volumes on this branch's linux/arm64 server package |
+
+## Cases
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T6-P01 | DS-7: a listed private address goes through the relay; the proxy login answers the 407 | Pass | An app window's `POST http://100.64.0.1:8000/rest/remote/info` → **200 with B's node ID**. Only a private-network caller gets that, so the request went through the relay with its credential. D1 log: "private network: 1 private addresses through the node's relay". |
+| API-T6-P02 | An unlisted address (another 100.64/10 address) goes DIRECT | Pass | 100.64.0.99 and D1's own 100.64.0.2 time out (a no-cors fetch: no HTTP answer at all); the listed B answers in 4 ms. |
+| API-T6-P03 | Private Network Off → DIRECT; On → relay again | Pass (proxy) | Off: log "all addresses DIRECT", B times out. On: "through the node's relay". The relay itself first answered 502 because of the T-2 defect CR-T2-001 (below). After 36ff2d7, On reaches B at once. |
+| API-T6-P05 | The program dead (relay failed, state `unreachable`) → DIRECT | Pass | After `kill -9` of the program: `privateNetwork.state` is `unreachable`, the relay route gives 502, the log says "all addresses DIRECT", and B times out. |
+| API-T6-P06 | The in-app browser gets no PAC | Pass | `openBrowserTab(http://100.64.0.1:8000/…)` → `ERR_CONNECTION_TIMED_OUT`, while app windows reach B. |
+| API-T6-P07 | The relay credential only goes to the relay's challenge | Pass | Another server's 401 Basic challenge: 1 request, no Authorization header. |
+| **API-T6-F01** | Control a node at a private address (Add node with a code; Found on your private network → Control) | **Fail: F-T6-01** | Both paths end with **"fetch failed"**, and nothing is controlled (B lists no new controller). The setup exchange, the revoke on Remove and node updates use Node's `fetch` in Electron main (`nodeConnectService.ts`, `nodeUpdateClient.ts`), which doesn't follow the session's PAC. `shots/d1-add-private-fetch-failed.png`, `d1-found-control*.png` |
+| API-T6-R22a | REQ-022: each desktop sees its own entry "This AutoByteus" (no Revoke) and the other with Revoke; the launch entry only in the desktop that started the node | Pass (preliminary) | D1's and D2's windows on B: 2 entries each, own entry marked. B's launch entry (the stack's) is not shown. D1's own node: only its launch entry, "This AutoByteus", no Revoke. D1's window on D2's node: only D1's entry, D2's launch entry not shown. `shots/d1-b-window.png`, `d2-b-window.png`, `d1-window-on-d2-node.png`, `d1-this-node.png` |
+| API-T6-R22b | Revoke of the other entry ends that desktop's access (NA-11) | Pass for access (preliminary); **Fail: F-T6-02** for the revoked side | The confirmation reads "MacBookPro loses control of this node; it can control it again only with a new access code.", and B goes from 3 controllers to 2. D2's window on B: GraphQL 401 `NODE_CREDENTIAL_INVALID`, plus the raw "Response not successful: Received status code 401" twice over a stale This node. D2's row: green dot, "**Not reachable.**", Pair offered, **no Needs-connecting box**. `shots/d2-after-revoke.png`, `d2-b-window-after-revoke.png` |
+| API-T6-R21a | REQ-021: Create access code shown only with a reachable address | Pass (preliminary) | Shown: D1 (private 100.64.0.2:8000), D2 (`*:65340`, this Mac's Tailscale), B (private), E (0.0.0.0). Hidden: C (127.0.0.1 only). |
+| API-T6-R21b | "Used" when another AutoByteus adds the node with it, through the real exchange | Pass (preliminary) | D2's panel: QR, Copy, "Expires in 29:59 · works once", the password warning. D1 adds the node with that code ("Access code for the node at 100.127.30.107:65340 …"). **1.5 s** later D2 reads "Used: this node is now added in AutoByteus.", offers "Create a new code", and Controlled by lists D1. |
+| API-T6-R21c | The code expires on time | Server: Pass (preliminary). Panel: not proven (stopped). | A code made at 11:52:50Z, expiring 12:22:50Z: its setup code was refused 3 s after expiry (401 `NODE_SETUP_CODE_INVALID`). The panel half of that run was void: a later script of mine navigated D1's main window, which closed the panel. The panel was rerun on D2. |
+| API-T6-L18 | CR-T6-001 (REQ-018): a window bound to a node on its own port shows `<LAN IP>:<that port>`; a colleague's Pair by address with it works | Pass (preliminary) | E's window: "Accept connections from this network? … Allow and make visible" → "**Visible as Node E at 192.168.2.158:53449**" (E's port). C's window: Pair by address `192.168.2.158:53449` → "Allow and pair" → "Waiting for its owner to accept". E: "normy's MacBook Pro at 127.0.0.1:53337 wants to pair" → Accept. **C holds E at `http://192.168.2.158:53449`**, E holds C; both teammates, paired. E was visible on the real LAN for under a minute, then turned off. |
+| API-T6-RM | Remove gives up control (revokes on the node) | Pass (preliminary) (loopback node) | "Remove Node C from this AutoByteus? … its access is revoked on the node …"; the row goes; C's controllers lose D1's entry. A private-address node can't be removed cleanly (F-T6-01). |
+| API-T6-MIG | "Paired before the update" with Pair again on migrated data | Pass (preliminary) | Released invite pairing → this package on the same volumes: both peers `relation: null, paired: false`. D1 controls rel-a (access code from its new CLI). rel-a's window: rel-b under Paired nodes, "**Paired before the update · Pair again**". Pair again → "Allow and pair" → "Waiting for its owner to accept"; rel-b's owner accepts → both teammates, paired; the row reads "Paired · Unpair · Teammate". `shots/migrated-*.png` |
+| API-T6-MN | MN-01…MN-08 (browser probe, rewritten) | Pass (preliminary), 8/8 | `mn/remote-nodes-page-probe.json`: every case has `failedExpectations: []`. Sections in the approved order, one-click Pair without a dialog, the Unpair and Remove texts, Pair by address waiting, offers only to alpha. Judged adequate. |
+| API-T6-ND | ND-01…ND-05 (Docker probe, with this branch's package) | Pass (preliminary), 5/5 | `nd/`; the container was removed |
+| API-T6-REPO | Repository checks | Pass (preliminary) | Web typecheck at baseline (85/35); the three web guards; web specs (settings, stores, composables, utils, `electron/privateNetwork`, `electron/nodeAccess`, localization) **396 files / 3098 tests**; server typecheck at baseline (972/299); server node-access, private-network and architecture tests 29 files / 171 tests |
+| API-T2-CR001 | T-2 defect found here: `signIn` during a restart's reconnect drops a joined membership | Fail at 417ddfa (sent); **Pass at 36ff2d7** (CRR-024) | Bare binary with the control delayed 8 s: at 417ddfa `{loginUrl}`, `signedOut`, relay 0/502; at 36ff2d7 `ALREADY_JOINED`, joined, relay 200. Desktop Off → On at 36ff2d7: `ALREADY_JOINED`, no new link, B reached at once. `t2-signin-after-restart/` |
+
+## Findings
+
+| ID | Classification (suggested) | What | Where |
+| --- | --- | --- | --- |
+| **F-T6-01** | Local Fix (implementation) or Design Impact (DS-7 names only the windows) | A node at a private address can't be controlled, removed cleanly or updated from the desktop: main-process requests (`nodeConnectService` exchange and revoke, `nodeUpdateClient`) use Node's global `fetch`, which doesn't follow `session.defaultSession`'s PAC. The user sees the raw "fetch failed". | `electron/nodeAccess/nodeConnectService.ts:93,136,153`; `electron/nodeAutoUpdate/nodeUpdateClient.ts` |
+| **F-T6-02** | Local Fix | After another desktop revokes it, a desktop's row says "Not reachable." (green dot, Pair offered) with no Needs-connecting box. Its window on that node shows raw "Received status code 401" text. `needs_connecting` comes only from no stored credential or a WebSocket close 4403. | `nodeConnectService.ts:68`; `utils/nodeDesktopClient.ts:53` |
+
+Both were sent to `/code_reviewer` as they were found. CR-T6-002…004 (CRR-022) are the code reviewer's own findings, now with implementation.
+
+## Observations (not findings)
+
+- O-T6-1: the "Server version unknown" line on the rows of locally started built servers (B, C, E, D2's node). These servers run from the repository's `dist`, not a server package, so there is probably no version to read. Not judged.
+- O-T6-2: a pair request from a node that listens on loopback only names its loopback address ("… at 127.0.0.1:53337"), which only works on the same computer.
+
+## Latest Authoritative Result (T-6)
+
+- Result: **Fail** (F-T6-01, F-T6-02). The proxy cases P01–P07 pass. Everything else passed **preliminarily** on 46c1160a6d and is rerun in the next round.
+- Next: `/code_reviewer` (failure origin; sent as found). The rerun after the fix covers F-T6-01 (Add node and Found → Control at a private address, Remove and updates of such a node), F-T6-02, and CR-T6-002…004.
+
+
+---
 
 # Round 5 — slice T-7 (the access code)
 

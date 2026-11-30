@@ -1,0 +1,16 @@
+{"id":"37","ok":true,"result":[{"name":"abx-node-b","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-123@fake-control.example.net","online":true}]}
+{"id":"38","ok":true,"result":{"credential":"<masked>","port":53787}}
+{"event":"ready","result":{"version":"dev"}}
+{"event":"status"}
+{"event":"status"}
+{"event":"machines"}
+{"event":"status"}
+{"event":"status"}
+{"event":"machines"}
+{"id":"39","ok":true,"result":{"loginUrl":"http://127.0.0.1:53188/auth/<masked>"}}
+{"id":"40","ok":true,"result":{"state":"joined","machine":{"name":"abx-desk-a","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-123@fake-control.example.net"},"message":"Connected to your private network."}}
+{"id":"41","ok":true,"result":[{"name":"abx-node-b","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-123@fake-control.example.net","online":true}]}
+{"id":"42","ok":true,"result":{"credential":"<masked>","port":55536}}
+{"id":"43","ok":true,"result":{"state":"joined","machine":{"name":"abx-desk-a","ip":"100.64.0.2","id":"TESTCTRL00000002","account":"user-123@fake-control.example.net"},"message":"Connected to your private network."}}
+{"id":"44","ok":true,"result":[{"name":"abx-node-b","ip":"100.64.0.1","id":"TESTCTRL00000001","account":"user-123@fake-control.example.net","online":true}]}
+{"id":"45","ok":true,"result":{"credential":"<masked>","port":55536}}

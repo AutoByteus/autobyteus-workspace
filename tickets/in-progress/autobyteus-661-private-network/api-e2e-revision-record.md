@@ -13,6 +13,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-005 | Code reviewer, code-review-report-t2.md, CRR-010 (T-2 change after review, IR-006) | IR-006, CRR-009, CRR-010 | Pass / 93% (T-2) | Pass / 93% (T-2 IR-006) |
 | API-REV-006 | Implementation engineer, merge of origin/personal (c28efc3e4e), check before T-6 | — | Pass / 93% (T-2 IR-006) | Pass / 93% (no change) |
 | API-REV-007 | Code reviewer, code-review-report-t7.md, CRR-014 + CRR-015 + CRR-016 (slice T-7, the access code; DEC-661-03) | IR-007, CRR-013…CRR-016, DEC-661-03 | Pass / 93% (T-2) | Pass / 93% (T-7) |
+| API-REV-008 | Code reviewer, code-review-report-t6.md, CRR-019 (slice T-6, Manage Nodes) | IR-008, IR-008a, CRR-018, CRR-019 | Pass / 93% (T-7) | **Fail** (F-T6-01, F-T6-02; the rest preliminary) |
 
 ## Revision Entries
 
@@ -143,3 +144,21 @@ None (prior rounds passed).
   - the vault keys (GitHub token, OpenAI) for github-private and SBX-01;
   - O-T7-1 (a node on one LAN IP can't be set up through it);
   - the Windows launcher proven against a fake Docker.
+
+### API-REV-008 — slice T-6 (Manage Nodes) at 46c1160a6d: Fail
+
+- Trigger: `/code_reviewer`, CRR-019.
+- **F-T6-01:** a node at a private address can't be controlled from the desktop. The main process's `fetch` (setup exchange, revoke, node updates) bypasses the session's PAC, and the user sees "fetch failed".
+- **F-T6-02:** a desktop revoked by another desktop reads "Not reachable." with no Needs-connecting box, and its window shows raw 401 text.
+- Both were sent for failure-origin review. The fix is CR-T6-002/003/004 with implementation.
+- Pass: the Electron proxy in a packaged app (P01–P07).
+- **Preliminary** (on 46c1160a6d, run after the Fail, which was a process error of mine; the round was stopped at the founder's request):
+  - Controlled by across two desktops; Revoke;
+  - Create access code shown / used / server expiry;
+  - CR-T6-001 with Pair by address;
+  - Remove;
+  - "Paired before the update" on migrated data;
+  - MN 8/8, ND 5/5;
+  - the repository checks.
+- Also found: a T-2 defect, CR-T2-001. It failed at 417ddfa and its fix 36ff2d7 passes (CRR-024).
+- Next round: fresh, on the fixed commit, starting with F-T6-01/02 and the flows the fix touches.
