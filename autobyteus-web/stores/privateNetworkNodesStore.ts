@@ -9,6 +9,7 @@ import { useRemoteCollaborationStore, type PeerNode } from '~/stores/remoteColla
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { NodeSettingsError, throwSettingsErrors } from '~/utils/nodeSettingsError'
 import type { NodeNetwork } from '~/types/remoteAccess'
+import type { NetworkMachineState } from '~/utils/privateNetworkReachability'
 
 /**
  * The private network and the local network on Manage Nodes (autobyteus-661 contract §1–§4b; Product spec
@@ -83,6 +84,12 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   const localNetwork = ref<NodeNetwork['localNetwork']>(null)
   /** This computer's own (embedded) node is on the private network: the desktop reaches private addresses through it. */
   const thisComputerReady = ref(false)
+  /**
+   * The machines of the network this desktop's own requests take (AR-004: the desktop's PAC lists the embedded node's
+   * machines, everything else goes DIRECT): the embedded node's machine list while it is joined, else none. A window's
+   * probe is classified only against this list (CR-T5-004), never against another bound node's network.
+   */
+  const thisComputerMachines = ref<NetworkMachineState[]>([])
   const phases = ref<Record<string, PairPhase>>({})
   const requestOf = ref<Record<string, { requestId: string; address: string; nodeId: string | null }>>({})
   let poll: ReturnType<typeof setInterval> | null = null
@@ -142,19 +149,26 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
       loadRequests(),
       apiService.get<{ network: NodeNetwork }>('/remote-access/network').then((response) => { localNetwork.value = response.data.network.localNetwork }).catch(() => undefined),
     ])
-    thisComputerReady.value = input.isEmbeddedWindow !== false
-      ? joined.value
-      : await embeddedState(input.embeddedBaseUrl ?? null).then((embedded) => embedded === 'joined').catch(() => false)
+    const embedded = input.isEmbeddedWindow !== false
+      ? { state: state.value, machines: overview.value?.machines ?? [] }
+      : await embeddedNetwork(input.embeddedBaseUrl ?? null).catch(() => null)
+    thisComputerReady.value = embedded?.state === 'joined'
+    thisComputerMachines.value = thisComputerReady.value ? embedded!.machines.map(({ ip, online }) => ({ ip, online })) : []
   }
 
-  /** This computer's node's private network, from another node's window (the desktop adds its credential). */
-  async function embeddedState(baseUrl: string | null): Promise<PrivateNetworkState | null> {
+  /** This computer's node's private network (its state and machines), from another node's window (the desktop adds its credential). */
+  async function embeddedNetwork(baseUrl: string | null): Promise<{ state: PrivateNetworkState; machines: NetworkMachineState[] } | null> {
     if (!baseUrl) return null
     const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/graphql`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ privateNetwork { state } }' }),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ privateNetwork { state machines { ip online } } }' }),
     })
-    const state = (await response.json() as { data?: { privateNetwork?: { state?: string } } }).data?.privateNetwork?.state
-    return EMBEDDED_STATES.includes(state as PrivateNetworkState) ? state as PrivateNetworkState : null
+    const network = (await response.json() as { data?: { privateNetwork?: { state?: string; machines?: unknown } } }).data?.privateNetwork
+    if (!EMBEDDED_STATES.includes(network?.state as PrivateNetworkState)) return null
+    const machines = (Array.isArray(network!.machines) ? network!.machines : []) as Array<{ ip?: unknown; online?: unknown }>
+    return {
+      state: network!.state as PrivateNetworkState,
+      machines: machines.filter((m) => typeof m.ip === 'string').map((m) => ({ ip: m.ip as string, online: m.online === true })),
+    }
   }
 
   async function loadFound(): Promise<void> {
@@ -293,7 +307,7 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
   }
 
   return {
-    overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, phases,
+    overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, thisComputerMachines, phases,
     state, joined, ready, thisMachine, ownerAccount, networkLabel, possiblyBlocked, machineOf, accountLabel, needsJoinFor, localAllowed, localAddress,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,

@@ -98,8 +98,7 @@ describe('nodeListStore', () => {
 
   it('autobyteus-661 CR-T5-002: a controlled node at a listed online private address that does not answer is possibly blocked; offline is offline', async () => {
     const network = usePrivateNetworkNodesStore()
-    network.overview = { state: 'joined', message: '', machine: null, possiblyBlocked: [],
-      machines: [{ name: 'mini', ip: '100.64.0.7', id: 'm1', account: null, sharedBy: null, online: true }, { name: 'nas', ip: '100.64.0.8', id: 'm2', account: null, sharedBy: null, online: false }] }
+    network.thisComputerMachines = [{ ip: '100.64.0.7', online: true }, { ip: '100.64.0.8', online: false }]
     const PN = 'srv_pnPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP'
     const OFF = 'srv_offOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO'
     const GONE = 'srv_goneGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG'
@@ -112,6 +111,27 @@ describe('nodeListStore', () => {
     expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'possiblyBlocked' })
     expect(store.facts[OFF]?.probe).toEqual({ ok: false, cause: 'offline' })
     expect(store.facts[GONE]?.probe).toEqual({ ok: false, cause: 'timeout' })
+  })
+
+  it('CR-T5-004: a remote-bound window whose computer\'s node is not on the bound node\'s network keeps the transport\'s reason', async () => {
+    const network = usePrivateNetworkNodesStore()
+    // The bound node is joined and lists the machine online; the probe went DIRECT (this computer's node is not joined).
+    network.overview = { state: 'joined', message: '', machine: null, possiblyBlocked: [],
+      machines: [{ name: 'mini', ip: '100.64.0.7', id: 'm1', account: null, sharedBy: null, online: true }] }
+    network.thisComputerMachines = []
+    const PN = 'srv_pnPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP'
+    h.nodeStore.nodes.push(entry('remote-pn', 'mini', 'http://100.64.0.7:8000', { order: 5, nodeId: PN }))
+    h.probes.set('http://100.64.0.7:8000', { ok: false, cause: 'timeout' })
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'timeout' })
+
+    // This computer's node is on another network: its list does not hold the address → still the transport's reason.
+    network.thisComputerMachines = [{ ip: '100.99.1.1', online: true }]
+    await store.open()
+    await flush()
+    expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'timeout' })
   })
 
   it('a node never reached is its own row until it is reached (REQ-702)', async () => {

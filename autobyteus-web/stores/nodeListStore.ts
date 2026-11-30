@@ -136,9 +136,10 @@ export const useNodeListStore = defineStore('nodeList', () => {
     const offerAsked = row.peer ? offers.ask(row.peer.nodeId) : Promise.resolve()
     const address = probeAddressOf(row)
     const probed: NodeIdentityProbeResult = address ? await probeNodeIdentity(address) : { ok: false, cause: 'unreachable' }
-    // autobyteus-661 REQ-017: a node at a private address that does not answer is told apart by its machine's state.
+    // autobyteus-661 REQ-017: a node at a private address that does not answer is told apart by its machine's state, on
+    // the network the probe took: this computer's node's (the desktop's PAC, AR-004), never the bound node's (CR-T5-004).
     const probe: NodeIdentityProbeResult = probed.ok ? probed
-      : { ok: false, cause: classifyOnPrivateNetwork(probed.cause, address, usePrivateNetworkNodesStore().overview?.machines ?? []) }
+      : { ok: false, cause: classifyOnPrivateNetwork(probed.cause, address, usePrivateNetworkNodesStore().thisComputerMachines) }
     if (!update(row.key, token, { probe, checkedAt: new Date().toISOString() })) return
     const key = await learn(row, probe, token)
     // The entry's node ID was just learned: the row is now the node's row (perhaps joined with its peer); ask that.

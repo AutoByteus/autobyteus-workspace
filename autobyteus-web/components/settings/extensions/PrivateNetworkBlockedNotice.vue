@@ -11,8 +11,10 @@
 import { computed, onMounted } from 'vue'
 import { useLocalization } from '~/composables/useLocalization'
 import { useNodeListStore } from '~/stores/nodeListStore'
+import { useNodeStore } from '~/stores/nodeStore'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
+import { EMBEDDED_ENTRY_ID } from '~/types/node'
 
 /**
  * The nodes this node controls or pairs with over the private network that looked blocked when last asked: the node's
@@ -22,9 +24,11 @@ const { t } = useLocalization()
 const network = usePrivateNetworkNodesStore()
 const windowNode = useWindowNodeContextStore()
 const list = useNodeListStore()
+const nodeStore = useNodeStore()
 const blocked = computed(() => {
   const nodes = new Map(network.possiblyBlocked.map((node) => [node.nodeId, node]))
-  if (network.joined) {
+  // Window probes went through this computer's node (AR-004): they count only while it is joined (CR-T5-004).
+  if (network.thisComputerReady) {
     for (const row of list.rows) {
       const probe = list.facts[row.key]?.probe
       if (probe && !probe.ok && probe.cause === 'possiblyBlocked' && !nodes.has(row.nodeId ?? row.key)) nodes.set(row.nodeId ?? row.key, { nodeId: row.nodeId ?? row.key, name: row.name })
@@ -32,5 +36,10 @@ const blocked = computed(() => {
   }
   return [...nodes.values()]
 })
-onMounted(() => { void network.load({ isEmbeddedWindow: windowNode.isEmbeddedWindow }) })
+onMounted(() => {
+  void network.load({
+    isEmbeddedWindow: windowNode.isEmbeddedWindow,
+    embeddedBaseUrl: nodeStore.nodes.find((entry) => entry.id === EMBEDDED_ENTRY_ID)?.baseUrl ?? null,
+  })
+})
 </script>

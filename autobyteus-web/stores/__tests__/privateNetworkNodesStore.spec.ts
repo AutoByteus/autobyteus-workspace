@@ -70,6 +70,38 @@ describe('privateNetworkNodesStore', () => {
     expect(addressFormOf('not an address!')).toBeNull()
   })
 
+  it('CR-T5-004: the machines a window probe is classified against are this computer\'s node\'s, only while it is joined', async () => {
+    answerQueries()
+    const store = usePrivateNetworkNodesStore()
+    await store.load({ isEmbeddedWindow: true })
+    expect(store.thisComputerMachines).toEqual([{ ip: '100.88.30.30', online: true }])
+
+    // Another node's window: the bound node is joined, but this computer's node is not → no machines, whatever the bound node lists.
+    const answer = (state: string, machines: { ip: string; online: boolean }[]) => ({ json: async () => ({ data: { privateNetwork: { state, machines } } }) })
+    const fetchMock = vi.fn(async () => answer('notJoined', []))
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      await store.load({ isEmbeddedWindow: false, embeddedBaseUrl: 'http://127.0.0.1:29695/' })
+      expect(fetchMock).toHaveBeenCalledWith('http://127.0.0.1:29695/graphql', expect.objectContaining({ body: JSON.stringify({ query: '{ privateNetwork { state machines { ip online } } }' }) }))
+      expect(store.joined).toBe(true)
+      expect(store.thisComputerReady).toBe(false)
+      expect(store.thisComputerMachines).toEqual([])
+
+      // This computer's node on another network: its own list, not the bound node's.
+      fetchMock.mockImplementation(async () => answer('joined', [{ ip: '100.99.1.1', online: false }]))
+      await store.load({ isEmbeddedWindow: false, embeddedBaseUrl: 'http://127.0.0.1:29695' })
+      expect(store.thisComputerReady).toBe(true)
+      expect(store.thisComputerMachines).toEqual([{ ip: '100.99.1.1', online: false }])
+
+      // This computer's node does not answer → none.
+      fetchMock.mockRejectedValue(new Error('refused'))
+      await store.load({ isEmbeddedWindow: false, embeddedBaseUrl: 'http://127.0.0.1:29695' })
+      expect(store.thisComputerMachines).toEqual([])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('UXJ-104 pairs by address: waiting, then declined; Cancel drops the request', async () => {
     answerQueries()
     const store = usePrivateNetworkNodesStore()
