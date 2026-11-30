@@ -1,0 +1,106 @@
+/**
+ * Standalone application host with a package that declares configuration fields (autobyteus-37, AC-009, REQ-011).
+ *
+ * Purpose: the standalone host (`startStandaloneApplicationHost`, a child process on the server build) starts an
+ * application whose manifest declares every configuration field kind; its backend reads the declared defaults, every
+ * secret reads `NOT_SET` (typed, value-free) without any vault entry, the backend still answers, the host serves no
+ * Studio configuration route, and no `app-config` entry or platform configuration table is created.
+ *
+ * Prerequisites: `pnpm -C autobyteus-server-ts build` for the current worktree.
+ * Run (clean environment): env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" \
+ *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/standalone-application-configuration.e2e.test.ts --no-watch
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  buildConfigurationProbePackage,
+  CONFIGURATION_PROBE_APPLICATION_ID,
+} from "../../fixtures/application-configuration/build-package.mjs";
+
+const serverRoot = path.resolve(import.meta.dirname, "../../..");
+const walk = (directory: string): string[] => fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+  const full = path.join(directory, entry.name);
+  return entry.isDirectory() ? walk(full) : [full];
+});
+
+describe("standalone host with an application that declares configuration fields", () => {
+  let root = "";
+  let host: ChildProcess | undefined;
+  let url = "";
+  let logs = "";
+  let dataRoot = "";
+
+  beforeAll(async () => {
+    if (!fs.existsSync(path.join(serverRoot, "dist", "index.js"))) throw new Error("Build the server first: pnpm -C autobyteus-server-ts build");
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "standalone-config-")));
+    dataRoot = path.join(root, "data");
+    const home = path.join(root, "home");
+    fs.mkdirSync(dataRoot); fs.mkdirSync(home);
+    fs.writeFileSync(path.join(dataRoot, ".env"), "APP_ENV=test\n");
+    const { packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, "package") });
+    const entry = path.join(root, "host.mjs");
+    fs.writeFileSync(entry, `import { startStandaloneApplicationHost } from ${JSON.stringify(pathToFileURL(path.join(serverRoot, "dist", "index.js")).href)};
+let host;
+try {
+  host = await startStandaloneApplicationHost(${JSON.stringify({ packageRoot, localApplicationId: CONFIGURATION_PROBE_APPLICATION_ID, appDataDir: dataRoot, host: "127.0.0.1", port: 0 })});
+  process.send({ kind: "ready", url: host.url });
+  process.on("message", async (message) => { if (message === "close") { await host.close(); process.exit(0); } });
+} catch (error) { console.error(error); process.exit(92); }
+`);
+    host = spawn(process.execPath, [entry], {
+      cwd: serverRoot,
+      env: { PATH: process.env.PATH, HOME: home, TMPDIR: root, APP_ENV: "test", AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "" },
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    });
+    host.stdout!.on("data", (chunk) => { logs += chunk; });
+    host.stderr!.on("data", (chunk) => { logs += chunk; });
+    url = await new Promise<string>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`standalone host did not start\n${logs}`)), 90_000);
+      host!.on("message", (message: { kind: string; url: string }) => { if (message.kind === "ready") { clearTimeout(timer); resolve(message.url); } });
+      host!.once("exit", (code) => { clearTimeout(timer); reject(new Error(`standalone host exited ${code}\n${logs}`)); });
+    });
+  }, 120_000);
+
+  afterAll(async () => {
+    if (host && host.exitCode === null) {
+      host.send?.("close");
+      await new Promise((resolve) => { const timer = setTimeout(() => { host!.kill("SIGKILL"); resolve(undefined); }, 15_000); host!.once("exit", () => { clearTimeout(timer); resolve(undefined); }); });
+    }
+    fs.rmSync(root, { recursive: true, force: true });
+  }, 60_000);
+
+  const query = async (name: string, input: unknown = {}) => {
+    const response = await fetch(`${url}/_autobyteus/backend/queries/${name}`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input }),
+    });
+    return { status: response.status, body: await response.json() as any };
+  };
+
+  it("API-27 the backend reads declared defaults and every secret Not set, without a gate, a vault entry or a configuration table (AC-009)", async () => {
+    const read = await query("readConfiguration");
+    expect(read.status, JSON.stringify(read.body)).toBe(200);
+    expect(read.body.result).toEqual({
+      values: { greeting: "hello", draftTone: "friendly", platforms: ["reddit"], maxLeads: 10, verbose: false },
+      secrets: { apiKey: "NOT_SET" },
+    });
+    const resolved = await query("resolveOutcome", { key: "apiKey" });
+    expect(resolved.body.result).toMatchObject({ resolved: false, name: "ApplicationConfigurationError", code: "NOT_SET" });
+    const undeclared = await query("resolveOutcome", { key: "greeting" });
+    expect(undeclared.body.result).toMatchObject({ resolved: false, code: "NOT_DECLARED" });
+    // a backend that tries to leak still answers (nothing was resolved, nothing to redact)
+    const leak = await query("leakEverywhere");
+    expect(JSON.stringify(leak.body)).not.toMatch(/dummy/);
+    // the host has no entry for configuration (FU-002): the Studio route is not served here
+    const configuration = await fetch(`${url}/rest/applications/x/configuration`);
+    expect(configuration.status).toBe(404);
+    expect(fs.readdirSync(dataRoot).length).toBeGreaterThan(0);
+    // no configuration table was created by reads
+    for (const database of walk(dataRoot).filter((file) => file.endsWith("platform.sqlite"))) {
+      expect(fs.readFileSync(database).includes(Buffer.from("__autobyteus_application_configuration_values")), database).toBe(false);
+    }
+  }, 60_000);
+});
