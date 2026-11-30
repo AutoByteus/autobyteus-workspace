@@ -79,3 +79,4 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 ## Review notices
 
 - CRR-002 (code reviewer, round 2): `Pass`, 9.5/10. CR-654-01…04 resolved; FU-006 accepted; the package went to /api_e2e_engineer. Report: `code-review-report.md` § Round 2 (commit `03e7a15062`). Informational: no implementation change.
+- CRR-005 (code reviewer, round 3, IR-003): `Pass`. Only the compact layout remains; no name of the removed switch is left; `NodeRow.vue` 297 lines. The package went to /api_e2e_engineer. Report: `code-review-report.md` § Round 3 (commit `1a08f954ed`). Informational: no implementation change.
