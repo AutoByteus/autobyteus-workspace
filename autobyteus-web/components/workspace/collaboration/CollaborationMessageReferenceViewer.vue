@@ -198,8 +198,9 @@ const fetchContent = async () => {
       return;
     }
     // Only an empty file has no byte 0, so a 416 to this `bytes=0-0` probe means an empty file: it goes to the media
-    // player, which reports that it cannot be played (autobyteus-647 D-2, SR-003). The status alone decides: the desktop
-    // calls the node cross-origin, and the node exposes no headers, so `Content-Range` is unreadable there.
+    // player, which reports that it cannot be played (autobyteus-647 D-2, SR-003). The status alone decides: the dev
+    // window's http:// origin calls the node cross-origin and the node exposes no headers, so `Content-Range` is
+    // unreadable there (the packaged file:// window can read it).
     const emptyMedia = streams && response.status === 416;
     if (!response.ok && !emptyMedia) {
       throw new Error(`Failed to fetch reference content (${response.status})`);
