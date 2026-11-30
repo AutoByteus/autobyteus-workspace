@@ -1,0 +1,159 @@
+# IMP-03
+# Command: env -i … RUN_CLAUDE_E2E=1 CLAUDE_MONITOR_E2E_EVIDENCE_DIR=<evidence>/IMP-03-live-monitor-e2e pnpm exec vitest run tests/e2e/runtime/claude-monitor-tool.e2e.test.ts --no-watch
+# Commit: fdcb4ab620 (branch codex/claude-monitor-tool)
+# Environment: macOS arm64, Node, Claude CLI path-claude and sdk-bundled-claude (machine's Claude login), model haiku; 2026-11-30
+
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/claude-monitor-tool/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/claude-monitor-tool/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:38454) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/claude-monitor-tool/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/claude-monitor-tool/autobyteus-server-ts
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude)
+Agent websocket attached for run claude-monitor-events-5fb6b2b9-6108-47c5-bbe0-70d6f3b8c8b8
+Created agent session 2709b234-0311-482c-99c3-ca7aef132f47 for run claude-monitor-events-5fb6b2b9-6108-47c5-bbe0-70d6f3b8c8b8
+Agent WebSocket connected: session=2709b234-0311-482c-99c3-ca7aef132f47, run=claude-monitor-events-5fb6b2b9-6108-47c5-bbe0-70d6f3b8c8b8
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude)
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude)
+Closed agent session 2709b234-0311-482c-99c3-ca7aef132f47
+Agent WebSocket disconnected: 2709b234-0311-482c-99c3-ca7aef132f47
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (sdk-bundled-claude)
+Agent websocket attached for run claude-monitor-events-75325bea-00ab-4059-9d84-87128aecd086
+Created agent session 39f7925b-676f-4352-b47f-84a2265bfc18 for run claude-monitor-events-75325bea-00ab-4059-9d84-87128aecd086
+Agent WebSocket connected: session=39f7925b-676f-4352-b47f-84a2265bfc18, run=claude-monitor-events-75325bea-00ab-4059-9d84-87128aecd086
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (sdk-bundled-claude)
+Closed agent session 39f7925b-676f-4352-b47f-84a2265bfc18
+Agent WebSocket disconnected: 39f7925b-676f-4352-b47f-84a2265bfc18
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-02: TaskStop stops a running monitor, and the task shows stopped (path-claude)
+Agent websocket attached for run claude-monitor-taskstop-32447754-c82c-43cc-8d1a-b8b95f43e164
+Created agent session b950cea2-1e58-4cbf-8e13-ee0d06714b02 for run claude-monitor-taskstop-32447754-c82c-43cc-8d1a-b8b95f43e164
+Agent WebSocket connected: session=b950cea2-1e58-4cbf-8e13-ee0d06714b02, run=claude-monitor-taskstop-32447754-c82c-43cc-8d1a-b8b95f43e164
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-02: TaskStop stops a running monitor, and the task shows stopped (path-claude)
+Closed agent session b950cea2-1e58-4cbf-8e13-ee0d06714b02
+Agent WebSocket disconnected: b950cea2-1e58-4cbf-8e13-ee0d06714b02
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-02: TaskStop stops a running monitor, and the task shows stopped (sdk-bundled-claude)
+Agent websocket attached for run claude-monitor-taskstop-42fd10fb-a0c9-4bd6-856b-e252f6d79523
+Created agent session 62e75d1e-24aa-4749-a52f-ee153414f7bb for run claude-monitor-taskstop-42fd10fb-a0c9-4bd6-856b-e252f6d79523
+Agent WebSocket connected: session=62e75d1e-24aa-4749-a52f-ee153414f7bb, run=claude-monitor-taskstop-42fd10fb-a0c9-4bd6-856b-e252f6d79523
+
+stdout | tests/e2e/runtime/claude-monitor-tool.e2e.test.ts > Claude runtime Monitor and TaskStop (live E2E) > MON-02: TaskStop stops a running monitor, and the task shows stopped (sdk-bundled-claude)
+Closed agent session 62e75d1e-24aa-4749-a52f-ee153414f7bb
+Agent WebSocket disconnected: 62e75d1e-24aa-4749-a52f-ee153414f7bb
+
+ ✓ tests/e2e/runtime/claude-monitor-tool.e2e.test.ts (4 tests) 44865ms
+     ✓ MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (path-claude)  13611ms
+     ✓ MON-01: a monitor's events wake the agent, its task runs with its command and is counted, then completes (sdk-bundled-claude)  14046ms
+     ✓ MON-02: TaskStop stops a running monitor, and the task shows stopped (path-claude)  5983ms
+     ✓ MON-02: TaskStop stops a running monitor, and the task shows stopped (sdk-bundled-claude)  11223ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:50:19
+   Duration  53.56s (transform 5.77s, setup 78ms, import 8.02s, tests 44.86s, environment 0ms)
+
