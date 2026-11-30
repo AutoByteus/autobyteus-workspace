@@ -8,6 +8,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, [design-review-report.md](design-review-report.md), ARCH-REV-003 Pass; Rounds 1–3 | N/A | `Initial Baseline` | SR-001, SR-002, SR-003; ARCH-REV-001, ARCH-REV-002, ARCH-REV-003 | Rounds 1 and 2 implemented; Round 3 (P) built as two runnable layouts and stopped for the founder (DEC-002) |
 | IR-002 | Code reviewer, [code-review-report.md](code-review-report.md), CRR-001 Fail (four Local Fixes) | CR-654-01, CR-654-02, CR-654-03, CR-654-04 | `Local Fix` | CRR-001 | All four fixed; FU-001 and FU-004 resolved, FU-006 added |
+| IR-003 | Solution Designer, SR-004 (DEC-002 decided: compact row) | N/A | `Design follow-through` (approved round 3) | SR-004 | The compact layout kept; the columns layout and the switch removed |
 
 ## Revision Entries
 
@@ -54,6 +55,26 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 - Local validation and result: IMP-24 (typecheck at baseline, Claude unit tests 373 passed, removed names absent); IMP-25 (the whole Nodes probe 14/14); IMP-20 run-5 (MSP-102, MSP-103 Pass); web specs, typecheck, localization audit and guard pass.
 - Next recipient or routing: `get_handoff_rules` → code review (Large / High).
 - Remaining limitations or risks: the five changed gated live Claude tests could not run on the test vault (they never initialized it and relied on the host's own Claude login; the CLI answers "Not logged in"; the backend-factory suite has a stale builder): FU-006. They were not run on the user's login.
+
+### IR-003 — P after DEC-002: the compact node row only
+
+- Triggering role, report path, and round: Solution Designer, SR-004 (`requirements-doc.md` DEC-002, `solution-revision-record.md`, commit `c02b98554c`): keep (b) compact.
+- Triggering finding IDs: N/A.
+- Classification: Round 3 completion after the founder's choice (no finding).
+- Prior authoritative result: IR-002 (two runnable layouts behind a localStorage switch).
+- Current authoritative result: `48e92a5677`.
+- Related solution revision IDs: SR-004.
+- Related architecture-review revision IDs: N/A.
+- Related code-review revision IDs: N/A (CRR-002 passed IR-002).
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: N/A.
+- Why this baseline or implementation revision is recorded: DEC-002 decided.
+- Approved behavior or requirement IDs affected: REQ-P.
+- Implementation delta: `NodeRow.vue` keeps one wide layout (from 48rem of the Nodes card: who | collaboration and actions, then server | offer); the `nr-columns` rules, the `data-layout` attribute, `nodeRowLayout.ts` and its spec are removed. `remote-nodes-page-probe.mjs` NP-P checks the one layout (smallest and very wide window, three Display sizes, English and Chinese, no sideways scroll); no layout comparison. No other change, no behavior change.
+- Changed files or areas: `autobyteus-web/components/settings/nodes/NodeRow.vue`, `nodeRowLayout.ts` (removed), `__tests__/nodeRowLayout.spec.ts` (removed), `tests/e2e/remote-nodes-page-probe.mjs`; evidence IMP-26 (the comparison screenshots of IMP-22 replaced).
+- Local validation and result: IMP-26: the whole Nodes probe 14/14 (NP-P all 12 combinations as expected); web typecheck PASS; `components/settings/nodes` specs 69 passed.
+- Next recipient or routing: `get_handoff_rules` → code review (Large / High), then API/E2E and delivery.
+- Remaining limitations or risks: none new. Delivery refreshes the base (40+ commits ahead; 546 removed `restoreAgentRun` and `agentRunCollaborationMemberProjection`).
 
 ## Review notices
 

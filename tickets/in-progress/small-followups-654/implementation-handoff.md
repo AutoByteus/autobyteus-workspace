@@ -18,7 +18,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 
 - Implementation cycle: `Rework` (IR-002: CRR-001 Local Fixes; see the revision record)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-002`
+- Current implementation revision ID: `IR-003`
 - Related solution revision IDs: SR-001, SR-002, SR-003
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002, ARCH-REV-003
 - Related code-review revision IDs: CRR-001
@@ -61,7 +61,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 | L11 Wrong comment | Fixed | `381149a1cf` | review |
 | M Fixed-pixel text classes | Fixed | `6ae0488e3e`, `9ebe092e82` (fixture type) | IMP-21 |
 | O Stale settings doc | Verified already fixed (requirements) | — | requirements |
-| P Nodes page layout | Two runnable layouts + screenshots; stopped for the founder (DEC-002); NP-03's stale expectation fixed (CR-654-04) | `23a10a9f38`, `b5083fd639` | IMP-22, IMP-25 |
+| P Nodes page layout | Fixed: the compact row (DEC-002 decided, SR-004); NP-03's stale expectation fixed (CR-654-04) | `23a10a9f38`, `b5083fd639`, `48e92a5677` | IMP-25, IMP-26 |
 | Q "copy" wording | Fixed | `031198476c` | IMP-16 |
 
 ## Routing Classification (Mandatory)
@@ -106,7 +106,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 | REQ-L10 | Loading state from the first render; MSP-92 MutationObserver | `components/workspace/collaboration/CollaborationMessageReferenceViewer.vue` (`isFetchingContent` starts true); `tests/e2e/mobile-file-open-cases.mjs` MSP-92 records every viewer text | Pass: spec (control fails the video case); MSP-92 (IMP-20 run-1) |
 | REQ-L11 | The comment names the dev window's origin | `CollaborationMessageReferenceViewer.vue` | Done |
 | REQ-M | rem small text on the desktop | 45 classes in 28 desktop components (`text-[0.6875rem]`, `text-[0.625rem]`, `text-[0.8125rem]`); `CompactionActivityItem.vue` id kept whole; `tests/e2e/display-size-text-probe.mjs` + fixture page | Pass: Default exactly 11/13 px, Large ×1.125, Extra Large ×1.25 (IMP-21) |
-| REQ-P | Two runnable layouts, screenshots | `components/settings/nodes/NodeRow.vue` (`nr-columns`, `nr-compact` from 48rem of the card), `nodeRowLayout.ts` (the choice), `remote-nodes-page-probe.mjs` NP-P | 24 screenshots, every grid as expected, no sideways scroll (IMP-22); waits for DEC-002 |
+| REQ-P | The compact row (DEC-002) | `components/settings/nodes/NodeRow.vue` (from 48rem of the card: who | collaboration and actions, then server | offer; stacked below), `remote-nodes-page-probe.mjs` NP-P | 12 screenshots, every grid as expected, no sideways scroll (IMP-26) |
 | REQ-Q | "delegated run", not "copy", in server comments | 107 comment lines in 46 files of `agent-collaboration`, `agent-team-execution`, `standalone-agent-run-root`; 5 real copies kept | Pass: comment lines only (IMP-16) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
@@ -125,7 +125,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 - **L2, the panel's polling.** The panel's duplicate end-tasks call is removed. Its `clearTimer()` on a stop stays: it is the panel's own polling, not "run ended".
 - **L7, "the desktop card".** Read as the desktop Activity card (`ToolActivityItem`), which showed the text as a red Error section. The conversation card shows no error text.
 - **K2, custom settings.** A custom (deletable) setting shows the existing localized "Custom user-defined setting" label; a setting the catalogs do not name shows the server's text.
-- **P, the choice.** `localStorage['autobyteus.nodes.rowLayout'] = 'compact'` shows (b); anything else shows (a). `nodeRowLayout.ts` and the layout not chosen are removed after DEC-002.
+- **P, decided.** DEC-002 kept the compact row (SR-004); the columns layout and the localStorage switch are removed (IR-003).
 
 ## Known Risks
 
@@ -157,7 +157,7 @@ Every Round 1 and Round 2 item is done, one commit per item named by its letter,
 - Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
 - Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
 - Changed source implementation files stayed within proactive size-pressure guardrails: `Yes`. Largest touched: `TeamStreamingService.ts` 456, `voiceRecording.ts` 312, `NodeRow.vue` 307 non-empty lines; no file crossed 500.
-- Notes: P's `nodeRowLayout.ts` is a decision switch, removed with the layout not chosen.
+- Notes: P's decision switch was removed with the layout not chosen (IR-003).
 
 ## Persisted Data Transition Check (When Applicable)
 
@@ -203,6 +203,7 @@ Each evidence file's header names its command, tree, environment and date. "Tree
 | IMP-21 | display-size probe (fixture page) | `6ae0488e3e` | Chrome 1280×1000, nuxt dev | 28 desktop components | REQ-M | Pass | IMP-21-m-display-size.log (+ screenshots) | `0.6875rem` sizes `[11]`, `[12.375]`, `[13.75]` |
 | IMP-22 | Nodes page probe with NP-P | `23a10a9f38` | Chrome, nuxt dev, invented nodes | `NodeRow.vue` layouts | REQ-P | Pass (NP-03 Fail: FU-004) | IMP-22-p-node-row-layouts.log (+ 24 screenshots) | 24 × `ok=True`, `sideways=False` |
 | IMP-24 | CR-654-02: removed-name search, server typecheck, Claude unit tests; the five changed gated live tests on the test vault | `4bbbcc27cd` | node 22; vault, throwaway HOME | Claude backend session, SDK client | REQ-L6 | Pass (unit); live: not runnable on the vault (FU-006) | IMP-24-cr-654-02-claude-session-reads-removed.log | `Tests 373 passed (373)`; search `(end)` with no hit |
+| IMP-26 | P after DEC-002: the whole Nodes page probe | `48e92a5677` | Chrome, nuxt dev, invented nodes | `NodeRow.vue` compact row | REQ-P | Pass | IMP-26-p-compact-node-row.log (+ 12 screenshots) | 14 × `Pass`; 12 × `ok=True`, `sideways=False` |
 | IMP-25 | CR-654-04: the whole Nodes page probe | `b5083fd639` | Chrome, nuxt dev | NP-03, NP-P | REQ-P | Pass | IMP-25-cr-654-04-np-03.log | 14 × `Pass` |
 | IMP-23 | full suites: server typecheck, unit, integration; autobyteus-ts; web typecheck, guards, audit, icons, codegen, test:nuxt | `23a10a9f38`, then the red steps after `9ebe092e82` | node 22, shared machine | all packages | all | Pass after the two test fixes; the LM Studio suites are environment (see notes) | IMP-23-full-suites.log | server unit `9301 passed` + the 2 fixed; integration `532 passed`; web `6423 passed`; guards, audit, icons, codegen passed; typechecks at baseline |
 
@@ -226,7 +227,7 @@ Each evidence file's header names its command, tree, environment and date. "Tree
 - H2–H4: a Team in a long turn after a stream loss, and an in-app member link clicked while its recovery commits.
 - J1: a file rewritten in place within one second while its viewer is open (the viewer reloads it).
 - L9: a stopped Org opened from the desktop's history and the phone; Stop from Settings on an Org member.
-- P: the founder's choice; then remove `nodeRowLayout.ts` and the other layout.
+- P: the compact row at the smallest and very wide windows, three Display sizes, en and zh-CN (NP-P).
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
