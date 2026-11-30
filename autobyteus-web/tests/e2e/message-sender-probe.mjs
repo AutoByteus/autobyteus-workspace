@@ -17,7 +17,14 @@
 //   D-002 AC-001, AC-002  Desktop: the delegated Team's coordinator: the same.
 //   D-003 AC-003  Desktop: the peer's delegated run: its packet is a "New task" notice; alpha's owner's message shows
 //                 "Owner of node alpha" with the default icon, never this node's picture or "You". The same after a reload.
-//   P-001 AC-001 … AC-003  Phone (390×844): the delegated agent run, the Team's coordinator and the peer's run: the same.
+//   O-001 AC-001  Desktop: an Org task agent (the Org's manager delegated to its worker): its first row is a "New task"
+//                 notice; the same after a reload (API/E2E).
+//   O-002 AC-002  Desktop: the Org manager: the person's own message shows "You" and the picture (API/E2E).
+//   D-004 AC-003  Desktop: beta's person holds the peer's run busy (the model holds that turn); alpha's owner's message
+//                 sent meanwhile is pending ("queued") as "Owner of node alpha" with the default icon, and stays so once
+//                 forwarded; beta's person's own row is "You" with the picture (API/E2E).
+//   P-001 AC-001 … AC-003  Phone (390×844): the delegated agent run, the Team's coordinator, the peer's run (after D-004:
+//                 alpha's owner, the person, alpha's owner) and the Org task agent: the same.
 //
 // Run: node autobyteus-web/tests/e2e/message-sender-probe.mjs --output-dir <fresh dir> [--keep]
 import fs from 'node:fs';
@@ -188,8 +195,10 @@ const channel = async (route) => {
     socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { ...target, message_id: `pa-${randomUUID()}`, dedupe_key: `agent_run_input:pa:${randomUUID()}`, content, context_file_paths: [], image_urls: [] } }));
     if (route.startsWith('agent-org/')) {
       // An Org member's turn: the message is stored in the member's projection (what its "You" row is drawn from).
-      const stored = async () => JSON.stringify((await gql('query($id:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
-        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? '').includes(content);
+      // Each stored entry's own content (a JSON text of the whole conversation would escape the content's quotes).
+      const stored = async () => ((await gql('query($id:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
+        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? [])
+        .some((entry) => String(entry?.content ?? '').includes(content));
       await waitFor(`${route}: "${content}" stored (frames: ${[...new Set(frames.slice(mark).map((f) => f?.type))].join(', ')})`, stored, 90_000);
     } else {
       await waitFor(`${route}: the reply to "${content}"`, () => frames.slice(mark).some((f) => f?.type === 'TURN_COMPLETED' || f?.type === 'ERROR'), 90_000);
@@ -197,7 +206,10 @@ const channel = async (route) => {
     const errors = frames.slice(mark).filter((f) => f?.type === 'ERROR');
     assert(errors.length === 0, `${route}: the turn failed`, errors.map((f) => f.payload));
   };
-  return { send, close: () => socket.close() };
+  /** Sends the person's message without waiting for the turn (D-004 keeps that turn busy). */
+  const raw = (agentRunId, content) => socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: agentRunId, message_id: `pa-${randomUUID()}`,
+    dedupe_key: `agent_run_input:pa:${randomUUID()}`, content, context_file_paths: [], image_urls: [] } }));
+  return { send, raw, close: () => socket.close() };
 };
 
 // ---------------------------------------------------------------- browser helpers
@@ -258,6 +270,8 @@ const startModel = async () => {
     const last = body.messages.at(-1) ?? {};
     const text = typeof last.content === 'string' ? last.content : JSON.stringify(last.content ?? '');
     const call = last.role === 'user' ? /NATIVE_CALL:(\{.*\})/s.exec(text) : null;
+    // `HOLD-TURN` keeps this turn busy for HOLD_MS (API/E2E: a message sent meanwhile waits as a pending input).
+    if (last.role === 'user' && text.includes('HOLD-TURN')) await sleep(HOLD_MS);
     const chunk = (delta, finish) => `data: ${JSON.stringify({ id: `ms-${requests.length}`, object: 'chat.completion.chunk', created: 1, model: body.model, choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     if (call) {
@@ -273,6 +287,8 @@ const startModel = async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   return { origin: `http://127.0.0.1:${server.address().port}`, requests, close: () => { server.closeAllConnections(); return new Promise((resolve) => server.close(resolve)); } };
 };
+const HOLD_MS = 20_000;
+const live = {}; // sockets the later cases reuse (alpha's peer-run link)
 const alpha = { backend: null, port: 0, baseUrl: '', dataDir: '', home: '' };
 const startAlpha = async () => {
   const env = withNodeCredential({ PATH: process.env.PATH, HOME: alpha.home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'production',
@@ -346,6 +362,8 @@ const openDelegated = async (page, runId, text) => {
 const ids = {};
 const PERSON_OWN = 'Please also add dates.';
 const PEER_TEXT = 'status? from alpha';
+const ORG_DELEGATION = `NATIVE_CALL:${JSON.stringify({ name: 'delegate_task', arguments: { recipient_address: '/worker', description: 'Write the notes. MARKER-ORG-PACKET' } })}`;
+const PENDING_TEXT = 'status? PENDING-FROM-ALPHA';
 const main = async () => {
   await fsp.mkdir(outputDir, { recursive: true });
   root = fs.realpathSync(await fsp.mkdtemp(path.join(os.tmpdir(), 'message-sender-probe-')));
@@ -422,6 +440,23 @@ const main = async () => {
   await waitFor('the peer run on alpha', () => peerFrames.some((frame) => frame.type === 'AGENT_STREAM_SNAPSHOT'), 60_000);
   peerSocket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: ids.peerRun, message_id: `ms-${randomUUID()}`, dedupe_key: `agent_run_input:ms:${randomUUID()}`, content: PEER_TEXT, context_file_paths: [], image_urls: [] } }));
   await waitFor('alpha\'s owner\'s message stored on beta', () => traceFilesHolding(memory, PEER_TEXT).length > 0, 60_000);
+  live.peerSocket = peerSocket;
+
+  // Beta: an Org whose manager delegates to its worker (an Org task agent's packet; API/E2E: REQ-002 names Org runs).
+  ids.orgManagerDefinition = await agentAt(stack.baseUrl, 'Org Manager', ['delegate_task']);
+  ids.orgWorkerDefinition = await agentAt(stack.baseUrl, 'Org Worker', []);
+  ids.org = (await gql('mutation($i:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$i){id}}', { i: { name: 'Plan Org', description: 'Plan Org', instructions: 'Deliver.',
+    handoffs: [], members: [{ memberName: 'manager', ref: ids.orgManagerDefinition, refType: 'AGENT', refScope: 'SHARED' }, { memberName: 'worker', ref: ids.orgWorkerDefinition, refType: 'AGENT', refScope: 'SHARED' }] } })).createAgentOrgDefinition.id;
+  const orgRun = (await gql('mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}',
+    { i: { agentOrgDefinitionId: ids.org, rootConfiguration: config(), agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+  assert(orgRun.success, orgRun.message); ids.orgRun = orgRun.agentOrgRunId;
+  ids.orgManagerRun = (await gql('query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}', { id: ids.orgRun })).getAgentOrgRunConfig.executionTree
+    .rootOrg.members.find((m) => m.address === '/manager').agentRunId;
+  const orgChannel = await channel(`agent-org/${ids.orgRun}`);
+  await orgChannel.send(ids.orgManagerRun, ORG_DELEGATION, '/manager');
+  orgChannel.close();
+  await waitFor('the Org task agent recorded its packet as a notice', () => packetTraceOf(memory, 'MARKER-ORG-PACKET'), 90_000);
+  ids.orgTaskRun = path.basename(path.dirname(packetTraceOf(memory, 'MARKER-ORG-PACKET')));
   await sleep(1_500);
   evidence.data = sanitize({ ...ids });
   await save();
@@ -453,6 +488,61 @@ const main = async () => {
   await desktopCase('D-002', 'delegated Team\'s coordinator', (page) => openDelegated(page, ids.coordinatorRun, PERSON_OWN), 'MARKER-TEAM-PACKET', [own('36x36')], 'delegated-team-coordinator');
   await desktopCase('D-003', 'a peer\'s delegated run with its owner\'s message', (page) => openDelegated(page, ids.peerRun, PEER_TEXT), 'MARKER-PEER-PACKET', [peer('36x36')], 'peer-owner-message');
 
+  // API/E2E: an Org task agent (its packet) and the Org manager (the person's own message).
+  const openOrg = async (page) => {
+    await openWorkspace(page);
+    await page.locator(`[data-test="agent-org-definition-${slug('Plan Org')}"]`).click({ timeout: 60_000 });
+    await page.locator(`[data-test="agent-org-run-open-${ids.orgRun}"]`).click({ timeout: 30_000 });
+  };
+  const openOrgTaskAgent = async (page) => {
+    await openOrg(page);
+    await page.locator(`[data-agent-run-id="${ids.orgTaskRun}"]`).first().click({ timeout: 30_000 });
+    await page.locator('[data-speaker]', { hasText: 'MARKER-ORG-PACKET' }).first().waitFor({ timeout: 60_000 });
+  };
+  await desktopCase('O-001', 'an Org task agent (delegated by the Org\'s manager)', openOrgTaskAgent, 'MARKER-ORG-PACKET', [], 'org-task-agent');
+  await runCase('O-002', 'Desktop (1440×900) the Org manager: the person\'s own message shows "You" and the picture', async () => {
+    const { context, page } = await desktopContext(); casePage = page;
+    await openOrg(page);
+    await page.locator(`[data-test="agent-org-agent-row-${ids.orgManagerRun}"]`).click({ timeout: 30_000 });
+    await page.locator('[data-speaker="user"]', { hasText: 'MARKER-ORG-PACKET' }).first().waitFor({ timeout: 60_000 });
+    const users = await waitRows(page, (rows) => { const u = rows.filter((row) => row.speaker === 'user'); assert(u.length >= 1 && u.every((row) => row.label === 'You' && row.avatar === 'picture' && row.drawn && row.size === '36x36'), 'the manager\'s user rows are the person\'s', rows); return u; }, 'Org manager rows');
+    await shot(page, 'desktop-1440x900-org-manager');
+    await context.close();
+    return { users };
+  });
+
+  // API/E2E: alpha's owner's message while beta's run is busy: pending, then forwarded; never "You" or the picture.
+  await runCase('D-004', 'Desktop (1440×900) a peer owner\'s message while the run is busy: pending ("queued") as "Owner of node alpha" with the icon, then forwarded', async () => {
+    const { context, page } = await desktopContext(); casePage = page;
+    await openDelegated(page, ids.peerRun, PEER_TEXT);
+    const busy = await channel(`agent/${ids.peerRun}`);
+    busy.raw(ids.peerRun, 'HOLD-TURN: please wait.'); // beta's person: a turn the model holds
+    await sleep(2_500);
+    live.peerSocket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: ids.peerRun, message_id: `ms-${randomUUID()}`, dedupe_key: `agent_run_input:ms:${randomUUID()}`, content: PENDING_TEXT, context_file_paths: [], image_urls: [] } }));
+    const rowOf = async () => page.evaluate((text) => {
+      const row = [...document.querySelectorAll('[data-speaker="user"]')].find((r) => r.textContent.includes(text));
+      if (!row) return null;
+      const avatar = row.querySelector('[data-test="person-avatar"]');
+      return { label: avatar?.getAttribute('aria-label') ?? null, avatar: avatar?.getAttribute('data-avatar-state') ?? null, drawn: Boolean(avatar?.querySelector('img')?.naturalWidth),
+        peerOwnerNode: avatar?.getAttribute('data-peer-owner-node') ?? null, status: row.querySelector('[role="status"]')?.textContent?.trim() ?? null };
+    }, PENDING_TEXT);
+    let pending = null;
+    await waitFor('the pending row', async () => Boolean((pending = await rowOf())?.status), 15_000).catch(() => undefined);
+    await shot(page, 'desktop-1440x900-peer-owner-pending');
+    const holdRow = await page.evaluate(() => { const row = [...document.querySelectorAll('[data-speaker="user"]')].find((r) => r.textContent.includes('HOLD-TURN'));
+      const avatar = row?.querySelector('[data-test="person-avatar"]'); return row ? { label: avatar?.getAttribute('aria-label'), avatar: avatar?.getAttribute('data-avatar-state') } : null; });
+    let forwarded = null;
+    await waitFor('the row forwarded', async () => { forwarded = await rowOf(); return forwarded && !forwarded.status; }, HOLD_MS + 40_000).catch(() => undefined);
+    await shot(page, 'desktop-1440x900-peer-owner-forwarded');
+    busy.close();
+    await context.close();
+    const details = { pending, holdRow, forwarded };
+    assert(pending?.status && pending.label === 'Owner of node alpha' && pending.avatar === 'fallback' && !pending.drawn && pending.peerOwnerNode === 'alpha', 'pending: "Owner of node alpha", the icon, queued', details);
+    assert(holdRow?.label === 'You' && holdRow.avatar === 'picture', 'beta\'s person\'s own message: "You" and the picture', details);
+    assert(forwarded && !forwarded.status && forwarded.label === 'Owner of node alpha' && forwarded.avatar === 'fallback', 'forwarded: still "Owner of node alpha" with the icon', details);
+    return details;
+  });
+
   await runCase('P-001', 'Phone (390×844): the delegated agent run, the Team\'s coordinator and the peer\'s run', async () => {
     const phone = await pairPhone(); casePage = phone.page;
     const out = {};
@@ -467,12 +557,13 @@ const main = async () => {
       await row.waitFor({ timeout: 30_000 });
       const open = row.locator('[data-testid="mobile-run-open"]');
       if (await open.count()) await open.first().click(); else await row.click();
-      await phone.page.locator('[data-speaker="user"]', { hasText: text }).first().waitFor({ timeout: 60_000 });
+      await phone.page.locator('[data-speaker]', { hasText: text }).first().waitFor({ timeout: 60_000 });
     };
     for (const [name, runId, rootId, text, marker, users] of [
       ['delegated-agent-run', ids.writerRun, ids.leadRun, PERSON_OWN, 'MARKER-AGENT-PACKET', [own('22x22')]],
       ['delegated-team-coordinator', ids.coordinatorRun, ids.crewRun, PERSON_OWN, 'MARKER-TEAM-PACKET', [own('22x22')]],
-      ['peer-owner-message', ids.peerRun, ids.peerRun, PEER_TEXT, 'MARKER-PEER-PACKET', [peer('22x22')]],
+      ['peer-owner-message', ids.peerRun, ids.peerRun, PEER_TEXT, 'MARKER-PEER-PACKET', [peer('22x22'), own('22x22'), peer('22x22')]],
+      ['org-task-agent', ids.orgTaskRun, ids.orgRun, 'MARKER-ORG-PACKET', 'MARKER-ORG-PACKET', []],
     ]) {
       await openOnPhone(runId, rootId, text);
       out[name] = await waitRows(phone.page, (rows) => checkRows(rows, marker, users, `phone ${name}`), `phone ${name}`);
