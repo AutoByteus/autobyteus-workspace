@@ -18,13 +18,13 @@ Worktree `/home/autobyteus/workspace/.codex/worktrees/application-configuration-
 
 - Implementation cycle: `Initial`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002` (Local Fix for CRR-001 CR-001, CR-002; IR-001 is the baseline)
 - Related solution revision IDs: SR-001, SR-002
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: N/A
+- Related code-review revision IDs: CRR-001
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: N/A
+- Triggering finding IDs: CR-001, CR-002 (IR-002)
 
 An application declares typed `configurationFields` (text, number, boolean, choice, multiChoice, secret) in `application.json`. One shared parser/validator in sdk-contracts serves the server import, the devkit validator and the web form. `ApplicationConfigurationService` (new, `autobyteus-server-ts/src/application-platform/configuration/`) owns the view and readiness, the save order (secrets to the vault, then rows in one transaction, then removal of replaced entries), the backend snapshot/resolve and the removal of removed applications' secrets; non-secret values live in a new per-application `platform.sqlite` table, secrets in the vault under the new consumer `applicationConfiguration` (`app-config.<uuid>`). The backend reads `context.configuration.read()` / `resolveSecret(key)` over the existing worker bridge with the host's application ID. The worker's `WorkerOutputRedactor` redacts every resolved value in everything the worker writes (frames at the value level with protocol members exempt, other output by text) and prints crashes through itself. Studio gets `GET`/`PUT /rest/applications/:id/configuration`, a settings section on the setup page and Configure panel, and a gate input.
 
