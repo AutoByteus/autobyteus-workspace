@@ -6,17 +6,14 @@ import { resetAvatarObjectUrlsForTests } from '~/composables/useAvatarObjectUrl'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { usePersonProfileStore } from '~/stores/personProfileStore';
 import { SetPersonAvatar } from '~/graphql/mutations/personProfileMutations';
-import enSettings from '~/localization/messages/en/settings';
+import { localizationRuntime } from '~/localization/runtime/localizationRuntime';
 
-// The Profile section with its real store and avatar; doubled: the node (Apollo) and the upload route.
+// The Profile section with its real store, avatar and texts; doubled: the node (Apollo) and the upload route.
 const node = vi.hoisted(() => ({ avatarUrl: null as string | null, refuse: false }));
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }));
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => io }));
 const upload = vi.hoisted(() => ({ uploadFile: vi.fn() }));
 vi.mock('~/stores/fileUploadStore', () => ({ useFileUploadStore: () => upload }));
-vi.mock('~/composables/useLocalization', () => ({
-  useLocalization: () => ({ t: (key: string) => (enSettings as Record<string, string>)[key] ?? key }),
-}));
 
 const NODE = 'http://127.0.0.1:29695';
 
@@ -27,7 +24,8 @@ const pick = async (wrapper: ReturnType<typeof mount>, file: File) => {
   await flushPromises();
 };
 
-beforeEach(() => {
+beforeEach(async () => {
+  await localizationRuntime.setPreference('en');
   setActivePinia(createPinia());
   resetAvatarObjectUrlsForTests();
   useWindowNodeContextStore().initializeFromWindowContext({ windowId: 1, entryId: 'embedded-local' }, NODE);
@@ -40,7 +38,7 @@ beforeEach(() => {
   });
   upload.uploadFile.mockReset().mockResolvedValue('/rest/files/images/me.png');
 });
-afterEach(() => resetAvatarObjectUrlsForTests());
+afterEach(async () => { resetAvatarObjectUrlsForTests(); await localizationRuntime.setPreference('en'); });
 
 // autobyteus-674 W-4 (REQ-001, AC-001): Settings → Profile sets, changes and removes the person's picture.
 describe('Settings → Profile', () => {
@@ -80,6 +78,15 @@ describe('Settings → Profile', () => {
     expect(usePersonProfileStore().avatarUrl).toBeNull();
     expect(wrapper.get('[data-testid="settings-profile-preview"]').attributes('data-avatar-state')).toBe('fallback');
     expect(wrapper.find('[data-testid="settings-profile-remove"]').exists()).toBe(false);
+  });
+
+  it('speaks Simplified Chinese when the app does', async () => {
+    await localizationRuntime.setPreference('zh-CN');
+    const wrapper = mount(ProfileSettings);
+    await flushPromises();
+    expect(wrapper.text()).toContain('你的头像');
+    expect(wrapper.text()).toContain('在此节点上显示在你的消息旁，桌面端和手机端均可见。');
+    expect(wrapper.get('[data-testid="settings-profile-upload"]').text()).toBe('上传头像');
   });
 
   it('refuses a file of another type before uploading, and says so when the node refuses a save (the picture stays)', async () => {
