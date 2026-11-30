@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-001 from `/implementation_engineer` | N/A | Fail (Local Fix; 9.3/10) | CR-654-01, CR-654-02, CR-654-03, CR-654-04 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-002 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-654-01…04 resolved |
+| CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review, API-REV-001 from `/api_e2e_engineer` | Pass | Fail (Local Fix, test code) | CR-654-T01, CR-654-T02 |
 
 ## Revision Entries
 
@@ -79,3 +80,32 @@ None
   - FU-006 (the live Claude suites aren't run);
   - D not reproduced;
   - the whole phone probe not re-run end to end on the final head.
+
+### CRR-003 — Post-API/E2E test-code review (API-REV-001)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md)
+- Review entry point and round: post-API/E2E durable test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md); RF-01, RSW-02, MSP-39, MSP-124, node-files; `d7bd55d7af`, `41baa7e362`, evidence `12efaf8c51`
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002, source)
+- Current authoritative result: Fail, Local Fix (test code)
+- What changed in the review result and why: the five test files prove their requirements well, apart from two small items:
+  - CR-654-T01: RF-01's per-part bound has 64 KiB of slack its message denies (the evidence shows the parts at the cap), and the file carries unused model-list fields under 638's "RUN-03/04" comment;
+  - CR-654-T02: MSP-124's temp folder is named `msp121-`.
+
+  FU-007 and FU-008 are confirmed as follow-ups (FU-007's error path is unchanged by H2 and known at the base).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (no prior test-review finding)
+
+- New or remaining finding IDs: CR-654-T01, CR-654-T02
+- Material score or classification changes: N/A
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: FU-003 (urgent), FU-006, FU-007, FU-008; P awaits DEC-002

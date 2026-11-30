@@ -1,0 +1,83 @@
+# API/E2E Test Review Report — autobyteus-654 Small follow-ups
+
+## Review Meta
+
+- Review Round: 1
+- Trigger: `/api_e2e_engineer`, API/E2E round 1 Pass (API-REV-001, 93%); test commits `d7bd55d7af`, `41baa7e362`; documents and evidence `12efaf8c51`
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-001)
+- Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
+- Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md)
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (K1 R-2/R-7, I1 R-1/R-6, H4 R-9, J1)
+- Supplemental Task Artifacts Reviewed As Context: [follow-ups.md](follow-ups.md) (FU-007, FU-008 new); `evidence/API/` (`API-01-RF-01.json`, API-02…API-10 logs)
+- Architecture Review Revision Record Reviewed As Context: ARCH-REV-003 (the architecture reviewer's uncommitted file)
+- Implementation Revision Record Reviewed As Context: IR-002
+- Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-002 Pass)
+- Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
+- Current Code Review Revision ID: `CRR-003`
+- Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
+- Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
+- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-001)
+- Delivery Revision Record Reviewed As Context: N/A
+- API/E2E Result: Pass
+- Final Validation Confidence: 93%
+- Prior unresolved test-review findings rechecked: none
+- Project testing guideline(s) applied: TESTING.md: built-server E2E on test-owned roots (`env -i`, `mktemp` HOME); scripted models; browser probes. No conflicts.
+- Supported Product Scenario Basis Confirmed: `Yes`
+
+No `src/` change since `06e8f976c1`: `git diff 06e8f976c1..41baa7e362` touches only the five test files below.
+
+## Changed Durable Test Scope
+
+| Durable Test Path | Change | Related Scenario / Requirement | Coherent Test Responsibility | Notes |
+| --- | --- | --- | --- | --- |
+| `autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts` | Added (RF-01, gated `RUN_READ_FILE_E2E=1`) | REQ-K1 (R-2, R-7) | A real agent turn with the real `read_file`: the whole-file refusal, reading in parts by its continuations, CRLF kept | CR-654-T01 |
+| `autobyteus-web/tests/e2e/runtime-switch-probe.mjs` | Updated (RSW-02) | REQ-I1 | Antigravity → native AutoByteus: the preface reaches the native model; one marker row live and after a reload, no preface row | Good: asserts that the case reaches I1's path (`prefaceSent`) |
+| `autobyteus-web/tests/e2e/mobile-live-file-refresh-cases.mjs` | Updated (MSP-39, a fifth rewrite) | REQ-J1 | A same-size, same-mtime in-place rewrite is shown on desktop and phone | — |
+| `autobyteus-web/tests/e2e/mobile-team-stream-recovery-cases.mjs` | Updated (MSP-124) | REQ-H4 (R-9) | A 40 s turn after a gap: reads continue, no counted failure, no notice, no early replacement; the stream is replaced after the turn | CR-654-T02 (naming) |
+| `autobyteus-server-ts/tests/e2e/node-files/node-files.e2e.test.ts` | Updated | REQ-J1 (stale expectation fixed) | The exact version from the file's stat; a same-size rewrite with the old mtime gets 200, the new bytes and a new ETag; the original is restored | The control with the base's `versionOf` fails (304) |
+
+- No durable test file changed: `No`
+
+## Proportional Test-Code Checks
+
+| Check | Result | Evidence / Notes |
+| --- | --- | --- |
+| Scenario grouping and names make intent clear | Pass | Case IDs and headers per file |
+| Assertions prove approved requirements instead of incidental implementation details | Fail (CR-654-T01) | Strong overall. RF-01: every line once and in order across the parts, continuations on all parts but the last, the refusal with the byte count, CRLF kept. RSW-02: the preface sent, then one marker row live and after a reload, no preface row. MSP-124: no counted failure, no notice, no early replacement, the reply after. node-files: the exact version, and 200 with the new bytes. But RF-01's per-part bound is `≤ 2 MiB + 64 KiB` while its message says "a part within 2 MiB of text" and the product guarantees ≤ 2 MiB. The evidence shows parts of 2,097,147 and 2,097,179 bytes including the ~80-byte note, so the slack isn't needed, and it would hide a cap regression of up to 64 KiB |
+| Fixtures, setup, helpers, and data builders reuse meaningful repetition | Pass, one note | RF-01's scripted model is a copy of autobyteus-638's: CR-654-T01 (unused copied fields and comment). The LM Studio stand-in records user inputs for RSW-02 |
+| Test isolation and determinism are appropriate for the exercised boundary | Pass | Temp roots; `until` deadlines; node-files restores the file in `finally`; MSP-124 ends the turn in `finally` |
+| Large files remain coherent and navigable rather than mixing unrelated scenarios | Pass | — |
+| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Fail (CR-654-T01, T02, minor) | RF-01 carries `modelListRequests`/`modelListDelayMs` (never read, never set) under a comment about "RUN-03/04 slow the restore", 638's running-runs cases. MSP-124's temp folder is named `msp121-` (the ID before the rename) |
+| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | Pass | API-01 (RF-01), API-02 (RSW-02), API-03/04 (MSP-39, MSP-124), API-05: 116/119 (MSP-82/87 are FU-003; MSP-105 is FU-007). API-07: node-files rewritten; the terminal test passes with a real-path HOME |
+| Test callers and fixtures exercise an independently established supported scenario rather than proving one by themselves | Pass | Each case is a REQ scenario. H2 and H3 aren't driven end to end, honestly reported (millisecond window; the server never sends an invalid snapshot); their specs with failing controls stand |
+| Each test enters through its scenario's real trigger and follows the real actor's or event's steps, without a setup real use does not produce | Pass — deviation recorded, reason holds | `utimes` to the old mtime reproduces "within the same second" deterministically. MSP-124's held turn uses the scripted runtime's `untilFile` |
+
+## Findings
+
+| Finding ID | Test Path / Scenario | Evidence | Required Action | Classification / Owner |
+| --- | --- | --- | --- | --- |
+| CR-654-T01 | `read-file-large-built-server.e2e.test.ts` RF-01 | Line 246-247: `toBeLessThanOrEqual(2 * 1024 * 1024 + 64 * 1024)` under the message "a part within 2 MiB of text"; `API-01-RF-01.json` shows the parts at the cap. Lines 59-61, 75-76: `modelListRequests`/`modelListDelayMs` and the "RUN-03/04 slow the restore" comment, copied from 638 and unused here | Assert each part's text without the note `≤ 2 * 1024 * 1024` (the product's bound). Remove the unused model-list fields and their comment (or reword it, if kept for a reason here). Re-run RF-01 | `Local Fix` / `api_e2e_engineer` |
+| CR-654-T02 | `mobile-team-stream-recovery-cases.mjs` MSP-124 | Line `fs.mkdtemp(path.join(os.tmpdir(), 'msp121-'))`: the case is MSP-124 | Rename the prefix to `msp124-` (no re-run needed beyond a syntax check) | `Local Fix` / `api_e2e_engineer` |
+
+## Follow-ups
+
+- Follow-ups this review added: None.
+- **FU-007** (MSP-105, a member tap while the history sync mounts the same live Team), checked with the three questions:
+  - This change didn't cause it. The error comes from `teamRunOpenCoordinator.ts:61`, unchanged on this branch.
+  - H2 changed `openTeamMemberRunFromHistory`, but it retries only on recovery feedback `retry`, so this error passes through as before.
+  - The pattern is already known at the base: `mobile-live-reconnect-cases.mjs:237` matches this exact console line.
+
+  Confirmed as a follow-up.
+- **FU-008** (`languageDetector.spec.ts`'s Monaco import under load): untouched by this branch. Confirmed.
+- FU-003 and FU-006: unchanged.
+
+## Latest Authoritative Result
+
+- Result: `Fail` (Local Fix, test code)
+- Changed durable test paths reviewed: the five above
+- Unresolved finding IDs: CR-654-T01, CR-654-T02
+- Recommended Recipient: `api_e2e_engineer`
+- Notes:
+  - Both fixes are small and only in test files this ticket adds or edits.
+  - After them, RF-01 re-runs, and this review rechecks the two items.
+  - Everything else passes; the source is unchanged.
