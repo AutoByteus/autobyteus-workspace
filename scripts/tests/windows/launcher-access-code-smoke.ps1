@@ -65,6 +65,7 @@ Check (($ports | Where-Object { $_ }).Count -eq 3 -and ($ports | Select-Object -
 $again = Invoke-Launcher @('access-code', '--name', 'autobyteus-server-0')
 Check ($again.Code -eq 0 -and $again.Output -match 'Access code for autobyteus-server-0: abps_fake-autobyteus-server-0') 'access-code prints a new code' $again
 Check ($again.Output -match 'Valid once, until 2026-11-08T10:30:00\.000Z\.') 'access-code prints its validity' $again
+Check ($again.Output -match 'Paste this access code in Manage Nodes > Add node > Access code:\r?\nAccess code for autobyteus-server-0: ') 'the line before the code says where to paste it' $again
 $former = Invoke-Launcher @('setup-code', '--name', 'autobyteus-server-0')
 Check ($former.Code -ne 0 -and $former.Output -match 'setup-code is now access-code: autobyteus-docker access-code --name <node>') 'setup-code points to access-code' $former
 

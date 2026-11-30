@@ -205,8 +205,9 @@ print_access_code_of_running_node() {
     answer="$(docker exec "$container" node -e "$ACCESS_CODE_CLIENT_JS" "$ACCESS_CODE_SOCKET" "$published" 2>&1)" || status=$?
     if [[ "$status" == "0" && -n "$answer" ]]; then
       read -r code expires_at address <<<"$answer"
-      printf '\nAccess code for %s: %s\n' "$node_name" "$code"
-      printf 'Valid once, until %s. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to %s.\n' "$expires_at" "$address"
+      printf '\nPaste this access code in Manage Nodes > Add node > Access code:\n'
+      printf 'Access code for %s: %s\n' "$node_name" "$code"
+      printf 'Valid once, until %s. It connects to %s.\n' "$expires_at" "$address"
       if [[ "$address" == 127.0.0.1:* ]]; then
         printf 'Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.\n'
       fi

@@ -167,8 +167,9 @@ function Show-AccessCodeOfRunningNode([string]$NodeName) {
       $expiresAt = if ($parts.Count -gt 1) { $parts[1] } else { '' }
       $address = if ($parts.Count -gt 2) { $parts[2] } else { $published }
       Write-Host ''
+      Write-Host 'Paste this access code in Manage Nodes > Add node > Access code:'
       Write-Host "Access code for ${NodeName}: $($parts[0])"
-      Write-Host "Valid once, until $expiresAt. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to $address."
+      Write-Host "Valid once, until $expiresAt. It connects to $address."
       if ($address.StartsWith('127.0.0.1:')) {
         Write-Host 'Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.'
       }

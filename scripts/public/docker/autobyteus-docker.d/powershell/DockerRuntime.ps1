@@ -182,7 +182,6 @@ GraphQL: http://localhost:$($State.backendPort)/graphql
 Workspace: $Script:WorkspaceContainerPath -> $(Get-NodeWorkspaceHostPath $nodeName)
 Shared folder: $Script:SharedContainerPath -> $(Get-SharedWorkspaceHostPath)
 Private app data: /home/autobyteus/data -> $(Normalize-NodeName $nodeName)-data (Docker named volume)
-Next step: paste an access code (autobyteus-docker access-code) in AutoByteus: Manage Nodes > Add node > Access code.
 "@ | Write-Host
 }
 

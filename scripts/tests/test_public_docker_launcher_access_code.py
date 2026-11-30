@@ -212,10 +212,11 @@ class PublicDockerLauncherAccessCodeTest(unittest.TestCase):
             result = run_launcher(env, "access-code", "--name", "autobyteus-server-0")
 
             stdout_lines = [line for line in result.stdout.splitlines() if line]
-            self.assertEqual(3, len(stdout_lines))
-            self.assertTrue(stdout_lines[0].startswith(f"{CODE_LINE_PREFIX} abps_fake-autobyteus-server-0"))
-            self.assertTrue(stdout_lines[1].startswith("Valid once, until 2026-11-08T10:30:00.000Z."))
-            self.assertTrue(stdout_lines[2].startswith("Only AutoByteus on this computer can use it"))
+            self.assertEqual(4, len(stdout_lines))
+            self.assertEqual("Paste this access code in Manage Nodes > Add node > Access code:", stdout_lines[0])
+            self.assertTrue(stdout_lines[1].startswith(f"{CODE_LINE_PREFIX} abps_fake-autobyteus-server-0"))
+            self.assertRegex(stdout_lines[2], r"^Valid once, until 2026-11-08T10:30:00\.000Z\. It connects to 127\.0\.0\.1:\d+\.$")
+            self.assertTrue(stdout_lines[3].startswith("Only AutoByteus on this computer can use it"))
             self.assertIn("already running with the current image and launcher config.", result.stderr)
             self.assertNotIn("Waiting for", result.stderr)
             self.assertNotIn("Waiting for", result.stdout)

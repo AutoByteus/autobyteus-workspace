@@ -251,7 +251,6 @@ GraphQL: http://localhost:${BACKEND_PORT}/graphql
 Workspace: ${WORKSPACE_CONTAINER_PATH} -> $(node_workspace_host_path "$node_name")
 Shared folder: ${SHARED_CONTAINER_PATH} -> $(shared_workspace_host_path)
 Private app data: /home/autobyteus/data -> $(volume_prefix_for "$node_name")-data (Docker named volume)
-Next step: paste an access code (autobyteus-docker access-code) in AutoByteus: Manage Nodes > Add node > Access code.
 URLS
 }
 
