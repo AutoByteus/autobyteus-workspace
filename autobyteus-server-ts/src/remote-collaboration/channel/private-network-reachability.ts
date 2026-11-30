@@ -10,6 +10,11 @@ import type { TransportFailureReason } from "./transport-failure-reason.js";
  */
 export type PeerUnreachableReason = TransportFailureReason | "possiblyBlocked" | "offline";
 
+/** What an agent reads for a peer that looks blocked: a guess, worded as one (an access rule drop looks like a dial timeout). */
+export const POSSIBLY_BLOCKED_TEXT = "it is online on the private network but does not answer AutoByteus; the tailnet's access rules may block it";
+/** What an agent reads for a peer whose machine is offline on the private network. */
+export const OFFLINE_TEXT = "it is offline on the private network";
+
 /** A machine's state on this node's private network: `undefined` when the network does not list it (or none is set up). */
 export type NetworkMachineOnline = (machine: string) => Promise<boolean | undefined>;
 
@@ -34,6 +39,16 @@ export class PrivateNetworkReachability {
     }
     this.blocked.delete(peer.nodeId);
     return online === false ? "offline" : reason;
+  }
+
+  /**
+   * `classify` with its words: the reason, and the text an agent reads for the two private-network reasons (`detail`
+   * null: the transport's own detail stands). The peer client builds its refusal from it.
+   */
+  async explain(peer: PeerOnNetwork, reason: TransportFailureReason): Promise<Readonly<{ reason: PeerUnreachableReason; detail: string | null }>> {
+    const classified = await this.classify(peer, reason);
+    const detail = classified === "possiblyBlocked" ? POSSIBLY_BLOCKED_TEXT : classified === "offline" ? OFFLINE_TEXT : null;
+    return Object.freeze({ reason: classified, detail });
   }
 
   /** The peer answered: it is not blocked. */

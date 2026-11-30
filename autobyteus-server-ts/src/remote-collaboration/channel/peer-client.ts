@@ -144,9 +144,6 @@ const refusalTargetOf = (value: unknown): RemoteRefusalTarget | undefined => {
 
 const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
-/** A guess, worded as one (REQ-017): an access rule drop looks like a dial timeout. */
-const POSSIBLY_BLOCKED_TEXT = "it is online on the private network but does not answer AutoByteus; the tailnet's access rules may block it";
-
 /** The plain cause of an identity probe that got no answer (the settings error the Nodes page words itself). */
 const PROBE_FAILURE_TEXT: Readonly<Record<TransportFailureReason, string>> = Object.freeze({
   refused: "nothing answers at that address and port",
@@ -385,9 +382,7 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     };
     const notAutobyteus = () => new RemoteCollaborationSettingsError("PEER_NOT_AUTOBYTEUS", `${address} is not an AutoByteus node.`);
     const target = await this.dependencies.connector.target({ address, machine }, "/rest/remote-access/status");
-    if (target.kind === "unavailable") {
-      throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${target.detail}.`, { address });
-    }
+    if (target.kind === "unavailable") throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `${address} could not be reached: ${target.detail}.`, { address });
     const response = await this.fetchJson(target.url.toString(), { ...fetchOptionsOf(target), method: "GET" }, timeoutMs)
       .catch((error: unknown) => { throw unreachable(error); });
     if (await isNodeIdentityPendingAnswer(response)) {
@@ -492,10 +487,8 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       answer = await response.json() as PeerAnswer;
     } catch (error) {
       const transport = transportFailureReason(error);
-      const reason = this.dependencies.reachability ? await this.dependencies.reachability.classify(peer, transport) : transport;
-      if (reason === "possiblyBlocked") return unreachable(POSSIBLY_BLOCKED_TEXT, reason);
-      if (reason === "offline") return unreachable("it is offline on the private network", reason);
-      return unreachable(transport === "timeout" ? `it ${timeoutText}` : messageOf(error), reason);
+      const explained = await this.dependencies.reachability?.explain(peer, transport);
+      return unreachable(explained?.detail ?? (transport === "timeout" ? `it ${timeoutText}` : messageOf(error)), explained?.reason ?? transport);
     }
     this.dependencies.reachability?.reached(peer.nodeId);
     if (!answer || typeof answer !== "object" || answer.nodeId !== peer.nodeId) return identityMismatch();

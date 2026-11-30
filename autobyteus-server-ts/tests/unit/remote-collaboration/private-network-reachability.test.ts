@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { PeerClient } from "../../../src/remote-collaboration/channel/peer-client.js";
-import { PrivateNetworkReachability } from "../../../src/remote-collaboration/channel/private-network-reachability.js";
+import { OFFLINE_TEXT, POSSIBLY_BLOCKED_TEXT, PrivateNetworkReachability } from "../../../src/remote-collaboration/channel/private-network-reachability.js";
 import { PeerNodeDiscovery } from "../../../src/remote-collaboration/discovery/peer-node-discovery.js";
 import type { PeerNode } from "../../../src/remote-collaboration/domain/peer-node.js";
 import { PeerConnector } from "../../../src/remote-collaboration/channel/peer-connector.js";
@@ -87,4 +87,15 @@ describe("PrivateNetworkReachability with the peer client (REQ-017)", () => {
     const reachability = new PrivateNetworkReachability(null);
     await expect(reachability.classify({ nodeId: "srv_x", name: "x", machine: "m" }, "timeout")).resolves.toBe("timeout");
   });
+
+  it("CR-661-01: explain gives the reason with the words an agent reads; the transport's own detail stands otherwise", async () => {
+    const reachability = new PrivateNetworkReachability(async (machine) => ({ mOn: true, mOff: false } as Record<string, boolean>)[machine]);
+    await expect(reachability.explain({ nodeId: "srv_a", name: "a", machine: "mOn" }, "timeout")).resolves.toEqual({ reason: "possiblyBlocked", detail: POSSIBLY_BLOCKED_TEXT });
+    await expect(reachability.explain({ nodeId: "srv_b", name: "b", machine: "mOff" }, "timeout")).resolves.toEqual({ reason: "offline", detail: OFFLINE_TEXT });
+    await expect(reachability.explain({ nodeId: "srv_c", name: "c", machine: "mGone" }, "refused")).resolves.toEqual({ reason: "refused", detail: null });
+    await expect(reachability.explain({ nodeId: "srv_d", name: "d", machine: null }, "timeout")).resolves.toEqual({ reason: "timeout", detail: null });
+    expect(POSSIBLY_BLOCKED_TEXT).toBe("it is online on the private network but does not answer AutoByteus; the tailnet's access rules may block it");
+    expect(OFFLINE_TEXT).toBe("it is offline on the private network");
+  });
 });
+
