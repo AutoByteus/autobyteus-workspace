@@ -1,0 +1,8 @@
+# delivery rerun of remote-delegation-two-server on head 192d43de30 (whole file, 62 tests, API/E2E's env -i recipe); the migration logging of the two servers is left out
+# delivery rerun: remote-delegation-two-server on head 192d43de30; 2026-11-30T15:18:15Z; load 48.71 72.56 77.58
+# env -i PATH HOME=<fresh temp> TMPDIR USER LANG RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<fixture> pnpm exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (62 tests) 756995ms
+     ✓ RC-41 autobyteus-32 QR-001/AC-005: a slow router answer within the bound starts the copy (past the former 20 s request bound); a router that does not answer is refused MODEL_ROUTER_FAILED within the 50 s start b
+ Test Files  1 passed (1)
+      Tests  62 passed (62)
+# exit=0; end 2026-11-30T15:30:55Z; load 20.60 31.95 50.83
