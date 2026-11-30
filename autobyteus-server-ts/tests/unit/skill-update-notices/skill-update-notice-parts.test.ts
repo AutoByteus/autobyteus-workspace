@@ -229,7 +229,7 @@ describe("skill update notice text and message", () => {
       skill_update_notice: true, sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, suppress_system_task_notification: true,
     });
     expect(readPlatformInputPreface(message.metadata)).toEqual({
-      content: "notice text", senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId: "notice-1",
+      content: "notice text", senderId: SKILL_UPDATE_NOTICE_SENDER_ID, originalContent: null, noticeId: "notice-1", recordAsNotice: true,
     });
   });
 });
