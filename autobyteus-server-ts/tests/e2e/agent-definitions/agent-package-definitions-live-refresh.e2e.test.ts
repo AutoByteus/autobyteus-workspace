@@ -21,6 +21,7 @@ import { labelFileEventTimeout, OS_FILE_EVENT_PROBE_MS } from "../../helpers/os-
 import { buildTeamLocalAgentDefinitionId } from "../../../src/agent-team-definition/utils/team-local-definition-id.js";
 import { buildAgentOrgOwnedDefinitionId } from "../../../src/agent-org-definition/utils/agent-org-owned-definition-id.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // agent-package-auto-refresh at the real server/wire boundary: the Studio HTTP/GraphQL server, the
 // `/ws/agent-package-definitions` feed with remote-access auth, the package folder watcher on real temp package folders
@@ -818,7 +819,7 @@ describe("Agent package definitions live refresh at the real server/wire boundar
     // The scripted actor answers a plain message with `OK` (the message itself does not contain the marker).
     expect(await ask(socket, runId, "Are you still there?", "OK")).toBe("");
     await terminateRun(runId);
-    const restored = (await graphql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message runId}}`, { id: runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(runId);
     expect(restored.success).toBe(false);
     // The existing per-runtime "definition not found" error (unchanged from base: agy-agent-run-backend-factory).
     expect(restored.message).toMatch(/AGY_AGENT_DEFINITION_MISSING: apar-steady/);

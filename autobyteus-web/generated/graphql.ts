@@ -469,17 +469,6 @@ export enum AgentPackageUpdateStatus {
   UpToDate = 'UP_TO_DATE'
 }
 
-export type AgentRunCollaborationMemberProjectionPayload = {
-  __typename?: 'AgentRunCollaborationMemberProjectionPayload';
-  activities: Array<Scalars['JSON']['output']>;
-  agentRunId: Scalars['String']['output'];
-  conversation: Array<Scalars['JSON']['output']>;
-  hasEarlierActiveTraceEvents: Scalars['Boolean']['output'];
-  lastActivityAt?: Maybe<Scalars['String']['output']>;
-  memberAddress: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
-};
-
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
   account: AgentRuntimeAccount;
@@ -2033,7 +2022,6 @@ export type Mutation = {
   resetAgentOrgPersonalSetting: AgentOrgDefinition;
   resetAgentPersonalSetting: AgentDefinition;
   resetAgentTeamPersonalSetting: AgentTeamDefinition;
-  restoreAgentRun: RestoreAgentRunResult;
   retryEmbeddingModel: Scalars['Boolean']['output'];
   revokeMemoryHubSourceCredential: MemoryHubCredentialSummaryGql;
   runAppDataMigration: AppDataMigrationMutationResult;
@@ -2521,11 +2509,6 @@ export type MutationResetAgentTeamPersonalSettingArgs = {
 };
 
 
-export type MutationRestoreAgentRunArgs = {
-  agentRunId: Scalars['String']['input'];
-};
-
-
 export type MutationRevokeMemoryHubSourceCredentialArgs = {
   credentialId: Scalars['String']['input'];
 };
@@ -2990,7 +2973,6 @@ export type Query = {
   agentOrgRunModelOptions: Array<AgentOrgRunModelOptionObject>;
   agentPackages: Array<AgentPackage>;
   agentRunCollaboration?: Maybe<Scalars['JSON']['output']>;
-  agentRunCollaborationMemberProjection: AgentRunCollaborationMemberProjectionPayload;
   agentRunModelOptions: RunModelOptionsObject;
   agentRuntimeSignInBrowserAvailable: Scalars['Boolean']['output'];
   agentRuntimes: Array<AgentRuntime>;
@@ -3150,13 +3132,6 @@ export type QueryAgentOrgRunModelOptionsArgs = {
 
 
 export type QueryAgentRunCollaborationArgs = {
-  runId: Scalars['String']['input'];
-};
-
-
-export type QueryAgentRunCollaborationMemberProjectionArgs = {
-  agentRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
   runId: Scalars['String']['input'];
 };
 
@@ -3686,13 +3661,6 @@ export type RemoveWorkspaceResultInfo = {
   success: Scalars['Boolean']['output'];
   workspaceId: Scalars['String']['output'];
   workspaceRootPath?: Maybe<Scalars['String']['output']>;
-};
-
-export type RestoreAgentRunResult = {
-  __typename?: 'RestoreAgentRunResult';
-  message: Scalars['String']['output'];
-  runId?: Maybe<Scalars['String']['output']>;
-  success: Scalars['Boolean']['output'];
 };
 
 export type RunFileChangeEntryObject = {

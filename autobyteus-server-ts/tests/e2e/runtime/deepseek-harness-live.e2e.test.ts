@@ -20,6 +20,7 @@ import { assertBriefStudioPackageBuilt, BRIEF_STUDIO_PACKAGE } from "../helpers/
 import { fakeRuntimeState, prepareFakeRuntimes } from "../helpers/agent-runtimes-e2e-harness.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 /**
  * DeepSeek Harness live: the real `dsh` (DeepSeek Harness 0.2.2-rc.1, `--profile acp`) against the REAL DeepSeek API
@@ -393,9 +394,8 @@ describeLive("DeepSeek Harness live (real dsh, real DeepSeek API, product relay)
     const refused = await relayCall(passBeforeStop);
     expect(refused.status).toBe(401);
     expect(await refused.json()).toMatchObject({ type: "error", error: { type: "authentication_error", code: "RUN_PASS_INVALID" } });
-    const restored = await graphql<{ restoreAgentRun: { success: boolean; message: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message } }", { agentRunId: runId });
-    expect(restored.restoreAgentRun.success, restored.restoreAgentRun.message).toBe(true);
+    const restored = await restoreStoppedAgentRun(runId);
+    expect(restored.success, restored.message).toBe(true);
     expect((await resumeConfig(runId)).metadataConfig.runtimeReference.sessionId).toBe(sessionId);
     ({ socket, messages } = await openSocket(runId));
     const afterRestore = await turn(socket, messages, runId, "We continue after a restart. Reply with only the marker from my very first message.");

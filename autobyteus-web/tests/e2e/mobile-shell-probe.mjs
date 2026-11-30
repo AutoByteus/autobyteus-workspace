@@ -752,7 +752,6 @@ const storedHas = async (node, ids, marker) => {
   const reads = [];
   if (ids.runId) reads.push(['query($id:String!){getRunProjection(runId:$id){conversation}}', { id: ids.runId }, data => data.getRunProjection?.conversation]);
   if (ids.teamRunId && ids.agentRunId) reads.push(['query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: ids.teamRunId, a: ids.agentRunId }, data => data.getTeamMemberRunProjection?.conversation]);
-  if (ids.runId) reads.push(['query($h:String!,$m:String!,$a:String!){agentRunCollaborationMemberProjection(runId:$h,memberAddress:$m,agentRunId:$a){conversation}}', { h: ids.runId, m: ids.memberAddress, a: ids.agentRunId }, data => data.agentRunCollaborationMemberProjection?.conversation]);
   if (ids.orgRunId) reads.push(['query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}', { id: ids.orgRunId, a: ids.agentRunId, m: ids.memberAddress }, data => data.getAgentOrgMemberRunProjection?.conversation]);
   for (const [query, variables, pick] of reads) {
     const text = JSON.stringify(pick(await node.gql(query, variables).catch(() => ({}))) ?? '');

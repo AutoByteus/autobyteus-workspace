@@ -31,6 +31,7 @@ import { MCP_GATEWAY_EXECUTION_SCOPE_ID } from "../../../src/mcp-gateway/mcp-gat
 import { connectMcpGatewayClient } from "../helpers/mcp-gateway-client.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 type Wire = { type: string; payload: Record<string, unknown> };
 
@@ -181,7 +182,7 @@ suite("A run's MCP server processes end when the run ends (real server, Agent To
   it("gives a run woken right after termination a new, working stdio server process", async () => {
     const run = await runThatCallsStdio(await definition(`Cleanup Wake ${randomUUID().slice(0, 6)}`, [STDIO_TOOL]));
     await terminate(run.runId);
-    const restored = (await gql("mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message } }", { id: run.runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(run.runId);
     expect(restored.success, restored.message).toBe(true);
     const woken = await openRun(run.runId);
     expect(await woken.turn(callTool(STDIO_TOOL, { name: "CLEANUP_ENV" }))).toContain(ENV_VALUE);

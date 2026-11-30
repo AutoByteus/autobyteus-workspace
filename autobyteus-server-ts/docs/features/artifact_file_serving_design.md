@@ -55,8 +55,7 @@ owner's tree and never searches all saved runs:
   `File change not found`. There is no fallback search.
 - A member read is located by its family's member-view service
   (`TeamMemberRunViewProjectionService`,
-  `AgentOrgMemberRunViewProjectionService`,
-  `StandaloneRootMemberViewProjectionService`) inside the named root only, then
+  `AgentOrgMemberRunViewProjectionService`) inside the named root only, then
   served by `RunFileChangeProjectionService.getLocatedCollaborationMemberProjection`
   / `resolveLocatedCollaborationMemberEntry`. The file-change service never
   locates members itself.

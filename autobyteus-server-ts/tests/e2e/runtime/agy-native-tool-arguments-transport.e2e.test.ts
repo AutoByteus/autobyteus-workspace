@@ -13,6 +13,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<absolute>/tests/fixtures/agy-failure-cli.mjs
 // Real Studio HTTP/WS/persistence/restore; only the external CLI/model is emulated.
@@ -217,9 +218,7 @@ suite("future native input capture across AGY CLI / server / saved history / act
     const oldBytes = await rawBytes(old.runId);
     const oldHistory = await projection(old.runId);
     const { conversationId, file } = await source(old.runId);
-    const restored = (await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message runId } }",
-      { agentRunId: old.runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(old.runId);
     expect(restored, restored.message).toMatchObject({ success: true, runId: old.runId });
     const launches = (await fs.readFile(path.join(home, "launches.jsonl"), "utf8")).trim().split("\n").map((line) => JSON.parse(line));
     const argv: string[] = launches.at(-1).argv;

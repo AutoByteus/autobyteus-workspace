@@ -135,6 +135,11 @@ describeLive("Claude Agent SDK runtime: effort only reaches the Claude CLI (live
       socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as StreamFrame); } catch { /* not an agent frame */ } });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
       try {
+        // Commands wait for the session (`CONNECTED`); a stopped run's session reads its stored conversation first.
+        for (const ready = Date.now() + 30_000; !frames.some((frame) => frame.type === "CONNECTED");) {
+          if (Date.now() > ready) throw new Error(`${runId}: no CONNECTED`);
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
         const from = frames.length;
         sendE2eSendMessageCommand(socket, { agent_run_id: runId, content });
         const deadline = Date.now() + TURN_TIMEOUT_MS;
@@ -193,9 +198,7 @@ describeLive("Claude Agent SDK runtime: effort only reaches the Claude CLI (live
     const metadata = JSON.parse(fs.readFileSync(metadataPath, "utf8")) as Record<string, unknown>;
     metadata.llmConfig = { thinking_enabled: false, reasoning_effort: "xhigh", thinking_display: "omitted" };
     fs.writeFileSync(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`);
-    const restored = await executeGraphql<{ restoreAgentRun: { success: boolean; message: string } }>(server.serverUrl,
-      `mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message } }`, { id: withEffort.runId });
-    expect(restored.restoreAgentRun.success, restored.restoreAgentRun.message).toBe(true);
+    // The user's message restores the stopped run, as the app restores it; its session start is the one counted below.
     const startsBeforeResume = invocations(logFile).length;
     expect((await turn(withEffort.runId, "Reply with the single word OK again.")).trim().length, "the resumed run replied").toBeGreaterThan(0);
     const resumedStarts = sessionStartsFrom(startsBeforeResume);

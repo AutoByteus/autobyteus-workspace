@@ -519,9 +519,8 @@ describe("append-only message logs: the built server converts a faithful release
     expect(await fetchText(first, `collaboration-messages/agent_org/${orgRunId}/messages/${oldOrg.messageId}/references/${rootReferenceId(oldOrg.messageId, oldOrg.referenceFiles[0]!)}/content`))
       .toEqual({ status: 200, text: "reference old-org\n" });
 
-    // Hub (standalone family), resumed: its message to the migrated task agent is one new line in the helper's log and the hub's log.
-    const restoredHub = (await first.gql(`mutation($id:String!){restoreAgentRun(agentRunId:$id){success message}}`, { id: hubId })).restoreAgentRun;
-    expect(restoredHub, JSON.stringify(restoredHub)).toMatchObject({ success: true });
+    // Hub (standalone family), resumed as the app resumes it, by the message below on its own stream: its message to the
+    // migrated task agent is one new line in the helper's log and the hub's log.
     const hub1 = await driver(first, "agent", hubId);
     const hubReference = await reference("new-hub");
     expect(await hub1.call(hubId, "/", callTool("send_message_to", { target_agent_run_id: helperId, content: "New hub message.", reference_files: [hubReference] })))

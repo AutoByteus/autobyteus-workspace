@@ -1,0 +1,6 @@
+# The resolver unit test without the removed restore case
+# Steps: env -i PATH HOME LANG TMPDIR ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs <gates> pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch
+# Worktree: test-maintenance-546-round-b (base origin/personal 445f5f2c9f + Round B changes, uncommitted at run time); Date: 2026-11-30; Case: REQ-009
+
+## pnpm exec vitest run tests/unit/api/graphql/types/agent-run.test.ts
+

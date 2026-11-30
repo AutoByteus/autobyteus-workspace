@@ -96,14 +96,6 @@ const studio = async (root: string) => {
     expect(body.errors, JSON.stringify(body.errors)).toBeUndefined();
     return body.data;
   };
-  /** True when a restore of `id` as a run the user started is refused (an error or success:false). */
-  const restoreRefused = async (mutation: "restoreAgentRun" | "restoreAgentTeamRun", id: string) => {
-    const arg = mutation === "restoreAgentRun" ? "agentRunId" : "teamRunId";
-    const response = await fetch(`${origin}/graphql`, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ query: `mutation($id:String!){${mutation}(${arg}:$id){success message}}`, variables: { id } }) });
-    const body = await response.json() as { data?: any; errors?: unknown[] };
-    return Boolean(body.errors?.length) || body.data?.[mutation]?.success === false;
-  };
   const migration = async (id = ID) => (await gql("{getAppDataMigrations{migrationId status attempts summary errorMessage logPath}}"))
     .getAppDataMigrations.find((m: Json) => m.migrationId === id);
   const stop = async () => {
@@ -113,7 +105,7 @@ const studio = async (root: string) => {
     const force = setTimeout(() => child.kill("SIGKILL"), 8_000);
     try { await exited; } finally { clearTimeout(force); }
   };
-  return { gql, migration, restoreRefused, stop, origin, output: () => logs[index]!, health: async () => (await fetch(`${origin}/rest/health`)).status };
+  return { gql, migration, stop, origin, output: () => logs[index]!, health: async () => (await fetch(`${origin}/rest/health`)).status };
 };
 
 /** Released record values pointed at the scripted runtime (shapes unchanged): runtime, model ids, a config it accepts. */

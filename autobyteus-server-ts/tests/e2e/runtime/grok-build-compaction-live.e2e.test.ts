@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 // Live Grok Build compaction through the real Studio server and the host's `grok` CLI (REQ-G1–G3).
 // Grok runs with a temporary GROK_HOME: a symlink to the user's auth.json and a config with
@@ -204,9 +205,7 @@ describeLive("Grok Build compaction (live E2E, temporary GROK_HOME)", () => {
     expect((await graphql<{ terminateAgentRun: { success: boolean } }>(
       "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }", { agentRunId: runId }))
       .terminateAgentRun.success).toBe(true);
-    const restored = (await graphql<{ restoreAgentRun: { success: boolean; message: string } }>(
-      "mutation($agentRunId: String!) { restoreAgentRun(agentRunId: $agentRunId) { success message } }", { agentRunId: runId }))
-      .restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(runId);
     expect(restored.success, restored.message).toBe(true);
     await connect();
     from = messages.length;

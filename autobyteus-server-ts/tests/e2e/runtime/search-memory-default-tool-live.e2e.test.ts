@@ -15,6 +15,7 @@ import { createFakeEmbeddingIndex } from "../../helpers/fake-embedding-model.js"
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
 /**
  * `search_memory` is given to every agent run (autobyteus-496: REQ-001..003, AC-001, AC-003, AC-004), through the real
@@ -310,8 +311,7 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     const before = { version: current.version, toolNames: current.toolNames.filter((name) => name !== TOOL) };
     await fs.writeFile(seenFile, `${JSON.stringify(before)}\n`);
 
-    const restored = (await graphql<{ restoreAgentRun: { success: boolean; message: string; runId: string } }>(
-      "mutation($id: String!) { restoreAgentRun(agentRunId: $id) { success message runId } }", { id: run.runId })).restoreAgentRun;
+    const restored = await restoreStoppedAgentRun(run.runId);
     expect(restored, restored.message).toMatchObject({ success: true, runId: run.runId });
     const reopened = await connect(run.runId);
     const firstEntries = await reopened.send("ECHO_INPUT first after the upgrade");
