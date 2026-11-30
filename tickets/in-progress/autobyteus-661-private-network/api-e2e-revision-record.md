@@ -22,6 +22,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-014 | Code reviewer, CRR-036 (CR-T6-006, 079f5a4cdc) | CRR-036 | Fail (F-T6-04, API-REV-012) | **Fail** (F-T6-05) |
 | API-REV-015 | Code reviewer, CRR-037 (F-T6-05 is stale test code, owned by API/E2E) | CRR-037 | Fail (F-T6-05, API-REV-014) | **Pass** (T-6 complete) |
 | API-REV-016 | Code reviewer, CRR-039 (CR-661-01, 8faf971b83, no behavior change) | CRR-039 | Pass (API-REV-015) | **Pass** |
+| API-REV-017 | Solution Designer (via IR-010) + Code reviewer, CRR-041 (post-personal merge semantic check at 2ef65ec167) | IR-010, CRR-041 | Pass / 93% (API-REV-016) | **Pass / 93%** (no change) |
 
 ## Revision Entries
 
@@ -258,3 +259,17 @@ None (prior rounds passed).
 - Rerun proportionate to a move with no behavior change: the server suites (61 files / 420 tests), typecheck at baseline, and REQ-017's node side (possiblyBlocked, offline, cleared by an answer) with the same row texts.
 - The notice was not rerun: it needs the real extension; its input was verified and its web code did not change.
 - Current result: Pass.
+
+### API-REV-017 — Post-merge semantic check (IR-010, CRR-041) on 2ef65ec167: Pass
+
+- Trigger: Solution Designer explicit request (via `/implementation_engineer` IR-010) and `/code_reviewer` CRR-041 (Large / High).
+- Commit under test: `2ef65ec167` (merge `5b4e3d5c56` incorporating `origin/personal` `918f75425c`, local, not pushed), in API/E2E's isolated clone with clean `HOME`.
+- Independent execution, all Pass (`evidence/api-e2e-merge-2ef65ec167/`):
+  - `private-network-two-server.e2e.test.ts` gated 8/8 (including PN-08) and ungated 7 + 1 skipped;
+  - `pairing-requests-real-servers.e2e.test.ts` 5/5;
+  - `own-stream-turns-read-once.e2e.test.ts` 2/2 and `work-journal-restore-transport.e2e.test.ts` 1/1;
+  - `remote-delegation-two-server.e2e.test.ts` gated 61/61 (including `/ws/peer-run` snapshot and restore);
+  - targeted server unit & node-access E2E + `os-file-event-probe.test.ts` (4/4): 50 files / 360 passed | 1 skipped;
+  - web `codegen:check` + `demoInventory.spec.ts` + `app-font-size-fixed-px-audit.integration.test.ts` + `components/settings/nodes`: 12 files / 99 passed.
+- Upstream limitations assessed: implementation's full server unit run was not a pass (two OS `fs.watch` 5 s timeouts in `os-file-event-probe.test.ts`, unrelated to 661; passes 4/4 independently); Electron has 3 known `FU-661-08` failures; live-provider restore and timing gates remain skipped; Phase C on founder devices remains outstanding.
+- No coverage changes. Current result: **Pass**, 93% (no semantic regression).

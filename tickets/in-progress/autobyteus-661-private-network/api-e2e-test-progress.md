@@ -98,3 +98,10 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 16:52 | API-T6E-02 | Completed | Pass | expiry panel on D3: "This code expired." at +3 s; setup code 401 afterwards |
 | 2026-11-30 17:18 | API-T6F-01 | Completed | Pass | 8faf971b83: server suites 61 files / 420 tests; typecheck at baseline; peer-client.ts 498 lines |
 | 2026-11-30 18:30 | API-T6F-02..04 | Completed | Pass | REQ-017 node side on D1 + B: possiblyBlocked, offline, cleared by an answer; row texts unchanged. Notice not rerun (stand-in extension) |
+| 2026-11-30 | API-MERGE-IR010 setup | Started | — | Prepare isolated clone at 2ef65ec167 and built server |
+| 2026-11-30 | API-MERGE-IR010 setup | Completed | Pass | clone 2ef65ec167 frozen install, prepare, build, integration prerequisites |
+| 2026-11-30 | API-MERGE-IR010 peer/restore | Started | — | clean HOME, scripted AGY; private-network relay, pairing, own-stream, work-journal restore |
+| 2026-11-30 | API-MERGE-IR010 peer/restore | Completed | Pass | 4 files / 16 tests passed (79.36 s): PN 8/8, PRQ 5/5, own-stream 2/2, work-journal-restore 1/1 |
+| 2026-11-30 | API-MERGE-IR010 remote-delegation | Completed | Pass | remote-delegation-two-server.e2e.test.ts 61/61 passed (817.66 s, clean HOME, scripted AGY) |
+| 2026-11-30 | API-MERGE-IR010 server-targeted | Completed | Pass | 50 files / 360 passed \| 1 skipped (52.00 s): os-file-event-probe 4/4, private-network/node-access/remote-collaboration units, node-access e2e, PN ungated 7+1 |
+| 2026-11-30 | API-MERGE-IR010 web-checks | Completed | Pass | codegen:check pass; demoInventory, app-font-size-fixed-px-audit, components/settings/nodes: 12 files / 99 passed (13.72 s) |

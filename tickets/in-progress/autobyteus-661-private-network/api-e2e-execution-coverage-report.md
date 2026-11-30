@@ -1,6 +1,34 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 14, CR-661-01 on 8faf971b83: Pass**. T-6 complete. Round 13 and the earlier rounds follow unchanged.
+Latest result: **Round 15, post-merge semantic check (IR-010, CRR-041) on 2ef65ec167: Pass**. Merge `5b4e3d5c56` (incorporating `origin/personal` `918f75425c`) + follow-up `2ef65ec167` holds with no semantic regression across private-network relay, pairing, peer-run `/ws/peer-run` snapshot, restore, and web demo/font/codegen checks. Phase C on real founder devices remains outstanding; no release authorized. Round 14 and earlier rounds follow unchanged.
+
+# Round 15 — Post-merge semantic check (IR-010, CRR-041) on 2ef65ec167: Pass
+
+- Trigger: Solution Designer explicit request (via `/implementation_engineer` IR-010) and `/code_reviewer` CRR-041 (`code-review-report-merge.md`, bounded semantic source review Pass). Classification: **Large / High**. Revision `API-REV-017`.
+- **Commit under test: `2ef65ec167`** (merge `5b4e3d5c56` incorporating `origin/personal` through `918f75425c`; local, not pushed), built and executed in API/E2E's isolated clone `/tmp/661-api/t6d/clone` (`pnpm install --frozen-lockfile`, `prepare:source`, `build`, `test:integration:prepare`; clean `env -i` with fresh temp `HOME`).
+- Delta `d604252271..2ef65ec167`: incoming collaboration composition / GraphQL run handling / restore changes (removal of test-only GraphQL restore; `/ws/peer-run` snapshot for peer conversation tests), regenerated `autobyteus-web/generated/graphql.ts`, demo coverage inventory (`autobyteus-web/demo/graphql/index.ts`, `unreachable-operations.json`), and equivalent `rem` typography in `NodeCodePanel.vue`. Private-network and node-access server implementation are unchanged; earlier full-system T-2/T-5/T-6 product journeys stand for unchanged boundaries.
+- Durable test changes: none needed.
+- Evidence: `evidence/api-e2e-merge-2ef65ec167/` (`setup.log`, `cases.log`, `remote-delegation.log`, `server-targeted.log`, `web-checks.log`).
+
+| Case ID | Criteria | Result | Evidence |
+| --- | --- | --- | --- |
+| API-MERGE-01 | Isolated clone build & integration prerequisites at `2ef65ec167` | **Pass** | `pnpm install --frozen-lockfile`, `prepare:source`, `build`, `test:integration:prepare` exited 0 (`setup.log`). |
+| API-MERGE-02 | Private-network relay, pairing, and restore E2E (gated scripted AGY, clean HOME) | **Pass** | `private-network-two-server.e2e.test.ts` (**8/8**, including `PN-08` cross-node delegation/messages/run-view through relays), `pairing-requests-real-servers.e2e.test.ts` (**5/5**), `own-stream-turns-read-once.e2e.test.ts` (**2/2**, stopped delegated run restore/reconnect/interrupt/error-ended turn), `work-journal-restore-transport.e2e.test.ts` (**1/1**, journal regeneration after restore): **4 files / 16 tests passed** in 79.36 s (`cases.log`). |
+| API-MERGE-03 | Cross-node delegation, `/ws/peer-run` snapshot, and peer-run restore E2E (gated scripted AGY, clean HOME) | **Pass** | `remote-delegation-two-server.e2e.test.ts`: **61/61 passed** in 817.66 s (`remote-delegation.log`), covering RC-45/RC-46 (`/ws/peer-run` snapshot, reconnect, interrupt), RC-52 (owed close/reopen across restart), RC-60/RC-61, and RC-19 (`NAS-52` unpair). |
+| API-MERGE-04 | Targeted server unit & ungated E2E suites + `os-file-event-probe` check (clean HOME) | **Pass** | `tests/unit/e2e-helpers/os-file-event-probe.test.ts` (**4/4** in 435 ms), `tests/unit/private-network`, `tests/unit/node-access`, `tests/unit/remote-collaboration`, `tests/e2e/node-access`, and ungated `private-network-two-server.e2e.test.ts` (7 passed \| 1 skipped): **50 files / 360 passed \| 1 skipped** in 52.00 s (`server-targeted.log`). |
+| API-MERGE-05 | Web GraphQL codegen, demo inventory, font-size audit, and Nodes specs | **Pass** | `pnpm -C autobyteus-web codegen:check` passed; `demo/__tests__/demoInventory.spec.ts` (3/3), `tests/integration/app-font-size-fixed-px-audit.integration.test.ts`, and `components/settings/nodes` specs: **12 files / 99 tests passed** in 13.72 s (`web-checks.log`). |
+
+### Assessment of Upstream Limitations and Skips (CRR-041)
+
+- **Implementation's full server unit run (`os-file-event-probe.test.ts`):** Not a clean pass (2 tests timed out at 5000 ms under full-suite parallel load). Source inspection confirms those two cases wait on real OS `fs.watch` delivery (`INCONCLUSIVE` probe path), unrelated to `autobyteus-661`; our independent run passed 4/4 in 435 ms alongside all private-network, node-access, and remote-collaboration suites.
+- **Electron suite (`appUpdateErrorClassifier`):** 3 failures are known pre-existing follow-up `FU-661-08`, unrelated to this merge.
+- **Skipped live-provider and timing gates:** Live-provider restore suites (Anthropic, DeepSeek, Grok, search-memory) and `large-run-activation-timing.e2e.test.ts` remain skipped (no provider keys used). The deterministic scripted-AGY restore and peer-run suites prove the merged integration cleanly, but do not substitute for live-provider restore or performance timing.
+- **Real-product Phase C (founder devices / real Tailscale):** Still outstanding; requires explicit coordination. No release or push is authorized.
+- **Confidence:** Unchanged (**93%**, bounded by Phase C real Tailscale/founder devices).
+- **Cleanup & Secret Gate:** Temp `HOME` dirs and `/tmp/661-api/merge-ir010` removed; no leftover processes; archived logs scanned clean for secrets.
+- **Result: Pass.** Next: `/code_reviewer` (Large / High route).
+
+---
 
 # Round 14 — CR-661-01 on 8faf971b83 (no behavior change): Pass
 
