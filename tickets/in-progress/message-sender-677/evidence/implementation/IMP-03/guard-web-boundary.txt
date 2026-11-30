@@ -1,0 +1,6 @@
+# pnpm -C autobyteus-web guard:web-boundary
+# env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30
+> autobyteus@1.5.15-beta.4 guard:web-boundary <worktree>/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.

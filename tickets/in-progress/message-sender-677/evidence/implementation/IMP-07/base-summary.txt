@@ -1,0 +1,17 @@
+ FAIL  tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts > delegated runs own runs: the built server upgrades released app data at startup (autobyteus-461 API-E03) > DRO-1 converts every stored shape at startup, the converted runs open as runs of their own; DRO-2 a second start changes nothing
+Error: Error: [{"message":"AgentOrg package is not admitted.","locations":[{"line":1,"column":20}],"path":["getAgentOrgRunConfig"]}]; admission: [{"rootSubjectKind":"agent_org","rootRunId":"company_org_9d00","packagePath":"<tmp>/delegated-runs-own-runs-e2e-5H7SZM/memory/agent_orgs/company_org_9d00","code":"ROOT_RUN_PACKAGE_CURRENT_VALIDATION_FAILED","reason":"AgentOrg package is not a container: a
+ FAIL  tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts > @ delegates and every delegated copy is closable by its ad-hoc Task (real HTTP/WS/scoped MCP, scripted AGY actor) > Agent Org root: same journey through the Org stream
+Error: Timed out waiting for own ad-hoc Tasks deleted
+ FAIL  tests/e2e/projects/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates
+Error: company_org_9d00: no member at /ceo_agent in []
+ FAIL  tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts > Delegated Team copies start only the members that work reaches, in every root (real HTTP/WS/scoped MCP and AGY backend, scripted AGY actor) > in every root, a delegated copy starts only its coordinator; other members start on first work, through idle shutdown, DONE/reopen and a stopped root with a pre-fix saved tree
+AssertionError: expected [ Array(1) ] to deeply equal []
+ FAIL  tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts > Team and org member file changes are read through their owner (real HTTP/GraphQL, real Team and Org runs) > Org root: direct agents, a member-team member, an org-root and a member-team task agent, read through the org run; running, then stopped
+AssertionError: Org running: direct agent /manager: run-id list: expected [ { path: 'org-manager.png' } ] to deeply equal []
+ FAIL  tests/e2e/projects/project-change-feed.e2e.test.ts > Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor) > Org root: an Org-hosted root reports its worker's status and goes Offline at DONE
+AssertionError: expected { kind: 'agent', …(11) } to match object { kind: 'agent', …(6) }
+ FAIL  tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts > Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MCP, scripted AGY actor) > EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner
+AssertionError: expected { delegated: false, …(1) } to deeply equal { delegated: false, …(1) }
+ Test Files  7 failed (7)
+      Tests  7 failed | 20 passed | 3 skipped (30)
+   Duration  2098.11s (transform 8.28s, setup 264ms, import 32.88s, tests 2063.07s, environment 0ms)

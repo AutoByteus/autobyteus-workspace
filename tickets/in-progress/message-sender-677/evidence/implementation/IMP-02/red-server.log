@@ -1,0 +1,198 @@
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts (0 test)
+ ❯ tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts (0 test)
+stdout | tests/unit/agent-memory/message-sender-recording.test.ts
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > the person's own message has no peer_owner_node key, and reads back without one
+Memory file missing: <tmp>/message-sender-recording-R9Pdwk/agents/run-1/raw_traces_manifest.json
+
+ ❯ tests/unit/agent-memory/message-sender-recording.test.ts (3 tests | 2 failed) 21ms
+     × S-3: the packet records no user trace; its published notice is the one notice trace, from system.task_delegation, with its id 10ms
+     × S-5: each peer owner's message is a user trace naming its own node; read back, each user message carries it 5ms
+     ✓ the person's own message has no peer_owner_node key, and reads back without one 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts [ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts ]
+Error: Cannot find module '../../../src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-app-data-migration.js' imported from <worktree>/autobyteus-server-ts/tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts
+ ❯ tests/app-data-migrations/message-sender-marks/message-sender-marks-app-data-migration.test.ts:6:1
+      4| import path from "node:path";
+      5| import { afterEach, beforeEach, describe, expect, it, vi } from "vites…
+      6| import {
+       | ^
+      7|   MESSAGE_SENDER_MARKS_MIGRATION_ID,
+      8|   MESSAGE_SENDER_MARKS_PREREQUISITES,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts [ tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts ]
+Error: Cannot find module '../../../../src/agent-execution/input/post-as-notice.js' imported from <worktree>/autobyteus-server-ts/tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts
+ ❯ tests/unit/agent-collaboration/message-sender/message-sender-runtime-marks.test.ts:15:1
+     13| import { AgentRunEventType } from "../../../../src/agent-execution/dom…
+     14| import { TASK_DELEGATION_NOTICE_SENDER_ID } from "../../../../src/agen…
+     15| import { postAsNotice, presentAsNoticePostOptions } from "../../../../…
+       | ^
+     16| import { AgentRunInputAdmissionState } from "../../../../src/agent-exe…
+     17| import { AgentRunManager } from "../../../../src/agent-execution/servi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-3: the packet records no user trace; its published notice is the one notice trace, from system.task_delegation, with its id
+AssertionError: expected [ { …(7) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "content": "You have a new task from the agent with sender address \"/lead\" and sender run id \"lead_run_1\".
++ When you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).
++
++ Description:
++ Draft the plan.",
++     "id": "rt_1796043462098_3c726f03-51f1-4a98-9c75-8544f706248d",
++     "seq": 1,
++     "source_event": "AgentRun.postUserMessage",
++     "trace_type": "user",
++     "ts": 1,
++     "turn_id": "turn-1",
++   },
++ ]
+
+ ❯ tests/unit/agent-memory/message-sender-recording.test.ts:51:23
+     49|     const packet = buildTaskAssigneeWorkPacket({ delegator: { agentRun…
+     50|     forward(packet, "turn-1", 1_000);
+     51|     expect(records()).toEqual([]);
+       |                       ^
+     52|     accumulator.recordRunEvent({ eventType: AgentRunEventType.SYSTEM_T…
+     53|       payload: { sender_id: "system.task_delegation", content: packet.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/agent-memory/message-sender-recording.test.ts > who wrote a message, as an external runtime records it and a reload reads it > S-5: each peer owner's message is a user trace naming its own node; read back, each user message carries it
+AssertionError: expected { …(9) } to match object { trace_type: 'user', …(2) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "message_id": "m-peer",
+-   "peer_owner_node": "studio",
+    "trace_type": "user",
+  }
+
+ ❯ tests/unit/agent-memory/message-sender-recording.test.ts:67:18
+     65|       { nodeId: "node-x", nodeName: "x" } as never), "turn-2", 2_000);
+     66|     const [peer, other] = records();
+     67|     expect(peer).toMatchObject({ trace_type: "user", peer_owner_node: …
+       |                  ^
+     68|     expect(other).toMatchObject({ trace_type: "user", peer_owner_node:…
+     69|     const users = (await conversation()).filter((entry) => entry.role …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  2 failed | 1 passed (3)
+   Start at  13:57:35
+   Duration  6.57s (transform 2.86s, setup 180ms, import 4.56s, tests 21ms, environment 0ms)
+

@@ -1,0 +1,8 @@
+# pnpm -C autobyteus-web typecheck
+# env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 41.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
