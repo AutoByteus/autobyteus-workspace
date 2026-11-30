@@ -6,6 +6,7 @@ import { configureModelBlockedReading } from "../agent-execution/backends/shared
 import { AgentRunEventType } from "../agent-execution/domain/agent-run-event.js";
 import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../agent-execution/domain/system-task-notification-senders.js";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
+import { publishRunNotice } from "../agent-execution/services/run-notice-publication.js";
 import { findAvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 import type { NodeRuntimesReading } from "../available-agent-runtimes/available-agent-runtimes-report.js";
 import { readUsageLimitSwitchEnabled } from "../model-routing/model-routing-settings.js";
@@ -133,13 +134,8 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
         { ...action, launch: { ...action.launch, runtimeKind: action.launch.runtimeKind as RuntimeKind } }) },
       nextIdle,
       exhaustion,
-      showNotice: async (agentRunId, notice) => {
-        const run = AgentRunManager.getInstance().getActiveRun(agentRunId);
-        if (!run) return;
-        await run.publishEvent({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: agentRunId, statusHint: null,
-          payload: { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: notice.text, message_id: notice.messageId ?? randomUUID(),
-            ...(notice.turnId ? { turn_id: notice.turnId } : {}) } });
-      },
+      showNotice: (agentRunId, notice) => publishRunNotice(agentRunId, { senderId: USAGE_LIMIT_NOTICE_SENDER_ID, content: notice.text,
+        messageId: notice.messageId ?? randomUUID(), turnId: notice.turnId ?? null }),
       records: switchRecords,
     });
     unsubscribeSwitching = hub.subscribe("usage_limit_reached", (event) => listener.handle(event));

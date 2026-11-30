@@ -25,8 +25,10 @@ export type HistoricalReplayMessageEvent = HistoricalReplayMessageEventBase & (
       fileAttachments?: readonly ContextFileReference[];
       /** The sender AgentRun of an agent-to-agent delivery (RD-004); absent for user input. */
       senderId?: string | null;
+      /** The peer node whose owner wrote it (autobyteus-677 S-5); absent for this node's person. */
+      peerOwnerNode?: string;
     }
-  | { role: string | null; fileAttachments?: never; senderId?: never; messageId?: never; dedupeKey?: never }
+  | { role: string | null; fileAttachments?: never; senderId?: never; messageId?: never; dedupeKey?: never; peerOwnerNode?: never }
 );
 
 export interface HistoricalReplayReasoningEvent {

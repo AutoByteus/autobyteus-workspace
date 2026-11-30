@@ -71,6 +71,7 @@ export class ExternalRuntimeMemoryWriter {
         if (input.senderId) options.senderId = input.senderId;
         options.messageId = input.messageId;
         options.dedupeKey = input.dedupeKey;
+        options.peerOwnerNode = input.peerOwnerNode;
       }
       options.correlationId = input.correlationId;
     }

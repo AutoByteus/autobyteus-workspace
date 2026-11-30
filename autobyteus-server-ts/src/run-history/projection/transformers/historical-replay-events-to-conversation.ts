@@ -39,6 +39,7 @@ export const buildRunProjectionConversation = (
         ...(event.role === "user" && event.messageId ? { messageId: event.messageId } : {}),
         ...(event.role === "user" && event.dedupeKey ? { dedupeKey: event.dedupeKey } : {}),
         ...(event.role === "user" && event.fileAttachments?.length ? { fileAttachments: event.fileAttachments } : {}),
+        ...(event.role === "user" && event.peerOwnerNode ? { peerOwnerNode: event.peerOwnerNode } : {}),
         ...(event.role === "user" ? {} : turnOf(event)),
         content: event.content,
         media: event.media,

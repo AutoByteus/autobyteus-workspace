@@ -29,5 +29,7 @@ export const teamMemberInputMessagePayloadSchema = z.object({
     context_file_paths: z.array(teamMemberInputContextFileDtoSchema),
     sender_agent_run_id: nonEmptyStringSchema.nullable(),
     parent_communication_message_id: nonEmptyStringSchema.nullable(),
+    /** The peer node whose owner wrote this input (autobyteus-677 REQ-003); null for this node's person and for agents. */
+    sender_peer_node: nonEmptyStringSchema.nullable().optional(),
 }).strict();
 //# sourceMappingURL=team-collaboration-message-dtos.js.map

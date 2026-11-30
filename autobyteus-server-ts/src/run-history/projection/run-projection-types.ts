@@ -43,6 +43,8 @@ export interface RunProjectionConversationEntry {
   messageId?: string;
   dedupeKey?: string;
   senderId?: string | null;
+  /** A user message's peer owner node (autobyteus-677 REQ-003): another node's owner wrote it. */
+  peerOwnerNode?: string;
   /** `inter_agent_message` only: the sender AgentRun and, when its root can resolve it, its address. */
   senderAgentRunId?: string | null;
   senderAddress?: string | null;

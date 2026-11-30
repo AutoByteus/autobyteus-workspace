@@ -1,3 +1,4 @@
+import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import type { CollaboratorMention, RootCollaboratorAdmissionResult } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import type { OrgContainerPort } from "../../agent-collaboration/domain/org-container-port.js";
 import type { RootSnapshotConnection, RunViewStream } from "../../agent-collaboration/delegation/run-view-stream.js";
@@ -152,7 +153,8 @@ export class LiveAgentOrgContainer implements ActiveRootMessageBoundary {
     const posted = await root.postAgentUserMessage({ message: command.message, postOptions: command.postOptions ?? {} });
     if (posted.kind === "refused") return posted.refusal;
     if (posted.kind !== "posted") return { accepted: false, code: "AGENT_INPUT_REJECTED", message: "message" in posted ? posted.message : posted.admission.message };
-    if (posted.post.accepted) {
+    // autobyteus-677 S-4: an input presented as a notice shows as its notice, never as a member's input.
+    if (posted.post.accepted && !readPresentAsNotice(command.message.metadata)) {
       const execution = createCollaborationMemberExecutionIdentity({ root: this.rootIdentity, memberAddress: orgAddress as never, agentRunId: root.agentRunId });
       this.input.composition.publishPresentation(root.agentRunId,
         projectAgentPresentationMessage(buildMemberInputPresentationEvent({ execution, message: command.message })));

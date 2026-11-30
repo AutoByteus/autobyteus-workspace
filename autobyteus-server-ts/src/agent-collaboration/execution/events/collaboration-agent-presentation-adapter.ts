@@ -375,7 +375,7 @@ export class AgentRunPresentationAdapter {
         const senderRunId = text(raw(p, "sender_run_id", "senderRunId"));
         const sender = senderRunId
           ? (() => { const identity = this.resolveIdentityByAgentRunId(senderRunId); if (!identity) throw new Error("sender_run_id does not resolve in the active collaboration root"); return Object.freeze({ kind: "execution" as const, identity }); })()
-          : Object.freeze({ kind: "system" as const });
+          : Object.freeze({ kind: "system" as const, senderId: text(raw(p, "sender_id", "senderId")) });
         return correlated({ eventType: "SYSTEM_TASK_NOTIFICATION", details: { sender, content: stringValue(p.content), messageId: text(raw(p, "message_id", "messageId")) }, statusHint: hint });
       }
       case AgentRunEventType.ARTIFACT_PERSISTED:

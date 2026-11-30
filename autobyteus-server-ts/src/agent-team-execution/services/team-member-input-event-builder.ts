@@ -1,3 +1,4 @@
+import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import { createHash } from "node:crypto";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type {
@@ -79,6 +80,7 @@ export const buildTeamMemberInputEventPayload = (input: {
     receivedAt,
     contextFilePaths: Object.freeze(contextFiles(input.message)),
     senderAgentRunId: text(metadata.sender_agent_id),
+    senderPeerNode: readPeerOwnerNode(metadata),
     parentCommunicationMessageId,
   });
 };

@@ -40,6 +40,16 @@ import type { RemoteInboundMessage, RemoteInboundWorkPacket, RemoteRunLinks } fr
 import { buildTaskAssigneeWorkPacket } from "../../agent-collaboration/execution/task/task-execution-input.js";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { RemoteMessageSend } from "../../agent-collaboration/execution/remote/remote-message-send.js";
+import type { AgentRunInputOptions } from "../../agent-execution/input/agent-run-input-contract.js";
+import { postAsNotice } from "../../agent-execution/input/post-as-notice.js";
+import { runNoticePublisher } from "../../agent-execution/services/run-notice-publication.js";
+
+/** A member's input path, the root's `post_message` command with its post options (autobyteus-677 S-2). */
+export type TeamMemberPost = (message: AgentInputUserMessage, agentRunId: string, postOptions: AgentRunInputOptions) => Promise<AgentOperationResult>;
+
+/** A work packet is the member's input, shown as its "New task" notice once forwarded (autobyteus-677 S-2). */
+const postWorkPacket = (post: TeamMemberPost, agentRunId: string, packet: AgentInputUserMessage): Promise<AgentOperationResult> =>
+  postAsNotice((message, postOptions) => post(message, agentRunId, postOptions), packet, runNoticePublisher(agentRunId));
 
 const notLinked: AgentOperationResult = Object.freeze({ accepted: false, code: REMOTE_REFUSAL.TARGET_NOT_PERMITTED, message: "That run is not linked with the sender." });
 
@@ -130,22 +140,22 @@ export class TeamRunMessageDelivery {
    * the gate: `post` is the root's own input path, which takes it.
    */
   async acceptRemoteWorkPacket(input: RemoteInboundWorkPacket, coordinatorAgentRunId: string,
-    post: (message: AgentInputUserMessage, agentRunId: string) => Promise<AgentOperationResult>): Promise<AgentOperationResult> {
+    post: TeamMemberPost): Promise<AgentOperationResult> {
     if (input.targetAgentRunId !== coordinatorAgentRunId
       || !this.options.remoteLinks.admitsWorkPacket(input.fromNodeId, input.senderAgentRunId, input.targetAgentRunId)) return notLinked;
     const files = this.options.receivedFiles.planFor({ agentFolder: await this.options.memberFolderOf(coordinatorAgentRunId),
       senderAgentRunId: input.senderAgentRunId, files: input.files });
     const placed = await files.place();
     if (!placed.ok) return { accepted: false, code: REMOTE_REFUSAL.REFERENCE_FILE_CHECK_FAILED, message: REFERENCE_FILE_REFUSAL_TEXT.notReceived(placed.name) };
-    return post(buildTaskAssigneeWorkPacket({ delegator: { agentRunId: input.senderAgentRunId }, delegatorAddress: null,
-      delegatorNode: input.fromNodeName, description: input.description, referenceFiles: files.paths }), coordinatorAgentRunId);
+    return postWorkPacket(post, coordinatorAgentRunId, buildTaskAssigneeWorkPacket({ delegator: { agentRunId: input.senderAgentRunId }, delegatorAddress: null,
+      delegatorNode: input.fromNodeName, description: input.description, referenceFiles: files.paths }));
   }
 
   /** DS-1: the work packet of a local delegation that created this team run: the coordinator's first input. */
   acceptWorkPacket(packet: WorkPacket, coordinatorAgentRunId: string,
-    post: (message: AgentInputUserMessage, agentRunId: string) => Promise<AgentOperationResult>): Promise<AgentOperationResult> {
-    return post(buildTaskAssigneeWorkPacket({ delegator: packet.delegator, delegatorAddress: packet.delegatorAddress, description: packet.description,
-      comments: packet.comments, ...(packet.task ? { task: packet.task } : {}), referenceFiles: packet.referenceFiles }), coordinatorAgentRunId);
+    post: TeamMemberPost): Promise<AgentOperationResult> {
+    return postWorkPacket(post, coordinatorAgentRunId, buildTaskAssigneeWorkPacket({ delegator: packet.delegator, delegatorAddress: packet.delegatorAddress, description: packet.description,
+      comments: packet.comments, ...(packet.task ? { task: packet.task } : {}), referenceFiles: packet.referenceFiles }));
   }
 
   /** `send_message_to(address)`: the sender's own instance, then run-wide standing instances; else not found. */

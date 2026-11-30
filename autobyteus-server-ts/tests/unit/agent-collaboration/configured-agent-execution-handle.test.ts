@@ -5,7 +5,7 @@ import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-u
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { buildRestartNotice } from "../../../src/restart-resume/restart-notice.js";
-import { markTaskDelegationSystemTaskNotificationMetadata } from "../../../src/agent-collaboration/execution/events/task-system-input-presentation.js";
+import { buildTaskAssigneeWorkPacket } from "../../../src/agent-collaboration/execution/task/task-execution-input.js";
 import { CollaborationAgentPresentationEventAdapter } from "../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter.js";
 import { describe, expect, it, vi } from "vitest";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
@@ -167,29 +167,26 @@ describe("ConfiguredAgentExecutionHandle", () => {
   });
 });
 
-describe("accepted task-system input presentation", () => {
-  it.each(Object.values(RuntimeKind))("publishes only genuinely accepted marked input through the shared %s handle", async (runtimeKind) => {
+describe("a delegation's work packet through the member handle (autobyteus-677 S-4)", () => {
+  it.each(Object.values(RuntimeKind))("an accepted packet is never a member input row on the shared %s handle: its notice shows instead", async (runtimeKind) => {
     const f = build("agent_org", runtimeKind);
     await f.handle.getOrCreateAgentRun();
     f.publishAgentEvent.mockClear();
-    const input = new AgentInputUserMessage("Saved task result is ready.", SenderType.SYSTEM, null,
-      markTaskDelegationSystemTaskNotificationMetadata({ task_id: "task-one" }));
-    expect(input.metadata["suppress_system_task_notification"]).toBe(true);
+    const packet = buildTaskAssigneeWorkPacket({ delegator: { agentRunId: "delegator-run" }, delegatorAddress: "/lead",
+      description: "Draft the plan.", referenceFiles: [] });
+    expect(packet.metadata["suppress_system_task_notification"]).toBe(true);
     f.fakeRun.postUserMessage.mockResolvedValueOnce({ accepted: false, code: "NOT_ACTIVE" });
-    expect(await f.handle.postMessage(input)).toMatchObject({ accepted: false });
+    expect(await f.handle.postMessage(packet)).toMatchObject({ accepted: false });
     expect(f.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "member_input")).toHaveLength(0);
     f.fakeRun.postUserMessage.mockResolvedValueOnce({ accepted: true });
-    expect(await f.handle.postMessage(input)).toMatchObject({ accepted: true });
+    expect(await f.handle.postMessage(packet)).toMatchObject({ accepted: true });
     const inputs = f.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "member_input");
     expect(inputs).toHaveLength(1);
     const adapter = new CollaborationAgentPresentationEventAdapter(() => f.identity);
-    expect(adapter.adapt(f.identity, inputs[0]![1])).toMatchObject({ kind: "publish", message: {
-      type: "SYSTEM_TASK_NOTIFICATION", payload: { sender: { kind: "system" }, content: input.content },
-    } });
-    const human = new AgentInputUserMessage("Same words, human input.", SenderType.USER, null,
-      markTaskDelegationSystemTaskNotificationMetadata({}));
-    expect(adapter.adapt(f.identity, { kind: "member_input", message: human })).toMatchObject({
-      kind: "publish", message: { type: "MEMBER_INPUT_MESSAGE" },
+    expect(adapter.adapt(f.identity, inputs[0]![1])).toEqual({ kind: "not_presented" });
+    const person = new AgentInputUserMessage("Same words, from the person.", SenderType.USER, null, {});
+    expect(adapter.adapt(f.identity, { kind: "member_input", message: person })).toMatchObject({
+      kind: "publish", message: { type: "MEMBER_INPUT_MESSAGE", payload: { sender_peer_node: null } },
     });
   });
 });
