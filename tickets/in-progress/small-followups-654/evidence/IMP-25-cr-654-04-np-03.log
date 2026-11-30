@@ -1,0 +1,23 @@
+# IMP-25 CR-654-04 NP-03: beta's offered Agents named, the cause stated, the stale expectation fixed; the whole Nodes page probe
+# command: (cd autobyteus-web && env -i HOME=<mktemp> PATH=... node tests/e2e/remote-nodes-page-probe.mjs --output-dir=<dir>); server dist rebuilt at 4bbbcc27cd
+# commit: 4bbbcc27cd + uncommitted CR-654-04 change
+# environment: macOS 26.5.2, node v22.23.1, Chrome headless, the probe's invented nodes, nuxt dev; isolated HOME
+# date: 2026-11-30T11:02:36Z
+## run-2 (names added, old expectation):
+[probe] NP-03 Fail: beta's offer: 4 Agents 4: ["Copy Editor Copy Editor on beta","Daily Assistant General-purpose agent for practical tasks, with awareness of available specialist agents and teams.","Planner Planner on beta","Researcher Researcher on beta"]; the node's answer: {"refusalCode":null,"entries":[{"name":"Daily Assistant","kind":"agent"},{"name":"Copy Editor","kind":"agent"},{"name":"Researcher","kind":"agent"},{"name":"Planner","kind":"agent"}]}
+## cause: a stale case. Since autobyteus-455 (fbc9b3c2e9, 2026-11-10) the built-in Daily Assistant is an ordinary collaborator, listed by list_available_agents also to peers (built-in-agent-registry.ts collaborationEligible); beta rightly offers it with the 3 Agents the probe creates. The expectation is now the exact set ['Copy Editor','Daily Assistant','Planner','Researcher'] (4). FU-004 dropped.
+## run-3 (fixed expectation):
+[probe] NP-01 Pass
+[probe] NP-02 Pass
+[probe] NP-03 Pass
+[probe] NP-11 Pass
+[probe] NP-04 Pass
+[probe] NP-05 Pass
+[probe] NP-P Pass
+[probe] NP-13 Pass
+[probe] NP-06 Pass
+[probe] NP-07 Pass
+[probe] NP-08 Pass
+[probe] NP-09 Pass
+[probe] NP-10 Pass
+[probe] NP-12 Pass

@@ -6,7 +6,7 @@
 // Servers (`autobyteus-server-ts/dist/app.js`, each with its own temp data root and HOME): alpha is the window's node
 // (fresh, so its switch is off). Before the list opens with alpha's switch on, the probe uses the servers' GraphQL to
 // create what earlier use of the app leaves behind:
-// - beta collaborates both ways and shares 3 Agents. The browser's desktop list has it as `http://localhost:<port>`.
+// - beta collaborates both ways and shares 3 Agents, plus the built-in Daily Assistant every node offers (autobyteus-455). The browser's desktop list has it as `http://localhost:<port>`.
 //   This is the user's "http://localhost:8001" + peer "docker" case. The list is in the shape the current release
 //   writes, with `capabilities` and `capabilityProbeState`.
 // - gamma collaborates and is stopped. It also has a desktop entry ("gamma box") that was never reached.
@@ -391,6 +391,9 @@ try {
     await page.locator(`[data-testid="node-offer-${beta.nodeId}-toggle"]`).click();
     const betaSummary = await text(page.locator(`[data-testid="node-offer-${beta.nodeId}-summary"]`));
     const betaEntries = await page.locator(`[data-testid="node-offer-${beta.nodeId}-list-entry"]`).count();
+    // What beta offers, named, so a different count says which Agent it is (autobyteus-654 CR-654-04).
+    const betaEntryNames = (await page.locator(`[data-testid="node-offer-${beta.nodeId}-list-entry"]`).allInnerTexts()).map(clean);
+    const betaOffer = await offerOf(alpha, beta).catch((error) => ({ error: String(error) }));
     const usableWhileTheta = await line(thetaId);
     await shot('NP-03-theta-checking-others-settled');
     await waitFor('theta settled', async () => settledAt.theta, BOUND_MS + 15_000);
@@ -412,7 +415,11 @@ try {
     for (const [name, want] of Object.entries(expected)) {
       expect(lines[name].line === want.line && lines[name].tone === want.tone && lines[name].fix === want.fix, `${name}: ${JSON.stringify(lines[name])}`);
     }
-    expect(betaSummary?.startsWith('3 Agents') && betaEntries === 3, `beta's offer: ${betaSummary} ${betaEntries}`);
+    // beta's 3 shared Agents and the built-in Daily Assistant, an ordinary collaborator since autobyteus-455 (CR-654-04).
+    const offeredNames = (betaOffer.entries ?? []).map((entry) => entry.name).sort();
+    expect(betaSummary?.startsWith('4 Agents') && betaEntries === 4
+      && JSON.stringify(offeredNames) === JSON.stringify(['Copy Editor', 'Daily Assistant', 'Planner', 'Researcher']),
+      `beta's offer: ${betaSummary} ${betaEntries}: ${JSON.stringify(betaEntryNames)}; the node's answer: ${JSON.stringify(betaOffer)}`);
     expect(betaDirections.out?.startsWith(`This node → beta Working via ${beta.baseUrl}`) && betaDirections.in?.startsWith(`beta → this node Working via ${alpha.baseUrl}`),
       `beta's directions: ${JSON.stringify(betaDirections)}`);
     expect(settledAt.theta.ms >= BOUND_MS - 1_000 && settledAt.theta.ms <= BOUND_MS + 8_000, `theta at the bound: ${settledAt.theta.ms}`);
