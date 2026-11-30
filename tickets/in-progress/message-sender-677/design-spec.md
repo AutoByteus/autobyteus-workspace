@@ -3,7 +3,7 @@
 ## Basis
 
 - SR-003 (the founder: a one-time migration replaces the read-time rules; backups removed automatically). SR-002 (AR-002: the post function carries the observer to Team and Org members; AR-003: the pending input state carries the peer sender; N-1, N-2). SR-001. Requirements approved within the direction.
-- Authorities read: architecture-design, design-principles (11, 13, 15, 17), `DESIGN.md` (rules 9, 10, 11), the data migration guideline (no migration: read-time rule), 674 and 646 designs.
+- Authorities read: architecture-design, design-principles (11, 13, 15, 17), `DESIGN.md` (rules 9, 10, 11), the data migration guideline (a registered one-time migration, SR-003), 674 and 646 designs.
 
 ## Data Contract (Principle 17)
 
@@ -21,8 +21,8 @@
 
 ## Task Size And Architectural Risk
 
-- Size: `Large`. Server: input marking on two delivery paths, notice publication, memory recording (native and external), the member adapter, replay with the read-time rules, contracts. Web: rows and labels, desktop and phone.
-- Risk: `High`. It changes how inputs are recorded and streamed on every runtime and stream kind, with a contract field and a read-time interpretation of stored data.
+- Size: `Large`. Server: input marking on two delivery paths, notice publication, memory recording (native and external), the member adapter, the one-time migration of stored runs, contracts. Web: rows and labels, desktop and phone.
+- Risk: `High`. It changes how inputs are recorded and streamed on every runtime and stream kind, with contract fields and a one-time migration of stored traces (backups removed after each file verifies).
 - Escalation trigger: a runtime records its input outside the two recording paths named; a stream kind gets no notice once the packet is forwarded.
 
 ## Design
