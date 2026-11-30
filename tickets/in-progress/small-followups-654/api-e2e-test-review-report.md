@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 1
+- Review Round: 2 (round 1: CRR-003, Fail; round 2: CRR-004)
 - Trigger: `/api_e2e_engineer`, API/E2E round 1 Pass (API-REV-001, 93%); test commits `d7bd55d7af`, `41baa7e362`; documents and evidence `12efaf8c51`
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (SR-001)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: IR-002
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (CRR-002 Pass)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-003`
+- Current Code Review Revision ID: `CRR-004`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md)
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-001)
@@ -71,13 +71,21 @@ No `src/` change since `06e8f976c1`: `git diff 06e8f976c1..41baa7e362` touches o
 - **FU-008** (`languageDetector.spec.ts`'s Monaco import under load): untouched by this branch. Confirmed.
 - FU-003 and FU-006: unchanged.
 
+## Round 2 — Recheck (API-REV-002, test fix `a8c3a42abb`)
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-654-T01 | Resolved | Each RF-01 part's text, without the note and its newline, is checked with `toBeLessThanOrEqual(2 * 1024 * 1024)`. The copied `modelListRequests`/`modelListDelayMs`, their GET-handler lines and the "RUN-03/04" comment are gone; `wait` stays, as the harness uses it. Re-run with `env -i` and a real-path HOME: `Tests 1 passed (1)`. The parts without the note are 2,097,069 and 2,097,101 bytes, ≤ 2,097,152 (`API-01-read-file-rf-01-crr003.log`, `API-01-RF-01-crr003.json`) |
+| CR-654-T02 | Resolved | MSP-124's temp prefix is `msp124-`; `node --check` passes |
+
+The diff `cce22c91bc..04764b0724` outside the ticket folder touches exactly these two test files (2 insertions, 7 deletions). No source change.
+
 ## Latest Authoritative Result
 
-- Result: `Fail` (Local Fix, test code)
+- Result: `Pass` (round 2)
 - Changed durable test paths reviewed: the five above
-- Unresolved finding IDs: CR-654-T01, CR-654-T02
-- Recommended Recipient: `api_e2e_engineer`
+- Unresolved finding IDs: none
+- Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Both fixes are small and only in test files this ticket adds or edits.
-  - After them, RF-01 re-runs, and this review rechecks the two items.
-  - Everything else passes; the source is unchanged.
+  - Delivery condition: P's layout switch and the layout not chosen are removed after the founder's DEC-002.
+  - Follow-ups to send: FU-002, FU-003 (urgent), FU-005, FU-006, FU-007, FU-008.

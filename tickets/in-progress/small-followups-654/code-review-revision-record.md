@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-001 from `/implementation_engineer` | N/A | Fail (Local Fix; 9.3/10) | CR-654-01, CR-654-02, CR-654-03, CR-654-04 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-002 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-654-01…04 resolved |
 | CRR-003 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review, API-REV-001 from `/api_e2e_engineer` | Pass | Fail (Local Fix, test code) | CR-654-T01, CR-654-T02 |
+| CRR-004 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review round 2, API-REV-002 from `/api_e2e_engineer` | Fail | Pass | CR-654-T01, CR-654-T02 resolved |
 
 ## Revision Entries
 
@@ -109,3 +110,37 @@ None (no prior test-review finding)
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: FU-003 (urgent), FU-006, FU-007, FU-008; P awaits DEC-002
+
+### CRR-004 — Test-code recheck (API-REV-002)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 2)
+- Review entry point and round: post-API/E2E durable test-code review, round 2
+- Review scope: `N/A` (test review; the recheck of the two findings)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-002; test fix `a8c3a42abb`, documents `04764b0724`
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - RF-01 asserts the exact 2 MiB cap; the copied unused fields and comment are removed; it re-ran and passed.
+  - MSP-124's temp prefix is fixed.
+  - No other change.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-654-T01 | Open | Resolved | `a8c3a42abb`; API-REV-002 | Exact `≤ 2 * 1024 * 1024`; fields and comment gone; `Tests 1 passed (1)`; parts without the note 2,097,069 and 2,097,101 bytes |
+| CR-654-T02 | Open | Resolved | `a8c3a42abb` | `msp124-`; `node --check` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - P awaits DEC-002;
+  - FU-003 (urgent), FU-006, FU-007;
+  - H2's real commit window not driven end to end.
