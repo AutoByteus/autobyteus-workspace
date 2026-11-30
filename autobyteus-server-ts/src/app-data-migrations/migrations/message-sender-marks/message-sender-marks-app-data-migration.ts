@@ -105,7 +105,11 @@ export class MessageSenderMarksMigration implements AppDataMigrationDefinition {
     }
     // Every converted file verified and its copy was deleted; a copy left by an interrupted attempt is of a file now
     // current. Only a copy whose restore failed is kept (it is that file's original).
-    if (keptBackups === 0) await fs.rm(this.backupRoot, { recursive: true, force: true });
+    if (keptBackups === 0) {
+      await fs.rm(this.backupRoot, { recursive: true, force: true });
+      // The shared backups folder goes too when no other migration keeps anything in it.
+      await fs.rmdir(path.dirname(this.backupRoot)).catch(() => undefined);
+    }
     const status = failed > 0 ? "FAILED" : unparseableCount > 0 ? "SUCCEEDED_WITH_WARNINGS" : "SUCCEEDED";
     console.info(`${this.id}: ${scanned} trace file(s) scanned, ${migrated} converted (${packets} work packet(s), ${peerMessages} peer owner message(s)), ${failed} failed.`);
     return {
@@ -117,7 +121,7 @@ export class MessageSenderMarksMigration implements AppDataMigrationDefinition {
 
   private async convertFile(filePath: string): Promise<FileOutcome> {
     const original = await fs.readFile(filePath);
-    const conversion = classifyTraceFile(original.toString("utf8"));
+    const conversion = classifyTraceFile(original);
     if (conversion.kind !== "converted") return conversion;
     const backupPath = path.join(this.backupRoot, "memory", path.relative(this.memoryDir, filePath));
     await fs.mkdir(path.dirname(backupPath), { recursive: true });

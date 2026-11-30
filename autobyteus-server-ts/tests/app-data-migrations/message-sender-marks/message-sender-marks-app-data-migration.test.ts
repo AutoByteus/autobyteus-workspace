@@ -92,8 +92,9 @@ describe("20261130_message_sender_marks", () => {
     }
     // Memory Sync's mirror is the other node's to convert.
     expect(read(IMPORTED)).toBe(fixture("native-conversation.jsonl"));
-    // Every copy was deleted once its file verified, and the folder is gone.
+    // Every copy was deleted once its file verified, and the folder is gone (the shared one too, left empty).
     expect(fs.existsSync(backups())).toBe(false);
+    expect(fs.existsSync(path.dirname(backups()))).toBe(false);
   });
 
   it("a second attempt finds every file current and changes nothing (no backup, no rewrite)", async () => {

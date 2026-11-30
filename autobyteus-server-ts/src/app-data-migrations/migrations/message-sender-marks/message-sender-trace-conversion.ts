@@ -45,7 +45,6 @@ const peerOwnerNodeToAdd = (record: TraceRecord): string | null => record.trace_
  * converted trace is no longer recognized (its type changed, or it has its node), so a retry finds the file current.
  */
 export const convertTraceFile = (text: string): TraceFileConversion => {
-  if (!SENDER_SHAPE_MARKERS.some((marker) => text.includes(marker))) return { kind: "current" };
   const lines = text.split("\n");
   let packets = 0, peerMessages = 0;
   const next = lines.map((line, index) => {
@@ -66,10 +65,14 @@ class UnparseableTraceLine extends Error {
   constructor(readonly lineNumber: number) { super(`line ${lineNumber} is not a JSON object`); }
 }
 
-/** `convertTraceFile`, with an unparseable file as its own outcome. */
-export const classifyTraceFile = (text: string): TraceFileConversion => {
+/** Whether a file's bytes can hold a released shape at all (the byte pre-check: most files are read, never decoded). */
+export const mayHoldSenderShapes = (bytes: Buffer): boolean => SENDER_SHAPE_MARKERS.some((marker) => bytes.includes(marker));
+
+/** `convertTraceFile` of a file's bytes, with an unparseable file as its own outcome. */
+export const classifyTraceFile = (bytes: Buffer): TraceFileConversion => {
+  if (!mayHoldSenderShapes(bytes)) return { kind: "current" };
   try {
-    return convertTraceFile(text);
+    return convertTraceFile(bytes.toString("utf8"));
   } catch (error) {
     if (error instanceof UnparseableTraceLine) return { kind: "unparseable", reason: error.message };
     throw error;
