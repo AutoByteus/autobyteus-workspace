@@ -38,8 +38,9 @@ export const createCollaboratorAdmission = (
     policy: new CollaboratorCandidatePolicy(catalog),
     entries: new CollaboratorEntryBuilder(catalog),
     launches: new CollaboratorLaunchResolver({
-      usability: new LaunchUsabilityCheck({ availability: runtimeAvailability, validator: modelSelectionValidator, exhaustion: PROCESS_RUNTIME_EXHAUSTION }),
+      usability: new LaunchUsabilityCheck({ availability: runtimeAvailability, validator: modelSelectionValidator }),
       router: modelRouter,
+      exhaustion: PROCESS_RUNTIME_EXHAUSTION,
       fallback: PROCESS_FALLBACK_LAUNCH,
     }),
   });

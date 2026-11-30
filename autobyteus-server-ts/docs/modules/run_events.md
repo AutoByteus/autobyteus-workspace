@@ -6,7 +6,10 @@ The node's stream of moments in agent runs that other parts react to or learn
 from (autobyteus-646). It is not a copy of a run's traces. The first kind is
 `usage_limit_reached`: a run's turn failed because its runtime reached a usage
 limit. Two listeners act on it. The exhaustion view remembers which models are
-used up. The switch listener moves the run to another runtime.
+used up. The switch listener moves the run to another runtime. All of it runs
+only while Model Routing is on (`AUTOBYTEUS_MODEL_ROUTING_ENABLED`, the one
+switch, autobyteus-675); off, a usage limit is only the run's error, as before
+autobyteus-646.
 
 Out of scope:
 - how the fallback is chosen and the switch records ([Model Routing](./model_routing.md#runtime-switch-on-a-usage-limit));
@@ -56,6 +59,7 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
 - `src/run-events/detectors/usage-limit-detector.ts`: `UsageLimitDetector` (DS-001), a run-lifecycle observer in `AgentRunPlatformNotices`' fan-out. It hands over no notice and is runtime-agnostic.
   - Which runs: every run that a collaboration root holds (`placeOf` not null). Application- and system-owned runs, the Model Router's own included, are skipped.
   - What it acts on: a terminal `ERROR` with `error_kind: "usage_limit"`, or an `ERROR_CLASSIFIED` with it.
+  - Only while Model Routing is on (`readModelRoutingEnabled`, read at each usage limit); off it logs one line and publishes nothing, so nothing is remembered or switched (autobyteus-675 W1).
   - At most one event per (run, turn); one without a turn ID is keyed by the second.
   - Scope and reset come from the availability service (one runtime): `blockedModels` is the failed model plus the runtime's models blocked now; `resetAt` is the failed model's `blocked.until`. When that read fails: the failed model only, no reset (1 h).
   - The listener inside the run's dispatch queue only records the facts. The read and the publish run detached.
@@ -63,9 +67,9 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
   - A model is exhausted while an event lists it and its `resetAt` (or `at` + 1 h) has not passed.
   - `load()` reads the events still in force at startup, from up to 31 days back.
   - It is subscribed first, so later listeners see the new state.
-  - It is read by delegation's launch check (`launch-preferences/launch-fallback-ports.ts`) and by the fallback candidates.
+  - It is read by delegation's launch check (`launch-preferences/launch-fallback-ports.ts`), only while Model Routing is on for that delegation, and by the fallback candidates.
 - `src/run-events/listeners/usage-limit-switch-listener.ts`: `UsageLimitSwitchListener` (DS-003).
-  - It reads `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED` at each event, and skips a run that is no longer live.
+  - It reads the Model Routing switch at each event (it may have been turned off since the event), and skips a run that is no longer live.
   - It chooses (`FallbackChooser`), then has the run's root switch it (`RunRuntimeSwitcher`, `agent-collaboration/execution/services/run-runtime-switcher.ts`), with the failed launch as `from`.
   - A root that finds the agent still in its turn is asked once more after the run's next idle status.
   - Every outcome is recorded (C-2), except `already_switched`.
@@ -108,7 +112,7 @@ The automatic switch is its own operation, never the person's Settings Save; its
 - `tests/unit/run-events/`: hub and log retention, exhaustion view, detector, switch listener.
 - `tests/unit/agent-execution/backends/shared/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/standalone-automatic-runtime-switch.test.ts`.
 - `tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts`, `tests/unit/services/agent-streaming/agent-stream-sequence.test.ts` (AR-012).
-- Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-01 … UL-09, `RUN_USAGE_LIMIT_SWITCH_E2E=1`) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (ULP-01, `RUN_USAGE_LIMIT_PEER_E2E=1`).
+- Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-01 … UL-14, `RUN_USAGE_LIMIT_SWITCH_E2E=1`; Model Routing on with no router set, off in UL-07/UL-13, the router answering in UL-03 and timing out in UL-14) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (ULP-01, `RUN_USAGE_LIMIT_PEER_E2E=1`).
 - `tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts` (`error_kind`).
 - `tests/unit/agent-execution/runtime-switch-cause.test.ts`.
 - The roots' switch: `tests/unit/standalone-agent-run-root/standalone-root-runtime-switch.test.ts`, `tests/unit/agent-team-execution/team-member-runtime-switch.test.ts`.

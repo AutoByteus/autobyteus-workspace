@@ -213,7 +213,6 @@
     "SetSearchConfig": "settings",
     "SetUpdateCheckInterval": "settings",
     "SetUpdateChecksEnabled": "settings",
-    "SetUsageLimitSwitchEnabled": "settings",
     "StartAgentRuntimeSignIn": "settings",
     "StartMemoryIndexing": "memory",
     "StartMemorySync": "memory",

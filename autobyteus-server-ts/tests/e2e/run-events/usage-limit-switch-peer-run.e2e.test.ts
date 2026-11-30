@@ -11,6 +11,8 @@
  * to another shared worker on beta whose default is that model and which has no history there; a run another node starts
  * has no inherited launch, so the copy starts on beta's node fallback (its most-used usable launch, AutoByteus), recorded
  * as `node_fallback`, with no Codex turn, and alpha's result names the choice.
+ * Beta has Model Routing on with no router set (autobyteus-675: the one switch turns usage-limit switching on; no router
+ * set, so history and the node choose).
  *
  * Gate: RUN_USAGE_LIMIT_PEER_E2E=1. Prerequisite: `pnpm -C autobyteus-server-ts build`. No credentials. About 1 minute.
  * Run (in autobyteus-server-ts):
@@ -152,6 +154,8 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
         CODEX_FAKE_LOG: path.join(betaRoot, "codex-turns.jsonl"), CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: resetAt }, model.origin),
     ]);
     for (const node of [alpha, beta]) await node.gql("mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}");
+    // autobyteus-675: switching at a usage limit is Model Routing's job; no router is set, so history and the node choose.
+    expect((await beta.gql("mutation{setModelRoutingEnabled(enabled:true)}")).setModelRoutingEnabled).toMatchObject({ enabled: true, active: false, reasonCode: "ROUTER_NOT_SET" });
     expect(await pairNodes({ inviter: (q, v) => beta!.gql(q, v), accepter: (q, v) => alpha!.gql(q, v), inviterName: "beta", accepterName: "alpha" }))
       .toMatchObject({ name: "beta", paired: true });
 

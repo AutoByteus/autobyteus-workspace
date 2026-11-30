@@ -35,7 +35,7 @@ describe("LaunchUsabilityCheck canonical launches", () => {
       ],
       context,
       inherited: inheritedLaunch({ reasoning_effort: "high", thinking_display: "summarized" }),
-      facts: null,
+      facts: null, exhaustion: null,
     });
     expect(result.verdicts).toEqual([
       { usable: true, launch: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "opus",
@@ -51,7 +51,7 @@ describe("LaunchUsabilityCheck canonical launches", () => {
       candidates: [{ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "opus", llmConfig: { reasoning_effort: "ultra", thinking_display: "omitted" } }],
       context,
       inherited: inheritedLaunch({ reasoning_effort: "ultra" }),
-      facts: null,
+      facts: null, exhaustion: null,
     });
     expect(result.verdicts).toEqual([{ usable: false, reason: "model_settings_invalid",
       detail: "Its model settings are invalid: Value is not one of the supported options." }]);
@@ -60,7 +60,7 @@ describe("LaunchUsabilityCheck canonical launches", () => {
   });
 
   it("reports no inherited verdict when there is no inherited launch", async () => {
-    const result = await setup().check({ candidates: [], context, inherited: null, facts: null });
+    const result = await setup().check({ candidates: [], context, inherited: null, facts: null, exhaustion: null });
     expect(result).toEqual({ verdicts: [], inherited: null });
   });
 });

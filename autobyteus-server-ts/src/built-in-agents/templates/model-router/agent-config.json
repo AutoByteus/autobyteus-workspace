@@ -3,6 +3,7 @@
   "toolNames": [
     "list_available_agent_runtimes",
     "submit_launch_choices",
+    "submit_runtime_switch",
     "search_web",
     "read_url",
     "read_file",
