@@ -307,7 +307,7 @@ docker run -d \
   autobyteus/autobyteus-server:latest
 ```
 
-This direct command is intentionally not the primary no-clone path because it has fixed ports and no multi-node state management. It publishes the port on every address; use `-p 127.0.0.1:8001:8000` to keep the node on this computer. Get a setup code with `docker exec autobyteus-server node /opt/autobyteus/server-package/dist/node-access-cli.js setup-code --data-dir /home/autobyteus/data`.
+This direct command is intentionally not the primary no-clone path because it has fixed ports and no multi-node state management. It publishes the port on every address; use `-p 127.0.0.1:8001:8000` to keep the node on this computer. Get an access code with `docker exec autobyteus-server node /opt/autobyteus/server-package/dist/node-access-cli.js access-code --data-dir /home/autobyteus/data --address <host>:<port>`, where `<host>:<port>` is the address another computer reaches the published port at (`127.0.0.1:8001` for this computer only): inside a container the node has no address of its own.
 
 ## Compaction Runtime Settings
 

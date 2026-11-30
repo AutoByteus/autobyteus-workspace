@@ -23,7 +23,7 @@ model introduces.
 
 - **Credential**: the secret a client presents to a node; the node keeps only
   its hash (a peer proves itself with a signature instead, NA-9). One word for every kind; the
-  UI says "setup code" and "pair", never a second word for the same thing.
+  UI says "access code" (the setup code travels inside it, autobyteus-661) and "pair", never a second word for the same thing.
 - **Credential kinds**:
   - **Owner credential** (`own_…`): a desktop's, one per desktop per node; full
     authority over the node. The **launch credential** is the owner credential
@@ -97,7 +97,7 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-01 | Desktop app, its own node, this computer | Launch credential (attached by the app) | Any screen: runs, files, HTML preview, applications, terminal, node desktop | Works; no step |
 | NAS-02 | Desktop app, a Docker node on this computer, not yet connected | None | Any | 401 `NODE_CREDENTIAL_REQUIRED`; Nodes page shows "Needs connecting" |
 | NAS-03 | Owner connects that Docker node | Access code from `autobyteus-docker access-code <node>` (its setup code inside) | Setup exchange, then any | Owner credential issued; everything works, node update included |
-| NAS-04 | Second desktop connects a node | Setup code created by an existing owner desktop | Setup exchange | Owner credential issued for that desktop |
+| NAS-04 | Second desktop connects a node | Access code created by an existing owner desktop (Create access code; its setup code inside) | Setup exchange | Owner credential issued for that desktop |
 | NAS-05 | Phone over Tailscale (tailnet address or Tailscale Serve) | Phone credential | Phone screens | Works |
 | NAS-06 | Phone on home Wi-Fi the owner allowed | Phone credential | Phone screens | Works |
 | NAS-07 | Phone on a café Wi-Fi (not allowed) | Phone credential | Any | 403 `NODE_NETWORK_REFUSED`; the credential is never checked |
@@ -126,8 +126,8 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-30 | Desktop updated, nodes and peers not yet connected or paired | — | Any | NAS-01 and phones work; others "Needs connecting" / "Pair again"; nothing served without a credential |
 | NAS-31 | An agent's terminal or runtime on the desktop's own node | — | `env` / reading its environment | No credential of any kind is present |
 | NAS-32 | Owner lost the desktop's credential store (reinstall) | Access code from `autobyteus-docker access-code <node>` (or the CLI `access-code`) on the node's computer | Setup exchange (the setup code inside) | Connected again; the node still has owners from before |
-| NAS-33 | The only owner pressed "Disconnect" | Setup code as in NAS-32 | Setup exchange | Connected again |
-| NAS-34 | Docker node created before this model, after an in-place update | — | A request from the local Wi-Fi | Answered only by exempt endpoints (NA-1) until `autobyteus-docker setup-code <node>`, `start` or `upgrade` recreates the container; then refused by the host (NAS-27) |
+| NAS-33 | The only owner pressed "Disconnect" | Access code as in NAS-32 | Setup exchange | Connected again |
+| NAS-34 | Docker node created before this model, after an in-place update | — | A request from the local Wi-Fi | Answered only by exempt endpoints (NA-1) until `autobyteus-docker access-code <node>`, `start` or `upgrade` recreates the container; then refused by the host (NAS-27) |
 | NAS-35 | Desktop reaching a server node on another computer over a local network, after the update | — | Any | 403 `NODE_NETWORK_REFUSED`; Nodes page explains: use its Tailscale address, or list the network in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` there; then NAS-02/NAS-03 |
 | NAS-36 | A captured request from node A to node B, presented to node A | The captured signature | Same request | 401 (the receiver in the signature is B) |
 | NAS-37 | Owner disconnects a desktop, removes a peer, or revokes a phone while it has open WebSockets | — | — | Those sockets close at once with 4403 and the revocation code |
@@ -162,7 +162,7 @@ Status as of autobyteus-437 slice 1 (implementation). Update this table when a c
 | --- | --- | --- |
 | NA-1, NA-2, NA-6, NA-7, NA-13, NA-14 | **Holds** (slice 1) | The gate (`src/api/security/node-access-gate.ts`) decides every request after the Host and Origin rules; route permissions in `node-route-permissions.ts`; refusal codes in `src/node-access/domain/node-access-refusal.ts`. A credential that cannot be checked while its data waits for a migration is answered 503 with that subsystem's code (`NODE_IDENTITY_NOT_MIGRATED`, `MEMORY_SYNC_NOT_MIGRATED`). |
 | NA-3 | **Holds** (slice 1) | Network admission on the client address (`src/node-access/services/network-admission.ts`), with `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. |
-| NA-4 | **Holds** for Docker nodes made or recreated by the launcher (slice 1) | The launcher publishes on `127.0.0.1` and the host's Tailscale address, or every address with `--allow-local-network` (config hash `v10`). A node created by an older launcher keeps its publishing until `setup-code`, `start` or `upgrade` recreates it (NAS-34). |
+| NA-4 | **Holds** for Docker nodes made or recreated by the launcher (slice 1) | The launcher publishes on `127.0.0.1` and the host's Tailscale address, or every address with `--allow-local-network` (config hash `v10`). A node created by an older launcher keeps its publishing until `access-code`, `start` or `upgrade` recreates it (NAS-34). |
 | NA-5 | **Holds** (slice 1; access codes autobyteus-661) | Launch credential (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`, taken by `src/node-access/launch-credential-intake.ts`); access codes (`src/node-access/domain/access-code.ts`, `AccessCodeService`) from the local control socket (`dist/node-access-cli.js access-code`, `autobyteus-docker access-code`) and from an owner desktop (`POST /rest/node-access/access-codes`). |
 | NA-8 | **Holds** (slice 1) | Phone, owner and memory sync credentials are kept hashed; refusal lines carry codes only; an application backend never receives the node credential. The phone apps' media player gets the phone credential per playback, in memory, as a header to the node's origin only (autobyteus-574, autobyteus-642: Android `media/NativeMediaPlayback.kt`, `NodeMediaHttp.kt`; iOS `NodeMediaPlayRequest.swift`, `NodeMediaHTTP.swift`; their tests). |
 | NA-9 | **Holds** (autobyteus-661) | Peers pair with a grant or by Accept (`src/remote-collaboration/pairing/peer-pairing.ts`); requests are signed with the node key (`channel/peer-request-signer.ts`) and checked by `channel/node-key-peer-verifier.ts`. Pairs from before node keys show "Pair again" (migration `20261127_peers_to_node_keys`). The private-network machine check takes the caller from the private-network listener (its own build slice). |

@@ -96,12 +96,9 @@ import { composeUpdateNotifications, type UpdateNotifications } from "./update-n
 import { composeAgentRuntimeStatus, type AgentRuntimeStatusHandle } from "./agent-runtime-status-composition.js";
 import { composeModelRouting } from "./model-routing-composition.js";
 import { composeRunEvents } from "./run-events-composition.js";
-import { composeExtensions } from "./extensions-composition.js";
-import { composePrivateNetwork, currentPrivateNetworkContext, type PrivateNetwork } from "./private-network-composition.js";
+import { composeNodeExtensions } from "./extensions-composition.js";
+import { composePrivateNetwork, type PrivateNetwork } from "./private-network-composition.js";
 import type { ExtensionManager } from "../extensions/services/extension-manager.js";
-import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
-import { thisPlatform } from "../extensions/domain/extension-description.js";
-import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
 
 export type StudioServer = Readonly<{
   fastify: FastifyInstance;
@@ -425,10 +422,7 @@ export const buildStudioServer = async (input: {
       agentDefinitions: hostDefinitionServices.agentDefinitionService });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({ runtimes: agentRuntimeStatus.service });
-    const nodeExtensions = extensions = composeExtensions({
-      dataDir: input.appConfig.getAppDataDir(), platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(),
-      catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch, privateNetwork: currentPrivateNetworkContext,
-    });
+    const nodeExtensions = extensions = composeNodeExtensions(input.appConfig.getAppDataDir());
 
     const app = fastify({
       logger: getFastifyLoggerOptions(input.loggingConfig),

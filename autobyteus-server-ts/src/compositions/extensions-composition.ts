@@ -1,11 +1,14 @@
 import path from "node:path";
+import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
 import { ExtensionCatalog } from "../extensions/catalog/extension-catalog.js";
-import type { ExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
+import { readExtensionCatalogSource, type ExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
+import { thisPlatform } from "../extensions/domain/extension-description.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
 import { ServerPartHost, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
 import { ExtensionManager } from "../extensions/services/extension-manager.js";
 import { ExtensionLog } from "../extensions/storage/extension-log.js";
 import { ExtensionStateStore } from "../extensions/storage/extension-state-store.js";
+import { currentPrivateNetworkContext } from "./private-network-composition.js";
 
 /**
  * Builds the node's Extension Manager with its collaborators (design-spec.md, Dependency Rules). The extensions
@@ -33,3 +36,12 @@ export const composeExtensions = (input: Readonly<{
     isDesktopNode: input.isDesktopNode,
   });
 };
+
+/**
+ * The running node's Extension Manager: this computer's platform, whether it is the desktop app's own node, the
+ * published catalog, and the node's end of the private network (autobyteus-516, autobyteus-661).
+ */
+export const composeNodeExtensions = (dataDir: string): ExtensionManager => composeExtensions({
+  dataDir, platform: thisPlatform(), isDesktopNode: isDesktopEmbeddedNode(),
+  catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch, privateNetwork: currentPrivateNetworkContext,
+});
