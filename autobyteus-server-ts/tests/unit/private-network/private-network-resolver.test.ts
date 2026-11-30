@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PrivateNetworkResolver } from "../../../src/api/graphql/types/private-network.js";
 import { composePrivateNetwork, type PrivateNetwork } from "../../../src/compositions/private-network-composition.js";
 import { testExtensionManager } from "../../helpers/test-extension-manager.js";
+import { PrivateNetworkReachability } from "../../../src/remote-collaboration/channel/private-network-reachability.js";
+import { bindProcessRemoteCollaboration, releaseProcessRemoteCollaboration } from "../../../src/remote-collaboration/remote-collaboration-services.js";
 
 /** autobyteus-661: the visibility switches through GraphQL are owner actions (NA-7); a refusal keeps its code. */
 
@@ -61,8 +63,33 @@ describe.skipIf(process.platform === "win32")("PrivateNetworkResolver", () => {
       remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
     const resolver = new PrivateNetworkResolver();
     await expect(resolver.privateNetwork(context("phone"))).rejects.toMatchObject({ extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
+    // Not joined: no peer is read as possibly blocked (REQ-017).
     await expect(resolver.privateNetwork(context("owner"))).resolves.toEqual({ state: "notSetUp", message: "Private Network is not set up on this node.",
-      machine: null, machines: [] });
+      machine: null, machines: [], possiblyBlocked: [] });
+  });
+
+  it("NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers", async () => {
+    dataDir = fs.mkdtempSync(path.join("/tmp", "pnr-"));
+    composed = await composePrivateNetwork({ dataDir, httpServer: () => http.createServer(), extensions: testExtensionManager(),
+      remoteCollaboration: { peers: { list: async () => [] }, client: { fetchNodeInfo: async () => null } } });
+    const machine = { name: "this-mac", ip: "100.64.0.2", id: "m-a", account: "owner@example.com" };
+    vi.spyOn(composed.role, "overview").mockResolvedValue({ state: "joined", message: "Connected.", machine, machines: [] });
+    // Two peers did not answer while their machines were online; since then one was unpaired and one renamed.
+    const reachability = new PrivateNetworkReachability(async () => true);
+    await reachability.classify({ nodeId: "srv_b", name: "old name", machine: "m-b" }, "timeout");
+    await reachability.classify({ nodeId: "srv_gone", name: "gone", machine: "m-g" }, "timeout");
+    const peers = [
+      { nodeId: "srv_b", name: "linux-box", paired: true, machine: "m-b" },
+      { nodeId: "srv_gone", name: "gone", paired: false, machine: "m-g" },
+    ];
+    const services = { reachability, peers: { list: async () => peers } } as never;
+    bindProcessRemoteCollaboration(services);
+    try {
+      await expect(new PrivateNetworkResolver().privateNetwork(context("owner"))).resolves.toEqual({ state: "joined", message: "Connected.",
+        machine, machines: [], possiblyBlocked: [{ nodeId: "srv_b", name: "linux-box" }] });
+    } finally {
+      releaseProcessRemoteCollaboration(services);
+    }
   });
 });
 
