@@ -186,7 +186,7 @@ const activeTracePageFields = gql`
       occurredAtMs
       visuals {
         ... on EventMonitorUserVisual {
-          kind visualId eventId kindOrdinal text
+          kind visualId eventId kindOrdinal text peerOwnerNode
           attachments { attachmentId fileType fileName locator }
         }
         ... on EventMonitorInterAgentVisual {

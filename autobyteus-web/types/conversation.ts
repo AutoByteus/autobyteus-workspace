@@ -80,6 +80,11 @@ export interface UserMessage extends Message {
   mentionNames?: string[];
   messageId?: string;
   dedupeKey?: string;
+  /**
+   * The peer node whose owner wrote this message into a run of this node (autobyteus-677 REQ-003): its row shows
+   * "Owner of node <name>" and the default icon, never this node's person's picture or "You". Absent for the person's own.
+   */
+  peerOwnerNode?: string;
   promptTokens?: number;
   promptCost?: number;
 }

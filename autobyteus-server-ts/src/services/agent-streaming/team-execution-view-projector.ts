@@ -66,6 +66,7 @@ export const projectSequencedTeamRunEvent = (
         context_file_paths: event.payload.contextFilePaths.map((file) => ({ path: file.path, type: file.type })),
         sender_agent_run_id: event.payload.senderAgentRunId,
         parent_communication_message_id: event.payload.parentCommunicationMessageId,
+        sender_peer_node: event.payload.senderPeerNode,
       } });
     case TeamRunEventSourceType.MEMBERSHIP:
       return null;

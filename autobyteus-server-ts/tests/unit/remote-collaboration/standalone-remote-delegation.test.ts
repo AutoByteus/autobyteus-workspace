@@ -585,7 +585,7 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     expect(sent).toEqual({ accepted: true });
     expect(b.runOf("publisher_r1").posted.at(-1)).toBe('From the owner of node "desktop":\n\nstatus?');
     const posted = b.runOf("publisher_r1").postUserMessage.mock.calls.at(-1)![0] as { metadata: Record<string, unknown> };
-    expect(posted.metadata).toEqual({ input_origin: "user_message", message_id: "m1", dedupe_key: "d1" });
+    expect(posted.metadata).toEqual({ input_origin: "user_message", message_id: "m1", dedupe_key: "d1", peer_owner: { node_name: "desktop" } });
 
     // Stop: B stops the run and ends the observation; A reads it offline, by its run ID.
     await expect(peer.terminate()).resolves.toEqual({ accepted: true });

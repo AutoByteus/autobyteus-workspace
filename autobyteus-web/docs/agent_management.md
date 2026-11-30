@@ -302,6 +302,13 @@ loaded. It is per node ([server contract](../../autobyteus-server-ts/docs/module
   runs (`remoteRunFileNode(runId)` names that node) it gives null: the messages
   there are that node's person's, so they show the icon. Agent runs, Team
   members, Org members and stored runs all render through it.
+- Only the person's own messages show the picture and "You" (autobyteus-677).
+  A message another node's owner wrote into a run of this node carries
+  `peerOwnerNode` (from the live pending entry, a Team or Org member input, a
+  reload and an earlier trace page): `UserMessage.vue` names it "Owner of node
+  <name>" with the default icon. A delegation's work packet is a "New task"
+  notice row, not a user message. In a run another node runs the marks are that
+  node's, so its rows show as before (`peerRun`).
 
 ## Package Refresh Behavior
 

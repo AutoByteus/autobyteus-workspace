@@ -1,4 +1,4 @@
-import { isTaskDelegationSystemTaskNotificationMessage, getTaskDelegationSystemTaskNotificationDisplayContent } from "./task-system-input-presentation.js";
+import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
 import type { AgentPresentationMessage } from "@autobyteus/agent-presentation-contracts";
 import type { CollaborationAgentExecutionEvent } from "../domain/collaboration-agent-execution-event.js";
 import {
@@ -26,12 +26,6 @@ const publish = (event: AgentPresentationEvent): CollaborationAgentPresentationA
 });
 
 /** The only admission boundary from raw collaboration-Agent events to presentation. */
-/** The node's receipt of a member input, epoch ms; now when its receipt time was not recorded. */
-const receivedAtOf = (receivedAt: string | null | undefined): number => {
-  const parsed = receivedAt ? Date.parse(receivedAt) : Number.NaN;
-  return Number.isFinite(parsed) ? parsed : Date.now();
-};
-
 export class CollaborationAgentPresentationEventAdapter {
   private readonly agentRuns: AgentRunPresentationAdapter;
 
@@ -61,18 +55,9 @@ export class CollaborationAgentPresentationEventAdapter {
       return result.kind === "publish" ? publish(result.event) : result;
     }
     if (rawEvent.kind === "member_input") {
-      if (isTaskDelegationSystemTaskNotificationMessage(rawEvent.message)) return publish(Object.freeze({
-        eventType: "SYSTEM_TASK_NOTIFICATION",
-        details: Object.freeze({
-          sender: Object.freeze({ kind: "system" }),
-          content: getTaskDelegationSystemTaskNotificationDisplayContent(rawEvent.message) ?? rawEvent.message.content,
-          // A task input shown as a notice: not a platform notice, it has no notice id (autobyteus-526 R-1).
-          messageId: null,
-        }),
-        statusHint: null,
-        // Shown at the node's receipt of the input (autobyteus-628 D-3).
-        occurredAt: receivedAtOf(rawEvent.receivedAt),
-      }));
+      // autobyteus-677 S-4: an input presented as a notice is not a member's input row; the run publishes its notice
+      // once the input is forwarded (`postAsNotice`), on this stream as on the run's own.
+      if (readPresentAsNotice(rawEvent.message.metadata)) return Object.freeze({ kind: "not_presented" });
       return publish(buildMemberInputPresentationEvent({
         execution, message: rawEvent.message, receivedAt: rawEvent.receivedAt,
       }));

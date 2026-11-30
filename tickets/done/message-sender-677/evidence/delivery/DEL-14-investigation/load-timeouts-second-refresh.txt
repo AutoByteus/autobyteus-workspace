@@ -1,0 +1,43 @@
+# Two timeouts of the second refresh's run (DEL-17), and their reruns (DEL-18)
+
+TESTING.md rule 9: find the cause before classifying. Both failures are `until(...)` timeouts of a wait, in a run the machine shared with other work.
+
+## TF-05 (`tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts`)
+
+- Second-refresh run (merged tree `296c710bf8`), folder `agent-org-runs agent-team-runs run-events`, started at load: 19:24  up 9 days,  5:41, 9 users, load averages: 47.68 55.33 90.77
+- Failure, the same test passed in the first run on `72985c5ec1` (DEL-12):
+```
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts > A Team run follows its Team definition (built server, scripted AGY) > TF-05 (DEC-006): another agent at a busy member's address: the old one finishes, the new one is
+Error: Timed out waiting for tf_reviewer_8b16a4_4dc8e88ed35c48aeb556e6d2f251dd79 is busy
+ ❯ until tests/e2e/helpers/agy-runtime-error-fixture.ts:21:9
+     19|   const deadline = Date.now() + ms;
+     20|   while (Date.now() < deadline) { if (await predicate()) return; await…
+     21|   throw new Error(`Timed out waiting for ${label}`);
+       |         ^
+     22| };
+     23|
+ ❯ tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts:464:5
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+```
+- Rerun on the third-refresh tree (`52ecb32100`), the same folder, load 8.71 17.74 23.43: Test Files  8 passed | 2 skipped (10), Tests  45 passed | 14 skipped (59), TF-05 among them.
+- Cause: the test waits for the busy member's turn (`untilBusy`, `until(...)`) and the swap to commit; under a load of 47 to 90 the wait ran out. Nothing this ticket changes is in the Team's definition-following path.
+
+## `delegated-team-lazy-member-activation` (`tests/e2e/projects/`)
+
+- Second-refresh run, folder `tests/e2e/projects`, started at load: 19:27  up 9 days,  5:44, 9 users, load averages: 49.51 51.62 82.03
+- Failure (the Org scenario of three that run in parallel):
+```
+ FAIL  tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts > Delegated Team copies start only the members that work reaches, in every root (real HTTP/WS/scoped MCP and AGY backend, scripted AGY actor) > in every root, a del
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "org: Error: Timed out waiting for org: lead offline
++     at Module.until (<worktree>/autobyteus-server-ts/tests/e2e/helpers/agy-runtime-error-fixture.ts:21:9)
+```
+- It passed in the first run on `72985c5ec1` (autobyteus-546's Round A had fixed it on the base). Rerun alone on the third-refresh tree (`52ecb32100`, `lazy-alone.txt`): Tests  2 passed | 1 skipped (3), at a load of 12 to 28.
+- Cause: `Timed out waiting for org: lead offline`, the wait for an idle shutdown, in an Org scenario that runs in parallel with two others while the machine was loaded. The case asserts nothing this ticket touches.

@@ -97,7 +97,9 @@ The automatic switch is its own operation, never the person's Settings Save; its
 - **The continue notice** (R-9, R-10): "Continue the task where you left off."
   - It is an ordinary SYSTEM input, so the hand-over preface combines into it on the same turn.
   - It is tagged `present_as_notice` (autobyteus-ts), so memory records it as a notice from `system.usage_limit`, never as a user message.
-  - The run publishes that notice once it is forwarded.
+  - The run publishes that notice once it is forwarded, through `presentAsNoticePostOptions`
+    (`agent-execution/input/post-as-notice.ts`), the one "show the notice once forwarded" of every input presented as a notice
+    (a delegation's work packet uses it too, autobyteus-677), with the input's own `message_id` and the turn it went into.
   - The failed input is not sent again; the hand-over's work journal carries it.
 - An error is a live row only, as for every run. After a switch to AutoByteus the reloaded conversation shows the switch's marker and no second row for the hand-over preface: native ingest no longer stores the preface as a notice, and the replay leaves out one an older run stored (autobyteus-654 I1; it was FU-646-02).
 

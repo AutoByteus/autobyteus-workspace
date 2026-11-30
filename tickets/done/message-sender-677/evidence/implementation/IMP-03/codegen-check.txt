@@ -1,0 +1,8 @@
+# pnpm -C autobyteus-web codegen:check
+# env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30
+[SUCCESS] Load GraphQL documents
+[STARTED] Generate
+[SUCCESS] Generate
+[SUCCESS] Generate to <tmp>/codegen-local-NUWeEC/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.

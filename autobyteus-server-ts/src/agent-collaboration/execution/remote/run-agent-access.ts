@@ -1,3 +1,4 @@
+import { peerOwnerMetadata } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import type { AgentPresentationMessage, RemoteAgentStatus } from "@autobyteus/agent-presentation-contracts";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { RUN_NOT_ACTIVE, type AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
@@ -48,7 +49,8 @@ export const remoteOwnerUserMessage = (
 ): AgentInputUserMessage => AgentInputUserMessage.fromDict({
   content: `From the owner of node "${owner.nodeName}":\n\n${command.content}`,
   context_files: null,
-  metadata: { input_origin: "user_message", message_id: command.messageId, dedupe_key: command.dedupeKey },
+  // The owner is a person of another node (autobyteus-677 S-5): rows show "Owner of node <name>", never "You".
+  metadata: { input_origin: "user_message", message_id: command.messageId, dedupe_key: command.dedupeKey, ...peerOwnerMetadata({ nodeName: owner.nodeName }) },
 });
 
 const pathRefusal = (code: string, message: string): AgentOperationResult => Object.freeze({ accepted: false, code, message });

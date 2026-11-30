@@ -1,0 +1,126 @@
+{
+  "agentDelegation": {
+    "childRunId": "ms_writer_09d7da_f312210d04b846ab9de0ba72dd932cc7",
+    "trace": {
+      "id": "rt_1796045450022_turn_0001_system_task_notification",
+      "ts": 1796045450.022,
+      "turn_id": "turn_0001",
+      "seq": 1,
+      "trace_type": "system_task_notification",
+      "content": "You have a new task from the agent with sender address \"/ms_lead_09d7da\" and sender run id \"ms_lead_09d7da_3f88f390eaab4068b8f6f9baa1673479\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).\n\nDescription:\nDraft the plan. MS-PACKET-AGENT",
+      "source_event": "LLMUserMessageReadyEvent",
+      "sender_id": "system.task_delegation",
+      "message_id": "219716d9-0aa9-4e99-a2da-7e502d2748ca"
+    },
+    "readBack": [
+      {
+        "kind": "system_task_notification",
+        "role": null,
+        "senderId": "system.task_delegation"
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "senderId": null
+      }
+    ]
+  },
+  "teamDelegation": {
+    "teamRunId": "ms_crew_fdd766_57b5679658b3472c81ba5846c4e9a3f5",
+    "coordinatorRunId": "ms_coordinator_fdd766_cb3efa8a1f5c4717ba23fcd273029ebd",
+    "readBack": [
+      {
+        "kind": "system_task_notification",
+        "role": null,
+        "senderId": "system.task_delegation"
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "senderId": null
+      }
+    ]
+  },
+  "peerOwner": {
+    "betaRunId": "ms_beta_agent_0fe6b1_642cfdfb98d7422a9ae9f296d93f5806",
+    "betaTeamRunId": "ms_beta_crew_0fe6b1_ca14f43e648b49379b3d5f2898947b4c",
+    "pendingEntry": {
+      "sequence": 2,
+      "message_id": "e2e-a6a7b0a3-8507-43b9-b65b-21e74e51dc75",
+      "dedupe_key": "agent_run_input:e2e:e2e-a6a7b0a3-8507-43b9-b65b-21e74e51dc75",
+      "turn_id": null,
+      "state": "queued",
+      "content": "From the owner of node \"alpha\":\n\nstatus? MS-OWNER-RUN",
+      "sender_type": "user",
+      "sender_peer_node": "alpha",
+      "file_attachments": [],
+      "accepted_at": "2026-11-30T13:31:01.185Z"
+    },
+    "memberInputs": [
+      [
+        "From the owner of node \"alpha\"",
+        "alpha"
+      ]
+    ],
+    "runReadBack": [
+      {
+        "kind": "system_task_notification",
+        "role": null,
+        "senderId": "system.task_delegation",
+        "peerOwnerNode": null
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "senderId": null,
+        "peerOwnerNode": null
+      },
+      {
+        "kind": "message",
+        "role": "user",
+        "senderId": null,
+        "peerOwnerNode": "alpha"
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "senderId": null,
+        "peerOwnerNode": null
+      }
+    ]
+  },
+  "startupMigration": {
+    "runId": "ms_stored_4bc710_0f0dcf99576e430b8a96f7a81913b361",
+    "ledger": {
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    "records": [
+      {
+        "trace_type": "system_task_notification",
+        "sender_id": "system.task_delegation",
+        "peer_owner_node": null
+      },
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null
+      },
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null
+      },
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": "studio"
+      },
+      {
+        "trace_type": "user",
+        "sender_id": "lead_run_1",
+        "peer_owner_node": null
+      }
+    ]
+  }
+}

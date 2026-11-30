@@ -1,3 +1,4 @@
+import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import type { AgentPendingInputDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentActiveTurn } from "../events/processors/lifecycle-status/agent-turn-lifecycle-state.js";
@@ -367,6 +368,8 @@ export class AgentRunInputAdmissionState {
       turn_id: entry.associatedTurnId ?? entry.observedTurnId,
       state: entry.heldTurnId ? "held" : entry.state === "forwarded" ? "forwarded" : "queued",
       content: entry.message.content, sender_type: entry.message.senderType as AgentPendingInputDto["sender_type"],
+      // autobyteus-677 S-7: another node's owner wrote it; the window never shows it as its own person's.
+      sender_peer_node: readPeerOwnerNode(entry.message.metadata),
       file_attachments: (entry.message.recordingFileAttachments ?? entry.message.contextFiles ?? []).map(file => ({
         uri: file.uri, file_type: file.fileType, file_name: file.fileName,
       })),

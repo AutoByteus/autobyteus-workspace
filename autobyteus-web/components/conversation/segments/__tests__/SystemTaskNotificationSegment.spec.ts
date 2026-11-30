@@ -166,6 +166,27 @@ describe('SystemTaskNotificationSegment', () => {
     }
   });
 
+  it('labels a delegation\'s work packet "New task" by its sender, live or read back, in both languages, and shows it as written (autobyteus-677 W-1)', async () => {
+    const packet = [
+      'You have a new task from the agent with sender address "/lead" and sender run id "lead_run_1".',
+      'When you finish, or need something you can\'t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).',
+      '', 'Description:', 'Draft the plan.',
+    ].join('\n');
+    const wrapper = mountSegment(packet, 'system.task_delegation');
+    expect(wrapper.get('[data-testid="system-task-notification-label"]').text()).toBe('New task');
+    expect(wrapper.text()).toContain('Draft the plan.');
+    expect(wrapper.text()).not.toContain('You'.concat(' avatar'));
+    const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment.newTask';
+    expect(enCatalog[key]).toBe('New task');
+    expect(zhCatalog[key]).toBe('新任务');
+    await localizationRuntime.setPreference('zh-CN');
+    try {
+      expect(mountSegment(packet, 'system.task_delegation').get('[data-testid="system-task-notification-label"]').text()).toBe('新任务');
+    } finally {
+      await localizationRuntime.setPreference('en');
+    }
+  });
+
   it('labels the tool list notice in both locales', () => {
     const key = 'workspace.components.conversation.segments.SystemTaskNotificationSegment.toolsUpdated';
     expect(enCatalog[key]).toBe('Tools updated');

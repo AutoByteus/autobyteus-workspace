@@ -1,8 +1,11 @@
-import { markTaskDelegationSystemTaskNotificationMetadata } from "../events/task-system-input-presentation.js";
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
+import { presentAsNoticeMetadata } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
+import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
+import { TASK_DELEGATION_NOTICE_SENDER_ID } from "../../../agent-execution/domain/system-task-notification-senders.js";
 import type { CollaborationMemberExecutionIdentity } from "../domain/root-execution-identity.js";
 import { getAgentTeamAddressBasename } from "../../domain/agent-team-address.js";
 import type { ExactAgentMessageInput } from "../services/active-collaboration-root-directory.js";
@@ -79,9 +82,17 @@ export const buildTaskWorkText = (input: {
   return [from, reply, "", ...taskBodyLines(input.task, input.description, input.comments ?? [], input.referenceFiles)].join("\n");
 };
 
-/** The child's first message: the delegated work as a system Task notification. */
+/**
+ * The child's first message: the delegated work, which its agent reads, presented to the person as a "New task" notice
+ * (autobyteus-677 S-1), never as their own message. It has its own id: its notice's and its recorded trace's. Post it
+ * with `postAsNotice`, which shows the notice once it is forwarded.
+ */
 export const buildTaskAssigneeWorkPacket = (input: Parameters<typeof buildTaskWorkText>[0]): AgentInputUserMessage =>
-  new AgentInputUserMessage(buildTaskWorkText(input), SenderType.SYSTEM, null, markTaskDelegationSystemTaskNotificationMetadata({}));
+  new AgentInputUserMessage(buildTaskWorkText(input), SenderType.SYSTEM, null, {
+    message_id: randomUUID(),
+    [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
+    ...presentAsNoticeMetadata({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID }),
+  });
 
 /** A task agent may hold several Tasks: its other open ones are named, and its reports should name the Task they are about. */
 const otherOpenTasksSentence = (others: readonly string[]): string => others.length === 0

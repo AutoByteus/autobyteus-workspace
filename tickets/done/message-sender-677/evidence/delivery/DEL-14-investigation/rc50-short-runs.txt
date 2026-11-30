@@ -1,0 +1,9 @@
+RC-50 in short subset runs: vitest -t "RC-0[3-8] |RC-47 |RC-50 " on remote-delegation-two-server.e2e.test.ts (the subset runs RC-03, RC-06, RC-07 and RC-50 to completion;
+RC-04, RC-05, RC-08 and RC-47 fail in this subset for lack of the tests they depend on (a subset artifact, not a finding): the file's tests share state).
+
+branch run 1:      ✓ RC-50
+branch run 2:      ✓ RC-50
+branch run 3:      ✓ RC-50
+base run 1:      ✓ RC-50
+base run 2:      ✓ RC-50
+base run 3:      ✓ RC-50

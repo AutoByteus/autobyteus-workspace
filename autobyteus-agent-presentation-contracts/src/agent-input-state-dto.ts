@@ -20,6 +20,8 @@ export const agentPendingInputSchema = z.object({
   dedupe_key: nullableNonEmptyStringSchema, turn_id: nullableNonEmptyStringSchema,
   state: z.enum(["queued", "held", "forwarded"]), content: z.string(),
   sender_type: z.enum(["user", "agent", "system"]),
+  /** The peer node whose owner wrote this input (autobyteus-677 S-7); null or absent for this node's person. */
+  sender_peer_node: nullableNonEmptyStringSchema.optional(),
   file_attachments: z.array(z.object({ uri: nonEmptyStringSchema, file_type: nonEmptyStringSchema, file_name: z.string().nullable() }).strict()),
   /** When the run's node admitted the input (autobyteus-628 D-3): the time of the user message the app shows for it. */
   accepted_at: serverTimeSchema,

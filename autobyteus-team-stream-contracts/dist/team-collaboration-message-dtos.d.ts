@@ -71,6 +71,7 @@ export declare const teamMemberInputMessagePayloadSchema: z.ZodObject<{
     }, z.core.$strict>>;
     sender_agent_run_id: z.ZodNullable<z.ZodString>;
     parent_communication_message_id: z.ZodNullable<z.ZodString>;
+    sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
 }, z.core.$strict>;
 export type TeamCommunicationMessageDto = Readonly<z.infer<typeof teamCommunicationMessageDtoSchema>>;
 export type TeamCommunicationMessagePayload = Readonly<z.infer<typeof teamCommunicationMessagePayloadSchema>>;

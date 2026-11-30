@@ -61,3 +61,10 @@ export const RUNTIME_HANDOVER_NOTICE_SENDER_ID = "system.runtime_handover";
  * records it in the run's conversation.
  */
 export const USAGE_LIMIT_NOTICE_SENDER_ID = "system.usage_limit";
+
+/**
+ * `sender_id` of a delegation's work packet, shown as the delegated run's first notice ("New task", autobyteus-677
+ * REQ-002) instead of a message from the person. Shared by the packet's builder, which tags it, and agent memory, which
+ * records it.
+ */
+export const TASK_DELEGATION_NOTICE_SENDER_ID = "system.task_delegation";

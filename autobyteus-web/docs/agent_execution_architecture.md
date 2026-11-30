@@ -2099,7 +2099,10 @@ for that evidence-free case.
   - **Skill updated**;
   - **Tools updated**;
   - **Agent runtime changed**: `system.runtime_handover`;
-  - **Background tasks finished**: `system.background_task_notifier`, or `[Platform notice — background tasks finished]`.
+  - **Background tasks finished**: `system.background_task_notifier`, or `[Platform notice — background tasks finished]`;
+  - **New task**: `system.task_delegation`, a delegation's work packet, the delegated run's first row (autobyteus-677). It is
+    never a "You" row: the server presents the packet as a notice, live (its own stream, a Team's or an Org's, which carry
+    the notice's `sender_id`) and read back; runs stored before were converted once by `20261130_message_sender_marks`.
 
   A first line `[Platform notice — …]` (and the blank line after it) is not repeated in the body.
 - **Skill update notices** use the same segment. When the sender is `system.skill_update_notifier`, or the content starts with `[Platform notice — skill updated]` (replayed history), the segment shows the label and aria-label **Skill updated**. The key is `workspace.components.conversation.segments.SystemTaskNotificationSegment.skillUpdated` (en "Skill updated", zh-CN "技能已更新"). The user's message that carried the notice still renders as typed. See the server's [Skill Update Notices](../../autobyteus-server-ts/docs/modules/skill_update_notices.md).

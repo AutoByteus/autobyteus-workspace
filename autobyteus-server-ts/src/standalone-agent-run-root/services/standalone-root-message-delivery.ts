@@ -30,6 +30,8 @@ import type { AvailableCollaborator } from "../../agent-collaboration/collaborat
 import { buildDirectAgentRunInterAgentEvent } from "../../agent-communication/services/global-agent-run-message-runtime-builders.js";
 import type { StandaloneRunAgentHandle } from "../domain/standalone-run-agent-handle.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
+import { postAsNotice } from "../../agent-execution/input/post-as-notice.js";
+import { runNoticePublisher } from "../../agent-execution/services/run-notice-publication.js";
 import type { StandaloneRootIndex } from "./standalone-root-index.js";
 import type { StandaloneRootCollaborators } from "./standalone-root-collaborators.js";
 import type { StandaloneRootRecipientResolver } from "./standalone-root-recipient-resolver.js";
@@ -169,7 +171,7 @@ export class StandaloneRootMessageDelivery {
       senderAgentRunId: input.senderAgentRunId, files: input.files });
     const placed = await files.place();
     if (!placed.ok) return { accepted: false, code: REMOTE_REFUSAL.REFERENCE_FILE_CHECK_FAILED, message: REFERENCE_FILE_REFUSAL_TEXT.notReceived(placed.name) };
-    return run.postUserMessage(buildTaskAssigneeWorkPacket({ delegator: { agentRunId: input.senderAgentRunId }, delegatorAddress: null,
+    return this.postWorkPacket(run, buildTaskAssigneeWorkPacket({ delegator: { agentRunId: input.senderAgentRunId }, delegatorAddress: null,
       delegatorNode: input.fromNodeName, description: input.description, referenceFiles: files.paths }));
   }
 
@@ -177,8 +179,13 @@ export class StandaloneRootMessageDelivery {
   async acceptWorkPacket(packet: WorkPacket): Promise<AgentOperationResult> {
     let run;
     try { run = await this.readyAgent(); } catch (error) { return unavailable(error); }
-    return run.postUserMessage(buildTaskAssigneeWorkPacket({ delegator: packet.delegator, delegatorAddress: packet.delegatorAddress,
+    return this.postWorkPacket(run, buildTaskAssigneeWorkPacket({ delegator: packet.delegator, delegatorAddress: packet.delegatorAddress,
       description: packet.description, comments: packet.comments, ...(packet.task ? { task: packet.task } : {}), referenceFiles: packet.referenceFiles }));
+  }
+
+  /** A work packet is the run's input, shown as its "New task" notice once forwarded (autobyteus-677 S-2). */
+  private postWorkPacket(run: AgentRun, packet: AgentInputUserMessage): Promise<AgentOperationResult> {
+    return postAsNotice((message, postOptions) => run.postUserMessage(message, postOptions), packet, runNoticePublisher(run.runId));
   }
 
   /**

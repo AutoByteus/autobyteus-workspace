@@ -1,0 +1,409 @@
+{
+  "probe": "message-sender",
+  "head": "15cf083fe1",
+  "startedAt": "2026-11-30T10:07:19.383Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "D-001": {
+      "result": "Pass",
+      "description": "Desktop (1440×900) delegated agent run",
+      "ms": 3664,
+      "details": {
+        "shown": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender address “/plan_lead” and sender run id “plan_lead_b99d3983c2e543b7a0c8adfdc4336437”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both). Description: Draft the plan. MARKER-AGENT-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "PWplan writerplan writerOK"
+          },
+          {
+            "speaker": "user",
+            "label": "You",
+            "avatar": "picture",
+            "drawn": true,
+            "size": "36x36",
+            "text": "YouYouPlease also add dates."
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "PWplan writerplan writerOK"
+          }
+        ],
+        "reloaded": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender address “/plan_lead” and sender run id “plan_lead_b99d3983c2e543b7a0c8adfdc4336437”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both). Description: Draft the plan. MARKER-AGENT-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "PWplan writerplan writerOK"
+          },
+          {
+            "speaker": "user",
+            "label": "You",
+            "avatar": "picture",
+            "drawn": true,
+            "size": "36x36",
+            "text": "YouYouPlease also add dates."
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "PWplan writerplan writerOK"
+          }
+        ]
+      }
+    },
+    "D-002": {
+      "result": "Pass",
+      "description": "Desktop (1440×900) delegated Team's coordinator",
+      "ms": 3655,
+      "details": {
+        "shown": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender address “/plan_lead” and sender run id “plan_lead_b99d3983c2e543b7a0c8adfdc4336437”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both). Description: Review the plan. MARKER-TEAM-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "CcoordinatorcoordinatorOK"
+          },
+          {
+            "speaker": "user",
+            "label": "You",
+            "avatar": "picture",
+            "drawn": true,
+            "size": "36x36",
+            "text": "YouYouPlease also add dates."
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "CcoordinatorcoordinatorOK"
+          }
+        ],
+        "reloaded": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender address “/plan_lead” and sender run id “plan_lead_b99d3983c2e543b7a0c8adfdc4336437”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both). Description: Review the plan. MARKER-TEAM-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "CcoordinatorcoordinatorOK"
+          },
+          {
+            "speaker": "user",
+            "label": "You",
+            "avatar": "picture",
+            "drawn": true,
+            "size": "36x36",
+            "text": "YouYouPlease also add dates."
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "CcoordinatorcoordinatorOK"
+          }
+        ]
+      }
+    },
+    "D-003": {
+      "result": "Pass",
+      "description": "Desktop (1440×900) a peer's delegated run with its owner's message",
+      "ms": 3382,
+      "details": {
+        "shown": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender run id “alpha_lead_71a5084aafe4417683b9bfba49d2dc43” on node “alpha”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to “alpha”. Description: Analyze the numbers. MARKER-PEER-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "BABeta AnalystBeta AnalystOK"
+          },
+          {
+            "speaker": "user",
+            "label": "Owner of node alpha",
+            "avatar": "fallback",
+            "drawn": false,
+            "size": "36x36",
+            "text": "Owner of node alphaOwner of node alphaFrom the owner of node \"alpha\": status? from alpha"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "BABeta AnalystBeta AnalystOK"
+          }
+        ],
+        "reloaded": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender run id “alpha_lead_71a5084aafe4417683b9bfba49d2dc43” on node “alpha”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to “alpha”. Description: Analyze the numbers. MARKER-PEER-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "BABeta AnalystBeta AnalystOK"
+          },
+          {
+            "speaker": "user",
+            "label": "Owner of node alpha",
+            "avatar": "fallback",
+            "drawn": false,
+            "size": "36x36",
+            "text": "Owner of node alphaOwner of node alphaFrom the owner of node \"alpha\": status? from alpha"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "BABeta AnalystBeta AnalystOK"
+          }
+        ]
+      }
+    },
+    "P-001": {
+      "result": "Pass",
+      "description": "Phone (390×844): the delegated agent run, the Team's coordinator and the peer's run",
+      "ms": 1766,
+      "details": {
+        "delegated-agent-run": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender address “/plan_lead” and sender run id “plan_lead_b99d3983c2e543b7a0c8adfdc4336437”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both). Description: Draft the plan. MARKER-AGENT-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "PWplan writerplan writerOK"
+          },
+          {
+            "speaker": "user",
+            "label": "You",
+            "avatar": "picture",
+            "drawn": true,
+            "size": "22x22",
+            "text": "YouYouPlease also add dates."
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "PWplan writerplan writerOK"
+          }
+        ],
+        "delegated-team-coordinator": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender address “/plan_lead” and sender run id “plan_lead_b99d3983c2e543b7a0c8adfdc4336437”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both). Description: Review the plan. MARKER-TEAM-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "CcoordinatorcoordinatorOK"
+          },
+          {
+            "speaker": "user",
+            "label": "You",
+            "avatar": "picture",
+            "drawn": true,
+            "size": "22x22",
+            "text": "YouYouPlease also add dates."
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "CcoordinatorcoordinatorOK"
+          }
+        ],
+        "peer-owner-message": [
+          {
+            "speaker": "system",
+            "label": "New task",
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "New taskNew taskYou have a new task from the agent with sender run id “alpha_lead_71a5084aafe4417683b9bfba49d2dc43” on node “alpha”. When you finish, or need something you can’t get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to “alpha”. Description: Analyze the numbers. MARKER-PEER-PACKET"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "BABeta AnalystBeta AnalystOK"
+          },
+          {
+            "speaker": "user",
+            "label": "Owner of node alpha",
+            "avatar": "fallback",
+            "drawn": false,
+            "size": "22x22",
+            "text": "Owner of node alphaOwner of node alphaFrom the owner of node \"alpha\": status? from alpha"
+          },
+          {
+            "speaker": "agent",
+            "label": null,
+            "avatar": null,
+            "drawn": false,
+            "size": null,
+            "text": "BABeta AnalystBeta AnalystOK"
+          }
+        ]
+      }
+    }
+  },
+  "cleanup": {
+    "frontend": "terminated",
+    "backend": "terminated",
+    "alpha": "terminated",
+    "root": "removed"
+  },
+  "browserErrors": [
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "failedResponses": [],
+  "data": {
+    "picture": "/rest/files/images/d7fc694f-4b54-401e-b65f-bbba8925463b.png",
+    "lead": "plan-lead",
+    "writer": "plan-writer",
+    "coordinator": "crew-coordinator",
+    "leadRun": "plan_lead_b99d3983c2e543b7a0c8adfdc4336437",
+    "writerRun": "plan_writer_040bedddebeb45d186e864e40bd1531d",
+    "coordinatorRun": "crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9",
+    "crewRun": "plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b",
+    "analyst": "beta-analyst",
+    "peerRun": "beta_analyst_f996bbaf060c46b9bdd051296eba783e"
+  },
+  "finishedAt": "2026-11-30T10:08:03.260Z"
+}

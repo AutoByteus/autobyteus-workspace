@@ -16,6 +16,8 @@ type MemoryTraceEventBase = {
   messageId?: string;
   dedupeKey?: string;
   senderId?: string | null;
+  /** A `user` trace's peer owner node (autobyteus-677 S-5): another node's owner wrote it. */
+  peerOwnerNode?: string;
   ts: number;
 };
 

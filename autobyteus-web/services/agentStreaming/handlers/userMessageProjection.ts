@@ -12,6 +12,12 @@ const toServerTime = (value?: string | null): Date | null => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
+/** The message's peer owner node, when another node's owner wrote it (autobyteus-677 W-2). */
+const peerOwnerOf = (value: string | null | undefined): { peerOwnerNode?: string } => {
+  const node = value?.trim();
+  return node ? { peerOwnerNode: node } : {};
+};
+
 const findExistingMessageIndex = (
   messages: AgentContext['conversation']['messages'], identity: UserMessage,
 ): number => {
@@ -39,6 +45,7 @@ export const buildUserMessageFromProjectionPayload = (
     timestamp: toServerTime(payload.received_at),
     contextFilePaths,
     ...identity,
+    ...peerOwnerOf(payload.sender_peer_node),
   };
 };
 
@@ -110,6 +117,7 @@ export const upsertPendingUserMessage = (
     content: entry.content, message_id: identity.messageId, dedupe_key: identity.dedupeKey,
     // When the node admitted the input: the message's time on a stream with no echo of it (`/ws/agent`).
     received_at: entry.accepted_at,
+    sender_peer_node: entry.sender_peer_node,
   });
   message.contextFilePaths = entry.file_attachments.map(file => hydrateContextAttachment({
     locator: file.uri, type: file.file_type, displayName: file.file_name,

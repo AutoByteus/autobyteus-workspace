@@ -447,7 +447,9 @@ catalog Agent or Team that is not in the run is not found, and messaging never
 creates a run (by address or by run ID).
 `delegate_task` starts a fresh child and delivers the complete work packet as
 the creation call; the same packet must not be resent through
-`send_message_to`. The accepted result names the copy (see above), plus
+`send_message_to`. The child's agent reads the packet as its first input; its
+conversation shows it as a "New task" notice (`system.task_delegation`), live and
+read back, on every run kind (autobyteus-677). The accepted result names the copy (see above), plus
 `task_id` when a description-only delegation from an agent that is not working
 on a Task created a Task with no Project for the copy; the caller marks it DONE
 with `update_task({task_id, status: "DONE"})` (only if the agent selected `update_task`) when the work is

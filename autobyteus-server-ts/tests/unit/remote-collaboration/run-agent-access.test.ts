@@ -93,9 +93,10 @@ describe("StandaloneRunAgentAccess (a remote Agent)", () => {
     const f = standalone();
     await expect(f.access.executeOwnerCommand("host-run", "host-run", post, OWNER)).resolves.toEqual({ accepted: true });
     const [{ message }] = f.root.postAgentUserMessage.mock.calls[0] as unknown as [{ message: { content: string; metadata: Record<string, unknown> } }];
-    // DS-004a: the mark is a content heading; the IDs pass through unchanged (N-405) and no other metadata is added.
+    // DS-004a: the heading names the owner for the agent; the IDs pass through unchanged (N-405); autobyteus-677 S-5: the
+    // structured peer owner is the one mark the conversation reads ("Owner of node alpha", never "You").
     expect(message.content).toBe('From the owner of node "alpha":\n\nstatus?');
-    expect(message.metadata).toEqual({ input_origin: "user_message", message_id: "m1", dedupe_key: "d1" });
+    expect(message.metadata).toEqual({ input_origin: "user_message", message_id: "m1", dedupe_key: "d1", peer_owner: { node_name: "alpha" } });
     await f.access.executeOwnerCommand("host-run", "host-run", { kind: "interrupt" }, OWNER);
     expect(f.host().interrupt).toHaveBeenCalledTimes(1);
     await expect(f.access.executeOwnerCommand("host-run", "host-run", { kind: "terminate" }, OWNER)).resolves.toEqual({ accepted: true });
@@ -189,11 +190,11 @@ describe("TeamRunAgentAccess (a remote Team)", () => {
   it("a member input becomes the presentation MEMBER_INPUT_MESSAGE of its recipient", () => {
     const frame = teamMemberPresentationOf({ eventSourceType: TeamRunEventSourceType.MEMBER_INPUT, agentRunId: "lead-run", payload: {
       recipientAgentRunId: "lead-run", messageId: "m1", dedupeKey: "d1", content: "status?", inputOrigin: "user_message",
-      receivedAt: "2026-10-23T08:00:00.000Z", contextFilePaths: [], senderAgentRunId: null, parentCommunicationMessageId: null,
+      receivedAt: "2026-10-23T08:00:00.000Z", contextFilePaths: [], senderAgentRunId: null, senderPeerNode: null, parentCommunicationMessageId: null,
     } });
     expect(frame).toEqual({ agentRunId: "lead-run", message: { type: "MEMBER_INPUT_MESSAGE", payload: {
       message_id: "m1", dedupe_key: "d1", content: "status?", input_origin: "user_message", received_at: "2026-10-23T08:00:00.000Z",
-      context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null,
+      context_file_paths: [], sender_agent_run_id: null, parent_communication_message_id: null, sender_peer_node: null,
     } } });
   });
 });

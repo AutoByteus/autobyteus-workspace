@@ -1,0 +1,5 @@
+### rc50-prefix-base
+     ✓ RC-50 565 AC-004/AC-005/AC-006, REQ-005/REQ-006: an own list and a Team member's list over 50 messages load in pages of 50, newest first, every message once; a live message during Load more is not doubled; older lines of the released shape show a remote agent from its Task entry, an unlinked one by its run ID 
+ Test Files  1 passed (1)
+      Tests  16 passed | 46 skipped (62)
+   Duration  94.66s (transform 808ms, setup 121ms, import 979ms, tests 92.58s, environment 0ms)

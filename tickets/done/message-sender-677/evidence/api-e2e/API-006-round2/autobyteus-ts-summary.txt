@@ -1,0 +1,6 @@
+      Tests  2511 passed | 111 skipped (2622)
+   Duration  147.43s (transform 21.69s, setup 13.61s, import 137.21s, tests 358.82s, environment 46ms)
+   Start at  15:39:44
+ Test Files  403 passed | 28 skipped (431)
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts (12 tests) 5593ms
+ ✓ tests/unit/agent/input-processor/memory-ingest-input-processor.test.ts (5 tests) 11ms

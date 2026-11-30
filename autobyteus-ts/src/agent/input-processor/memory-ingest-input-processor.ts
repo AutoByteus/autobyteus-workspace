@@ -9,6 +9,7 @@ import { resolveInterAgentSenderId } from '../message/inter-agent-sender.js';
 import { LLMUserMessage } from '../../llm/user-message.js';
 import { readPlatformInputPreface, stripPlatformInputPreface } from '../message/platform-input-preface-metadata.js';
 import { readPresentAsNotice } from '../message/present-as-notice-metadata.js';
+import { readPeerOwnerNode } from '../message/peer-owner-metadata.js';
 
 /**
  * The source event of every input trace this processor writes: the user message and, for an input carrying a platform
@@ -55,6 +56,9 @@ export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcess
     const identity = {
       messageId: typeof original.metadata?.message_id === 'string' ? original.metadata.message_id : undefined,
       dedupeKey: typeof original.metadata?.dedupe_key === 'string' ? original.metadata.dedupe_key : undefined,
+      // autobyteus-677 S-5: another node's owner wrote it; the user trace keeps whose message it is. Absent (as its
+      // siblings) for this node's person (CR-001).
+      peerOwnerNode: readPeerOwnerNode(original.metadata) ?? undefined,
     };
 
     // autobyteus-646 R-10: an input presented as a notice is recorded as a system notice trace from its sender.

@@ -1,0 +1,8 @@
+# pnpm -C autobyteus-server-ts typecheck
+# env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.6s
+[typecheck] server tests (tsconfig.tests.json): 972 errors, exit 2, 37.1s
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS

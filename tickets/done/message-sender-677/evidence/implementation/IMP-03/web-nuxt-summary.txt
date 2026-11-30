@@ -1,0 +1,5 @@
+# cd autobyteus-web && pnpm test:nuxt --run
+# env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30; ticket autobyteus-677
+ FAIL  client-data-migrations/__tests__/electron-file-runner.spec.ts > runElectronFileMigrations, the old desktop Voice Input install (autobyteus-516) > deletes <base data folder>/extensions with a v1 (v1.2.25) registry once; a second start does nothing more
+ Test Files  1 failed | 825 passed (826)
+      Tests  1 failed | 6408 passed | 2 skipped (6411)

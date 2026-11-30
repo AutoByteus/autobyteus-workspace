@@ -1,0 +1,25 @@
+
+ FAIL  tests/integration/agent/agent-loop-event-sequence.test.ts > agent loop golden event sequences > one tool cycle
+Error: Snapshot `agent loop golden event sequences > one tool cycle 1` mismatched
+
+- Expected
++ Received
+
+@@ -207,11 +207,13 @@
+          },
+          "turn_0001",
+          "LLMUserMessageReadyEvent",
+          [],
+          null,
+-         {},
++         {
++           "peerOwnerNode": null,
++         },
+        ],
+        "kind": "memory.ingestUserMessage",
+      },
+      {
+        "kind": "event.agent_status",
+
+ ❯ tests/integration/agent/agent-loop-event-sequence.test.ts:301:27
+    299|     await settle();

@@ -22,6 +22,8 @@ export interface RunProjectionConversationEntry {
   messageId?: string;
   dedupeKey?: string;
   senderId?: string | null;
+  /** A user message another node's owner wrote (autobyteus-677 REQ-003): that node. */
+  peerOwnerNode?: string;
   /** `inter_agent_message`: an agent-to-agent delivery (RD-004). */
   senderAgentRunId?: string | null;
   senderAddress?: string | null;
@@ -376,6 +378,7 @@ export const buildConversationFromProjection = (
       messages.push({
         type: 'user',
         ...normalizeAcceptedInputIdentity(entry),
+        ...(entry.peerOwnerNode?.trim() ? { peerOwnerNode: entry.peerOwnerNode.trim() } : {}),
         text: entry.content || '',
         timestamp,
         contextFilePaths: buildUserContextFilePaths(entry),

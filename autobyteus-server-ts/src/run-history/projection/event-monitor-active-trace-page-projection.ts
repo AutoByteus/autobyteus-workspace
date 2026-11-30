@@ -107,6 +107,7 @@ export const buildEventMonitorActiveTracePageEvent = (
       visuals.push({
         kind: "user", visualId: visualId(event.eventId, "user", 0), eventId: event.eventId,
         kindOrdinal: 0, text: event.content ?? "", attachments: userAttachments(event.eventId, event.media, event.fileAttachments),
+        peerOwnerNode: event.peerOwnerNode ?? null,
       });
     } else {
       if (event.content) visuals.push({
