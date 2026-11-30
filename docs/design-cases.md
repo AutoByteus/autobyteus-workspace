@@ -481,3 +481,17 @@ Principle 11 (one owner per fact) and Principle 15 (one word, one meaning).
   - walks for package and own definitions of every kind.
 - **Why it mattered:** the user's own picture, which the founder ranked first, could have been silently replaced by the package's, or become unremovable.
 - **Notice it by:** a design that widens what an existing field means. List every reader and writer of the field (here grep `avatarUrl`, `avatar_url`), mark which meaning each one needs, and give the old meaning its own field when any consumer still needs it.
+
+### Case 35: "You" Rows Read From Code Branches, Not From A Rendered Delegated Run (autobyteus-674 receipt verification → autobyteus-677)
+
+Principle 1 (trace through the real path) and design case 21's lesson (check the premise in the real runtime).
+
+- **The design said (674):** "a row is `type: 'user'` only for the person's input". It was read from the live stream handler (`inter_agent_delivery` becomes an AI segment) and the history projection's branches. So the person's picture went to every user row of a run on this node.
+- **What the product does:** a delegated task's work packet is a SYSTEM input with a delegation mark that only the live Team/Org member adapter reads. Memory records it as a `user` trace, and a standalone run's own stream shows it as one. So a local delegated run's first message ("You have a new task from the agent …") was a person-icon "You" row (autobyteus-673's rendered screenshot), and since 674 it showed the founder's own picture beside an agent's text, on the first message of every delegated run.
+- **The fix (autobyteus-677):**
+  - the packet uses the generic "present as notice" (autobyteus-646), recorded and streamed as a notice on every path;
+  - a peer owner's message gets a structured sender;
+  - read-time rules beside each text's one owner cover runs stored before.
+- **Why it mattered:** the founder's main workflow is delegation. The ticket that made the product "more human" put his face on agents' words.
+- **Notice it by:** a design that attaches a person's identity to "every row of kind X". Open a rendered run of each way that kind is produced (the person, a delegation, a platform input, another node), live and read back, before deciding what the kind means.
+
