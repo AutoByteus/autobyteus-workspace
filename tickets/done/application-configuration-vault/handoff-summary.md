@@ -6,7 +6,7 @@
 - Date: `2026-11-30`
 - Classification: `task_size: Large`, `architectural_risk: High`; route: `Reviewed` (Architecture Review `ARCH-REV-002` Pass; Code Review `CRR-002` Pass; Post-API/E2E Proportional Test-Code Review `CRR-003` Pass).
 - Current Status: `Verified from evidence; finalized on personal; no release` (finalization and cleanup records in `release-deployment-report.md`).
-- Branch: `codex/application-configuration-vault`, bootstrap base `origin/personal` @ `445f5f2c9f`, integrated with `origin/personal` @ `918f75425c` (merge commit `4d016f8b0d`). Product code commit `abefd291fd`; durable test/probe commits `134e23127a`, `fc59a877a3`, `844e43f8fa`.
+- Branch: `codex/application-configuration-vault`, bootstrap base `origin/personal` @ `445f5f2c9f`, integrated with `origin/personal` @ `918f75425c` (merge commit `4d016f8b0d`). Product code commit `abefd291fd`; durable test/probe commits `134e23127a`, `fc59a877a3`, `844e43f8fa`; ticket archive commit `1d6c5b60da`. Finalized: `--no-ff` merge `44bc84cd20` pushed to `origin/personal`.
 - Delivery rounds: `DR-001` (`delivery-revision-record.md`).
 
 ## Delivery Summary
