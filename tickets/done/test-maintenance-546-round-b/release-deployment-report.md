@@ -79,17 +79,17 @@ Finalize Round B (REQ-009: remove the test-only GraphQL fields `restoreAgentRun`
 
 - Bootstrap context source: the Solution Designer's bootstrap (`codex/test-maintenance-546-round-b` in a dedicated worktree, finalization target `origin/personal`) and `RELEASE.md` (Finalization Target)
 - Ticket branch: `codex/test-maintenance-546-round-b` (local only; no remote branch)
-- Ticket branch commit result: @TICKET_COMMIT@
+- Ticket branch commit result: `Completed`: `7702d81ea7` (the delivery documents, three lines of two web docs, evidence, FU-B09, the ticket moved to `done`), on top of the implementation's `495990a2ee` and API/E2E's `192d43de30`
 - Ticket branch push result: `Not applicable` (ticket branches are not pushed; the Secret Gate over `origin/personal..codex/test-maintenance-546-round-b` passed before the finalize branch was made)
 - Finalization target remote / branch: `origin` / `personal`
 - Target advanced after verification / acceptance: `No` (`445f5f2c9f` at the start, before the merge and before each push)
 - Delivery-owned edits protected before re-integration: `Not needed`
 - Re-integration before final merge result: `Not needed`
-- Target branch update result: @TARGET@
-- Merge into target result: @MERGE@
-- Push target branch result: @PUSH@
-- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): @CHECKOUT@
-- Repository finalization status: @FINAL@
+- Target branch update result: `Completed`: `finalize/test-maintenance-546-round-b` created from `origin/personal` `445f5f2c9f`
+- Merge into target result: `Completed`: `git merge --no-ff` as **`24b80073db`** (parents `445f5f2c9f` and `7702d81ea7`); the merged tree equals the ticket branch's tree; Secret Gate on the merged state (`origin/personal..HEAD`, 4 commits) `PASS`; `check_repository_artifact_hygiene.py` `passed` (107121 files; the ticket's file names and paths are valid on every operating system); no `package.json`, lockfile or contract-package `dist/` in the diff
+- Push target branch result: `Completed`: `445f5f2c9f..24b80073db` on `origin/personal`, then the record commit
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): `Updated to 24b80073db` (it was on `personal` at `445f5f2c9f` with no commit the remote lacks; `git fetch` and `git merge --ff-only origin/personal`). Its 47 uncommitted files are untouched (the count is the same before and after). The record commit that follows is fast-forwarded the same way; the terminal message gives the final commit.
+- Repository finalization status: `Completed`
 - Blocker (if applicable): None
 
 ## Release / Publication / Deployment
@@ -105,10 +105,10 @@ Finalize Round B (REQ-009: remove the test-only GraphQL fields `restoreAgentRun`
 ## Post-Finalization Cleanup
 
 - Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/test-maintenance-546-round-b`
-- Worktree cleanup result: @WT@
-- Worktree prune result / local ticket branch cleanup result: @BR@
+- Worktree cleanup result: `Completed` (after the record commit; the worktree held no uncommitted file, only untracked build output)
+- Worktree prune result / local ticket branch cleanup result: `Completed` (`finalize/test-maintenance-546-round-b`, `codex/test-maintenance-546-round-b`; no remote ticket branch existed)
 - Remote branch cleanup result: `Not required` (no remote ticket branch)
-- Temporary files: @TMP@
+- Temporary files: delivery's own temp folders are removed; the implementation and API/E2E stages left no `/tmp` files of this ticket (checked at cleanup).
 - Blocker (if applicable): None
 
 ## Escalation / Reroute (Use Only If Final Handoff Cannot Complete)
@@ -141,10 +141,10 @@ Finalize Round B (REQ-009: remove the test-only GraphQL fields `restoreAgentRun`
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: @FINALYN@
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: @CLEANYN@
+- Applicable safe cleanup complete or not required: `Yes`
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: @ELIGIBLE@
-- Terminal package sent to the Solution Designer: @SENT@
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`
 - Terminal message/reference: `send_message_to` the Solution Designer, `Delivery Completed`, 2026-11-30
