@@ -86,3 +86,11 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 15:16 | API-T6C-07 | Completed | **Fail** | F-T6-04: own peers labelled "Teammate" / "you's node" |
 | 2026-11-30 15:18 | T-6 round 10 | Stopped | — | at the Fail; instances, stack and test network removed |
 | 2026-11-30 15:10 | API-T5-R3a/b | Completed | Pass | extensions 5c6380a: Off text after a stop during start; the open page shows a new machine in 7.4 s |
+| 2026-11-30 15:55 | T-6 round 12 setup | Completed | — | clone 079f5a4cdc; packaged app; harness /sameuser; stack; D1 joined |
+| 2026-11-30 15:58 | API-T6D-01/02 | Completed | Pass | F-T6-04 resolved: own line for E and B, no owner actions; F (own account) "Teammate · user-3@…'s node"; no "you's" |
+| 2026-11-30 16:00 | API-T6D-03 | Completed | Pass | Create access code shown; used in 1.5 s via D1's real exchange |
+| 2026-11-30 16:03 | API-T6D-05/06 | Completed | Pass | CR-T6-001 192.168.2.158:<E port> + Pair by address accepted; Remove on loopback revokes |
+| 2026-11-30 16:06 | API-T6D-07 | Completed | Pass | migrated data: Paired before the update → Pair again → accepted |
+| 2026-11-30 16:08 | API-T6D-08 | Completed | Pass | MN 8/8, ND 5/5 |
+| 2026-11-30 16:17 | API-T6D-09 | Completed | **Fail** | F-T6-05: private-network-resolver.test.ts NAS-08 stale (possiblyBlocked); web 399/3118 and typechecks pass |
+| 2026-11-30 16:18 | T-6 round 12 | Stopped | — | at the Fail; expiry wait stopped; instances, stack, F, containers and volumes removed |

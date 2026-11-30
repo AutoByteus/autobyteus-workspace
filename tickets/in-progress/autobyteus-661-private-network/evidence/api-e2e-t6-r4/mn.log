@@ -1,0 +1,21 @@
+
+> autobyteus@1.5.15-beta.4 test:e2e:remote-nodes-page /private/tmp/661-api/t6d/clone/autobyteus-web
+> node tests/e2e/remote-nodes-page-probe.mjs --output-dir=/tmp/661-api/t6d/mn
+
+[probe] MN-01 started
+[probe] MN-01 Pass
+[probe] MN-02 started
+[probe] MN-02 Pass
+[probe] MN-03 started
+[probe] MN-03 Pass
+[probe] MN-04 started
+[probe] MN-04 Pass
+[probe] MN-05 started
+[probe] MN-05 Pass
+[probe] MN-06 started
+[probe] MN-06 Pass
+[probe] MN-07 started
+[probe] MN-07 Pass
+[probe] MN-08 started
+[probe] MN-08 Pass
+remote-nodes-page probe: Pass

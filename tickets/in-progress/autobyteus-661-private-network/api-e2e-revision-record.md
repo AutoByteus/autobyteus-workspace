@@ -19,6 +19,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-011 | Code reviewer, CRR-030 (CR-T2-002, program 4d9d0f7), T-5 continued | CRR-028, CRR-030 | Fail (F-T5-01, API-REV-009) | **Pass** (window side → T-6 round) |
 | API-REV-012 | Code reviewer, CRR-031 (CR-T6-005, e11b9b3545) + CRR-032 (O-T5-4 as a T-6 finding) | CRR-031, CRR-032 | Fail (F-T6-03, API-REV-010) | **Fail** (F-T6-04) |
 | API-REV-013 | Code reviewer, CRR-033 (CR-T5-005/006, extensions 5c6380a) | CRR-032, CRR-033 | Pass (T-5, API-REV-011) | **Pass** (T-5 complete) |
+| API-REV-014 | Code reviewer, CRR-036 (CR-T6-006, 079f5a4cdc) | CRR-036 | Fail (F-T6-04, API-REV-012) | **Fail** (F-T6-05) |
 
 ## Revision Entries
 
@@ -224,3 +225,16 @@ None (prior rounds passed).
 - The Off extension says "Private Network is installed but turned off on this node.", also after a stop during start; no program is left running.
 - The open, joined page lists a newly joined machine within 7.4 s without reopening.
 - T-5 complete.
+
+### API-REV-014 — T-6 on 079f5a4cdc: Fail (F-T6-05)
+
+- **F-T6-04 resolved:** own peers (E over loopback, B over the private network with the owner's account) show the own line with no owner actions; a real teammate (F, its own account) reads "Teammate · user-3@…'s node"; no "you's".
+- **Rest of T-6, Pass:**
+  - Create access code shown / used (1.5 s);
+  - CR-T6-001 with Pair by address;
+  - Remove on loopback;
+  - migrated data with Pair again;
+  - MN 8/8, ND 5/5;
+  - web checks, and the server typecheck at baseline.
+- **F-T6-05:** `private-network-resolver.test.ts` NAS-08 doesn't expect `possiblyBlocked` (added by T-5's REQ-017): 1 failed / 170 passed.
+- The expiry panel wait was stopped with the round. Stopped at the Fail.

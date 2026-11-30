@@ -1,6 +1,45 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 11, slice T-5 (extensions 5c6380a): Pass**; T-5 complete. Round 10 (T-6 on e11b9b3545: Fail F-T6-04) and the earlier rounds follow unchanged.
+Latest result: **Round 12, slice T-6 on 079f5a4cdc: Fail** (F-T6-05, a stale unit test); F-T6-04 resolved; the rest of T-6's product cases pass. Round 11 (T-5: Pass, complete) and the earlier rounds follow unchanged.
+
+# Round 12 — slice T-6 on 079f5a4cdc (after CR-T6-006): Fail (F-T6-05, a stale repository test)
+
+## Round
+
+- Trigger: `/code_reviewer` CRR-036 (CR-T6-006, **079f5a4cdc**; no open code findings). Revision `API-REV-014`.
+- **Commit under test: 079f5a4cdc**, in API/E2E's clone `/tmp/661-api/t6d/clone`. The packaged desktop (D1, D2) and a linux/arm64 server package were built from it. Program 4d9d0f7, guarded.
+- Environment as before. The harness gained `/sameuser?on=0`: machines registering after it get their own account. F, a built server with the stand-in, joined that way as a real teammate (`user-3@…`).
+- Order: F-T6-04 first, then the rest of T-6. **Stopped at F-T6-05** (the repository checks, the last step). The Create access code expiry wait was stopped before its time.
+- Evidence: `evidence/api-e2e-t6-r4/`. Probes: `probes/api-e2e-t6/` (`f-up.mjs`, `teammate-f.mjs`, harness `serve_test.go`).
+
+## Cases
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T6D-01 | F-T6-04: own peers show the own line, no Teammate, no owner actions | **Pass** | E (own grant, loopback): "Paired · Unpair · **Agents on both nodes can work together.**". B (own grant over the private network, account = the owner's): "Paired · Private network · Unpair · Agents on both nodes can work together.". Neither row has Open, Remove or a server version, nor "you's". |
+| API-T6D-02 | A real teammate keeps "Teammate · <account>'s node" | **Pass** | F (own account `user-3@…`): D1's node asks over the private network; F's owner accepts (relation teammate). D1's row: "Paired · Private network · Unpair · **Teammate · user-3@fake-control.example.net's node** · peer only". No "you's" anywhere on the page. |
+| API-T6D-03 | REQ-021 Create access code shown / used | **Pass** | Shown in D2's This node (`*:port`); D1 adds D2's node with it through the real exchange: "**Used: this node is now added in AutoByteus.**" after 1.5 s, "Create a new code" offered, D2's Controlled by lists D1 (with Revoke) and its own launch entry (This AutoByteus, no Revoke). Hidden for C (loopback only), shown for E (0.0.0.0). |
+| API-T6D-04 | REQ-021 expiry on time | Not finished | A second code made at 14:56:42Z (expiry 15:26:40Z); the wait was stopped when the round stopped. The server half (setup code refused after expiry) passed in Round 6; the panel half is still unproven. |
+| API-T6D-05 | CR-T6-001 with Pair by address | **Pass** | E's window: "Allow and make visible" → "**Visible as Node E at 192.168.2.158:54711**" (E's port). C's window: Pair by address with that → "Allow and pair" → "Waiting for its owner to accept"; E accepts. C holds E at `http://192.168.2.158:54711`, E holds C, both teammates. E's local visibility was then turned off. |
+| API-T6D-06 | Remove on loopback | **Pass** | "Remove Node C from this AutoByteus? … its access is revoked on the node …"; the row goes; C's controllers drop D1's entry. |
+| API-T6D-07 | "Paired before the update" with Pair again on migrated data | **Pass** | Released image paired by invite → this package on the same volumes: `relation: null, paired: false`. D1 controls rel-a; rel-a's window: rel-b "**Paired before the update · Pair again**" → "Allow and pair" → "Waiting for its owner to accept" → rel-b's owner accepts → both teammates; the row reads "Paired · Unpair · Teammate · peer only". |
+| API-T6D-08 | MN-01…08, ND-01…05 | **Pass**, 8/8 and 5/5 | `mn/remote-nodes-page-probe.json`: every case `failedExpectations: []`; ND with this commit's package; its container was removed |
+| **API-T6D-09** | Repository checks | **Fail: F-T6-05** | Pass: web typecheck at baseline (85/35); the three guards; web specs **399 files / 3118 tests**; server typecheck at baseline (972/299). Fail: server `tests/unit/node-access`, `tests/e2e/node-access`, `tests/unit/private-network` and `tests/architecture`: **1 failed / 170 passed** (`server-tests.log`). |
+
+## Finding
+
+| ID | Classification (suggested) | What |
+| --- | --- | --- |
+| **F-T6-05** | Local Fix (test code) | `autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts` "NAS-08 the private network's overview is the owner's …" expects the owner's overview `{state, message, machine, machines}`. Since T-5's REQ-017 commit 1a392fa159, the resolver also returns `possiblyBlocked: []`, so `toEqual` fails at line 64. The test came with T-6 part a (c7b7087fde) and wasn't updated in 1a392fa159 or 44764f2ce3. |
+
+## Latest Authoritative Result (T-6, round 12)
+
+- Result: **Fail** (F-T6-05, a stale unit test).
+- F-T6-04 is resolved. Every product case of the rest of T-6 passes on 079f5a4cdc except the expiry panel, which was not finished.
+- Next: `/code_reviewer`. After the fix: the repository checks, and the expiry panel.
+
+
+---
 
 # Round 11 — slice T-5, CR-T5-005/006 rerun (autobyteus-extensions 5c6380a): Pass
 
