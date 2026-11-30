@@ -22,7 +22,8 @@
  *   (`SANDBOX_NOT_YOURS`); then the creator destroys it: no container, no anonymous volume, no peer, no record;
  *   the folders stay, with the runs' transcripts.
  * - SBX-05 (AC-003, SCN-A2): the host removes a running sandbox's peer; the sandbox's next native turn fails with
- *   `RELAY_PEER_NOT_ACCEPTED` and no C5 line is written (nothing reached a provider); destroy still cleans up.
+ *   `RELAY_PEER_UNAVAILABLE` "not a paired peer" (the host's Unpair tells the sandbox, autobyteus-661 T-3, so the sandbox
+ *   refuses before it sends) and no C5 line is written (nothing reached a provider); destroy still cleans up.
  * - SBX-06 (AC-013 expiry): a 1-minute sandbox is removed at its expiry, folders kept.
  * - SBX-07 (AC-013 restart, R-A): two sandboxes alive, the host is killed, one sandbox's record is lost while it is
  *   down; at the next start both containers and both sandbox peers are removed, folders kept.
@@ -594,10 +595,13 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
     const text = JSON.stringify(refused.frames);
     const destroyed = await callTool(evaluator, "destroy_sandbox", { sandboxId: own.sandboxId });
     evidence("SBX-05", { firstTurn: first.completed, afterUnpair: { completed: refused.completed, errors: refused.errors.map((e) => e.slice(0, 200)),
-      mentionsRelayPeerNotAccepted: text.includes("RELAY_PEER_NOT_ACCEPTED") }, c5LinesAfterUnpair: activity().length - before,
+      refusedAsNotPaired: text.includes("RELAY_PEER_UNAVAILABLE") }, c5LinesAfterUnpair: activity().length - before,
       destroy: destroyed.result, containersLeft: (await containersOf(`label=autobyteus.sandbox=${own.sandboxId}`)).length });
     // The run shows the refusal: an ERROR frame with the relay's code (the native turn then ends normally).
-    expect(refused.errors.some((e) => e.includes("RELAY_PEER_NOT_ACCEPTED"))).toBe(true);
+    // autobyteus-661 T-3: the host's Unpair is told to the sandbox (signed `unpaired`), so the sandbox no longer holds the
+    // host as a peer and refuses the call itself, before sending it.
+    expect(refused.errors.some((e) => e.includes("RELAY_PEER_UNAVAILABLE") && e.includes("is not a paired peer of this node")),
+      refused.errors.join(" | ").slice(0, 400)).toBe(true);
     expect(activity().length).toBe(before);
     expect(destroyed.result).toEqual({ removed: true, foldersKept: true });
     expect(await containersOf(`label=autobyteus.sandbox=${own.sandboxId}`)).toEqual([]);
