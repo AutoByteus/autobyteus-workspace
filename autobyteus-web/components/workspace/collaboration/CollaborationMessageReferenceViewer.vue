@@ -98,7 +98,9 @@ const fileType = ref<FileDataType>('Text');
 const viewMode = ref<FileOpenMode>('edit');
 const isMaximized = ref(false);
 const isDeterminingType = ref(false);
-const isFetchingContent = ref(false);
+// Loading from the first render: the immediate watch below starts the read in setup, but its request goes out after
+// the first paint, which would otherwise show an empty viewer ("not available" for a video) for a moment (654 L10).
+const isFetchingContent = ref(true);
 const fetchedContent = ref<string | null>(null);
 const resolvedUrl = ref<string | null>(null);
 const errorMessage = ref<string | null>(null);
