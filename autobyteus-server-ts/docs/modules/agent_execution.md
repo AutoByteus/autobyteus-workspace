@@ -901,7 +901,15 @@ Claude Agent SDK sessions treat raw assistant `tool_use` blocks as authoritative
 Claude Agent SDK session options carry an explicit AutoByteus built-in tool
 policy at the `ClaudeSdkClient` boundary. The SDK `tools` option enables exactly
 these Claude Code built-ins: `Bash`, `Read`, `Edit`, `Write`, `Glob`, `Grep`,
-`NotebookEdit`, `WebFetch`, `WebSearch`, and `Skill`. Every other built-in,
+`NotebookEdit`, `WebFetch`, `WebSearch`, `Skill`, `Monitor` and `TaskStop`.
+`Monitor` and `TaskStop` are offered because the CLI's `Bash` tool directs waiting
+to `Monitor` (it refuses long `sleep` chains) (autobyteus-622). A monitor is a
+`local_bash` background task of the run like a background `Bash` command: it is
+listed with its command and counted as running, each output line wakes the agent
+on a turn the CLI starts itself, it ends `completed` when its stream ends, and
+`TaskStop` ends it `stopped`. Both tools go through the same approval as `Bash`
+(`canUseTool`). Anthropic can switch `Monitor` off for an account; the CLI then
+leaves it out of the session's tools. Every other built-in,
 including new ones added by future SDK releases, is absent from model context.
 Claude's native subagent and multi-agent tools are not exposed; AutoByteus
 `delegate_task`, `send_message_to`, and the Team tools replace them. As a safety
@@ -1039,8 +1047,14 @@ foreground Bash to the background (auto-background, e.g.
 including the completed, failed and stopped ones. A task without a correlated
 tool call (subagents, workflows, or a CLI that drops `tool_use_id`) keeps
 `command: null`. The registry does not filter by tool name, so any tool_use
-with `input.command` is covered: today only `Bash` reaches it, because
-AutoByteus does not enable `Monitor` for Claude sessions.
+with `input.command` is covered: `Bash` and `Monitor` both reach it. A monitor
+started with `Monitor` arrives in the same frames as a background `Bash` command:
+`background_tasks_changed` and `task_started` with `task_type: "local_bash"` and
+the call's `tool_use_id`, then `task_updated`/`task_notification` `completed` when
+its stream ends, or `killed`/`stopped` after `TaskStop`. Each output line starts
+a CLI turn of its own (`result.origin.kind: "task-notification"`); the line itself
+reaches only the model, so the conversation shows the turn's notice and the
+agent's reply (CLI 2.1.280; `tests/e2e/runtime/claude-monitor-tool.e2e.test.ts`).
 
 `BACKGROUND_TASK_UPDATED` (`agent-execution/domain/agent-background-task.ts`)
 is the runtime-neutral background-task event: `{task_id, kind, description,
