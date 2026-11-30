@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code reviewer, `code-review-report.md` CRR-002 Pass, round 1 | SR-003, IR-002, CRR-002 | N/A | Pass / 93% |
 | API-REV-002 | Code reviewer, `api-e2e-test-review-report.md` CRR-003 Fail (CR-654-T01, T02), round 2 | CRR-003 | Pass / 93% | Pass / 93% |
+| API-REV-003 | Code reviewer, `code-review-report.md` CRR-005 Pass (P after DEC-002), round 3 | SR-004, IR-003, CRR-005 | Pass / 93% | Pass / 93% |
 
 ## Revision Entries
 
@@ -58,4 +59,42 @@ None.
 
 - Current result: Pass, 93% (unchanged).
 - Recommended owner: the code reviewer, to recheck CR-654-T01 and T02.
+
+### API-REV-003 — P after DEC-002: the compact node row
+
+- Trigger: the code reviewer's CRR-005 Pass for item P (IR-003, SR-004; founder's choice (b)). Code `48e92a5677`. API/E2E round 3.
+- Rerun by impact: `git diff --name-only 04764b0724 48e92a5677` lists P's files only:
+  - `NodeRow.vue`;
+  - `nodeRowLayout.ts` and its spec, removed;
+  - `remote-nodes-page-probe.mjs`.
+
+  No build input, server or shared code changed, so every earlier case stays valid (API-REV-001/002). Rerun:
+  - the whole Nodes page probe (API-13);
+  - the node specs, the web guards and literal audit, and the web typecheck, since a source file was removed (API-14);
+  - a search for the removed names.
+- **API-13, the Nodes page probe.**
+  - Run 1 stopped at NP-02 (NP-01 had passed): "Timed out waiting for <beta> settled: locator.innerText: Timeout 30000ms exceeded … waiting for … node-line-<beta>".
+  - Cause: the probe's `text()` helper (from autobyteus-363; P didn't change it) counted the element, then read it with Playwright's default 30 s wait. Beta's "Checking…" line (`<p v-if="view.checking">`) is removed when its check settles, and a healthy node then has no line. Removed between the count and the read, the read waited 30 s, past NP-02's 15 s settle bound. The product did what it should.
+  - Fix (`1f643962da`): an element removed between the count and the read counts as not there (null), as a count of 0 already says. `innerText` waits only for attachment, so nothing is loosened.
+  - Run 2: the whole probe, `14 × Pass`.
+  - NP-P measures the one grid: below 48rem of the card the rows stack (`"name actions" "server server" "offer offer" "collab collab"`); at 2560 the grid is `"name name collab actions" "server offer offer offer"`. All 12 (two windows × three Display sizes × en and zh-CN) have `sideways: false`, `ok: true`. Screenshots are checked by eye. The add-node inputs at the smallest window with Extra large Chinese text are FU-005, outside P.
+- **API-14:**
+  - node specs `Tests 69 passed (69)`;
+  - `guard:web-boundary` and `guard:localization-boundary` `Passed`;
+  - the literal audit "zero unresolved findings";
+  - web typecheck `PASS` (test-file errors 85, equal to the baseline);
+  - `git grep` finds no `nodeRowLayout`, `data-layout` or `localStorage` in `components/settings/nodes` (the "columns" hits are CSS `grid-template-columns`).
+- Evidence:
+  - `evidence/API/API-13-nodes-probe-run-1-np-02-race.log`, `API-13-nodes-probe-run-2.log`;
+  - `API-13-nodes-probe/` (the probe JSON, node IDs shortened, peer secrets already "…"; the 12 P screenshots);
+  - `API-14-p-specs-guards-typecheck.log`.
+
+#### Prior Failure Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| NP-02 run 1 (probe race, test code) | `text()` no longer waits 30 s for an element removed after its count; whole probe re-run | `API-13-nodes-probe-run-2.log` |
+
+- Current result: Pass, 93% (unchanged; P adds no residual).
+- Recommended owner: the code reviewer (test-code review of `1f643962da`), then delivery. The base is 40+ commits ahead (autobyteus-546 removed `restoreAgentRun` and `agentRunCollaborationMemberProjection`), and delivery refreshes it.
 

@@ -22,3 +22,6 @@
 | 15 | API-09 | Completed | Pass | fresh clone `41baa7e362`: install, desktop build, verify steps |
 | 16 | API-01 | Completed (round 2, CRR-003) | Pass | CR-654-T01: RF-01 with the exact 2 MiB cap, `Tests 1 passed` |
 | 17 | API-04 | Completed (round 2, CRR-003) | Syntax OK | CR-654-T02: MSP-124's temp prefix `msp124-` |
+| 18 | API-13 | Checkpoint (round 3, P) | Fail (test) | Nodes probe run 1 stopped at NP-02: the `text()` helper's 30 s read of a "Checking…" line removed after its count |
+| 19 | API-13 | Completed (round 3) | Pass | helper fixed (`1f643962da`); whole probe 14/14, NP-P 12/12 measurements ok |
+| 20 | API-14 | Completed (round 3) | Pass | node specs 69, guards, literal audit, web typecheck at baseline; no removed names left |
