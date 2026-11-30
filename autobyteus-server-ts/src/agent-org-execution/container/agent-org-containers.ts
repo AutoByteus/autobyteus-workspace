@@ -162,7 +162,6 @@ export class AgentOrgContainers {
       unit.kind === "agent" ? createAgentRootExecutionIdentity(unit.runId) : createTeamRootExecutionIdentity(unit.runId));
   }
 
-  /** A stopped container's view parts: its stored file composed with its units' files (and any unit that is live). */
   /**
    * A stopped Org's view parts: its tree, and no statuses. The view carries statuses for a live Org's own agents only
    * (the view contract, SR-083); a stopped Org's agents are offline. The composition fills an offline status for every
