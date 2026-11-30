@@ -18,7 +18,7 @@ describe("sendUserFile", () => {
     const app = fastify();
     app.get("/file", async (request, reply) => {
       reply.header("cache-control", "no-store");
-      return sendUserFile(reply, { mimeType, path: filePath, size: stat.size, modifiedMs: stat.mtimeMs }, request);
+      return sendUserFile(reply, { mimeType, path: filePath, stat }, request);
     });
     return app;
   };
