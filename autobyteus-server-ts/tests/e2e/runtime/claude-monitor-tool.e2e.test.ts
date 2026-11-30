@@ -11,6 +11,11 @@
  *          itself, and its replies show the ticks; the task ends completed and the count returns to 0.
  *   MON-02 (AC-003)  A monitor on an endless script, then TaskStop on it: the TaskStop call succeeds and the task shows
  *          stopped.
+ *   MON-03 (AC-002 alternate, REQ-005)  Auto-execute off: a monitor on a script that writes a file asks for approval
+ *          first, as Bash does, and nothing runs until it is approved; then the monitor runs. The Claude CLI's own
+ *          permission rules let commands made only of read-only programs (`sleep`, `echo`) through without asking, for
+ *          Bash and Monitor alike, so the script writes a file. TaskStop then stops it, through the same approval when
+ *          the CLI asks for one, and the task shows stopped.
  * Monitor is gated by Anthropic (flag `tengu_amber_sentinel`): when the account does not get it, the CLI leaves it out
  * of the session's tools. Each case then fails and says so; it never passes without Monitor.
  *
@@ -22,6 +27,7 @@
  *   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" RUN_CLAUDE_E2E=1 \
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-monitor-tool.e2e.test.ts --no-watch
  */
+import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -102,7 +108,7 @@ describeLiveClaudeRuntime("Claude runtime Monitor and TaskStop (live E2E)", () =
     for (const cleanup of cleanups.splice(0).reverse()) await cleanup().catch(() => undefined);
   });
 
-  const startHarness = async (label: string) => {
+  const startHarness = async (label: string, autoExecuteTools = true) => {
     const handleFrame = (ClaudeSession.prototype as unknown as { handleFrame: (frame: unknown) => Promise<void> }).handleFrame;
     vi.spyOn(ClaudeSession.prototype as unknown as { handleFrame: (frame: unknown) => Promise<void> }, "handleFrame")
       .mockImplementation(function (this: ClaudeSession, frame: unknown) {
@@ -114,7 +120,7 @@ describeLiveClaudeRuntime("Claude runtime Monitor and TaskStop (live E2E)", () =
       });
     const workspaceRoot = await fs.mkdtemp(path.join(os.tmpdir(), `claude-monitor-${label}-`));
     cleanups.push(() => fs.rm(workspaceRoot, { recursive: true, force: true }));
-    const harness = await createClaudeLiveAgentHarness({ runId: `claude-monitor-${label}-${randomUUID()}`, workspaceRoot });
+    const harness = await createClaudeLiveAgentHarness({ runId: `claude-monitor-${label}-${randomUUID()}`, workspaceRoot, autoExecuteTools });
     cleanups.push(() => closeClaudeLiveAgentHarness(harness));
     return harness;
   };
@@ -224,6 +230,70 @@ describeLiveClaudeRuntime("Claude runtime Monitor and TaskStop (live E2E)", () =
       expect(statusPath(snapshotsOf(harness, running!.task_id))).toEqual(["running", "stopped"]);
       await waitForCondition(() => runningCounts(harness).at(-1) === 0, "the count back to 0", 30_000);
       await keepEvidence(`MON-02-${_label}`, harness, offeredTools);
+    },
+    LIVE_CLAUDE_TURN_TIMEOUT_MS * 2,
+  );
+
+  it.each(cases)(
+    "MON-03: with auto-execute off, Monitor asks for approval first, as Bash does, and runs only when approved; TaskStop then stops it (%s)",
+    async (_label, candidate) => {
+      useStandaloneClaudeCli(candidate);
+      const harness = await startHarness("approval", false);
+      const tag = `MON03_${randomUUID().slice(0, 8)}`;
+      const beats = path.join(await fs.realpath(os.tmpdir()), `${tag}.beats`);
+      cleanups.push(() => fs.rm(beats, { force: true }));
+      // Writes a file, so the CLI does not treat it as read-only: the call reaches the AutoByteus approval.
+      const script = `while true; do date >> ${beats}; sleep 60; done`;
+      cleanups.push(async () => { for (const pid of findProcessIds(tag)) process.kill(pid, "SIGTERM"); });
+      const approvalFor = (toolName: string, fromIndex: number) => waitForStreamMessage(harness, (message) =>
+        message.type === "TOOL_APPROVAL_REQUESTED" && message.payload?.tool_name === toolName, `the approval request for ${toolName}`,
+        { fromIndex, timeoutMs: LIVE_CLAUDE_TURN_TIMEOUT_MS });
+      const approve = (index: number) => harness.socket.send(JSON.stringify({ type: "APPROVE_TOOL",
+        payload: { invocation_id: harness.messages[index]!.payload?.invocation_id, reason: "approved by e2e" } }));
+
+      const startIndex = harness.messages.length;
+      sendE2eSendMessageCommand(harness.socket, {
+        content: [
+          "Use the Monitor tool (not Bash) to watch the output of this exact command:",
+          script,
+          "Give it the description \"heartbeat\" and the longest timeout it allows. After it has started, reply only STARTED and end your turn.",
+        ].join("\n"),
+      });
+      await expectMonitorOffered();
+      const monitorApproval = await approvalFor("Monitor", startIndex);
+      // Asked, not run: no task and nothing written until the user approves.
+      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      expect(taskSnapshots(harness), "no background task before the approval").toEqual([]);
+      await expect(fs.access(beats), "the monitored command does not run before the approval").rejects.toThrow();
+      approve(monitorApproval);
+      await waitForStreamMessage(harness, isType("TURN_COMPLETED"), "the Monitor turn", { fromIndex: monitorApproval });
+      const running = taskSnapshots(harness).find((snapshot) => snapshot.status === "running");
+      expect(running, "after the approval, the monitor is a running background task").toBeDefined();
+      await waitForCondition(() => existsSync(beats), "the monitored command running after the approval", 30_000);
+
+      const stopIndex = harness.messages.length;
+      sendE2eSendMessageCommand(harness.socket, {
+        content: "Use the TaskStop tool to stop the monitor you started. Then reply only STOPPED and end your turn.",
+      });
+      // TaskStop goes through the same path: when the CLI asks, AutoByteus asks the user, and it waits until approved.
+      const stopped = await waitForStreamMessage(harness, (message) => (message.type === "TOOL_APPROVAL_REQUESTED" && message.payload?.tool_name === "TaskStop")
+        || (message.type === "BACKGROUND_TASK_UPDATED" && message.payload?.task_id === running!.task_id && message.payload?.status === "stopped"),
+        "TaskStop's approval request or the stop", { fromIndex: stopIndex, timeoutMs: LIVE_CLAUDE_TURN_TIMEOUT_MS });
+      const taskStopAsked = harness.messages[stopped]!.type === "TOOL_APPROVAL_REQUESTED";
+      if (taskStopAsked) {
+        expect(snapshotsOf(harness, running!.task_id).at(-1)?.status, "still running while TaskStop waits for approval").toBe("running");
+        approve(stopped);
+      }
+      await waitForStreamMessage(harness, (message) => message.type === "BACKGROUND_TASK_UPDATED"
+        && message.payload?.task_id === running!.task_id && message.payload?.status === "stopped",
+        "the monitor task stopped", { fromIndex: stopIndex, timeoutMs: 60_000 });
+      expect(JSON.stringify(harness.messages)).not.toContain("No such tool available");
+      await keepEvidence(`MON-03-${_label}`, harness, offeredTools);
+      if (EVIDENCE_DIR) {
+        const approvals = harness.messages.filter((message) => /^TOOL_(APPROVAL_REQUESTED|APPROVED|DENIED)$/u.test(String(message.type)))
+          .map((message) => ({ type: message.type, tool: message.payload?.tool_name ?? null, invocation: message.payload?.invocation_id ?? null }));
+        await fs.writeFile(path.join(EVIDENCE_DIR, `MON-03-${_label}-approvals.json`), `${JSON.stringify({ taskStopAsked, approvals }, null, 2)}\n`);
+      }
     },
     LIVE_CLAUDE_TURN_TIMEOUT_MS * 2,
   );
