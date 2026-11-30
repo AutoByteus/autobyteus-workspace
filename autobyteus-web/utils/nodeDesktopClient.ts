@@ -1,6 +1,7 @@
 import type { NodeEndpoints } from '~/types/node';
 import { authorizedFetch } from '~/utils/remoteAccess/authorizedTransport';
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
+import { isNeedsConnectingClose } from '~/utils/nodeCredentialRefusal';
 
 /**
  * The client contract of a node's node desktop (the agent's virtual desktop inside a Docker node):
@@ -47,10 +48,16 @@ export function nodeDesktopStreamUrl(
  * code), so it reads as a disconnect with Reconnect. A code this table does not list also offers
  * Reconnect.
  */
-export function viewerStateForClose(close: Readonly<{ code: number; reason: string }>): NodeDesktopStreamEnd {
+export function viewerStateForClose(
+  close: Readonly<{ code: number; reason: string }>,
+  options: Readonly<{ desktopOwnerWindow?: boolean }> = {},
+): NodeDesktopStreamEnd {
   // autobyteus-437 (NA-11): this desktop's owner credential was revoked (Disconnect): the node needs connecting again.
   // Phones are revoked with their own code (REMOTE_ACCESS_DEVICE_REVOKED), so this wording never reaches a phone.
   if (close.code === 4403 && close.reason === 'NODE_CREDENTIAL_REVOKED') return ended('not-allowed', 'needs_connecting');
+  // autobyteus-661 CR-T6-005: in a desktop window on a remote node, a credential refused or missing (4401 INVALID or
+  // REQUIRED) means the same: this desktop needs connecting. A phone or a browser keeps "not allowed".
+  if (options.desktopOwnerWindow && isNeedsConnectingClose(close)) return ended('not-allowed', 'needs_connecting');
   switch (close.code) {
     case 4401:
     case 4403:

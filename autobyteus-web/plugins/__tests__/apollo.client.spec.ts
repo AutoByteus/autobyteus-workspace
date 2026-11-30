@@ -70,6 +70,26 @@ describe('30.apollo.client plugin helpers', () => {
       }
     });
 
+    it('CR-T6-005: after the credential is forgotten (401 NODE_CREDENTIAL_REQUIRED): the approved text, nothing raw, no report', async () => {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ code: 'NODE_CREDENTIAL_REQUIRED', message: 'This node needs a credential. Connect it on the Nodes page.' }),
+        { status: 401, headers: { 'content-type': 'application/json' } })));
+      const checkNodeAccess = vi.fn(async () => ({ ok: true, states: {} }));
+      vi.stubGlobal('window', Object.assign(globalThis.window, { electronAPI: { getNodeAccessStates: vi.fn(), onNodeAccessChanged: vi.fn(), checkNodeAccess } }));
+      try {
+        useWindowNodeContextStore().entryId = 'remote-1';
+        const error = await ask(buildBoundApolloClient('http://100.88.1.2:8000/graphql')).catch((cause: Error) => cause);
+        expect((error as Error).message).toBe('This desktop is not connected to this node. Connect it on the Nodes page.');
+        expect(useUiErrorStore().errors).toHaveLength(0);
+        expect(checkNodeAccess).not.toHaveBeenCalled();
+        // The embedded node's window keeps the node's answer as it is.
+        useWindowNodeContextStore().entryId = 'embedded-local';
+        const embedded = await ask(buildBoundApolloClient('http://127.0.0.1:29695/graphql')).catch((cause: Error) => cause);
+        expect((embedded as Error).message).toContain('401');
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it('a browser or phone window keeps its own handling (no desktop credential)', async () => {
       vi.stubGlobal('fetch', refusing());
       vi.stubGlobal('window', Object.assign(globalThis.window, { electronAPI: undefined }));

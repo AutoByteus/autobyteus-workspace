@@ -437,7 +437,11 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   request (`GET /rest/node-access/owner-credentials`) and forgets the credential only on that 401
   (`NodeConnectService.checkCredential`; a timeout or 5xx keeps it). The row then needs connecting
   (its code box, no Pair), and the node's window shows "This desktop is not connected to this
-  node. Connect it on the Nodes page." instead of the raw 401. An address already in the list,
+  node. Connect it on the Nodes page." instead of the raw 401. The same text replaces the 401
+  `NODE_CREDENTIAL_REQUIRED` its later requests get (no credential is held any more, or the node
+  was never connected), also after a reload and in the viewer (4401); that answer is not reported.
+  Only a desktop window on a remote node does this; the embedded node's window, a browser and a
+  phone keep their own handling. An address already in the list,
   whatever its node's state, or another address of a listed node (by node ID) is not added
   again: "This is X, already in your list." Adding does not open the node's window and does not
   pair it: the row's Pair does.
