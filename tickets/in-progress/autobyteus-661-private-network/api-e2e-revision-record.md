@@ -11,6 +11,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-003 | Code reviewer, api-e2e-test-review-report-t4.md, CRR-006 (T-4 test review, Fail: T4-TR-001) | CRR-006 | Pass / 95% (T-4) | Pass / 95% (T-4) |
 | API-REV-004 | Code reviewer, code-review-report-t2.md, CRR-008 (slice T-2, the AutoByteus Network program) | IR-005, CRR-008 | Pass / 95% (T-4) | Pass / 93% (T-2) |
 | API-REV-005 | Code reviewer, code-review-report-t2.md, CRR-010 (T-2 change after review, IR-006) | IR-006, CRR-009, CRR-010 | Pass / 93% (T-2) | Pass / 93% (T-2 IR-006) |
+| API-REV-006 | Implementation engineer, merge of origin/personal (c28efc3e4e), check before T-6 | — | Pass / 93% (T-2 IR-006) | Pass / 93% (no change) |
 
 ## Revision Entries
 
@@ -102,3 +103,14 @@ None (API-REV-004 passed; CRR-009 passed).
 
 - Current result: Pass, 93%.
 - Remaining risks: real sharing and Tailscale's service (PoC 2a); O-5 (non-shared peers outside the suffix, e.g. Mullvad exit nodes, would read as shared; no effect in Found); O-1 README wording (delivery).
+
+### API-REV-006 — merge check, origin/personal into the branch (c28efc3e4e)
+
+- Trigger: `/implementation_engineer`, for the Solution Designer before T-6.
+- Rerun at c28efc3e4e, all Pass:
+  - T-4 PN e2e gated 8/8 and ungated 7 + 1 skipped;
+  - T-3 PRQ 5/5;
+  - remote-delegation-two-server (gated) 61/61;
+  - usage-limit-switch-peer-run (gated, ported to grant pairing) 2/2;
+  - the real-program probe 8/8.
+- No coverage changes. Current result: Pass, 93%; no semantic change.

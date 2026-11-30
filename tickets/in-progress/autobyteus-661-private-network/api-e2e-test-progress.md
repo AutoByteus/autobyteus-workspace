@@ -42,3 +42,4 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 06:33 | API-T2-12/13 | Completed | Pass | CI 46359491043 green on 3 OSs; untagged exit 1 before anything, tagged unchanged |
 | 2026-11-30 06:34 | API-T2-14 | Completed | Pass | shared-in on the binary S-01…S-07: 7/7 |
 | 2026-11-30 06:40 | API-T2-15 | Completed | Pass | two real servers R-01…R-08: 8/8 on a fresh network (run 1: my R-08 left A and B paired; Found lists only unpaired nodes) |
+| 2026-11-30 | merge check | Completed | Pass | c28efc3e4e fresh clone: PN gated 8/8, ungated 7+1 skipped; PRQ 5/5; remote-delegation 61/61; ULP 2/2; real-program probe 8/8 |

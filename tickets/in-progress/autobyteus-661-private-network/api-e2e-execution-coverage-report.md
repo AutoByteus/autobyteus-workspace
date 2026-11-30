@@ -1,6 +1,28 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 4, slice T-2 change after review (IR-006)** (below). Rounds 3 (T-2), 2 (T-4) and 1 (T-3) follow it unchanged.
+Latest result: **Merge check after origin/personal (c28efc3e4e)**: no semantic change for API/E2E's executable coverage (below). Rounds 4 (T-2 IR-006), 3 (T-2), 2 (T-4) and 1 (T-3) follow unchanged.
+
+# Merge check — origin/personal merged into the branch (c28efc3e4e, 123 commits)
+
+- Trigger: `/implementation_engineer`, asked by the Solution Designer before T-6. Revision `API-REV-006`.
+- Merge scope, read from the diff `d45868679b..c28efc3e4e`:
+  - Server source in agent collaboration, delegation, run events, runtime switch, context files and avatars changed; `api/rest/index.ts` only adds avatar routes.
+  - **No change** in `api/security`, `remote-collaboration` (source), `private-network`, `node-access`, `extensions`, the e2e helpers or the lockfile.
+  - `autobyteus-web/package.json` changed only its version.
+- Rerun on a fresh clone at c28efc3e4e (frozen install, `prepare:source`, `build`, `test:integration:prepare`; `env -i` with a fresh HOME). Evidence: `evidence/api-e2e-merge-c28efc3e4e/`.
+
+| Check | What it covers | Result | Look For |
+| --- | --- | --- | --- |
+| T-4 `private-network-two-server.e2e.test.ts`, gated (scripted AGY) | PN-01…PN-08, including cross-node delegation, messages and run view through the relays (the merged collaboration code) | Pass | "Tests  8 passed (8)" |
+| the same, ungated | as the whole suite runs it | Pass | "7 passed \| 1 skipped" |
+| T-3 `pairing-requests-real-servers.e2e.test.ts` | PRQ-01…PRQ-05 | Pass | "Tests  5 passed (5)" |
+| `remote-delegation-two-server.e2e.test.ts`, gated | cross-node delegation (merged delegation code) | Pass | "Tests  61 passed (61)" |
+| `usage-limit-switch-peer-run.e2e.test.ts`, gated (`RUN_USAGE_LIMIT_PEER_E2E=1`), ported to grant pairing | ULP-01, ULP-02, independent of implementation's run | Pass | "Tests  2 passed (2)" |
+| real-program probe R-01…R-08 (autobyteus-network 417ddfa, testcontrol) | the T-2 program with the merged node | Pass | "Tests  8 passed (8)" |
+
+- Result: **no difference**. The executable coverage of T-3, T-4 and T-2 holds on the merge. Confidence unchanged (93%).
+
+---
 
 # Round 4 — slice T-2, change after review (IR-006: "shared by", the log-upload guard)
 
