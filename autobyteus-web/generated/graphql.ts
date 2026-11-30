@@ -5499,6 +5499,36 @@ export type OpenModelRouterAgentMutationVariables = Exact<{ [key: string]: never
 
 export type OpenModelRouterAgentMutation = { __typename?: 'Mutation', openModelRouterAgent: string };
 
+export type SetNodeVisibilityMutationVariables = Exact<{
+  privateNetwork?: InputMaybe<Scalars['Boolean']['input']>;
+  localNetwork?: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+export type SetNodeVisibilityMutation = { __typename?: 'Mutation', setNodeVisibility: { __typename?: 'NodeVisibilityGql', privateNetwork: boolean, localNetwork: boolean } };
+
+export type AcceptPairRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type AcceptPairRequestMutation = { __typename?: 'Mutation', acceptPairRequest: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
+
+export type RejectPairRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type RejectPairRequestMutation = { __typename?: 'Mutation', rejectPairRequest: boolean };
+
+export type CancelPairRequestMutationVariables = Exact<{
+  requestId: Scalars['String']['input'];
+}>;
+
+
+export type CancelPairRequestMutation = { __typename?: 'Mutation', cancelPairRequest: boolean };
+
 export type CreateProjectMutationVariables = Exact<{
   input: CreateProjectInput;
 }>;
@@ -5585,6 +5615,7 @@ export type PairWithNodeMutationVariables = Exact<{
   grant?: InputMaybe<Scalars['String']['input']>;
   nodeId?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  machine?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
@@ -6104,6 +6135,26 @@ export type ModelRoutingStatisticsQueryVariables = Exact<{
 
 
 export type ModelRoutingStatisticsQuery = { __typename?: 'Query', modelRoutingStatistics: any };
+
+export type GetPrivateNetworkOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }> } };
+
+export type GetNodeVisibilityQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetNodeVisibilityQuery = { __typename?: 'Query', nodeVisibility: { __typename?: 'NodeVisibilityGql', privateNetwork: boolean, localNetwork: boolean } };
+
+export type GetFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, machine: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } }> }, localNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> } };
+
+export type GetPairRequestsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPairRequestsQuery = { __typename?: 'Query', pendingPairRequests: Array<{ __typename?: 'PendingPairRequestGql', id: string, nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, receivedAt: string }>, outstandingPairRequests: Array<{ __typename?: 'OutstandingPairRequestGql', requestId: string, address: string, state: string, createdAt: string }> };
 
 export type ProjectFieldsFragment = { __typename?: 'Project', projectId: string, name: string, description: string, createdAt: string, updatedAt: string, taskCount: number, openTaskCount: number, workspaces: Array<{ __typename?: 'ProjectWorkspace', workspaceRootPath: string, displayName: string, description: string, availability: ProjectWorkspaceAvailability }> };
 
@@ -10432,6 +10483,121 @@ export function useOpenModelRouterAgentMutation(options: VueApolloComposable.Use
   return VueApolloComposable.useMutation<OpenModelRouterAgentMutation, OpenModelRouterAgentMutationVariables>(OpenModelRouterAgentDocument, options);
 }
 export type OpenModelRouterAgentMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<OpenModelRouterAgentMutation, OpenModelRouterAgentMutationVariables>;
+export const SetNodeVisibilityDocument = gql`
+    mutation SetNodeVisibility($privateNetwork: Boolean, $localNetwork: Boolean) {
+  setNodeVisibility(privateNetwork: $privateNetwork, localNetwork: $localNetwork) {
+    privateNetwork
+    localNetwork
+  }
+}
+    `;
+
+/**
+ * __useSetNodeVisibilityMutation__
+ *
+ * To run a mutation, you first call `useSetNodeVisibilityMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useSetNodeVisibilityMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useSetNodeVisibilityMutation({
+ *   variables: {
+ *     privateNetwork: // value for 'privateNetwork'
+ *     localNetwork: // value for 'localNetwork'
+ *   },
+ * });
+ */
+export function useSetNodeVisibilityMutation(options: VueApolloComposable.UseMutationOptions<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables>(SetNodeVisibilityDocument, options);
+}
+export type SetNodeVisibilityMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables>;
+export const AcceptPairRequestDocument = gql`
+    mutation AcceptPairRequest($id: String!, $name: String) {
+  acceptPairRequest(id: $id, name: $name) {
+    ...PeerNodeFields
+  }
+}
+    ${PeerNodeFieldsFragmentDoc}`;
+
+/**
+ * __useAcceptPairRequestMutation__
+ *
+ * To run a mutation, you first call `useAcceptPairRequestMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useAcceptPairRequestMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useAcceptPairRequestMutation({
+ *   variables: {
+ *     id: // value for 'id'
+ *     name: // value for 'name'
+ *   },
+ * });
+ */
+export function useAcceptPairRequestMutation(options: VueApolloComposable.UseMutationOptions<AcceptPairRequestMutation, AcceptPairRequestMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<AcceptPairRequestMutation, AcceptPairRequestMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<AcceptPairRequestMutation, AcceptPairRequestMutationVariables>(AcceptPairRequestDocument, options);
+}
+export type AcceptPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<AcceptPairRequestMutation, AcceptPairRequestMutationVariables>;
+export const RejectPairRequestDocument = gql`
+    mutation RejectPairRequest($id: String!) {
+  rejectPairRequest(id: $id)
+}
+    `;
+
+/**
+ * __useRejectPairRequestMutation__
+ *
+ * To run a mutation, you first call `useRejectPairRequestMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useRejectPairRequestMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useRejectPairRequestMutation({
+ *   variables: {
+ *     id: // value for 'id'
+ *   },
+ * });
+ */
+export function useRejectPairRequestMutation(options: VueApolloComposable.UseMutationOptions<RejectPairRequestMutation, RejectPairRequestMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<RejectPairRequestMutation, RejectPairRequestMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<RejectPairRequestMutation, RejectPairRequestMutationVariables>(RejectPairRequestDocument, options);
+}
+export type RejectPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<RejectPairRequestMutation, RejectPairRequestMutationVariables>;
+export const CancelPairRequestDocument = gql`
+    mutation CancelPairRequest($requestId: String!) {
+  cancelPairRequest(requestId: $requestId)
+}
+    `;
+
+/**
+ * __useCancelPairRequestMutation__
+ *
+ * To run a mutation, you first call `useCancelPairRequestMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useCancelPairRequestMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useCancelPairRequestMutation({
+ *   variables: {
+ *     requestId: // value for 'requestId'
+ *   },
+ * });
+ */
+export function useCancelPairRequestMutation(options: VueApolloComposable.UseMutationOptions<CancelPairRequestMutation, CancelPairRequestMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<CancelPairRequestMutation, CancelPairRequestMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<CancelPairRequestMutation, CancelPairRequestMutationVariables>(CancelPairRequestDocument, options);
+}
+export type CancelPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CancelPairRequestMutation, CancelPairRequestMutationVariables>;
 export const CreateProjectDocument = gql`
     mutation CreateProject($input: CreateProjectInput!) {
   createProject(input: $input) {
@@ -10758,13 +10924,14 @@ export function useCreatePairingGrantMutation(options: VueApolloComposable.UseMu
 }
 export type CreatePairingGrantMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CreatePairingGrantMutation, CreatePairingGrantMutationVariables>;
 export const PairWithNodeDocument = gql`
-    mutation PairWithNode($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String) {
+    mutation PairWithNode($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String, $machine: String) {
   pairWithNode(
     address: $address
     addresses: $addresses
     grant: $grant
     nodeId: $nodeId
     name: $name
+    machine: $machine
   ) {
     state
     requestId
@@ -10793,6 +10960,7 @@ export const PairWithNodeDocument = gql`
  *     grant: // value for 'grant'
  *     nodeId: // value for 'nodeId'
  *     name: // value for 'name'
+ *     machine: // value for 'machine'
  *   },
  * });
  */
@@ -13679,6 +13847,162 @@ export function useModelRoutingStatisticsLazyQuery(variables?: ModelRoutingStati
   return VueApolloComposable.useLazyQuery<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>(ModelRoutingStatisticsDocument, variables, options);
 }
 export type ModelRoutingStatisticsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>;
+export const GetPrivateNetworkOverviewDocument = gql`
+    query GetPrivateNetworkOverview {
+  privateNetwork {
+    state
+    message
+    machine {
+      name
+      ip
+      id
+      account
+    }
+    machines {
+      name
+      ip
+      id
+      account
+      sharedBy
+      online
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPrivateNetworkOverviewQuery__
+ *
+ * To run a query within a Vue component, call `useGetPrivateNetworkOverviewQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPrivateNetworkOverviewQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPrivateNetworkOverviewQuery();
+ */
+export function useGetPrivateNetworkOverviewQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>(GetPrivateNetworkOverviewDocument, {}, options);
+}
+export function useGetPrivateNetworkOverviewLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>(GetPrivateNetworkOverviewDocument, {}, options);
+}
+export type GetPrivateNetworkOverviewQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>;
+export const GetNodeVisibilityDocument = gql`
+    query GetNodeVisibility {
+  nodeVisibility {
+    privateNetwork
+    localNetwork
+  }
+}
+    `;
+
+/**
+ * __useGetNodeVisibilityQuery__
+ *
+ * To run a query within a Vue component, call `useGetNodeVisibilityQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetNodeVisibilityQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetNodeVisibilityQuery();
+ */
+export function useGetNodeVisibilityQuery(options: VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>(GetNodeVisibilityDocument, {}, options);
+}
+export function useGetNodeVisibilityLazyQuery(options: VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>(GetNodeVisibilityDocument, {}, options);
+}
+export type GetNodeVisibilityQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>;
+export const GetFoundNodesDocument = gql`
+    query GetFoundNodes {
+  foundNodes {
+    privateNetwork {
+      state
+      message
+      nodes {
+        nodeId
+        name
+        address
+        mine
+        machine {
+          id
+          name
+          account
+          sharedBy
+        }
+      }
+    }
+    localNetwork {
+      nodeId
+      name
+      address
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetFoundNodesQuery__
+ *
+ * To run a query within a Vue component, call `useGetFoundNodesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFoundNodesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetFoundNodesQuery();
+ */
+export function useGetFoundNodesQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+}
+export function useGetFoundNodesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+}
+export type GetFoundNodesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundNodesQuery, GetFoundNodesQueryVariables>;
+export const GetPairRequestsDocument = gql`
+    query GetPairRequests {
+  pendingPairRequests {
+    id
+    nodeId
+    name
+    address
+    machine
+    account
+    receivedAt
+  }
+  outstandingPairRequests {
+    requestId
+    address
+    state
+    createdAt
+  }
+}
+    `;
+
+/**
+ * __useGetPairRequestsQuery__
+ *
+ * To run a query within a Vue component, call `useGetPairRequestsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPairRequestsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPairRequestsQuery();
+ */
+export function useGetPairRequestsQuery(options: VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPairRequestsQuery, GetPairRequestsQueryVariables>(GetPairRequestsDocument, {}, options);
+}
+export function useGetPairRequestsLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPairRequestsQuery, GetPairRequestsQueryVariables>(GetPairRequestsDocument, {}, options);
+}
+export type GetPairRequestsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPairRequestsQuery, GetPairRequestsQueryVariables>;
 export const GetProjectsDocument = gql`
     query GetProjects {
   projects {

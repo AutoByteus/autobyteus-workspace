@@ -12,10 +12,13 @@ export const CreatePairingGrant = gql`
   }
 `
 
-/** autobyteus-661 contract §3: on node A, Pair with the node at `address` (with B's grant: at once). */
+/**
+ * autobyteus-661 contract §3: on node A, Pair with the node at `address` (with B's grant: at once). `machine`: a node
+ * found on the private network, paired over it.
+ */
 export const PairWithNode = gql`
-  mutation PairWithNode($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String) {
-    pairWithNode(address: $address, addresses: $addresses, grant: $grant, nodeId: $nodeId, name: $name) {
+  mutation PairWithNode($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String, $machine: String) {
+    pairWithNode(address: $address, addresses: $addresses, grant: $grant, nodeId: $nodeId, name: $name, machine: $machine) {
       state
       requestId
       peer {

@@ -1,0 +1,278 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import type { DocumentNode } from 'graphql'
+import { getApolloClient } from '~/utils/apolloClient'
+import apiService from '~/services/api'
+import { GetFoundNodes, GetNodeVisibility, GetPairRequests, GetPrivateNetworkOverview } from '~/graphql/queries/privateNetworkNodesQueries'
+import { AcceptPairRequest, CancelPairRequest, RejectPairRequest, SetNodeVisibility } from '~/graphql/mutations/privateNetworkNodesMutations'
+import { useRemoteCollaborationStore, type PeerNode } from '~/stores/remoteCollaborationStore'
+import { NodeSettingsError, throwSettingsErrors } from '~/utils/nodeSettingsError'
+import type { NodeNetwork } from '~/types/remoteAccess'
+
+/**
+ * The private network and the local network on Manage Nodes (autobyteus-661 contract §1–§4b; Product spec
+ * private-network-661 UXJ-103…UXJ-107): the network's state for This node, the two visibility switches, both Found
+ * lists, the pair requests both ways, and this node's acceptance of its local network. Every change goes to the bound
+ * node, which decides; a waiting request is followed through its outstanding list and the peers until it is paired or
+ * declined. Pairing a node this app controls goes through the node change dialog (one click), not through here.
+ */
+
+export type PrivateNetworkState = 'notSetUp' | 'notJoined' | 'waitingApproval' | 'joined' | 'expired' | 'signedOut' | 'unreachable'
+export interface NetworkMachine { name: string; ip: string; id: string; account: string | null; sharedBy: string | null; online: boolean }
+export interface PrivateNetworkOverview {
+  state: PrivateNetworkState
+  message: string
+  machine: { name: string; ip: string; id: string; account: string | null } | null
+  machines: NetworkMachine[]
+}
+export interface FoundOnPrivateNetwork {
+  nodeId: string
+  name: string
+  address: string
+  mine: boolean
+  machine: { id: string; name: string; account: string | null; sharedBy: string | null }
+}
+export interface FoundOnLocalNetwork { nodeId: string; name: string; address: string }
+export interface PendingPairRequest { id: string; nodeId: string; name: string; address: string; machine: string | null; account: string | null; receivedAt: string }
+export interface OutstandingPairRequest { requestId: string; address: string; state: 'waiting' | 'declined'; createdAt: string }
+/** What one Pair of this page is doing: keyed by the node ID it pairs with, or by the address typed. */
+export type PairPhase = 'reaching' | 'waiting' | 'declined'
+export type PairByAddressError = 'format' | 'noNode' | 'refused'
+/** How long the page waits between looks while a pair request waits for the other owner. */
+export const WAITING_POLL_MS = 3_000
+
+const DEFAULT_PORT = 29695
+const EMBEDDED_STATES: readonly PrivateNetworkState[] = ['notSetUp', 'notJoined', 'waitingApproval', 'joined', 'expired', 'signedOut', 'unreachable']
+
+/** Tailscale's addresses (100.64.0.0/10, fd7a:115c:a1e0::/48): an address only a machine on the tailnet reaches. */
+export const isPrivateNetworkAddress = (address: string): boolean => {
+  const host = address.trim().replace(/^https?:\/\//i, '').replace(/^\[/, '').split(/[\]/]/)[0]!.replace(/:\d+$/, '')
+  const m = host.match(/^100\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/)
+  return Boolean(m && Number(m[1]) >= 64 && Number(m[1]) <= 127) || /^fd7a:115c:a1e0:/i.test(host)
+}
+
+/** `host[:port]` from what the owner typed (optional `http(s)://`; port 29695 when none), or `null`. */
+export const addressFormOf = (text: string): string | null => {
+  const value = text.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '')
+  const m = value.match(/^([a-z0-9.-]+|\[[0-9a-f:]+\])(?::(\d{1,5}))?$/i)
+  return m ? `${m[1]!.toLowerCase()}:${m[2] ?? DEFAULT_PORT}` : null
+}
+
+const isLoopback = (address: string): boolean => /^(localhost|127\.|\[?::1)/i.test(address.replace(/^https?:\/\//i, ''))
+
+export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', () => {
+  const overview = ref<PrivateNetworkOverview | null>(null)
+  const visibility = ref({ privateNetwork: false, localNetwork: false })
+  const foundOnPrivate = ref<FoundOnPrivateNetwork[]>([])
+  const foundOnLocal = ref<FoundOnLocalNetwork[]>([])
+  const pending = ref<PendingPairRequest[]>([])
+  const outstanding = ref<OutstandingPairRequest[]>([])
+  const localNetwork = ref<NodeNetwork['localNetwork']>(null)
+  /** This computer's own (embedded) node is on the private network: the desktop reaches private addresses through it. */
+  const thisComputerReady = ref(false)
+  const phases = ref<Record<string, PairPhase>>({})
+  const requestOf = ref<Record<string, { requestId: string; address: string; nodeId: string | null }>>({})
+  let poll: ReturnType<typeof setInterval> | null = null
+
+  const state = computed<PrivateNetworkState>(() => overview.value?.state ?? 'notSetUp')
+  const joined = computed(() => state.value === 'joined')
+  /** Ready for discovery and pairing over the private network: joined and held by no Tailscale condition. */
+  const ready = joined
+  const thisMachine = computed(() => overview.value?.machine ?? null)
+  const ownerAccount = computed(() => thisMachine.value?.account ?? null)
+  const networkLabel = computed(() => (ownerAccount.value ? `Tailscale · ${ownerAccount.value}` : 'Tailscale'))
+  const machineOf = (id: string | null) => (id ? overview.value?.machines.find((machine) => machine.id === id) ?? null : null)
+  /** "you" for the owner's own account; the account otherwise; '' when not known. */
+  const accountLabel = (account: string | null) => (!account ? '' : account === ownerAccount.value ? 'you' : account)
+  /** An access code whose address only a machine on the private network reaches, while this computer's node is not on it. */
+  const needsJoinFor = (address: string | null | undefined) => Boolean(address && isPrivateNetworkAddress(address) && !thisComputerReady.value)
+  const localAllowed = computed(() => localNetwork.value?.allowed === true)
+  /** This node's address on its local network: what colleagues see. */
+  const localAddress = computed(() => (localNetwork.value?.addresses[0] ? `${localNetwork.value.addresses[0]}:${location.port || DEFAULT_PORT}` : null))
+  /** A plain address another node reaches over the local network, while this node does not accept that network. */
+  const needsLocalAllow = (address: string) => !localAllowed.value && !isPrivateNetworkAddress(address) && !isLoopback(address)
+  /** A node found on both networks appears once, under the private network (contract §4b). */
+  const localShown = computed(() => {
+    const onPrivate = new Set(ready.value ? foundOnPrivate.value.map((node) => node.nodeId) : [])
+    return foundOnLocal.value.filter((node) => !onPrivate.has(node.nodeId))
+  })
+
+  async function query<T>(document: DocumentNode): Promise<T | undefined> {
+    const { data, errors } = await getApolloClient().query<T>({ query: document, fetchPolicy: 'network-only', errorPolicy: 'all', context: { queryDeduplication: false } })
+    throwSettingsErrors(errors)
+    return data ?? undefined
+  }
+  async function mutate<T>(document: DocumentNode, variables: Record<string, unknown>): Promise<T> {
+    const { data, errors } = await getApolloClient().mutate<T>({ mutation: document, variables, errorPolicy: 'all' })
+    throwSettingsErrors(errors)
+    if (!data) throw new Error('The change was not confirmed.')
+    return data
+  }
+
+  /** Reads everything again; a part that cannot be read keeps its last value. */
+  async function load(input: Readonly<{ embeddedBaseUrl?: string | null; isEmbeddedWindow?: boolean }> = {}): Promise<void> {
+    await Promise.all([
+      query<{ privateNetwork: PrivateNetworkOverview }>(GetPrivateNetworkOverview).then((data) => { if (data) overview.value = data.privateNetwork }).catch(() => undefined),
+      query<{ nodeVisibility: { privateNetwork: boolean; localNetwork: boolean } }>(GetNodeVisibility).then((data) => { if (data) visibility.value = { ...data.nodeVisibility } }).catch(() => undefined),
+      loadFound(),
+      loadRequests(),
+      apiService.get<{ network: NodeNetwork }>('/remote-access/network').then((response) => { localNetwork.value = response.data.network.localNetwork }).catch(() => undefined),
+    ])
+    thisComputerReady.value = input.isEmbeddedWindow !== false
+      ? joined.value
+      : await embeddedState(input.embeddedBaseUrl ?? null).then((embedded) => embedded === 'joined').catch(() => false)
+  }
+
+  /** This computer's node's private network, from another node's window (the desktop adds its credential). */
+  async function embeddedState(baseUrl: string | null): Promise<PrivateNetworkState | null> {
+    if (!baseUrl) return null
+    const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/graphql`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query: '{ privateNetwork { state } }' }),
+    })
+    const state = (await response.json() as { data?: { privateNetwork?: { state?: string } } }).data?.privateNetwork?.state
+    return EMBEDDED_STATES.includes(state as PrivateNetworkState) ? state as PrivateNetworkState : null
+  }
+
+  async function loadFound(): Promise<void> {
+    const data = await query<{ foundNodes: { privateNetwork: { nodes: FoundOnPrivateNetwork[] }; localNetwork: FoundOnLocalNetwork[] } }>(GetFoundNodes).catch(() => undefined)
+    if (!data) return
+    foundOnPrivate.value = data.foundNodes.privateNetwork.nodes
+    foundOnLocal.value = data.foundNodes.localNetwork
+  }
+
+  async function loadRequests(): Promise<void> {
+    const data = await query<{ pendingPairRequests: PendingPairRequest[]; outstandingPairRequests: OutstandingPairRequest[] }>(GetPairRequests).catch(() => undefined)
+    if (!data) return
+    pending.value = data.pendingPairRequests
+    outstanding.value = data.outstandingPairRequests
+  }
+
+  /**
+   * One look at the waiting requests: declined stays declined; a request no longer outstanding whose node is now a
+   * peer has paired (`onPaired` with its node ID).
+   */
+  async function followWaiting(onPaired?: (nodeId: string) => void): Promise<void> {
+    const collaboration = useRemoteCollaborationStore()
+    await Promise.all([loadRequests(), collaboration.load().catch(() => undefined)])
+    for (const [key, request] of Object.entries(requestOf.value)) {
+      const open = outstanding.value.find((entry) => entry.requestId === request.requestId)
+      if (open?.state === 'declined') { phases.value = { ...phases.value, [key]: 'declined' }; continue }
+      if (open) continue
+      const peer = collaboration.peers.find((candidate: PeerNode) => (request.nodeId ? candidate.nodeId === request.nodeId : candidate.address === request.address) && candidate.paired)
+      if (!peer) continue
+      forget(key)
+      onPaired?.(peer.nodeId)
+    }
+    if (!Object.values(phases.value).includes('waiting')) stopFollowing()
+    void loadFound()
+  }
+
+  function startFollowing(onPaired?: (nodeId: string) => void): void {
+    if (poll) return
+    poll = setInterval(() => void followWaiting(onPaired), WAITING_POLL_MS)
+  }
+  function stopFollowing(): void {
+    if (poll) clearInterval(poll)
+    poll = null
+  }
+  function forget(key: string): void {
+    const { [key]: _phase, ...phasesLeft } = phases.value
+    const { [key]: _request, ...requestsLeft } = requestOf.value
+    phases.value = phasesLeft
+    requestOf.value = requestsLeft
+  }
+
+  /**
+   * Asks a node to pair (contract §3 case 2): it waits for that node's owner. `machine`: a node found on the private
+   * network (paired over it). `key` names this Pair on the page (the node ID, or the address typed).
+   */
+  async function requestPair(input: Readonly<{ key: string; address: string; nodeId?: string | null; machine?: string | null; name?: string | null }>,
+    onPaired?: (nodeId: string) => void): Promise<'waiting' | 'paired'> {
+    phases.value = { ...phases.value, [input.key]: 'reaching' }
+    try {
+      const outcome = await useRemoteCollaborationStore().pair({ address: input.address, nodeId: input.nodeId ?? null, machine: input.machine ?? null, name: input.name ?? null })
+      if (outcome.state === 'paired') {
+        forget(input.key)
+        onPaired?.(outcome.peer.nodeId)
+        return 'paired'
+      }
+      phases.value = { ...phases.value, [input.key]: 'waiting' }
+      requestOf.value = { ...requestOf.value, [input.key]: { requestId: outcome.requestId, address: input.address, nodeId: input.nodeId ?? null } }
+      startFollowing(onPaired)
+      return 'waiting'
+    } catch (error) {
+      forget(input.key)
+      throw error
+    }
+  }
+
+  /** Pair with someone else's node by its address (UXJ-104). The form checks this node, controlled and paired nodes first. */
+  async function pairByAddress(text: string, onPaired?: (nodeId: string) => void): Promise<{ ok: true } | { ok: false; error: PairByAddressError; address?: string }> {
+    const address = addressFormOf(text)
+    if (!address) return { ok: false, error: 'format' }
+    try {
+      await requestPair({ key: address, address: `http://${address}` }, onPaired)
+      return { ok: true }
+    } catch (error) {
+      const code = error instanceof NodeSettingsError ? error.failure.code : ''
+      if (code === 'PEER_PAIRING_REFUSED' || code === 'PEER_HOST_REFUSED') return { ok: false, error: 'refused', address }
+      if (code === 'PEER_UNREACHABLE' || code === 'PEER_NOT_AUTOBYTEUS' || code === 'PEER_URL_INVALID') return { ok: false, error: 'noNode', address }
+      throw error
+    }
+  }
+
+  /** Cancel drops the outstanding request: a later Accept is refused, nothing is stored (contract §3). */
+  async function cancel(key: string): Promise<void> {
+    const request = requestOf.value[key]
+    forget(key)
+    if (request) await mutate(CancelPairRequest, { requestId: request.requestId }).catch(() => undefined)
+    await loadRequests()
+  }
+  /** Removes a declined row from the page. */
+  function dismiss(key: string): void { forget(key) }
+
+  async function accept(id: string, name?: string | null): Promise<PeerNode> {
+    const peer = (await mutate<{ acceptPairRequest: PeerNode }>(AcceptPairRequest, { id, name: name ?? null })).acceptPairRequest
+    pending.value = pending.value.filter((request) => request.id !== id)
+    await useRemoteCollaborationStore().load().catch(() => undefined)
+    return peer
+  }
+  async function reject(id: string): Promise<void> {
+    await mutate(RejectPairRequest, { id })
+    pending.value = pending.value.filter((request) => request.id !== id)
+  }
+
+  /** The two switches; turning the local one on while this network is not accepted asks to allow it first. */
+  async function setVisibility(change: Readonly<{ privateNetwork?: boolean; localNetwork?: boolean }>): Promise<'ok' | 'needsAllow'> {
+    try {
+      visibility.value = { ...(await mutate<{ setNodeVisibility: { privateNetwork: boolean; localNetwork: boolean } }>(SetNodeVisibility, {
+        privateNetwork: change.privateNetwork ?? null, localNetwork: change.localNetwork ?? null,
+      })).setNodeVisibility }
+      return 'ok'
+    } catch (error) {
+      if (error instanceof NodeSettingsError && error.failure.code === 'LOCAL_NETWORK_NOT_ALLOWED') return 'needsAllow'
+      throw error
+    }
+  }
+
+  /** This node accepts connections from the local network it is on (the existing per-network setting). */
+  async function allowLocal(): Promise<void> {
+    const network = localNetwork.value
+    if (!network) throw new Error('This node is not on a local network it can allow.')
+    await apiService.put(`/remote-access/network/local-networks/${encodeURIComponent(network.networkId)}`, { allowed: true })
+    localNetwork.value = { ...network, allowed: true }
+  }
+  /** "Allow and make visible" (TR-115). */
+  async function allowLocalAndShow(): Promise<void> {
+    await allowLocal()
+    await setVisibility({ localNetwork: true })
+  }
+
+  return {
+    overview, visibility, foundOnPrivate, foundOnLocal, pending, outstanding, localNetwork, thisComputerReady, phases,
+    state, joined, ready, thisMachine, ownerAccount, networkLabel, machineOf, accountLabel, needsJoinFor, localAllowed, localAddress,
+    needsLocalAllow, localShown, addressFormOf,
+    load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
+    setVisibility, allowLocal, allowLocalAndShow,
+  }
+})

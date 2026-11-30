@@ -46,11 +46,12 @@ export const useRemoteCollaborationStore = defineStore('remoteCollaborationStore
     /**
      * Pairs this node with the node at `address` (autobyteus-661 contract §3): with that node's `grant` at once (own
      * nodes, one click), otherwise a request its owner accepts. `name` is this node's name for it; `nodeId` the node
-     * expected there.
+     * expected there; `machine` a node found on the private network (paired over it).
      */
-    async pair(input: { address: string; addresses?: string[] | null; grant?: string | null; nodeId?: string | null; name?: string | null }): Promise<PairOutcome> {
+    async pair(input: { address: string; addresses?: string[] | null; grant?: string | null; nodeId?: string | null; name?: string | null; machine?: string | null }): Promise<PairOutcome> {
       const outcome = (await this.mutate<{ pairWithNode: { state: string; requestId: string | null; peer: PeerNode | null } }>(PairWithNode, {
         address: input.address, addresses: input.addresses ?? null, grant: input.grant ?? null, nodeId: input.nodeId ?? null, name: input.name ?? null,
+        machine: input.machine ?? null,
       })).pairWithNode
       if (outcome.state === 'paired' && outcome.peer) {
         const paired = outcome.peer
