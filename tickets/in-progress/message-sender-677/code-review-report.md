@@ -8,13 +8,14 @@
 - Design Review Report: `design-review-report.md` (ARCH-REV-002 Pass; N-2…N-6). It is untracked and was left as found.
 - Implementation Handoff / Revision Record / Migration Checklist: IR-001; `migration-checklist.md` (guideline §2)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1:
+- Current Code Review Revision ID: `CRR-003`. Round 3 is a `Targeted Delta` review of IR-002 (`ff9d725104`), the fix for CR-001.
+- Round 2 (`CRR-002`) was the `API/E2E Failure-Origin Review` of API-REV-001 F-1:
   - code tested: `4e8f1d9fbf`;
   - API/E2E's commits: `f05efb973a`, `ddfbcdad91`.
 
   Round 1 below stays as recorded.
-- Previous: `CRR-001`
-- Current Review Round: `2`
+- Previous: `CRR-002`
+- Current Review Round: `3`
 - Review Scope: `Full Review` of `a6fbab07eb..4e8f1d9fbf` (code `31475fac2b`…`67f9349d08`)
 - Trigger: implementation engineer, IR-001, Large / High
 
@@ -120,9 +121,23 @@ Yes, done in the change: `agent_execution_architecture.md`, `agent_management.md
 - **Evidence:** `evidence/api-e2e/API-004-suites/F-1-*.txt`.
 - **Not affected:** every acceptance criterion is proven by API/E2E. That includes AC-004 on data written by the released base build, in place, with the read-only failure and the retry (UP-001, UP-002), plus the rendered probe 7/7.
 
+## Round 3 Targeted Delta Review (CRR-003): IR-002
+
+- **Delta read:** `ff9d725104`.
+  - `memory-ingest-input-processor.ts`: `peerOwnerNode: readPeerOwnerNode(original.metadata) ?? undefined`, absent like its siblings.
+  - The unit spec's two exact expectations are back to their base form, so a stray `null` fails them (`toHaveBeenCalledWith` treats an `undefined` key as absent, but not a `null`). Rule 11: the IR-001 edits that pinned the defect are reverted, not loosened.
+  - The goldens are unchanged.
+- **Sweep:** the other `?? null` peer fields in the diff (`sender_peer_node` on member input, GraphQL `peerOwnerNode`, replay) are declared nullable wire or DTO fields with their own tests, not optional options pinned by snapshots. No other instance of CR-001.
+- **Re-run by me at `ff9d725104`:** the whole `pnpm -C autobyteus-ts test`, with my normal environment, where a local LM Studio is reachable.
+  - 404 files passed and 4 failed; all 4 are live LM Studio integration tests. The implementer's `env -i` run skipped them.
+  - On the base `a6fbab07eb` (a throwaway worktree, now removed), 3 of them fail identically: `agent-dual-flow` (the model wrote no file in 20 s), `lmstudio-single-agent-run-bash-flow` (macOS `/private/var` realpath) and `memory-tool-call-flow` (a 20 s timeout). They are environment and model conditions, unrelated to this change.
+  - The fourth, `lmstudio-llm` "should emit tool calls", timed out at 120 s under the full parallel run. Re-run alone on the branch it passes, together with the goldens (12/12) and the unit spec: 3 files, 24 tests passed.
+- **Evidence:** `evidence/code-review/CRR-003/`.
+- **Result:** CR-001 resolved. No new findings.
+
 ## Findings
 
-Round 1: none. Round 2: CR-001 (above).
+Round 1: none. Round 2: CR-001 (above). Round 3: CR-001 resolved; none new.
 
 ## Follow-ups
 
@@ -130,7 +145,7 @@ Round 1: none. Round 2: CR-001 (above).
 
 ## Recommended Recipient
 
-Round 2: `/implementation_engineer` (CR-001). Round 1 was `/api_e2e_engineer`.
+Round 3: `/api_e2e_engineer` (re-run the autobyteus-ts suite; then the test-code review). Round 2 was `/implementation_engineer` (CR-001); round 1 was `/api_e2e_engineer`.
 
 ## Residual Risks
 
@@ -139,7 +154,9 @@ Round 2: `/implementation_engineer` (CR-001). Round 1 was `/api_e2e_engineer`.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix` (one line in autobyteus-ts).
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (the autobyteus-ts suite), then the test-code review.
+- Review Decision: `Pass` (round 3, CRR-003: Targeted Delta of IR-002; CR-001 resolved)
+- Review Entry Point: `Implementation Review`
+- Score Summary: 9.4 / 10 (restored; cleanup completeness back to ≥ 9.3)
+- Recommended Recipient: `/api_e2e_engineer`
+- Round 2 result (CRR-002, superseded): `Fail`, CR-001, `Local Fix`, to `/implementation_engineer`.
 - Round 1 result (CRR-001, superseded): `Pass`, `Implementation Review`, 9.4 / 10, to `/api_e2e_engineer`.

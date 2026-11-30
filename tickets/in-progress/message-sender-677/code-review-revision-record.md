@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
+| CRR-003 | `code-review-report.md` | Implementation Review, Targeted Delta, round 3 (IR-002) | Fail | Pass | CR-001 (resolved) |
 
 ## Revision Entries
 
@@ -66,3 +67,35 @@ None (CRR-001 had no findings).
 - Material score or classification changes: cleanup completeness is below 9.2 until CR-001 is fixed (a red suite).
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: FU-001 and FU-002; the held notes C-2 and C-3.
+
+### CRR-003: targeted delta review of IR-002 (Pass)
+
+- Canonical review report updated: `tickets/in-progress/message-sender-677/code-review-report.md` ("Round 3 Targeted Delta Review"); evidence in `evidence/code-review/CRR-003/`
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta` of `ff9d725104` (one source line, two unit expectations)
+- Triggering role, report path, and finding or scenario IDs: implementation engineer, `implementation-handoff.md` (IR-002, IMP-08): CR-001
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001, IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-002)
+- Current authoritative result: Pass, 9.4 / 10
+- What changed in the review result and why:
+  - `?? undefined` makes the key absent for this node's person; the goldens pass unchanged.
+  - The unit expectations that had pinned `null` are reverted.
+  - I ran the whole autobyteus-ts script: the only failures are live LM Studio tests. Three of them fail identically on the base. The fourth passes alone on the branch (it timed out under the parallel run).
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-001 | Resolved | `ff9d725104`; the goldens 12/12 unchanged; IMP-08; `evidence/code-review/CRR-003/branch-isolated.log` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: cleanup completeness restored (≥ 9.3); overall 9.4.
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty:
+  - C-2 and C-3 (notes); FU-001 and FU-002.
+  - The live LM Studio tests that fail on the base are an environment condition outside this ticket.
