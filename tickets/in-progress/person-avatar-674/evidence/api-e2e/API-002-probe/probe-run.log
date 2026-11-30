@@ -1,0 +1,19 @@
+[2026-11-30T06:31:44.912Z] S-001 start: Desktop Settings → Profile: first in the menu; Upload picture saves it; the preview shows it; the node keeps it
+[2026-11-30T06:31:50.217Z] S-001 Pass
+[2026-11-30T06:31:50.218Z] D-001 start: Desktop (1440×900) agent run: the person's message shows the picture, 36×36, round, named "You"
+[2026-11-30T06:31:53.819Z] D-001 Pass
+[2026-11-30T06:31:53.820Z] D-002 start: Desktop (1440×900) Team member: the person's message shows the picture, 36×36, round, named "You"
+[2026-11-30T06:31:58.525Z] D-002 Pass
+[2026-11-30T06:31:58.526Z] D-003 start: Desktop (1440×900) stored run: the person's message shows the picture, 36×36, round, named "You"
+[2026-11-30T06:32:01.968Z] D-003 Pass
+[2026-11-30T06:32:01.968Z] O-001 start: Desktop (1440×900) Org member: the person's message shows the picture, 36×36, round, named "You"
+[2026-11-30T06:32:05.785Z] O-001 Pass
+[2026-11-30T06:32:05.796Z] P-001 start: Phone (390×844): the agent run and the stored run show the picture (22×22); read with the credential in the Authorization header only
+[2026-11-30T06:32:07.603Z] P-001 Pass
+[2026-11-30T06:32:07.603Z] P-002 start: Phone (390×844): a Team member and an Org member show the picture (22×22, "You")
+[2026-11-30T06:32:09.782Z] P-002 Pass
+[2026-11-30T06:32:09.784Z] B-001 start: A broken address: the desktop and the phone show the default icon
+[2026-11-30T06:32:14.897Z] B-001 Pass
+[2026-11-30T06:32:14.898Z] R-001 start: Settings → Remove: the default icon in Settings and in the conversation; the node keeps none
+[2026-11-30T06:32:20.750Z] R-001 Pass
+person-avatar probe: 9 passed, 0 failed
