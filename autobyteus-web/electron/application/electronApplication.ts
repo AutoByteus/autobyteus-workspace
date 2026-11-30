@@ -47,6 +47,7 @@ import { NodeAutoUpdater } from '../nodeAutoUpdate/nodeAutoUpdater'
 import { NodeAutoUpdateRecord } from '../nodeAutoUpdate/nodeAutoUpdateRecord'
 import { createNodeUpdateClient } from '../nodeAutoUpdate/nodeUpdateClient'
 import { registerNodeAutoUpdateIpc } from '../nodeAutoUpdate/nodeAutoUpdateIpc'
+import { registerExternalLinkIpc } from '../extensions/externalLinkIpc'
 import { startDesktopNodeAccess } from '../nodeAccess/desktopNodeAccess'
 import type { NodeConnectService } from '../nodeAccess/nodeConnectService'
 import { installPrivateNetworkProxy, type PrivateNetworkProxy } from '../privateNetwork/privateNetworkProxy'
@@ -327,14 +328,7 @@ export class ElectronApplication {
         return { success: false, error: error instanceof Error ? error.message : String(error) }
       }
     })
-    ipcMain.handle('open-external-link', async (_event, url: string) => {
-      try {
-        await shell.openExternal(url)
-        return { success: true }
-      } catch (error) {
-        return { success: false, error: error instanceof Error ? error.message : String(error) }
-      }
-    })
+    registerExternalLinkIpc(ipcMain, (url) => shell.openExternal(url), (line) => logger.info(line))
     ipcMain.handle('read-log-file', async (_event, filePath: string) => {
       try {
         if (!fsSync.existsSync(filePath)) return { success: false, error: 'Log file does not exist' }

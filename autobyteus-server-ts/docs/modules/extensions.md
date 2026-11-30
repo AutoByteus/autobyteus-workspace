@@ -97,7 +97,14 @@ page → AutoByteus   { "id": "7", "call": "setLanguage", "input": { "language":
 AutoByteus → page   { "id": "7", "ok": true, "output": { … } }   or   { "id": "7", "ok": false, "error": "…" }
 page → AutoByteus   { "resize": { "height": 320 } }               (no reply; clamped to 48–2000 px)
 AutoByteus → page   { "locale": "zh-CN" }                          (once, when the page loads)
+page → AutoByteus   { "openUrl": "https://…" }                     (no reply; autobyteus-661)
 ```
+
+`openUrl` (optional, contract version unchanged) opens a link in the owner's system browser: the desktop app through
+its main process (`shell.openExternal`, IPC `extension-page:open-url`), a browser window with
+`window.open(url, '_blank', 'noopener')`. Only `https:` links, at most one per extension every 3 seconds, only from the
+extension's own frame; the link is never logged (only "opened a link for <extension>", or why one was ignored). A page
+that needs a sign-in in the owner's browser (Private Network's Sign in with Tailscale) uses it.
 
 ## On the node (AutoByteus-internal)
 
