@@ -65,6 +65,10 @@ drops Vue's `inject()` warning, so such a call fails there without a hint.
 Renderer behavior that the phone (`/mobile`) also offers is proven on the phone bundle too: a case in
 `pnpm -C autobyteus-web test:e2e:mobile-shell` that performs the user's action there. A desktop probe
 or a dev server does not run the phone's routing or its production build.
+A new case there takes the ID `MSP-<ticket>-<n>` (for example `MSP-546-1`): the ticket number keeps the
+IDs of parallel tickets apart when their branches merge. Existing `MSP-<n>` IDs stay. The probe
+still refuses a duplicate ID before it starts (`tests/e2e/mobile-shell-case-ids.mjs`, checked by its
+spec).
 
 When testing a packaged desktop installer refusal, launch it graphically in a disposable guest.
 Verify that the dialog tells the user a safe next step, and check separately that the installed

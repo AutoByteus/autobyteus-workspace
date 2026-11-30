@@ -231,6 +231,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment, redactCredentials } from './fixtures/probe-node-access.mjs';
 import { runLiveReconnectCases } from './mobile-live-reconnect-cases.mjs';
+import { caseModulesOf, duplicateCaseIds } from './mobile-shell-case-ids.mjs';
 import { openRunStatus } from './fixtures/run-status-client.mjs';
 import { readRunTree, asTaskExecutions } from './fixtures/run-tree.mjs';
 import { runClosedTaskRowsCases } from './mobile-closed-task-rows-cases.mjs';
@@ -285,20 +286,14 @@ const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_E
   || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const selected = typeof arg('cases') === 'string' ? new Set(arg('cases').split(',')) : null;
 /**
- * Case IDs are unique across this probe and the `*-cases.mjs` modules it imports: the probe keys each result by its
- * ID, so a second case with the same ID would overwrite the first and hide its result (autobyteus-434 DR-001). Checked
- * before any stack starts.
+ * Case IDs are unique across this probe and the `*-cases.mjs` modules it imports (`mobile-shell-case-ids.mjs`: the two ID
+ * forms, new cases use `MSP-<ticket>-<n>`). Checked before any stack starts.
  */
 {
   const probeFile = fileURLToPath(import.meta.url);
-  const sources = [probeFile, ...[...readFileSync(probeFile, 'utf8').matchAll(/from '\.\/([\w-]+-cases\.mjs)'/g)].map(m => path.join(path.dirname(probeFile), m[1]))];
-  const seen = new Map();
-  for (const file of sources) {
-    // `runCase('ID'` and the stopped-delegator module's `journey('ID'` (it runs each through runCase); the base merge of
-    // 1e8b6e5d0a met two modules on MSP-53…55, which the literal-only check did not see (autobyteus-461).
-    for (const [, id] of readFileSync(file, 'utf8').matchAll(/(?:runCase|journey)\('([A-Z]+-\d+)'/g)) seen.set(id, [...(seen.get(id) ?? []), path.basename(file)]);
-  }
-  const duplicates = [...seen].filter(([, files]) => files.length > 1);
+  const probeSource = readFileSync(probeFile, 'utf8');
+  const files = [probeFile, ...caseModulesOf(probeSource).map(name => path.join(path.dirname(probeFile), name))];
+  const duplicates = duplicateCaseIds(files.map(file => ({ name: path.basename(file), text: readFileSync(file, 'utf8') })));
   if (duplicates.length) {
     console.error(`mobile-shell probe: duplicate case IDs ${duplicates.map(([id, files]) => `${id} (${files.join(', ')})`).join('; ')}`);
     process.exit(1);
