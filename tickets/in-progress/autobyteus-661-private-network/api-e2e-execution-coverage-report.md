@@ -1,6 +1,49 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 6, slice T-6: Fail** (F-T6-01, F-T6-02; the other results are preliminary). Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+Latest result: **Round 7, slice T-5: Fail** (F-T5-01). Round 6 (T-6: Fail, the rest preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+
+# Round 7 — slice T-5 (the Private Network extension): Fail
+
+## Round
+
+- Trigger: `/code_reviewer`, `code-review-report-t5.md` (CRR-020, then CRR-023, CRR-025, CRR-026). Handoff `implementation-handoff-t5.md` (IR-009, IR-009a). Revision `API-REV-009`.
+- **Commits under test:**
+  - workspace **5b4d6fda4a** (T-5 head on top of T-6 46c1160a6d), in API/E2E's clone `/tmp/661-api/t5/clone`;
+  - `autobyteus-extensions` **56b006b**;
+  - the program at **36ff2d7** (README build), the head of `codex/autobyteus-661-network-program`.
+- Environment:
+  - a packaged desktop (isolated instance) built from the clone;
+  - a test-owned catalog signed with a key made for this run, never AutoByteus's catalog key, listing `private-network-1.0.0.tar.gz` packed by the repository's own `scripts/pack.mjs`;
+  - the developer program folder (`AUTOBYTEUS_PRIVATE_NETWORK_PROGRAM_URL`) with an archive whose `autobyteus-network` is a **test wrapper**, not a product file: it runs the real 36ff2d7 binary with `--control-url` of this run's testcontrol (the extension passes none);
+  - testcontrol, DERP and STUN in their own process.
+- Evidence: `evidence/api-e2e-t5/`. Probes: `probes/api-e2e-t5/`.
+- **The round stopped at the first product failure (F-T5-01)**, per the process rule. Not run: crash restart and backoff with redaction, stop during start, name escaping, REQ-017 `possiblyBlocked` (node and window), two nodes with the real extension, the https half of `openUrl`.
+
+## Cases run
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T5-R1 | the extensions repository's tests | Pass | `npm test` at 56b006b: 19 pass, 0 fail |
+| API-T5-I01 | Placeholders refuse before any download | Pass | Install from the test catalog without an override: `failureMessage` "The network program 0.1.0 is not released yet, so Private Network cannot be installed. Nothing was downloaded." It came 2 ms after "package verified", and the extension's data folder stayed empty. |
+| API-T5-I02 | A checksum mismatch installs nothing | Pass | A developer folder whose `SHA256SUMS` doesn't match: "The network program download does not match its checksum (autobyteus-network-0.1.0-test-darwin-arm64.tar.gz). Nothing was installed."; 0 files |
+| API-T5-I03 | Developer folder: install, binary only, start flags | Pass | Installed 1.0.0 and turned on. The data folder holds only `installation.json`, `state/…` and `program/autobyteus-network`. The program runs with `--state-dir <data>/extensions/private-network/data/state --hostname macbookpro --caller-socket <data>/private-network/caller.sock --listen-port 8000`. Card: "Not on your private network yet. Sign in with Tailscale below." This node: the same text with "Open Private Network". |
+| API-T5-S01 | The page's sign-in; §5 `openUrl` https only, the link never logged | Pass | The page (a sandboxed iframe served by the node): "Join your private network" → "Sign in with Tailscale" → "Finish signing in to Tailscale in your browser. This page continues by itself. Open the sign-in page again · Cancel". testcontrol's link is `http://`, so the app refused it: "Extensions: refused a link for private-network: only https links open" (no link in the line). The link completed on testcontrol → "This machine macbookpro 100.64.0.1 Tailscale · user-123@…", My machines. **No sign-in link** in the data root, the extension log or the app log ("sign-in link made for the owner (the link itself is never logged)"). |
+| API-T5-S02 | Leave; a refused auth key; secrets never logged | Pass | Leave asks "Leave this private network? macbookpro signs out of your tailnet. Its pairings over the private network stop working…" → back to Join. A made-up key → "Tailscale did not accept that auth key: it may be mistyped, used or expired. Make a new one in the admin console under Settings → Keys." The key is in no log, no data file and not on the page. |
+| **API-T5-F01** | Sign in by link after a refused auth key | **Fail: F-T5-01** | Then "Sign in instead" → "Sign in with Tailscale": every `signIn` fails after 30 s with "The network gave no sign-in link in time. Try again." `status` is `notJoined`. On the **bare program (36ff2d7)**: join → leave → `useAuthKey` (a made-up key, `AUTH_KEY_REFUSED`) → `signIn` → `NO_SIGN_IN_LINK` after 30 300 ms. After a program restart, `signIn` gives a link (`key-then-signin.log`). |
+
+## Finding
+
+| ID | Classification (suggested) | What | Where |
+| --- | --- | --- | --- |
+| **F-T5-01** | Local Fix in the program (T-2 code, found through T-5's page) | After a refused auth key, sign-in by link never gets a link until the program restarts. `UseAuthKey` calls `Start(ipn.Options{AuthKey: key})` ("Start keeps the key for the next login"). On refusal the key stays in the backend's options, and `SignIn` only calls `StartLoginInteractive`, so its login still carries the refused key. With Tailscale's real service that key would be rejected again, which the code makes likely there too. On the page this is a dead end: a wrong key, then Sign in, then "no sign-in link", until Off/On. | `autobyteus-network/internal/membership/network.go` `UseAuthKey` (Start with the key), `SignIn` |
+
+## Latest Authoritative Result (T-5)
+
+- Result: **Fail** (F-T5-01). The cases above it pass.
+- Next: `/code_reviewer` (failure origin). The next round starts with F-T5-01, then the cases not yet run.
+
+
+---
 
 # Round 6 — slice T-6 (Manage Nodes): Fail; the other results are preliminary
 

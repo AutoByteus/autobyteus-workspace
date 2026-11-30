@@ -61,3 +61,8 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 12:05 | CR-T2-001 rerun | Completed | Pass | 36ff2d7: bare binary ALREADY_JOINED + reaches B; desktop Off → On keeps the membership |
 | 2026-11-30 12:20 | T-6 others | Completed | preliminary | create/used/expiry (server), CR-T6-001 + Pair by address, Remove, migrated Pair again, MN 8/8, ND 5/5, repository checks: all on 46c1160a6d, after the Fail (process error) |
 | 2026-11-30 12:35 | T-6 | Stopped | — | at the founder's request: no further T-6 checks until the CR-T6-002/003/004 fix passes review; instances, stack, test networks, migrated-data containers and volumes removed |
+| 2026-11-30 13:36 | T-5 setup | Completed | — | clone 5b4d6fda4a (server + packaged app); extensions 56b006b npm test 19/19; program 36ff2d7; test catalog and program folders; testcontrol |
+| 2026-11-30 13:38 | API-T5-I01…I03 | Completed | Pass | placeholders refuse (nothing downloaded); mismatch installs nothing; developer folder installs the binary only, start flags |
+| 2026-11-30 13:41 | API-T5-S01/S02 | Completed | Pass | page sign-in (http link refused, never logged), joined; Leave; refused key, never logged |
+| 2026-11-30 13:46 | API-T5-F01 | Completed | **Fail** | F-T5-01: signIn after a refused key → NO_SIGN_IN_LINK until restart; reproduced on the bare program |
+| 2026-11-30 13:48 | T-5 | Stopped | — | at the Fail; instance, catalog server, test networks removed |

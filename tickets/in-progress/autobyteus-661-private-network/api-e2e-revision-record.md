@@ -14,6 +14,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-006 | Implementation engineer, merge of origin/personal (c28efc3e4e), check before T-6 | — | Pass / 93% (T-2 IR-006) | Pass / 93% (no change) |
 | API-REV-007 | Code reviewer, code-review-report-t7.md, CRR-014 + CRR-015 + CRR-016 (slice T-7, the access code; DEC-661-03) | IR-007, CRR-013…CRR-016, DEC-661-03 | Pass / 93% (T-2) | Pass / 93% (T-7) |
 | API-REV-008 | Code reviewer, code-review-report-t6.md, CRR-019 (slice T-6, Manage Nodes) | IR-008, IR-008a, CRR-018, CRR-019 | Pass / 93% (T-7) | **Fail** (F-T6-01, F-T6-02; the rest preliminary) |
+| API-REV-009 | Code reviewer, code-review-report-t5.md, CRR-020/023/025/026 (slice T-5) | IR-009, IR-009a | Fail (T-6) | **Fail** (F-T5-01) |
 
 ## Revision Entries
 
@@ -162,3 +163,17 @@ None (prior rounds passed).
   - the repository checks.
 - Also found: a T-2 defect, CR-T2-001. It failed at 417ddfa and its fix 36ff2d7 passes (CRR-024).
 - Next round: fresh, on the fixed commit, starting with F-T6-01/02 and the flows the fix touches.
+
+### API-REV-009 — slice T-5 (the Private Network extension): Fail
+
+- Commits: workspace 5b4d6fda4a, extensions 56b006b, program 36ff2d7.
+- Pass:
+  - the extensions repository's tests;
+  - placeholders refuse with nothing downloaded;
+  - a checksum mismatch installs nothing;
+  - the developer folder installs the binary only and starts it with the documented flags;
+  - the page's sign-in (`openUrl` refuses http, the link never logged);
+  - Leave;
+  - a refused auth key with the approved text, never logged.
+- **F-T5-01:** after a refused auth key, sign-in by link gets no link until a restart (the program's `Start` keeps the refused key). Reproduced on the bare program.
+- Stopped at the Fail. The next round starts with F-T5-01, then the cases not run.

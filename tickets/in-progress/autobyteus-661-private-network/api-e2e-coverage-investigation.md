@@ -302,3 +302,19 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 | Found on your private network → Pair with someone else's node, Asking to pair over the private network, with real accounts | testcontrol `AllNodesSameUser`; T-5 and the PoC (real tailnet) |
 | zh-CN screens | the localization specs and audits cover the catalogs |
 | `openUrl` opening a real https page | T-5 |
+
+---
+
+# Round 7 — slice T-5 (the Private Network extension)
+
+- Trigger: CRR-020/023/025/026. Commits: workspace 5b4d6fda4a, `autobyteus-extensions` 56b006b, program 36ff2d7.
+- Plan, in order:
+  1. Install: placeholders, mismatch, the developer folder, binary only.
+  2. The packaged desktop's page: sign-in through `openUrl`, auth key, Leave, log hygiene.
+  3. The program lifecycle: crash and backoff, redaction, stop during start.
+  4. Name escaping.
+  5. REQ-017 `possiblyBlocked`, node and window side.
+  6. Two nodes with the real extension.
+- Method: a test-owned signed catalog; the developer program folder with a test wrapper that passes testcontrol's `--control-url` (the extension passes none); testcontrol with an `/online` switch (offline vs online peers).
+- Not possible here: a real Tailscale sign-in and access rules (PoC phase C); opening a real https link (it would open the owner's own browser), so the bridge and Electron specs cover that.
+- Stopped at F-T5-01 after step 2.
