@@ -1,0 +1,11 @@
+# IMP-01
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: 891a36f7b1
+# Environment: macOS 26.5.2, node v22.23.1, pnpm 10.28.2
+# Date: 2026-11-30T21:27:10Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.1s
+[typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 34.0s
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+typecheck exit=0
