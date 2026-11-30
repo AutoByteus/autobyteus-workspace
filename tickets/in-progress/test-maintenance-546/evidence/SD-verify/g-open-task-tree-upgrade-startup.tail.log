@@ -1,0 +1,80 @@
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:19222) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ❯ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests | 1 failed) 20722ms
+     × OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it 8946ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts > A top run's tree is built from its open Tasks: upgrade, start, load, save and restarts (built server, scripted AGY) > OT-1 a closure removes the run from the tree (never stored in the tree file); token total and Memory page keep it
+AssertionError: ot_writer_dffd1d_e79525c0b2794e9d9b52c665d863c173 own file: expected 'ot_manager_dffd1d_a6b5c8529021453f98f…' to be 'ot_delivery_org_dffd1d_15e1e6509b9549…' // Object.is equality
+
+Expected: "ot_delivery_org_dffd1d_15e1e6509b9549df80b7a0e6d7fbf70e"
+Received: "ot_manager_dffd1d_a6b5c8529021453f98f7a4f307863f08"
+
+ ❯ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts:196:148
+    194|       if (r.kind === "agent") expect(stored, "no standalone collaborat…
+    195|       else expect(localEntries(stored), `${r.kind} tree file`).toEqual…
+    196|       for (const id of [run.rc, run.ro, run.rg]) expect((await readJso…
+       |                                                                                                                                                    ^
+    197|     }
+    198|     // AC-011 (server): each Manager's Team tab keeps its message to t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  06:30:35
+   Duration  30.02s (transform 6.61s, setup 57ms, import 8.77s, tests 20.72s, environment 0ms)
+

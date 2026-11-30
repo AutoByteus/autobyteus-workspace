@@ -1,0 +1,104 @@
+# IMP-A1 request-origin-and-phone-routes.e2e: the 403 on the configured name, its cause, the fix
+# commits: base 0fdf69b620 (runs 1-3), the A1 commit (run 4); node v22.23.1; macOS 26.5.2; 2026-11-30
+# run 1: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (the
+#        agent shell: it inherits the live app's AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:29695 and 28 other AUTOBYTEUS_* vars)
+# run 2: the same with `env -u AUTOBYTEUS_SERVER_HOST`
+# run 3: the same in a clean environment (`env -i PATH HOME=<temp> TMPDIR`, TESTING.md "Clean environment elsewhere")
+# run 4: after the fix, from the agent shell again (AUTOBYTEUS_SERVER_HOST still set there)
+# Cause: dotenv never overrides a variable the process already has, so the suite's .env value
+#        (http://studio-node.company.example:8000) was ignored and the configured name was not allowed. Not a product defect.
+
+## run 1 (agent shell)
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-15 NAS-17 refuses a foreign or null (opaque HTML preview) Origin on every WebSocket route family before the route runs (AC-001) 1
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > accepts each allowed-origin class and refuses near misses (AC-002) 411ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses foreign-origin HTTP and preflights and grants CORS only to allowed origins (AC-003) 6ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-09 refuses a phone credential on WebSocket routes the phone does not offer (AC-004) 8ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005) 413ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-29 logs every refusal once with its code, redacted URL and client address, and never a credential (AC-006) 4ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-10 keeps today's refusal of a phone credential when Phone Access is disabled 45ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses a request addressed to a name that is not the node's on every entry form, before any route (416 AC-001) 15ms
+ × tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003) 65ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > warns once at start about invalid entries of the two settings (416 AC-003) 0ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > refuses unlisted localhost pages on HTTP, WebSockets and /mcp/gateway, and accepts the listed one (416 AC-005) 8ms
+AssertionError: expected { …(2) } to deeply equal { …(2) }
++   "status": 403,
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Duration  12.95s (transform 7.04s, setup 58ms, import 9.76s, tests 2.64s, environment 0ms)
+
+## run 2 (AUTOBYTEUS_SERVER_HOST unset)
+
+
+
+
+
+
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  12.37s (transform 6.91s, setup 57ms, import 9.54s, tests 2.28s, environment 0ms)
+
+
+## run 3 (clean env)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1612ms
+     ✓ accepts each allowed-origin class and refuses near misses (AC-002)  411ms
+     ✓ NAS-05 accepts a phone credential on every phone WebSocket route (AC-005)  410ms
+     ✓ accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)  427ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  13.64s (transform 8.53s, setup 78ms, import 11.42s, tests 1.61s, environment 0ms)
+
+
+## run 4 (after the fix, agent shell)
+
+
+
+
+
+
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Duration  15.23s (transform 9.06s, setup 68ms, import 12.28s, tests 2.32s, environment 0ms)
+
+

@@ -1,0 +1,42 @@
+# IMP-A15 browser probes IP-03, RSW-01, WEB-002 (each runs its own server of this worktree's dist on a temp data root)
+# internal-agents: node tests/e2e/internal-agents-probe.mjs --skip-server-build --output-dir=<fresh>
+# runtime-switch:  node tests/e2e/runtime-switch-probe.mjs --output-dir <fresh>
+# github sources:  node autobyteus-web/tests/e2e/github-skill-sources-probe.mjs <fresh>
+# IP-03 cause: the node's built-in Model Router is internal too (two Internal badges). WEB-002 cause: update checks read the
+# head through git ls-refs on github.com since autobyteus-627; the fixture emulated only the REST API and codeload, so the
+# check went to the real github.com and never saw revision 2 (upstream-requests.jsonl had no request after the change).
+
+## internal-agents before
+Pass IP-01 While hidden: Agents page, the agent store (every picker), the featured-items picker and run history leave the internal agent out; normal agents unchanged (AC-001, REQ-003, REQ-004)
+Pass IP-02 While hidden, its run opens by URL and shows the agent's reply (REQ-008, SCN-A1)
+Fail IP-03 Basics "Internal agents" toggled on: saved; without a reload the Agents page shows it with the "Internal" badge, the store and featured picker have it, run history lists its run (AC-005, REQ-007): badge: [{"text":"Internal","title":"The system's own helper agent, shown because \"Show internal agents\" is on."},{"text":"Internal","title":"The system's own helper agent, shown because \"Show internal agents\" is on."}]
+Pass IP-04 Toggled off again: gone from the Agents page, store, featured picker and run history, without a reload
+Pass IP-05 zh-CN: the card in Chinese
+Result: Fail (/tmp/t546-a15/internal-agents/result.json)
+
+## internal-agents after
+Pass IP-01 While hidden: Agents page, the agent store (every picker), the featured-items picker and run history leave the internal agent out; normal agents unchanged (AC-001, REQ-003, REQ-004)
+Pass IP-02 While hidden, its run opens by URL and shows the agent's reply (REQ-008, SCN-A1)
+Pass IP-03 Basics "Internal agents" toggled on: saved; without a reload the Agents page shows it with the "Internal" badge, the store and featured picker have it, run history lists its run (AC-005, RE
+Pass IP-04 Toggled off again: gone from the Agents page, store, featured picker and run history, without a reload
+Pass IP-05 zh-CN: the card in Chinese
+Result: Pass (/tmp/t546-a15/internal-agents2/result.json)
+
+## runtime-switch
+RSW-01 Pass
+
+## github before
+WEB-001-import-explorer: Pass
+WEB-CHAT-A: Pass
+WEB-002-check-cancel: Fail
+
+## github after
+WEB-001-import-explorer: Pass
+WEB-CHAT-A: Pass
+WEB-002-check-cancel: Pass
+WEB-003-failed-update-retains-install: Pass
+WEB-004-retry-update-and-reopen: Pass
+WEB-CHAT-B-header-plus-after-update: Pass
+WEB-INTERRUPT-download-restart: Pass
+WEB-005-reload-restart-remove: Pass
+

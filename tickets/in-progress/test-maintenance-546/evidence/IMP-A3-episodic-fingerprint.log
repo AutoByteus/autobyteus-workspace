@@ -1,0 +1,129 @@
+# IMP-A3 standalone-unreadable-tree-containment.e2e leaves memory/episodic/ out of its fingerprint; TESTING.md rule
+# command: env -i PATH HOME TMPDIR RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=.../agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run
+#          tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts --reporter=verbose ; commit: the A3/A6 commit; 2026-11-30
+# Note: its name filter (run_metadata.json, communication_messages*) never matched the catalog's catalog.md/index.md; the
+# exclusion is now explicit (the folder is not walked), as TESTING.md "Derived episodic catalog" asks.
+
+## run
+
+
+
+
+
+
+
+
+
+
+[2026-11-30T05:45:10.416Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts > An unreadable delegated run's own file is contained to that run (rule 7; real HTTP/GraphQL, runs made by real Agent roots) > UC-1 the other runs work, the bad run reports that its da
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts > An unreadable delegated run's own file is contained to that run (rule 7; real HTTP/GraphQL, runs made by real Agent roots) > UC-2 a new server process starts with the unreadable run 
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  17.57s (transform 8.17s, setup 70ms, import 11.12s, tests 5.76s, environment 0ms)
+
+
