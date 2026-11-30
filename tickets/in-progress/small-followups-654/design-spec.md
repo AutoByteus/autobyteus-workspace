@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (§ SR-002 Revisions govern where earlier text conflicts)
 - Requirements: [requirements-doc.md](requirements-doc.md) SR-001 (approved within the direction; P gated on the founder, DEC-002)
 - User approval of the design: not required, except item P's arrangement (Round 3)
 - Design status: `Ready`
@@ -132,3 +132,80 @@
 - After Round 2 the handoff lists each item as **fixed**, **verified already fixed** (O, H1, and anything found already fixed during work, with evidence) or **left** (with the reason).
 - Round 3 stops after the screenshots, for the founder's choice.
 - Screenshots: invented data only. No release.
+
+## SR-002 Revisions (ARCH-REV-001)
+
+### R-1 I1: the replay projection owns the old-preface rule; ingest skips only that preface (AR-001)
+
+**The two stored records differ only by their source event:**
+
+```json
+{ "traceType": "system_task_notification", "senderId": "system.runtime_handover", "sourceEvent": "runtime_switch",
+  "content": "Agent runtime changed from Codex (gpt-6.1-terra) to AutoByteus (…)" }                  // the marker: kept, the one row
+{ "traceType": "system_task_notification", "senderId": "system.runtime_handover", "sourceEvent": "<NATIVE_INPUT_TRACE_SOURCE_EVENT>",
+  "content": "[System: runtime hand-over] Another agent worked on this run before you…" }            // native preface: never written again; hidden when stored
+```
+
+- **Writer for new runs:** `MemoryIngestInputProcessor` (autobyteus-ts, :70-90) does not write a preface notice trace whose sender is `system.runtime_handover`. The preface text still reaches the model in the input and stays in the working context; only the trace row is skipped. Other preface senders are unchanged.
+- **Reader for old stored runs:** the run replay projection (`raw-trace-to-historical-replay-events.ts`, which already matches native prefaces by `sourceEvent` in `isPrefaceOfInput`, :138-152) drops a trace when all three hold:
+  - `traceType` = `system_task_notification`;
+  - `senderId` = `system.runtime_handover`;
+  - `sourceEvent` = `NATIVE_INPUT_TRACE_SOURCE_EVENT`.
+
+  The marker (`sourceEvent: "runtime_switch"`) is never dropped. Stored files are not changed.
+- **The live echo rule** (`isStoredMarkerEcho`, `agent-stream-sequence.ts:47`, sender only) stays as it is and separate: it decides the live stream, not stored runs.
+- **Tests:**
+  1. A new native switch shows one "Runtime changed" row live and after a reload, and the model received the preface.
+  2. An existing stored native run holding the old preface trace shows exactly one row (the marker) after a reload.
+  3. An external-runtime switch is unchanged.
+
+### R-2 K1: one cap on every read, an explicit binary rule, exact line terminators (AR-002)
+
+- **Size first (corrects the citation):** today nothing calls `stat` (:29 is a parameter definition). `read_file` now calls `fs.stat` before reading.
+- **The cap is on the text returned, for every read: 2 MiB (DEC-004).**
+  - **No `start_line`/`end_line`, file larger than 2 MiB:** refused, with "'<path>' is <size>, too large to read whole. Read it in parts with start_line and end_line (for example start_line=1, end_line=2000)."
+  - **A range** (including `start_line: 1` with no `end_line`): returns the selected lines until the returned text would pass 2 MiB. If it stops early, the result ends with "[read_file stopped after line N at 2 MiB; continue with start_line=N+1]". A partial result with a continuation is returned, not a refusal.
+  - Files of 2 MiB or less read exactly as today.
+- **Binary rule, stated:**
+  - **Files of 2 MiB or less:** today's rule, unchanged: a NUL byte and not valid UTF-8 over the whole file.
+  - **Larger files:** the rule is applied to the first 64 KiB. Before the UTF-8 check, an incomplete multi-byte character at the 64 KiB boundary (up to 3 trailing bytes) is excluded.
+  - **Accepted difference:** a big file whose first non-UTF-8 NUL byte lies beyond 64 KiB reads as text (invalid bytes become U+FFFD).
+- **Streaming keeps the terminators exactly:**
+  - no `readline`;
+  - chunks decoded with `StringDecoder('utf8')` (multi-byte characters across chunk boundaries kept);
+  - lines split with the same rule as today's `/.*(?:
+|$)/g` (:118), so `\r\n` stays `\r\n`, `\n` stays `\n` and a last line without a newline stays without one.
+- **Parity tests:** an LF file, a CRLF file, a file without a final newline, and multi-byte characters across a chunk boundary each give identical results through the whole-file path and the streamed range path.
+
+### R-3 H2–H4: transitions (AR-003)
+
+| Item | Current (owner, line) | Target | Owner of the change | Notify / signal |
+| --- | --- | --- | --- | --- |
+| H3 | An invalid message on a `ready`, non-candidate stream is only logged (`TeamStreamingService.handleMessage`, :255-262); `dispatchMessage` throws for a snapshot in a wrong phase or with a base mismatch (:313-318) | **Only an invalid in-band `TEAM_EXECUTION_VIEW_SNAPSHOT`** (parse failure of a snapshot, wrong phase, or `TEAM_STREAM_SNAPSHOT_BASE_MISMATCH`) on a non-candidate stream → `enterReopenRequired(true)` (:431). Other invalid messages stay logged and dropped, as today | `TeamStreamingService.handleMessage` (classifies the failed message by its `type`) | `notify: true`, so `onStreamRecoveryRequired` publishes `team_stream_recovery_required`, as a gap does (:376) |
+| H4 | `getTeamStreamRecoverySelectionFeedback` maps `TEAM_STREAM_RECOVERY_WAIT` to `wait` for the person's selection (`runHistorySelectionActions.ts:55`). But **`teamStreamAutoRecovery.attempt`** (`services/runOpen/teamStreamAutoRecovery.ts:42-47`) catches every error the same way and calls `scheduler.connectionLost()`, which counts a failure. The fifth in a row → `exhausted` → "could not recover automatically" | In `attempt`'s catch: when the error's feedback is `wait` (`TEAM_STREAM_RECOVERY_WAIT`, thrown by `teamRunContextHydrationService.ts:350`), schedule the next attempt **without counting a failure** (a scheduler call that retries on the cadence without incrementing; add it to `LiveStreamReconnectScheduler` if missing) and keep the progress `recovering` | `teamStreamAutoRecovery` | none; the notice shows only after 5 real failures |
+| H2 | An in-app execution link opens a member through `openTeamMemberRunFromHistory` (`runHistorySelectionActions.ts`). During a recovery commit the inspection fails with `TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED` / `…_SNAPSHOT_BASE_MISMATCH` (feedback `retry`); the click is rejected and the earlier member stays focused | On feedback `retry`, the open action retries **once**. If a recovery is in progress for that Team (`teamStreamRecoveryStore` holds a state), it waits for the recovery's end (the store's `clear(rootTeamRunId)`, the commit signal), then retries, still under the same selection intent (a superseded intent stops it). A second failure shows today's message | `openTeamMemberRunFromHistory` (one retry) | the commit signal is `teamStreamRecoveryStore.clear` |
+
+Specs: one per row, plus the 15 s+ long-turn spec for H4.
+
+### R-4 L2: which Offline paths end a run's running tasks (AR-004)
+
+One helper in `agentRuntimeStatusState.ts` (`endRunTasksOnOffline(context, previousStatus)`) calls `agentBackgroundTaskStore.endRunningTasksForRunEnd(runId)`:
+
+| Path | Ends tasks? | Why |
+| --- | --- | --- |
+| `applyLiveAgentStatusEvent` (:29) → Offline from a non-Offline status | **Yes** | the live run's runtime stopped; no task can still run |
+| `applyOfflineOrTerminalCleanup` (:59; stop/terminate and its five callers) | **Yes, always** | the run ended by a Stop, a terminate or a failed submission |
+| `applyMemberOrHistoryStatusSnapshot` (:45) → Offline | **Yes, only on a change from a non-Offline status** | a snapshot that moves a live member to Offline means it stopped. A snapshot that only confirms Offline (a stored run opened, a member not started) changes nothing, and the store has no live tasks for it then |
+
+The panel's duplicate stop branch (`useBackgroundTaskPanelView.ts:104-106`) is removed; its restart refresh stays. Specs: one per path, plus "the panel opened after the stop shows no running task".
+
+### R-5 L6 removal, complete (AR-005)
+
+Remove:
+
+- `claude-run-view-projection-provider.ts`;
+- `tests/unit/run-history/projection/claude-run-view-projection-provider.test.ts`;
+- its entry in `autobyteus-server-ts/typecheck-baseline.json:259`;
+- both mentions in `docs/modules/run_history.md` (:1036, :1174).
+
+The handoff quotes a search showing no other reference.
