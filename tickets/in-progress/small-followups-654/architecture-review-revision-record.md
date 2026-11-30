@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative.
 | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Large, High) | SR-001 | N/A | Fail (score 7.5) | AR-001 … AR-005 |
 | ARCH-REV-002 | Round 2 / SR-002 (`0700a2ec90`) | SR-002 | Fail | Fail (score 8.5) | AR-001 … AR-005 resolved; AR-006 … AR-009 new |
+| ARCH-REV-003 | Round 3 / SR-003 (`ef3805b278`) | SR-003 | Fail | Pass (score 9) | AR-006 … AR-009 resolved; N-2, N-3 non-blocking |
 
 ## Revision Entries
 
@@ -74,3 +75,33 @@ None.
 - Material classification changes: None.
 - Recommended recipient: Solution Designer.
 - Remaining risks or uncertainty: as in ARCH-REV-001, plus K1's accepted difference for binary bytes after 64 KiB.
+
+### ARCH-REV-003 — Round 3: SR-003 resolves AR-006 … AR-009; Pass at 9
+
+- Canonical design review report: same path (now round 3).
+- Review round and trigger: round 3; SR-003, commit `ef3805b278`, 2026-11-30.
+- Triggering role, report path, and finding IDs: Solution Designer; N/A; AR-006 … AR-009, N-1.
+- Relevant solution revision IDs: SR-003.
+- Prior authoritative decision: `Fail` (8.5).
+- Current authoritative decision: `Pass`, about 9.
+- What baseline was established:
+  - The external accumulator already leaves `system.runtime_handover` out (`runtime-memory-event-accumulator.ts:32-40`).
+  - The list sweep disconnects a run's stream before its cleanup (`runHistoryLoadActions.ts:311-313`).
+  - REQ-L2 covers a live status going Offline only (`requirements-doc.md:80`).
+
+#### Prior Finding Resolution
+
+| Finding | Status |
+| --- | --- |
+| AR-006 | Resolved (R-6) |
+| AR-007 | Resolved (R-7) |
+| AR-008 | Resolved (R-8; N-2 corrects its stated reason) |
+| AR-009 | Resolved (R-9) |
+| N-1 | Taken in (R-10) |
+
+- New or remaining finding IDs: none blocking.
+  - N-2 (non-blocking): R-8's reason for the sweep's Error case is inaccurate; keep "Offline only".
+  - N-3 (non-blocking): `waitAndAttemptAgain()` handles a hidden page and the no-op states the way `connectionLost()` does; add a scheduler spec.
+- Material classification changes: None.
+- Recommended recipient: Implementation Engineer; then the Solution Designer, for information.
+- Remaining risks or uncertainty: DEC-004's threshold; K1's binary difference after 64 KiB; J1 with `ino` 0; M at large sizes; P waits for the founder.
