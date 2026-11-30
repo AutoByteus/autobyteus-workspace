@@ -21,6 +21,12 @@ Status of this document: **delivery is on hold** (round 1) for the founder's dec
 - What delivery did meanwhile: nothing is merged or pushed. I checked the base without touching the worktree (`git merge-tree`): `origin/personal` is 40 commits ahead (445f5f2c9f) and merges cleanly into the branch today (one file changed by both sides, `autobyteus-web/tests/e2e/mobile-shell-probe.mjs`, merges automatically). The base will move again before the package returns, so delivery refreshes it then.
 - The architecture reviewer's two files (`design-review-report.md`, `architecture-review-revision-record.md`) stay uncommitted until delivery's checkpoint commit, as the code reviewer asked.
 
+## Notes For The Base Refresh (from the Solution Designer, 2026-11-30)
+
+- autobyteus-546 Round B (on `origin/personal` since `0c7f18de9d`) removed the test-only GraphQL fields `restoreAgentRun` and `agentRunCollaborationMemberProjection`; new calls use `autobyteus-server-ts/tests/e2e/helpers/restore-agent-run.ts` (`AgentRunService.restoreAgentRun` stays). It also renamed the phone probe case IDs to `MSP-<ticket>-<n>` and fixed the stale delegated-copies probes.
+- Checked without touching the worktree (`git merge-tree` of `c881cfdcde` with `0c7f18de9d`): the merge has no textual conflict. None of this ticket's own added lines call a removed field. In the merged result `mobile-shell-probe.mjs` has no use of `agentRunCollaborationMemberProjection`, and `claude-agent-run-backend-factory.integration.test.ts` only uses its own local `restoreAgentRun` helper (not the GraphQL field); no test in the merged tree still calls a removed field.
+- To check after the real merge: (1) both typechecks and a rerun of the probe cases this ticket changed, since a renamed case ID can collide with or hide one of this ticket's cases (L4, L9, L10, H4 `MSP-124`, J1 `MSP-39`, and RSW-02); a case that still uses the old ID scheme, or a failing call to a removed field, is a merge correction for implementation; (2) that the scan in `test-maintenance-546-roundB-20261130/.../other-worktrees-using-removed-fields.txt` (654: 43 files, mostly base files the merge updates) has no file left that 654 owns.
+
 ## Final Status
 
 - Verification complete: `No` (not started; held)
