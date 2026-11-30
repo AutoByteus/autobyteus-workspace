@@ -4,6 +4,7 @@ import { useNodeListStore } from '~/stores/nodeListStore'
 import { useNodeStore } from '~/stores/nodeStore'
 import { checkAccessCode } from '~/utils/accessCode'
 import { probeNodeIdentity } from '~/utils/nodeIdentityProbe'
+import { connectRefusalText } from '~/utils/nodeConnectionErrorText'
 
 export type AddWithCodeResult =
   | { ok: true; nodeId: string; name: string }
@@ -66,7 +67,8 @@ export function useAddWithAccessCode() {
     const connected = await access.connect(entry.id, code.setupCode)
     if (!connected.ok) {
       await nodeStore.removeRemoteNode(entry.id).catch(() => undefined)
-      return { ok: false, field: 'code', message: connected.code === 'NODE_SETUP_CODE_INVALID' ? t('nodes.nodeCode.errorUsed') : connected.message }
+      return { ok: false, field: 'code', message: connected.code === 'NODE_SETUP_CODE_INVALID' ? t('nodes.nodeCode.errorUsed')
+        : connectRefusalText(t, connected, baseUrl) }
     }
     list.askAgain(code.nodeId)
     list.flashKey = code.nodeId

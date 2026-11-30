@@ -8,6 +8,9 @@ const D3 = 'srv_node8003CCCCCCCCCCCCCCCCCCCCCCCCCCCC'
 const NAS = 'srv_nasNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN'
 
 const h = vi.hoisted(() => ({
+  refusedCredential: new Set<string>(),
+  refusal: (() => new Error('refused')) as () => Error,
+  reportRefused: (() => Promise.resolve()) as (entryId: string) => Promise<void>,
   probes: new Map<string, unknown>(),
   remote: new Map<string, unknown>(),
   nodeStore: null as any,
@@ -24,12 +27,13 @@ vi.mock('~/services/nodeCollaboration/nodeCollaborationApi', () => ({
   createNodeCollaborationApi: (url: string) => {
     const state = h.remote.get(url) as { peers: unknown[] } | undefined
     return {
-      peers: async () => { if (!state) throw new Error('down'); return state.peers },
+      peers: async () => { if (h.refusedCredential.has(url)) throw h.refusal(); if (!state) throw new Error('down'); return state.peers },
       peerNodeAvailability: async () => ({ available: true }),
     }
   },
 }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => h.nodeStore }))
+vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportRefused: (entryId: string) => h.reportRefused(entryId) }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ entryId: 'embedded-local' }) }))
 vi.mock('~/stores/remoteCollaborationStore', () => ({ useRemoteCollaborationStore: () => h.peers }))
 vi.mock('~/stores/remoteCollaborationOffersStore', () => ({ useRemoteCollaborationOffersStore: () => h.offers }))
@@ -132,6 +136,19 @@ describe('nodeListStore', () => {
     await store.open()
     await flush()
     expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'timeout' })
+  })
+
+  it('autobyteus-661 CR-T6-004: a controlled node refusing this desktop\'s credential is reported (the main process checks it)', async () => {
+    const { NodeSettingsError } = await import('~/utils/nodeSettingsError')
+    h.refusal = () => new NodeSettingsError({ code: 'NODE_CREDENTIAL_INVALID', message: 'refused' })
+    h.refusedCredential.add('http://localhost:8003')
+    h.reportRefused = vi.fn(async () => undefined)
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(h.reportRefused).toHaveBeenCalledWith('remote-8003')
+    expect(h.reportRefused).toHaveBeenCalledTimes(1)
+    h.refusedCredential.clear()
   })
 
   it('a node never reached is its own row until it is reached (REQ-702)', async () => {

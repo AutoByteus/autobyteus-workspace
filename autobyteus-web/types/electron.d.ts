@@ -75,6 +75,8 @@ declare global {
       getNodeAccessStates: () => Promise<NodeAccessStates>;
       connectNode: (entryId: string, setupCode: string) => Promise<NodeAccessActionResult>;
       disconnectNode: (entryId: string) => Promise<NodeAccessActionResult>;
+      /** A request with this desktop's credential was refused: the main process checks it and forgets it when the node no longer accepts it. */
+      checkNodeAccess: (entryId: string) => Promise<NodeAccessActionResult>;
       onNodeAccessChanged: (callback: (states: NodeAccessStates) => void) => Cleanup;
 
       getLogFilePath: () => Promise<string>;

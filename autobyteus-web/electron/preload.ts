@@ -93,6 +93,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getNodeAccessStates: () => ipcRenderer.invoke('node-access:states'),
   connectNode: (entryId: string, setupCode: string) => ipcRenderer.invoke('node-access:connect', entryId, setupCode),
   disconnectNode: (entryId: string) => ipcRenderer.invoke('node-access:disconnect', entryId),
+  checkNodeAccess: (entryId: string) => ipcRenderer.invoke('node-access:check', entryId),
   onNodeAccessChanged: (callback: (states: any) => void) => {
     return registerIpcListener('node-access:changed', callback)
   },

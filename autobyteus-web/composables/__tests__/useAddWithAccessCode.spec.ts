@@ -76,4 +76,20 @@ describe('useAddWithAccessCode', () => {
       .toEqual({ ok: false, field: 'code', message: 'This access code was already used. Create a new one on the node.' })
     expect(nodeStore.removeRemoteNode).toHaveBeenCalledWith('remote-9')
   })
+
+  it('autobyteus-661 CR-T6-003: a node the exchange did not reach reads in plain words, never "fetch failed"', async () => {
+    const cases: Array<[Record<string, unknown>, string]> = [
+      [{ code: 'NODE_UNREACHABLE', message: 'fetch failed', reason: 'unreachable' }, 'No answer from that address.'],
+      [{ code: 'NODE_UNREACHABLE', message: 'The operation was aborted due to timeout', reason: 'timeout' }, 'No answer within 20 seconds.'],
+      [{ code: 'NODE_UNREACHABLE', message: 'fetch failed' }, 'No answer from that address.'],
+      [{ code: 'HTTP_502', message: 'The node answered HTTP 502.' }, "Something answers there, but it isn't an AutoByteus node."],
+      [{ code: 'NODE_NETWORK_REFUSED', message: 'x' }, "This node doesn't accept connections from your network. Reach it through its Tailscale address, or on that computer add this network to AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS."],
+    ]
+    for (const [refused, text] of cases) {
+      access.connect = vi.fn(async () => ({ ok: false, ...refused })) as never
+      const result = await add(code(), { name: 'studio' })
+      expect(result).toEqual({ ok: false, field: 'code', message: text })
+      expect(JSON.stringify(result)).not.toContain('fetch failed')
+    }
+  })
 })

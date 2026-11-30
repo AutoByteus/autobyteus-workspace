@@ -1,7 +1,8 @@
 /**
  * The desktop's way to private addresses (autobyteus-661 design DS-7, AR-004): while the desktop's own (embedded) node
- * is joined to its private network, the app windows' session sends exactly the private addresses of that network's
- * machines to the node's network relay (a PAC script); every other address goes DIRECT, including other 100.64/10
+ * is joined to its private network, the app windows' session and the main process's node-request session
+ * (`nodeRequestFetch`, CR-T6-002) send exactly the private addresses of that network's machines to the node's network
+ * relay (one PAC script, set by this one owner on both); every other address goes DIRECT, including other 100.64/10
  * addresses the computer's own Tailscale app reaches. Not joined, Private Network off or removed, or the node not
  * answering: the PAC is removed and everything goes DIRECT. The relay's credential is new at every start of the
  * network program; it is given only to the relay's own 407 challenge (proxy login), never to anything else.
@@ -45,7 +46,8 @@ export class PrivateNetworkProxy {
   private refreshing: Promise<void> | null = null
 
   constructor(private readonly deps: Readonly<{
-    session: ProxySession
+    /** Every session whose requests take this route: the app windows' and the main process's node requests. */
+    sessions: readonly ProxySession[]
     /** The embedded node's private network now; `null` when the node does not answer. */
     read(): Promise<PrivateNetworkSnapshot | null>
     pollMs?: number
@@ -77,6 +79,11 @@ export class PrivateNetworkProxy {
     return this.refreshing
   }
 
+  /** Resolves once a refresh in progress has set the route (a main-process request waits for it; CR-T6-002). */
+  async settled(): Promise<void> {
+    await this.refreshing
+  }
+
   /** The relay's credential for its own 407 challenge; nothing for any other login. */
   loginFor(authInfo: ProxyAuthInfo): Readonly<{ username: string; password: string }> | null {
     const relay = this.relay
@@ -92,7 +99,8 @@ export class PrivateNetworkProxy {
     this.relay = relay
     if (key === this.applied) return
     try {
-      await this.deps.session.setProxy(script ? { mode: 'pac_script', pacScript: pacUrlFor(script) } : { mode: 'direct' })
+      const config = script ? { mode: 'pac_script', pacScript: pacUrlFor(script) } : { mode: 'direct' }
+      await Promise.all(this.deps.sessions.map((session) => session.setProxy(config)))
       this.applied = key
       this.deps.log?.(script ? `private network: ${addresses.length} private addresses through the node's relay` : 'private network: all addresses DIRECT')
     } catch (error) {
@@ -139,18 +147,19 @@ type LoginEventApp = Readonly<{
 }>
 
 /**
- * Starts the proxy on the app windows' session: it reads the embedded node with its launch credential, refreshes when
- * the node restarts, and answers the relay's own proxy login (and no other).
+ * Starts the proxy on the app windows' session and the main process's node-request session: it reads the embedded node
+ * with its launch credential, refreshes when the node restarts, and answers the relay's own proxy login (and no other)
+ * for the windows; `nodeRequestFetch` asks `loginFor` for the main process's requests.
  */
 export const installPrivateNetworkProxy = (input: Readonly<{
   app: LoginEventApp
-  session: ProxySession
+  sessions: readonly ProxySession[]
   embedded(): Readonly<{ baseUrl: string; credential: string | null }>
   onNodeRestarted(listener: () => void): void
   log?(message: string): void
 }>): PrivateNetworkProxy => {
   const proxy = new PrivateNetworkProxy({
-    session: input.session,
+    sessions: input.sessions,
     read: () => readEmbeddedPrivateNetwork({ ...input.embedded(), fetch: globalThis.fetch }),
     log: input.log,
   })

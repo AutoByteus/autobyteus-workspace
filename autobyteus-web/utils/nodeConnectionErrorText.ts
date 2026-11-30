@@ -37,6 +37,18 @@ export const causeText = (t: Translate, cause: NodeProbeCause | undefined, host:
   }
 }
 
+/**
+ * autobyteus-661 CR-T6-003: a refused connect (setup exchange) in plain words. The node's own refusal keeps its
+ * message; a node that was not reached gets its cause (`causeText`), and an answer that was not the node's
+ * (`HTTP_<status>`, no refusal of its own) reads as not AutoByteus. "fetch failed" or a status line is never shown.
+ */
+export const connectRefusalText = (t: Translate, refused: Readonly<{ code: string; message: string; reason?: NodeProbeCause }>, host: string): string => {
+  if (refused.code === 'NODE_UNREACHABLE') return causeText(t, refused.reason ?? 'unreachable', host)
+  if (refused.code === 'NODE_NETWORK_REFUSED') return causeText(t, 'network_refused', host)
+  if (/^HTTP_\d+$/.test(refused.code)) return causeText(t, 'not_autobyteus', host)
+  return refused.message
+}
+
 /** The Docker hint (design § Loopback Hint Surface): only for a node in a container whose first address was loopback. */
 export interface NodeAddressHintModel {
   firstTried: string

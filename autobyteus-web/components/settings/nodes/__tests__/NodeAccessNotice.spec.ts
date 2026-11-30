@@ -79,4 +79,11 @@ describe('NodeAccessNotice', () => {
     expect(connect).not.toHaveBeenCalled()
     expect(wrapper.get(`[data-testid="node-access-connect-${B}"]`).attributes('disabled')).toBeDefined()
   })
+
+  it('autobyteus-661 CR-T6-003: a node the exchange did not reach reads in plain words, never "fetch failed"', async () => {
+    connect.mockResolvedValueOnce({ ok: false, code: 'NODE_UNREACHABLE', message: 'fetch failed', reason: 'unreachable' })
+    const text = errorText(await submit(row(), code())).text()
+    expect(text).toBe('studio could not be connected: No answer from that address.')
+    expect(text).not.toContain('fetch failed')
+  })
 })

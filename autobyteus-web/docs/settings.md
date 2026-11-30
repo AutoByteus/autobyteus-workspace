@@ -424,7 +424,20 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   for this app's owner credential (`composables/useAddWithAccessCode.ts`, "Reaching the node at
   …", "Connecting to … as its owner…"; a used code removes the entry again). A code for a
   private-network address waits until this computer's node has joined (`NodeJoinFirstNotice.vue`).
-  Without a code the node is listed and its row asks for one. An address already in the list,
+  The exchange, like every request the desktop's main process sends to a node (the revoke on
+  Remove, the owner check, node update status), takes the windows' route
+  (`electron/privateNetwork/nodeRequestFetch.ts`, its own in-memory session whose proxy
+  `PrivateNetworkProxy` sets): a private address of this computer's node's network goes through
+  that node's relay, every other address DIRECT. A node that is not reached reads in plain words
+  ("No answer from that address.", "No answer within 20 seconds."), never "fetch failed"
+  (`connectRefusalText`). Without a code the node is listed and its row asks for one.
+- **A credential the node no longer accepts** (another desktop revoked it in Controlled by): a
+  window that gets 401 `NODE_CREDENTIAL_INVALID` (or the viewer's 4403 `NODE_CREDENTIAL_REVOKED`)
+  only reports it (`nodeAccessStore.reportRefused`); the main process checks with its own owner
+  request (`GET /rest/node-access/owner-credentials`) and forgets the credential only on that 401
+  (`NodeConnectService.checkCredential`; a timeout or 5xx keeps it). The row then needs connecting
+  (its code box, no Pair), and the node's window shows "This desktop is not connected to this
+  node. Connect it on the Nodes page." instead of the raw 401. An address already in the list,
   whatever its node's state, or another address of a listed node (by node ID) is not added
   again: "This is X, already in your list." Adding does not open the node's window and does not
   pair it: the row's Pair does.

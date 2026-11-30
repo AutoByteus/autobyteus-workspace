@@ -42,4 +42,15 @@ describe('nodeCollaborationApi', () => {
     const down = await api.unpairPeer('srv_a').catch((e) => e)
     expect(down.failure).toEqual({ code: 'PEER_UNREACHABLE', message: 'http://localhost:8003 could not be reached.', reason: 'refused', address: 'http://localhost:8003' })
   })
+
+  it('autobyteus-661 CR-T6-004: the node refusing this desktop\'s credential is NODE_CREDENTIAL_INVALID, not a transport failure', async () => {
+    const c = client()
+    const api = createNodeCollaborationApi('http://localhost:8003', c as never)
+    c.query.mockRejectedValueOnce(Object.assign(new Error('Response not successful: Received status code 401'), {
+      networkError: Object.assign(new Error('Response not successful: Received status code 401'), { statusCode: 401, result: { code: 'NODE_CREDENTIAL_INVALID' } }),
+    }))
+    const refused = await api.peers().catch((e) => e)
+    expect(refused.failure).toMatchObject({ code: 'NODE_CREDENTIAL_INVALID' })
+    expect(refused.message).not.toContain('401')
+  })
 })

@@ -6,6 +6,7 @@ import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import { directNodeApolloClient } from '~/services/nodeCollaboration/directNodeApolloClient'
 import { windowFailureReason, type NodeTransportReason } from '~/utils/nodeIdentityProbe'
 import { NodeSettingsError, throwSettingsErrors } from '~/utils/nodeSettingsError'
+import { isNetworkCredentialRefusal, NODE_CREDENTIAL_INVALID } from '~/utils/nodeCredentialRefusal'
 
 /** Whether the other node admits this node now ("it → this node"), or its refusal and reason. */
 export type NodeAvailability = { available: true } | { available: false; code: string; reason?: NodeTransportReason }
@@ -40,6 +41,10 @@ export const createNodeCollaborationApi = (
     } catch (error) {
       const graphQLErrors = (error as { graphQLErrors?: ReadonlyArray<{ message: string; extensions?: any }> } | null)?.graphQLErrors
       if (graphQLErrors?.length) throwSettingsErrors(graphQLErrors)
+      // autobyteus-661 CR-T6-004: the node answered, refusing this desktop's credential: not a transport failure.
+      if (isNetworkCredentialRefusal((error as { networkError?: unknown } | null)?.networkError)) {
+        throw new NodeSettingsError({ code: NODE_CREDENTIAL_INVALID, message: `${baseUrl} does not accept this desktop's credential.` })
+      }
       throw new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: `${baseUrl} could not be reached.`,
         reason: windowFailureReason((error as { networkError?: unknown })?.networkError ?? error, baseUrl), address: baseUrl })
     }

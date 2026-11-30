@@ -45,7 +45,7 @@ import { useNodeListStore } from '~/stores/nodeListStore'
 import type { NodeRow } from '~/stores/nodeRowStatus'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { checkAccessCode, looksLikeAccessCode, readAccessCode, type AccessCodeRefusal } from '~/utils/accessCode'
-import { causeText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
+import { connectRefusalText, NODES_PAGE_KEY } from '~/utils/nodeConnectionErrorText'
 
 /**
  * A remote or Docker node this desktop holds no credential for (autobyteus-437 NAS-02, NAS-30): "Needs connecting",
@@ -103,8 +103,7 @@ const connect = async (): Promise<void> => {
       return
     }
     error.value = result.code === 'NODE_SETUP_CODE_INVALID' ? t(k('access.errorCode'))
-      : result.code === 'NODE_NETWORK_REFUSED' ? causeText(t, 'network_refused', '')
-        : t(k('access.errorOther'), { name: props.row.name, message: result.message })
+      : t(k('access.errorOther'), { name: props.row.name, message: connectRefusalText(t, result, props.row.windowAddress ?? '') })
   } finally {
     busy.value = false
   }

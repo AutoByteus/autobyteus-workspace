@@ -13,6 +13,8 @@ import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints'
 import { hostOf, probeNodeIdentity, type NodeIdentityProbeResult } from '~/utils/nodeIdentityProbe'
 import { classifyOnPrivateNetwork } from '~/utils/privateNetworkReachability'
 import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
+import { useNodeAccessStore } from '~/stores/nodeAccessStore'
+import { NODE_CREDENTIAL_INVALID } from '~/utils/nodeCredentialRefusal'
 import { asSettingsFailure, type NodeSettingsFailure } from '~/utils/nodeSettingsError'
 
 
@@ -148,7 +150,12 @@ export const useNodeListStore = defineStore('nodeList', () => {
     const reached = probe.ok && (row.entryIds.length > 0 || probe.nodeId === row.nodeId)
     if (!reached || !address) { update(key, token, { remote: null, availability: null }); return }
     const api = createNodeCollaborationApi(address)
-    const remote = await api.peers().then((peers) => ({ peers }), () => null)
+    const remote = await api.peers().then((peers) => ({ peers }), (error: unknown) => {
+      // autobyteus-661 CR-T6-004: the node refused this desktop's credential: the main process checks it (the row then
+      // needs connecting); a window never decides it.
+      if (asSettingsFailure(error).code === NODE_CREDENTIAL_INVALID && !row.isEmbedded) void useNodeAccessStore().reportRefused(row.entryIds[0])
+      return null
+    })
     if (!update(key, token, { remote })) return
     await offerAsked
     const offer = row.nodeId ? offers.peers[row.nodeId] : undefined

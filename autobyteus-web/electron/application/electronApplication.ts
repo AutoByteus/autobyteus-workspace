@@ -1,7 +1,7 @@
 import { composeManagedUpdates } from './composeManagedUpdates'
 import type { ManagedUpdateSession } from './managedUpdateSession'
 import { ApplicationShutdown } from './applicationShutdown'
-import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import * as fsSync from 'fs'
 import * as fs from 'fs/promises'
 import isDev from 'electron-is-dev'
@@ -50,7 +50,9 @@ import { registerNodeAutoUpdateIpc } from '../nodeAutoUpdate/nodeAutoUpdateIpc'
 import { registerExternalLinkIpc } from '../extensions/externalLinkIpc'
 import { startDesktopNodeAccess } from '../nodeAccess/desktopNodeAccess'
 import type { NodeConnectService } from '../nodeAccess/nodeConnectService'
-import { installPrivateNetworkProxy, type PrivateNetworkProxy } from '../privateNetwork/privateNetworkProxy'
+import { startDesktopPrivateNetwork } from '../privateNetwork/desktopPrivateNetwork'
+import type { NodeRequestFetch } from '../privateNetwork/nodeRequestFetch'
+import type { PrivateNetworkProxy } from '../privateNetwork/privateNetworkProxy'
 import { NODE_AUTO_UPDATE_CHANGED_CHANNEL, type NodeAutoUpdateEntries } from '../../shared/nodeAutoUpdateTypes'
 
 type ElectronApplicationOptions = {
@@ -402,6 +404,8 @@ export class ElectronApplication {
         error,
       ),
     })
+    // autobyteus-661 DS-7: the route to private addresses first; the main process's node requests take it too (CR-T6-002).
+    const nodeRequestFetch = this.startPrivateNetwork()
     // Before any window loads: the app windows' requests to nodes carry their credentials (autobyteus-437).
     this.nodeAccess = startDesktopNodeAccess({
       userDataPath: app.getPath('userData'),
@@ -409,10 +413,10 @@ export class ElectronApplication {
       embedded: () => ({ baseUrl: this.activeEmbeddedBaseUrl, credential: this.serverManager.getLaunchOwnerCredential() }),
       onLaunchCredentialChanged: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
       broadcast: (channel, states) => this.shellWindowRegistry.broadcast(channel, states),
+      fetch: nodeRequestFetch,
     })
-    this.startPrivateNetworkProxy()
     this.installIpcHandlers()
-    this.startNodeAutoUpdates()
+    this.startNodeAutoUpdates(nodeRequestFetch)
     this.serverStatusManager.on('status-change', (status) => {
       this.shellWindowRegistry.broadcast('server-status', status)
     })
@@ -462,24 +466,26 @@ export class ElectronApplication {
     app.exit(0)
   }
   /** Automatic node updates run in the main process, with or without a window (autobyteus-356, DS-003). */
-  private startNodeAutoUpdates(): void {
+  private startNodeAutoUpdates(fetch: NodeRequestFetch): void {
     const record = new NodeAutoUpdateRecord(app.getPath('userData'))
     const broadcast = (entries: NodeAutoUpdateEntries) => this.shellWindowRegistry.broadcast(NODE_AUTO_UPDATE_CHANGED_CHANNEL, entries)
-    const updater = new NodeAutoUpdater({ getNodes: () => this.nodeRegistrySnapshot.nodes, appVersion: app.getVersion(),
-      isPackaged: app.isPackaged, record,
-      client: createNodeUpdateClient({ credentialFor: (baseUrl) => this.nodeAccess?.credentialFor(baseUrl) ?? null }), onChange: broadcast })
+    const updater = new NodeAutoUpdater({ getNodes: () => this.nodeRegistrySnapshot.nodes, appVersion: app.getVersion(), isPackaged: app.isPackaged, record,
+      client: createNodeUpdateClient({ fetch, credentialFor: (baseUrl) => this.nodeAccess?.credentialFor(baseUrl) ?? null,
+        onCredentialRefused: (baseUrl) => void this.nodeAccess?.checkCredentialAt(baseUrl) }), onChange: broadcast })
     this.nodeAutoUpdater = updater
     registerNodeAutoUpdateIpc(ipcMain, record, broadcast, (entryId) => void updater.recheckFailure(entryId))
     updater.nodesChanged()
     updater.start()
   }
-  /** autobyteus-661 DS-7: the app windows reach private addresses through the embedded node's relay while it is joined. */
-  private startPrivateNetworkProxy(): void {
-    this.privateNetworkProxy = installPrivateNetworkProxy({
-      app, session: session.defaultSession, log: (message) => logger.info(message),
+  /** autobyteus-661 DS-7: the windows and the main process reach private addresses through the embedded node's relay while it is joined. */
+  private startPrivateNetwork(): NodeRequestFetch {
+    const { proxy, nodeRequestFetch } = startDesktopPrivateNetwork({
+      log: (message) => logger.info(message),
       embedded: () => ({ baseUrl: this.activeEmbeddedBaseUrl, credential: this.serverManager.getLaunchOwnerCredential() }),
       onNodeRestarted: (listener) => { this.serverManager.on('launch-credential-changed', listener) },
     })
+    this.privateNetworkProxy = proxy
+    return nodeRequestFetch
   }
 
   private async stopResources(): Promise<void> {

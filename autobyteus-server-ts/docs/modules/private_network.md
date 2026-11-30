@@ -46,7 +46,7 @@ list now: `PEER_UNREACHABLE`.
 | Endpoint | Access | Does |
 | --- | --- | --- |
 | `POST /rest/remote/info` | exempt | who this node is, by the visibility rules above |
-| `GET /rest/private-network/relay` | owner | `{port, credential}` (`no-store`) for the desktop's proxy; 409 `PRIVATE_NETWORK_NOT_SET_UP`, 502 for an extension that cannot answer (NAS-54) |
+| `GET /rest/private-network/relay` | owner | `{port, credential}` (`no-store`) for the desktop's proxy (one route, set by `PrivateNetworkProxy` on the app windows' session and on the main process's node-request session: the listed private addresses through the relay, everything else DIRECT; the credential answers only the relay's own 407); 409 `PRIVATE_NETWORK_NOT_SET_UP`, 502 for an extension that cannot answer (NAS-54) |
 | GraphQL `nodeVisibility`, `setNodeVisibility(privateNetwork, localNetwork)` | owner | the two switches |
 | GraphQL `foundNodes` | owner | `{privateNetwork {state, message, nodes}, localNetwork}` |
 | GraphQL `pairWithNode(address, addresses, grant, nodeId, name, machine)` | owner | `machine` pairs over the private network |

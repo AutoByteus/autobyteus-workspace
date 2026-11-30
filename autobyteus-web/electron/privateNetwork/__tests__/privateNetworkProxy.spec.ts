@@ -13,7 +13,7 @@ const routeOf = (config: Record<string, unknown>, host: string): string => {
 
 const harness = (snapshot: () => PrivateNetworkSnapshot | null) => {
   const setProxy = vi.fn(async (_config: Record<string, unknown>) => undefined)
-  const proxy = new PrivateNetworkProxy({ session: { setProxy }, read: async () => snapshot() })
+  const proxy = new PrivateNetworkProxy({ sessions: [{ setProxy }], read: async () => snapshot() })
   return { setProxy, proxy }
 }
 
@@ -55,6 +55,23 @@ describe('PrivateNetworkProxy', () => {
       expect(f.setProxy.mock.calls.at(-1)![0]).toEqual({ mode: 'direct' })
       expect(f.proxy.loginFor({ isProxy: true, host: '127.0.0.1', port: 41000 })).toBeNull()
     }
+  })
+
+  it('CR-T6-002: settled() waits for a refresh in progress, so a request takes the route that is being set', async () => {
+    let release: (snapshot: PrivateNetworkSnapshot) => void = () => undefined
+    const setProxy = vi.fn(async (_config: Record<string, unknown>) => undefined)
+    const proxy = new PrivateNetworkProxy({ sessions: [{ setProxy }], read: () => new Promise((resolve) => { release = resolve }) })
+    await proxy.settled()
+    const refreshing = proxy.refresh()
+    let settled = false
+    const waiting = proxy.settled().then(() => { settled = true })
+    await Promise.resolve()
+    expect(settled).toBe(false)
+    release(JOINED)
+    await refreshing
+    await waiting
+    expect(settled).toBe(true)
+    expect(setProxy).toHaveBeenCalledTimes(1)
   })
 
   it('sets the proxy only when it changes: a new machine, or a new relay start', async () => {
@@ -101,6 +118,7 @@ describe('installPrivateNetworkProxy', () => {
     const listeners: Record<string, (...args: never[]) => void> = {}
     const restarted: Array<() => void> = []
     const setProxy = vi.fn(async (_config: Record<string, unknown>) => undefined)
+    const nodeRequests = vi.fn(async (_config: Record<string, unknown>) => undefined)
     const fetch = vi.fn(async (url: string) => url.endsWith('/graphql')
       ? { ok: true, status: 200, json: async () => ({ data: { privateNetwork: { state: 'joined', machines: [{ ip: '100.88.80.80' }] } } }) }
       : { ok: true, status: 200, json: async () => ({ port: 41000, credential: 'relay-credential' }) })
@@ -109,11 +127,14 @@ describe('installPrivateNetworkProxy', () => {
       const { installPrivateNetworkProxy } = await import('../privateNetworkProxy')
       const proxy = installPrivateNetworkProxy({
         app: { on: (event, listener) => { listeners[event] = listener as never } },
-        session: { setProxy },
+        sessions: [{ setProxy }, { setProxy: nodeRequests }],
         embedded: () => ({ baseUrl: 'http://127.0.0.1:29695', credential: 'own_x' }),
         onNodeRestarted: (listener) => { restarted.push(listener) },
       })
       await proxy.refresh()
+      // CR-T6-002: one owner sets the same route on the windows' session and the main process's node-request session.
+      expect(nodeRequests.mock.calls).toEqual(setProxy.mock.calls)
+      expect(routeOf(nodeRequests.mock.calls[0]![0], '100.88.80.80')).toBe('PROXY 127.0.0.1:41000')
       const answered = vi.fn()
       const event = { preventDefault: vi.fn() }
       listeners.login!(event as never, undefined as never, undefined as never, { isProxy: true, host: '127.0.0.1', port: 41000 } as never, answered as never)
