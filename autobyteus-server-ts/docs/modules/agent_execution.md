@@ -907,8 +907,12 @@ to `Monitor` (it refuses long `sleep` chains) (autobyteus-622). A monitor is a
 `local_bash` background task of the run like a background `Bash` command: it is
 listed with its command and counted as running, each output line wakes the agent
 on a turn the CLI starts itself, it ends `completed` when its stream ends, and
-`TaskStop` ends it `stopped`. Both tools go through the same approval as `Bash`
-(`canUseTool`). Anthropic can switch `Monitor` off for an account; the CLI then
+`TaskStop` ends it `stopped`. Both go through the CLI's permission path as `Bash`
+does; AutoByteus adds no bypass. The CLI asks AutoByteus (`canUseTool`) only
+where it would ask for `Bash`: a `Monitor` command that writes raises a tool
+approval with auto-execute off, while read-only commands (such as `sleep` or
+`echo`) run without asking, for `Bash` and `Monitor` alike. The CLI never asks
+for `TaskStop`, as for `Read`, `Glob` and `Grep`. Anthropic can switch `Monitor` off for an account; the CLI then
 leaves it out of the session's tools. Every other built-in,
 including new ones added by future SDK releases, is absent from model context.
 Claude's native subagent and multi-agent tools are not exposed; AutoByteus
