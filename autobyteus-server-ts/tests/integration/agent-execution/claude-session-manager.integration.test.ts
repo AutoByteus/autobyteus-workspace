@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { readClaudeSessionMessages } from "../../helpers/claude-session-messages.js";
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -324,7 +325,7 @@ describeClaudeSessionIntegration("ClaudeSessionManager integration (live Claude 
       expect(resolvedSessionId).not.toBe(runId);
       expect(session.runContext.runtimeContext.hasCompletedTurn).toBe(true);
 
-      const messages = await sessionManager.getSessionMessages(resolvedSessionId!);
+      const messages = await readClaudeSessionMessages(resolvedSessionId!);
       const renderedConversation = collectText(messages);
       expect(renderedConversation).toContain(userToken);
       expect(renderedConversation).toContain(assistantToken);
@@ -412,7 +413,7 @@ describeClaudeSessionIntegration("ClaudeSessionManager integration (live Claude 
       expect(restored.sessionId).toBe(sessionId);
       expect(restored.runContext.runtimeContext.hasCompletedTurn).toBe(true);
 
-      const messages = await sessionManager.getSessionMessages(sessionId!);
+      const messages = await readClaudeSessionMessages(sessionId!);
       const renderedConversation = collectText(messages);
       expect(renderedConversation).toContain(firstPromptToken);
       expect(renderedConversation).toContain(firstReplyToken);
@@ -1079,7 +1080,7 @@ describeClaudeSessionIntegration("ClaudeSessionManager integration (live Claude 
       );
       await waitForTurnSettlement(restoredEvents);
 
-      const messages = await sessionManager.getSessionMessages(sessionId!);
+      const messages = await readClaudeSessionMessages(sessionId!);
       const renderedConversation = collectText(messages);
       expect(renderedConversation).toContain(path.basename(targetFilePath));
       expect(renderedConversation).toContain(targetLines[0]);

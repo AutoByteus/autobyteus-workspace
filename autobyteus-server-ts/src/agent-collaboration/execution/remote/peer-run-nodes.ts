@@ -9,7 +9,7 @@ import type { PeerNodeRef, RemoteRunChannelAccess } from "./remote-run-channel.j
 /**
  * autobyteus-587 RF-14 (SR-010 R2, SR-011): the one owner of "which node a run is on, as this node knows it" and of the
  * refusals for a call that does not name it. Reads only. Called by the router before any path of `send_message_to`, and by
- * `TaskDelegation`'s existing-copy path (a saved Task given to a copy) before anything else.
+ * `TaskDelegation`'s existing-delegated-run path (a saved Task given to a delegated run) before anything else.
  * The node a run is on: the sender root's remote links first (a run it delegated to a peer, or, for a peer-started root,
  * its delegator), then the delegation tree's Task entries (`nodeId`), which name a peer run for any sender of this node.
  */

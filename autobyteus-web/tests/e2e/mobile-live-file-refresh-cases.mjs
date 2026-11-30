@@ -11,8 +11,9 @@
 //
 // Cases:
 //   MSP-39 AC-001  `deep/inner/a.md` open on both: rewritten in place, atomically with a temp file in the same folder, and
-//                  atomically with a temp file in another folder (the watcher's move): each version shown on both surfaces
-//                  within 3 s; the folder is never read (it stays unexpanded).
+//                  atomically with a temp file in another folder (the watcher's move), then (autobyteus-654 J1) in place with
+//                  the same size and the previous version's mtime: each version shown on both surfaces within 3 s; the folder
+//                  is never read (it stays unexpanded).
 //   MSP-40 AC-002  `pics/c.png` (40×20 → 80×30), `docs/d.pdf` (page 200×100 → 400×100) and a root image (30×30 → 60×20),
 //                  each open on both and rewritten: the new size / page shape shown within 3 s.
 //   MSP-41 AC-003, AC-004  The desktop window edits `notes/edit.md` (opened from the Files tab): an unsaved edit survives an
@@ -179,6 +180,14 @@ export const runLiveFileRefreshCases = async (probe) => {
         inPlace: async () => fs.writeFile(abs(file.a), 'A-VERSION-2\n'),
         atomicSameFolder: async () => { await fs.writeFile(`${abs(file.a)}.tmp`, 'A-VERSION-3\n'); await fs.rename(`${abs(file.a)}.tmp`, abs(file.a)); },
         atomicOtherFolder: async () => { await fs.writeFile(abs('elsewhere/a.md.tmp'), 'A-VERSION-4\n'); await fs.rename(abs('elsewhere/a.md.tmp'), abs(file.a)); },
+        // autobyteus-654 J1: replaced in place by one of the same size within the same second as the version both surfaces
+        // just read (its mtime set to that version's, to the millisecond): a version from size and whole-second mtime alone
+        // stays the same, so a viewer revalidating with it would keep the old text.
+        inPlaceSameSizeSameSecond: async () => {
+          const before = await fs.stat(abs(file.a));
+          await fs.writeFile(abs(file.a), 'A-VERSION-5\n');
+          await fs.utimes(abs(file.a), before.atime, before.mtime);
+        },
       };
       const results = {};
       let version = 2;
@@ -196,7 +205,7 @@ export const runLiveFileRefreshCases = async (probe) => {
       await phonePage.screenshot({ path: path.join(outputDir, 'MSP-39-phone-a.png') });
       const details = { results, folderReadsOfLive452: folderReads(setupFrom) };
       assert(Object.values(results).every(r => r.shownMs.desktop !== null && r.shownMs.desktop <= 3_000 && r.shownMs['phone-live'] !== null && r.shownMs['phone-live'] <= 3_000),
-        'each rewrite (in place, atomic in the folder, atomic from another folder) shown on both surfaces within 3 s (AC-001)', details);
+        'each rewrite (in place, atomic in the folder, atomic from another folder, same size in the same second) shown on both surfaces within 3 s (AC-001, 654 J1)', details);
       assert(details.folderReadsOfLive452 === 0, 'the folder stayed unexpanded: never read', details);
       return details;
     });

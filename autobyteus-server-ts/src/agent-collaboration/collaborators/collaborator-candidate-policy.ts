@@ -79,7 +79,7 @@ const hasId = <T extends { id?: string | null }>(definition: T): definition is T
  * and the viewer's own definition (`port.ownDefinition()`) are never candidates; internal
  * agents are not while "Show internal agents" is off (autobyteus-308). Two checks: `requireEligible`
  * may be mentioned with `@` (including definitions already in the run, which `@` addresses);
- * `requireAdmissible` may be delegated to as a fresh catalog copy (not already in the run).
+ * `requireAdmissible` may be delegated to as a fresh catalog delegated run (not already in the run).
  * `list_available_agents` lists every eligible definition once, at its in-run address or at its
  * catalog address.
  */
@@ -184,7 +184,7 @@ export class CollaboratorCandidatePolicy {
   }
 
   /**
-   * Catalog-copy re-check of one definition: eligible, and not already in the run. Never admits a
+   * Catalog delegation re-check of one definition: eligible, and not already in the run. Never admits a
    * second instance of a definition that is in the run.
    */
   async requireAdmissible(port: CollaboratorRootPort, mention: CollaboratorMention): Promise<AdmissibleCollaboratorDefinition> {

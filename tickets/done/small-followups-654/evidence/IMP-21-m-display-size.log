@@ -1,0 +1,10 @@
+# IMP-21 M desktop small text in rem: computed sizes at Default, Large, Extra Large; screenshots of the conversation, Activity, Memory and Settings parts (invented data)
+# command: (cd autobyteus-web && env -i HOME=<mktemp> PATH=... node tests/e2e/display-size-text-probe.mjs --output-dir=<dir>)
+# commit: ff5ac9eae8 + uncommitted M change (45 classes in 28 desktop components; CompactionActivityItem's id kept whole)
+# environment: macOS 26.5.2, node v22.23.1, Chrome headless 1280x1000, nuxt dev with the fixture page
+# date: 2026-11-30T09:09:34Z
+## replaced (git diff): 25 text-[11px] -> text-[0.6875rem], 11 text-[10px] -> text-[0.625rem], 9 text-[13px] -> text-[0.8125rem]; no text-[Npx] left in desktop components (components/mobile excluded: the phone has its own scale)
+## run-1 found at Extra Large the compaction card's short id breaking mid-word (#ion- / 03) as its status chip grew; the id is now shrink-0 whitespace-nowrap like the tool card's. run-2:
+{"result": "Pass", "failures": [], "presets": {"default": {"rootPx": 16, "measured": {"text-[0.625rem]": {"count": 0, "sizes": []}, "text-[0.6875rem]": {"count": 8, "sizes": [11]}, "text-[0.8125rem]": {"count": 1, "sizes": [13]}}}, "large": {"rootPx": 18, "measured": {"text-[0.625rem]": {"count": 0, "sizes": []}, "text-[0.6875rem]": {"count": 8, "sizes": [12.375]}, "text-[0.8125rem]": {"count": 1, "sizes": [14.625]}}}, "extra-large": {"rootPx": 20, "measured": {"text-[0.625rem]": {"count": 0, "sizes": []}, "text-[0.6875rem]": {"count": 8, "sizes": [13.75]}, "text-[0.8125rem]": {"count": 1, "sizes": [16.25]}}}}}
+## reading: Default = exactly the old pixels (11, 13); Large x1.125 (12.375, 14.625); Extra Large x1.25 (13.75, 16.25). The fixture renders no 0.625rem element (those sit in Team cards, the notifications entry and the journal tab, which need stores); the rule is the same (10/16 rem).
+## screenshots: IMP-21-m-display-size/M-<screen>-<preset>.png, M-page-<preset>.png

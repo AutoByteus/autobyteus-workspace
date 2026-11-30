@@ -155,12 +155,14 @@ export const writeFeatureDataRoot = async (root: string): Promise<FeatureDataPat
 export const snapshot = async (dir: string): Promise<Record<string, string>> => {
   const out: Record<string, string> = {};
   const walk = async (current: string) => {
+    // Entries are not followed (lstat). A socket, FIFO or device (the running node's local control socket) has no
+    // bytes to compare and cannot be read, so it is left out (autobyteus-654 L5).
     for (const entry of await fs.readdir(current, { withFileTypes: true }).catch(() => [])) {
       const full = path.join(current, entry.name);
       const rel = path.relative(dir, full).split(path.sep).join("/");
       if (entry.isSymbolicLink()) out[rel] = `link→${await fs.readlink(full)}`;
       else if (entry.isDirectory()) { out[`${rel}/`] = "dir"; await walk(full); }
-      else out[rel] = createHash("sha256").update(await fs.readFile(full)).digest("hex");
+      else if (entry.isFile()) out[rel] = createHash("sha256").update(await fs.readFile(full)).digest("hex");
     }
   };
   await walk(dir);

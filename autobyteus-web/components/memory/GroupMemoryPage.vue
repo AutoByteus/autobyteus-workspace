@@ -4,7 +4,7 @@
          name's tooltip, with the ID); the Runs filter (Runs) and the Members / Runs switch at the right (DC-012). -->
     <MemoryPageHeader :back-text="backText" :back-label="backLabel" @back="$emit('back')">
       <h1 class="min-w-0 truncate text-lg font-semibold tracking-tight text-gray-900" :title="`${kind === 'ORG' ? $t('memory.group.org') : $t('memory.group.team')} · ${definitionId}`">{{ name }}</h1>
-      <span v-if="imported" class="flex-shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{{ $t('memory.components.memory.common.importedReadOnly') }}</span>
+      <span v-if="imported" class="flex-shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-amber-700">{{ $t('memory.components.memory.common.importedReadOnly') }}</span>
       <template #actions>
         <div v-if="pane === 'runs'" class="relative w-full sm:w-60">
           <Icon icon="heroicons:magnifying-glass-20-solid" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
@@ -28,7 +28,7 @@
             <h2 class="min-w-0 truncate text-sm font-semibold text-gray-900" :title="member.id">{{ member.name }}</h2>
           </div>
           <p v-if="member.kind === 'TEAM'" class="mt-2.5 text-xs text-gray-500">{{ $t('memory.group.team') }} · {{ $t('memory.group.member_count', { count: member.memberCount ?? 0 }) }}</p>
-          <p v-else-if="member.shared" class="mt-2.5"><span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600" :title="$t('memory.browse.shared_help')">{{ $t('memory.group.shared_agent') }}</span></p>
+          <p v-else-if="member.shared" class="mt-2.5"><span class="rounded-full bg-gray-100 px-2 py-0.5 text-[0.6875rem] font-medium text-gray-600" :title="$t('memory.browse.shared_help')">{{ $t('memory.group.shared_agent') }}</span></p>
         </button>
       </div>
     </template>

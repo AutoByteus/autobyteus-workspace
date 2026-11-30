@@ -16,7 +16,7 @@ describe("sendUserFile ranges, versions and freshness", () => {
 
   const etagOf = () => {
     const stat = fs.statSync(file);
-    return `"${stat.size}-${Math.floor(stat.mtimeMs)}"`;
+    return `"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-${stat.ino}"`;
   };
   const get = (headers: Record<string, string> = {}, url = "/file") => app.inject({ method: "GET", url, headers });
 
@@ -27,7 +27,7 @@ describe("sendUserFile ranges, versions and freshness", () => {
     app = fastify();
     const content = () => {
       const stat = fs.statSync(file);
-      return { kind: "file" as const, mimeType: "video/mp4", path: file, size: stat.size, modifiedMs: stat.mtimeMs };
+      return { kind: "file" as const, mimeType: "video/mp4", path: file, stat };
     };
     app.get("/file", async (request, reply) => sendUserFile(reply, content(), request));
     app.get("/no-store", async (request, reply) => {

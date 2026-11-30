@@ -1,0 +1,599 @@
+{
+  "startedAt": "2026-11-30T08:44:39.135Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 63410,
+      "nodeId": "srv_Q26xwYcebPQpkkJbiICiqfXYlrw_Uvcj",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 63409,
+      "nodeId": "srv_GbHRdXhMcWkN7sMDDmyYcIBOQSHwIkr8",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "eta": {
+      "port": 49175,
+      "nodeId": "srv_WjYvB9-NCQ2ZwxiKCtVovZ-1QqqeaXg8",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_2579e245a01745f2a4887f9e209d05aa",
+    "writerRun": "release_notes_writer_246cd9544f8846808ddcfecb980e0732",
+    "squadRun": "docs_review_team_28858fae226a4239910181d1df70e7aa",
+    "reviewer": "release_notes_writer_9e48a92bfac54606a7d7e558aae4ebd6",
+    "memberDelegated": "fact_checker_95276fe5ffed4ecb98e3ad41f2e6955d",
+    "remoteAgentRun": "publisher_6eb583c0a4944399b6f49e80cdf19747",
+    "remoteTeamRun": "studio_team_7ec5ba34277240c09d2b2d2d0b5b406c",
+    "plain": [
+      "fact_checker_81eec87c76b64d10a46395253e55be82",
+      "fact_checker_067d90b81d57485e8def6d6a9a7353bb",
+      "fact_checker_2c6f24368cc34119856ba566fda62bc0"
+    ],
+    "org": "delivery_org_da9ecec8c887406e8d868976b37a14ee",
+    "orgPlanner": "release_notes_writer_7ad8169cc90b4268a3e7a039803735e2",
+    "reviewOrg": "review_org_8228024955174f6ea4d919190188721d",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_65b37b3b1aeb4b91ba37ee7fe5a08220",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_d861006395214115a9cea2e7a8b1f1ce",
+    "deliveryLead": "fact_checker_cd09e566afbd4cb5be840d31e759c5ac",
+    "deliveryMate": "release_notes_writer_9f6fa0dc35f74f55847f2c2fc1d71e44",
+    "leadDelegated": "changelog_helper_16d20b254b3e4a5c84faee2900ef29ed",
+    "approver": "approver_503bc50e1f344d25914e5d503ac568f4",
+    "taskA": "launch-4b62c3-1",
+    "taskB": "launch-4b62c3-2"
+  },
+  "cases": {
+    "MSP-102": {
+      "result": "Pass",
+      "seconds": 77.2,
+      "run": "fact_checker_12026ea35fb74dadb72fc138b1cde751",
+      "fillers": 50,
+      "pageEvents": 110,
+      "loadedEarlierCount": 10,
+      "pageRequests": 1,
+      "live": {
+        "send_message_to": {
+          "name": "send_message_to",
+          "summary": "→ /release_notes_writer",
+          "stopped": false
+        },
+        "get_project_task": {
+          "name": "get_project_task",
+          "summary": "autobyteus-609",
+          "stopped": false
+        },
+        "run_command": {
+          "name": "run_command",
+          "summary": "ls -la docs",
+          "stopped": false
+        },
+        "view_file": {
+          "name": "view_file",
+          "summary": "docs/notes-609.md",
+          "stopped": false
+        }
+      },
+      "heldCard": {
+        "name": "run_command",
+        "summary": "sleep 600 # HOLD_TURN",
+        "stopped": true
+      },
+      "deskActivity": [
+        {
+          "name": "run_command",
+          "chip": "Success",
+          "note": null,
+          "error": false
+        },
+        {
+          "name": "run_command",
+          "chip": "Stopped",
+          "note": "Tool execution interrupted.",
+          "error": false
+        }
+      ],
+      "phoneRow": {
+        "status": "interrupted",
+        "word": "Stopped"
+      },
+      "phoneDetail": "Stopped",
+      "phoneDetailSections": {
+        "note": "Tool execution interrupted.",
+        "error": false
+      },
+      "api": {
+        "send_message_to": {
+          "kind": "tool_card",
+          "toolName": "send_message_to",
+          "statusKey": "success",
+          "summaryArgs": {
+            "recipient_address": "/release_notes_writer"
+          }
+        },
+        "get_project_task": {
+          "kind": "tool_card",
+          "toolName": "get_project_task",
+          "statusKey": "success",
+          "summaryArgs": {
+            "task_id": "autobyteus-609"
+          }
+        },
+        "run_command": {
+          "kind": "tool_card",
+          "toolName": "run_command",
+          "statusKey": "success",
+          "summaryArgs": {
+            "CommandLine": "cd /agy/probe-609 && ls -la docs"
+          }
+        },
+        "view_file": {
+          "kind": "tool_card",
+          "toolName": "view_file",
+          "statusKey": "success",
+          "summaryArgs": {
+            "AbsolutePath": "/agy/probe-609/docs/notes-609.md"
+          }
+        },
+        "held": {
+          "kind": "tool_card",
+          "toolName": "run_command",
+          "statusKey": "interrupted",
+          "summaryArgs": {
+            "CommandLine": "sleep 600 # HOLD_TURN"
+          }
+        }
+      },
+      "browse": {
+        "send_message_to": {
+          "name": "send_message_to",
+          "summary": "→ /release_notes_writer",
+          "stopped": false
+        },
+        "get_project_task": {
+          "name": "get_project_task",
+          "summary": "autobyteus-609",
+          "stopped": false
+        },
+        "run_command": {
+          "name": "run_command",
+          "summary": "ls -la docs",
+          "stopped": false
+        },
+        "view_file": {
+          "name": "view_file",
+          "summary": "docs/notes-609.md",
+          "stopped": false
+        }
+      },
+      "browseHeld": {
+        "name": "run_command",
+        "summary": "sleep 600 # HOLD_TURN",
+        "stopped": true
+      }
+    },
+    "MSP-103": {
+      "result": "Pass",
+      "seconds": 11.5,
+      "team": "delivery_team_3055bedcba5b4ae2921eba252733204f",
+      "lead": "fact_checker_04012e9c14cf409ea8c06ad3e38c24d4",
+      "mate": "release_notes_writer_dd823bc062924f6a9505b9cf02319cba",
+      "phoneLive": {
+        "status": "interrupted",
+        "word": "Stopped"
+      },
+      "deskCard": {
+        "name": "run_command",
+        "summary": "sleep 600 # HOLD_TURN",
+        "stopped": true,
+        "error": false
+      },
+      "deskActivity": [
+        {
+          "name": "run_command",
+          "chip": "Stopped",
+          "note": "Tool execution interrupted.",
+          "error": false
+        }
+      ],
+      "phoneReadBack": {
+        "status": "interrupted",
+        "word": "Stopped"
+      },
+      "readBackDetail": {
+        "note": "Tool execution interrupted.",
+        "error": false
+      },
+      "stored": [
+        "interrupted"
+      ],
+      "conflicts": [],
+      "deskErrors": []
+    },
+    "MSP-17": {
+      "result": "Fail",
+      "seconds": 34.9,
+      "error": "Timed out waiting for the run screen of org:delivery_org_3f45d19d15e44b29a223573aa05f81cd/agent:changelog_helper_63de17cc7ce046baa7991f0d90e2ee0d; the phone shows {\"state\":null,\"query\":\"?pairing=…&rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_3f45d19d15e44b29a223573aa05f81cd&mode=history&memberAddress=/changelog_helper&agentRunId=changelog_helper_63de17cc7ce046baa7991f0d90e2ee0d\",\"conversation\":null} (open-row-timeout-org-delivery-org-3f45d19d15e44b29a223573aa05f81cd-agent-changelog-helper-63de17c.png)",
+      "details": null
+    },
+    "MSP-65": {
+      "result": "Fail",
+      "seconds": 23.1,
+      "error": "REQ-008 after the stop the phone stays on Settings with the rows open",
+      "details": {
+        "orgRunId": "delivery_org_d754891c601648b9bac333f2f1ff9f7d",
+        "live": {
+          "open": true,
+          "subject": "plannerRunning · in Delivery Org",
+          "status": "Running · in Delivery Org",
+          "runtime": "Antigravity CLI",
+          "model": "Gemini test",
+          "runtimeDisabled": true,
+          "saveDisabled": true,
+          "stop": {
+            "label": "Stop run",
+            "title": "Stop run",
+            "text": ""
+          },
+          "error": null
+        },
+        "stopped": {
+          "open": true,
+          "subject": "plannerStopped · in Delivery Org",
+          "status": "Stopped · in Delivery Org",
+          "runtime": "Antigravity CLI",
+          "model": "Gemini test",
+          "runtimeDisabled": true,
+          "saveDisabled": true,
+          "stop": {
+            "label": "Stop run",
+            "title": "Stop run",
+            "text": ""
+          },
+          "error": "Couldn't stop this org. Try again."
+        },
+        "url": "/mobile/?rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_d754891c601648b9bac333f2f1ff9f7d&mode=active&memberAddress=/planner&screen=settings",
+        "nodeAfterStop": false
+      }
+    },
+    "MSP-82": {
+      "result": "Fail",
+      "seconds": 62.6,
+      "error": "The message \"MSP-82-org-member-start\" did not start a turn (a lost send)",
+      "details": {
+        "marker": "MSP-82-org-member-start",
+        "at": "2026-11-30T08:47:51.176Z",
+        "button": "Stop generation",
+        "draft": "",
+        "frames": [
+          {
+            "at": 47,
+            "link": 27,
+            "dir": "up",
+            "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+            "type": "SEND_MESSAGE",
+            "commandType": null,
+            "commandId": "605ae112-b901-4eec-a61b-2a06dfe843b1",
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": "release_notes_writer_a491fbe0974b493bb4a9072fcf3cda28",
+            "messageId": "dd4f879e-10f5-4d50-8a0d-baa4594feed9",
+            "seq": null
+          },
+          {
+            "at": 51,
+            "link": 27,
+            "dir": "down",
+            "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+            "type": "ROOT_EXECUTION_VIEW_SNAPSHOT",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": null,
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 51,
+            "link": 27,
+            "dir": "down",
+            "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+            "type": "RUN_TREE_SNAPSHOT",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": null,
+            "messageId": null,
+            "seq": 1
+          },
+          {
+            "at": 194,
+            "link": 2,
+            "dir": "down",
+            "url": "/ws/run-status",
+            "type": "RUN_STATUS_CHANGED",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": "initializing",
+            "agentRunId": null,
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 197,
+            "link": 2,
+            "dir": "down",
+            "url": "/ws/run-status",
+            "type": "RUN_STATUS_CHANGED",
+            "commandType": null,
+            "commandId": null,
+            "state": null,
+            "code": null,
+            "message": null,
+            "status": "running",
+            "agentRunId": null,
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 215,
+            "link": 27,
+            "dir": "node",
+            "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+            "type": "AGENT_COMMAND_ACK",
+            "commandType": "SEND_MESSAGE",
+            "commandId": "605ae112-b901-4eec-a61b-2a06dfe843b1",
+            "state": "accepted",
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": "release_notes_writer_a491fbe0974b493bb4a9072fcf3cda28",
+            "messageId": null,
+            "seq": null
+          },
+          {
+            "at": 215,
+            "link": 27,
+            "dir": "down",
+            "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+            "type": "AGENT_COMMAND_ACK",
+            "commandType": "SEND_MESSAGE",
+            "commandId": "605ae112-b901-4eec-a61b-2a06dfe843b1",
+            "state": "accepted",
+            "code": null,
+            "message": null,
+            "status": null,
+            "agentRunId": "release_notes_writer_a491fbe0974b493bb4a9072fcf3cda28",
+            "messageId": null,
+            "seq": null
+          }
+        ],
+        "sends": 1,
+        "sendStalls": [
+          {
+            "marker": "MSP-82-org-member-start",
+            "at": "2026-11-30T08:47:51.176Z",
+            "button": "Stop generation",
+            "draft": "",
+            "frames": [
+              {
+                "at": 47,
+                "link": 27,
+                "dir": "up",
+                "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+                "type": "SEND_MESSAGE",
+                "commandType": null,
+                "commandId": "605ae112-b901-4eec-a61b-2a06dfe843b1",
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": "release_notes_writer_a491fbe0974b493bb4a9072fcf3cda28",
+                "messageId": "dd4f879e-10f5-4d50-8a0d-baa4594feed9",
+                "seq": null
+              },
+              {
+                "at": 51,
+                "link": 27,
+                "dir": "down",
+                "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+                "type": "ROOT_EXECUTION_VIEW_SNAPSHOT",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": null,
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 51,
+                "link": 27,
+                "dir": "down",
+                "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+                "type": "RUN_TREE_SNAPSHOT",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": null,
+                "messageId": null,
+                "seq": 1
+              },
+              {
+                "at": 194,
+                "link": 2,
+                "dir": "down",
+                "url": "/ws/run-status",
+                "type": "RUN_STATUS_CHANGED",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": "initializing",
+                "agentRunId": null,
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 197,
+                "link": 2,
+                "dir": "down",
+                "url": "/ws/run-status",
+                "type": "RUN_STATUS_CHANGED",
+                "commandType": null,
+                "commandId": null,
+                "state": null,
+                "code": null,
+                "message": null,
+                "status": "running",
+                "agentRunId": null,
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 215,
+                "link": 27,
+                "dir": "node",
+                "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+                "type": "AGENT_COMMAND_ACK",
+                "commandType": "SEND_MESSAGE",
+                "commandId": "605ae112-b901-4eec-a61b-2a06dfe843b1",
+                "state": "accepted",
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": "release_notes_writer_a491fbe0974b493bb4a9072fcf3cda28",
+                "messageId": null,
+                "seq": null
+              },
+              {
+                "at": 215,
+                "link": 27,
+                "dir": "down",
+                "url": "/ws/agent-org/delivery_org_27dabc00c3c5457787df1db287e7ce91",
+                "type": "AGENT_COMMAND_ACK",
+                "commandType": "SEND_MESSAGE",
+                "commandId": "605ae112-b901-4eec-a61b-2a06dfe843b1",
+                "state": "accepted",
+                "code": null,
+                "message": null,
+                "status": null,
+                "agentRunId": "release_notes_writer_a491fbe0974b493bb4a9072fcf3cda28",
+                "messageId": null,
+                "seq": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "MSP-87": {
+      "result": "Fail",
+      "seconds": 64.3,
+      "error": "Timed out waiting for Send enabled",
+      "details": null
+    },
+    "MSP-121": {
+      "result": "Fail",
+      "seconds": 50.4,
+      "error": "desktop: the peer row shows the fallback",
+      "details": {
+        "peerDefinitionId": "publisher",
+        "pickedUpBy": "the folder watcher",
+        "alphaPicture": "/rest/definition-avatars/agent/publisher?v=9d37f1c22167",
+        "phone": {
+          "key": "agent:project_task_manager_2579e245a01745f2a4887f9e209d05aa/peer_agent:publisher_6eb583c0a4944399b6f49e80cdf19747",
+          "state": "fallback",
+          "kind": "agent",
+          "src": null
+        },
+        "desktop": {
+          "peer": null,
+          "matchedBy": null
+        }
+      }
+    },
+    "MSP-58": {
+      "result": "Fail",
+      "seconds": 36.2,
+      "error": "Timed out waiting for the run screen",
+      "details": {
+        "rowKey": "mobile-run-row-org:org_org_1e31_627464eb35b248a499a8416d1affb666",
+        "screenState": null,
+        "alerts": [],
+        "openControls": 1
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "stoppedDelegatorRoots": {
+    "agent": {
+      "rootId": "manager_agent_0de9_2b5fbf2f2a1142ed81512407cb559394",
+      "worker": "worker_agent_0de9_8a5fc6cdf4d54aa0ba24f53d99af855d"
+    },
+    "team": {
+      "rootId": "team_team_9da0_0bc6a0c2cf1a4d6c94c5c173a84982e8",
+      "worker": "worker_team_9da0_ad9d2383b8cc4f56b27cabd7d2f48d26"
+    },
+    "org": {
+      "rootId": "org_org_1e31_627464eb35b248a499a8416d1affb666",
+      "worker": "worker_org_1e31_6c147d43369a497294d4ebea4f12c46a"
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-102": "Pass",
+      "MSP-103": "Pass",
+      "MSP-17": "Fail",
+      "MSP-65": "Fail",
+      "MSP-82": "Fail",
+      "MSP-87": "Fail",
+      "MSP-121": "Fail",
+      "MSP-58": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T08:51:33.711Z"
+}

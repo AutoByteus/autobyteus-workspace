@@ -131,7 +131,7 @@
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-semibold text-slate-900">{{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.team_canvas') }}</h3>
             <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-700">
-              <DefinitionAvatar class="h-6 w-6 rounded-md bg-slate-200 text-[10px] font-semibold text-slate-700" kind="team" :name="formData.name || 'Team'"
+              <DefinitionAvatar class="h-6 w-6 rounded-md bg-slate-200 text-[0.625rem] font-semibold text-slate-700" kind="team" :name="formData.name || 'Team'"
                 :avatar-url="previewAvatarUrl" :alt="$t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.team_avatar')">
                 <template #fallback>{{ avatarInitials }}</template>
               </DefinitionAvatar>
@@ -159,7 +159,7 @@
                 </div>
 
                 <div class="flex shrink-0 items-center gap-2">
-                  <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                  <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[0.625rem] font-semibold text-blue-700">
                     {{ $t('agentTeams.components.agentTeams.AgentTeamDefinitionForm.agentBadge') }}
                   </span>
 

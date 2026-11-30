@@ -42,7 +42,7 @@ export type RootConfiguredTeamExecutionNode = Readonly<{
  */
 export type FormerMemberExecutionNode = ConfiguredAgentExecutionNode & Readonly<{ leaving?: true }>;
 
-/** What a delegated Team run was copied from, recorded once at its creation: only a Team definition's copy follows it. */
+/** What a delegated Team run was started from, recorded once at its creation: only a delegated run of a Team definition follows it. */
 export type TeamRunCopiedFrom = "team_definition" | "configured_placement";
 
 /** Persisted TeamRun execution tree: read tolerantly, written exactly, no version field (REQ-018). */
@@ -57,7 +57,7 @@ export type TeamRunExecutionTreeFile = Readonly<{
    * delegating run there. Absent means the Team run was not started by a peer.
    */
   delegatedFrom?: DelegatedFrom;
-  /** A delegated Team run's origin, written once when it is created (absent: a standalone run, or an older copy). */
+  /** A delegated Team run's origin, written once when it is created (absent: a standalone run, or an older delegated run). */
   copiedFrom?: TeamRunCopiedFrom;
   /**
    * A Team mounted in an Org: its Org container and its address there, written once when it is created. Its tree stays

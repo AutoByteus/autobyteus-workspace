@@ -83,7 +83,7 @@ describe("GET /rest/definition-avatars/:kind/:definitionId", () => {
     expect(response.statusCode).toBe(200);
     expect(response.rawPayload.equals(PNG)).toBe(true);
     expect(response.headers["content-type"]).toBe("image/png");
-    expect(response.headers.etag).toMatch(/^"\d+-\d+"$/);
+    expect(response.headers.etag).toMatch(/^"\d+-[\d.]+-[\d.]+-\d+"$/);
     expect(response.headers["cache-control"]).toBe("no-cache");
     expect(response.headers["x-content-type-options"]).toBe("nosniff");
     expect(lookups.at(-1)).toBe(key);

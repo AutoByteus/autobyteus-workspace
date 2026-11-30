@@ -11,7 +11,7 @@ export type SkippableLaunchLayer = ConfiguredLaunchLayer | "model_router";
  * Where an agent's (or a Team's) launch values came from: a configured layer, the node's Model Router, this agent's
  * history or the node's fallback (autobyteus-646 R-8, R-17: after a default was skipped as exhausted and the router did
  * not choose; R-19: also an automatic runtime switch's chooser), the run root,
- * (for a delegated copy) the configured placement of the coordinating run it was started from (`configured`), or the
+ * (for a delegated run) the configured placement of the coordinating run it was started from (`configured`), or the
  * user's own Settings edit (`settings`, autobyteus-461 V-11: the edit is the run's own launch, shown with no origin).
  */
 export type LaunchConfigurationOrigin = ConfiguredLaunchLayer | "model_router" | "agent_history" | "node_fallback" | "inherited" | "configured" | "settings";

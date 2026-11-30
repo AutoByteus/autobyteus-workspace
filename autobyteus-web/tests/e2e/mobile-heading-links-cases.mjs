@@ -21,7 +21,7 @@
 //                  end of the document, into view), with the URL unchanged and no new tab; then in `links.md` the broken
 //                  anchor, the root-absolute link and the link out of the root change nothing (URL, file shown, scroll
 //                  position) and open nothing, while `other.md`, `other.md#x` and `./x.md` open that file of its folder in
-//                  the same viewer (autobyteus-576; autobyteus-609 REQ-F).
+//                  the same viewer, on the desktop and on the phone (autobyteus-576; autobyteus-609 REQ-F; autobyteus-654 L3).
 //   MSP-45 AC-002, AC-004  The Skills page (desktop window): the skill's `references/design-principles.md`, every Contents
 //                  entry; then `references/links.md`, as MSP-44's `links.md`.
 //   MSP-46 AC-003, AC-004, AC-005  The task agent's conversation, on the desktop and the phone: an entry in the second
@@ -335,8 +335,8 @@ export const runHeadingLinksCases = async (probe) => {
       assert(allReached(deskContents) && allReached(phoneContents), 'every Contents entry brings its heading into view on the desktop Files panel and the phone viewer, URL unchanged, no new tab (AC-002)', details);
       assert(allStill(deskNothing) && allStill(phoneNothing), 'a missing heading, a root-absolute link and a link out of the root change nothing and open nothing (AC-004; 576)', details);
       assert(allOpened(deskOpens), 'a link to a file of the document\'s folder opens that file in the same viewer (576; autobyteus-609 REQ-F)', details);
-      // The phone's viewer shows the file its route names; 576's handler opens the file in the explorer store only, so on
-      // the phone nothing visible opens. Recorded, not asserted (autobyteus-609 DEC-009, follow-up FU-004).
+      // The phone opens it on its Files screen through the phone navigation, a history entry (autobyteus-654 L3).
+      assert(allOpened(phoneOpens), 'on the phone, a link to a file of the document\'s folder opens that file in the phone viewer (autobyteus-654 L3)', details);
       return details;
     });
 

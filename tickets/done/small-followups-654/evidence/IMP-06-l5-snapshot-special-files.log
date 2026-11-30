@@ -1,0 +1,20 @@
+# IMP-06 L5 fixture snapshot skips sockets and special files: direct check (socket + FIFO + file + link), then RRB-1 and SID-2
+# command: (cd autobyteus-server-ts && npx tsx <temp>/l5-check.ts; pnpm exec vitest run tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts tests/app-data-migrations/remove-skill-improvement-data)
+# commit: d4d42fa9b5 + uncommitted L5 change
+# environment: macOS 26.5.2, node v22.23.1, temp folders only
+# date: 2026-11-30T06:37:06Z
+## direct check (expect a.txt, link, node-access/ only):
+{
+ "a.txt": "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb",
+ "link": "link→a.txt",
+ "node-access/": "dir"
+}
+## RRB-1, SID-2 and the migration unit test (after pnpm -C autobyteus-server-ts build at d4d42fa9b5 + uncommitted L5; the first attempt had no dist/app.js):
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped 2592ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open 4485ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts > Removal of the Skill Improvement feature's data on startup (built Studio) > SID-3 a helper run that cannot be deleted leaves startup working; the next start finishes (needs POSIX mode bits that bind: not root, not Windows) 4641ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, stay byte-identical 5045ms
+ ↓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-3 after the upgrade start, an agent's list_available_agents answer names neither retired agent
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts > Removal of the retired built-in agents on startup (built Studio) > RRB-2 starts on a data folder that never had them: both are skipped 2097ms
+ Test Files  3 passed (3)
+      Tests  17 passed | 1 skipped (18)

@@ -1,0 +1,21 @@
+# Final state 87052bc3b1 (reviewed merge e751b8b6bc of origin/personal 393eb49593 into codex/small-followups-654; the base did not move after it)
+# pnpm install --frozen-lockfile
+Done in 1.3s using pnpm v10.28.2
+exit=0
+# pnpm -C autobyteus-web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+exit=0
+# pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+exit=0
+# pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+# pnpm -C autobyteus-server-ts build
+exit=0
+# web guards
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.

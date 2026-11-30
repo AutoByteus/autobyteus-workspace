@@ -1,0 +1,5 @@
+ FAIL  utils/highlighting/__tests__/languageDetector.spec.ts [ utils/highlighting/__tests__/languageDetector.spec.ts ]
+Error: Hook timed out in 10000ms.
+ Test Files  1 failed | 821 passed (822)
+      Tests  6386 passed | 40 skipped (6426)
+   Duration  598.59s (transform 50.72s, setup 4072.14s, collect 343.08s, tests 151.55s, environment 351.71s, prepare 190.00s)

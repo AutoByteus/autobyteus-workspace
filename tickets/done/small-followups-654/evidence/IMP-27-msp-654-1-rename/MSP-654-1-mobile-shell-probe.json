@@ -1,0 +1,102 @@
+{
+  "startedAt": "2026-11-30T20:39:13.361Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 60219,
+      "nodeId": "srv_HxwnMmeuy1B-k8V5ObK43zg8pMsjfmij",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 60218,
+      "nodeId": "srv_3VNjdQaSBeyvC4jo1xV5lvbSMvvMt80D",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_8da72559c08945638cf5ed2d1cb53375",
+    "writerRun": "release_notes_writer_6c090c01e3494c0da5bb8136957938ff",
+    "squadRun": "docs_review_team_fdc6d63c020b47edb89df1a6f6531102",
+    "reviewer": "release_notes_writer_6ff8846a3758420c850c6e7fffd4911f",
+    "memberDelegated": "fact_checker_83d0aeba98e140648ad69bfaf1b4ba89",
+    "remoteAgentRun": "publisher_6f8a4bb065374f1fbbcf1a2f55c62a4a",
+    "remoteTeamRun": "studio_team_2e853c9ad6ea4ee7a1108a7eb9abba24",
+    "plain": [
+      "fact_checker_3540f8be4c29427f81628a6874f60176",
+      "fact_checker_7a969271fcef4917947731c88bfda0c8",
+      "fact_checker_592713ea3e904b7f9131700db69e957c"
+    ],
+    "org": "delivery_org_4720418280524bb7b081ea715d69f3da",
+    "orgPlanner": "release_notes_writer_b8a545ac5951493a8fc33546710b9736",
+    "reviewOrg": "review_org_ba94e80875d34a37bce878046cfc851d",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_b6cc50e13598455fa185d3a1d4cf7d60",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_da6d5eae5c2c48aea062ebca3a9e0cb0",
+    "deliveryLead": "fact_checker_37340577e10c4218b98b1e4a49b942d8",
+    "deliveryMate": "release_notes_writer_35b9939596ec407da7e0244c8160d02d",
+    "leadDelegated": "changelog_helper_e85476e56a94431dbfb40822d1b34731",
+    "approver": "approver_79912a294bd343a1809342deeab3fde8",
+    "taskA": "launch-07af11-1",
+    "taskB": "launch-07af11-2"
+  },
+  "cases": {
+    "MSP-654-1": {
+      "result": "Pass",
+      "seconds": 56.2,
+      "teamRunId": "delivery_team_a300066c81fa4b83affc7a6a241dff0d",
+      "holdMs": 40000,
+      "failuresDuringTurn": 0,
+      "readsDuringTurn": 5,
+      "noticeDuringTurn": 0,
+      "replacedDuringTurn": false,
+      "subtitleDuringTurn": "Idle · in Delivery Team",
+      "recovery": {
+        "withheld": {
+          "type": "AGENT_STATUS",
+          "seq": 20
+        },
+        "recoveredAfterMs": 50099,
+        "gapSeen": true,
+        "failedAttempts": 0,
+        "replacementLink": 11
+      },
+      "replacedAfterEndMs": 9891,
+      "after": {
+        "notice": 0,
+        "anyRecoveryNotice": 0,
+        "subtitle": "Idle · in Delivery Team",
+        "marker": true,
+        "reply": true
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-654-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T20:40:51.516Z"
+}

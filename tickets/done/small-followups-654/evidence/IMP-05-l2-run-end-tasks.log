@@ -1,0 +1,28 @@
+# IMP-05 L2 one owner of 'run ended': status-state and panel specs, control without the helper, web unit suites, typecheck, boundary guard
+# command: (cd autobyteus-web && pnpm exec vitest run services/runStatus composables/__tests__/useBackgroundTaskPanelView.spec.ts; control with endRunningTasksForRunEnd call removed; pnpm exec vitest run services stores composables components; pnpm typecheck; pnpm guard:web-boundary)
+# commit: 2ff907d296 + uncommitted L2 change
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T06:28:17Z
+## L2 specs:
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > live → Offline: the status owner ends a task still shown running as the run's end; an ended task keeps its end
+stderr | composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > 654-L2: the panel opened after the stop shows no running task
+ ✓ services/runStatus/__tests__/agentRuntimeStatusState.spec.ts > agentRuntimeStatusState > 654-L2: a run that goes Offline ends its running background tasks > a live Offline from a live status ends them as the run's end; an ended task and other runs keep theirs 10ms
+ ✓ services/runStatus/__tests__/agentRuntimeStatusState.spec.ts > agentRuntimeStatusState > 654-L2: a run that goes Offline ends its running background tasks > a live Offline on a run already Offline, or a live non-Offline status, ends nothing 1ms
+ ✓ services/runStatus/__tests__/agentRuntimeStatusState.spec.ts > agentRuntimeStatusState > 654-L2: a run that goes Offline ends its running background tasks > a snapshot moving a live member to Offline ends them; one only confirming Offline ends nothing 0ms
+ ✓ services/runStatus/__tests__/agentRuntimeStatusState.spec.ts > agentRuntimeStatusState > 654-L2: a run that goes Offline ends its running background tasks > a Stop, terminate or list-sweep cleanup that applies Offline ends them 1ms
+ ✓ services/runStatus/__tests__/agentRuntimeStatusState.spec.ts > agentRuntimeStatusState > 654-L2: a run that goes Offline ends its running background tasks > a failed send (cleanup with Error) leaves a running task running; a Stop then ends it 1ms
+ ✓ composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > live → Offline: the status owner ends a task still shown running as the run's end; an ended task keeps its end 11ms
+ ✓ composables/__tests__/useBackgroundTaskPanelView.spec.ts > useBackgroundTaskPanelView: the run stops (autobyteus-609 D-I) > 654-L2: the panel opened after the stop shows no running task 1ms
+      Tests  30 passed (30)
+## control (helper's store call removed):
+      Tests  6 failed | 24 passed (30)
+## web unit suites:
+ Test Files  639 passed (639)
+      Tests  5257 passed (5257)
+## typecheck:
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 23.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+## guard:web-boundary:
+
+[guard:web-boundary] Passed.

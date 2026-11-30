@@ -1,0 +1,21 @@
+# IMP-26 P after DEC-002 (SR-004): the compact two-column node row only; the columns layout and the localStorage switch removed
+# command: (cd autobyteus-web && env -i HOME=<mktemp> PATH=... node tests/e2e/remote-nodes-page-probe.mjs --output-dir=<dir>); pnpm typecheck; pnpm exec vitest run components/settings/nodes
+# commit: c02b98554c + uncommitted P change
+# environment: macOS, node v22.23.1, Chrome headless, the probe's invented nodes, nuxt dev; isolated HOME
+# date: 2026-11-30
+## per screenshot: window, Display size, language, Nodes card width (rem), grid as expected, rows, sideways scroll
+   smallest   default     en    card 26.8rem wide=False rows=9 sideways=False areas="name actions" "server server" "offer offer" "collab collab" ok=True
+   smallest   default     zh-CN card 26.8rem wide=False rows=9 sideways=False areas="name actions" "server server" "offer offer" "collab collab" ok=True
+   smallest   large       en    card 23.5rem wide=False rows=9 sideways=False areas="name actions" "server server" "offer offer" "collab collab" ok=True
+   smallest   large       zh-CN card 23.5rem wide=False rows=9 sideways=False areas="name actions" "server server" "offer offer" "collab collab" ok=True
+   smallest   extra-large en    card 20.9rem wide=False rows=9 sideways=False areas="name actions" "server server" "offer offer" "collab collab" ok=True
+   smallest   extra-large zh-CN card 20.9rem wide=False rows=9 sideways=False areas="name actions" "server server" "offer offer" "collab collab" ok=True
+   very-wide  default     en    card 80.0rem wide=True rows=9 sideways=False areas="name name collab actions" "server offer offer offer" ok=True
+   very-wide  default     zh-CN card 80.0rem wide=True rows=9 sideways=False areas="name name collab actions" "server offer offer offer" ok=True
+   very-wide  large       en    card 80.0rem wide=True rows=9 sideways=False areas="name name collab actions" "server offer offer offer" ok=True
+   very-wide  large       zh-CN card 80.0rem wide=True rows=9 sideways=False areas="name name collab actions" "server offer offer offer" ok=True
+   very-wide  extra-large en    card 80.0rem wide=True rows=9 sideways=False areas="name name collab actions" "server offer offer offer" ok=True
+   very-wide  extra-large zh-CN card 80.0rem wide=True rows=9 sideways=False areas="name name collab actions" "server offer offer offer" ok=True
+## the whole probe: NP-01 Pass, NP-02 Pass, NP-03 Pass, NP-11 Pass, NP-04 Pass, NP-05 Pass, NP-P Pass, NP-13 Pass, NP-06 Pass, NP-07 Pass, NP-08 Pass, NP-09 Pass, NP-10 Pass, NP-12 Pass
+## web typecheck PASS (production 0; test files at baseline); components/settings/nodes specs: Tests 69 passed (69)
+## screenshots: IMP-26-p-compact-node-row/P-compact-<window>-<size>-<locale>.png

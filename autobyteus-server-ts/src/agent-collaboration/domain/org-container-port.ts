@@ -35,7 +35,7 @@ export interface OrgContainerPort {
   /** Every Org address the container's units answer, in unit order (step 2 for a unit run, design R-1). */
   placementsOf(orgRunId: string): Promise<readonly OrgUnitPlacement[]>;
   /**
-   * The snapshot a copy delegated to a unit's Org address starts from (as an Org's configured placement answered before):
+   * The snapshot a run delegated to a unit's Org address starts from (as an Org's configured placement answered before):
    * an agent unit's (or a Team unit member's) definition and launch; a Team unit's layout mounted at its address with its
    * members' rules (the Team's own and the Org rules from its members). `null` for an address no unit has.
    */

@@ -1,0 +1,120 @@
+{
+  "startedAt": "2026-11-30T08:52:48.097Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 49587,
+      "nodeId": "srv_5ASI8miajqzsjmuwBEm54B3UznSkDtIf",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 49588,
+      "nodeId": "srv_Ac3s-DkHf8Y22WUpMQE58PEFBGq5xZHR",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "eta": {
+      "port": 50284,
+      "nodeId": "srv_wKrb4qK0q_hEPNMAsDPlW4CVxxagZzMd",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_666c4ec0ece44c86839d36f2237082d5",
+    "writerRun": "release_notes_writer_8f4be1be3518450eac2b0eb877436af0",
+    "squadRun": "docs_review_team_0399302b57ce44a9819058bcb3d3992f",
+    "reviewer": "release_notes_writer_6bd16d0f83274274ab5ae2f7181b5447",
+    "memberDelegated": "fact_checker_80113a1b552d4ae192212b45628e8e62",
+    "remoteAgentRun": "publisher_8fe5342bd31147b48838286686ecae96",
+    "remoteTeamRun": "studio_team_26fa2aefb6ce4198b990a58e163990cd",
+    "plain": [
+      "fact_checker_b753b1a703244c63b32b2f6cf6a61212",
+      "fact_checker_dfbd1ec43a2c4767badc796cf137dfe9",
+      "fact_checker_d6685eb3f2464001a511207aa669cbe0"
+    ],
+    "org": "delivery_org_9722374678a04459a460484fb1ff30fc",
+    "orgPlanner": "release_notes_writer_d03cce2bf2cb4de09e2ce7ea8edc8e60",
+    "reviewOrg": "review_org_244830387c3f42cd8439b55bf80981c5",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_ade91987650140b5b92aca346c4e9d04",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_db6a314835f940bc9b6f446d7476f4ca",
+    "deliveryLead": "fact_checker_5c0fc3caa0eb47908c7a5e8b9a3f1653",
+    "deliveryMate": "release_notes_writer_b46c8ae7a9d24566828155a19c2e5e1b",
+    "leadDelegated": "changelog_helper_a1aaa266121248a1b5fb268d4ddc2b5c",
+    "approver": "approver_1d324c0e26c64fcfa4c819621177bc51",
+    "taskA": "launch-8b6847-1",
+    "taskB": "launch-8b6847-2"
+  },
+  "cases": {
+    "MSP-17": {
+      "result": "Fail",
+      "seconds": 33.4,
+      "error": "Timed out waiting for the run screen of org:delivery_org_761b12b739374d63afc2f64acb8c5900/agent:changelog_helper_f2a62253c4d24867808dcecc5c5b5827; the phone shows {\"state\":null,\"query\":\"?pairing=…&rootSubjectKind=agent_org&definitionId=delivery-org&orgRunId=delivery_org_761b12b739374d63afc2f64acb8c5900&mode=history&memberAddress=/changelog_helper&agentRunId=changelog_helper_f2a62253c4d24867808dcecc5c5b5827\",\"conversation\":null} (open-row-timeout-org-delivery-org-761b12b739374d63afc2f64acb8c5900-agent-changelog-helper-f2a6225.png); its open: [mobile] Failed to open run: ApolloError: [\n  {\n    \"code\": \"custom\",\n    \"message\": \"AgentOrg status identity mismatch.\",\n    \"path\": []\n  },\n  {\n    \"code\": \"custom\",\n    \"message\": \"AgentOrg status identity mismatch.\",\n    \"path\": []\n  },\n  {\n    \"code\": \"custom\",\n    \"message\": \"AgentOrg status identity mismatch.\",\n    \"path\": []\n  }\n]\n    at new t (http://192.168.77.10:49587/mobile/_nuxt/CyZNJjBS.js:84:153)\n    at http://192.168.77.10:49587/mobile/_nuxt/CyZNJjBS.js:88:80522\n    at d (http://192.168.77.10:49587/mobile/_nuxt/CyZNJjBS.js:83:8520)\n    at http://192.168.77.10:49587/mobile/_nux",
+      "details": null
+    },
+    "MSP-58": {
+      "result": "Fail",
+      "seconds": 36.2,
+      "error": "Timed out waiting for the run screen",
+      "details": {
+        "rowKey": "mobile-run-row-org:org_org_aa84_321d0ef8fee0417ea579a4f15cb2a7e5",
+        "screenState": null,
+        "alerts": [],
+        "openControls": 1
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [
+    {
+      "case": "MSP-17",
+      "label": "phone",
+      "text": "[mobile] Failed to open run: ApolloError: [\n  {\n    \"code\": \"custom\",\n    \"message\": \"AgentOrg status identity mismatch.\",\n    \"path\": []\n  },\n  {\n    \"code\": \"custom\",\n    \"message\": \"AgentOrg status identity mismatch.\",\n    \"path\": []\n  },\n  {\n    \"code\": \"custom\",\n    \"message\": \"AgentOrg status identity mismatch.\",\n    \"path\": []\n  }\n]\n    at new t (http://192.168.77.10:49587/mobile/_nuxt/CyZNJjBS.js:84:153)\n    at http://192.168.77.10:49587/mobile/_nuxt/CyZNJjBS.js:88:80522\n    at d (http://192.168.77.10:49587/mobile/_nuxt/CyZNJjBS.js:83:8520)\n    at http://192.168.77.10:49587/mobile/_nux"
+    }
+  ],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "stoppedDelegatorRoots": {
+    "agent": {
+      "rootId": "manager_agent_bd10_f703291758ad426d9bc8bcab11108582",
+      "worker": "worker_agent_bd10_8d438ba8f47a4909912241bdfcd10965"
+    },
+    "team": {
+      "rootId": "team_team_9d2d_1f0ff5550c784258b1fa28475b00e247",
+      "worker": "worker_team_9d2d_b2193239aee046308abf0b00f0a68fd0"
+    },
+    "org": {
+      "rootId": "org_org_aa84_321d0ef8fee0417ea579a4f15cb2a7e5",
+      "worker": "worker_org_aa84_c5d36760e9dc452c9f7ffbc616f80095"
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-17": "Fail",
+      "MSP-58": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T08:54:45.914Z"
+}

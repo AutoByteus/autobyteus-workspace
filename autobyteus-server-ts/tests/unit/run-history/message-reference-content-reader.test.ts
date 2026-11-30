@@ -40,9 +40,10 @@ describe("MessageReferenceContentReader", () => {
     return new MessageReferenceContentReader({ views: new RunViewMessagesReader({ records, delegatedRunAgents }) });
   };
   /** The resolved file's text, after checking that the version it names is the file's own. */
-  const read = (resolved: { path: string; size: number; modifiedMs: number }) => {
+  const read = (resolved: { path: string; stat: fs.Stats }) => {
     const stat = fs.statSync(resolved.path);
-    expect({ size: resolved.size, modifiedMs: resolved.modifiedMs }).toEqual({ size: stat.size, modifiedMs: stat.mtimeMs });
+    expect({ size: resolved.stat.size, mtimeMs: resolved.stat.mtimeMs, ino: resolved.stat.ino })
+      .toEqual({ size: stat.size, mtimeMs: stat.mtimeMs, ino: stat.ino });
     return fs.readFileSync(resolved.path, "utf8");
   };
   const resolve = (rootKind: CollaborationRootKind, rootRunId: string, messageId: string, filePath: string) =>

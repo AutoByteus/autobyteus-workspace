@@ -35,6 +35,7 @@ export const combinePreface = (
         senderId: preface.presentation.senderId,
         originalContent: original.content,
         noticeId: preface.id,
+        recordAsNotice: preface.recordAsNotice,
       }),
     },
     original.recordingFileAttachments,

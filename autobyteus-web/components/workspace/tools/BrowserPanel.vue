@@ -19,7 +19,7 @@
               <span class="truncate">{{ session.title || session.url }}</span>
               <span
                 v-if="session.deviceEmulation?.mode === 'mobile'"
-                class="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700"
+                class="rounded bg-blue-100 px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-blue-700"
               >
                 {{ $t('workspace.components.workspace.tools.BrowserPanel.mobile_mode_badge') }}
               </span>

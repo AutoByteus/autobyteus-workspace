@@ -4,7 +4,7 @@ import type { RootExecutionIdentity } from "../domain/root-execution-identity.js
 import { TaskDelegationError } from "./task-delegation-command.js";
 import { runReferenceOf, type RunTaskRecords } from "./task-execution-resource-port.js";
 
-/** Base's input-fence text for a closed copy (`root-task-execution-resource-scope.ts:164` at 827f1e68dc; IMP-58). */
+/** Base's input-fence text for a closed delegated run (`root-task-execution-resource-scope.ts:164` at 827f1e68dc; IMP-58). */
 export const CLOSED_TASK_INPUT_MESSAGE = "Your Task is DONE or CANCELLED, so you can't start new work.";
 
 export type ClosedTaskRefusal = Readonly<{ accepted: false; code: "TASK_AGENT_RESOURCE_CLOSED" | "TASK_AGENT_RESOURCES_UNAVAILABLE"; message: string }>;

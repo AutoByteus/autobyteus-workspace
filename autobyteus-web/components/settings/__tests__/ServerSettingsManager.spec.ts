@@ -263,4 +263,28 @@ describe('ServerSettingsManager', () => {
     expect(wrapper.find('[data-testid="server-setting-save-AUTOBYTEUS_SERVER_HOST"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="server-setting-remove-AUTOBYTEUS_SERVER_HOST"]').exists()).toBe(false)
   })
+
+  // autobyteus-654 K2: a predefined setting's description shows in the window's language, by its key; a custom one shows
+  // the custom label; one the catalogs do not name shows the server's text.
+  it('shows setting descriptions in zh-CN by key, the custom label for a custom setting, and the server text otherwise', async () => {
+    const { localizationRuntime } = await import('~/localization/runtime/localizationRuntime')
+    const settings = [
+      { key: 'OLLAMA_HOSTS', value: 'http://localhost:11434', description: 'Comma-separated host URLs for Ollama servers (e.g., http://localhost:11434)' },
+      { key: 'MY_OWN_SETTING', value: 'x', description: 'Custom user-defined setting', isDeletable: true },
+      { key: 'FUTURE_SERVER_SETTING', value: '1', description: 'A setting this window has no translation for.' },
+    ]
+    await localizationRuntime.setPreference('zh-CN')
+    try {
+      const { wrapper } = await mountComponent(settings, { sectionMode: 'advanced' })
+      const text = (key: string) => wrapper.get(`[data-testid="server-setting-description-${key}"]`).text()
+      expect(text('OLLAMA_HOSTS')).toBe('Ollama 服务器的主机 URL，以逗号分隔（例如 http://localhost:11434）')
+      expect(text('MY_OWN_SETTING')).toBe('自定义用户定义的设置')
+      expect(text('FUTURE_SERVER_SETTING')).toBe('A setting this window has no translation for.')
+    } finally {
+      await localizationRuntime.setPreference('en')
+    }
+    const { wrapper } = await mountComponent(settings, { sectionMode: 'advanced' })
+    expect(wrapper.get('[data-testid="server-setting-description-OLLAMA_HOSTS"]').text())
+      .toBe('Comma-separated host URLs for Ollama servers (e.g., http://localhost:11434)')
+  })
 })

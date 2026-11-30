@@ -81,8 +81,7 @@ const contextFileContent = (filePath: string): UserFileContent => {
   return {
     mimeType: String(lookupMime(filePath) || "application/octet-stream"),
     path: filePath,
-    size: stat.size,
-    modifiedMs: stat.mtimeMs,
+    stat,
   };
 };
 

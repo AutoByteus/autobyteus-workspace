@@ -20,7 +20,7 @@ export interface DelegationSourceIndexPort {
 
 /**
  * A delegation target in any root: an Agent or Agent Team placement. Every placement carries the
- * snapshot the copy starts from (`source`): a catalog definition's, or a configured placement's as it
+ * snapshot the delegated run starts from (`source`): a catalog definition's, or a configured placement's as it
  * is now (D-1).
  * `launchNotes` are present only on a fresh catalog admission's placement (never on a snapshot
  * re-projection or an in-run placement), so a recorded fallback is never repeated as new.
@@ -35,7 +35,7 @@ export type DelegationPlacement =
       address: AgentTeamAddress;
       coordinatorAddress: AgentTeamAddress;
       source: TaskTeamExecutionSource;
-      /** What the copy starts from: a Team definition (it follows that definition) or a configured placement. */
+      /** What the delegated run starts from: a Team definition (it follows that definition) or a configured placement. */
       copiedFrom: TeamRunCopiedFrom;
       launchNotes?: readonly string[];
       routingDecision?: RoutingDecisionDraft;
@@ -57,7 +57,7 @@ export type RemoteAgentPlacement = Readonly<{
 }>;
 
 /**
- * The placement of a copy at `address` that starts from `source` (a catalog definition's or a configured placement's,
+ * The placement of a delegated run at `address` that starts from `source` (a catalog definition's or a configured placement's,
  * `copiedFrom`); a fresh catalog admission's notes and (Model Routing on) decision draft go with it.
  */
 export const sourcedPlacement = (
@@ -85,10 +85,10 @@ const placementInFolder = (placement: DelegationPlacement, folder: string | null
  * 1. CM-1: the sender itself, a teammate or its own Team is refused before any placement,
  *    preparation or Task link, with guidance to use `send_message_to`;
  * 2. the root's in-run configured placements, then a configured placement its address step 2 reaches (SR-059, as base
- *    answered a hosted copy), with the placement's snapshot;
- * 3. a listed catalog definition that is not in the run: a fresh copy with its source snapshot.
+ *    answered a hosted delegated run), with the placement's snapshot;
+ * 3. a listed catalog definition that is not in the run: a fresh delegated run with its source snapshot.
  * A catalog definition that cannot run returns its reason as a not-found delegation result.
- * A new copy with its own folder (`newDelegatedRunFolder`) runs there in both forms; `null` keeps the placement's or base's.
+ * A new delegated run with its own folder (`newDelegatedRunFolder`) runs there in both forms; `null` keeps the placement's or base's.
  */
 export const resolveDelegationPlacement = async (input: Readonly<{
   port: DelegationSourceIndexPort;

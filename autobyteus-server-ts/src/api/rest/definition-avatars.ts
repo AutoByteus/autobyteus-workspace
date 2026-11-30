@@ -48,6 +48,6 @@ export async function registerDefinitionAvatarRoutes(
     } catch {
       return reply.code(404).send(notFound);
     }
-    return sendUserFile(reply, { mimeType: current.avatar.mimeType, path: filePath, size: stat.size, modifiedMs: stat.mtimeMs }, request);
+    return sendUserFile(reply, { mimeType: current.avatar.mimeType, path: filePath, stat }, request);
   });
 }

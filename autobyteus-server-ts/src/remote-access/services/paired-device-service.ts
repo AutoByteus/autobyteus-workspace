@@ -76,6 +76,11 @@ export class PairedDeviceService {
     return records.find((record) => hashesEqual(record.credentialHash, credentialHash)) ?? null;
   }
 
+  /** Resolves once every write started so far has finished (the node waits for it before it stops). */
+  settled(): Promise<void> {
+    return this.writes;
+  }
+
   /** Records that the phone was seen, at most once a minute (in memory at once, on disk in the background). */
   markLastSeen(deviceId: string, now = new Date()): void {
     const record = this.records?.find((candidate) => candidate.deviceId === deviceId);

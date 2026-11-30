@@ -32,6 +32,7 @@ import mobileOnThisPhoneMessages from './mobileOnThisPhone';
 import embeddingSettingsMessages from './embeddingSettings';
 import agentRuntimesSettingsMessages from './agentRuntimesSettings';
 import modelRoutingSettingsMessages from './modelRoutingSettings';
+import serverSettingDescriptionMessages from './serverSettingDescriptions';
 import projectMessages from './projects';
 import voiceInputMessages from './voiceInput';
 import extensionsMessages from './extensions';
@@ -84,6 +85,7 @@ const enMessages: TranslationCatalog = {
   ...embeddingSettingsMessages,
   ...agentRuntimesSettingsMessages,
   ...modelRoutingSettingsMessages,
+  ...serverSettingDescriptionMessages,
   ...projectMessages,
   ...voiceInputMessages,
   ...extensionsMessages,

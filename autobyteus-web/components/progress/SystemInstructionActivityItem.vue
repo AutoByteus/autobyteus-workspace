@@ -25,14 +25,14 @@
             {{ $t('workspace.components.progress.SystemInstructionActivityItem.title') }}
           </span>
           <span class="block truncate text-xs text-gray-600">{{ $t(sourceTranslationKey) }}</span>
-          <span class="block truncate text-[11px] text-gray-500">
+          <span class="block truncate text-[0.6875rem] text-gray-500">
             {{ $t('workspace.components.progress.SystemInstructionActivityItem.captured_at', { time: captureTime }) }}
             · {{ $t('workspace.components.progress.SystemInstructionActivityItem.character_count', { count: characterCount }) }}
           </span>
         </span>
       </span>
       <span class="flex shrink-0 items-center gap-2">
-        <span class="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-violet-700">
+        <span class="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wide text-violet-700">
           {{ $t('workspace.components.progress.SystemInstructionActivityItem.available') }}
         </span>
         <Icon :icon="expanded ? 'heroicons:chevron-down' : 'heroicons:chevron-right'" class="h-4 w-4 text-gray-500" />

@@ -61,7 +61,7 @@ export const nodeRequired = (nodeName: string): Readonly<{ accepted: false; code
   accepted: false as const, code: REMOTE_REFUSAL.NODE_REQUIRED,
   message: `This agent runs on node "${nodeName}"; pass node: "${nodeName}" with its run id.` });
 
-/** autobyteus-587 RF-14 (SR-011): `node` given for an agent of this node's own run (a local copy). */
+/** autobyteus-587 RF-14 (SR-011): `node` given for an agent of this node's own run (a local delegated run). */
 export const localNodeMismatch = (givenNodeName: string): Readonly<{ accepted: false; code: string; message: string }> => Object.freeze({
   accepted: false as const, code: REMOTE_REFUSAL.NODE_MISMATCH,
   message: `This agent runs on this node, not "${givenNodeName}"; leave out node.` });

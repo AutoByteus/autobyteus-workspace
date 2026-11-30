@@ -1,0 +1,188 @@
+{
+  "startedAt": "2026-11-30T11:23:16.492Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 53557,
+      "nodeId": "srv_4Lss…_GsqV0caENiLCRb-",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 53556,
+      "nodeId": "srv_PNJz…",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_045a0e98b2694d27ac6cf4445da08bb2",
+    "writerRun": "release_notes_writer_c31a74d8d2cb4044af8b0b66e61cd848",
+    "squadRun": "docs_review_team_6e0b303c7216471ea3228aa2c95459b8",
+    "reviewer": "release_notes_writer_6e8e683baa8e466eae5e96dbfc3117a2",
+    "memberDelegated": "fact_checker_a4acaca618af4cd8ae1a10db30e4d191",
+    "remoteAgentRun": "publisher_e953de56e24f4bac8f9fd511642c7361",
+    "remoteTeamRun": "studio_team_83e5851b92e94301abb56f616e020e97",
+    "plain": [
+      "fact_checker_2f0a9f97f2ec480e9b4d3ed4a6f2af6f",
+      "fact_checker_13829fe0bedc4143894dc0bdcbd6892d",
+      "fact_checker_32cbdefbaaee4ea5997af7d61c68268b"
+    ],
+    "org": "delivery_org_587bb3a484c04171824aed056f5f41c7",
+    "orgPlanner": "release_notes_writer_1346d25b1bbf4a06ae2495528b59be32",
+    "reviewOrg": "review_org_02988cee37cb4ee5ad243c76b274f742",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_68aa995bf80b4148820ca45cd91e518d",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_756b28c3adc34aa9bea12ab96ea8e16a",
+    "deliveryLead": "fact_checker_d152a117117d40d3afa6be47a0d057e0",
+    "deliveryMate": "release_notes_writer_3d3fd8e5a4dd4693b7ddb685badab62a",
+    "leadDelegated": "changelog_helper_ccec80a0ff5245aaab2e6511e4fbd748",
+    "approver": "approver_92992452416540f59f553f9bf2e4c258",
+    "taskA": "launch-1241a0-1",
+    "taskB": "launch-1241a0-2"
+  },
+  "cases": {
+    "MSP-124": {
+      "result": "Pass",
+      "seconds": 56,
+      "teamRunId": "delivery_team_6d629fd57aa24f76a714c10ff86919e7",
+      "holdMs": 40000,
+      "failuresDuringTurn": 0,
+      "readsDuringTurn": 5,
+      "noticeDuringTurn": 0,
+      "replacedDuringTurn": false,
+      "subtitleDuringTurn": "Idle · in Delivery Team",
+      "recovery": {
+        "withheld": {
+          "type": "AGENT_STATUS",
+          "seq": 20
+        },
+        "recoveredAfterMs": 50118,
+        "gapSeen": true,
+        "failedAttempts": 0,
+        "replacementLink": 11
+      },
+      "replacedAfterEndMs": 9881,
+      "after": {
+        "notice": 0,
+        "anyRecoveryNotice": 0,
+        "subtitle": "Idle · in Delivery Team",
+        "marker": true,
+        "reply": true
+      }
+    },
+    "MSP-39": {
+      "result": "Pass",
+      "seconds": 14.2,
+      "results": {
+        "inPlace": {
+          "shownMs": {
+            "desktop": 539,
+            "phone-live": 539
+          },
+          "version": "A-VERSION-2",
+          "reads": {
+            "desktop": 1,
+            "phone": 1
+          }
+        },
+        "atomicSameFolder": {
+          "shownMs": {
+            "desktop": 548,
+            "phone-live": 548
+          },
+          "version": "A-VERSION-3",
+          "reads": {
+            "desktop": 1,
+            "phone": 1
+          }
+        },
+        "atomicOtherFolder": {
+          "shownMs": {
+            "desktop": 556,
+            "phone-live": 557
+          },
+          "version": "A-VERSION-4",
+          "reads": {
+            "desktop": 1,
+            "phone": 1
+          }
+        },
+        "inPlaceSameSizeSameSecond": {
+          "shownMs": {
+            "desktop": 558,
+            "phone-live": 557
+          },
+          "version": "A-VERSION-5",
+          "reads": {
+            "desktop": 1,
+            "phone": 1
+          }
+        }
+      },
+      "folderReadsOfLive452": 0
+    }
+  },
+  "browserErrors": [
+    {
+      "case": "live-refresh-setup",
+      "line": "phone-live console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "live-refresh-setup",
+      "line": "phone-live console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "live-refresh-setup",
+      "line": "phone-live console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "live-refresh-setup",
+      "line": "phone-live console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    },
+    {
+      "case": "MSP-39",
+      "line": "phone-live console: Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "known": true,
+      "cause": "the browser's favicon request at the origin root (/favicon.ico)"
+    }
+  ],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "liveFileRefresh": {
+    "run": "fact_checker_0cfe8d95d6c34b7fba5692e059c82eed"
+  },
+  "summary": {
+    "cases": {
+      "MSP-124": "Pass",
+      "MSP-39": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-11-30T11:25:44.993Z"
+}

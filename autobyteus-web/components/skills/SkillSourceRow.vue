@@ -8,10 +8,10 @@
 
     <div class="flex min-w-0 items-center gap-2">
       <span class="source-name truncate text-sm font-medium leading-5 text-slate-900" :title="name">{{ name }}</span>
-      <span v-if="source.isDefault" class="shrink-0 rounded bg-blue-50 px-1.5 py-px text-[11px] font-medium leading-4 text-blue-700">{{ t('skills.sources.default') }}</span>
+      <span v-if="source.isDefault" class="shrink-0 rounded bg-blue-50 px-1.5 py-px text-[0.6875rem] font-medium leading-4 text-blue-700">{{ t('skills.sources.default') }}</span>
     </div>
 
-    <span class="count whitespace-nowrap text-right text-[13px] leading-5 tabular-nums"
+    <span class="count whitespace-nowrap text-right text-[0.8125rem] leading-5 tabular-nums"
       :class="source.skillCount ? 'text-slate-700' : 'text-slate-400'" :title="source.skillCount ? undefined : t('skills.sources.noSkillsHint')">
       {{ countLabel }}
     </span>

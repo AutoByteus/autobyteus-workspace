@@ -161,7 +161,7 @@ export class CrossRunMessageDelivery {
     const prepared = sender.prepareSendToRun({ senderIdentity: input.sender, receiverAgentRunId: input.targetAgentRunId, content: input.content,
       messageType: input.messageType, referenceFiles: input.referenceFiles });
     if (!prepared.ok) return prepared.refusal;
-    // Base checked a released copy before restoring it (CR-461-070): its entry agent's saved conversation must continue.
+    // Base checked a released delegated run before restoring it (CR-461-070): its entry agent's saved conversation must continue.
     // A run this call reopened was checked before the reopen (`admit`, CR-461-072).
     const unrestorable = reactivated ? null : await this.dependencies.restorability.refusal(receiverRun);
     if (unrestorable) return unrestorable;

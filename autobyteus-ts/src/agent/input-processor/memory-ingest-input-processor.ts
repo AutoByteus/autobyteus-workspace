@@ -71,11 +71,15 @@ export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcess
     if (preface) {
       // The model sees the notice and the input together; history keeps them apart: one system
       // notice, then the input as it was sent (when there is one). The working-context entry is
-      // linked to both traces explicitly, because its content matches neither.
-      const traceIds = [memoryManager.appendRawTrace({
-        turnId, traceType: 'system_task_notification', content: preface.content, senderId: preface.senderId, sourceEvent: NATIVE_INPUT_TRACE_SOURCE_EVENT,
-        messageId: preface.noticeId ?? undefined,
-      }).id];
+      // linked to its traces explicitly, because its content matches neither. A notice tagged not to be
+      // recorded (one the conversation shows another way) keeps only the input trace (autobyteus-654 I1).
+      const traceIds: string[] = [];
+      if (preface.recordAsNotice !== false) {
+        traceIds.push(memoryManager.appendRawTrace({
+          turnId, traceType: 'system_task_notification', content: preface.content, senderId: preface.senderId, sourceEvent: NATIVE_INPUT_TRACE_SOURCE_EVENT,
+          messageId: preface.noticeId ?? undefined,
+        }).id);
+      }
       const inputContent = stripPlatformInputPreface(llmUserMessage.content, preface);
       if (inputContent !== null) {
         traceIds.push(recordInput(inputContent, new LLMUserMessage({
@@ -85,7 +89,7 @@ export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcess
           video_urls: llmUserMessage.video_urls,
         })));
       }
-      context.state.activeTurn?.recordInputRawTraceIds(traceIds);
+      if (traceIds.length > 0) context.state.activeTurn?.recordInputRawTraceIds(traceIds);
       console.debug(`MemoryIngestInputProcessor stored a platform notice and its input with turnId ${turnId}`);
       return message;
     }

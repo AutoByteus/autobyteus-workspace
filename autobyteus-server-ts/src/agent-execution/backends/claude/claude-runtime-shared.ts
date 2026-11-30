@@ -26,6 +26,5 @@ export const asNonEmptyRawString = (value: unknown): string | null =>
 
 export const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
-export const nowTimestampSeconds = (): number => Math.floor(Date.now() / 1000);
 
 export const toLowerTrimmed = (value: string): string => value.trim().toLowerCase();

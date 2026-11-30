@@ -18,14 +18,14 @@ import {
 
 const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
-/** Whether a Team run follows its definition (D-SCOPE): standalone runs and Team definition copies do. */
+/** Whether a Team run follows its definition (D-SCOPE): standalone runs and delegated runs of a Team definition do. */
 export const followsTeamDefinition = (tree: TeamRunExecutionTreeSnapshot): boolean =>
   tree.applicationBinding === null && tree.copiedFrom !== "configured_placement";
 
 /**
  * Which Team runs follow their definition and what that definition is for one run (D-SCOPE, DS-003): a standalone run
- * (`own_team` rules) and a copy of a Team definition, local or a peer's (`delegated_team` rules, resolved at the copy's
- * own root, N-7). An application-bound run and a copy of a configured placement do not follow. A definition that is
+ * (`own_team` rules) and a delegated run of a Team definition, local or a peer's (`delegated_team` rules, resolved at the delegated run's
+ * own root, N-7). An application-bound run and a delegated run of a configured placement do not follow. A definition that is
  * missing, unreadable or invalid leaves the run as it is, with a warning naming the run and the reason (REQ-007). A
  * member the run would add gets its launch here, outside any lock: its agent's default, else the run's own launch, both
  * checked (DEC-005); a member that cannot be launched is not added, with a warning, and the next change tries again.

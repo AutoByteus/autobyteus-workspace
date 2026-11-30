@@ -115,7 +115,7 @@ const toolStatus = computed(() => toolActivityStatusPresentation(activity.value?
 const fullSummary = computed(() => (activity.value?.kind === 'tool'
   ? getToolDisplaySummary(activity.value.toolName, activity.value.arguments, { preferCompactPath: false })
   : null));
-const sections = computed(() => (activity.value?.kind === 'tool' ? toolActivityDetailSections(activity.value) : []));
+const sections = computed(() => (activity.value?.kind === 'tool' ? toolActivityDetailSections(activity.value, t) : []));
 
 const compactionStatus = computed(() => getCompactionPhasePresentation(activity.value?.kind === 'compaction' ? activity.value.phase : 'requested'));
 const compactionRows = computed(() => (activity.value?.kind === 'compaction' ? compactionActivityDetailRows(activity.value) : []));
@@ -133,6 +133,7 @@ const sectionTitle = (section: ToolActivityDetailSection): string => {
     case 'logs': return t('workspace.components.mobile.views.MobileActivityDetail.logs', { count: section.lines?.length ?? 0 });
     case 'result': return t('workspace.components.progress.ToolActivityItem.result');
     case 'error': return t('workspace.components.progress.ToolActivityItem.error');
+    case 'note': return t('workspace.components.progress.ToolActivityItem.note');
     default: return section.key;
   }
 };

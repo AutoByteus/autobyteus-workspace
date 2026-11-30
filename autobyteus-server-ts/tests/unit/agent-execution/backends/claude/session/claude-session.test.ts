@@ -12,7 +12,6 @@ import { buildClaudeSessionConfig } from "../../../../../../src/agent-execution/
 import { ClaudeSession } from "../../../../../../src/agent-execution/backends/claude/session/claude-session.js";
 import { createAgentToolMcpRunSessionsStub } from "../../../../../helpers/agent-tool-mcp-run-sessions-stub.js";
 import { ClaudeProviderSessionLifecycle } from "../../../../../../src/agent-execution/backends/claude/session/claude-provider-session-lifecycle.js";
-import { ClaudeSessionMessageCache } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-message-cache.js";
 import { ClaudeSessionToolUseCoordinator } from "../../../../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.js";
 import { ClaudeSessionEventName } from "../../../../../../src/agent-execution/backends/claude/events/claude-session-event-name.js";
 import { projectClaudeAgentLifecycleSnapshot } from "../../../../../../src/agent-execution/backends/claude/events/claude-status-projector.js";
@@ -101,7 +100,6 @@ const createSession = (input: {
     sdkClient.acquireStreamingSession.mockImplementation((options: ClaudeSdkStreamingSessionOptions) =>
       custom(options, defaultOpen as never));
   }
-  const sessionMessageCache = new ClaudeSessionMessageCache();
   const terminateRunSession = vi.fn(async () => undefined);
   let sessionRef: ClaudeSession | null = null;
   const toolingCoordinator = new ClaudeSessionToolUseCoordinator(
@@ -141,7 +139,6 @@ const createSession = (input: {
       ? ClaudeProviderSessionLifecycle.restore(input.sessionId, runContext.runId)
       : ClaudeProviderSessionLifecycle.reserveNew(() => RESERVED_SESSION_ID),
     dependencies: {
-      sessionMessageCache,
       sdkClient: sdkClient as never,
       toolingCoordinator,
       agentToolMcpRunSessions: createAgentToolMcpRunSessionsStub() as never,
@@ -165,7 +162,6 @@ const createSession = (input: {
   return {
     session,
     sdkClient,
-    sessionMessageCache,
     terminateRunSession,
     clearPendingToolApprovals,
     events,
@@ -356,8 +352,8 @@ describe("ClaudeSession streaming lifecycle", () => {
     expect(sdkClient.acquireStreamingSession).not.toHaveBeenCalled();
   });
 
-  it("applies idle status before emitting normal turn completion and caches both sides", async () => {
-    const { session, sdkClient, sessionMessageCache } = createSession();
+  it("applies idle status before emitting normal turn completion", async () => {
+    const { session, sdkClient } = createSession();
     const statusAtCompletion: Array<ReturnType<ClaudeSession["getStatusSnapshotSource"]>> = [];
     session.subscribeRuntimeEvents((event) => {
       if (event.method === ClaudeSessionEventName.TURN_COMPLETED) {
@@ -378,14 +374,10 @@ describe("ClaudeSession streaming lifecycle", () => {
       currentTurn: { kind: "NONE" },
     });
     expect(session.hasCompletedTurn).toBe(true);
-    expect(sessionMessageCache.getCachedMessages(RESERVED_SESSION_ID)).toEqual([
-      expect.objectContaining({ role: "user", content: "complete normally" }),
-      expect.objectContaining({ role: "assistant", content: "done" }),
-    ]);
   });
 
   it("classifies terminal auth result frames as turn errors instead of completed turns", async () => {
-    const { session, sdkClient, sessionMessageCache, start, events, methods } = createSession();
+    const { session, sdkClient, start, events, methods } = createSession();
 
     await start("hello unauthenticated claude");
     sdkClient.current.init();
@@ -405,12 +397,11 @@ describe("ClaudeSession streaming lifecycle", () => {
     expect(String(errorEvent?.params?.message)).toContain("CLAUDE_RUNTIME_AUTHENTICATION_FAILED: Not logged in · Please run /login");
     expect(session.hasCompletedTurn).toBe(false);
     expect(session.getStatusSnapshotSource().currentStatus).toBe("ERROR");
-    expect(sessionMessageCache.getCachedMessages(RESERVED_SESSION_ID).some((message) => message.role === "assistant")).toBe(false);
     expect(session.processState).toBe("OPEN");
   });
 
   it("completes a successful turn whose reply mentions login markers as a normal reply (real SDK frames, AC-001)", async () => {
-    const { session, sdkClient, sessionMessageCache, start, methods } = createSession();
+    const { session, sdkClient, start, methods, events } = createSession();
     const reply = String(claudeResultFrame(CLAUDE_NORMAL_REPLY_MENTIONING_LOGIN_FRAMES).result);
 
     await start("what does an unauthenticated runtime say?");
@@ -425,10 +416,9 @@ describe("ClaudeSession streaming lifecycle", () => {
     expect(methods().filter((method) => method === ClaudeSessionEventName.TURN_COMPLETED)).toHaveLength(1);
     expect(session.getStatusSnapshotSource().currentStatus).toBe("IDLE");
     expect(session.hasCompletedTurn).toBe(true);
-    expect(sessionMessageCache.getCachedMessages(RESERVED_SESSION_ID)).toEqual([
-      expect.objectContaining({ role: "user", content: "what does an unauthenticated runtime say?" }),
-      expect.objectContaining({ role: "assistant", content: reply }),
-    ]);
+    // The reply reaches the conversation as written (it used to be checked through the removed session cache).
+    expect(events.filter((event) => event.method === ClaudeSessionEventName.ITEM_OUTPUT_TEXT_DELTA)
+      .map((event) => String(event.params?.delta ?? "")).join("")).toBe(reply);
   });
 
   it("reports the real not-logged-in SDK frames as an authentication failure (AC-002)", async () => {
@@ -584,7 +574,7 @@ describe("ClaudeSession input delivery", () => {
     try {
       const imagePath = path.join(directory, "screenshot.png");
       await fs.writeFile(imagePath, Buffer.from([0x89, 0x50, 0x4e, 0x47]));
-      const { sdkClient, sessionMessageCache, start } = createSession();
+      const { sdkClient, start } = createSession();
 
       await start(new AgentInputUserMessage("what is in this?", undefined, [
         new ContextFile(imagePath, ContextFileType.IMAGE),
@@ -594,9 +584,6 @@ describe("ClaudeSession input delivery", () => {
       expect(sdkClient.current.sent[0]!.message.content).toEqual([
         { type: "text", text: "what is in this?\n\nReference files:\n- /abs/notes.md" },
         { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw==" } },
-      ]);
-      expect(sessionMessageCache.getCachedMessages(RESERVED_SESSION_ID)).toEqual([
-        expect.objectContaining({ role: "user", content: "what is in this?\n\nReference files:\n- /abs/notes.md" }),
       ]);
     } finally {
       await fs.rm(directory, { recursive: true, force: true });
@@ -1386,7 +1373,7 @@ describe("ClaudeSession text projection", () => {
         result: "The workspace is /tmp/project.",
       },
     ];
-    const { sdkClient, sessionMessageCache, start, events } = createSession();
+    const { sdkClient, start, events } = createSession();
     const activeTurnId = acceptedTurnId(await start("where am I?"));
     emitCliTurn(sdkClient.current, chunks, sdkClient.current.sent[0]!.uuid);
     await flushClaudeSession();
@@ -1412,10 +1399,6 @@ describe("ClaudeSession text projection", () => {
     expect(toolStartIndex).toBeGreaterThan(preTextIndex);
     expect(toolEndIndex).toBeGreaterThan(toolStartIndex);
     expect(postTextIndex).toBeGreaterThan(toolEndIndex);
-    expect(sessionMessageCache.getCachedMessages(RESERVED_SESSION_ID)).toEqual([
-      expect.objectContaining({ role: "user", content: "where am I?" }),
-      expect.objectContaining({ role: "assistant", content: "I will inspect the workspace first.The workspace is /tmp/project." }),
-    ]);
   });
 
   it("projects identical text with and without partial-message stream events (R-001)", async () => {

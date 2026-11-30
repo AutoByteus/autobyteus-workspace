@@ -1,0 +1,9 @@
+Repository artifact hygiene check passed.
+Tracked files scanned: 106960
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 21.7s
+[typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 57.1s
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS

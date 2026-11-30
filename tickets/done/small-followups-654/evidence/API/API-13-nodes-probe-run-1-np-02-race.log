@@ -1,0 +1,12 @@
+[probe] NP-01 started
+[probe] NP-01 Pass
+[probe] NP-02 started
+remote-nodes-page probe: Fail
+Error: Timed out waiting for srv_ulpT… settled: locator.innerText: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-testid="node-line-srv_ulpT…"]').first()
+
+    at waitFor (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs:93:9)
+    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs:368:5
+    at async runCase (file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs:112:19)
+    at async file:///Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs:352:3
