@@ -6,6 +6,7 @@ import WebSocket from "ws";
 import { resolveClaudeCliExecutableCandidates } from "../../helpers/claude-cli-executable-candidates.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import {
   createSanitizedTestEnvironment,
   executeGraphql,
@@ -132,7 +133,8 @@ describeLive("Claude Agent SDK runtime: effort only reaches the Claude CLI (live
     const turn = async (runId: string, content: string): Promise<string> => {
       const frames: StreamFrame[] = [];
       const socket = new WebSocket(`ws://127.0.0.1:${server.port}/ws/agent/${runId}`);
-      socket.on("message", (raw: unknown) => { try { frames.push(JSON.parse(String(raw)) as StreamFrame); } catch { /* not an agent frame */ } });
+      // Content arrives batched (`SEGMENT_CONTENT_BATCH`, autobyteus-461 SR-087); a batch is read as its items, as the web applies it.
+      socket.on("message", (raw: unknown) => { try { frames.push(...agentStreamFramesOf(JSON.parse(String(raw)))); } catch { /* not an agent frame */ } });
       await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
       try {
         // Commands wait for the session (`CONNECTED`); a stopped run's session reads its stored conversation first.
