@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-001, ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: initial implementation IR-001, review HEAD `988ad83bf8` (code commits `dc8b8b1482`, `c48c04d05b`, `f96dd4a221`), base `origin/personal` @ `445f5f2c9f`
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review` (round 1 was `Full Review` of IR-001 at `988ad83bf8`)
+- Review Scope Evidence (round >1): the delta `d0cf8498a4..3c4bf50d4c` outside `tickets/` touches only the files of CR-001 and CR-002. It untracks the 12 `autobyteus-application-backend-sdk/dist/` files and changes `application-configuration-value-store.ts` (+2/-4), `api/rest/application-configuration.ts` (+2/-2) and `useApplicationConfiguration.ts` (+2/-1). No spine, shared interface or data shape changed beyond typing the PUT body with its existing contract type. Round-1 evidence for every other check carries forward.
+- Trigger: Local Fix IR-002 (commit `abefd291fd`; handoff pointer `3c4bf50d4c`) for CRR-001 CR-001, CR-002
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Coverage Investigation / Execution Coverage Report / API/E2E Revision Record: N/A (implementation review)
 - Delivery Revision Record: N/A
 - Failing Scenario IDs / Commands / Evidence: N/A
@@ -100,12 +100,12 @@
 | Off-spine concern clarity | Pass | Shared validator in contracts; value-free error mapping in the secrets owner; localization strings only in the web catalogs | — |
 | Existing capability/subsystem reuse check | Pass | `ApplicationPlatformStateStore`, `SecretManagementService` + catalog, context-capability bridge, error-code passthrough, `JsonLineFrameWriter` (extended with `writeLine`, not bypassed) | — |
 | Reusable owned structures check | Pass | One parser/validator used by server, devkit and web (`findConfigurationDraftIssues` calls `validateApplicationConfigurationValue`) | — |
-| Shared-structure/data-model tightness check | Fail | Declaration, state and change types are discriminated unions (good); but the PUT body has two representations: the unused `ApplicationConfigurationSaveRequest` and the route's inline `Body` type (CAND-03) | CR-002 |
+| Shared-structure/data-model tightness check | Pass | Discriminated unions per kind/action. Round 2: the PUT body has one representation, `ApplicationConfigurationSaveRequest`, used by the route (`Body: Partial<…>`) and the composable (`satisfies`) (CR-002 resolved) | — |
 | Repeated coordination ownership check | Pass | Save order and compensation in one place (service l.83-112); removal policy in one place | — |
 | Empty indirection check | Pass | `ApplicationConfigurationSecrets` owns allocation, mapping and removal policy; REST/bridge/transition dependencies are `Pick`s of the owner; `WorkerOutputRedactor` combines frame writing and stream patching (one choke point) | — |
 | Scope-appropriate separation of concerns and file responsibility clarity | Pass | Three server files of one feature; redactor and worker secret in their own files; web split into composable / section / field input / REST client | — |
 | Ownership-driven dependency check | Pass | Transition → service `Pick` (no package-owner dependency, AFB-003); engine → service `Pick`; web → contracts + REST only; IMP-12 architecture tests pass | — |
-| Visible dependencies check (Core Principle 16) | Fail | The vault provider lookup is the designed one and meets the three conditions (A-10, `requireService()` throws). But the new value store makes `platformStateStore` optional with a silent `?? new ApplicationPlatformStateStore()` fallback that no caller uses (CAND-02) | CR-002 |
+| Visible dependencies check (Core Principle 16) | Pass | The vault provider lookup is the designed one and meets the three conditions (A-10, `requireService()` throws). Round 2: `ApplicationConfigurationValueStore` takes a required `{ platformStateStore }` and has no fallback (CR-002 resolved; all three constructions pass it) | — |
 | Authoritative Boundary Rule check | Pass | No caller reaches the store or the secrets owner beside the service (grep of constructors and imports: only the runtime builder and tests construct them) | — |
 | File placement check | Pass | `application-platform/configuration/` beside `launch-configuration/`; worker files under `application-engine/worker/`; web files under `components/applications/setup/`, `composables/`, `utils/application/` | — |
 | Flat-vs-over-split layout judgment | Pass | Readable; no artificial layers | — |
@@ -113,7 +113,7 @@
 | Naming quality and naming-to-responsibility alignment check | Pass | Names follow the glossary (configuration field, secret field, secret state, secret reference widened, redaction marker); "application configuration" vs "launch configuration" kept apart | — |
 | No unjustified duplication of code / repeated structures in changed scope | Pass | Panel fetch helper moved to `applicationRestClient.ts`, not copied | — |
 | Patch-on-patch complexity control | Pass | Three code commits; `f96dd4a221` is a contained follow-on fix with a test | — |
-| Dead code removed in the touched files and modules (Core Principle 7) | Fail | Unreachable fallback in the new value store (CAND-02); unused exported `ApplicationConfigurationSaveRequest` (CAND-03); generated `dist/` re-tracked (CAND-01) | CR-001, CR-002 |
+| Dead code removed in the touched files and modules (Core Principle 7) | Pass | Round 2: the store fallback is gone, `ApplicationConfigurationSaveRequest` is used, and `git ls-files autobyteus-application-backend-sdk/dist` is empty (CR-001, CR-002 resolved) | — |
 | Relevant test scenarios and assertions are clear and requirement-aligned | Pass | Tests are named by AC/W walk; the redactor test asserts value-level redaction, protocol members untouched for `1234`/`2`, Buffers, crash output and N-2 limits; the real-worker test byte-searches both logs and the data folder | — |
 | Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | One fixture application drives the real-worker test; service tests share one builder | — |
 | No stale, duplicated, or compatibility-only tests are retained in changed scope | Pass | Three existing test doubles extended for the new required context member; AFB Vue count 11 → 13 | — |
@@ -128,10 +128,10 @@ Effective non-empty lines (raw `wc -l` in parentheses for the files near the lim
 | `sdk-contracts/src/application-configuration.ts` (new) | 0 | 357 (405) | Pass | New file, one feature contract | Pass | Pass | OK | — |
 | `server .../configuration/application-configuration-service.ts` (new) | 0 | 237 | Pass | New | Pass | Pass | OK | — |
 | `server .../configuration/application-configuration-secrets.ts` (new) | 0 | 88 | Pass | New | Pass | Pass | OK | — |
-| `server .../configuration/application-configuration-value-store.ts` (new) | 0 | 87 | Pass | New | Pass | Pass | CR-002 | Required dependency |
+| `server .../configuration/application-configuration-value-store.ts` (new) | 0 | 85 | Pass | New | Pass | Pass | OK (CR-002 resolved) | — |
 | `server .../worker/application-worker-output-redactor.ts` (new) | 0 | 119 | Pass | New | Pass | Pass | OK | — |
 | `server .../worker/application-worker-secret.ts` (new) | 0 | 19 | Pass | New | Pass | Pass | OK | — |
-| `server .../api/rest/application-configuration.ts` (new) | 0 | 30 | Pass | New | Pass | Pass | CR-002 | Use the contract body type |
+| `server .../api/rest/application-configuration.ts` (new) | 0 | 30 | Pass | New | Pass | Pass | OK (CR-002 resolved) | — |
 | `server .../utils/application-manifest.ts` | 447 | 451 (489) | Pass | +5/-1 | Pass | Pass | OK | — |
 | `server .../providers/file-application-bundle-provider.ts` | 453 | 455 (494) | Pass | +2 | Pass | Pass | OK | — |
 | `server .../runtime/build-application-platform-runtime.ts` | 339 | 355 | Pass | +16 | Pass | Pass | OK | — |
@@ -151,7 +151,7 @@ Effective non-empty lines (raw `wc -l` in parentheses for the files near the lim
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Optional key under manifest v5; required context member (clean cut, three test doubles updated) |
 | No legacy old-behavior retention in changed scope | Pass | — |
-| Dead code removed in the touched files and modules (Core Principle 7) | Fail | CR-001, CR-002 |
+| Dead code removed in the touched files and modules (Core Principle 7) | Pass | CR-001, CR-002 resolved in IR-002 |
 | Approved persisted-data transition decision is followed without unnecessary migration work | Pass | `Not Affected`: table created on first write (`ensureTableForWrite`); reads tolerate its absence (`hasTable`) |
 | No version-specific dual reads/writes or request-time old-shape fallback exists | Pass | A row of the other kind is ignored by reads and replaced by the next save, as the data contract states |
 | Approved transition mechanics match the reviewed design | Pass | No migration |
@@ -160,9 +160,9 @@ Effective non-empty lines (raw `wc -l` in parentheses for the files near the lim
 
 | Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
 | --- | --- | --- | --- | --- |
-| `autobyteus-application-backend-sdk/dist/**` (12 files, commit `c48c04d05b`) | ObsoleteFile (generated output tracked) | Not tracked at base; untracked on purpose in `4b04d9097a` (CR24-F01) | Build output of `src/`; tracked, it goes stale and every build dirties the tree | `git rm -r --cached autobyteus-application-backend-sdk/dist` (CR-001) |
-| `ApplicationConfigurationValueStore` getter fallback `?? new ApplicationPlatformStateStore()` | DeadCode / silent fallback | All three constructions pass `platformStateStore` | Unreachable; would hide a wiring mistake | Make the dependency required (CR-002) |
-| `ApplicationConfigurationSaveRequest` (sdk-contracts) | UnusedHelper (type) | Referenced only by its definition | Second, unused representation of the PUT body | Use it for the route `Body` and the composable's PUT body, or remove it (CR-002) |
+| `autobyteus-application-backend-sdk/dist/**` (12 files, commit `c48c04d05b`) | ObsoleteFile (generated output tracked) | Untracked again in `abefd291fd`; `git diff --name-only 445f5f2c9f HEAD \| grep /dist/` is empty | — | Resolved (CR-001) |
+| `ApplicationConfigurationValueStore` getter fallback `?? new ApplicationPlatformStateStore()` | DeadCode / silent fallback | Removed in `abefd291fd`; dependency required | — | Resolved (CR-002) |
+| `ApplicationConfigurationSaveRequest` (sdk-contracts) | UnusedHelper (type) | Now used by the route `Body` and the composable's PUT body | — | Resolved (CR-002) |
 
 ## Docs-Impact Verdict
 
@@ -182,7 +182,7 @@ New or reclassified premises: None.
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: 9.38 / 10 (simple average; not the decision rule)
+- Overall score: 9.52 / 10 (simple average; not the decision rule)
 - Pass bar applied: every category ≥ 9.4 (the user's standing bar).
 
 | Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
@@ -191,28 +191,19 @@ New or reclassified premises: None.
 | `2` | `Ownership Clarity and Boundary Encapsulation` | 9.5 | One service owns configuration; one owner per vault consumer; host owns application identity; redactor is the single output owner | — | — |
 | `3` | `API / Interface / Query / Command Clarity` | 9.5 | Subject-owned methods, host ID + key only, typed value-free errors, `WorkerFrameWriter(frame, appDataMembers)` makes the app-data contract explicit at every call site | — | — |
 | `4` | `Separation of Concerns and File Placement` | 9.5 | Files match owners; panel shrank; no file near the limit grew materially | — | — |
-| `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.3 | Discriminated unions, one validator for three hosts | The PUT body has an unused named contract type and an inline duplicate (CR-002) | Use `ApplicationConfigurationSaveRequest` for the route body and the composable, or remove it |
+| `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.5 | Discriminated unions, one validator for three hosts; round 2: one named PUT-body contract used by both sides (CR-002 resolved) | — | — |
 | `6` | `Naming Quality and Local Readability` | 9.5 | Glossary-aligned names; comments state why (e.g. removal before the finalizer) | — | — |
 | `7` | `API/E2E Readiness` | 9.5 | Fixture app with every kind and every leak path; coverage hints concrete | Studio/standalone journeys still to run (expected) | — |
 | `8` | `Runtime Correctness And Behavioral Fidelity` | 9.5 | Save order with compensation, readiness rules, kind-mismatch rows ignored, removal never throws, redaction verified member by member | — | — |
 | `9` | `No Backward-Compatibility / No Legacy Retention` | 9.6 | Clean cut on the context member; no version branches | — | — |
-| `10` | `Cleanup Completeness` | 8.4 | Panel helper moved, stale doc line fixed | Generated `backend-sdk/dist/` re-tracked against a prior review's decision (CR-001); unreachable fallback and unused type in new code (CR-002) | Untrack the dist folder; make the store dependency required; use or remove the unused type |
+| `10` | `Cleanup Completeness` | 9.5 | Panel helper moved, stale doc line fixed; round 2: generated SDK `dist/` untracked again, dead fallback removed, unused type now used (CR-001, CR-002 resolved) | The value store's `platformStateStore` getter now only returns the dependency (a harmless one-line accessor, not a finding) | — |
 
 ## Findings
 
-### CR-001 — Generated backend-SDK build output is committed (Local Fix, implementation)
+None open. CR-001 and CR-002 (CRR-001) were resolved in IR-002 (`abefd291fd`) and verified in round 2; see `code-review-revision-record.md` CRR-002.
 
-- Where: commit `c48c04d05b` adds `autobyteus-application-backend-sdk/dist/{index,launch-profile,application-agent-target-address}.{js,d.ts}` and their maps (12 files).
-- Contract: generated SDK `dist/` is not tracked. A prior review removed exactly these files from git (`4b04d9097a`, "untrack generated SDK dist/", CR24-F01); base `445f5f2c9f` does not track them; the other SDK `dist/` folders in this worktree are untracked. The handoff states that untracked build outputs "are not part of the commits".
-- Problem: they are the output of `pnpm prepare:shared`/`build`. Tracked, they go stale with the next `src` change, and every build shows them as modified, so later commits pick up unrelated generated diffs.
-- Required action: `git rm -r --cached autobyteus-application-backend-sdk/dist` and commit; keep the files on disk if the local build needs them. Optional, to stop it recurring: a `.gitignore` entry for the SDK `dist/` folders that are not meant to be tracked (only if that fits the repository's intent for the other packages).
-
-### CR-002 — Dead fallback and an unused contract type in new code (Local Fix, implementation)
-
-- Where: `autobyteus-server-ts/src/application-platform/configuration/application-configuration-value-store.ts` l.48-54; `autobyteus-application-sdk-contracts/src/application-configuration.ts` l.131-133; `autobyteus-server-ts/src/api/rest/application-configuration.ts` l.18-21; `autobyteus-web/composables/useApplicationConfiguration.ts` l.164.
-- Contract: Principle 7 (no dead code in touched files), Principle 16 (a required collaborator is not optional with a silent fallback), Principle 11 (one representation per contract).
-- Problem: (a) `platformStateStore` is optional and the getter builds a fresh `ApplicationPlatformStateStore` when it is missing. Every construction passes it (runtime builder l.122, both integration tests), so the branch is unreachable; if a future caller forgot it, the store would silently use a separately built platform store instead of failing at construction. (b) `ApplicationConfigurationSaveRequest` is exported and referenced nowhere, while the route redeclares the body inline and the composable sends an untyped `{ changes }`.
-- Required action: make `platformStateStore` a required constructor dependency (drop the getter fallback). Type the route `Body` from `ApplicationConfigurationSaveRequest` (e.g. `Partial<…>` since the route checks `changes`) and type the composable's PUT body with it, or remove the type if you prefer the inline shape.
+- CR-001 (generated backend-SDK `dist/` committed): resolved. `git ls-files autobyteus-application-backend-sdk/dist` is empty. `git diff --name-only 445f5f2c9f 3c4bf50d4c | grep /dist/` is empty.
+- CR-002 (dead store fallback; unused PUT-body type): resolved. `ApplicationConfigurationValueStore` takes a required `{ platformStateStore }` with no fallback. The route uses `Body: Partial<ApplicationConfigurationSaveRequest>` and the composable sends `{ changes } satisfies ApplicationConfigurationSaveRequest`. The handoff's IR-002 checks ran on `abefd291fd`, which is the code reviewed here, so I did not rerun them: both typechecks pass at baseline, the service, real-worker and REST route tests pass (18), and the web composable and application component specs pass (46).
 
 ## Follow-ups
 
@@ -220,25 +211,26 @@ New or reclassified premises: None.
 
 ## Classification
 
-- `Local Fix` (implementation-owned): CR-001, CR-002. No design or requirement change.
+- None (Pass). Round 1 was `Local Fix` (CR-001, CR-002), resolved.
 
 ## Recommended Recipient
 
-- Implementation Engineer (`/implementation_engineer`, from `get_handoff_rules`: "source review identifies an implementation-owned Local Fix or packaging defect"). After the fix: code review (targeted delta) again, then API/E2E.
+- API/E2E Engineer (`/api_e2e_engineer`, from `get_handoff_rules`: "implementation review passes and the cumulative package is ready for API, end-to-end, and executable coverage work"). Implementation Engineer gets the informational pass notification.
 
 ## Residual Risks
 
-- The worktree has an unrelated uncommitted modification, `tickets/done/kimi-tool-stream-visibility/logs/delivery/electron-build-mac-arm64-latest.log`. It is not in the commits; keep it out of later commits.
+- The unrelated `tickets/done/kimi-tool-stream-visibility/...` log modification is no longer present in the worktree (IR-002) and was never committed.
+- API/E2E still owns the Studio journeys, the standalone host with fields, the model-run byte search, and the whole `test:integration` and server E2E suites (see the handoff).
 - Accepted by design and still true in code: output written outside `process.stdout/stderr.write` (`fs.writeSync(1, …)`, child processes with inherited stdio) is not redacted (ASM-001); over-redaction of very short secrets inside app data; transformed copies not redacted.
 - The crash handler exits only after the stderr write callback; if stderr is already closed the callback may not run. No supported scenario produces that while the worker is otherwise healthy.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (CRR-002)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.38 average; Cleanup Completeness 8.4 and Shared-Structure Tightness 9.3 are below the 9.4 bar; all other categories 9.5-9.6.
+- Score Summary: 9.52 average; every category 9.5-9.6 (≥ 9.4 bar).
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the security-critical parts (redaction member list, frame integrity, crash path, secret custody, save order and compensation, removal placement and `withExisting…` use, host-derived identity) were checked in code and hold. The two findings are bounded cleanup.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: the security-critical parts (redaction member list, frame integrity, crash path, secret custody, save order and compensation, removal placement and `withExisting…` use, host-derived identity) were checked in code and hold. Round 2 verified the two cleanup fixes; no new issue in the delta.

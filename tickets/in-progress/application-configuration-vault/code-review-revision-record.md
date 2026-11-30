@@ -7,6 +7,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Fail (Local Fix, implementation) | CR-001, CR-002 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002 Local Fix) | Fail | Pass | CR-001, CR-002 (resolved) |
 
 ## Revision Entries
 
@@ -34,3 +35,31 @@ None.
 - Material score or classification changes: Cleanup Completeness 8.4, Shared-Structure Tightness 9.3; all other categories 9.5-9.6.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: an unrelated uncommitted log modification in the worktree (`tickets/done/kimi-tool-stream-visibility/...`) must stay out of the commits. The design-accepted redaction limits also remain: output outside `process.stdout/stderr.write`, over-redaction of short secrets, and transformed copies.
+
+### CRR-002 — Targeted delta review of the Local Fix: Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. The code delta `d0cf8498a4..3c4bf50d4c` stays within the files of CR-001 and CR-002: the backend-SDK `dist/` index entries, the value store, the REST route and the composable. No spine, interface or data shape changed beyond typing the PUT body with its existing contract type.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` / `implementation-revision-record.md` IR-002 (commits `abefd291fd`, `3c4bf50d4c`); CR-001, CR-002
+- Relevant solution revision IDs: SR-001, SR-002
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001, IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass
+- What changed in the review result and why: both findings were verified in the code and the git index. Cleanup Completeness rose 8.4 → 9.5 and Shared-Structure Tightness 9.3 → 9.5; every category is now ≥ 9.4. Round-1 evidence for the other checks carries forward: their code did not change.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open | Resolved | IR-002, `abefd291fd` | `git ls-files autobyteus-application-backend-sdk/dist` empty; `git diff --name-only 445f5f2c9f 3c4bf50d4c \| grep /dist/` empty |
+| CR-002 | Open | Resolved | IR-002, `abefd291fd` | Value store: `constructor(private readonly dependencies: { platformStateStore: ApplicationPlatformStateStore })`, no fallback; route `Body: Partial<ApplicationConfigurationSaveRequest>`; composable `{ changes } satisfies ApplicationConfigurationSaveRequest`; IR-002 typechecks (baseline) and focused tests pass on `abefd291fd` |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: decision Fail → Pass; average 9.38 → 9.52.
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: the design-accepted redaction limits remain. API/E2E owns the Studio and standalone journeys, the model-run byte search, and the whole integration and E2E suites.
