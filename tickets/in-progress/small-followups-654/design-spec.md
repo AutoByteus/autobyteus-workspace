@@ -229,7 +229,7 @@ The handoff quotes a search showing no other reference.
 
 `applyOfflineOrTerminalCleanup` ends a run's running tasks **only when it applies Offline**: a Stop, a terminate, or a list sweep finding the run Offline. With `AgentStatus.Error` it does not end them. Each Error caller:
 
-- **The list sweep** (`runHistoryLoadActions.ts:317, :361`): the stored run is in error and not live. Its tasks end through the sweep's Offline path, or, when the sweep applies Error, its live status no longer runs and the stream's own Offline (`applyLiveAgentStatusEvent`) ends them.
+- **The list sweep** (`runHistoryLoadActions.ts:317, :361`): the stored run is not live. When the sweep applies Offline, its tasks end. When it applies Error, they are left: the sweep disconnects the stream first (`:311-313`), so no later live Offline arrives. This matches today's panel and REQ-L2, which covers a live Offline. Ending the tasks of an inactive Error run would be a follow-up, if wanted (ARCH-REV-003 N-2).
 - **A failed send** (`agentTeamRunStore.ts:348`, `localUserSubmission.ts:240`): the node never saw the send and the member may still be running tasks, so its tasks stay.
 
 Spec: a failed send to a member with a running task leaves the task running, and a Stop ends it.
