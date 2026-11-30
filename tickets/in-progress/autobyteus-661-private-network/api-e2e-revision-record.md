@@ -15,6 +15,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-007 | Code reviewer, code-review-report-t7.md, CRR-014 + CRR-015 + CRR-016 (slice T-7, the access code; DEC-661-03) | IR-007, CRR-013…CRR-016, DEC-661-03 | Pass / 93% (T-2) | Pass / 93% (T-7) |
 | API-REV-008 | Code reviewer, code-review-report-t6.md, CRR-019 (slice T-6, Manage Nodes) | IR-008, IR-008a, CRR-018, CRR-019 | Pass / 93% (T-7) | **Fail** (F-T6-01, F-T6-02; the rest preliminary) |
 | API-REV-009 | Code reviewer, code-review-report-t5.md, CRR-020/023/025/026 (slice T-5) | IR-009, IR-009a | Fail (T-6) | **Fail** (F-T5-01) |
+| API-REV-010 | Code reviewer, CRR-027 (T-6 fix CR-T6-002/003/004, 7815fdf636) | CRR-027 | Fail (T-6, API-REV-008) | **Fail** (F-T6-03) |
 
 ## Revision Entries
 
@@ -177,3 +178,14 @@ None (prior rounds passed).
   - a refused auth key with the approved text, never logged.
 - **F-T5-01:** after a refused auth key, sign-in by link gets no link until a restart (the program's `Start` keeps the refused key). Reproduced on the bare program.
 - Stopped at the Fail. The next round starts with F-T5-01, then the cases not run.
+
+### API-REV-010 — slice T-6 fresh round on 7815fdf636: Fail
+
+- Trigger: CRR-027.
+- **F-T6-01 resolved**, in the packaged desktop on testcontrol with the real program:
+  - Found → Control at 100.64.0.1:8000;
+  - B's window over the private address;
+  - Remove revokes through the relay;
+  - Add node with a code at a private address.
+- **F-T6-02:** the row is resolved (Needs connecting with the code box, no Pair; a new code restores control). **Not resolved:** the revoked desktop's window on the node still shows the raw "Received status code 401" (also after a reload), with no approved text. That is **F-T6-03**.
+- Stopped at the Fail. Not run: the new behaviours (20 s timeout, `NODE_UNREACHABLE` causes, 5xx/timeout keep the credential) and the rest of T-6.

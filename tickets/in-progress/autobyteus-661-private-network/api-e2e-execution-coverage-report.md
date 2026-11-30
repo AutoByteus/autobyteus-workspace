@@ -1,6 +1,43 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 7, slice T-5: Fail** (F-T5-01). Round 6 (T-6: Fail, the rest preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+Latest result: **Round 8, slice T-6 (fresh round on 7815fdf636): Fail** (F-T6-03). Round 7 (T-5: Fail), Round 6 (T-6: Fail, the rest preliminary), Round 5 (T-7), the merge check and Rounds 4…1 follow unchanged.
+
+# Round 8 — slice T-6, fresh round after CR-T6-002/003/004 (7815fdf636): Fail
+
+## Round
+
+- Trigger: `/code_reviewer` CRR-027 (the CR-T6-002/003/004 fix, 7815fdf636). Revision `API-REV-010`. Round 6's results on 46c1160a6d stay preliminary.
+- **Commit under test: 7815fdf636**, in API/E2E's clone `/tmp/661-api/t6b/clone`. The packaged desktop was built from it, as two isolated instances (D1, D2).
+- Environment: as in Round 6. testcontrol in its own process; the stack (catalog with the `pn-real` stand-in, which runs the real program; B joined at 100.64.0.1; C, E). The program is **36ff2d7**. D1's embedded node joined at 100.64.0.2; its proxy log reads "1 private addresses through the node's relay".
+- Order: F-T6-01/02 and the flows the fix touches first. **Stopped at the first Fail** (F-T6-02, window part). Not run: the new behaviours (the 20 s timeout, `NODE_UNREACHABLE` causes, 5xx/timeout keep the credential) and the rest of T-6.
+- Evidence: `evidence/api-e2e-t6-r2/`.
+
+## Cases
+
+| Case ID | Criteria | Result | Evidence / observation |
+| --- | --- | --- | --- |
+| API-T6R-01 | F-T6-01: Found on your private network → Control, at a private address | **Pass** | B, found at "100.64.0.1 · added by you", Control with a code from B's CLI (`--address 100.64.0.1:8000`) → under Controlled nodes at `100.64.0.1:8000` with Pair; no "fetch failed". B's controllers gain D1's entry. |
+| API-T6R-02 | B's window over the private address | **Pass** | This node: B at `http://100.64.0.1:8000`, Controlled by "MacBookPro · This AutoByteus" (B's launch entry not shown), Create access code shown. `d1-b-private-window.png` |
+| API-T6R-03 | Remove revokes on a private-address node | **Pass** | "Remove … gives up control of it (its access is revoked on the node) …"; the row goes; B's controllers drop D1's entry (only B's launch entry left), so the revoke went through the relay. |
+| API-T6R-04 | F-T6-01: Add node with an access code at a private address | **Pass** | "Access code for the node at 100.64.0.1:8000 …" → Node B under Controlled nodes, no error; B lists D1 again. |
+| API-T6R-05 | Node update status of a private-address node | Not observable here | The built test servers have no server-package version ("Server version unknown"; the same on loopback nodes), so the update client's private route can't be told apart. The reviewed Electron route run and the specs cover it. |
+| API-T6R-06 | F-T6-02, the row: D1 revokes D2 → D2's row | **Pass** | D1's window on B: Revoke → "MacBookPro loses control of this node; it can control it again only with a new access code." D2's row for B: "**Needs connecting.** This AutoByteus does not control Node B yet. Run the access-code command …", with the code box and **no Pair**. `d2-after-revoke.png` |
+| **API-T6R-07** | F-T6-02, the window: D2's window on B shows the approved text, no raw 401 | **Fail** | D2's window on B shows "**Response not successful: Received status code 401**" twice (Workspaces panel), also after a reload of that window. The approved Needs-connecting text is nowhere in it, and This node still shows B's earlier content. `d2-b-window-after-revoke.png`, `d2-b-window-reloaded.png` |
+| API-T6R-08 | F-T6-02: D2 pastes a new code → controls B again | **Pass** | A new code in the row's box → the row is back with Pair; B lists D2 again; D2's window on B, reloaded, has no 401. `d2-b-window-reconnected.png` |
+
+## Finding
+
+| ID | Classification (suggested) | What | Where |
+| --- | --- | --- | --- |
+| **F-T6-03** (F-T6-02 not fully resolved) | Local Fix | After another desktop revokes it, the revoked desktop's **window on that node** still shows the raw "Response not successful: Received status code 401" (twice, in the Workspaces panel), even after a reload, and nowhere the approved Needs-connecting text. The row part is fixed. A likely cause, to confirm: `credentialRefusalLink` and the error link map a refusal only while `useNodeAccessStore().windowUsesOwnerCredential()` holds. Once the main process has forgotten the refused credential (as intended), that may no longer hold, so the window's later 401s pass through raw. | `autobyteus-web/plugins/30.apollo.client.ts` (`credentialRefusalLink`, the error link); `stores/nodeAccessStore.ts` |
+
+## Latest Authoritative Result (T-6, round 8)
+
+- Result: **Fail** (F-T6-03). F-T6-01 is resolved: Found → Control, Add node by code, the window and Remove at a private address all pass. F-T6-02's row and reconnect parts pass.
+- Next: `/code_reviewer` (failure origin). The next round starts with F-T6-03, then the new behaviours, then the rest of T-6.
+
+
+---
 
 # Round 7 — slice T-5 (the Private Network extension): Fail
 

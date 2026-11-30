@@ -66,3 +66,8 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 13:41 | API-T5-S01/S02 | Completed | Pass | page sign-in (http link refused, never logged), joined; Leave; refused key, never logged |
 | 2026-11-30 13:46 | API-T5-F01 | Completed | **Fail** | F-T5-01: signIn after a refused key → NO_SIGN_IN_LINK until restart; reproduced on the bare program |
 | 2026-11-30 13:48 | T-5 | Stopped | — | at the Fail; instance, catalog server, test networks removed |
+| 2026-11-30 14:02 | T-6 round 8 setup | Completed | — | clone 7815fdf636 (server + packaged app); program 36ff2d7; testcontrol; stack; D1 joined (relay) |
+| 2026-11-30 14:10 | API-T6R-01…04 | Completed | Pass | F-T6-01 resolved: Found → Control, the window, Remove (revoke via relay) and Add node by code, all at 100.64.0.1:8000 |
+| 2026-11-30 14:18 | API-T6R-06/08 | Completed | Pass | revoked D2: row Needs connecting (code box, no Pair); a new code restores control |
+| 2026-11-30 14:20 | API-T6R-07 | Completed | **Fail** | F-T6-03: D2's window on B still shows raw "Received status code 401" (also after reload), no approved text |
+| 2026-11-30 14:24 | T-6 round 8 | Stopped | — | at the Fail; instances, stack and test network removed |
