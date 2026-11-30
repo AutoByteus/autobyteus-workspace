@@ -30,17 +30,17 @@ describe('NodeChangeDialog', () => {
     h.dialog = reactive({ plan: null, confirm: vi.fn(), cancel: vi.fn() })
   })
 
-  it('NAS-19 VIS-003: the pairing on both nodes; the pairing note (node keys, 661); Cancel / Turn on', async () => {
+  it('NAS-19 VIS-003: the pairing on both nodes; the pairing note (node keys, 661); Cancel / Pair', async () => {
     const wrapper = mountWith(plan({}))
     expect(wrapper.get('[role="dialog"]').attributes('aria-modal')).toBe('true')
-    expect(wrapper.get('h3').text()).toBe('Let agents work with 8003?')
-    expect(wrapper.text()).toContain('Agents on this node and on 8003 will be able to work with each other. These changes happen:')
+    expect(wrapper.get('h3').text()).toBe('Pair with 8003?')
+    expect(wrapper.text()).toContain('Agents on this node and on 8003 will be able to work together. These changes happen:')
     expect(wrapper.find('[data-testid="node-change-group-there"]').exists()).toBe(false)
     expect(text(wrapper, 'node-change-group-both')).toContain('On both nodes')
     expect(text(wrapper, 'node-change-step-pair')).toContain('Pair this node with 8003 (here it is called “8003”)')
     expect(text(wrapper, 'node-change-name-there-pair')).toBe('8003 calls this node “Embedded Node”.')
     expect(text(wrapper, 'node-change-trusted')).toBe("Paired nodes keep each other's node key, and every request between them is signed with the sender's key.")
-    expect(text(wrapper, 'node-change-confirm')).toBe('Turn on')
+    expect(text(wrapper, 'node-change-confirm')).toBe('Pair')
     await wrapper.get('[data-testid="node-change-confirm"]').trigger('click')
     expect(h.dialog.confirm).toHaveBeenCalled()
   })
@@ -93,20 +93,21 @@ describe('NodeChangeDialog', () => {
     expect(wrapper.emitted('guide')).toHaveLength(1)
   })
 
-  it('VIS-008: turning off is one plain list with the note that the other node stays on; Turn off', () => {
+  it('VIS-008: Unpair is one plain list with the note that the node stays listed; Unpair', () => {
     const wrapper = mountWith(plan({ kind: 'disconnect', steps: [{ id: 'removeHere', status: 'todo' }, { id: 'removeThere', status: 'todo' }] }))
-    expect(wrapper.get('h3').text()).toBe('Stop agents working with 8003?')
+    expect(wrapper.get('h3').text()).toBe('Unpair 8003?')
     expect(wrapper.findAll('[data-testid="node-change-group-all"] li').map((line) => line.text())).toEqual(['•Remove 8003 from this node', '•Remove this node from 8003'])
-    expect(wrapper.text()).toContain('8003 stays in your list; it is told that the pair ended.')
+    expect(wrapper.text()).toContain('8003 stays in your list, and you can pair it again.')
     expect(wrapper.find('[data-testid="node-change-trusted"]').exists()).toBe(false)
-    expect(text(wrapper, 'node-change-confirm')).toBe('Turn off')
+    expect(text(wrapper, 'node-change-confirm')).toBe('Unpair')
   })
 
-  it('VIS-009 / UXJ-706: Remove lists what is removed; when the other node cannot be reached it says this node stays registered there', () => {
+  it('VIS-009 / UXJ-706, extensions-ui-516 TR-020: Remove says in words that this AutoByteus gives up control (unpaired first); its steps show only when one fails', () => {
     const confirm = mountWith(plan({ kind: 'remove', steps: [{ id: 'removeHere', status: 'todo' }, { id: 'removeThere', status: 'todo' }, { id: 'removeFromList', status: 'todo' }] }))
-    expect(confirm.get('h3').text()).toBe('Remove 8003?')
+    expect(confirm.get('h3').text()).toBe('Remove 8003 from this AutoByteus?')
     expect(confirm.get('h3').classes()).toContain('text-red-700')
-    expect(text(confirm, 'node-change-group-all')).toContain('Remove 8003 from your list')
+    expect(confirm.text()).toContain('This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first.')
+    expect(confirm.find('[data-testid="node-change-group-all"]').exists()).toBe(false)
     expect(confirm.text()).toContain('The node and its data are not touched.')
     const failed = mountWith(plan({ kind: 'remove', phase: 'failed', steps: [
       { id: 'removeHere', status: 'done' },

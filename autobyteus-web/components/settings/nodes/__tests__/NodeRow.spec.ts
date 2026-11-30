@@ -56,7 +56,7 @@ describe('NodeRow', () => {
     expect(wrapper.find(`[data-testid="node-agents-switch-${B}"]`).exists()).toBe(false)
     expect(wrapper.find(`[data-testid="node-disconnect-${B}"]`).exists()).toBe(false)
     expect(get(wrapper, 'node-open').attributes('aria-label')).toBe('Open studio in its own window')
-    expect(get(wrapper, 'node-remove').attributes('aria-label')).toBe('Remove studio')
+    expect(get(wrapper, 'node-remove').attributes('aria-label')).toBe('Remove studio from this AutoByteus')
     expect(wrapper.find(`[data-testid="node-line-${B}"]`).exists()).toBe(false)
     expect(summary(wrapper)).toBe('1 Agent')
   })
@@ -111,7 +111,7 @@ describe('NodeRow', () => {
     expect(noticeIcon(wrapper).find('circle').exists()).toBe(true)
     const pair = get(wrapper, 'node-pair')
     expect(pair.attributes('disabled')).toBeDefined()
-    expect(pair.attributes('title')).toBe('studio is not reachable, so agents cannot start working with it yet.')
+    expect(pair.attributes('title')).toBe('studio is not reachable, so it cannot be paired now.')
     await get(wrapper, 'node-fix').trigger('click')
     expect(h.list.askAgain).toHaveBeenCalledWith(B)
   })
@@ -119,7 +119,7 @@ describe('NodeRow', () => {
   it('VIS-015: a step not finished: amber line with its cause and Try again', async () => {
     const wrapper = mountRow(row(), settled({ out: { state: 'notRegisteredThere' }, offers: null,
       line: { kind: 'partial', tone: 'warn', fix: 'tryAgain', error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'refused' } } }))
-    expect(line(wrapper)).toContain('Turned on here, but not finished on studio. Nothing answers at that address and port.')
+    expect(line(wrapper)).toContain('Paired here, but not finished on studio. Nothing answers at that address and port.')
     await get(wrapper, 'node-fix').trigger('click')
     expect(h.dialog.request).toHaveBeenCalledWith('finish', B)
   })
@@ -127,7 +127,7 @@ describe('NodeRow', () => {
   it('VIS-015 / § Naming Rule 4: a name taken there between plan and run names the name on the row\'s line', () => {
     const wrapper = mountRow(row({ name: 'mu' }), settled({ out: { state: 'working' }, in: { state: 'notRegisteredThere' }, offers: null,
       line: { kind: 'partial', tone: 'warn', fix: 'tryAgain', error: { code: 'PEER_NAME_TAKEN', message: 'x' }, stepName: 'Embedded Node' } }))
-    expect(line(wrapper)).toContain('Turned on here, but not finished on mu. mu already has a node named Embedded Node.')
+    expect(line(wrapper)).toContain('Paired here, but not finished on mu. mu already has a node named Embedded Node.')
     expect(line(wrapper)).toContain('Try again')
   })
 
