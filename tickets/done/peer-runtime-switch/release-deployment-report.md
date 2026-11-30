@@ -84,16 +84,16 @@ None (no release).
 
 - Bootstrap context source: the API/E2E handoff (worktree, branch `fix/autobyteus-18-peer-runtime-switch`) and `RELEASE.md` Finalization Target (`origin` / `personal`).
 - Ticket branch: `fix/autobyteus-18-peer-runtime-switch`
-- Ticket branch commit result: (filled at finalization)
+- Ticket branch commit result: `Completed` (`2478eabaa6`, delivery artifacts on top of the base merge `d2a6d13485`)
 - Ticket branch push result: `Not applicable` (RELEASE.md merges from a local `finalize/<ticket>` branch and pushes `personal`)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification: (filled at finalization)
-- Re-integration before final merge result: (filled at finalization)
-- Merge into target result: (filled at finalization)
-- Push target branch result: (filled at finalization)
-- User's checkout of the target branch (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): (filled at finalization)
-- Repository finalization status: (filled at finalization)
+- Target advanced after verification: `No` (`origin/personal` still `812221a828` before the merge and again before the push)
+- Re-integration before final merge result: `Not needed`
+- Merge into target result: `Completed` (`git checkout -b finalize/peer-runtime-switch origin/personal`; `git merge --no-ff fix/autobyteus-18-peer-runtime-switch` → `e9363062cb`; tree identical to the ticket branch; Secret Gate on `origin/personal..fix/autobyteus-18-peer-runtime-switch` (5 commits) and on the merged state (6 commits): PASS)
+- Push target branch result: `Completed` (`812221a828..e9363062cb  HEAD -> personal`; `origin/personal` = `e9363062cb` after fetch)
+- User's checkout of the target branch (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): `Updated to e9363062cb` (`git merge --ff-only --no-overwrite-ignore origin/personal` on `personal`, no local commits; its untracked `.claude/`, `.codex/`, `computer-tools/`, `tickets/linux-electron-invisible-text/` kept). This record commit is fast-forwarded there afterwards; its SHA is in the terminal/blocked message.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -138,7 +138,7 @@ Revert the merge commit on `personal`; no data migration, no wire change. A run 
 ## Final Status
 
 - Verification complete: `Yes` from the evidence for AC-001 … AC-006; `No` for the DEC-003 real-node check.
-- Repository finalization complete: (filled at finalization)
+- Repository finalization complete: `Yes` (`e9363062cb` on `personal`)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
 - Applicable safe cleanup complete or not required: `No` (held for DEC-003)
 - Unresolved blocker: DEC-003 real-node check (user decision needed).

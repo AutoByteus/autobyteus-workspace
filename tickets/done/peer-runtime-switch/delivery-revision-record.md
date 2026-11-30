@@ -13,7 +13,7 @@
 - Delivery round and trigger: first delivery round, from API/E2E API-REV-001 (95%).
 - Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md`, `evidence/API-03-04-two-node-e2e/`, `evidence/API-05-negative-control/`.
 - Prior authoritative result: `N/A`.
-- Current authoritative result: `origin/personal` @ `812221a828` merged into the ticket branch (`d2a6d13485`); two-node E2E, unit folders and both typechecks pass on it; docs synced; ticket archived; merged into `personal` (commits in `release-deployment-report.md`); no release. DEC-003's post-merge real-node check is open: it needs this node's desktop app on the merged code, which needs the user's release decision and an app restart.
+- Current authoritative result: `origin/personal` @ `812221a828` merged into the ticket branch (`d2a6d13485`); two-node E2E, unit folders and both typechecks pass on it; docs synced; ticket archived; merged into `personal` as `e9363062cb` and pushed; the main checkout fast-forwarded; no release. DEC-003's post-merge real-node check is open: it needs this node's desktop app on the merged code, which needs the user's release decision and an app restart.
 - Docs sync report: `docs-sync-report.md`
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
