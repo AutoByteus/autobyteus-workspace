@@ -1,0 +1,5 @@
+# Follow-ups
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, investigation-notes.md | A message another node's owner posts into a run on this node (`run-agent-access.ts:44-52` `remoteOwnerUserMessage`) is stored as an ordinary user message, marked only by the text heading `From the owner of node "<name>":`. Clients cannot tell it from this node's person's own message, so it shows this node's person picture and the "You" label | Code read | Rare (peer owners posting into another node's run). On the founder's own nodes the sender is him. Changing it needs a structured sender in the input metadata, trace and stream contracts | No | Give a peer owner's message a structured sender (for example `input_origin: "peer_owner_message"` with the node name), and show it with that node's name and the default icon instead of "You" | |
