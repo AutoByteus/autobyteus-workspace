@@ -197,6 +197,10 @@
 //                  answered. MSP-120 AC-002: with the recovery's reads refused, a message meanwhile comes back with text (a),
 //                  the fifth failure shows the notice, and the recovery succeeds once the reads pass:
 //                  `mobile-team-stream-recovery-cases.mjs` (after 540's cases, before MSP-13).
+//   MSP-654-1 autobyteus-654 H4  The same gap while the member's turn runs long (a tool call held until the case creates a
+//                  file): for 40 s the recovery asks again every 10 s with no failure counted and no notice; once the turn ends
+//                  the stream is replaced with no notice and the reply shows: `mobile-team-stream-recovery-cases.mjs` (after
+//                  MSP-120).
 //   MSP-121 autobyteus-669 REQ-004, DEC-006  A peer node's run shows the fallback avatar, though this node has a picture
 //                  for a definition of the same ID: the PTM's row of beta's Publisher run, on the phone and the desktop
 //                  Workspaces tree: `mobile-definition-avatar-cases.mjs` (after 541's cases, before MSP-13).
