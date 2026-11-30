@@ -179,3 +179,16 @@ Revert the finalization merge on `personal` before a release carries it. After a
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs. The Solution Designer's release plan for this ticket (founder's beta `v1.5.15-beta.5`; 677 lands on `personal` first, 675 merges second) asked for the fifth refresh and the merge as soon as the suites passed; the release itself stays `RELEASE.md`'s default and is the release copy's, so none was made here.
+
+- Ticket branch `codex/message-sender-677`: tip `137b31a584`, pushed to `origin` with the explicit refspec `HEAD:refs/heads/codex/message-sender-677` (`ff9d725104..137b31a584`; the remote copy was at implementation's `ff9d725104`, and API/E2E's, the reviewers' and delivery's commits went up with this push). Secret Gate on `origin/personal..HEAD` before the push: `PASS`, 30 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`): `passed`.
+- Target refreshed before the merge, five times in all: `git fetch origin personal` showed `8aae2b78e5` (autobyteus-18), which the ticket branch already contained (merged as `62ca1cfee2`); the earlier four bases are in "Later Base Refreshes". It was fetched again after the merge and before the push, and had not moved.
+- Merge: on `finalize/message-sender-677` (from `origin/personal` `8aae2b78e5`), `git merge --no-ff codex/message-sender-677` = `f47c335a44` (parents `8aae2b78e5` and `137b31a584`; the merged tree equals the ticket branch's tree, `0d9d1457cc`). Secret Gate on the merged state: `PASS`, 31 commits. Hygiene check on the archived tree: `passed`.
+- Push: `git push origin HEAD:personal` `8aae2b78e5..f47c335a44`; `origin/personal` = `f47c335a44` afterwards.
+- Release: none (no tag, no version bump, no pipeline). `release-notes.md` is archived with the ticket, with its `### Upgrading` section, for the release copy.
+- This record: committed on `finalize/message-sender-677` and pushed to `origin/personal` as the commit that follows `f47c335a44`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: `git worktree remove --force /Users/normy/autobyteus_org/autobyteus-worktrees/message-sender-677` (only git-ignored and untracked build output remains), `git worktree prune`, delete the local branches `finalize/message-sender-677` and `codex/message-sender-677`, and delete delivery's own `/tmp/del677`. Remote branch: `codex/message-sender-677` is kept, as the repository's practice is. API/E2E keeps `/tmp/api677`.
