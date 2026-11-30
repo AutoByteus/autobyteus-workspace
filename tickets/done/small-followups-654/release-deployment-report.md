@@ -43,7 +43,7 @@
 | Server rebuild, then RF-01 (K1, a real agent turn on the built server, `RUN_READ_FILE_E2E=1`, `env -i`, a real-path `HOME`) | `Tests 1 passed (1)`; the receipt equals API/E2E's (5460000 bytes, 60000 lines, 2097147-byte parts, CRLF kept) (`DEL-04`) |
 | The node-files E2E (J1's route) | `Tests 6 passed (6)` (`DEL-04`) |
 | Targeted unit areas: autobyteus-ts file tools and input processors; server run-history, api, node-files, Claude backend, agent-memory, runtime-management and architecture; web Team recovery, status, background tasks, nodes, progress, markdown and the probe's guard spec | `109 passed`; `213 files, 1544 passed`; `55 files, 525 passed` (`DEL-05`) |
-| `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` | see the Finalization Record |
+| `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` | PASS; consistent (107422 tracked files, after the archive move) |
 
 - Post-integration verification result: `Passed`. API/E2E ran the phone probe cases on the merged branch (API-REV-004: MSP-119, MSP-120, MSP-654-1 Pass; 60 H4 specs), which I did not repeat. The whole unit, E2E and probe suites were not rerun by delivery.
 - Delivery edits started only after the integrated state was current: `Yes`.
@@ -95,7 +95,18 @@
 
 - Bootstrap context source: `RELEASE.md` Finalization Target (`origin/personal`) and the ticket's recorded bootstrap
 - Ticket branch: `codex/small-followups-654`
-- Finalization is recorded below after the merge.
+- Secret Gate before the first push: `scripts/check_secrets.sh origin/personal..codex/small-followups-654` PASS (74 commits). Artifact hygiene PASS (107422 tracked files, after the archive move); licensing PASS; no Windows-hostile character in this ticket's file names (`find` over the archived folder empty).
+- Ticket branch commit result: `3613296e6e` (docs sync, delivery records, FU-009, evidence, archive), on top of the reviewed state `87052bc3b1` (merge `e751b8b6bc`)
+- Ticket branch push result: pushed `origin/codex/small-followups-654` (new branch)
+- Finalization target remote / branch: `origin` / `personal`
+- Target advanced after verification / acceptance: `No` (`393eb49593` at every fetch before the push)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/small-followups-654` created from `origin/personal` @ `393eb49593` in the ticket worktree (RELEASE.md Finalization Target)
+- Merge into target result: `--no-ff` merge `40d4e0c4e3`; its tree equals the ticket branch's `3613296e6e` (`git diff --stat codex/small-followups-654 HEAD` empty). Secret Gate on the merged state: PASS (75 commits)
+- Push target branch result: `393eb49593..40d4e0c4e3  HEAD -> personal`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): fast-forwarded with `git merge --ff-only origin/personal` after this record commit's push when it is on `personal` with no local commits; the result is in the terminal message.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -116,7 +127,7 @@
 
 ## Verification Checks
 
-- Secret Gate, hygiene, licensing: see the Finalization Record.
+- Secret Gate on the ticket commits (74) and on the merged state (75): PASS. `python3 scripts/check_repository_artifact_hygiene.py` and `python3 scripts/check_licensing.py`: PASS.
 
 ## Rollback Criteria
 
@@ -125,9 +136,9 @@
 ## Final Status
 
 - Verification complete (from the evidence): `Yes`
-- Repository finalization complete: see the Finalization Record
+- Repository finalization complete: `Yes` (`40d4e0c4e3` on `personal`; this record commit follows it)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: see the Finalization Record
+- Applicable safe cleanup complete or not required: run after this record's push (Post-Finalization Cleanup); the result is in the terminal message
 - Unresolved blocker: `None` for delivery; REQ-D (FU-009) and the partly met REQ-L9 are the Solution Designer's to judge
-- Successful terminal package eligible for return: after the record commit's push and cleanup
+- Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push
