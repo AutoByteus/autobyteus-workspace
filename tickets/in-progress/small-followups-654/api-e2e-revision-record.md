@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code reviewer, `code-review-report.md` CRR-002 Pass, round 1 | SR-003, IR-002, CRR-002 | N/A | Pass / 93% |
+| API-REV-002 | Code reviewer, `api-e2e-test-review-report.md` CRR-003 Fail (CR-654-T01, T02), round 2 | CRR-003 | Pass / 93% | Pass / 93% |
 
 ## Revision Entries
 
@@ -35,3 +36,26 @@ None.
   - H2 and H3 are proven by specs only.
   - FU-003 leaves an Org started from its own view without live output.
   - FU-007: a first tap on a live Team member can do nothing under load.
+
+### API-REV-002 — CRR-003's two test-code Local Fixes
+
+- Trigger: the code reviewer's CRR-003 (test-code review, Fail: two Local Fixes), committed at `cce22c91bc`. API/E2E round 2.
+- Triggering findings: CR-654-T01 and CR-654-T02.
+- Durable test paths changed (commit `a8c3a42abb`):
+  - `read-file-large-built-server.e2e.test.ts` (RF-01): each part's text without the continuation note is at most 2 MiB, with no 64 KiB slack. The unused `modelListRequests`/`modelListDelayMs` and their comment copied from 638's suite are removed.
+  - `mobile-team-stream-recovery-cases.mjs` (MSP-124): the temp folder prefix is `msp124-`.
+- Cases rerun:
+  - API-01, RF-01 (`env -i`, a real-path HOME): `Tests 1 passed`. Parts are 2097147, 2097179 and 1674722 bytes; the continuation note is 77 bytes. Without the note and its newline, the parts are 2097069 and 2097101 bytes, at most 2097152. Evidence: `evidence/API/API-01-read-file-rf-01-crr003.log`, `API-01-RF-01-crr003.json`.
+  - MSP-124: `node --check` only, as the reviewer asked; only the prefix string changed.
+- Everything else is still valid: no other file changed.
+
+#### Prior Failure Resolution
+
+| Finding | Resolution | Evidence |
+| --- | --- | --- |
+| CR-654-T01 | The exact 2 MiB check; the dead fields removed; RF-01 re-run | `API-01-read-file-rf-01-crr003.log` |
+| CR-654-T02 | Prefix `msp124-`; syntax check | `node --check` OK |
+
+- Current result: Pass, 93% (unchanged).
+- Recommended owner: the code reviewer, to recheck CR-654-T01 and T02.
+

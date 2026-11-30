@@ -4,6 +4,7 @@
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`. Revision record: `api-e2e-revision-record.md` (`API-REV-001`). Progress log: `api-e2e-test-progress.md`.
 - Round 1. Trigger: the code reviewer's CRR-002 Pass (code `06e8f976c1`).
+- Round 2 (API-REV-002): CRR-003's two test-code Local Fixes (`a8c3a42abb`). RF-01 now checks the exact 2 MiB cap and was re-run (`API-01-read-file-rf-01-crr003.log`, `Tests 1 passed`). MSP-124's temp prefix is `msp124-` (syntax check).
 - Deviations from the plan:
   - **A stale server E2E on J1's surface.** `tests/e2e/node-files/node-files.e2e.test.ts` still expected the pre-654 ETag form `"8-<mtime>"`, and the whole suite failed on it. I rewrote it to the new behavior, made exact rather than looser:
     - it checks the version from the file's own `stat` (`"size-mtimeMs-ctimeMs-ino"`);
@@ -103,7 +104,7 @@
 
 | Path | Change | Case IDs |
 | --- | --- | --- |
-| `autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts` | New: RF-01 (gated `RUN_READ_FILE_E2E=1`) | API-01 |
+| `autobyteus-server-ts/tests/e2e/tools/read-file-large-built-server.e2e.test.ts` | New: RF-01 (gated `RUN_READ_FILE_E2E=1`); each part ≤ 2 MiB without the note (CR-654-T01) | API-01 |
 | `autobyteus-web/tests/e2e/runtime-switch-probe.mjs` | New RSW-02; the LM Studio stand-in records each request's user input | API-02 |
 | `autobyteus-web/tests/e2e/mobile-live-file-refresh-cases.mjs` | MSP-39: a same-size, same-second rewrite | API-03 |
 | `autobyteus-web/tests/e2e/mobile-team-stream-recovery-cases.mjs` | New MSP-124 | API-04 |

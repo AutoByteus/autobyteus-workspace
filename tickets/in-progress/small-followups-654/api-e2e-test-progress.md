@@ -20,3 +20,5 @@
 | 13 | API-08 | Completed | Pass except FU-008 | server unit 9299 passed; web 6386 passed, `languageDetector.spec.ts` hook timeout at load ~100 (alone too; 120 s hook: 38 passed) |
 | 14 | API-10 | Completed | Pass | hygiene; server typecheck at baseline |
 | 15 | API-09 | Completed | Pass | fresh clone `41baa7e362`: install, desktop build, verify steps |
+| 16 | API-01 | Completed (round 2, CRR-003) | Pass | CR-654-T01: RF-01 with the exact 2 MiB cap, `Tests 1 passed` |
+| 17 | API-04 | Completed (round 2, CRR-003) | Syntax OK | CR-654-T02: MSP-124's temp prefix `msp124-` |
