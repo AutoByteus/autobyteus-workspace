@@ -307,7 +307,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(await node.metadata(runId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel,
       launchSource: { origin: "agent_history", fallbacks: [] } });
     // The rows of the switch, after the failed input (R-7, R-10): the marker and the continue notice, both labelled notices;
-    // no user row. On AutoByteus the hand-over preface is stored as a notice too, which a reload shows (FU-646-02, pre-existing).
+    // no user row. The hand-over preface the model read is not a row of its own (autobyteus-654 I1, was FU-646-02).
     const rows = await until(async () => {
       const all = (await conversation(runId)) as Json[];
       return all.some((row) => row.kind === "system_task_notification" && row.senderId === "system.usage_limit") ? all : null;
@@ -316,8 +316,6 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       .filter((row) => row.role !== "assistant").map((row) => [row.kind, row.role ?? null, row.senderId ?? null, String(row.content).split("\n")[0]]);
     expect(afterInput).toEqual([
       ["system_task_notification", null, "system.runtime_handover", marker("Chosen from this agent's history.")],
-      // FU-646-02 (pre-existing on AutoByteus): the hand-over preface, stored as a notice before its input, as the model read it.
-      ["system_task_notification", null, "system.runtime_handover", "[System: runtime hand-over]"],
       ["system_task_notification", null, "system.usage_limit", CONTINUE],
     ]);
     expect(rows.filter((row) => row.role === "user" && String(row.content).includes(CONTINUE)), "never a user row").toEqual([]);
@@ -521,8 +519,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       .map((row) => [row.kind, row.senderId ?? null, String(row.content).split("\n")[0]]);
     expect(shown).toEqual([
       ["system_task_notification", "system.runtime_handover", `Antigravity CLI usage limit reached (resets ${RESET_TEXT}) — switched to AutoByteus (${autobyteusModel}). Chosen from this agent's history.`],
-      // FU-646-02 (pre-existing on AutoByteus): the hand-over preface stored as a notice before its input.
-      ["system_task_notification", "system.runtime_handover", "[System: runtime hand-over]"],
+      // autobyteus-654 I1: no second row for the hand-over preface.
       ["system_task_notification", "system.usage_limit", "Continue the task where you left off."],
     ]);
     stream.close();

@@ -1,0 +1,25 @@
+# IMP-13 I1 one Runtime changed row on native: ingest and projection tests, the native hand-over and usage-limit built-server E2E, control
+# command: (pnpm -C autobyteus-server-ts prepare:shared && pnpm -C autobyteus-server-ts build); (cd autobyteus-server-ts && pnpm exec vitest run tests/unit/agent-execution/agent-run-input-preface.test.ts tests/unit/run-history/projection tests/unit/runtime-handover-notices tests/unit/agent-memory tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts); (cd autobyteus-ts && pnpm exec vitest run tests/unit/agent/platform-input-preface-memory.test.ts tests/unit/agent/input-processor tests/unit/agent/present-as-notice-memory.test.ts)
+# commit: 2c49f37cbf + uncommitted I1 change; dist built from that tree
+# environment: macOS 26.5.2, node v22.23.1; the E2E use the repo's local fake model servers and temp data folders (no provider keys)
+# date: 2026-11-30T07:27:31Z
+## autobyteus-ts:
+stdout | tests/unit/agent/platform-input-preface-memory.test.ts > native memory for an input carrying a platform notice (SR-004, N-1) > records only the input of a preface tagged recordAsNotice: false; the model still reads both
+ ✓ tests/unit/agent/platform-input-preface-memory.test.ts > native memory for an input carrying a platform notice (SR-004, N-1) > records only the input of a preface tagged recordAsNotice: false; the model still reads both 2ms
+ Test Files  6 passed (6)
+      Tests  35 passed (35)
+## server unit:
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-server-ts
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > a runtime hand-over stored by native before autobyteus-654 > an existing stored run: one Runtime changed row (the marker), then the input and the reply
+stderr | tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > a runtime hand-over stored by native before autobyteus-654 > an external runtime's hand-over (the marker only; the accumulator never records the preface) is unchanged
+ ✓ tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > a runtime hand-over stored by native before autobyteus-654 > an existing stored run: one Runtime changed row (the marker), then the input and the reply 2ms
+ ✓ tests/unit/run-history/projection/preface-notice-order.test.ts > a preface notice reads back after the input it came with (autobyteus-628 D-2) > a runtime hand-over stored by native before autobyteus-654 > an external runtime's hand-over (the marker only; the accumulator never records the preface) is unchanged 2ms
+ ✓ tests/unit/agent-execution/agent-run-input-preface.test.ts > AgentRun input preface (DS-003) > combinePreface carries the preface's recordAsNotice: false on the message; absent stays absent 0ms
+ Test Files  38 passed (38)
+      Tests  307 passed (307)
+## control: the projection's drop rule disabled: the stored-run case fails (1 failed | 10 passed; run during implementation)
+## built-server E2E (gates: RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=tests/fixtures/agy-failure-cli.mjs; RUN_USAGE_LIMIT_SWITCH_E2E=1; env -i, a temp HOME):
+ Test Files  3 passed (3)
+      Tests  27 passed (27)
+## server typecheck: PASS (0 production errors; test baseline 971 in 298 files)

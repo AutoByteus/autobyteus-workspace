@@ -360,7 +360,8 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     expect(records[0], "I-3: the marker starts the new file").toMatchObject({ trace_type: "system_task_notification", sender_id: "system.runtime_handover", correlation_id: key,
       content: `Model changed from ${model["mh-gone-solo"]} to ${model["mh-small"]}.` });
     expect(markers(runDir(runId)), "I-5: one marker").toHaveLength(1);
-    expect(notices(runDir(runId)), "the notice is recorded once, with the first input").toHaveLength(1);
+    // autobyteus-654 I1: the model reads the notice (below) but memory keeps no second notice row: the marker is its row.
+    expect(notices(runDir(runId)), "no notice trace besides the marker").toEqual([]);
     const request = requestAfter(before);
     expect(request.model, "the request goes to the new model").toBe("mh-small");
     const input = userText(request);
@@ -377,11 +378,12 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     await talk(stream, runId, "NATIVE-SECOND: and again.", "second turn");
     expect(lastUserText(requestAfter(beforeSecond)), "no second notice with the second input").not.toContain(NOTICE);
     expect(markers(runDir(runId))).toHaveLength(1);
-    expect(notices(runDir(runId))).toHaveLength(1);
-    // The reopened chat keeps the earlier conversation and shows the marker.
+    expect(notices(runDir(runId))).toEqual([]);
+    // The reopened chat keeps the earlier conversation and shows the marker, once (autobyteus-654 I1).
     const chat = JSON.stringify(((await gql("query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: runId })).getRunProjection as { conversation: Json[] }).conversation);
     expect(chat).toContain("NATIVE-TURN-ONE");
-    expect(chat).toContain(`Model changed from ${model["mh-gone-solo"]} to ${model["mh-small"]}.`);
+    expect(chat.split(`Model changed from ${model["mh-gone-solo"]} to ${model["mh-small"]}.`), "one Model changed row").toHaveLength(2);
+    expect(chat, "the hand-over text is not a row").not.toContain(NOTICE);
     expect(chat).toContain("NATIVE-AFTER-HANDOVER");
   }, 420_000);
 
@@ -663,7 +665,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
     expect(ids(readRaw(path.join(runDir(runId), archived[0]!.file_name))), "I-7: exactly the previous agent's records").toEqual(nativeIds);
     expect(markers(runDir(runId)), "one marker").toHaveLength(1);
     expect(active(runDir(runId))[0]).toMatchObject({ sender_id: "system.runtime_handover", correlation_id: key, content: `Model changed from ${model["mh-gone-restart"]} to ${model["mh-small"]}.` });
-    expect(notices(runDir(runId)), "one notice").toHaveLength(1);
+    expect(notices(runDir(runId)), "no notice trace besides the marker (autobyteus-654 I1)").toEqual([]);
     const request = lm.requests[requestsBefore]!;
     expect(request.model).toBe("mh-small");
     expect(userText(request).indexOf(NOTICE), "the notice comes first").toBeGreaterThanOrEqual(0);
