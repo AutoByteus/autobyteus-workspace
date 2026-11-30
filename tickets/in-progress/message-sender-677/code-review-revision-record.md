@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass | None |
+| CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review, round 2 (API-REV-001 F-1) | Pass | Fail: implementation Local Fix | CR-001 (new) |
 
 ## Revision Entries
 
@@ -37,3 +38,31 @@ None.
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: C-2 (a UTF-8 re-encode note), C-3 (whole-file reads; largest measured 42 MB).
+
+### CRR-002: failure-origin review of API-REV-001 F-1 (the golden snapshots)
+
+- Canonical review report updated: `tickets/in-progress/message-sender-677/code-review-report.md` ("Round 2 Failure-Origin Finding")
+- Review entry point and round: API/E2E Failure-Origin Review, round 2
+- Review scope: `N/A` (failure-origin). Read: `memory-ingest-input-processor.ts:50-66` and the F-1 diff.
+- Triggering role, report path, and finding or scenario IDs: API/E2E, `api-e2e-execution-coverage-report.md` (commits `f05efb973a`, `ddfbcdad91`): F-1
+- Relevant solution revision IDs: SR-003
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-001)
+- Current authoritative result: Fail. The origin is implementation: CR-001, `Local Fix`.
+- What changed in the review result and why:
+  - `peerOwnerNode: null` reaches `ingestUserMessage` for an ordinary message, where its siblings are `undefined`. That changes the pinned options from `{}`, so the golden event sequences are red.
+  - The fix is `?? undefined`; the goldens stay as they are.
+- **Review gap I own:** I didn't run autobyteus-ts's integration tests.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (CRR-001 had no findings).
+
+- New or remaining finding IDs: CR-001
+- Material score or classification changes: cleanup completeness is below 9.2 until CR-001 is fixed (a red suite).
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: FU-001 and FU-002; the held notes C-2 and C-3.

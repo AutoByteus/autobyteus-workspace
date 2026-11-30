@@ -8,8 +8,13 @@
 - Design Review Report: `design-review-report.md` (ARCH-REV-002 Pass; N-2…N-6). It is untracked and was left as found.
 - Implementation Handoff / Revision Record / Migration Checklist: IR-001; `migration-checklist.md` (guideline §2)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
+- Current Code Review Revision ID: `CRR-002`. Round 2 is the `API/E2E Failure-Origin Review` of API-REV-001 F-1:
+  - code tested: `4e8f1d9fbf`;
+  - API/E2E's commits: `f05efb973a`, `ddfbcdad91`.
+
+  Round 1 below stays as recorded.
+- Previous: `CRR-001`
+- Current Review Round: `2`
 - Review Scope: `Full Review` of `a6fbab07eb..4e8f1d9fbf` (code `31475fac2b`…`67f9349d08`)
 - Trigger: implementation engineer, IR-001, Large / High
 
@@ -100,9 +105,24 @@ Yes, done in the change: `agent_execution_architecture.md`, `agent_management.md
 
 - Overall: 9.4 / 10; every category ≥ 9.3.
 
+## Round 2 Failure-Origin Finding (CRR-002)
+
+### CR-001 (F-1): autobyteus-ts's golden event-sequence snapshots are red: an ordinary message's ingest options gained `peerOwnerNode: null`
+
+- **Severity:** Low for users (the stored trace writes `peer_owner_node` only when it is set, and API/E2E's upgrade E2E shows a person's lines byte-identical). But a repository suite is red: `autobyteus-ts/tests/integration/agent/agent-loop-event-sequence.test.ts` fails 12/12 on the branch and passes 12/12 on the base `a6fbab07eb`.
+- **Where:** `autobyteus-ts/src/agent/input-processor/memory-ingest-input-processor.ts:56-61`. The `identity` object passes `peerOwnerNode: readPeerOwnerNode(original.metadata)`, which is `null` for this node's person. Its siblings `messageId` and `dedupeKey` are `undefined` when absent, and the snapshot serialization drops undefined keys, so the options were `{}` and are now `{ "peerOwnerNode": null }`.
+- **Origin:** implementation, `Local Fix`. The intended contract ("absent for this node's person", as on the trace and the `RawTraceItem` option) is unchanged, so the goldens should not change.
+- **Required action:**
+  - `peerOwnerNode: readPeerOwnerNode(original.metadata) ?? undefined`, like its siblings;
+  - the golden file is green again unchanged;
+  - run `pnpm -C autobyteus-ts test` (unit and integration) and record it.
+- **Review gap I own:** CRR-001 re-ran only 32 autobyteus-ts unit tests, and IMP-03 ran only `tests/unit`. For a touched package, its whole `test` script (integration included) must run.
+- **Evidence:** `evidence/api-e2e/API-004-suites/F-1-*.txt`.
+- **Not affected:** every acceptance criterion is proven by API/E2E. That includes AC-004 on data written by the released base build, in place, with the read-only failure and the retry (UP-001, UP-002), plus the rendered probe 7/7.
+
 ## Findings
 
-None.
+Round 1: none. Round 2: CR-001 (above).
 
 ## Follow-ups
 
@@ -119,6 +139,10 @@ None.
 
 ## Latest Authoritative Result
 
+- Review Decision: `Fail` (round 2, CRR-002). The origin is implementation: CR-001, `Local Fix` (one line in autobyteus-ts).
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Recommended Recipient: `/implementation_engineer`. Then a targeted delta review, then API/E2E (the autobyteus-ts suite), then the test-code review.
+- Round 1 result (CRR-001, superseded):
 - Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Score Summary: 9.4 / 10
