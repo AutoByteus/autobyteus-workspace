@@ -152,6 +152,13 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
   - remove the route only before "Try again".
 - Add a web spec: a background re-read's success clears `list.error`, and a background re-read's failure keeps it.
 - If the count shows no background read in a failing window, stop and report: the cause is then something else.
+- **SR-008, the result:** in 34 runs at load 166–335 there were 0 background reads in the window, so the original trigger is not reproduced. One mechanism was found instead: `read()` sets `error: null` when **any** read starts (`stores/projectTaskStore.ts:117`), so the banner disappears for the length of every read, failing ones included.
+- **Product change (DEC-C1 made exact):**
+  - a read no longer clears the error when it starts;
+  - success sets `error: null`, and failure sets the new error;
+  - during a "Try again", the Refresh button's pending state is the feedback, and the error stays until the outcome;
+  - an initial load with no data keeps today's loading and failure states.
+- **Specs:** the error stays while a read is in flight (red on the base); success clears it; failure keeps or replaces it.
 
 **C-4. Root execution frames in the stop probes' capture (684 FU-01, SR-006)**
 - Add `ROOT_EXECUTION_EVENT` to the `KEEP` pattern in `tests/e2e/fixtures/stop-generation-wire.mjs:33`.
@@ -165,10 +172,11 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
   - `autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts`, `stores/runHistorySelectionActions.ts`, `services/workspace/workspaceNavigationService.ts`, `stores/delegatedRunsStore.ts` (as needed);
   - `components/settings/nodes/AddNodePanel.vue`;
   - `tests/e2e/projects-feature-probe.mjs`;
+  - `stores/projectTaskStore.ts` (SR-008: the error is cleared on success, not when a read starts);
   - their specs.
 - **Not changed:**
   - the history sync's behavior;
-  - the Projects store's clearing rule;
+  - the Projects store's rule that a successful read clears the error (only "clears when a read starts" is removed, SR-008);
   - stored data and the wire;
   - project rule files.
 

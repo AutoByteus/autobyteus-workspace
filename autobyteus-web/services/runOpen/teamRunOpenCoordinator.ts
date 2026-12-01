@@ -15,6 +15,7 @@ import {
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import { ensureAuthoritativeTeamMemberProjection } from '~/services/runHydration/teamMemberProjectionHydrationService';
+import { TeamMountedElsewhereError } from './teamMountedElsewhereError';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 
 export type TeamRunOpenSelectionMode = 'desktop' | 'mobile';
@@ -43,9 +44,7 @@ export async function openTeamRun(input: OpenTeamRunWithCoordinatorInput): Promi
     : input.selectionIntent ?? useAgentSelectionStore().beginSelectionIntent();
   if (intent && !intent.isCurrent()) return { disposition: 'superseded' };
   const contexts = useAgentTeamContextsStore();
-  if (contexts.getTeamContextById(input.teamRunId)) {
-    throw new Error(`Team context '${input.teamRunId}' is already mounted.`);
-  }
+  if (contexts.getTeamContextById(input.teamRunId)) throw new TeamMountedElsewhereError(input.teamRunId, 'at_start');
   const preferredAgentRunId = input.agentRunId?.trim() || null;
   const runStore = useAgentTeamRunStore();
   let hydrated: Awaited<ReturnType<typeof hydrateLiveTeamRunContext>>;
@@ -57,9 +56,7 @@ export async function openTeamRun(input: OpenTeamRunWithCoordinatorInput): Promi
   }
   if (intent && !intent.isCurrent()) return { disposition: 'superseded' };
   const context = hydrated.hydratedContext;
-  if (contexts.getTeamContextById(input.teamRunId)) {
-    throw new Error(`Team context '${input.teamRunId}' became mounted while it was loading.`);
-  }
+  if (contexts.getTeamContextById(input.teamRunId)) throw new TeamMountedElsewhereError(input.teamRunId, 'while_loading');
   if (context.view.getRootTeamRunId() !== input.teamRunId
     || context.view.getFocusedAgentRunId() !== hydrated.focusedAgentRunId
     || hydrated.projectionByAgentRunId.get(hydrated.focusedAgentRunId) == null) {

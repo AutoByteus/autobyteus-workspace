@@ -54,3 +54,31 @@ Not run, with the reason:
 - the desktop packaging of the fresh-start build (`build:electron:mac`), signing and the other operating systems: the change touches no web, Electron, Prisma or packaging input; the release runners cover the rest;
 - the two-server remote files (Round A's);
 - Rounds C and D.
+
+---
+
+# Delivery evidence — Round C, round DR-003
+
+Checks the Delivery Engineer ran for Round C on the delivery branch: the ticket branch up to `7655314faf` (code `1e65bd1989`, handoff `700ed967d8`, DEC-C2 `dcc2d33854`), API/E2E's report commit applied as `bc9e6fa451` (the ticket branch's `3a90f79594`, `tickets/` files only), and `origin/personal` `aa6427ed70` merged in (Round B's merge and record; no conflict, no file in common with Round C), in a **separate delivery worktree** (`followups-685-delivery-c`). Round D1's code (`da270178b0`) and handoff (`3fabaf9827`) sit between those commits on the ticket branch and are **not** part of this delivery. macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round C evidence is in `../api-e2e/` (`API-C01` to `API-C06`), the implementation's in `../implementation/` (`IMP-C1-01` to `IMP-C4-01`).
+
+Under the PM's machine-load rule every heavy run started at a 1-minute load below 40, one at a time, `--maxWorkers=2`; each log records the load at its start and the seconds it waited.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-C01-typecheck-guards.log` | the web typecheck after the merge, and the web guards and the localization literal audit (the add-node band is a component) | `pnpm -C autobyteus-web typecheck`; `guard:web-boundary`; `guard:localization-boundary`; `audit:localization-literals` | at baseline: `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`; `Passed`; `Passed`; `Passed with zero unresolved findings` |
+| `DEL-C02-web-whole-summary.log` | the whole web suite on the merged tree (the full log is not kept); it holds the seven Round C spec files and `AddNodePanel.spec.ts` | `pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2` | `Test Files 836 passed (836)`, `Tests 6515 passed \| 2 skipped (6517)`, `exit 0` (API/E2E's API-C02: the same counts) |
+
+What delivery opened itself (not only the report's summary):
+
+- **Specs, red and green** (`../api-e2e/API-C01-specs/`): the seven files `148 passed`; with the seven product and fixture files at `1e65bd1989^` (the new error module kept) `13 failed`, named: three `projectTaskStore` (C-3), one `runHistoryStore`, four `openTeamMemberRunFromHistory` and two `openTeamRun` (C-1's race points, desktop, mobile, at start, a rejected inspection), one `workspaceNavigationService`, one `delegatedRunsStore`, one `stop-generation wire log` (C-4).
+- **AC-C2** (`../api-e2e/API-C03-add-node-form/`): `NP-C2-facts.json` `result: Pass` with the measured input and form widths, `oneLine` and overflow facts per window, Display size and language; I looked at the smallest window, Extra Large, zh-CN, **after** (this ticket's `C2-add-node-smallest-extra-large-zh-CN.png`: both inputs full width and readable, the capsule and Add node on the line beneath) and **before** (`../implementation/IMP-C2-01-add-node-form-before/`, the same name: the two inputs are slivers beside the switch and the button).
+- **AC-C3 and AC-C4** (`../api-e2e/API-C04-projects-probe/`, `API-C05-stop-probe/`, `API-C06-phone/`): the projects probe 17 of 17 with `backgroundTaskReadsInWindow: 0`; MSP-82's wire log with 160 `ROOT_EXECUTION_EVENT` entries each `{at, dir, link, url, type, eventKind}` and no content (a temporary dump in the probe's harness, reverted and `cmp`-checked by API/E2E); the desktop stop probe's first run 7 of 8 with SGD-06 (b) failing, classified as a fixed-300 ms sampling race (the reconnect finished at 263 ms; 0 `ROOT_EXECUTION_EVENT` on those sockets, so not C-4), then SGD-06 alone 3 of 3 and a whole run 8 of 8.
+- **DEC-C2** (`../../requirements-doc.md`): AC-C1's load clause not run, AC-C3's load clause accepted from the implementer's recorded run; delivery checked it covers exactly these.
+- **The round's content**: `git show --stat 1e65bd1989` lists 18 files (8 web source files, one of them the new `teamMountedElsewhereError.ts`; 7 specs; the stop probe's fixture; two probes), none a build input, rule file or doc.
+
+Not run, with the reason:
+
+- the web probes (nodes, projects, stop, phone) on the merged tree: API/E2E ran them on `700ed967d8`, on the same beta.6 base, and the merge added only Round B's server test code and one service, which they do not exercise;
+- the server suites and the fresh-start build: Round C changes no server code and no build input;
+- the "about 100" load clauses: `DEC-C2` and the PM's load rule;
+- a physical phone; Round D1.

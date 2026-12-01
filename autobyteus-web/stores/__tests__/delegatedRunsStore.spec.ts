@@ -34,6 +34,7 @@ vi.mock('~/services/peerRuns/peerRunStreams', () => ({ createPeerRunStreams: () 
 }) }))
 
 import { useDelegatedRunsStore } from '../delegatedRunsStore'
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
 
 const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve() }
 const agent = { kind: 'agent' as const, agentRunId: 'child-run' }
@@ -83,6 +84,20 @@ describe('delegatedRunsStore', () => {
     expect(io.agentRuns.interruptGeneration).toHaveBeenCalledWith('child-run')
     expect(io.agentRuns.postToolExecutionApproval).toHaveBeenCalledWith('child-run', 'invocation', true, null)
     expect(io.agentRuns.terminateRun).toHaveBeenCalledWith('child-run')
+  })
+
+  it('a delegated Team mounted by another caller while it opened: the open continues on it, as for a loaded Team (autobyteus-685 C-1)', async () => {
+    io.openTeamRun.mockImplementation(async ({ teamRunId }: { teamRunId: string }) => {
+      // The history sync mounts it meanwhile.
+      io.teams.set(teamRunId, teamContext({ 'reviewer-run': { state: { runId: 'reviewer-run' } } }))
+      throw new TeamMountedElsewhereError(teamRunId, 'while_loading')
+    })
+    const store = useDelegatedRunsStore()
+    store.ensureOpen(member); await flush()
+    expect(store.errorFor(member)).toBeNull()
+    expect(io.teamRuns.connectToTeamStream).toHaveBeenCalledWith('child-team')
+    expect(io.ensureMember).toHaveBeenCalledWith(expect.objectContaining({ agentRunId: 'reviewer-run' }))
+    expect(store.bindingOf(member)).not.toBeNull()
   })
 
   it('a delegated Team\'s member: the Team run opens focused on it (its stream with it), and its commands go to that Team run', async () => {

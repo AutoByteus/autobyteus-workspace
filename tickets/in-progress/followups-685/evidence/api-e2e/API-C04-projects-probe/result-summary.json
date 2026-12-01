@@ -1,0 +1,35 @@
+{
+ "result": "Pass",
+ "cases": {
+  "PT-E2E-001": "Pass",
+  "PT-E2E-002": "Pass",
+  "PT-E2E-003": "Pass",
+  "PT-E2E-004": "Pass",
+  "PT-E2E-005": "Pass",
+  "PT-E2E-006": "Pass",
+  "PT-E2E-007": "Pass",
+  "PT-E2E-008": "Pass",
+  "PT-E2E-009": "Pass",
+  "PT-E2E-010": "Pass",
+  "PT-E2E-011": "Pass",
+  "PT-E2E-012": "Pass",
+  "PT-E2E-013": "Pass",
+  "PT-E2E-014": "Pass",
+  "PT-E2E-015": "Pass",
+  "PT-E2E-016": "Pass",
+  "PT-E2E-017": "Pass"
+ },
+ "PT-E2E-008": {
+  "title": "Failed Refresh retains prior success and persistent actionable error, then retry; no-match and empty are distinct",
+  "result": "Pass",
+  "startedAt": "2026-12-01T11:40:05.903Z",
+  "observations": {
+   "backgroundTaskReadsInWindow": 0,
+   "retainedRows": [
+    "project-task-row-project_task_2983259f-4c4a-4ba4-ac97-7401ce8fec41",
+    "project-task-row-project_task_6d130e10-40e3-4c80-89e1-b09c628ea4c7"
+   ]
+  },
+  "finishedAt": "2026-12-01T11:40:10.039Z"
+ }
+}

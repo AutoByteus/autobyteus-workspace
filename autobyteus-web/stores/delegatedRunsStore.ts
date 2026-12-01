@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { reactive, watch } from 'vue'
 import { openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator'
 import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator'
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
 import { ensureRunHistoryWorkspaceByRootPath } from '~/stores/runHistoryLoadActions'
 import { ensureAuthoritativeTeamMemberProjection } from '~/services/runHydration/teamMemberProjectionHydrationService'
 import type { DelegatedRunSubject } from '~/services/delegatedRuns/delegatedRunSubjects'
@@ -102,7 +103,12 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
         // without it the open of a running delegated Team failed and its row's conversation stayed empty).
         : openTeamRun({ teamRunId: subject.teamRunId, agentRunId: subject.agentRunId, resolveWorkspaceMetadataByRootPath,
           ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath, selectRun: false })
-          .then(() => undefined)
+          .then(() => undefined, (cause: unknown) => {
+            // Mounted by another caller meanwhile (the history sync): continue once on it, as for a loaded Team (autobyteus-685 C-1).
+            if (!(cause instanceof TeamMountedElsewhereError) || !isLoaded(subject)) throw cause
+            connect(subject)
+            return loadMember(subject)
+          })
       attempt = open
     }
     const tracked = attempt
