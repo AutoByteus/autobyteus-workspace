@@ -231,3 +231,57 @@ Every field has a reader:
   - the latest feed;
   - the label rule;
   - project rule files.
+
+## Round D2: who wrote a person message in a run another node holds (677 FU-002; SR-010)
+
+SR-009's stored node ID is withdrawn (ARCH-REV-001 AR-001…AR-003). The history is in the revision record, and the prototype evidence stays in `evidence/investigation/D2-*`.
+
+### The invariant that decides it
+
+- **Only the node whose delegation started a run can post an owner message into it or read it.** Every peer outlet (`projection`, `agentStreamSnapshot`, `observe`, the per-agent stream behind `/ws/peer-run`, and `command`) passes `check` → `storedLinkCheck({ kind: "owner" })` → `admitsOwner` (`autobyteus-server-ts/src/agent-collaboration/execution/remote/remote-run-links.ts:151`). That refuses any node but the back-link's `delegatedFrom.nodeId`, and the back-link "never changes for a run" (line 62).
+- RC-35 proves the refusal on every route ("a registered peer that did not start the run is refused on every route").
+- The `peer_owner` mark's only producer is `remoteOwnerUserMessage`, reached only through `command`.
+- **Therefore, on node A viewing a run that node B holds:**
+  - every person message B marks with a peer owner was posted by **A's own owner**;
+  - every unmarked one was written by **B's owner**;
+  - no third node can post or read.
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Small**. A web label rule in `UserMessage.vue`, the picture binding in `AgentEventMonitor.vue`, specs, one product-doc line and a rendered check.
+- `architectural_risk`: **Low**. There is no stored, wire, contract or server change, and the rule rests on an existing, tested access invariant.
+- Route: **direct to implementation** (`get_handoff_rules`), after Round D1 is handed to API/E2E.
+
+### Design
+
+**D2-1. The label rule on a peer run** (`components/conversation/UserMessage.vue`; `AgentEventMonitor.vue`'s `peerRun`, `remoteRunFileNode`):
+- **marked** (`peerOwnerNode` present; stored, or the live pending entry's `sender_peer_node`, 677 S-7) → "You", with **this node's person picture**;
+- **unmarked** → "Owner of node <the run's node, as this node labels it>" (`remoteRunFileNode`'s `nodeName`), with the default person icon, using the existing `UserMessage.peerOwner` text (en and zh-CN);
+- **runs of this node:** unchanged (677 W-2).
+
+The picture binding changes from "no picture on a peer run" to "the picture only on a marked message of a peer run, or on an unmarked message of this node's run". The code comment cites the invariant (`admitsOwner`, RC-35).
+
+**D2-2. Walk** (AR-002's sequence, now with no wire involved): alpha's owner's message in beta's run, standalone and Team member.
+1. **Queued or held:** alpha's own pending row (alpha's window), "You".
+2. **Forwarded:** beta's input state entry with `sender_peer_node` = beta's label for alpha → marked → "You".
+3. **Confirmed or stored:** beta's `user` trace with `peer_owner_node` → marked → "You".
+4. **After a reload:** the same.
+
+Beta's owner's message is unmarked at every step, so it shows "Owner of node <beta>". Older marks (677's migration included) follow the same rule, which is correct by the invariant.
+
+**D2-3. Doc.** In `autobyteus-web/docs/` (the conversation or remote-runs doc) state the rule and the invariant it relies on. If the access model ever admits another poster, this rule must change with it. Name that in `docs/design/node_access_model.md`'s owner-access text only if it already describes the back-link check (a product doc, not a project rule file).
+
+### Tests
+
+- **Web specs:** a marked message on a peer run gives "You" with the picture; an unmarked one gives "Owner of node <run's node>" with the default icon; a pending entry with `sender_peer_node` on a peer run gives "You"; this node's runs are unchanged (677's specs stay green).
+- **Rendered:** in an existing two-node browser probe if one opens a peer run (find it), otherwise add one step to the nearest. Alpha's view of beta's run shows alpha's owner's message as "You" with a synthetic picture, and beta's owner's message as "Owner of node <beta>", live and after a reload, desktop and phone.
+- RC-35 stays the proof of the invariant; it is not changed.
+
+### Change Scope
+
+- **Changed:** `autobyteus-web/components/conversation/UserMessage.vue`, `components/workspace/agent/AgentEventMonitor.vue`, their specs, the probe step, and one web doc.
+- **Not changed:**
+  - the server and the contracts packages;
+  - stored data;
+  - the peer access rules;
+  - project rule files.

@@ -1,0 +1,12 @@
+start 16:05:37 { 14.61 26.08 34.00 }
+end 16:05:47 exit 1
+     × RC-35 278 security, 461 SR-088, 591 AC-005: a registered peer that did not start the run is refused on every route (the agent stream snapshot and observation too, and the delegated-run state); naming an agent outside the run is refused; summaries omit runs the caller did not start 614ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: {"delegated":false,"message":"Remote collaboration is turned off on this node, so nothing was sent to another node.","isError":false,"elapsedMs":332}: expected { delegated: false, …(3) } to match object { delegated: true, node: 'beta-node' }
+      Tests  1 failed | 61 skipped (62)
+(RC-35 alone depends on an earlier case turning remote collaboration on)
+--- whole file
+start 16:05:56 { 14.04 25.22 33.51 }
+end 16:18:27 exit 0
+     ✓ RC-35 278 security, 461 SR-088, 591 AC-005: a registered peer that did not start the run is refused on every route (the agent stream snapshot and observation too, and the delegated-run state); naming an agent outside the run is refused; summ
+      Tests  62 passed (62)

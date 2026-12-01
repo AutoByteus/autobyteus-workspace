@@ -1,0 +1,39 @@
+# DEL-E01: install, both typechecks, the web guards and the localization literal audit on the merged Round D2 delivery tree
+
+### install: pnpm install --frozen-lockfile --offline
+load at start: 16:38  up 10 days,  2:56, 9 users, load averages: 28.69 35.62 31.15
+waited for the load to fall below 40: 150 s
+Done in 8.4s using pnpm v10.28.2
+exit 0
+
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 16:38  up 10 days,  2:56, 9 users, load averages: 27.29 35.10 31.02
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 16:39  up 10 days,  2:57, 9 users, load averages: 25.09 33.22 30.52
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+load at start: 16:40  up 10 days,  2:58, 9 users, load averages: 33.61 34.22 31.13
+waited for the load to fall below 40: 0 s
+[guard:web-boundary] Passed.
+exit 0
+
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+load at start: 16:40  up 10 days,  2:58, 9 users, load averages: 33.61 34.22 31.13
+waited for the load to fall below 40: 0 s
+[guard:localization-boundary] Passed.
+exit 0
+
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+load at start: 16:40  up 10 days,  2:58, 9 users, load averages: 34.44 34.38 31.21
+waited for the load to fall below 40: 0 s
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0

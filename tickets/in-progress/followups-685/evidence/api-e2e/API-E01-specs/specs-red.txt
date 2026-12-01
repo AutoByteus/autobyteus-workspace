@@ -1,0 +1,11 @@
+start 15:54:43 { 24.21 38.29 40.29 }
+end 15:54:56 exit 1
+   × who wrote each message (autobyteus-677) > a run another node runs (685 D2): the message it marks is the person's own, "You" with the picture; an unmarked one is that node's owner's, with the icon 18ms
+   × who wrote each message (autobyteus-677) > a run another node runs (685 D2): a pending entry with `sender_peer_node` is "You"; one without is that node's owner's 9ms
+   × who wrote each message (autobyteus-677) > a run another node runs, in Chinese: the run's node's owner is named with the existing text 12ms
+   × UserMessage > a peer run, marked (this node's owner wrote it) 5ms
+   × UserMessage > a peer run, unmarked (the run's node's owner wrote it) 2ms
+   × UserMessage > a peer run, a blank mark (unmarked) 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed | 1 passed (3)
+      Tests  6 failed | 29 passed (35)

@@ -1,0 +1,68 @@
+{
+ "beta": [
+  {
+   "type": "CONNECTED"
+  },
+  {
+   "type": "AGENT_STATUS"
+  },
+  {
+   "type": "AGENT_STREAM_SNAPSHOT",
+   "input_state": {
+    "run_instance_id": "69cf4d39-fd05-4c58-8b65-540d3edcdd76",
+    "revision": 10,
+    "entries": [
+     {
+      "sequence": 2,
+      "message_id": "d2x-D2Q-HOLD-1796136242465",
+      "dedupe_key": "agent_run_input:probe:d2x-D2Q-HOLD-1796136242465",
+      "turn_id": "f535fd77-8c87-4695-86ca-e5a1ef0310a5",
+      "state": "forwarded",
+      "content": "HOLD_TURN keep working. Marker D2Q-HOLD",
+      "sender_type": "user",
+      "sender_peer_node": null,
+      "file_attachments": [],
+      "accepted_at": "2026-12-01T14:44:02.872Z"
+     },
+     {
+      "sequence": 3,
+      "message_id": "d2x-D2Q-ALPHA-1796136243672",
+      "dedupe_key": "agent_run_input:probe:d2x-D2Q-ALPHA-1796136243672",
+      "turn_id": null,
+      "state": "queued",
+      "content": "From the owner of node \"alpha-node\":\n\nqueued from a second alpha window D2Q-ALPH",
+      "sender_type": "user",
+      "sender_peer_node": "alpha-node",
+      "file_attachments": [],
+      "accepted_at": "2026-12-01T14:44:04.079Z"
+     },
+     {
+      "sequence": 4,
+      "message_id": "d2x-D2Q-BETA-1796136244876",
+      "dedupe_key": "agent_run_input:probe:d2x-D2Q-BETA-1796136244876",
+      "turn_id": null,
+      "state": "queued",
+      "content": "Beta owner queued note D2Q-BETA",
+      "sender_type": "user",
+      "sender_peer_node": null,
+      "file_attachments": [],
+      "accepted_at": "2026-12-01T14:44:05.281Z"
+     }
+    ],
+    "recoverableBlock": null
+   }
+  }
+ ],
+ "alphaPeer": [
+  {
+   "type": "CONNECTED"
+  },
+  {
+   "type": "AGENT_STATUS"
+  },
+  {
+   "type": "AGENT_STREAM_SNAPSHOT",
+   "input_state": "absent"
+  }
+ ]
+}

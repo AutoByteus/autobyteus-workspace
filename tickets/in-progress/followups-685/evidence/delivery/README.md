@@ -113,3 +113,31 @@ Not run, with the reason:
 - the desktop packaging of the fresh-start build (API/E2E's `API-D01` covers the tree);
 - a rendered background-task notice (it needs a live Claude background task);
 - Round D2.
+
+---
+
+# Delivery evidence — Round D2, round DR-005
+
+Checks the Delivery Engineer ran for Round D2 on the delivery branch: the ticket branch up to `863bc94abd` (code, handoff and the implementer's doc edit, with the Solution Designer's design commits before it), `origin/personal` `ac389c4c3a` merged in as `0b2f72693e` (one conflict, the header comment of `mobile-shell-probe.mjs`, resolved keeping every side's lines), and API/E2E's commit applied as `c51e505802` (the ticket branch's `b35ca9c69b`; one more conflict in the same header, resolved the same way), in a **separate delivery worktree** (`followups-685-delivery-d2`). Round E's design commit and Round E's uncommitted work are **not** part of this delivery. macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round D2 evidence is in `../api-e2e/` (`API-E01` to `API-E04`), the implementation's in `../implementation/` (`IMP-D2-01` to `IMP-D2-05`).
+
+Under the PM's machine-load rule every heavy run started at a 1-minute load below 40, one at a time, `--maxWorkers=2`; each log records the load at its start and the seconds it waited.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-E01-typecheck-guards.log` | install, both typechecks after the merge, the web guards and the localization literal audit | `pnpm install --frozen-lockfile --offline`; both `typecheck`; the three guards | at baseline (`969 in 298`, `85 in 35`, production 0); `Passed` ×3 (zero unresolved audit findings) |
+| `DEL-E02-web-whole-summary.log` | the whole web suite on the merged tree (the full log is not kept); it holds the three D2 spec files and the mobile-shell case-ID guard spec, which checks the merged probe file's case IDs | `pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2` | `Test Files 837 passed (837)`, `Tests 6529 passed \| 2 skipped (6531)`, `exit 0` |
+
+What delivery opened itself (not only the report's summary):
+
+- **The specs** (`../api-e2e/API-E01-specs/`): `35 passed` on the branch; with `UserMessage.vue`, `AgentConversationFeed.vue`, `AgentEventMonitor.vue` and `EventMonitorLatestRow.vue` at `9703e726de` `6 failed`, named: three D2 cases of the event monitor's message-sender spec ("a run another node runs: the message it marks is the person's own…", "a pending entry with `sender_peer_node` is "You"…", "in Chinese: the run's node's owner is named with the existing text") and three peer-run `UserMessage` cases (marked, unmarked, a blank mark).
+- **The rendered probe** (`../api-e2e/API-E02-probe/`): `MSP-124`, `MSP-685-2`, `MSP-685-3` pass (`probe-3.txt`, `probe-3-cases.json`); `probe-red.txt` with D2 undone and the phone bundle rebuilt. I looked at `MSP-685-3-queued.png` (alpha's second-window message "You" with alpha's picture and "Queued"; beta's owner's "Owner of node beta-node" with the icon and "Queued") and `run2-MSP-685-3-queued-reloaded.png` (after a reload: the held turn, no queued rows).
+- **OBS-D2-1** (`OBS-D2-1-snapshot-frames.json`): beta's `/ws/agent` snapshot carries `input_state` with the held entry (`forwarded`) and the queued entries; alpha's `/ws/peer-run` snapshot of the same run carries none. Recorded as FU-D2-1.
+- **RC-35** (`../api-e2e/API-E03-rc35/rc35.txt`): the whole file `62 passed (62)`, RC-35 among them; alone, RC-35 `1 failed | 61 skipped` with "Remote collaboration is turned off on this node, so nothing was sent to another node."
+- **The code**: `git show --stat 863bc94abd` lists the four components, two specs, `agent_management.md`, the probe cases and the ticket's own documents; none is a build input or a rule file.
+
+Not run, with the reason:
+
+- the probes on the merged tree: API/E2E ran them on `863bc94abd`; what the merge added since is not exercised by the peer-run cases, and the probe file's hooks of every round are present and pass the case-ID guard;
+- the server suites and RC-35 (no server code changed in D2; API/E2E ran the whole RC file, 62 of 62);
+- the fresh-start build and the demo build (no build input and no GraphQL document among D2's files);
+- Round E.

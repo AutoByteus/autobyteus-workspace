@@ -209,3 +209,54 @@
 - Result: `Pass`
 - Next delivery action: the Round D1 sections of the handoff summary, the release/deployment report and the revision record, then finalization.
 - Notes: Round D2's delivery appends `DR-005`.
+
+---
+
+# Docs Sync Report — Round D2
+
+## Scope
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This section covers **Round D2** (viewing a run that another node holds: who wrote each person message; 677 FU-002): a web-only label rule. Round E (the Solution Designer's design `0dbe78f161` and the implementer's uncommitted work in the shared worktree) is a later round and is **not** in this delivery.
+- Trigger: API/E2E's handoff, `API-REV-D2` `Pass` (95 %), Round D2, direct route (`task_size` Small, `architectural_risk` `Low`; the review documents are `N/A — not applicable`). Implementation `IR-D2` (code and handoff `863bc94abd`), API/E2E's commit `b35ca9c69b` (a report, its evidence and the probe case MSP-685-3).
+- Bootstrap base reference: `origin/personal` `373d9e42cd` (the ticket branch merged it before Round C's handoff).
+- Integrated base reference used for docs sync: `origin/personal` `ac389c4c3a` (Rounds B, C and D1's merges and records, and autobyteus-688 Part A); merged into the delivery branch as `0b2f72693e`, one conflict in the header comment of `mobile-shell-probe.mjs`, resolved by keeping every side's lines.
+- Post-integration verification reference: `evidence/delivery/` (`DEL-E01`, `DEL-E02`).
+
+## Why Docs Were Updated
+
+- Summary: Round D2 changes a rule that `agent_management.md` stated the old way ("for a run another node runs … it gives null: the messages there are that node's person's, so they show the icon"; "in a run another node runs the marks are that node's, so its rows show as before (`peerRun`)"). The implementer rewrote both passages in the same commit as the code; delivery checked them against the code and kept them. It found no other long-lived doc that names the old behavior.
+- Why this should live in long-lived project docs: a later change to who may post into or read a peer's run (the server's `admitsOwner`) must change the label rule with it. The doc states the rule and that dependence.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/agent_management.md` (the person-picture and "Only the person's own messages show the picture and "You"" items) | The ticket's own rewrite; they describe the avatar and the label rule | `No change` (the ticket's own edit, kept) | Read against `UserMessage.vue` (`otherOwnerNode`: in a run another node runs, a message that node marks with a peer owner is this node's person's, "You" with the picture; an unmarked one is that node's owner's, "Owner of node <name>" with the icon), `AgentConversationFeed.vue`, `AgentEventMonitor.vue` and `EventMonitorLatestRow.vue` (`peerRunNode`, from `remoteRunFileNode`). It states the server invariant (`admitsOwner`, proven by RC-35) and that the rule must change with it |
+| `autobyteus-web/docs/agent_execution_architecture.md`, `agent_artifacts.md`, the server's `agent_websocket_streaming_protocol.md`, `agent_team_execution.md`, `collaboration_model.md` (the remaining `peerRun` and `/ws/peer-run` mentions) | A search for the old `peerRun` prop and for peer-run behavior | `No change` | They use `peerRun` as the browse subject or `/ws/peer-run` as a route, not the removed boolean prop |
+| `docs/design-cases.md` (case 36, the Solution Designer's) | Included in this delivery as part of Round D2's design commit `0c2eef3293` | `No change` by delivery | The Solution Designer wrote case 36 ("A stored field for a case the access rules make impossible": SR-009's stored field and cross-node marking for a case `admitsOwner` makes impossible, replaced by SR-010's web rule). I read it against the code and the requirements and did not edit it. Whether the PM's rule on project rule files covers a design case is not mine to decide: it is flagged in the release/deployment report and the terminal message, and the case is one hunk that can be reverted alone |
+| `TESTING.md`, `DESIGN.md`, `RELEASE.md`, `AGENTS.md` (project rule files) | The skill's list of project documents | `No change` (PM rule: not changed without the founder, the ticket is not about them) | Round D2 changes none of them |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| (the ticket's own edit, kept) `autobyteus-web/docs/agent_management.md` | Behavior | The label rule for a run another node holds, its server basis and its caveat | REQ-D2 (677 FU-002) |
+| (delivery) none | | | |
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| Who wrote a message in a peer's run | Only the node whose delegation started a run can post an owner message into it or read it, so from that node a message the run's node marks with a peer owner was written by this node's person and an unmarked one by the run's node's owner; the label rule depends on `admitsOwner` | `design-spec.md` (Round D2), `solution-revision-record.md` (SR-009 withdrawn, SR-010), `evidence/implementation/IMP-D2-*` | `autobyteus-web/docs/agent_management.md` (kept); `docs/design-cases.md` case 36 (the lesson of the withdrawn design) |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| The boolean `peerRun` prop of `UserMessage`, the feed and the event monitor (a peer run's messages all showed the icon, and 677's marks were ignored there) | `peerRunNode` (the node that runs the run, from `remoteRunFileNode`) and the rule in `UserMessage.vue` | `agent_management.md` |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: the Round D2 sections of the handoff summary, the release/deployment report and the revision record, then finalization.
+- Notes: Round E's delivery appends `DR-006`.

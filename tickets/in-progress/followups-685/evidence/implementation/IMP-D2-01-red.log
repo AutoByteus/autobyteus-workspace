@@ -1,0 +1,185 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentRunStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 ~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web
+
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentRunStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts (3 tests) 54ms
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (4 tests | 3 failed) 82ms
+   ✓ who wrote each message (autobyteus-677) > a run of this node: the packet is a "New task" notice; the peer owner is named with the icon; only the person's own shows "You" and the picture 42ms
+   × who wrote each message (autobyteus-677) > a run another node runs (685 D2): the message it marks is the person's own, "You" with the picture; an unmarked one is that node's owner's, with the icon 17ms
+     → expected [ { speaker: 'You', …(2) }, …(1) ] to deeply equal [ { speaker: 'You', …(2) }, { …(3) } ]
+   × who wrote each message (autobyteus-677) > a run another node runs (685 D2): a pending entry with `sender_peer_node` is "You"; one without is that node's owner's 9ms
+     → expected [ { speaker: 'You', …(2) }, …(1) ] to deeply equal [ { speaker: 'You', …(2) }, { …(3) } ]
+   × who wrote each message (autobyteus-677) > a run another node runs, in Chinese: the run's node's owner is named with the existing text 12ms
+     → expected [ 'You', 'You' ] to deeply equal [ 'You', '节点 studio 的所有者' ]
+stderr | components/conversation/__tests__/UserMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/conversation/__tests__/UserMessage.spec.ts (12 tests | 3 failed) 86ms
+   ✓ UserMessage > a run of this node, unmarked 15ms
+   ✓ UserMessage > a run of this node, marked 4ms
+   × UserMessage > a peer run, marked (this node's owner wrote it) 13ms
+     → expected 'Owner of node alpha-as-studio-names-it' to be 'You' // Object.is equality
+   × UserMessage > a peer run, unmarked (the run's node's owner wrote it) 3ms
+     → expected 'You' to be 'Owner of node studio' // Object.is equality
+   × UserMessage > a peer run, a blank mark (unmarked) 11ms
+     → expected 'You' to be 'Owner of node studio' // Object.is equality
+   ✓ UserMessage > projects held and queued status without replacing content or retaining a stale badge 9ms
+   ✓ UserMessage > renders uploaded image attachments as thumbnails, routes thumbnail clicks into the file viewer, and falls back to a chip on preview failure 8ms
+   ✓ UserMessage > renders unsupported local-file metadata as a non-interactive label chip 5ms
+   ✓ UserMessage > renders skill tags as chips with the exact sent text in the tooltip and shows only the user text 9ms
+   ✓ UserMessage > renders a tags-only message as chips without an empty text block 3ms
+   ✓ UserMessage > renders plain messages unchanged 2ms
+   ✓ UserMessage > shapes a message with a very long unbroken run cheaply, and leaves prose as it is (autobyteus-358 DS-007) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/conversation/__tests__/UserMessage.spec.ts > UserMessage > a peer run, marked (this node's owner wrote it)
+AssertionError: expected 'Owner of node alpha-as-studio-names-it' to be 'You' // Object.is equality
+
+Expected: [32m"You"[39m
+Received: [31m"Owner of node alpha-as-studio-names-it"[39m
+
+ ❯ components/conversation/__tests__/UserMessage.spec.ts:60:35
+     58|     });
+     59|     const avatar = wrapper.findComponent({ name: 'PersonAvatar' });
+     60|     expect(avatar.props('label')).toBe(name);
+       |                                   ^
+     61|     expect(avatar.props('avatarUrl')).toBe(avatarUrl);
+     62|     expect(avatar.attributes('data-peer-owner-node')).toBe(ownerAttr ?…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  components/conversation/__tests__/UserMessage.spec.ts > UserMessage > a peer run, unmarked (the run's node's owner wrote it)
+ FAIL  components/conversation/__tests__/UserMessage.spec.ts > UserMessage > a peer run, a blank mark (unmarked)
+AssertionError: expected 'You' to be 'Owner of node studio' // Object.is equality
+
+Expected: [32m"Owner of node studio"[39m
+Received: [31m"You"[39m
+
+ ❯ components/conversation/__tests__/UserMessage.spec.ts:60:35
+     58|     });
+     59|     const avatar = wrapper.findComponent({ name: 'PersonAvatar' });
+     60|     expect(avatar.props('label')).toBe(name);
+       |                                   ^
+     61|     expect(avatar.props('avatarUrl')).toBe(avatarUrl);
+     62|     expect(avatar.attributes('data-peer-owner-node')).toBe(ownerAttr ?…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts > who wrote each message (autobyteus-677) > a run another node runs (685 D2): the message it marks is the person's own, "You" with the picture; an unmarked one is that node's owner's, with the icon
+AssertionError: expected [ { speaker: 'You', …(2) }, …(1) ] to deeply equal [ { speaker: 'You', …(2) }, { …(3) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "avatar": "picture",[39m
+[31m+     "avatar": "fallback",[39m
+[2m      "label": "You",[22m
+[2m      "speaker": "You",[22m
+[2m    },[22m
+[2m    {[22m
+[2m      "avatar": "fallback",[22m
+[32m-     "label": "Owner of node studio",[39m
+[32m-     "speaker": "Owner of node studio",[39m
+[31m+     "label": "You",[39m
+[31m+     "speaker": "You",[39m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts:106:31
+    104|   it('a run another node runs (685 D2): the message it marks is the pe…
+    105|     const wrapper = await mountRunView('remote-B', peerConversation());
+    106|     expect(userRows(wrapper)).toEqual([
+       |                               ^
+    107|       { speaker: 'You', avatar: 'picture', label: 'You' },
+    108|       { speaker: 'Owner of node studio', avatar: 'fallback', label: 'O…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts > who wrote each message (autobyteus-677) > a run another node runs (685 D2): a pending entry with `sender_peer_node` is "You"; one without is that node's owner's
+AssertionError: expected [ { speaker: 'You', …(2) }, …(1) ] to deeply equal [ { speaker: 'You', …(2) }, { …(3) } ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    {[22m
+[32m-     "avatar": "picture",[39m
+[31m+     "avatar": "fallback",[39m
+[2m      "label": "You",[22m
+[2m      "speaker": "You",[22m
+[2m    },[22m
+[2m    {[22m
+[2m      "avatar": "fallback",[22m
+[32m-     "label": "Owner of node studio",[39m
+[32m-     "speaker": "Owner of node studio",[39m
+[31m+     "label": "You",[39m
+[31m+     "speaker": "You",[39m
+[2m    },[22m
+[2m  ][22m
+
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts:126:31
+    124|       .toEqual([['m-mine', 'queued', 'alpha-as-studio-names-it'], ['m-…
+    125|     const wrapper = await mountRunView('remote-B', conversation);
+    126|     expect(userRows(wrapper)).toEqual([
+       |                               ^
+    127|       { speaker: 'You', avatar: 'picture', label: 'You' },
+    128|       { speaker: 'Owner of node studio', avatar: 'fallback', label: 'O…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts > who wrote each message (autobyteus-677) > a run another node runs, in Chinese: the run's node's owner is named with the existing text
+AssertionError: expected [ 'You', 'You' ] to deeply equal [ 'You', '节点 studio 的所有者' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "You",[22m
+[32m-   "节点 studio 的所有者",[39m
+[31m+   "You",[39m
+[2m  ][22m
+
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts:135:57
+    133|     await localizationRuntime.setPreference('zh-CN');
+    134|     const wrapper = await mountRunView('remote-B', peerConversation());
+    135|     expect(userRows(wrapper).map((row) => row.speaker)).toEqual(['You'…
+       |                                                         ^
+    136|   });
+    137| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  6 failed | 13 passed (19)
+   Start at  14:37:52
+   Duration  12.88s (transform 4.68s, setup 18.53s, collect 1.40s, tests 222ms, environment 674ms, prepare 511ms)
+

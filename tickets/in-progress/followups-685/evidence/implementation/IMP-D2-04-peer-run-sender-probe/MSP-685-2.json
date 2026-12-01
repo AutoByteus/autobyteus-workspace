@@ -1,0 +1,240 @@
+{
+  "result": "Pass",
+  "seconds": 73.5,
+  "run": "publisher_f564b7ff756a44a0ad8037332a9f28de",
+  "peerName": "beta-node",
+  "alphaPicture": "/rest/files/images/de75ee68-9ae2-48e5-acfa-58312bd8696d.png",
+  "betaPicture": "/rest/files/images/110e17be-fc00-4865-9a28-aaf352e25e8d.png",
+  "phoneLive": {
+    "judged": [
+      {
+        "marker": "D2-BETA-1",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-1"
+        }
+      },
+      {
+        "marker": "D2-ALPHA-PHONE",
+        "by": "alpha",
+        "ok": true,
+        "row": {
+          "label": "You",
+          "state": "picture",
+          "drawn": true,
+          "src": "blob:http://192.168.77.10:63110/ffc1475f-0118-46fe-b85a-6dbdc4ad0930",
+          "icon": false,
+          "text": "YouYouFrom the owner of node \"alpha-node\": status from the phone D2-ALPHA-PHONE"
+        }
+      },
+      {
+        "marker": "D2-BETA-2",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-2"
+        }
+      }
+    ],
+    "rows": 4
+  },
+  "phoneReloaded": {
+    "judged": [
+      {
+        "marker": "D2-BETA-1",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-1"
+        }
+      },
+      {
+        "marker": "D2-ALPHA-PHONE",
+        "by": "alpha",
+        "ok": true,
+        "row": {
+          "label": "You",
+          "state": "picture",
+          "drawn": true,
+          "src": "blob:http://192.168.77.10:63110/d7558fa3-2b73-467a-ab0a-42ab93d71514",
+          "icon": false,
+          "text": "YouYouFrom the owner of node \"alpha-node\": status from the phone D2-ALPHA-PHONE"
+        }
+      },
+      {
+        "marker": "D2-BETA-2",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-2"
+        }
+      }
+    ],
+    "rows": 4
+  },
+  "deskLive": {
+    "judged": [
+      {
+        "marker": "D2-BETA-1",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-1"
+        }
+      },
+      {
+        "marker": "D2-ALPHA-PHONE",
+        "by": "alpha",
+        "ok": true,
+        "row": {
+          "label": "You",
+          "state": "picture",
+          "drawn": true,
+          "src": "http://127.0.0.1:63110/rest/files/images/de75ee68-9ae2-48e5-acfa-58312bd8696d.png",
+          "icon": false,
+          "text": "YouYouFrom the owner of node \"alpha-node\": status from the phone D2-ALPHA-PHONE"
+        }
+      },
+      {
+        "marker": "D2-BETA-2",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-2"
+        }
+      },
+      {
+        "marker": "D2-ALPHA-DESK",
+        "by": "alpha",
+        "ok": true,
+        "row": {
+          "label": "You",
+          "state": "picture",
+          "drawn": true,
+          "src": "http://127.0.0.1:63110/rest/files/images/de75ee68-9ae2-48e5-acfa-58312bd8696d.png",
+          "icon": false,
+          "text": "YouYouFrom the owner of node \"alpha-node\": status from the desktop D2-ALPHA-DESK"
+        }
+      },
+      {
+        "marker": "D2-BETA-3",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-3"
+        }
+      }
+    ],
+    "rows": 6
+  },
+  "deskReloaded": {
+    "judged": [
+      {
+        "marker": "D2-BETA-1",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-1"
+        }
+      },
+      {
+        "marker": "D2-ALPHA-PHONE",
+        "by": "alpha",
+        "ok": true,
+        "row": {
+          "label": "You",
+          "state": "picture",
+          "drawn": true,
+          "src": "http://127.0.0.1:63110/rest/files/images/de75ee68-9ae2-48e5-acfa-58312bd8696d.png",
+          "icon": false,
+          "text": "YouYouFrom the owner of node \"alpha-node\": status from the phone D2-ALPHA-PHONE"
+        }
+      },
+      {
+        "marker": "D2-BETA-2",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-2"
+        }
+      },
+      {
+        "marker": "D2-ALPHA-DESK",
+        "by": "alpha",
+        "ok": true,
+        "row": {
+          "label": "You",
+          "state": "picture",
+          "drawn": true,
+          "src": "http://127.0.0.1:63110/rest/files/images/de75ee68-9ae2-48e5-acfa-58312bd8696d.png",
+          "icon": false,
+          "text": "YouYouFrom the owner of node \"alpha-node\": status from the desktop D2-ALPHA-DESK"
+        }
+      },
+      {
+        "marker": "D2-BETA-3",
+        "by": "beta",
+        "ok": true,
+        "row": {
+          "label": "Owner of node beta-node",
+          "state": "fallback",
+          "drawn": false,
+          "src": null,
+          "icon": true,
+          "text": "Owner of node beta-nodeOwner of node beta-nodeBeta owner note D2-BETA-3"
+        }
+      }
+    ],
+    "rows": 6
+  },
+  "pictureRequests": [
+    "/rest/files/images/de75ee68-9ae2-48e5-acfa-58312bd8696d.png"
+  ],
+  "betaPictureRequested": false
+}

@@ -1,0 +1,60 @@
+{
+  "result": "Pass",
+  "seconds": 4.2,
+  "alphaPicture": "/rest/files/images/794dbc96-8dfb-461b-a1ae-dcd575dda395.png",
+  "betaPicture": "/rest/files/images/a2af7de7-b752-4682-8f12-3e5e624b37a9.png",
+  "ownRun": [
+    {
+      "state": "picture",
+      "label": "You",
+      "src": "blob:http://192.168.77.10:63110/0a521291-2d93-4be5-940c-07f1baaa30dd",
+      "drawn": true,
+      "icon": false
+    },
+    {
+      "state": "picture",
+      "label": "You",
+      "src": "blob:http://192.168.77.10:63110/0a521291-2d93-4be5-940c-07f1baaa30dd",
+      "drawn": true,
+      "icon": false
+    },
+    {
+      "state": "picture",
+      "label": "You",
+      "src": "blob:http://192.168.77.10:63110/0a521291-2d93-4be5-940c-07f1baaa30dd",
+      "drawn": true,
+      "icon": false
+    },
+    {
+      "state": "picture",
+      "label": "You",
+      "src": "blob:http://192.168.77.10:63110/0a521291-2d93-4be5-940c-07f1baaa30dd",
+      "drawn": true,
+      "icon": false
+    },
+    {
+      "state": "picture",
+      "label": "You",
+      "src": "blob:http://192.168.77.10:63110/0a521291-2d93-4be5-940c-07f1baaa30dd",
+      "drawn": true,
+      "icon": false
+    }
+  ],
+  "peerRun": {
+    "key": "agent:project_task_manager_e5969c27535540da912c4677817eeafa/peer_agent:publisher_f564b7ff756a44a0ad8037332a9f28de",
+    "rows": [
+      {
+        "state": "picture",
+        "label": "You",
+        "src": "blob:http://192.168.77.10:63110/0a521291-2d93-4be5-940c-07f1baaa30dd",
+        "drawn": true,
+        "icon": false
+      }
+    ],
+    "messageOnBeta": true
+  },
+  "pictureRequests": [
+    "/rest/files/images/794dbc96-8dfb-461b-a1ae-dcd575dda395.png"
+  ],
+  "betaPictureRequested": false
+}
