@@ -104,3 +104,55 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round B changes no behavior a user sees outside deleting an Org's history (so there is no `release-notes.md`).
+
+---
+
+# Handoff Summary — Round C
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round C**: four small web items. Round D1 (notices on earlier trace pages) is later; its code is already on the ticket branch (`da270178b0`) and was deliberately **not** delivered here. The ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Small–Medium`, `architectural_risk: Low`; route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-C1` `Pass`, confidence 95 %.
+- Current Status: `Round C verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round C is the ticket branch `codex/followups-685` up to `7655314faf` (code `1e65bd1989`, handoff `700ed967d8`, DEC-C2 `dcc2d33854`), plus API/E2E's report commit `3a90f79594` (applied to the delivery branch as `bc9e6fa451`). `origin/personal` was `aa6427ed70` at delivery (Round B's merge and record), merged into the delivery branch without conflict.
+- Delivery rounds: `DR-003` (Round C) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (web app only; no server, contract, GraphQL, build-input or migration change):
+  - **C-1, a member tap on a live Team always opens it** (REQ-C1; 654 FU-007): when another caller, such as the history sync that mounts every active Team, mounts the same Team before or while the tap's own open loads, `openTeamRun` now says so with a typed `TeamMountedElsewhereError` (at the start, or while loading). A selecting caller continues once on the mounted Team, as if it had found it mounted, and a non-selecting one ignores it; the open's own hydration is discarded because the mounted context is the one owner. Before, the tap failed silently and needed a second tap. Desktop, mobile selection mode and delegated runs are covered.
+  - **C-2, the Nodes page's add-node band wraps by its own width** (REQ-C2; 654 FU-005): below 48 rem the address and name inputs each take the whole width and the capsule and Add node share the line beneath; from 48 rem one line. It was a window-width grid that left the inputs slivers at the smallest window and the largest Display size.
+  - **C-3, a Projects Refresh error stays until a read of the Task list succeeds** (REQ-C3; 654 FU-002): a read in flight no longer clears a loaded list's error or replaces its status with a loading state (DEC-C1, SR-008), so a background re-read cannot hide a failed Refresh. During "Try again" the Refresh button's pending state is the feedback.
+  - **C-4, the stop and send probes' frame capture also keeps `ROOT_EXECUTION_EVENT` frames** (REQ-C4; 684 FU-01): by type and event kind only, never content, so a stalled run's evidence shows whether live frames arrived.
+- Docs synced (`docs-sync-report.md`): delivery updated `projects.md` (the Refresh error) and `settings.md` (the add band); no project rule file was changed (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round C acceptance criterion (AC-C1 to AC-C4) is directly proven, with the two load clauses covered by the Solution Designer's evidence decision below; nothing needs the user's check.
+- **Accepted unverified risk, `DEC-C2`** (Solution Designer, 2026-12-01, requested by API/E2E, after the PM's machine-load rule forbade a load of about 100): AC-C1's "MSP-105 passes under load (about 100)" is **not run** (the 9 deterministic specs force both race points, red on the base and green on the change, and MSP-105 passes at load 40 or less; remaining risk stated as low), and AC-C3's load clause rests on the implementer's recorded run at load 166 to 335 (IMP-C3-05, made before the rule) plus API/E2E's quiet run. I checked that the decision covers exactly these two clauses and nothing else.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - AC-C1, C-3, C-4 specs (`API-C01-specs/`): the seven spec files pass 148 of 148; with the seven product and fixture files reverted to `1e65bd1989^` (the new error module kept) 13 fail: C-1's nine (both race points, desktop, mobile, at start, a rejected inspection, a Team-only link, delegated runs, the history sync), C-3's three, C-4's one;
+  - AC-C2 (`API-C03-add-node-form/`, `NP-C2-facts.json`): the whole nodes probe 15 of 15; I looked at the smallest window, Extra Large, zh-CN, before (`../implementation/IMP-C2-01-add-node-form-before/`, slivers) and after (both inputs full width and readable, the capsule and Add node on one line); the first one-line width is 1420 px (48.25 rem), placeholders whole, in both languages;
+  - AC-C3 (`API-C04-projects-probe/`): the projects probe 17 of 17, PT-E2E-008 `backgroundTaskReadsInWindow: 0`, the prior rows retained;
+  - AC-C4 (`API-C06-phone/`, `API-C05-stop-probe/`): MSP-82's wire log has 160 `ROOT_EXECUTION_EVENT` entries each holding only `{at, dir, link, url, type, eventKind}`, no content (taken with a temporary dump that API/E2E reverted and `cmp`-checked); MSP-82 and MSP-105 pass; the desktop stop probe passes 8 of 8;
+  - the first desktop stop-probe run failed SGD-06 (b): the probe reads the button once at a fixed 300 ms and the reconnect finished at 263 ms; the product's sequence was right, C-4 was not involved (0 `ROOT_EXECUTION_EVENT` on those sockets), SGD-06 then passed 3 of 3 alone and the next whole run 8 of 8: classified as a probe timing race (FU-C1).
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-C01`, `DEL-C02`), under the PM's machine-load rule (every heavy run at load 40 or less, `--maxWorkers=2`):
+  - the web typecheck at baseline (85 in 35 files, production errors 0); `guard:web-boundary`, `guard:localization-boundary` and `audit:localization-literals` passed (zero unresolved findings);
+  - the whole web suite: `Test Files 836 passed (836)`, `Tests 6515 passed | 2 skipped (6517)`, the same counts as API/E2E's, with the Round C specs among them.
+- Not tested here: the web probes on the merged tree (API/E2E ran them on `700ed967d8` with the same beta.6 base; the only content added since is Round B's server test code and one service, which no web probe exercises); the "about 100" load clauses (DEC-C2); a physical phone; Round D1.
+
+## Residual Risks For The User
+
+- Web changes only. The Team-open race fix changes what a tap does when the Team is already mounted (it selects that Team instead of failing); the Refresh error now stays until a read succeeds; the add-node band's layout changes at narrow widths. Reverting the merge restores each; nothing stored is touched.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4 and FU-B1 (already in Round E), and
+- **FU-C1 (test, not urgent, API/E2E's OBS-C1):** the desktop stop probe's SGD-06 (b) reads the Stop button once at a fixed 300 ms and fails when the reconnect finishes first, although the product's sequence was right (`stop-generation-probe.mjs` line 358). Observe the button from the click on instead.
+- Round C **resolves** 654's FU-002, FU-005 and FU-007 and 684's FU-01.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round C's changes are small presentation and race fixes; no `release-notes.md` was written.
