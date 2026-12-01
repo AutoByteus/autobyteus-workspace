@@ -1,0 +1,123 @@
+SD684 attach release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 live=false
+SD684 attach docs_review_team_66ce51ec8885450cb8b493d5d03e1b56 live=true
+SD684 attach docs_review_team_2a8de7176be2445786e0284e0388c498 live=true
+SD684 attach release_notes_writer_92ae95e8b2574d75915bfd608935db76 live=false
+SD684 session follow run=true recompose=false mode=undefined
+SD684 session show base=0 active=true
+SD684 liveness release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 started=true
+SD684 attach release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 live=true
+SD684 unit subscribe release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 activeRun=false
+SD684 session got composition_changed seq=1 open=true
+SD684 session switchMode restoring=0
+SD684 session follow run=true recompose=true mode=live
+SD684 org post to release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5: "Plan the delivery. Marker ORG-PLANNER."
+SD684 session show base=1 active=true
+SD684 unit attach run release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 same=false
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=2 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=3 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=4 open=true
+SD684 org posted release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 kind=posted
+SD684 session got agent_presentation seq=5 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=6 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 TURN_STARTED -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=7 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=8 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=9 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=10 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=11 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 SEGMENT_START -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=12 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=13 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 SEGMENT_CONTENT -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=14 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=15 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 SEGMENT_END -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=16 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 TURN_COMPLETED -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=17 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=18 open=true
+SD684 unit event release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 known=true
+SD684 session got agent_presentation seq=19 open=true
+SD684 attach release_notes_writer_187e4c1296214f0e879487824b54de1b live=false
+SD684 attach docs_review_team_c16e029713c74898a9e0fa100ffd59cf live=true
+SD684 session follow run=true recompose=false mode=undefined
+SD684 session show base=0 active=true
+SD684 liveness release_notes_writer_187e4c1296214f0e879487824b54de1b started=true
+SD684 attach release_notes_writer_187e4c1296214f0e879487824b54de1b live=true
+SD684 unit subscribe release_notes_writer_187e4c1296214f0e879487824b54de1b activeRun=false
+SD684 session got composition_changed seq=1 open=true
+SD684 session switchMode restoring=0
+SD684 session follow run=true recompose=true mode=live
+SD684 org post to release_notes_writer_187e4c1296214f0e879487824b54de1b: "HOLD_TURN MSP-82-org-member-start"
+SD684 session show base=1 active=true
+SD684 unit attach run release_notes_writer_187e4c1296214f0e879487824b54de1b same=false
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=2 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=3 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=4 open=true
+SD684 org posted release_notes_writer_187e4c1296214f0e879487824b54de1b kind=posted
+SD684 session got agent_presentation seq=5 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=6 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b TURN_STARTED -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=7 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=8 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_INPUT_STATE -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=9 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=10 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b AGENT_STATUS -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=11 open=true
+SD684 unit event release_notes_writer_187e4c1296214f0e879487824b54de1b TOOL_EXECUTION_STARTED -> publish
+SD684 relay presentation release_notes_writer_187e4c1296214f0e879487824b54de1b known=true
+SD684 session got agent_presentation seq=12 open=true
+SD684 liveness release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 started=true
+SD684 attach release_notes_writer_4fb2d9c33a2840389d00d3c1539fb7c5 live=false
+SD684 liveness docs_review_team_66ce51ec8885450cb8b493d5d03e1b56 started=true
+SD684 attach docs_review_team_66ce51ec8885450cb8b493d5d03e1b56 live=false
+SD684 liveness docs_review_team_2a8de7176be2445786e0284e0388c498 started=true
+SD684 attach docs_review_team_2a8de7176be2445786e0284e0388c498 live=false
+SD684 liveness release_notes_writer_187e4c1296214f0e879487824b54de1b started=true
+SD684 attach release_notes_writer_187e4c1296214f0e879487824b54de1b live=false
+SD684 liveness docs_review_team_c16e029713c74898a9e0fa100ffd59cf started=true
+SD684 attach docs_review_team_c16e029713c74898a9e0fa100ffd59cf live=false

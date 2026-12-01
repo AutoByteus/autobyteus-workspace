@@ -1,0 +1,4 @@
+[mobile-shell] MSP-82 …
+[mobile-shell] MSP-82 Fail: The message "MSP-82-org-member-start" did not start a turn (a lost send)
+mobile-shell probe: Fail
+probe exit=1
