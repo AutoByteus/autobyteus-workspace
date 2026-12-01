@@ -52,3 +52,19 @@
 | AC-B1 | B1 | The five journeys pass on the branch. Each changed expectation cites the Collaboration Model section that defines it. The causes of `collaboration-contract-stories` §5.3, `ad-hoc-task-delegation` (it timed out waiting for its own ad-hoc Tasks to be deleted) and EXC-E2E-003 are written down | Run logs; the ticket's trace notes |
 | AC-B2 | B2 | With `AUTOBYTEUS_TEST_VAULT` and `RUN_CLAUDE_E2E=1`, the three suites run and pass (or are retired, with the reason). Nothing appears in or changes in the user's `~/.claude`: check its listing and modification times before and after. Without the gate they skip | Run logs; the `~/.claude` check |
 | AC-B3 | all | No product code changes in Round B, unless REQ-B1 finds a product defect; that is reported, not fixed here | Diff |
+
+## Requirements: Round C (web; SR-003, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-C1 | A tap on a member of a live Team opens that member even when another caller, such as the history sync that mounts every active Team, mounts the same Team before or while the tap's own open loads. It never fails silently and never needs a second tap | 654 FU-007 |
+| REQ-C2 | The Nodes page's add-node form keeps usable inputs at every window size, Display size and language. Below a **card width** (not a window width) it wraps: the address and name inputs full width, the switch and the Add button on their own line | 654 FU-005 |
+| REQ-C3 | A Refresh error on the Projects board stays until a read of the Task list succeeds, whether from "Try again" or from a background re-read. It is never dismissed by time. The probe proves "no time-based dismissal" without a background success interfering | 654 FU-002 |
+
+## Acceptance Criteria: Round C
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-C1 | C1 | A spec where the history sync's mount commits during a member tap's load: the tap ends committed, with that member focused and selected, on desktop and in mobile selection mode. The same holds when the mount commits between the caller's "mounted?" check and `openTeamRun`'s own check. The phone probe MSP-105 passes under load (about 100) | Specs; the probe at load |
+| AC-C2 | C2 | Rendered screenshots of the add-node form at the smallest window and the largest Display size, in en and zh-CN, before and after: the inputs are readable and full width, with no overflow. A wide window keeps the one-line layout | Probe screenshots |
+| AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window and passes quiet and under load (about 400). It records the number of `projectTasks(` reads during the window, which names the background re-read as the cause. A spec shows a successful background re-read clears the error | Probe logs; a spec |

@@ -4,7 +4,7 @@
 
 - Requirements: `requirements-doc.md` SR-001, Round A (`Approved`).
 - Evidence: `investigation-notes.md`. Every item was verified present on `b835c56f5c`.
-- Round B: SR-002 (below). Rounds C and D are designed in later solution revisions.
+- Round B: SR-002. Round C: SR-003. Round D is designed in a later solution revision.
 
 ## Round A: test code only
 
@@ -97,3 +97,55 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
 - **Not changed:**
   - product code;
   - **project rule files** (TESTING.md, DESIGN.md, RELEASE.md and the like) without the founder's agreement. This is the PM's rule of 2026-12-01; record a lesson for them in the handoff instead.
+
+## Round C: web (SR-003)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Small–Medium**. It touches one open path, one form and one probe case, with specs.
+- `architectural_risk`: **Low**. It stays within existing owners, with no store, wire or data change.
+- Route: **direct**. It follows Round B in the same worktree.
+- **Before merging, check for overlap with autobyteus-684.** That ticket covers the Org view's live stream; C-1 touches the web's Team open path.
+
+### Design
+
+**C-1. A Team mounted by another caller (654 FU-007)**
+- **Cause.** `openTeamRun` (`services/runOpen/teamRunOpenCoordinator.ts`) throws when the Team is already mounted (line 46) or became mounted while it loaded (line 61). The history sync mounts every active Team itself (`stores/runHistoryLoadActions.ts:379`, `selectRun: false`). A member tap's open that races it therefore fails, and the phone stays on the list.
+- **Rule.** An open that finds the Team mounted by another caller **continues on the mounted Team**, exactly as if its caller had found it mounted at the start:
+  - for a member: the mounted path `inspectTeamMember(teamRunId, agentRunId, { selectionIntent })`, which `workspaceNavigationService.ts:146` already uses;
+  - for the Team only: select it.
+- **Mechanics.**
+  - `openTeamRun` signals "mounted by another caller" as a **typed outcome or error**, not a message string, in both places.
+  - The selecting callers continue once on the mounted Team under the same selection intent: `openTeamMemberRunFromHistory` (`stores/runHistorySelectionActions.ts`), the Team-only branch of `openWorkspaceExecutionLink`, and `delegatedRunsStore.ts:103`.
+  - The history sync (`selectRun: false`) keeps ignoring it.
+  - Its own loaded hydration is discarded. The mounted context is the one owner.
+- **Specs:** both race points; the member and Team-only cases; desktop and mobile selection modes; a superseded intent still returns `superseded`.
+
+**C-2. The add-node form wraps by card width (654 FU-005)**
+- `components/settings/nodes/AddNodePanel.vue:3` switches its grid at the viewport breakpoint `md:`. Make it a **container** layout, as `NodeRow.vue:170` already does (`@container (min-width: 48rem)` in scoped CSS, with the form as the container).
+- Below the threshold, everything goes in one column: the inputs full width, then the switch and the button on one line.
+- Choose the threshold so the zh-CN labels at Extra Large still fit, and record the measured width.
+- **Screenshots** with synthetic node data, before and after: smallest window × the largest Display size × en and zh-CN, plus one wide window.
+
+**C-3. The Projects Refresh error (654 FU-002)**
+- **Decision DEC-C1:** a successful read of the Task list, from any trigger, clears the Refresh error. The list is current again, and the error would then be false. This is the product's behavior today (`ProjectTaskBoard.vue:16`, `list.error`). The time-based "auto-dismiss" never existed.
+- **Cause of the probe failure (to confirm):** `PT-E2E-008` (`tests/e2e/projects-feature-probe.mjs:529`) removes its failing route right after the error shows. Under heavy load, a background re-read inside the 3.2 s window (a `/ws/projects` reconnect's `connected` frame, or the change feed) then succeeds and clears the error.
+- **Fix the probe:**
+  - keep the failing route through the persistence window;
+  - count the `projectTasks(` reads in that window and record them (`obs`);
+  - remove the route only before "Try again".
+- Add a web spec: a background re-read's success clears `list.error`, and a background re-read's failure keeps it.
+- If the count shows no background read in a failing window, stop and report: the cause is then something else.
+
+### Change Scope
+
+- **Changed:**
+  - `autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts`, `stores/runHistorySelectionActions.ts`, `services/workspace/workspaceNavigationService.ts`, `stores/delegatedRunsStore.ts` (as needed);
+  - `components/settings/nodes/AddNodePanel.vue`;
+  - `tests/e2e/projects-feature-probe.mjs`;
+  - their specs.
+- **Not changed:**
+  - the history sync's behavior;
+  - the Projects store's clearing rule;
+  - stored data and the wire;
+  - project rule files.
