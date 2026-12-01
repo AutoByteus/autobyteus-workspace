@@ -9,6 +9,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) remains 
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (Local Fix; 9.4/10) | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (targeted delta) / IR-002 Local Fix | Fail (CR-001) | Pass (9.5/10) | CR-001 resolved |
 | CRR-003 | `api-e2e-test-review-report.md` | Proportional API/E2E test-code review, round 1 / API-REV-001 Pass | Pass (CRR-002, source review) | Fail (Local Fix, API/E2E) | TR-001, TR-002 |
+| CRR-004 | `api-e2e-test-review-report.md` | Proportional API/E2E test-code review, round 2 / API-REV-002 Pass | Fail (TR-001, TR-002) | Pass | TR-001, TR-002 resolved |
 
 ## Revision Entries
 
@@ -90,3 +91,33 @@ None (first test review).
 - Material score or classification changes: N/A
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: RSK-002, RSK-003. N-1, the forced close and the refusal paths are unit-only, because they are not reachable with real Codex (execution report).
+
+### CRR-004 — Test review round 2: TR-001 and TR-002 resolved
+
+- Canonical review report updated: `tickets/in-progress/codex-client-cleanup-lock/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 2
+- Review scope: `N/A` (test review). Delta `068b5ea5b2..24165c243c`: only the live suite file and the ticket documents changed.
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-002; TR-001, TR-002
+- Relevant solution revision IDs: `SR-003`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`, `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: CRR-003 `Fail`
+- Current authoritative result: `Pass`
+- What changed in the review result and why:
+  - TR-001: the N-1 claim was removed from the header and the helper comment (option (b)). The reason for not moving the check holds: it would end the AE-06 base run before the incident symptom.
+  - TR-002: the busy-command match is limited to the suite's folder (`/proc/<pid>/cwd`), and teardown kills only that set plus its own server's descendants (AE-08).
+- Supported product scenario / material-premise basis changes: None.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| TR-001 | Open (Low) | Resolved | API-REV-002, `24165c243c` | Diff: header and the `expectLostProcessLogged` comment no longer claim N-1; they state it is unit-proven |
+| TR-002 | Open (Low) | Resolved | API-REV-002, `24165c243c` | Diff: `busyCommands(folder)` with a cwd filter at every use; AE-08 foreign `sleep 127` survives; `AE-03-05-live-suite-round2-run.log` 3/3 |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: RSK-002, RSK-003. N-1, the forced close, the refusal, and four of the five log events are unit-only (not reachable with real Codex). Docs sync for `docs/modules/codex_integration.md`.
