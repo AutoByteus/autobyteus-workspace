@@ -39,3 +39,5 @@
 - Validation deviation: the prototype is Step 1's gate, because of machine load (the PM's request, 2026-12-01).
 - Classification: B Large, High; after the founder's approval, independent architecture review.
 - Status: B awaiting the founder's approval of the completed design. A in implementation.
+
+- 2026-12-01, within SR-003: DEC-007, an evidence decision for MSP-688-1 (no runtime switch on the phone case; the switch proven at the integration layer). No requirement or design change.
