@@ -1,0 +1,4 @@
+start 15:55:34 { 26.50 36.32 39.42 }
+end 16:04:58 exit 1
+[mobile-shell] MSP-685-2 Fail: the phone, live: alpha's owner "You" with the picture, beta's owner "Owner of node beta-node" with the icon; the phone, after a reload: the same; the desktop, live: the same; the desktop, after a reload: the same; alpha's picture is read
+[mobile-shell] MSP-685-3 Fail: the peer Team member, live: alpha's owner "You" with the picture, beta's owner "Owner of node beta-node" with the icon; the peer Team member, after a reload: the same; queued: alpha's owner's message "You" with the picture, beta's owner's "Owner of node beta-node", each marked Queued; after a reload while still held: each shown row keeps its writer

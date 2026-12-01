@@ -97,3 +97,15 @@ Round D1 head `3fabaf9827` (code `da270178b0`), Small–Medium / Low, direct. RE
 
 A real background-task notice needs a live Claude background task. The rendered proof is the component-level case above,
 plus the server projection spec.
+
+# API/E2E Coverage Investigation — Round D2
+
+Round D2 head `863bc94abd`, Small / Low, direct, web only. REQ-D2, AC-D2; design SR-010 (D2-1…D2-3, "Tests"). No build
+input changed.
+
+| Item | Existing coverage | Gap | My plan |
+| --- | --- | --- | --- |
+| D2-1 the label rule | `UserMessage.spec` (five cases), `AgentEventMonitor.messageSender.spec` (marked, unmarked, pending entries, zh-CN) | — | red/green with the four Vue files at `9703e726de` |
+| D2-2 rendered | MSP-124, MSP-685-2: the standalone peer run (phone and desktop, live and reload) | the handoff's "Still Required": a **peer Team member** run; the **queued or held** step (D2-2 step 1) | **my durable case MSP-685-3** in `mobile-person-avatar-cases.mjs`. (a) Beta's Studio Team at its coordinator: the phone's message and beta's owner's, live and after a reload. (b) Beta's owner holds the Publisher's turn (`HOLD_TURN`); alpha's owner's message arrives as a second alpha window sends it (`/ws/peer-run`), and beta's owner writes too; both must show "Queued" with their writers. Red/green with D2 undone |
+| AC-D2 RC-35 | the RC file | — | the whole RC file (RC-35 alone depends on an earlier case) |
+| Regression | — | — | web `test:nuxt`, typecheck, guards |

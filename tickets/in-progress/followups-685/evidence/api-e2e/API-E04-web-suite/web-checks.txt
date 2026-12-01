@@ -1,0 +1,10 @@
+start 16:18:31 { 25.99 31.88 32.79 }
+end 16:19:51 exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+[audit:localization-literals] Passed with zero unresolved findings.
+start 16:19:54 { 16.08 27.28 30.94 }
+end 16:32:14 exit 0
+ Test Files  836 passed (836)
+      Tests  6525 passed | 2 skipped (6527)
+   Duration  736.72s (transform 20.67s, setup 1036.91s, collect 77.34s, tests 84.33s, environment 106.46s, prepare 64.61s)

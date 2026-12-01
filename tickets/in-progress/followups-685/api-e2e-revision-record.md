@@ -8,6 +8,7 @@
 | API-REV-B1 | Implementation Engineer, `implementation-handoff.md` IR-B1 (direct), Round B round 1 | SR-002, SR-005, IR-B1 | N/A (new round) | Pass / 95% |
 | API-REV-C1 | Implementation Engineer, `implementation-handoff.md` IR-C1 (direct), Round C round 1 | SR-003, SR-006, SR-008, DEC-C2, IR-C1 | N/A (new round) | Pass / 95% |
 | API-REV-D1 | Implementation Engineer, `implementation-handoff.md` IR-D1 (direct), Round D1 round 1 | SR-004, IR-D1 | N/A (new round) | Pass / 95% |
+| API-REV-D2 | Implementation Engineer, `implementation-handoff.md` IR-D2 (direct), Round D2 round 1 | SR-010, IR-D2 | N/A (new round) | Pass / 95% |
 
 ## Revision Entries
 
@@ -91,6 +92,20 @@ None.
   clause). Red/green proven.
 - Broader validation: the fresh-start build (`generated/graphql.ts`). It also covers Round B's `typecheck-baseline.json`,
   which my Round B check missed.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-D2 — Round D2: who wrote a person message in a peer run
+
+- Trigger: IR-D2, head `863bc94abd`. Related: SR-010.
+- Durable test paths changed: `autobyteus-web/tests/e2e/mobile-person-avatar-cases.mjs` (new case MSP-685-3) and its line in
+  `mobile-shell-probe.mjs`. It covers a peer Team member run and the queued step; it is red with D2 undone and green with it.
+- New observation: OBS-D2-1, a follow-up candidate. A peer run's `/ws/peer-run` snapshot carries no `input_state`, so its
+  queued messages vanish from a reopened or reloaded window.
 
 #### Prior Failure Resolution
 

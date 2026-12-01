@@ -217,6 +217,8 @@
 //   MSP-685-2 autobyteus-685 REQ-D2  The same peer run with beta's owner also writing into it: alpha's view, phone and
 //                  desktop, live and after a reload: alpha's owner's messages "You" with alpha's picture, beta's owner's
 //                  "Owner of node beta-node" with the default icon: `mobile-person-avatar-cases.mjs`.
+//   MSP-685-3 autobyteus-685 REQ-D2  D2-2's remaining steps on the phone: a peer Team member run (beta's Studio Team), and
+//                  queued messages while beta's run is held (live; OBS-D2-1 after a reload): each keeps its writer: `mobile-person-avatar-cases.mjs`.
 //   MSP-688-1 autobyteus-688 REQ-A1, DEC-007, DEC-010  A Team member's reading turn (four tool calls) pushed out of its stored window by later
 //                  turns while the phone has the Team open; the member then opened while its Team runs ends with its newest
 //                  text, never a tool card of the earlier reading turn: `mobile-conversation-order-688-cases.mjs`.

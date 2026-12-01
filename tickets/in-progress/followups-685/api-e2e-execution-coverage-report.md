@@ -262,3 +262,67 @@
 
 - **Pass, 95%.**
 - What lowers it: the background-task notice is proven at component level, not in a rendered run.
+
+---
+
+# API/E2E Execution Coverage Report — Round D2
+
+## Round
+
+- Trigger: IR-D2, head `863bc94abd`, direct. Revision `API-REV-D2`.
+- Where I ran: my clone of `863bc94abd` (`/tmp/api685/clone-d2`): frozen install, server build, `build:mobile-web`,
+  `test:integration:prepare`.
+- How I ran: under `env -i`, with every heavy run started at load ≤ 40, one at a time, `--maxWorkers=2`.
+- **Durable test change by me:** the probe case **MSP-685-3** (`autobyteus-web/tests/e2e/mobile-person-avatar-cases.mjs`,
+  plus its line in `mobile-shell-probe.mjs`). It covers the handoff's two "Still Required" items. Its red/green is in
+  API-E02.
+- Temporary diagnostic, removed: one run of MSP-685-3 recorded the first frames of beta's `/ws/agent` stream and of alpha's
+  `/ws/peer-run` stream (OBS-D2-1).
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-E01 | AC-D2 specs | `UserMessage.spec`, `AgentEventMonitor.messageSender.spec`, `AgentConversationFeed.spec` on the branch; then with `UserMessage.vue`, `AgentConversationFeed.vue`, `AgentEventMonitor.vue` and `EventMonitorLatestRow.vue` at `9703e726de` | Pass | `API-E01-specs/` | green `35 passed`; red `6 failed` (the three D2 messageSender cases and the three peer-run `UserMessage` cases) |
+| API-E02 | AC-D2 rendered | the phone probe `--cases=MSP-124,MSP-685-2,MSP-685-3` (run 3); then MSP-685-2 and MSP-685-3 with D2 undone and the phone bundle rebuilt; restored and rebuilt | Pass | `API-E02-probe/` | run 3: all three pass. Red: MSP-685-2 fails on the phone and desktop, live and reload; MSP-685-3 fails on the Team member (live, reload) and the queued rows. **My look:** desktop reloaded, alpha's rows with the amber picture and beta's with the icon; phone Team member "You" with the picture and "Owner of node beta-node" with the icon; phone queued, "You", picture, "Queued", and "Owner of node beta-node", icon, "Queued" |
+| API-E03 | AC-D2 RC-35 | the whole `remote-delegation-two-server.e2e.test.ts` (RC-35 alone fails at setup: "Remote collaboration is turned off", an earlier case turns it on) | Pass | `API-E03-rc35/` | `62 passed (62)`; RC-35 ✓; no server file changed in D2 |
+| API-E04 | regression | web `typecheck`, guards and audit, `vitest run --maxWorkers=2` | Pass | `API-E04-web-suite/` | typecheck `85 (baseline 85)` PASS; audit zero; `836 files, 6525 passed / 2 skipped` |
+
+### How MSP-685-3 got to its final form (runs 1–3)
+
+- **Run 1.** The Team member and the live queued rows passed. After a Stop and a reload, both queued messages were gone.
+  - Cause: a Stop of the scripted AGY run ends it, and ending a run cancels undispatched input
+    (`agent_execution.md` § Root Shutdown Fence and the termination rule).
+  - So the expectation was wrong; the Stop is now only cleanup.
+- **Run 2.** It reloaded while the turn was still held, and the queued rows were still missing. The diagnostic run found
+  the cause, OBS-D2-1 below.
+- **Run 3.** The rows after a reload are recorded, not asserted. Every row that is shown must keep its writer.
+
+## OBS-D2-1 (follow-up candidate, outside D2's web-only scope): a peer run's queued messages disappear on a reload
+
+- **Where.** Alpha's `/ws/peer-run` snapshot of beta's run has no `input_state` (`"input_state": "absent"`). Beta's own
+  `/ws/agent` snapshot of the same run, taken at the same moment, lists the held entry and both queued entries. The queued
+  entry from alpha carries `sender_peer_node: "alpha-node"` (`OBS-D2-1-snapshot-frames.json`).
+- **What the user sees.** A window that opens or reloads a peer run while messages are queued there shows no queued rows
+  until they are forwarded (`run2-MSP-685-3-queued-reloaded.png`: Running, the held turn, and no queued rows). Live, the
+  rows show correctly.
+- **Scope.** D2's design asks for step 1 live, and the server relay is outside D2's change scope. So it does not fail AC-D2.
+
+## Other notes
+
+- **Existing 677 content, unchanged by D2, for the designer (the implementer's note).** Alpha's own rows on a peer run
+  show beta's stored prefix "From the owner of node "alpha-node": …" under "You". It is visible in the pictures.
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result | Notes |
+| --- | --- | --- | --- |
+| AC-D2 | API-E01, API-E02, API-E03; 677's label specs green in the whole suite (API-E04) | Proven | standalone and Team member peer runs, live and reload, desktop and phone; queued live on the phone |
+
+## Confidence
+
+- **Pass, 95%.**
+- What lowers it:
+  - the queued step after a reload is not shown at all (OBS-D2-1, outside D2);
+  - the Team member and queued steps were rendered on the phone only, though the desktop uses the same
+    `AgentEventMonitor` rule as MSP-685-2.

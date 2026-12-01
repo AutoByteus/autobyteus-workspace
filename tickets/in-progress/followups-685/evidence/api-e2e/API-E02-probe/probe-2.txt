@@ -1,0 +1,3 @@
+start 15:38:15 { 29.06 33.86 39.88 }
+end 15:41:48 exit 1
+[mobile-shell] MSP-685-3 Fail: queued, after a reload while still held: the same
