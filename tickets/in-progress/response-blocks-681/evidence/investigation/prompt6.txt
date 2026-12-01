@@ -1,0 +1,2 @@
+Use the Bash tool. Run `echo n` for every n from 1 to 120 (120 separate Bash tool calls, one command each), in batches of 10 parallel tool calls per message (twelve batches). After each batch, before the next one, write exactly one short line of text: "batch k ok" (k = the batch number).
+Then answer: done.

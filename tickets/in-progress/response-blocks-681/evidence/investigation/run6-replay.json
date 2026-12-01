@@ -1,0 +1,68 @@
+{
+ "midTurnLoad": {
+  "messages": [
+   "ai[text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text]:complete"
+  ],
+  "presentation": [
+   "ai(100)"
+  ]
+ },
+ "memberLoad": {
+  "dec002": {
+   "windowStart": 1796083514912,
+   "strays": 10,
+   "strayOlderByRule": 10,
+   "storedCallsBeforeWindowStart": 0
+  },
+  "aiMessages": 11,
+  "singleToolMessages": 10,
+  "firstMessages": [
+   "ai[tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text]:complete",
+   "ai[tool]:complete",
+   "ai[tool]:complete",
+   "ai[tool]:complete"
+  ],
+  "lastMessages": [
+   "ai[tool]:complete",
+   "ai[tool]:complete",
+   "ai[tool]:complete",
+   "ai[tool]:complete"
+  ],
+  "presentationItems": 11,
+  "liveActivities": 100
+ },
+ "live": {
+  "messages": [
+   "ai[text,tool,tool,tool,tool,tool,tool,to…(90 tools)"
+  ],
+  "presentation": [
+   "ai(100)"
+  ]
+ },
+ "reloaded": {
+  "messages": [
+   "ai[text,tool,tool,tool,tool,tool,tool,to…(90 tools)"
+  ],
+  "presentation": [
+   "ai(100)"
+  ]
+ },
+ "browse": [
+  "user",
+  "assistant(text,tool,tool,tool,tool,tool,…(120 tools)"
+ ],
+ "pages": [
+  {
+   "events": 134,
+   "hasEarlier": false,
+   "turnGroups": 1
+  }
+ ],
+ "timeline": [
+  "SEGMENT_START => ai[tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => ai[tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => ai[tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => ai[text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text]",
+  "TURN_COMPLETED => ai[text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text,tool,tool,tool,tool,tool,tool,tool,tool,tool,tool,text]:complete"
+ ]
+}
