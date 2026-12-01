@@ -21,6 +21,7 @@ import type {
 import type { RemoteRootDirectory } from "./remote-message-receiver.js";
 import { getAgentStreamSequences, type AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import type { AgentStreamSnapshotPayload } from "../../services/agent-streaming/agent-stream-snapshot.js";
+import type { RunHistoryWindow } from "../../run-history/projection/run-projection-types.js";
 import { observePeerAgentStream, peerAgentStreamSnapshot, type PeerAgentStreamFrame } from "./peer-agent-stream.js";
 
 /** The stored reads of a run a peer started, as this node's own window has them. */
@@ -33,6 +34,8 @@ export type PeerStartedRunViews = Readonly<{
   runTeam?(run: RemoteStartedRunRef): Promise<RemoteRunMembers | null>;
   /** One agent's stored conversation projection (the run-view projection this node's window reads). */
   agentProjection(run: RemoteStartedRunRef, agentRunId: string): Promise<RemoteAgentProjection>;
+  /** One agent's stored window as replay events, for its stream snapshot's history frames (autobyteus-688 C-1). */
+  agentHistoryWindow(run: RemoteStartedRunRef, agentRunId: string): Promise<RunHistoryWindow>;
 }>;
 
 /** Where the frames of an open observation go: the peer's stream, until either side closes it. */
@@ -144,7 +147,7 @@ export class RemoteRunViewProvider {
     if (refused) return refused;
     try {
       const snapshot: AgentStreamSnapshotPayload = await peerAgentStreamSnapshot(this.sequences, request.agentRunId,
-        () => this.views.agentProjection(run, request.agentRunId));
+        () => this.views.agentHistoryWindow(run, request.agentRunId));
       const live = this.roots.runAgents(run.kind).runAgentStatuses(run.runId).find((agent) => agent.agentRunId === request.agentRunId);
       return Object.freeze({ accepted: true as const, snapshot, status: runAgentStatusFrame(live?.status ?? "offline", live?.backgroundTasksRunning ?? 0) });
     } catch (error) {

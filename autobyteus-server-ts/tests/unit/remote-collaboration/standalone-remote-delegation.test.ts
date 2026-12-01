@@ -265,6 +265,7 @@ const buildNode = async (input: Readonly<{
         llmModelIdentifier: own.llmModelIdentifier, source: { origin: "agent_default" as const, fallbacks: [] } }] : []; },
       agentProjection: async (_run, agentRunId) => ({ agentRunId, conversation: [], activities: [], summary: titles.get(agentRunId) ?? null,
         lastActivityAt: null, hasEarlierActiveTraceEvents: false }),
+      agentHistoryWindow: async () => ({ replay: [], earlier: null }),
     }),
   });
   input.network.set(input.nodeId, gateway);

@@ -16,7 +16,8 @@ import { replyFor, words } from './world/content/replies';
 import { activitiesOf, conversationOf } from './world/conversations';
 import type { DemoAgent, DemoRun, DemoStatus, DemoWorld } from './world/DemoWorld';
 
-type PresentationType = keyof typeof agentPresentationPayloadSchemas;
+/** The frames the demo publishes: the presentation contract's, and the input's row (autobyteus-688 C-3, not presented to roots yet). */
+type PresentationType = keyof typeof agentPresentationPayloadSchemas | 'USER_MESSAGE';
 
 /**
  * One frame of an agent: numbered in the agent's own stream (`sequence`, `/ws/agent`) and in its run's one change sequence
@@ -103,7 +104,7 @@ export class DemoRuntime {
     const payload = TIMED_MESSAGE_TYPES.has(type) ? { ...untimed, occurred_at: new Date().toISOString() } : untimed;
     validateCanonicalBoundary(type, payload);
     // The frames outside the boundary check share the presentation contract's wire shape (a segment's differs: its id).
-    if (!type.startsWith('SEGMENT_')) (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
+    if (!type.startsWith('SEGMENT_') && type !== 'USER_MESSAGE') (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
     const stream = this.streamOf(agent);
     stream.sequence += 1;
     this.world.emit({ type: 'agent_frame', agent, frame: { type, payload, sequence: stream.sequence, changeSequence: this.nextChange(agent.run) } });
@@ -163,12 +164,13 @@ export class DemoRuntime {
       file_attachments: attached.map((path, index) => ({ uri: path, file_type: 'Text', file_name: names[index]! })),
       accepted_at: new Date(sentAt).toISOString(),
     }]));
-    this.play(agent, turnId, content, names);
+    this.play(agent, turnId, content, names, { message_id: messageId, dedupe_key: dedupeKey,
+      context_file_paths: attached.map((path, index) => ({ uri: path, file_type: 'Text', file_name: names[index]! })) });
     return { command_type: 'SEND_MESSAGE', run_id: agent.agentRunId, message_id: messageId, dedupe_key: dedupeKey, state: 'accepted', accepted: true, duplicate: false, occurred_at: new Date(sentAt).toISOString() };
   }
 
   /** The scripted turn; `attached` holds the names of the files the message carries. */
-  private play(agent: DemoAgent, turnId: string, content: string, attached: string[]): void {
+  private play(agent: DemoAgent, turnId: string, content: string, attached: string[], input: Record<string, unknown>): void {
     const stream = this.streamOf(agent);
     const reply = replyFor({ showcase: agent.run === this.world.showcaseRun, member: agent.memberName !== null }, content, attached);
     const toolId = `${turnId}-tool`;
@@ -178,6 +180,8 @@ export class DemoRuntime {
       [100, () => {
         stream.turnId = turnId;
         this.publish(agent, 'TURN_STARTED', { turn_id: turnId });
+        // The input's row right after its turn's start, as the node's row step publishes it (autobyteus-688 C-3).
+        this.publish(agent, 'USER_MESSAGE', { turn_id: turnId, content, image_urls: [], sender_peer_node: null, ...input });
         stream.inputRevision += 1;
         this.publish(agent, 'AGENT_INPUT_STATE', this.inputState(agent));
       }],

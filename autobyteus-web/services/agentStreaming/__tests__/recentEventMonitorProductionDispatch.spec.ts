@@ -5,7 +5,7 @@ import { AgentRunState } from '~/types/agent/AgentRunState';
 import type { AIMessage, Conversation, UserMessage } from '~/types/conversation';
 import type { AIResponseSegment, AIResponseTextSegment } from '~/types/segments';
 import { AgentStreamingService } from '../AgentStreamingService';
-import { dispatchAgentStreamMessage } from '../agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '../agentStreamMessageProjector';
 import type { ServerMessage } from '../protocol';
 import { getStreamSegmentIdentity, setStreamSegmentIdentity } from '../handlers/segmentIdentity';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
@@ -127,7 +127,7 @@ const standaloneDispatcher = () => {
 };
 
 const teamMemberDispatcher = (message: ServerMessage, context: AgentContext) =>
-  dispatchAgentStreamMessage(message, {
+  applyLiveAgentFrame(message, {
     kind: 'team_member', context, teamRunId: 'team-1', agentRunId: context.state.runId, memberAddress: '/worker',
   });
 

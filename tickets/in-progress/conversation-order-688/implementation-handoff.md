@@ -1,7 +1,39 @@
 # Implementation Handoff — autobyteus-688
 
-- **Part B, Step 1** (this round, IR-002): history frames, the input row step, the recorder from the row, the order gate.
+- **Part B, Step 2** (IR-003): the agent stream snapshot as frames; the pure fold and `applyLiveAgentFrame`; every run opens from its own stream.
+- **Part B, Step 1** (IR-002): history frames, the input row step, the recorder from the row, the order gate.
 - **Part A** (IR-001): delivered; its handoff follows unchanged.
+
+## Part B, Step 2 (IR-003)
+
+Step 2 of four (design-spec.md, the step table's row 2; C-1, the web's fold). Committed on `codex/conversation-order-688`; nothing pushed (beta.7 hold).
+
+### What changed
+
+- **C-1, the snapshot.** `AGENT_STREAM_SNAPSHOT` is `{ frames, earlier, input_state, base_sequence, live_sequence_id }`. `frames` is `historyFrames` of the stored window's kept turns, then the unconfirmed turns' numbered frames (each turn still from one source, SR-087). `stored` and `turn_frames` are gone.
+  - The window is today's (C-5 replaces it at step 4): `LocalMemoryRunViewProjectionProvider.buildHistoryWindow`, read by `AgentRunViewProjectionService.getHistoryWindow` and `TeamMemberRunViewProjectionService.getHistoryWindow` (a peer-started Team member's snapshot).
+  - `earlier`, until step 4's whole-turn cursor: the window's first event id when stored history lies before it, else null. The web reads it as "earlier history exists".
+  - The peer relay (`peerAgentStreamSnapshot`) reads the same window (`PeerStartedRunViews.agentHistoryWindow`) and forwards the payload unchanged.
+- **The web's fold.** `foldAgentFrame` (the handler switch) is the pure fold; `foldAgentFrames` folds a list; `applyLiveAgentFrame` (was `dispatchAgentStreamMessage`, renamed everywhere) is the fold plus the live-only effects: browser focus on an `open_tab` success (moved out of the tool case), the conversation view's render bookkeeping, and the run list's row (until step 3's C-8).
+  - `applyAgentStreamSnapshot` clears the run's Activity, folds `frames` into an empty view, applies the input state after the rows (the newest; before this step, stored rows also came first), keeps today's trim (`enforceRecentConversationWindow`) and reads the file changes.
+  - The strict parser checks every snapshot frame with the stream's own message parser.
+- **The stored builders go for standalone, delegated and peer runs.** `runStoredStateLoader.ts` is removed; the open reads only the run's config (`loadRunContextHydrationCandidate`). Every run, active or stopped, opens with an empty view and connects its stream; the snapshot fills it (UC-2). A context whose stream is connected is kept (`KEEP_STREAMED_CONTEXT`). The Team and Org member paths keep their builders until step 3.
+- **The demo** serves the new snapshot (`demo/world/historyFrames.ts`), publishes the input's `USER_MESSAGE` after its turn's start as the node does (Step 1), and its root streams skip it, as the node's adapter does until step 3.
+- **F-4 is fixed**: A-1's H-mixed E3 is an ordinary case.
+
+### Kept for later steps (with reason)
+
+- `overlayPendingUserMessages` stays for a snapshot without input state (a stopped run, a peer's relay): the pending tray's move after the rows is in the design's ownership map but not in a step; without it a local send would vanish at an in-band snapshot.
+- The web's `GetRunProjection` query has no caller now; it goes at step 4 with the server's `getRunProjection` view use (C-4), which regenerates the committed GraphQL codegen.
+
+### Checks Run (Step 2)
+
+| Check ID | Command Or Steps | Result | Evidence |
+| --- | --- | --- | --- |
+| IMP-12 | `pnpm test:conversation-order --maxWorkers=2` (env -i) | Pass 44/44; F-4 ordinary | IMP-12-step2-harness.log |
+| IMP-13 | server: agent-streaming, run-history, remote-collaboration, agent-collaboration, api/rest, integration/agent; both typechecks; web services, stores, demo, conversation, workspace, mobile | server `1708 passed`; typechecks PASS at baseline; web `3129 passed` | IMP-13-step2-checks.log |
+
+- Not run: the phone probe and a rendered desktop check (planned once Part B's member streams land, step 3); the whole server unit suite (load rule: the folders the change touches ran).
 
 ## Part B, Step 1 (IR-002)
 

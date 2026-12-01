@@ -75,7 +75,12 @@ const conversationResult = (
 const newestAcceptedAt = (state: AgentInputStateDto): string | null => state.entries.reduce<string | null>(
   (newest, entry) => newest === null || Date.parse(entry.accepted_at) > Date.parse(newest) ? entry.accepted_at : newest, null);
 
-const dispatchToHandler = (
+/**
+ * autobyteus-688, the web's fold: one frame folded into its run's own view (its rows, Activity, file changes, background
+ * tasks, usage, status and pending tray), and nothing outside it. A snapshot's frames and every live frame fold the same
+ * way; the effects that reach outside the run's view are `applyLiveAgentFrame`'s, on live frames only.
+ */
+export const foldAgentFrame = (
   message: ServerMessage,
   context: AgentContext,
 ): AgentStreamMutationEffects => {
@@ -121,9 +126,6 @@ const dispatchToHandler = (
                   : message.type === 'TOOL_EXECUTION_INTERRUPTED'
                     ? handleToolExecutionInterrupted(message.payload, context)
                     : handleToolLog(message.payload, context);
-      if (message.type === 'TOOL_EXECUTION_SUCCEEDED') {
-        void handleBrowserToolExecutionSucceeded(message.payload);
-      }
       return conversationResult(result.conversationChanged, result.eventMonitor, message.payload.occurred_at);
     }
     case 'AGENT_STATUS': {
@@ -222,11 +224,23 @@ const dispatchToHandler = (
   }
 };
 
-export const dispatchAgentStreamMessage = (
+/** Folds frames in their order into a view (a snapshot's `frames`, an earlier page): the fold alone, no live effect. */
+export const foldAgentFrames = (context: AgentContext, frames: readonly ServerMessage[]): void => {
+  let changed = false;
+  for (const frame of frames) changed = foldAgentFrame(frame, context).conversationChanged || changed;
+  if (changed) refreshConversationUpdatedAt(context.conversation);
+};
+
+/**
+ * A live frame (numbered, after the snapshot's base): the fold, then the effects that reach outside the run's view: the
+ * browser focus on an `open_tab` success, the conversation view's render bookkeeping, and the run list's row.
+ */
+export const applyLiveAgentFrame = (
   message: ServerMessage,
   target: AgentStreamProjectionTarget,
 ): AgentStreamMutationEffects => {
-  const effects = dispatchToHandler(message, target.context);
+  const effects = foldAgentFrame(message, target.context);
+  if (message.type === 'TOOL_EXECUTION_SUCCEEDED') void handleBrowserToolExecutionSucceeded(message.payload);
   // The conversation's time is its latest row's server time (autobyteus-628 D-3), never the viewer's clock.
   if (effects.conversationChanged) refreshConversationUpdatedAt(target.context.conversation);
   commitRecentEventMonitorEffect(target.context, effects.eventMonitor);

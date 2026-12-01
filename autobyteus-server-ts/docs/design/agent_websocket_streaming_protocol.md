@@ -369,7 +369,7 @@ whose clock is behind still draws the user's message above the agent's reply.
   `TOOL_APPROVAL_REQUESTED`, `TOOL_APPROVED`, `TOOL_DENIED`,
   `TOOL_EXECUTION_STARTED`, `TOOL_EXECUTION_SUCCEEDED`, `TOOL_EXECUTION_FAILED`,
   `TOOL_EXECUTION_INTERRUPTED`, `TOOL_LOG`, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `ERROR` and
-  `COMPACTION_STATUS`, on `/ws/agent` (including the snapshot's `turn_frames`),
+  `COMPACTION_STATUS`, on `/ws/agent` (including the snapshot's `frames`),
   `/ws/agent-team` and the Org and collaboration streams, which share the per-type
   payload schemas. A timed message a stream handler builds itself, without an
   `AgentRunEvent` (a stream's own `ERROR`, such as `createErrorMessage`'s), is stamped by
@@ -413,8 +413,9 @@ run's current input state, which includes a message the run holds until its
 running turn ends (queued, forwarded or held input stays in it until that turn's
 end); `null` for a stopped run and for a peer's relay of the run, which cannot
 tell. A client whose send lost its answer with the connection reads the
-snapshot's stored part, its `input_state` and its turn frames: a message found
-in any of them was delivered; a message missing from a snapshot that has an
+snapshot's `frames` (the stored window's history frames, then its unconfirmed
+turns' frames; autobyteus-688 C-1) and its `input_state`: a message found in any
+of them was delivered; a message missing from a snapshot that has an
 `input_state` was not; a missing message with `input_state: null` is unknown.
 
 Manager lookup distinguishes a command-**active** root from a **managed** root

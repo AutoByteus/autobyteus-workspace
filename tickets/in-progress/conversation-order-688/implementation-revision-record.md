@@ -8,6 +8,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, [handoff-part-a.md](handoff-part-a.md), Part A (direct) | N/A | `Initial Baseline` | SR-002, SR-004, SR-005, SR-011 | Part A implemented: A-1 harness and MSP-688-1, A-2, A-3, F-1 (REQ-A5); F-2..F-4 recorded as `it.fails` |
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
+| IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 
 ## Revision Entries
 
@@ -47,3 +48,13 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 - Local validation and result: IMP-07…IMP-11.
 - Next recipient or routing: Step 2 on the same branch; the Part B handoff goes by `get_handoff_rules` (Large / High) after step 4.
 - Remaining limitations or risks: F-4 until step 2, F-2 until step 3, F-3 until step 4; DeepSeek history not gated; FU-001.
+
+### IR-003 — Part B, Step 2: the frames snapshot, the pure fold, opens from the stream
+
+- Triggering role and round: Solution Designer, "go straight on to Steps 2, 3 and 4"; Step 2 of four, on `codex/conversation-order-688`, not pushed.
+- Triggering finding IDs: N/A. No difference the design leaves open was found.
+- Classification: `Part B step`. Prior result: IR-002 (`f35b649a9a`). Current: the Step 2 commit.
+- Behavior affected: C-1, the web's fold (AR-002, AR-007), UC-1, UC-2; F-4 (A-1 H-mixed E3) now passes.
+- Implementation delta and files: the handoff's Part B Step 2 section.
+- Local validation: IMP-12, IMP-13.
+- Remaining limitations: the pending tray stays placed by time (no step assigned); `GetRunProjection` (web) goes at step 4; members keep their builders until step 3.

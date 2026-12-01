@@ -1,0 +1,10 @@
+# IMP-12 Step 2: the conversation-order harness (A-1 on the real run-list store, the writer gate) with the frames snapshot; F-4 now an ordinary case
+# command: pnpm test:conversation-order --maxWorkers=2
+# commit: f35b649a9a + the uncommitted Step 2 tree (committed as Step 2 right after)
+# environment: env -i HOME PATH TMPDIR USER; synthesized data only
+# date: 2026-12-01T20:49:49Z
+
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 329ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (33 tests) 4608ms
+ Test Files  2 passed (2)
+      Tests  44 passed (44)

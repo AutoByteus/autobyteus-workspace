@@ -42,7 +42,7 @@ import { LLMUserMessage } from '../../autobyteus-ts/dist/llm/user-message.js';
 import { CompleteResponse } from '../../autobyteus-ts/dist/llm/utils/response-types.js';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector';
 import { parseAgentStreamMessage } from '~/services/agentStreaming/protocol/agentStreamEnvelope';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { ServerMessage } from '~/services/agentStreaming/protocol';
@@ -73,7 +73,7 @@ const fold = (frames: readonly ServerMessage[]): Row[] => {
   const context = new AgentContext({ agentDefinitionId: 'agent-def', agentDefinitionName: 'Writer', llmModelIdentifier: 'm',
     runtimeKind: 'codex_app_server', workspaceId: null, workspaceMetadata: null, autoExecuteTools: true, isLocked: false, llmConfig: null,
   }, new AgentRunState(RUN, { id: RUN, messages: [], createdAt: '', updatedAt: '' }));
-  for (const frame of frames) dispatchAgentStreamMessage(frame, { kind: 'standalone', context, runId: RUN });
+  for (const frame of frames) applyLiveAgentFrame(frame, { kind: 'standalone', context, runId: RUN });
   // Stricter than the invariant test's rows: each tool row also names its card kind and its arguments.
   const cards = new Map(context.state.conversation.messages.flatMap((message) => message.type === 'ai' ? message.segments : [])
     .flatMap((segment) => 'invocationId' in segment ? [[String(segment.invocationId),

@@ -33,7 +33,8 @@ export const openOrgStream = (context: DemoStreamContext, run: DemoRun): DemoStr
   const unsubscribe = world.onChange((change) => {
     if (change.type === 'run_lifecycle' && change.run === run) {
       show();
-    } else if (change.type === 'agent_frame' && change.agent.run === run) {
+    } else if (change.type === 'agent_frame' && change.agent.run === run && change.frame.type !== 'USER_MESSAGE') {
+      // A member's input row is its own stream's (autobyteus-688 C-3); the root shows it through `member_input` until step 3.
       event(change.frame.changeSequence, change.agent.agentRunId, addressOf(change.agent),
         { type: change.frame.type, payload: rootFramePayload(change.frame.type, change.frame.payload) });
     } else if (change.type === 'member_input' && change.agent.run === run) {

@@ -486,11 +486,12 @@ commands only after its `CONNECTED` (Team and Org: after their view snapshot), s
 an agent send (standalone, delegated, peer) waits for
 `AgentStreamingService.whenBound`, and every agent send resolves at the node's
 `AGENT_COMMAND_ACK` for it. A send waiting when its connection is lost is held
-and decided after the rebind's `AGENT_STREAM_SNAPSHOT` is applied: its stored
-part, then its `input_state` (the run's current queued and held input, which the
-node puts in an active run's snapshot; `null` for a stopped run and a peer's
-relay), then its turn frames. The message is found by its id (stored, live turn
-or queued) → delivered; missing with an input state → not sent; missing without
+and decided after the rebind's `AGENT_STREAM_SNAPSHOT` is applied: its `frames`
+(the stored window's history frames, then its unconfirmed turns' frames, folded
+by the stream handlers; autobyteus-688 C-1), then its `input_state` (the run's
+current queued and held input, which the node puts in an active run's snapshot;
+`null` for a stopped run and a peer's relay). The message is found by its id
+(stored, live turn or queued) → delivered; missing with an input state → not sent; missing without
 one → unknown. A final close settles held and waiting sends as unknown. Team and
 Org classify their own transport failures the same way (not ready, socket refused
 → not sent; lost before admission → unknown). Every route ends in
@@ -1854,7 +1855,9 @@ The service layer bridges the gap between the WebSocket transport and the applic
   1.  Maintains the WebSocket connection (`transport/WebSocketClient`).
   2.  Parses raw JSON messages into typed `ServerMessage` objects (`protocol/messageTypes`).
   3.  Passes generic standalone messages to the shared
-      `dispatchAgentStreamMessage(...)` projector. Team routing resolves exact
+      `applyLiveAgentFrame(...)` projector: the fold (`foldAgentFrame`, which a
+      snapshot's frames also go through) plus the live-only effects (browser
+      focus on an `open_tab` success, the run list's row). Team routing resolves exact
       task/member identity and required task-navigation mutation first, then
       uses the same projector for the resolved context.
   4.  Applies each `SEGMENT_CONTENT` message once and immediately because the

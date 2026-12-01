@@ -36,7 +36,7 @@ const harness = () => {
   const launches = [{ address: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: "sonnet", source: { origin: "team_default" as const, fallbacks: [] } }];
   const views = { runTitle: vi.fn(async () => "Plan the October campaign"), runLaunches: vi.fn(async () => launches), agentProjection: vi.fn(async () => ({
     agentRunId: "lead-run", conversation: [], activities: [], summary: null, lastActivityAt: null, hasEarlierActiveTraceEvents: true,
-  })) };
+  })), agentHistoryWindow: vi.fn(async () => ({ replay: [], earlier: null })) };
   // autobyteus-461 SR-088: the agents' own stream sequences (the lead's is attached to a fake run below).
   const sequences = new AgentStreamSequences();
   const leadListeners = new Set<(event: unknown) => void>();
@@ -131,7 +131,7 @@ describe("RemoteRunViewProvider behind the gateway", () => {
     const body = { ...envelope(), targetRoot: TEAM, agentRunId: "lead-run" };
     const answer = await f.gateway.agentStreamSnapshot(body, peerCallerOfBody(body));
     expect(answer.answer).toMatchObject({ accepted: true, nodeId: SELF, status: { type: "AGENT_STATUS", payload: { status: "running" } },
-      snapshot: { base_sequence: 0, live_sequence_id: expect.any(String), turn_frames: [], stored: { runId: "lead-run" } } });
+      snapshot: { base_sequence: 0, live_sequence_id: expect.any(String), frames: [], earlier: null } });
     const other = { ...envelope(), targetRoot: TEAM, agentRunId: "someone-else" };
     expect((await f.gateway.agentStreamSnapshot(other, peerCallerOfBody(other))).answer).toMatchObject({ accepted: false, code: "REMOTE_TARGET_NOT_PERMITTED" });
     const sink = { send: vi.fn(), close: vi.fn() };

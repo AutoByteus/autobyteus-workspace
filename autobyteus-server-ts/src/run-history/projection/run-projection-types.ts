@@ -1,6 +1,7 @@
 import type { ContextFileReference } from "autobyteus-ts/agent/message/context-file-reference.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../store/agent-run-metadata-types.js";
+import type { HistoricalReplayEvent } from "./historical-replay-event-types.js";
 
 export type RunProjectionActivityType =
   | "tool_call"
@@ -129,9 +130,20 @@ export interface RunProjectionProviderInput {
   source: RunProjectionSourceDescriptor;
 }
 
+/**
+ * A run's stored window (autobyteus-688 C-1, until C-4/C-5 replace it at step 4): its replay events in stored order, and
+ * `earlier`, the id of the window's first event when stored history lies before it, else null.
+ */
+export interface RunHistoryWindow {
+  replay: HistoricalReplayEvent[];
+  earlier: string | null;
+}
+
 export interface RunProjectionProvider {
   readonly runtimeKind?: RuntimeKind;
   buildProjection(input: RunProjectionProviderInput): Promise<RunProjection | null>;
+  /** The stored window as replay events, for the agent stream snapshot (autobyteus-688 C-1). */
+  buildHistoryWindow?(input: RunProjectionProviderInput): Promise<RunHistoryWindow>;
 }
 
 export interface RunProjection {

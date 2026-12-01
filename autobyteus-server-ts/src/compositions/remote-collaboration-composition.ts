@@ -133,6 +133,9 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
             lastActivityAt: projection.lastActivityAt ?? null, hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
           });
         },
+        agentHistoryWindow: (run, agentRunId) => run.kind === "agent"
+          ? getAgentRunViewProjectionService().getHistoryWindow(agentRunId)
+          : getTeamMemberRunViewProjectionService().getHistoryWindow(run.runId, agentRunId),
       }),
     }),
   });

@@ -1,0 +1,27 @@
+# IMP-13 Step 2: server tests the snapshot change touches, both typechecks, web specs
+# commit: f35b649a9a + the uncommitted Step 2 tree (committed as Step 2 right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; one run at a time
+# date: 2026-12-01T20:49:49Z
+
+## server: vitest run tests/unit/services/agent-streaming tests/unit/run-history tests/unit/remote-collaboration tests/unit/agent-collaboration tests/unit/api/rest tests/integration/agent
+SEND_MESSAGE command not accepted for agent run agent-e2e: [ACTIVATION_FAILED] Failed to prepare agent run 'agent-e2e'.
+INTERRUPT_GENERATION rejected for agent run agent-interrupt-ack: [RUNTIME_COMMAND_FAILED] The provider could not interrupt the turn.
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stdout | tests/unit/services/agent-streaming/agent-team-stream-handler.test.ts > AgentTeamStreamHandler current root stream > SR-046: a stopped team run's view (stored mode), never restored to serve the view > a live member's Stop result { accepted: false, code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } is answered { state: 'failed', code: 'RUNTIME_COMMAND_FAILED', message: 'Failed to interrupt.' } (autobyteus-533 AC-004, DEC-002)
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+stderr | tests/unit/agent-collaboration/delegation/task-delegation.test.ts > TaskDelegation.toNewRun > a work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-052) and ends the run
+ Test Files  234 passed | 6 skipped (240)
+      Tests  1708 passed | 38 skipped (1746)
+
+## pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 967 in 298 files (baseline 967 in 298 files)
+[typecheck] PASS
+
+## pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## web: test:nuxt --run --maxWorkers=2 services stores demo components/conversation components/workspace components/mobile
+ Test Files  341 passed (341)
+      Tests  3129 passed (3129)

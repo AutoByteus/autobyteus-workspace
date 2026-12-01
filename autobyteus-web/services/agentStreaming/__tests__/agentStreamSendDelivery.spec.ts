@@ -5,6 +5,7 @@ import { useAgentRunStore } from '~/stores/agentRunStore';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import { FakeSocketClient } from './fakeSocketClient';
+import { storedTurnFrames } from './storedTurnFrames';
 
 const io = vi.hoisted(() => ({ ws: null as any }));
 vi.mock('~/utils/apolloClient', () => ({
@@ -60,13 +61,13 @@ describe('agent stream send delivery (autobyteus-540)', () => {
   const sentMessages = () => ws.send.mock.calls.map(([raw]) => JSON.parse(String(raw))).filter((m) => m.type === 'SEND_MESSAGE');
   const bind = (session = 's-1') => ws.message('CONNECTED', { agent_id: runId, session_id: session });
   const status = (value: string) => ws.message('AGENT_STATUS', { recoverableBlock: null, status: value, background_tasks_running: 0 });
-  const stored = (messages: Array<{ role: 'user' | 'assistant'; content: string; messageId?: string }>) => ({
-    runId, activities: [], lastActivityAt: null, hasEarlierActiveTraceEvents: false,
-    conversation: messages.map((message, index) => ({ kind: 'message', ts: 100 + index, ...message,
-      ...(message.messageId ? { dedupeKey: message.messageId } : {}) })),
-  });
+  /** The stored window as history frames (autobyteus-688 C-1): each user message a turn, with the answer after it. */
+  const stored = (messages: Array<{ role: 'user' | 'assistant'; content: string; messageId?: string }>) =>
+    messages.flatMap((message, index) => message.role !== 'user' ? [] : storedTurnFrames({ turnId: `stored-turn-${index}`,
+      userText: message.content, messageId: message.messageId,
+      assistantText: messages[index + 1]?.role === 'assistant' ? messages[index + 1]!.content : undefined }));
   const snapshot = (messages: Parameters<typeof stored>[0], inputState: Record<string, unknown> | null) =>
-    ws.message('AGENT_STREAM_SNAPSHOT', { stored: stored(messages), input_state: inputState, turn_frames: [], base_sequence: 0,
+    ws.message('AGENT_STREAM_SNAPSHOT', { frames: stored(messages), earlier: null, input_state: inputState, base_sequence: 0,
       live_sequence_id: inputState ? 'live-1' : null });
   const inputState = (entries: Array<{ messageId: string; content: string }>) => ({
     run_instance_id: 'instance-1', revision: 3, recoverableBlock: null,

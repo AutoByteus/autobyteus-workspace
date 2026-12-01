@@ -40,7 +40,7 @@ import { createSequencedStreamEgressControlComposition } from "./websocket-egres
 import { agentStreamSequencedShape } from "./websocket-egress/agent-stream-sequenced-shape.js";
 import { getAgentStreamSequences, type AgentStreamSequences } from "./agent-stream-sequence.js";
 import { connectToActiveRun, sendStoredSnapshot } from "./agent-stream-connection.js";
-import type { ReadStoredRun } from "./agent-stream-snapshot.js";
+import type { ReadHistoryWindow } from "./agent-stream-snapshot.js";
 import { getAgentRunViewProjectionService } from "../../run-history/services/agent-run-view-projection-service.js";
 import { followAgentRun, type AgentRunFollowSources } from "./agent-run-follower.js";
 import { getActiveCollaborationRootDirectory } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
@@ -89,7 +89,7 @@ export class AgentStreamHandler {
     private readonly follow: AgentRunFollowSources | null = null,
     /** Each active run's own stream sequence (SR-087), and its stored read for the snapshot. */
     private readonly sequences: Pick<AgentStreamSequences, "of" | "follow"> = getAgentStreamSequences(),
-    private readonly readStored: ReadStoredRun = (runId) => getAgentRunViewProjectionService().getProjection(runId),
+    private readonly readWindow: ReadHistoryWindow = (runId) => getAgentRunViewProjectionService().getHistoryWindow(runId),
   ) {
     this.sessionManager = sessionManager;
     this.agentRunService = agentRunService;
@@ -156,7 +156,7 @@ export class AgentStreamHandler {
     );
     // A stopped run's session gets its full stored conversation; an active run's, its snapshot connection (SR-087).
     if (!activeRun) {
-      void sendStoredSnapshot({ runId: agentRunId, sink: egress, readStored: this.readStored,
+      void sendStoredSnapshot({ runId: agentRunId, sink: egress, readWindow: this.readWindow,
         isCurrent: () => this.sessionEgresses.get(sessionId) === egress && !this.subscribedRunsBySessionId.has(sessionId) })
         .catch((error: unknown) => this.failSnapshot(sessionId, agentRunId, error));
     }
@@ -301,7 +301,7 @@ export class AgentStreamHandler {
     this.activeRunUnsubscribers.set(sessionId, connectToActiveRun({
       sequence,
       sink: egress,
-      readStored: this.readStored,
+      readWindow: this.readWindow,
       readInputState: () => activeRun.getInputStateSnapshot(),
       onFailure: (error) => this.failSnapshot(sessionId, activeRun.runId, error),
     }));

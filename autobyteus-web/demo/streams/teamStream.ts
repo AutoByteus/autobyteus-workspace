@@ -43,7 +43,8 @@ export const openTeamStream = (context: DemoStreamContext, run: DemoRun): DemoSt
     if (change.type === 'run_lifecycle' && change.run === run) {
       // The Team started or stopped: the view switches mode in band, at the current sequence (the node's mode switch).
       show();
-    } else if (change.type === 'agent_frame' && change.agent.run === run) {
+    } else if (change.type === 'agent_frame' && change.agent.run === run && change.frame.type !== 'USER_MESSAGE') {
+      // A member's input row is its own stream's (autobyteus-688 C-3); the root shows it through `member_input` until step 3.
       send({ type: change.frame.type, payload: {
         ...rootFramePayload(change.frame.type, change.frame.payload), change_sequence: change.frame.changeSequence, agent_run_id: change.agent.agentRunId,
       } });

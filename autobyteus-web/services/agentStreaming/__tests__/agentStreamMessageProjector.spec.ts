@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '../agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '../agentStreamMessageProjector';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 
@@ -32,17 +32,17 @@ describe('agent stream message projector', () => {
 
   it('commits visible changes once and ignores structural-only protocol traffic', () => {
     const context = buildContext();
-    dispatchAgentStreamMessage({ type: 'CONNECTED', payload: {} } as any, { kind: 'team_member', context, teamRunId: 'team-1', agentRunId: 'member-run-1', memberAddress: '/worker' });
+    applyLiveAgentFrame({ type: 'CONNECTED', payload: {} } as any, { kind: 'team_member', context, teamRunId: 'team-1', agentRunId: 'member-run-1', memberAddress: '/worker' });
     expect(context.state.eventMonitorPresentationRevision).toBe(0);
 
     const start = {
       type: 'SEGMENT_START',
       payload: { occurred_at: '2026-11-23T16:55:09.697Z', id: 'segment-1', turn_id: 'turn-1', segment_type: 'text' },
     } as any;
-    dispatchAgentStreamMessage(start, { kind: 'team_member', context, teamRunId: 'team-1', agentRunId: 'member-run-1', memberAddress: '/worker' });
+    applyLiveAgentFrame(start, { kind: 'team_member', context, teamRunId: 'team-1', agentRunId: 'member-run-1', memberAddress: '/worker' });
     expect(context.state.eventMonitorPresentationRevision).toBe(1);
 
-    dispatchAgentStreamMessage(start, { kind: 'team_member', context, teamRunId: 'team-1', agentRunId: 'member-run-1', memberAddress: '/worker' });
+    applyLiveAgentFrame(start, { kind: 'team_member', context, teamRunId: 'team-1', agentRunId: 'member-run-1', memberAddress: '/worker' });
     expect(context.state.eventMonitorPresentationRevision).toBe(1);
   });
 
@@ -73,7 +73,7 @@ describe('agent stream message projector', () => {
             memberAddress: '/worker',
           } as const;
 
-      const effects = dispatchAgentStreamMessage({
+      const effects = applyLiveAgentFrame({
         type: 'AGENT_STATUS',
         payload: { status: 'idle', agent_id: 'member-run-1' },
       } as any, target);
@@ -108,7 +108,7 @@ describe('agent stream message projector', () => {
     it('a timed frame moves the run list to exactly its occurred_at', () => {
       const context = buildContext();
       const patch = vi.spyOn(useRunHistoryStore(), 'applyRunNavigationEffect').mockReturnValue(true);
-      const effects = dispatchAgentStreamMessage(start(NODE_TIME), target(context));
+      const effects = applyLiveAgentFrame(start(NODE_TIME), target(context));
       expect(effects.navigation).toEqual({ kind: 'ACTIVITY', occurredAt: NODE_TIME });
       expect(patch).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ kind: 'standalone', runId: 'member-run-1' }),
         { kind: 'ACTIVITY', occurredAt: NODE_TIME });
@@ -116,11 +116,11 @@ describe('agent stream message projector', () => {
 
     it('a SEGMENT_END (no node time) changes the conversation and leaves the run list\'s time as it is', () => {
       const context = buildContext();
-      dispatchAgentStreamMessage(start(NODE_TIME), target(context));
-      dispatchAgentStreamMessage({ type: 'SEGMENT_CONTENT', payload: { occurred_at: NODE_TIME, id: 'segment-1', turn_id: 'turn-1',
+      applyLiveAgentFrame(start(NODE_TIME), target(context));
+      applyLiveAgentFrame({ type: 'SEGMENT_CONTENT', payload: { occurred_at: NODE_TIME, id: 'segment-1', turn_id: 'turn-1',
         segment_type: 'text', delta: 'Summary.' } } as any, target(context));
       const patch = vi.spyOn(useRunHistoryStore(), 'applyRunNavigationEffect').mockReturnValue(true);
-      const effects = dispatchAgentStreamMessage({ type: 'SEGMENT_END', payload: { id: 'segment-1', turn_id: 'turn-1',
+      const effects = applyLiveAgentFrame({ type: 'SEGMENT_END', payload: { id: 'segment-1', turn_id: 'turn-1',
         metadata: null, interrupted: false, reason: null, failed: false, error: null } } as any, target(context));
       expect(effects.conversationChanged).toBe(true);
       expect(effects.navigation).toEqual({ kind: 'NONE' });
@@ -132,7 +132,7 @@ describe('agent stream message projector', () => {
       const patch = vi.spyOn(useRunHistoryStore(), 'applyRunNavigationEffect').mockReturnValue(true);
       const entry = (sequence: number, acceptedAt: string) => ({ sequence, message_id: `m-${sequence}`, dedupe_key: `d-${sequence}`,
         turn_id: null, state: 'queued', content: `Input ${sequence}`, sender_type: 'user', file_attachments: [], accepted_at: acceptedAt });
-      const effects = dispatchAgentStreamMessage({ type: 'AGENT_INPUT_STATE', payload: { run_instance_id: 'instance-1', revision: 1,
+      const effects = applyLiveAgentFrame({ type: 'AGENT_INPUT_STATE', payload: { run_instance_id: 'instance-1', revision: 1,
         entries: [entry(1, '2026-11-30T19:38:00.000Z'), entry(2, NODE_TIME)], recoverableBlock: null } } as any, target(context));
       expect(effects.navigation).toEqual({ kind: 'ACTIVITY', occurredAt: NODE_TIME });
       expect(patch).toHaveBeenCalledOnce();

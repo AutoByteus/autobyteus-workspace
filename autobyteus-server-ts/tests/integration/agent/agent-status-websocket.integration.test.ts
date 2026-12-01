@@ -216,7 +216,7 @@ const openAgentApp = async (run: AgentRun) => {
     statusProjectionService,
     null,
     stream.sequences,
-    stream.readStored,
+    stream.readWindow,
   );
   const app = fastify();
   await app.register(websocket);

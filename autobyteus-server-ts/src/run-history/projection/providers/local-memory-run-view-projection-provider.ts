@@ -2,6 +2,7 @@ import path from "node:path";
 import { AgentMemoryService } from "../../../agent-memory/services/agent-memory-service.js";
 import { MemoryFileStore } from "../../../agent-memory/store/memory-file-store.js";
 import type {
+  RunHistoryWindow,
   RunProjectionProvider,
   RunProjectionProviderInput,
   RunProjection,
@@ -47,6 +48,18 @@ export class LocalMemoryRunViewProjectionProvider implements RunProjectionProvid
     );
     projection.hasEarlierActiveTraceEvents = replayEvents.filter(isEventMonitorReplayEvent).length > 100;
     return projection;
+  }
+
+  /**
+   * autobyteus-688 C-1: the run's stored window as replay events (the same window the projection reads), for the
+   * agent stream snapshot's history frames, and whether stored history lies before it.
+   */
+  async buildHistoryWindow(input: RunProjectionProviderInput): Promise<RunHistoryWindow> {
+    const { memoryService, localRunId } = this.resolveMemorySource(input);
+    const replayEvents = buildHistoricalReplayEvents(memoryService.getChatRawTraceSnapshot(localRunId).rawTraces);
+    const selected = selectRecentRunProjectionEvents(replayEvents);
+    const hasEarlier = replayEvents.filter(isEventMonitorReplayEvent).length > 100;
+    return { replay: selected.activityEvents, earlier: hasEarlier ? selected.activityEvents[0]?.eventId ?? null : null };
   }
 
   async buildActiveTracePage(input: RunProjectionProviderInput & {

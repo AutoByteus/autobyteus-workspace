@@ -6,6 +6,7 @@ import type { AgentContext } from '~/types/agent/AgentContext';
 import { createAgentRunStream, type AgentRunStream } from '../agentRunStreamReconnection';
 import { ConnectionState } from '../transport';
 import { FakeSocketClient } from './fakeSocketClient';
+import { storedTurnFrames } from './storedTurnFrames';
 import {
   hidePage, installPageVisibilityControl, removePageVisibilityControl, showPage,
 } from '~/services/liveStreamLifecycle/__tests__/pageVisibilityTestControl';
@@ -38,6 +39,9 @@ vi.mock('~/stores/windowNodeContextStore', () => ({
 vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: vi.fn() }) }));
 
 const runId = 'run-1';
+/** The run's stored window as its snapshot's history frames (autobyteus-688 C-1). */
+const storedFrames = (assistantText: string) => storedTurnFrames({ turnId: 'stored-turn-1', userText: 'Run the long build',
+  messageId: 'client_msg-1', assistantText });
 const storedProjection = (assistantText: string) => ({
   runId,
   conversation: [
@@ -64,7 +68,7 @@ describe('AgentRunStreamReconnection', () => {
   const projectionReads = () => io.queries.filter((name) => name === 'GetRunProjection').length;
   /** The node's snapshot of the run at `base` (live `sequenceId`; null: a stopped run). */
   const snapshot = (assistantText: string, base = 0, turnFrames: unknown[] = [], sequenceId: string | null = 'live-1') =>
-    ws.message('AGENT_STREAM_SNAPSHOT', { stored: storedProjection(assistantText), input_state: null, turn_frames: turnFrames,
+    ws.message('AGENT_STREAM_SNAPSHOT', { frames: [...storedFrames(assistantText), ...turnFrames], earlier: null, input_state: null,
       base_sequence: base, live_sequence_id: sequenceId });
   const start = (id: string, turn: string, sequence: number) => ({ type: 'SEGMENT_START', payload: { occurred_at: '2026-11-23T16:55:09.697Z', id, turn_id: turn, segment_type: 'text' }, sequence });
   const content = (id: string, turn: string, delta: string, sequence: number) =>
@@ -290,7 +294,7 @@ describe('agentRunStore.connectToAgentStream (P-004 through the store)', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(ws.connects).toBe(2);
     ws.open();
-    ws.message('AGENT_STREAM_SNAPSHOT', { stored: storedProjection('the gap\'s answer'), input_state: null, turn_frames: [], base_sequence: 7, live_sequence_id: 'live-1' });
+    ws.message('AGENT_STREAM_SNAPSHOT', { frames: storedFrames('the gap\'s answer'), earlier: null, input_state: null, base_sequence: 7, live_sequence_id: 'live-1' });
     await vi.advanceTimersByTimeAsync(0);
     expect(io.queries.filter((name) => name === 'GetRunProjection')).toHaveLength(0);
     expect(JSON.stringify(context.state.conversation.messages)).toContain('the gap\'s answer');

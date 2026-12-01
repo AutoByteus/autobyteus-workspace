@@ -7,6 +7,7 @@ import {
   dedupeRunProjectionConversationEntries,
 } from "../projection/run-projection-dedupe.js";
 import type {
+  RunHistoryWindow,
   RunProjectionProvider,
   RunProjectionProviderInput,
   RunProjection,
@@ -95,6 +96,18 @@ export class AgentRunViewProjectionService {
       beforeCursor: input.beforeCursor,
       subjectFingerprint: buildActiveTraceSubjectFingerprint(input.canonicalSubject),
     });
+  }
+
+  /** The run's stored window as replay events, for its agent stream snapshot (autobyteus-688 C-1). */
+  async getHistoryWindow(runId: string): Promise<RunHistoryWindow> {
+    await this.readiness.assertAdmitted("agent", runId);
+    return this.getHistoryWindowFromMetadata({ runId, metadata: await this.metadataStore.readMetadata(runId) });
+  }
+
+  async getHistoryWindowFromMetadata(input: { runId: string; metadata: AgentRunMetadata | null }): Promise<RunHistoryWindow> {
+    const provider = this.localProjectionProvider;
+    if (!provider.buildHistoryWindow) throw new Error("The local run projection provider does not read history windows.");
+    return provider.buildHistoryWindow({ source: this.buildSourceDescriptor(input.runId, input.metadata) });
   }
 
   async getProjectionFromMetadata(input: {

@@ -2,13 +2,13 @@
 // the app never stamps one from its own clock. A live turn (an own send, a platform notice, agent output, a tool call, a
 // compaction, an error) with the viewer's clock 2 s behind, then 2 s ahead: each row carries the node's time, none the
 // viewer's; the conversation's updatedAt is its latest row's time.
-// Production: beginLocalUserSubmission, dispatchAgentStreamMessage (the live handlers), upsertPendingUserMessage (the
+// Production: beginLocalUserSubmission, applyLiveAgentFrame (the live handlers), upsertPendingUserMessage (the
 // standalone input state), the activity store, buildRecentEventMonitorPresentation. The viewer's clock: fake timers.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '../agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '../agentStreamMessageProjector';
 import { upsertPendingUserMessage } from '../handlers/userMessageProjection';
 import { beginLocalUserSubmission } from '~/services/runSubmission/localUserSubmission';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
@@ -44,7 +44,7 @@ const dispatch = (context: AgentContext, frames: ReturnType<typeof turnFrames>, 
   const target = kind === 'standalone'
     ? { kind, context, runId: RUN } as const
     : { kind, context, teamRunId: 'team-1', agentRunId: RUN, memberAddress: '/lead' } as const;
-  for (const frame of frames) dispatchAgentStreamMessage(frame as never, target);
+  for (const frame of frames) applyLiveAgentFrame(frame as never, target);
 };
 
 /** Every row time the app keeps: messages, the tool Activity row, the compaction row. */

@@ -4,7 +4,7 @@ import { peerMemberProjection } from "../../agent-collaboration/execution/remote
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { resolveActiveTracePageSenderAddresses } from "../projection/event-monitor-active-trace-page-projection.js";
-import { resolveInterAgentSenderAddresses } from "../projection/run-projection-types.js";
+import { resolveInterAgentSenderAddresses, type RunHistoryWindow } from "../projection/run-projection-types.js";
 import type { AgentRunMetadata } from "../store/agent-run-metadata-types.js";
 import type { EventMonitorActiveTracePage } from "../projection/event-monitor-active-trace-page-types.js";
 import { AgentRunViewProjectionService, type RunProjection } from "./agent-run-view-projection-service.js";
@@ -86,6 +86,12 @@ export class TeamMemberRunViewProjectionService {
       lastActivityAt: projection.lastActivityAt,
       hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
     };
+  }
+
+  /** A local member's stored window as replay events, for its agent stream snapshot (autobyteus-688 C-1). */
+  async getHistoryWindow(rootTeamRunId: string, agentRunId: string): Promise<RunHistoryWindow> {
+    const location = await this.requireLocation(rootTeamRunId, agentRunId);
+    return this.agentViews.getHistoryWindowFromMetadata({ runId: location.agentRunId, metadata: metadataFor(location) });
   }
 
   async getActiveTracePage(

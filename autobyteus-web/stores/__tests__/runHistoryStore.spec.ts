@@ -1709,7 +1709,8 @@ describe('runHistoryStore', () => {
     expect(store.selectedRunId).toBe('run-1');
   });
 
-  it('opens an inactive run and hydrates offline status without connecting stream', async () => {
+  // autobyteus-688 C-1 (UC-2): a stopped run's view is its own stream's snapshot.
+  it('opens an inactive run offline and connects its stream, whose snapshot is its view', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
       if (query === 'GetRunProjection') {
         return {
@@ -1820,7 +1821,7 @@ describe('runHistoryStore', () => {
         }),
       }),
     );
-    expect(agentRunStoreMock.connectToAgentStream).not.toHaveBeenCalled();
+    expect(agentRunStoreMock.connectToAgentStream).toHaveBeenCalledWith('run-2');
     expect(selectionStoreMock.selectRun).toHaveBeenCalledWith('run-2', 'agent');
     expect(store.selectedRunId).toBe('run-2');
   });

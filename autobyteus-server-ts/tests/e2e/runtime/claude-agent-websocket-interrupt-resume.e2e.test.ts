@@ -442,7 +442,7 @@ const createClaudeWebSocketHarnessWithSdkClient = async (input: {
     statusProjectionService as never,
     null,
     sequences,
-    async (runId) => ({ runId, conversation: [], activities: [], summary: null, lastActivityAt: null, hasEarlierActiveTraceEvents: false }),
+    async () => ({ replay: [], earlier: null }),
   );
   const dummyTeamHandler = {
     connect: async () => null,

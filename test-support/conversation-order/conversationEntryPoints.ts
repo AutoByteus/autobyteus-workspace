@@ -20,7 +20,7 @@ import type { RunProjection } from '../../autobyteus-server-ts/src/run-history/p
 import { parseTeamStreamServerMessage } from '@autobyteus/team-stream-contracts';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector';
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector';
 import { applyAgentStreamSnapshot } from '~/services/agentStreaming/agentStreamSnapshotApplication';
 import { parseAgentStreamMessage } from '~/services/agentStreaming/protocol/agentStreamEnvelope';
 import { toAgentPresentationProjectionMessage, toAgentProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
@@ -139,8 +139,11 @@ export class SyntheticNode {
       platformRunId: null, metadata };
   }
 
-  /** The stored window, as the node serves it to the agent stream and the member projection queries. */
+  /** The stored window, as the node serves it to the member projection queries. */
   readStored = async (): Promise<RunProjection> => new LocalMemoryRunViewProjectionProvider('/unused').buildProjection({ source: this.source() });
+
+  /** The stored window as replay events, as the node serves it to the agent stream snapshot (autobyteus-688 C-1). */
+  readWindow = async () => new LocalMemoryRunViewProjectionProvider('/unused').buildHistoryWindow({ source: this.source() });
 
   /** Every earlier page of the active trace, oldest first. */
   async earlierPages() {
@@ -186,7 +189,7 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
   try {
     const context = newContext(history.runId);
     const mapper = getAgentRunEventMessageMapper();
-    const dispatch = (message: ServerMessage) => dispatchAgentStreamMessage(message, { kind: 'standalone', context, runId: history.runId });
+    const dispatch = (message: ServerMessage) => applyLiveAgentFrame(message, { kind: 'standalone', context, runId: history.runId });
     let inputState: Record<string, unknown> | null = null;
     let sequence: AgentStreamSequence | null = null;
     let unsubscribe: (() => void) | null = null;
@@ -201,10 +204,10 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
       await new Promise((resolve) => setTimeout(resolve, 0)); // the turn confirmations (whenPersisted) settle
       const current = sequence!;
       const base = current.base();
-      const snapshot = await activeRunSnapshot(current, base, node.readStored, () => inputState as never);
+      const snapshot = await activeRunSnapshot(current, base, node.readWindow, () => inputState as never);
       const message = parseAgentStreamMessage(JSON.stringify(agentStreamSnapshotMessage(snapshot)));
       if (message.type !== 'AGENT_STREAM_SNAPSHOT') throw new Error('expected a snapshot');
-      applyAgentStreamSnapshot(history.runId, context, message.payload, dispatch);
+      applyAgentStreamSnapshot(history.runId, context, message.payload);
       unsubscribe = current.subscribe((frame) => {
         if (frame.sequence <= base.baseSequence) return;
         const parsed = parseAgentStreamMessage(JSON.stringify(frame.message));
@@ -236,16 +239,15 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
   }
 };
 
-/** E2: the stopped run opened or reloaded: the whole stored part, no frames (`storedRunSnapshot`). */
+/** E2: the stopped run opened or reloaded: its stored window's history frames (`storedRunSnapshot`, C-1). */
 export const openStoppedRun = async (history: SyntheticHistory, setClock: SetClock) => {
   const node = await SyntheticNode.create(history.runId);
   try {
     for (const step of history.steps) { setClock(step.at); node.record(step); }
     const context = newContext(history.runId);
-    const message = parseAgentStreamMessage(JSON.stringify(agentStreamSnapshotMessage(await storedRunSnapshot(history.runId, node.readStored))));
+    const message = parseAgentStreamMessage(JSON.stringify(agentStreamSnapshotMessage(await storedRunSnapshot(history.runId, node.readWindow))));
     if (message.type !== 'AGENT_STREAM_SNAPSHOT') throw new Error('expected a snapshot');
-    applyAgentStreamSnapshot(history.runId, context, message.payload,
-      (frame) => dispatchAgentStreamMessage(frame, { kind: 'standalone', context, runId: history.runId }));
+    applyAgentStreamSnapshot(history.runId, context, message.payload);
     const stored = await node.readStored();
     // E6: the earlier pages, each shown by the browse presentation, oldest first.
     const pages = await node.earlierPages();
@@ -312,7 +314,7 @@ export const openRootMember = async (history: SyntheticHistory, rootKind: 'agent
           : { kind: 'agent_run', event: step.event } as const;
         const result = orgAdapter.adapt(identity, raw as never);
         if (result.kind !== 'publish') return;
-        dispatchAgentStreamMessage(toAgentPresentationProjectionMessage(wire(result.message), history.runId), target as never);
+        applyLiveAgentFrame(toAgentPresentationProjectionMessage(wire(result.message), history.runId), target as never);
         return;
       }
       if (step.kind === 'input') {
@@ -326,14 +328,14 @@ export const openRootMember = async (history: SyntheticHistory, rootKind: 'agent
           sender_agent_run_id: input.senderAgentRunId, parent_communication_message_id: input.parentCommunicationMessageId,
           sender_peer_node: input.senderPeerNode,
         } }));
-        dispatchAgentStreamMessage(toAgentProjectionMessage(message as never, history.runId), target);
+        applyLiveAgentFrame(toAgentProjectionMessage(message as never, history.runId), target);
         return;
       }
       const result = teamAdapter.adapt(step.event as AgentRunEvent);
       if (result.kind !== 'publish') return;
       const message = parseTeamStreamServerMessage(wire(projectTeamAgentEventMessage(identity, result.event, ++changeSequence)));
       if (!('agent_run_id' in message.payload)) return;
-      dispatchAgentStreamMessage(toAgentProjectionMessage(message as never, history.runId), target);
+      applyLiveAgentFrame(toAgentProjectionMessage(message as never, history.runId), target);
     };
     const loader = new MemberLoader();
     let storedAtOpen: RunProjection | undefined;

@@ -18,7 +18,7 @@ import type {
 } from '~/types/workspace/activeAgentWorkspaceTarget'
 import type { CollaborationMessagesContextView } from '~/types/workspace/collaborationMessagesContextView'
 import { toAgentPresentationProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters'
-import { dispatchAgentStreamMessage } from '~/services/agentStreaming/agentStreamMessageProjector'
+import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector'
 import { advanceSequencedStream } from '~/services/agentStreaming/sequencedStreamRange'
 import type { AgentPresentationMessage } from '@autobyteus/agent-presentation-contracts'
 import { applyOfflineOrTerminalCleanup } from '~/services/runStatus/agentRuntimeStatusState'
@@ -249,7 +249,7 @@ export class AgentOrgExecutionContext {
       return { entry, context }
     })
     for (const { entry, context } of targets) {
-      dispatchAgentStreamMessage(
+      applyLiveAgentFrame(
         toAgentPresentationProjectionMessage(entry.message, entry.agent_run_id),
         {
           kind: 'agent_org_member', context, orgRunId: this.orgRunId,

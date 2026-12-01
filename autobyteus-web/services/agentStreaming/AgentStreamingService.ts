@@ -20,7 +20,7 @@ import {
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import { MessageNotDeliveredError } from '~/services/runSubmission/messageNotDelivered';
-import { dispatchAgentStreamMessage } from './agentStreamMessageProjector';
+import { applyLiveAgentFrame } from './agentStreamMessageProjector';
 import { parseAgentStreamMessage } from './protocol/agentStreamEnvelope';
 import { AgentStreamSequencing } from './agentStreamSequencing';
 import { applyAgentStreamSnapshot } from './agentStreamSnapshotApplication';
@@ -286,10 +286,10 @@ export class AgentStreamingService {
     try {
       const wire = parseAgentStreamMessage(raw);
       if (wire.type === 'AGENT_STREAM_SNAPSHOT') {
-        // The run's snapshot (SR-087): its stored part and unconfirmed turns, then the frames after its base.
+        // The run's snapshot (C-1): its frames (stored window, then unconfirmed turns), then the frames after its base.
         this.sequencing.reset(wire.payload.base_sequence, wire.payload.live_sequence_id);
         const context = this.context;
-        applyAgentStreamSnapshot(context.state.runId, context, wire.payload, (frame) => this.dispatchMessage(frame, context));
+        applyAgentStreamSnapshot(context.state.runId, context, wire.payload);
         // Sends lost with the previous connection: the node's view is on the context now (autobyteus-540 D-3).
         this.sends.decideHeld({
           inputStateKnown: wire.payload.input_state !== null,
@@ -433,7 +433,7 @@ export class AgentStreamingService {
    * Dispatch a parsed message to the appropriate handler.
    */
   private dispatchMessage(message: ServerMessage, context: AgentContext): void {
-    dispatchAgentStreamMessage(message, {
+    applyLiveAgentFrame(message, {
       kind: 'standalone',
       context,
       runId: context.state.runId,

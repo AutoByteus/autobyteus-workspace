@@ -7,7 +7,7 @@ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import type { ToolApprovalTarget } from '~/types/segments';
 import { WebSocketClient, ConnectionState, type IWebSocketClient } from './transport';
 import type { InterruptOutcome, PendingInterruptCommand } from './protocol';
-import { dispatchAgentStreamMessage } from './agentStreamMessageProjector';
+import { applyLiveAgentFrame } from './agentStreamMessageProjector';
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import {
@@ -433,7 +433,7 @@ export class TeamStreamingService {
         const agentContext = context.view.getAgentContext(effect.agentRunId);
         if (!agentContext) continue;
         this.approvalTracker.track(effect.message);
-        dispatchAgentStreamMessage(toAgentProjectionMessage(effect.message, effect.agentRunId), {
+        applyLiveAgentFrame(toAgentProjectionMessage(effect.message, effect.agentRunId), {
           kind: 'team_member',
           context: agentContext,
           teamRunId: context.view.getRootTeamRunId(),

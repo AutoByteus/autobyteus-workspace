@@ -3,15 +3,10 @@ import { useAgentSelectionStore, type WorkspaceSelectionIntent, type SupersededS
 import { useAgentRunConfigStore } from '~/stores/agentRunConfigStore';
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore';
 import { useAgentRunStore } from '~/stores/agentRunStore';
-import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { RunResumeConfigPayload } from '~/stores/runHistoryTypes';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import { decideRunOpenStrategy } from './runOpenStrategyPolicy';
-import { loadRunContextHydrationCandidate } from '~/services/runHydration/runContextHydrationService';
-import {
-  hydrateRunFileChanges,
-  mergeHydratedRunFileChanges,
-} from '~/services/runHydration/runFileChangeHydrationService';
+import { emptyRunConversation, loadRunContextHydrationCandidate } from '~/services/runHydration/runContextHydrationService';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import { primeRecentEventMonitorBaseline } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 import { useRunStatusStore } from '~/stores/runStatusStore';
@@ -70,7 +65,7 @@ const readAndCommitRun = async (
     throw error;
   }
   if (intent && !intent.isCurrent()) return { disposition: 'superseded' };
-  const { resumeConfig, config, conversation, activities, fileChanges } = candidate;
+  const { resumeConfig, config } = candidate;
   if (isArchivedAndStopped(resumeConfig)) throw new ArchivedAgentRunOpenError(input.runId);
 
   const currentContext = agentContextsStore.getRun(input.runId) ?? null;
@@ -78,41 +73,30 @@ const readAndCommitRun = async (
   const isActive = resumeConfig.isActive;
   const read = { resumeConfig, isActive, streamConnected, currentContext };
   const strategy = decideRunOpenStrategy({
-    isRunActive: isActive,
     hasExistingContext: Boolean(currentContext),
     isExistingContextSubscribed: streamConnected,
   });
   config.isLocked = isActive;
 
-  if (strategy === 'KEEP_LIVE_CONTEXT') {
-    agentContextsStore.patchConfigOnly(input.runId, {
-      ...config,
-      isLocked: true,
-    });
-    mergeHydratedRunFileChanges(input.runId, fileChanges);
+  if (strategy === 'KEEP_STREAMED_CONTEXT') {
+    agentContextsStore.patchConfigOnly(input.runId, config);
     if (currentContext) primeRecentEventMonitorBaseline(currentContext);
     return { ...read, outcome: 'committed' };
   }
   if (currentContext !== expectedContext) return { ...read, outcome: 'changed' };
-  const activityResult = useAgentActivityStore().replaceProjectionActivitiesIfRevisions([{
-    runId: input.runId,
-    expectedRevision: candidate.expectedActivityRevision,
-    activities,
-  }]);
-  if (activityResult === 'conflict') return { ...read, outcome: 'changed' };
+  // The view starts empty; the run's own stream's snapshot, connected below, folds its frames into it (C-1).
   const context = agentContextsStore.upsertProjectionContext({
     runId: input.runId,
     config,
-    conversation,
+    conversation: emptyRunConversation(input.runId, config),
     // The run's own status as the page knows it (the Runs row's), else Initializing until its stream says (D-B1).
     status: isActive
       ? normalizeAgentRuntimeStatus(useRunStatusStore().statusOf(input.runId), AgentStatus.Initializing)
       : AgentStatus.Offline,
-    hasEarlierActiveTraceEvents: candidate.hasEarlierActiveTraceEvents,
+    hasEarlierActiveTraceEvents: false,
     preserveCurrentStatus: streamConnected,
   });
   primeRecentEventMonitorBaseline(context);
-  hydrateRunFileChanges(input.runId, fileChanges);
   return { ...read, outcome: 'committed' };
 };
 
@@ -143,12 +127,8 @@ export async function openAgentRun(input: OpenRunWithCoordinatorInput): Promise<
     useAgentRunConfigStore().clearConfig();
   }
 
-  if (isActive) {
-    // Its stream starts with the run's own snapshot (SR-087), which catches up what the open's read missed.
-    useAgentRunStore().connectToAgentStream(input.runId);
-  } else if (streamConnected) {
-    useAgentRunStore().disconnectAgentStream(input.runId);
-  }
+  // Its stream starts with the run's own snapshot, its view (C-1), active or stopped; it follows a stopped run that starts.
+  useAgentRunStore().connectToAgentStream(input.runId);
 
   return {
     disposition: 'committed',

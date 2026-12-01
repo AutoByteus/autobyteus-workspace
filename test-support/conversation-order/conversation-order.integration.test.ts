@@ -78,9 +78,7 @@ const KNOWN: Readonly<Record<string, string>> = {
   'H-mixed :: E5 Org member opened mid-turn while its Org runs': 'F-2, fixed by B step 3 (members on their own stream): '
     + 'the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, '
     + 'so the text streaming when the member is opened is lost',
-  'H-mixed :: E3 active run opened mid-turn': 'F-4, fixed by B steps 1 and 2 (every input entering a turn is one event with its turn; the snapshot sends frames): '
-    + 'a stored inter-agent message carries no turn (historical-replay-events-to-conversation.ts), so a snapshot taken in its '
-    + 'turn keeps it from storage while the rest of the turn comes from frames, which then open a second block',
+  // F-4 (an agent's message splitting a turn opened mid-turn) was fixed by B steps 1 and 2: H-mixed E3 is an ordinary case.
   'H-handover :: E6': 'F-3, fixed by B step 4 (earlier history): the earlier pages have no notice visual, so the runtime '
     + 'switch\'s marker is not shown when browsing',
   'H-mixed :: E6': 'F-3, fixed by B step 4 (earlier history): the earlier pages have no notice visual, so the preface and '
