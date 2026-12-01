@@ -1,0 +1,16 @@
+# IMP-13
+# command: pnpm -C autobyteus-server-ts typecheck; pnpm -C autobyteus-web typecheck; pnpm -C autobyteus-application-sdk-contracts test
+# commit: 8bc8a19c1f
+# environment: Linux aarch64 container, Node v22.23.5, root
+# date: 2026-12-01T21:56:26Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.0s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 57.5s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 76.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.4s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 44.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

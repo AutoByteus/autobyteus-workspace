@@ -1,0 +1,12 @@
+# IMP-12
+# command: pnpm -C autobyteus-web test:electron --run
+# commit: 8bc8a19c1f
+# environment: Linux aarch64 container, Node v22.23.5, root
+# date: 2026-12-01T21:56:26Z
+
+ FAIL  browser/__tests__/browser-file-document-request.electron.spec.ts > Browser session policy in real Electron (autobyteus-416 D6)
+Error: Electron exited null: [1201/215519.941453:FATAL:electron/shell/app/electron_main_delegate.cc:219] Running as root without --no-sandbox is not supported. See https://crbug.com/638180.
+ FAIL  browser/__tests__/browser-screenshot-capture.electron.spec.ts > Screenshot of tabs not shown on screen, in real Electron (autobyteus-507)
+Error: Electron exited null: [1201/215519.941399:FATAL:electron/shell/app/electron_main_delegate.cc:219] Running as root without --no-sandbox is not supported. See https://crbug.com/638180.
+ Test Files  2 failed | 63 passed (65)
+      Tests  535 passed | 11 skipped (546)

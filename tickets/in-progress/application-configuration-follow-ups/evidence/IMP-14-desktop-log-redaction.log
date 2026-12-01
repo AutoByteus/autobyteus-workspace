@@ -1,0 +1,14 @@
+# IMP-14
+# command: pnpm -C autobyteus-web exec vitest run --config electron/vitest.config.ts electron/__tests__/rendererConsoleDiagnostics.spec.ts --reporter=verbose
+# commit: 8bc8a19c1f
+# environment: Linux aarch64 container, Node v22.23.5, root
+# date: 2026-12-01T21:56:26Z
+
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts > attachRendererConsoleDiagnostics > persists authoritative ApplicationSurface diagnostics from renderer console output 2ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts > attachRendererConsoleDiagnostics > persists targeted iframe bridge diagnostics from renderer console output 1ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts > attachRendererConsoleDiagnostics > ignores unrelated renderer console chatter 0ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts > attachRendererConsoleDiagnostics > keeps the page token of an application page source out of the desktop log (autobyteus-39) 0ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts > attachRendererConsoleDiagnostics > logs a failed load of an application page frame without its page token 1ms
+ ✓ __tests__/rendererConsoleDiagnostics.spec.ts > attachRendererConsoleDiagnostics > leaves text without an application page path unchanged 0ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)

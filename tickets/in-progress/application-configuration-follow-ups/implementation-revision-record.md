@@ -7,6 +7,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md` ARCH-REV-001 (Pass), Round A initial implementation | N/A (notes N-1, N-2, N-3 applied) | `Initial Baseline` | SR-001, SR-002; ARCH-REV-001; CRR `N/A`; API-REV `N/A`; DR `N/A` | Round A (REQ-001…REQ-007) implemented; checks IMP-01…IMP-11; routed to Code Review (Medium / High) |
+| IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail, Local Fix) | CR-001, CR-002 | `Local Fix` | CRR-001; SR/ARCH-REV unchanged | Desktop log redacts the page token; descriptor type defined once; checks IMP-12…IMP-14; back to Code Review |
 
 ## Revision Entries
 
@@ -29,3 +30,22 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: Checks Run IMP-01…IMP-11 in the handoff.
 - Next recipient or routing: `/code_reviewer` (architectural risk High), per `get_handoff_rules`.
 - Remaining limitations or risks: see "Known Risks" in the handoff.
+
+### IR-002 — Local Fix for CRR-001 (CR-001, CR-002)
+
+- Triggering role, report path, and round: Code reviewer, `code-review-report.md`, CRR-001 (commit `abe0369414`).
+- Triggering finding IDs: CR-001, CR-002.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-001.
+- Current authoritative result: IR-001 plus the fixes below, commit `8bc8a19c1f`; `task_size` Medium and `architectural_risk` High rechecked and unchanged.
+- Related revision IDs: SR-002, ARCH-REV-001 (unchanged); CRR-001. API/E2E, delivery: N/A.
+- Why recorded: two cleanup and log-safety gaps found in review; no design or behavior change.
+- Approved behavior or requirement IDs affected: BEH-001 (the "Token in desktop logs" risk of the design), NA-8 as this change updated it.
+- Implementation delta:
+  - CR-001: `autobyteus-web/electron/rendererConsoleDiagnostics.ts` gains `redactApplicationPageToken` (the server's rule: `/application-pages/<id>/[REDACTED]`), applied to every persisted console line (message and `source`), and `attachRendererLoadFailureDiagnostics`, which now owns the `did-fail-load` log (moved from `electronApplication.ts`) and redacts `validatedURL` and `startUrl`. The two Electron application specs that mock the module mock the new function too. `node_access_model.md` NA-8 status mentions the desktop log.
+  - CR-002: `ApplicationPageDescriptor` is defined once, in `autobyteus-application-sdk-contracts/src/application-page.ts` (exported from the index). The server route `satisfies` it and `ApplicationSurface.vue` imports it; both local definitions are gone.
+- Changed files or areas: `autobyteus-web/electron/{rendererConsoleDiagnostics.ts, application/electronApplication.ts, __tests__/rendererConsoleDiagnostics.spec.ts, application/__tests__/ElectronAutomaticUpdateWiring.spec.ts, application/__tests__/ElectronInstallPreparation.spec.ts}`, `autobyteus-application-sdk-contracts/src/{application-page.ts,index.ts}`, `autobyteus-server-ts/src/api/rest/application-pages.ts`, `autobyteus-web/components/applications/ApplicationSurface.vue`, `autobyteus-server-ts/docs/design/node_access_model.md`.
+- Local validation and result: IMP-12 (Electron tests: 63 files pass; 2 real-Electron suites cannot start as root, `Running as root without --no-sandbox is not supported`), IMP-13 (both typechecks at baseline; contracts tests 11/11), IMP-14 (desktop log redaction: 6/6, incl. an application-page `sourceId` and the load-failure log). Also re-run on this commit: web `components/applications` + `utils/application` 13 files / 51 tests, server `application-pages.test.ts` + `node-access-boundaries` 12 tests.
+- Next recipient or routing: `/code_reviewer` (targeted delta review).
+- Remaining limitations or risks: as in `implementation-handoff.md`.
+
