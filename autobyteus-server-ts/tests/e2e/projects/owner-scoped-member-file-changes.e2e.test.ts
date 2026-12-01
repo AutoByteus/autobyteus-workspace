@@ -134,6 +134,8 @@ suite("Team and org member file changes are read through their owner (real HTTP/
     label: string; running: boolean; members: Member[];
     list: (member: Member) => Promise<{ data: Rec | null; error: string | null }>;
     read: (member: Member, filePath: string) => Promise<Rec>;
+    /** A member that is a run of its own (an Org's direct agent, CM-3): its run-id surfaces answer as its owner's do. */
+    ownRun?: (member: Member) => boolean;
     wrongOwner: (member: Member) => Array<Promise<{ data: Rec | null; error: string | null } | Rec>>;
   }) => {
     for (const member of input.members) {
@@ -162,9 +164,17 @@ suite("Team and org member file changes are read through their owner (real HTTP/
         }
       }
       expect(await input.read(member, "not-recorded.png"), `${label}: unrecorded path`).toMatchObject({ status: 404, body: NOT_FOUND });
-      // The run-id surfaces serve standalone runs only: a member gets nothing, running or not (REQ-005).
-      expect(await byRunId(member.agentRunId), `${label}: run-id list`).toEqual([]);
-      expect(await runContent(member.agentRunId, member.files[0] ?? member.pending!), `${label}: run-id content`).toMatchObject({ status: 404, body: NOT_FOUND });
+      if (input.ownRun?.(member)) {
+        // An Org's direct agent is a unit: an agent run of its own (Collaboration Model CM-3; § 3 Run Storage Shape, its
+        // memory in `agents/<id>/`), so its run-id surfaces serve its files, as its Org's route does (autobyteus-685 B-1).
+        expect((await byRunId(member.agentRunId)).map((entry) => entry.path).sort(), `${label}: run-id list`).toEqual(expected);
+        const filePath = member.files[0] ?? member.pending!;
+        expect(await runContent(member.agentRunId, filePath), `${label}: run-id content`).toEqual(await input.read(member, filePath));
+      } else {
+        // A Team's member is a part of its Team run: the run-id surfaces serve runs, so a member gets nothing (REQ-005).
+        expect(await byRunId(member.agentRunId), `${label}: run-id list`).toEqual([]);
+        expect(await runContent(member.agentRunId, member.files[0] ?? member.pending!), `${label}: run-id content`).toMatchObject({ status: 404, body: NOT_FOUND });
+      }
       // Named under another owner: an error (list) or "not found" (content), never the other run's files (REQ-006).
       const [wrongList, wrongContent] = await Promise.all(input.wrongOwner(member));
       expect((wrongList as Rec).data, `${label}: wrong-owner list`).toBeNull();
@@ -238,6 +248,7 @@ suite("Team and org member file changes are read through their owner (real HTTP/
     const reads = async (running: boolean) => { await expectOwnRunReads({ label: "Org", running, members: [rootTaskAgent, squadTaskAgent],
       ownerList: orgListOf, ownerRead: (member, filePath) => orgRoute(root.rootId, member, filePath) }); await expectOwnerReads({
       label: "Org", running, members,
+      ownRun: (member) => member === manager || member === sibling,
       list: orgListOf,
       read: (member, filePath) => orgRoute(root.rootId, member, filePath),
       wrongOwner: (member) => [

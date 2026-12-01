@@ -1,0 +1,14 @@
+# IMP-B4-02 negative control: O8's expected delegating run kind set to 'agent' (uncommitted, reverted, cmp-checked)
+
+     ↓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node
+     ↓ §5.2 U0 … U11: a team the user starts delegates
+     × §5.3 O0 … O9: an org the user starts delegates 7482ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: the Task's delegating run: expected { kind: 'agent_team', …(1) } to deeply equal { kind: 'agent', …(1) }
+- Expected
++ Received
+-   "kind": "agent",
++   "kind": "agent_team",
+ ❯ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts:867:5
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)

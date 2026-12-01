@@ -4,6 +4,10 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-006 | The PM adds 684 FU-01 (2026-12-01) | SR-005 | REQ-C4 / AC-C4 / C-4 in Round C (test probe capture); 684 merged, so refresh the base before the next merge | `requirements-doc.md`, `design-spec.md` |
+| SR-005 | Implementation's Round B report: a product defect and a model question (2026-12-01) | SR-004 | REQ-B3 (the Org delete removes its unit runs' ad-hoc Tasks) and REQ-B4 (§5.3 leaves the pre-CM-3 461 model, with a coverage map) approved within the direction; design B-3, B-4; still Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
+| SR-004 | Round D split; D1 designed (2026-12-01) | SR-003 | Round D1 (REQ-D1, AC-D1) approved within the direction; design D1-1…D1-3 with an additive web/server contract; Small–Medium / Low, direct, after Round C. D2 (677 FU-002) needs a stored field and a cross-node field: contract and prototype first | `requirements-doc.md`, `design-spec.md` |
+| SR-003 | Round C designed (2026-12-01) | SR-002 | Round C (REQ-C1…C3; AC-C1…C3; DEC-C1) approved within the direction; design C-1…C-3; Small–Medium / Low, direct, after Round B | `requirements-doc.md`, `design-spec.md` |
 | SR-002 | Round B designed while Round A is implemented (2026-12-01) | SR-001 | Round B (REQ-B1, B2; AC-B1…B3) approved within the direction; design B-1, B-2; Medium / Low, direct, after Round A | `requirements-doc.md`, `design-spec.md` |
 | SR-001 | Task autobyteus-685 from `/project_task_manager` (the founder: "Dispatch 685"), 2026-12-01 | N/A | All items verified present on `b835c56f5c`; four rounds planned. Round A (test code) approved and designed: Small / Low, direct | `investigation-notes.md`, `requirements-doc.md`, `design-spec.md` |
 
@@ -24,3 +28,36 @@
 - **677 FU-003:** trace the three untraced causes first, then judge each expectation against the Collaboration Model. A contradicting product answer is reported as a product defect, not hidden.
 - **654 FU-006:** TESTING.md's Claude isolation (throwaway `HOME` and `CLAUDE_CONFIG_DIR`, api-key mode, the test vault) and a fixed builder. A duplicate suite may be retired, with its reason recorded.
 - **Classification:** Medium / Low, direct.
+
+### SR-003 — Round C designed
+
+- **654 FU-007:** an open that finds its Team mounted by another caller continues on the mounted Team (a typed outcome, one continuation, the existing mounted path), instead of failing.
+- **654 FU-005:** the add-node form wraps by card width (a container query, as in `NodeRow.vue`).
+- **654 FU-002:** DEC-C1 says any successful read clears the Refresh error, as today. The probe holds its failing route through the persistence window and records the background reads that cleared it under load.
+- **Classification:** Small–Medium / Low, direct.
+
+### SR-004 — Round D split; D1 designed
+
+- **D1 (677 FU-001):** the earlier pages get a `notice` visual from the already-stored notice traces. The web browse view renders it with the latest feed's notice component and label rule. The contract addition is additive.
+- **D2 (677 FU-002):** recognizing "this node's owner" in a run another node holds needs the posting node's pinned **node ID** (`PeerNode.nodeId`, pinned at pairing). Today the stored mark holds only a name, which is this node's label for the peer and can be renamed or reused.
+  - The likely contract: the stored `user` trace gains the posting node's ID next to its name; the run's node tells a requesting peer which messages that peer's own owner posted.
+  - This adds a stored field and a cross-node field. Design it data contract first, with a two-node prototype (DESIGN.md rule 13), then send it to architecture review.
+  - A mark without an ID (older messages) shows "Owner of node <name>", never "You", so no migration is needed.
+
+### SR-005 — Round B: the Org delete defect included; §5.3 leaves the old model
+
+- **Trigger:** the implementation engineer's B-1 trace.
+  - `ad-hoc-task-delegation` "Agent Org root" exposes a product defect: `deleteStoredRun` deletes the unit runs but not their ad-hoc Tasks. That contradicts projects.md § Retention together with CM-3.
+  - `collaboration-contract-stories` §5.3 compares with the 461 model, which predates CM-3.
+- **Decisions:**
+  - **Include the defect** (REQ-B3). It is one line in the existing owner, the documented rule already requires it, and the founder's one-ticket rule applies.
+  - **§5.3 is mapped to CM-3 Org journeys** and takes direct assertions where uncovered, instead of revising a done ticket's evidence model (REQ-B4).
+  - "Revise the model" was rejected: the model is ticket evidence, its size is unclear, and the Collaboration Model document is the contract.
+  - "A separate Task" was rejected: the founder's one-ticket rule.
+- **Classification:** Round B stays Medium / Low, direct. Its product change is one best-effort cleanup loop in an existing owner.
+- **The founder confirmed REQ-B3** (2026-12-01, his words): "if you permanently deleted the history, it doesn't make any sense that you still keep the temporary task there".
+
+### SR-006 — 684 FU-01 joins Round C
+
+- The stop and send probes' frame capture records `ROOT_EXECUTION_EVENT` frames, by type and event kind only. It is test code and fits Round C's probes.
+- autobyteus-684 is merged as `d8df477ad6`; the next round refreshes from `origin/personal` before its handoff.

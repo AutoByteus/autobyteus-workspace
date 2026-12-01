@@ -1,0 +1,9 @@
+# IMP-B2-02 without the live gate, and with it but no vault: every live case skips (the 1 pass is the session manager's non-live activator case)
+
+## no gate
+ Test Files  1 passed | 2 skipped (3)
+      Tests  1 passed | 21 skipped (22)
+
+## RUN_CLAUDE_E2E=1, no AUTOBYTEUS_TEST_VAULT
+ Test Files  1 passed | 2 skipped (3)
+      Tests  1 passed | 21 skipped (22)
