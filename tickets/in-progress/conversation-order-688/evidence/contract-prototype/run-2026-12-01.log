@@ -1,0 +1,31 @@
+=== B contract prototype results ===
+H-long UC-2 history=live: EQUAL (100 vs 100 rows)
+H-long UC-2 history=B live: EQUAL (100 vs 100)
+H-long UC-5: skipped (window cap applies to long histories)
+H-long UC-4 mid-turn snapshot=B live: EQUAL (100 vs 100)
+H-handover UC-2 history=live: EQUAL (100 vs 100 rows)
+H-handover UC-2 history=B live: EQUAL (100 vs 100)
+H-handover UC-5: skipped (window cap applies to long histories)
+H-handover UC-4 mid-turn snapshot=B live: EQUAL (100 vs 100)
+H-toolheavy UC-2 history=live: EQUAL (100 vs 100 rows)
+H-toolheavy UC-2 history=B live: EQUAL (100 vs 100)
+H-toolheavy UC-5: skipped (window cap applies to long histories)
+H-toolheavy UC-4 mid-turn snapshot=B live: EQUAL (100 vs 100)
+H-mixed UC-2 history=live: EQUAL (18 vs 18 rows)
+H-mixed UC-2 history=B live: EQUAL (18 vs 18)
+H-mixed UC-5 split at frame 13: EQUAL
+H-mixed UC-5 split at frame 21: EQUAL
+H-mixed UC-5 split at frame 30: EQUAL
+H-mixed UC-4 mid-turn snapshot=B live: EQUAL (18 vs 18)
+H-edge UC-2 history=live: DIFFERENT (9 vs 6 rows)
+  first difference at 0: history=["user | Check the logs.","think | The logs are under /var/log. | edge-1","tool | run_bash | edge-1-a:error | edge-1"] live=["think | The logs are under /var/log. | edge-1","tool | run_bash | edge-1-a:error | edge-1","tool | run_bash | edge-1-b:denied | edge-1"]
+H-edge UC-2 history=B live: DIFFERENT (9 vs 9)
+  first difference at 3: history=["tool | run_bash | edge-1-b:error | edge-1","text | I could not read them. | edge-1","user | Try again."] live=["tool | run_bash | edge-1-b:denied | edge-1","text | I could not read them. | edge-1","user | Try again."]
+H-edge UC-5 split at frame 13: EQUAL
+H-edge UC-5 split at frame 18: EQUAL
+H-edge UC-4 mid-turn snapshot=B live: EQUAL (9 vs 9)
+=== contract gaps ===
+compaction:runtime_kind: the stored compaction has no runtime_kind (live carries it)
+ ✓ ../test-support/contract-prototype-688/history-frames.integration.test.ts (21 tests) 1678ms
+ Test Files  1 passed (1)
+      Tests  21 passed (21)

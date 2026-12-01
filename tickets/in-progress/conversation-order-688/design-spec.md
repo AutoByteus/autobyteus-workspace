@@ -200,10 +200,57 @@ Approved in direction by the founder (above). It was refined during the design (
 | Peer member in an Org | `/ws/peer-run` for that run | the same fold |
 | Refusals | a member's stream with a wrong or missing root: `AGENT_NOT_FOUND`, close 4004; a command on a member's stream: `COMMAND_NOT_ON_MEMBER_STREAM` | explicit |
 
-**Validation, and a recorded deviation from Principle 17.**
-- The contract is validated by reading and the walks above.
-- The executable prototype (history frames folded equal live frames, per runtime writer, on synthesized traces) is **Step 1's gate**, not run before this design. The reason: the founder's Mac runs at a load of about 140 to 260 on 10 cores, and the PM asked every team to hold heavy runs, so a third worktree with its install and test runs now would add to that.
-- The gate keeps the risk. If the prototype shows a kind that cannot be expressed as live frames, B stops and the contract comes back to the Solution Designer before any further step.
+### Data Contract Validation (executed 2026-12-01, the founder's request: "validate based on the use cases for the data flow spine")
+
+**What ran.**
+- A prototype of C-2 over synthesized histories, one vitest worker, under `env -i`, with the load below 40.
+- Source: `evidence/contract-prototype/history-frames.integration.test.ts`; results: `evidence/contract-prototype/run-2026-12-01.log`.
+- **The node side is real:**
+  - the external-runtime recorder writes traces into a temporary folder;
+  - the real trace reader and replay builder read them;
+  - the prototype converter turns replay events into **run events** and sends them through the node's **one** live mapper (`getAgentRunEventMessageMapper`).
+- **The web side is real:** every frame is parsed by the web's strict `parseAgentStreamMessage` and folded by the web's stream handlers.
+- **Histories:**
+  - H-long, H-handover (the founder's shape) and H-toolheavy, all over a window;
+  - H-mixed: a preface notice, a standalone notice, an agent's message, a compaction;
+  - H-edge: reasoning, a failed tool with a log, a tool asked for approval and denied, an interrupted turn.
+
+**Results, by use case and spine:**
+
+| Spine / use case | Check | Result |
+| --- | --- | --- |
+| S-1, UC-1 and UC-2 (open, reload, the phone's same code) | history frames folded equal today's live view (E1) | **Equal** for H-long, H-handover, H-toolheavy and H-mixed. H-edge is not comparable here: its history has no input-state events, the only source of today's live user rows. |
+| S-1 and S-2 under B | history frames folded equal B's live frames folded | **Equal** for 4 of 5 histories. H-edge differs: **F-5** (below). |
+| UC-4 (open mid-turn), the 461 rule | confirmed turns from history, plus the open turn's live frames, equal B's live | **Equal** for all 5 |
+| S-3, UC-5 (earlier history) | whole turns folded in two parts, at every turn boundary, equal one fold | **Equal** at every cut (H-mixed, H-edge) |
+| C-2 frame shape | every history frame passes the web's strict parser | **Passed**: no frame refused |
+| S-5 (a user message) | user rows from the C-3 event | Equal, with a stand-in: `USER_MESSAGE` does not exist yet; the Team's `MEMBER_INPUT_MESSAGE` carries the same user-row payload |
+
+**What the validation changed in the contract:**
+- **V-1: one owner of the frame shape.** The converter makes **run events**, not frames, and the node's one live mapper makes the frames. History and live then cannot drift in shape. C-2 is refined to: `historyFrames` = replay → run events → the live mapper.
+- **V-2: an agent's message must be published in its turn** (C-3 refined after F-4). UC-4 for H-mixed was equal only after this. Today's router publishes it before the turn starts.
+- **V-3: the stored text of an agent's message is what the runtime read**, wrapped as "You received a message from the agent ...". The row shows the message itself.
+  - Today the web unwraps it with its own parser (`utils/collaboration/interAgentDelivery.ts`), and the work journal with another (`teammate-message-envelope.ts`, two envelope forms).
+  - Under B the converter unwraps it with the node's reader (`parseTeammateMessage`): one reader on the node, shared with the journal. The web's parser goes.
+- **V-4 (F-5): a denied tool is read back as an error.**
+  - The recorder stores `{ status: "denied" }` (`runtime-tool-trace-sequencer.ts:148`). The read-back reports "denied" only when a provider's `provider_state` is also present (`raw-trace-to-historical-replay-events.ts:91`).
+  - Today's reload has the same mismatch.
+  - The converter, now the rule's one owner, reads the stored denial. Step 1 checks why the `provider_state` condition was added before it is dropped.
+- **V-5: no screen reader for some live-only fields.** The stored compaction has no `runtime_kind`, and the web never reads it; the history frame sends null. Tool logs are not stored, so after a reload a tool shows no logs; they appear in the Activity panel only, today as well. Both are accepted.
+
+**Not executed (open; Step 1's gate covers them):**
+- the native runtime's own writer (`autobyteus-ts`); its traces pass the same normalizer and replay builder, but native-only shapes (the native preface) are unproven;
+- run-scoped system instructions;
+- media;
+- a call still awaiting approval when the run stopped;
+- the real `USER_MESSAGE` event (a stand-in was used);
+- the whole-turn window C-5 (both sides used today's web window);
+- member routing by root (a server lookup; no data difference).
+
+**Conclusion.**
+- The data contract holds for every use case and spine checked: history and live give the same rows.
+- It is cleaner after validation, through V-1 to V-3.
+- The one real gap found (V-4/F-5) is in today's read-back rule, which the contract gives one owner.
 
 ### Spines
 

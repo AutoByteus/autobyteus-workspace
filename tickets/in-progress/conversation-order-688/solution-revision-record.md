@@ -44,3 +44,9 @@
 - 2026-12-01, SR-004 (requirements, within the direction): A-1 found F-1, F-2 and F-3. F-1 is added to A as REQ-A5 and AC-A5 (a one-word writer fix; the founder's one-ticket rule). F-2 and F-3 are recorded as B evidence. DEC-008: `it.fails` for B-owned defects. A stays Medium, Low.
 - 2026-12-01, SR-005 (design refinement of B, before the founder's approval): A-1 F-4. Every input entering a turn is one event with its turn (`INTER_AGENT_MESSAGE` gains `turn_id`, published at `forwarded`). Every turn-scoped row frame carries its turn. B Step 1 widened accordingly.
 - 2026-12-01, SR-006: the founder approved Part B (his standing approval of a principled design, and "Did you do refactoring or no" on the completed design). B is classified Architecture Design Complete, Large, High, and routed to architecture review. Handoff: `handoff-part-b.md`.
+- 2026-12-01, SR-007 (contract validation, executed):
+  - The founder stopped the implementation engineer and the architecture review, and asked for validation by use case and spine. A prototype was run (design-spec.md "Data Contract Validation"; `evidence/contract-prototype/`): 21 checks over 5 synthesized histories, all equal except F-5.
+  - Contract refined: V-1 (history makes run events; one mapper), V-2 (an agent's message in its turn), V-3 (one envelope reader on the node).
+  - Gap V-4/F-5: a denied tool reads back as an error, today too.
+  - Open: native writer, system instructions, media, a stopped awaiting-approval call, the real `USER_MESSAGE`, C-5.
+  - Status: B awaiting the founder after validation; review and implementation stopped.
