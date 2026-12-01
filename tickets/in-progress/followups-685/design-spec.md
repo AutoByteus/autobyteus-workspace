@@ -231,3 +231,44 @@ Every field has a reader:
   - the latest feed;
   - the label rule;
   - project rule files.
+
+## Round D2: who wrote a person message in a run another node holds (677 FU-002) — DRAFT, contract first
+
+Status: **draft data contract, pending its two-node prototype** (DESIGN.md rule 13). Nothing is built or routed until the prototype passes. Expected classification: Large / High, for architecture review, because the change crosses nodes and adds a stored field.
+
+### The problem, from the code (`b835c56f5c` + Rounds A–C)
+
+- Node A views a run that node B holds (A's web `peerRun`, `remoteRunFileNode`).
+- B's stored `user` traces distinguish two cases:
+  - unmarked: B's own owner wrote it;
+  - marked `peer_owner_node: <name>`: another node's owner posted it through `executeOwnerCommand`.
+- The mark's name is **B's label** for that peer (`remote-run-view-provider.ts:109` `{ nodeName: from.name }`). A label is unique on B but can be renamed or reused, and A cannot know which label B gave it.
+- A's `UserMessage.vue:123` ignores the mark on a peer run, so every person message reads "You".
+
+### Identity
+
+Every node has a node ID, which its peers pin at pairing (`PeerNode.nodeId`, `peer-node.ts`). B knows the posting peer's ID at post time (`from.nodeId`) and the requesting peer's ID at every read (`projection`, `agentStreamSnapshot`, `observe` all receive `from: PeerNode`). The ID, not the label, is what recognizes "the viewer's own owner".
+
+### Contract
+
+1. **Stored (B), additive.** A `user` trace that carries `peer_owner_node` also carries `peer_owner_node_id: <the posting peer's node ID>`.
+   - It is carried in the input metadata `peer_owner: { node_name, node_id }` (`autobyteus-ts/src/agent/message/peer-owner-metadata.ts`) and written by both memory writers that write `peer_owner_node` today.
+   - **Reader:** B's peer-facing reads (item 2). B's own window does not read it.
+   - Older marks without an ID stay as they are, with no migration. Item 3 labels them by name and never as "You".
+2. **Peer wire (B → requesting peer A).** In the agent projection, the agent stream snapshot and the live observation that B serves to a peer, each person message gains **`postedByViewer: true`** exactly when its stored or live `peer_owner_node_id` equals the requester's `from.nodeId`. Nothing else changes, and the node ID itself does not travel.
+   - **Reader:** A's web label (item 3).
+   - B computes it per requester, at its three serving points in `remote-run-view-provider.ts`.
+3. **A's web labels on a peer run** (`UserMessage.vue`, `AgentEventMonitor.vue`):
+   - `postedByViewer` → "You", with this node's person picture;
+   - marked with `peerOwnerNode` → "Owner of node <name>", with the default icon;
+   - unmarked → "Owner of node <the run's node, as A labels it>", with the default icon.
+   - On a run of this node, today's labels are unchanged.
+
+### Prototype (before any design above the contract)
+
+In a scratch worktree with the minimal patch for items 1 and 2:
+- run the two-server harness's owner-message path (RC-31 posts an owner message from alpha into beta's run);
+- read the run from alpha by projection, snapshot and live observation;
+- expected: alpha's own message has `postedByViewer: true`, beta's owner's message is unmarked, and the same run read by a third node shows neither as its own.
+
+The run waits for the machine-load rule (load ≤ 40, one heavy run).
