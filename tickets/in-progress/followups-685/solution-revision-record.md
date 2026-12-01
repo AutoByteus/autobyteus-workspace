@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-006 | The PM adds 684 FU-01 (2026-12-01) | SR-005 | REQ-C4 / AC-C4 / C-4 in Round C (test probe capture); 684 merged, so refresh the base before the next merge | `requirements-doc.md`, `design-spec.md` |
 | SR-005 | Implementation's Round B report: a product defect and a model question (2026-12-01) | SR-004 | REQ-B3 (the Org delete removes its unit runs' ad-hoc Tasks) and REQ-B4 (§5.3 leaves the pre-CM-3 461 model, with a coverage map) approved within the direction; design B-3, B-4; still Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
 | SR-004 | Round D split; D1 designed (2026-12-01) | SR-003 | Round D1 (REQ-D1, AC-D1) approved within the direction; design D1-1…D1-3 with an additive web/server contract; Small–Medium / Low, direct, after Round C. D2 (677 FU-002) needs a stored field and a cross-node field: contract and prototype first | `requirements-doc.md`, `design-spec.md` |
 | SR-003 | Round C designed (2026-12-01) | SR-002 | Round C (REQ-C1…C3; AC-C1…C3; DEC-C1) approved within the direction; design C-1…C-3; Small–Medium / Low, direct, after Round B | `requirements-doc.md`, `design-spec.md` |
@@ -55,3 +56,8 @@
   - "A separate Task" was rejected: the founder's one-ticket rule.
 - **Classification:** Round B stays Medium / Low, direct. Its product change is one best-effort cleanup loop in an existing owner.
 - **The founder confirmed REQ-B3** (2026-12-01, his words): "if you permanently deleted the history, it doesn't make any sense that you still keep the temporary task there".
+
+### SR-006 — 684 FU-01 joins Round C
+
+- The stop and send probes' frame capture records `ROOT_EXECUTION_EVENT` frames, by type and event kind only. It is test code and fits Round C's probes.
+- autobyteus-684 is merged as `d8df477ad6`; the next round refreshes from `origin/personal` before its handoff.

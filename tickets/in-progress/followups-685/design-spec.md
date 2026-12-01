@@ -120,6 +120,7 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
 - `task_size`: **Small–Medium**. It touches one open path, one form and one probe case, with specs.
 - `architectural_risk`: **Low**. It stays within existing owners, with no store, wire or data change.
 - Route: **direct**. It follows Round B in the same worktree.
+- **autobyteus-684 merged** (`d8df477ad6`, `agentOrgContextsStore.ts` plus specs and probes). Merge `origin/personal` before this round's handoff and check C-1 against it.
 - **Before merging, check for overlap with autobyteus-684.** That ticket covers the Org view's live stream; C-1 touches the web's Team open path.
 
 ### Design
@@ -152,9 +153,15 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
 - Add a web spec: a background re-read's success clears `list.error`, and a background re-read's failure keeps it.
 - If the count shows no background read in a failing window, stop and report: the cause is then something else.
 
+**C-4. Root execution frames in the stop probes' capture (684 FU-01, SR-006)**
+- Add `ROOT_EXECUTION_EVENT` to the `KEEP` pattern in `tests/e2e/fixtures/stop-generation-wire.mjs:33`.
+- `summarize` records only `type` and the event's kind for it: the field that names the root event's kind in the frame (read it from the protocol type). It records no content.
+- Check that every case that counts frames from the log filters by the types it counts, so the new lines change no count.
+
 ### Change Scope
 
 - **Changed:**
+  - `autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs` (C-4);
   - `autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts`, `stores/runHistorySelectionActions.ts`, `services/workspace/workspaceNavigationService.ts`, `stores/delegatedRunsStore.ts` (as needed);
   - `components/settings/nodes/AddNodePanel.vue`;
   - `tests/e2e/projects-feature-probe.mjs`;

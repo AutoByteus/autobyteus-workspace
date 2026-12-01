@@ -66,12 +66,15 @@
 | REQ-C2 | The Nodes page's add-node form keeps usable inputs at every window size, Display size and language. Below a **card width** (not a window width) it wraps: the address and name inputs full width, the switch and the Add button on their own line | 654 FU-005 |
 | REQ-C3 | A Refresh error on the Projects board stays until a read of the Task list succeeds, whether from "Try again" or from a background re-read. It is never dismissed by time. The probe proves "no time-based dismissal" without a background success interfering | 654 FU-002 |
 
+| REQ-C4 | The stop and send probes' frame capture (`autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs:33`, `KEEP`) also records `ROOT_EXECUTION_EVENT` frames, by type and event kind only, so a stall's evidence shows whether live frames arrived (SR-006) | 684 FU-01 (PM comment, 2026-12-01) |
+
 ## Acceptance Criteria: Round C
 
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-C1 | C1 | A spec where the history sync's mount commits during a member tap's load: the tap ends committed, with that member focused and selected, on desktop and in mobile selection mode. The same holds when the mount commits between the caller's "mounted?" check and `openTeamRun`'s own check. The phone probe MSP-105 passes under load (about 100) | Specs; the probe at load |
 | AC-C2 | C2 | Rendered screenshots of the add-node form at the smallest window and the largest Display size, in en and zh-CN, before and after: the inputs are readable and full width, with no overflow. A wide window keeps the one-line layout | Probe screenshots |
+| AC-C4 | C4 | A stop probe run's frame log lists the `ROOT_EXECUTION_EVENT` frames with their type and event kind, and no payload content. The cases that count Stops and messages count the same as before | A probe log |
 | AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window and passes quiet and under load (about 400). It records the number of `projectTasks(` reads during the window, which names the background re-read as the cause. A spec shows a successful background re-read clears the error | Probe logs; a spec |
 
 ## Requirements: Round D1 (web and server projection; SR-004, approved within the direction)
