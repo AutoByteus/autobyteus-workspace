@@ -125,3 +125,126 @@ Written after the push of the merge, the way earlier tickets recorded theirs. Th
 - This record: committed on `finalize/followups-685-round-a` and pushed to `origin/personal` as the commit that follows `a7ebb6042d`.
 - The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
 - Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery`, `git worktree prune`, the local branch `finalize/followups-685-round-a`, and `/tmp/del685`. **Kept**, for Round B: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
+
+---
+
+# Delivery / Release / Deployment Report — autobyteus-685 (followups-685), Round B
+
+Delivery ran in one round for Round B, `DR-002`: merged the moved base into a delivery branch, reran by impact under the PM's machine-load rule (the typechecks, a targeted unit run, the five Org-root journeys, the fresh-start check), opened the evidence, updated three product docs, finalized, no release. The ticket continues with Round C.
+
+## Release / Publication / Deployment Scope
+
+Finalize Round B on `origin/personal`, without a release. API/E2E's handoff names "ready for delivery" and no release; no document of the ticket and no message from the user or the Solution Designer asks for one (the requirements' Scope Guardrail lists "any release" as out of scope), and `RELEASE.md` makes none the default, so none was made. The v1.5.15-beta.6 beta was cut from `personal` before this finalization and does not contain Round B. Round B changes one thing a user can see (deleting an Org's history also removes the ad-hoc Tasks its unit runs delegated) and no release notes were written for it: the docs already promised that behavior for every deleted run.
+
+## Project Release Guide
+
+- Release guide path and revision: `RELEASE.md` at the repository root, read from the delivery branch (`origin/personal` `373d9e42cd`; the ticket never changed it, and it is unchanged between the ticket commit and the integrated base). Not created by this delivery.
+- Deviations from the guide and why: the ticket was **not** moved to `tickets/done/` and its worktree and local branch were **not** removed (Rounds C and D remain, and Round C's implementer works on the same branch and worktree; the Solution Designer confirmed this for Round A: "the ticket is archived once, at its last round's delivery"). The full desktop packaging of the fresh-start build was not run (see "Fresh-start check" below). The guide's other steps were followed: the base was merged and the change rerun by impact, the Secret Gate ran before the push and on the merged state, the finalization used a `finalize/` branch and a `--no-ff` merge from a fresh `origin/personal`, and the user's checkout was brought up to date.
+- Proposed guide fixes, and whether the user agreed: **none were made; the founder owns the project rule files (PM rule, 2026-12-01), so these are proposals for the Solution Designer to put to him:**
+  1. `TESTING.md`, assertions: a "the receiver saw it" check reads the **named receiver's** conversation (or the run the message targeted), never a search over every agent's; a story that sends the same header twice passes its second check on the first message (API/E2E's lesson, `API-REV-B1`; its negative control showed the old check passing with nothing sent). It would sit with Rule 11, which is itself with the founder.
+  2. `TESTING.md` § Fresh-start build: it lists `**/typecheck-baseline.json` as a build input, so a baseline that only **shrinks** (41 to 39 here, after fixing test-file type errors) triggers a clean-clone build whose full form is the desktop packaging. The gate that reads that file is the typecheck, so the rule could say that a shrink needs the typecheck gate on a fresh clone and the packaging is for the other inputs. This delivery ran the typecheck gates and the server build on a fresh clone and left the packaging out for that reason, and because it would add a heavy run on a machine whose load the PM is protecting.
+  3. `TESTING.md` § Test vault (a test change rather than a rule change, recorded as FU-B1): a vault without the Anthropic key makes the live Claude suites fail instead of skip with `missing capability …`, which the section says is the convention.
+
+## Handoff Summary
+
+- Handoff summary artifact: `handoff-summary.md`
+- Handoff summary status: `Updated` (Round B section)
+- Delivery revision record: `delivery-revision-record.md`
+- Current delivery revision ID: `DR-002`
+- Notes: `docs-sync-report.md` is current.
+
+## Delivery Round History
+
+- **DR-001.** Round A (above).
+- **DR-002.** Round B: API/E2E's handoff after `API-REV-B1` `Pass`, received during the PM's merge freeze for the v1.5.15-beta.6 cut. Delivery verified and prepared it in a delivery worktree, and finalized after the Solution Designer lifted the hold. The base had moved 40 commits (Round A's own merge, autobyteus-684, autobyteus-43, the beta.6 release). No `Local Fix`, no request to another role. One follow-up (FU-B1) for the Solution Designer.
+
+## Delivery Integration Refresh (Round B)
+
+- Bootstrap base reference: `origin/personal` `b835c56f5c` (the ticket's base; the ticket commit `fc1295007e` is built on Round A's `f28a43f145`)
+- Latest tracked remote base reference checked: `origin/personal` `373d9e42cd` (`git fetch origin personal`, 2026-12-01, at the start of the round, after the hold was lifted, and again before the merge and before each push)
+- Base advanced since bootstrap or previous refresh: `Yes` (40 commits past the ticket commit: Round A's merge `08dae358b0` and delivery documents, autobyteus-684, autobyteus-43, and the v1.5.15-beta.6 release ticket, bump and record)
+- New base commits integrated into the ticket branch: `Yes`, but into **delivery's own branch** `delivery/followups-685-round-b` (`git merge --no-ff origin/personal` = `f5806d302b`), no conflict; no file in common with Round B. The ticket branch is shared with Round C's implementer and delivery never wrote to it.
+- Local checkpoint commit result: `Not needed` (no untracked ticket document of Round B; the shared worktree's uncommitted files are Round C's)
+- Integration method: `Merge`
+- Integration result: `Completed`
+- Post-integration executable checks rerun: `Yes` (commands and results below; evidence in `evidence/delivery/`). TESTING.md "Rerun by impact": the base changed no lockfile, autobyteus-ts, contract package, migration, harness or build configuration that Round B's cases use; its server changes are Codex runtime code and runtime availability.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Server typecheck | `pnpm -C autobyteus-server-ts typecheck` | `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`, `exit 0` (`DEL-B01`) |
+| Web typecheck | `pnpm -C autobyteus-web typecheck` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `exit 0` (`DEL-B01`) |
+| Targeted server unit run | `vitest run tests/unit/projects tests/unit/agent-org-execution tests/unit/available-agent-runtimes tests/architecture --maxWorkers=2` | `Test Files 65 passed (65)`, `Tests 501 passed (501)` (`DEL-B02`) |
+| The five Org-root journeys | `vitest run` the five files (`project-change-feed`, `owner-scoped-member-file-changes`, `collaboration-contract-stories`, `ad-hoc-task-delegation`, `task-existing-copy-assignment`) with `RUN_AGY_FAILURE_E2E=1`, `--maxWorkers=2` | `Test Files 5 passed (5)`, `Tests 22 passed \| 2 skipped (24)` in 1615 s (`DEL-B03`) |
+| Fresh-start check | a fresh `git clone --no-local` of `f5806d302b`; `pnpm install --frozen-lockfile`; server `typecheck`; server `build`; web `typecheck` | all `exit 0`; typechecks at baseline (969 in 298, 85 in 35) (`DEL-B04`) |
+
+Why the fresh-start check: `git diff --name-only` of Round B lists `autobyteus-server-ts/typecheck-baseline.json`, a build input in TESTING.md's list. API/E2E's report did not mention it, so delivery ran it. What it covers and does not: the install, the typecheck gates that read the baselines, the server build and the web typecheck, from a clean clone; not the desktop packaging (`build:electron:mac`), signing, notarization or the other operating systems (the release runners).
+
+The PM's machine-load rule (one heavy run at a time, `--maxWorkers=2`, wait while the load is 40 or more) arrived mid-chain: the first chain was stopped (its unit stage had just started) and every stage listed above ran after it, with its wait recorded in its log.
+
+Not run, with the reason: the three live Claude suites on the merged tree (the base changed Codex runtime code only; API/E2E ran them once, on haiku, with the isolation proof, and a run costs real tokens), the whole server unit, integration and web suites (Round B changes no web code and one service; the typechecks cover the merge), the two-server remote files (Round A's), the desktop packaging of the fresh-start build.
+
+## Verification (Round B)
+
+- Evidence judgement: `Sufficient`. API/E2E's cases prove each criterion:
+  - AC-B1: API-B01 (the five files 22 passed, 2 skipped) and the trace notes (each cause, each changed expectation citing its Collaboration Model section); delivery's `DEL-B03` on the merged tree.
+  - AC-B2: API-B04 (22 of 22 with the vault and the gate; 21 skipped without either; 21 failed with a fake or a missing Anthropic key; the CLIs wrote only to the throwaway config; no `~/.claude/projects` folder was added).
+  - AC-B3: API-B01 and API-B03 (the fix reverted: the Org journey times out and the unit spec fails 2; restored: both pass).
+  - AC-B4: API-B01 and API-B02 (§5.3 passes; wrong receiver, O2 sending nothing and O5 expecting the Org each fail the new check; the old check passed with O2 sending nothing).
+  - AC-B5: API-B06 and delivery's own diff (one product file, `agent-org-run-service.ts`, plus the baseline number).
+- Opened by delivery: the execution coverage report, the Org-delete red/green logs, the §5.3 controls, the live-suite results and the `~/.claude` check, the trace notes, and the product diff.
+- Findings: none against this ticket. No `Local Fix`, no `Design Impact`, no `Requirement Gap`. FU-B1 (API/E2E's observation) is outside Round B; the proposals above are for the founder.
+- Accepted unverified risks (`DEC-*`): none.
+- Needs the user's own check: no.
+
+## Release Decision (Round B)
+
+- Release asked for: `No`. Release made: `No`.
+- Reason: no request, the requirements' Scope Guardrail excludes it, and `RELEASE.md` makes none the default.
+
+## Docs Sync Result (Round B)
+
+- Result: `Updated` (`docs-sync-report.md`, Round B): `projects.md` (Retention), `agent_orgs.md` (the Org delete) and `agent_execution.md` (the live Claude check). No project rule file was changed.
+
+## Ticket State Transition (Round B)
+
+- Ticket moved to `tickets/done/followups-685`: `No`, deliberately (Rounds C and D remain). The folder stays at `tickets/in-progress/followups-685` on `personal`.
+
+## Repository Finalization (Round B)
+
+- Ticket branch: `codex/followups-685`; delivery pushes the pinned commit `fc1295007e` with the explicit refspec (the implementer's and API/E2E's commits were local).
+- Finalization target remote / branch: `origin` / `personal`, `--no-ff` merge from a `finalize/followups-685-round-b` branch (RELEASE.md), of the delivery branch (the ticket commit plus the merged base and the delivery documents), not of the moving ticket branch.
+- The outcome (commits, push, the user's checkout, cleanup) is in the "Round B Finalization Record" at the end of this report, written after the push.
+
+## Environment Or Persisted-Data Transition Notes (Round B)
+
+- Approved persisted-data decision: `None needed`. Nothing stored changes, no migration. The fix removes ad-hoc Task folders at an Org delete, which the docs already promised for every deleted run.
+- Delivery action required: `None`.
+- Result and evidence: the Org journeys run on test-owned data; the live Claude suites run on a throwaway `HOME` and `CLAUDE_CONFIG_DIR` and the test vault, never on `~/.claude` (API-B04).
+
+## Rollback Criteria (Round B)
+
+Revert the finalization merge on `personal`. One service change and tests: nothing needs repair, and no stored data was rewritten.
+
+## Final Status (Round B)
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (Round B)
+- Repository finalization complete: `Yes` (Round B; the Round B Finalization Record below)
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: run after the record commit's push; the ticket's own worktree and branch are deliberately kept for Round C (the Round B Finalization Record, last bullet)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes` (for Round B)
+- Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
+- Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Round B Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs. This is Round B's finalization; the ticket continues with Round C.
+
+- Ticket branch `codex/followups-685`: the pinned commit `fc1295007e` was **already on the remote branch**: the implementer had pushed Round C's commits on top of it (the remote head was `dcc2d33854`), so delivery's explicit-refspec push was rejected as a non-fast-forward and was not needed; delivery pushed nothing to that branch and never wrote to it. Secret Gate on `origin/personal..HEAD` of the delivery branch before the merge: `PASS`, 12 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`): `passed`.
+- Target refreshed before the merge: `git fetch origin personal` showed `373d9e42cd`, which the delivery branch already contained (merged as `f5806d302b`); it was fetched again after the merge and before the push, and had not moved.
+- Merge: on `finalize/followups-685-round-b` (from `origin/personal` `373d9e42cd`), `git merge --no-ff delivery/followups-685-round-b` = `4adaadc514` (parents `373d9e42cd` and `d6c9f9516d`; the merged tree equals the delivery branch's tree, `beff7e5b19`). The delivery branch holds the ticket commit `fc1295007e`, the base merge `f5806d302b`, the three product-doc edits (`a962450c8c`) and the delivery documents and evidence (`d6c9f9516d`). Round C's commits on the ticket branch were not merged. Secret Gate on the merged state: `PASS`, 13 commits. Hygiene check on the merged tree: `passed`.
+- Push: `git push origin HEAD:personal` `373d9e42cd..4adaadc514`; `origin/personal` = `4adaadc514` afterwards.
+- Release: none (no tag, no version bump, no pipeline). There is no `release-notes.md` for Round B.
+- This record: committed on `finalize/followups-685-round-b` and pushed to `origin/personal` as the commit that follows `4adaadc514`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-b`, `git worktree prune`, the local branches `finalize/followups-685-round-b` and `delivery/followups-685-round-b`, and `/tmp/del685b` (with the fresh clone). **Kept**, for Round C: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
