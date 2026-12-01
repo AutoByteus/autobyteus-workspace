@@ -16,3 +16,4 @@
 ## Routing record
 
 - 2026-12-01: `get_handoff_rules` → "Architecture Design Complete with … architectural_risk=High" → `/architecture_reviewer`.
+- 2026-12-01: architecture re-review Pass, ARCH-REV-003 on SR-003 (`design-review-report.md`, `architecture-review-revision-record.md`); the reviewer routed to `/implementation_engineer` with non-blocking N-1 (start closing an unexpectedly exited, not-yet-gone generation in `onClose`). Informational; no Solution Designer action.
