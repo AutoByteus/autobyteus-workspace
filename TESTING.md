@@ -554,6 +554,18 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     (standalone run, Team member, Org member, delegated copy) with at least one return, and a
     restart between the save and the message of the return.
 
+11. **Assert what the product defines, and wait for what the assertion reads.** A case that
+    checks an order asserts the order the product defines (for a message list, newest
+    `createdAt` first, then message ID), computed from the node's own record of each message,
+    and never the order the test sent them in: messages of one turn can share a millisecond.
+    A case that reads something the product writes when a turn or step ends (a raw trace, a
+    metadata file) waits for it with `until` and a bounded, labelled limit, and does not read
+    it the moment the message that causes it arrives: the write comes after. A `beforeAll`
+    that loads something heavy (a Monaco import) gets its own hook timeout, not the default
+    10 s. Load changes when things happen, not what happens: a failure that only a slow
+    machine causes is the test's to fix (Rule 9: find the cause first), not one to rerun until
+    it passes.
+
 ## Evidence and cleanup
 
 - Keep test artifacts (screenshots, recordings, logs) in the ticket or a test output folder,

@@ -1,0 +1,11 @@
+# IMP-A4-01 A-4 red: peer-runtime-switch-two-server.e2e.test.ts at the base, with 677's reproduction
+# Reproduction (uncommitted, reverted after): agy-failure-cli.mjs line 316, the CALL_TOOL answer delayed 600 ms after the tool call returns when its content is PRS-01-REPLY-ON-ANTIGRAVITY or PRS-02-REPLY-AFTER-USER-SWITCH.
+# env -i, RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs; npx vitest run <the file>
+# PRS-02 passes with its reply delayed too: its reads after a receives (420->426, 436->446) assert the switch marker and segments, written when the switch starts, not at the turn end.
+
+     × PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha 3367ms
+     ✓ PRS-02 (AC-004, REQ-003, Rule 10): back to the native runtime from beta's user after beta restarts, then Antigravity again; the reply reaches alpha and alpha still messages the run by run ID  9379ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: the Antigravity agent answered: expected false to be true // Object.is equality
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:359:151
+      Tests  1 failed | 1 passed (2)
