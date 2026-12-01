@@ -96,16 +96,10 @@ export const useNodeListStore = defineStore('nodeList', () => {
   })
 
   const rowByKey = (key: string): NodeRow | undefined => rows.value.find((row) => row.key === key)
-  /** This desktop must connect to the row's node first (its credential refused), as the row shows it (Needs connecting). */
-  const needsConnectingOf = (row: NodeRow): boolean => {
-    const entryId = row.isEmbedded ? null : row.entryIds[0] ?? null
-    return Boolean(entryId) && useNodeAccessStore().stateOf(entryId!) === 'needs_connecting'
-  }
 
   const views = computed<Record<string, RowView>>(() => Object.fromEntries(rows.value.map((row) => [row.key, rowViewOf({
     row, thisNodeId: thisNodeId.value, facts: facts.value[row.key],
     offer: row.nodeId ? offers.peers[row.nodeId] : undefined, unfinishedStep: unfinished.value[row.key] ?? null,
-    needsConnecting: needsConnectingOf(row),
   })])))
 
   const unfinishedStepOf = (key: string): NodeChangeStep | null => unfinished.value[key] ?? null

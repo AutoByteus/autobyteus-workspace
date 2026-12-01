@@ -3,10 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppDataMigrationRegistry } from "../../../src/app-data-migrations/app-data-migration-registry.js";
-import {
-  PEERS_TO_NODE_KEYS_MIGRATION_ID,
-  PeersToNodeKeysMigration,
-} from "../../../src/app-data-migrations/migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
+import { PeersToNodeKeysMigration } from "../../../src/app-data-migrations/migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
 import { PeerDirectory } from "../../../src/remote-collaboration/settings/peer-directory.js";
 import { PeerStore } from "../../../src/remote-collaboration/settings/peer-store.js";
 
@@ -55,8 +52,10 @@ afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }
 
 describe("PeersToNodeKeysMigration (20261201_peers_to_node_keys)", () => {
   it("is registered last and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
-    const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
-    expect(ids.at(-1)).toBe(PEERS_TO_NODE_KEYS_MIGRATION_ID);
+    // The registered definition: the last one, this migration, under its dated ID (guideline §4).
+    const registered = new AppDataMigrationRegistry().listDefinitions().at(-1);
+    expect(registered).toBeInstanceOf(PeersToNodeKeysMigration);
+    expect(registered!.id).toBe("20261201_peers_to_node_keys");
     const migration = new PeersToNodeKeysMigration("/unused");
     expect(migration.requiredOnStartup).toBe(true);
     expect((migration as { holdsBackCapabilities?: unknown }).holdsBackCapabilities).toBeUndefined();

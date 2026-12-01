@@ -33,7 +33,7 @@ vi.mock('~/services/nodeCollaboration/nodeCollaborationApi', () => ({
   },
 }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => h.nodeStore }))
-vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportRefused: (entryId: string) => h.reportRefused(entryId), stateOf: () => null }) }))
+vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportRefused: (entryId: string) => h.reportRefused(entryId) }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ entryId: 'embedded-local' }) }))
 vi.mock('~/stores/remoteCollaborationStore', () => ({ useRemoteCollaborationStore: () => h.peers }))
 vi.mock('~/stores/remoteCollaborationOffersStore', () => ({ useRemoteCollaborationOffersStore: () => h.offers }))

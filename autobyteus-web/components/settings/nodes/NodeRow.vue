@@ -378,13 +378,12 @@ const lineText = computed(() => {
   }
 })
 const FIX_LABEL = { pairAgain: 'line.fixPairAgain', changeAddress: 'line.fixChangeAddress',
-  checkAgain: 'line.fixCheckAgain', tryAgain: 'line.fixTryAgain', turnOn: 'line.fixTurnOn' } as const
+  checkAgain: 'line.fixCheckAgain', tryAgain: 'line.fixTryAgain' } as const
 const lineFixLabel = computed(() => view.value.line?.fix ? t(k(FIX_LABEL[view.value.line.fix])) : '')
 
 /** Every button that changes another node opens the confirmation first (REQ-706); Check again asks the row again. */
 const runFix = async (): Promise<void> => {
   switch (view.value.line?.fix) {
-    case 'turnOn': return dialog.request('connect', props.row.key)
     case 'pairAgain': case 'tryAgain': return dialog.request('finish', props.row.key)
     case 'checkAgain': return store.askAgain(props.row.key)
     case 'changeAddress':

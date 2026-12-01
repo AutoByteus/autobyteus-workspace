@@ -52,7 +52,6 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.line.unreachableHead': '不可达。',
   'settings.components.settings.NodesPage.line.partialHead': '已在本节点配对，但在 {{name}} 上尚未完成。',
   'settings.components.settings.NodesPage.line.fixChangeAddress': '更改地址',
-  'settings.components.settings.NodesPage.line.fixTurnOn': '配对',
   'settings.components.settings.NodesPage.line.fixCheckAgain': '重新检查',
   'settings.components.settings.NodesPage.line.fixTryAgain': '重试',
   'settings.components.settings.NodesPage.cause.refused': '该地址和端口没有应答。',

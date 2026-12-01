@@ -38,13 +38,13 @@ export type DirState =
 
 export type RowLineKind = 'unreachable' | 'different' | 'partial' | 'notRegisteredThere' | 'notPaired' | 'notRegisteredHereInfo' | 'agentsOff'
 /** `pairAgain`: pair the two nodes (again): one step stores both records, each with the other's node key (autobyteus-661). */
-export type RowFix = 'pairAgain' | 'changeAddress' | 'checkAgain' | 'tryAgain' | 'turnOn'
+export type RowFix = 'pairAgain' | 'changeAddress' | 'checkAgain' | 'tryAgain'
 export interface RowLine {
   kind: RowLineKind
   tone: 'warn' | 'error' | 'info'
   /**
-   * The line's one button; `null` when the row's own Pair is the way to fix it (autobyteus-661 UI-001: one Pair per row,
-   * so an unpaired node's line keeps its text and has no button while the row shows Pair).
+   * The line's one button; `null` for an unpaired node's line, which is information only (autobyteus-661 UI-001): the
+   * action is the row's own Pair, or the Needs-connecting notice's Connect.
    */
   fix: RowFix | null
   cause?: NodeProbeCause
@@ -124,8 +124,6 @@ export const rowViewOf = (input: {
   offer: PeerOffer | undefined
   /** The failed step of the last connect or finish run, while it is still not finished. */
   unfinishedStep: NodeChangeStep | null
-  /** This desktop must connect to the node first (its credential is refused): the row then has no Pair of its own. */
-  needsConnecting?: boolean
 }): RowView => {
   const { row, facts, offer } = input
   const peerOnly = !row.entryIds.length
@@ -142,13 +140,12 @@ export const rowViewOf = (input: {
   const view: RowView = { checking, reachable, different, out, in: inState, line: null, offers: out.state === 'working' && offer?.phase === 'available' ? offer.entries : null }
   if (checking) return view
   const finished = out.state === 'working' && inState.state === 'working'
-  view.line = lineOf(row, factsOf, out, reachable, finished ? null : input.unfinishedStep, input.thisNodeId, input.needsConnecting === true)
+  view.line = lineOf(row, factsOf, out, reachable, finished ? null : input.unfinishedStep, input.thisNodeId)
   return view
 }
 
 const lineOf = (
   row: RowRow, facts: RowFacts, out: DirState, reachable: boolean | null, unfinished: NodeChangeStep | null, thisNodeId: string | null,
-  needsConnecting: boolean,
 ): RowLine | null => {
   // A step that did not finish is a row state of its own, with the button that finishes it.
   if (row.peer && unfinished?.error) {
@@ -163,12 +160,10 @@ const lineOf = (
   if (out.state === 'different') return { kind: 'different', tone: 'error', fix: 'changeAddress' }
   if (!row.peer) {
     if (!row.nodeId) return null
-    // UI-001: an unpaired node's row shows its own Pair (it has a node ID and needs no connecting), so the line has no
-    // button then; only a row without its own Pair keeps the line's.
-    const fix: RowFix | null = needsConnecting ? 'turnOn' : null
+    // UI-001: an unpaired node's line is information only; the row's own Pair (or Needs connecting's Connect) is the action.
     // The other node has registered this node, but this node has not registered it.
-    if (facts.remote?.peers.some((peer) => peer.nodeId === thisNodeId)) return { kind: 'notRegisteredHereInfo', tone: 'info', fix }
-    return { kind: 'agentsOff', tone: 'info', fix }
+    if (facts.remote?.peers.some((peer) => peer.nodeId === thisNodeId)) return { kind: 'notRegisteredHereInfo', tone: 'info', fix: null }
+    return { kind: 'agentsOff', tone: 'info', fix: null }
   }
   if (out.state === 'unreachable') return { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: out.cause, host: out.host }
   if (out.state === 'notRegisteredThere') return { kind: 'notRegisteredThere', tone: 'warn', fix: 'pairAgain' }

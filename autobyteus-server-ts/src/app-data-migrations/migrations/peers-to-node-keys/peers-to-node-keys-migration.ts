@@ -146,4 +146,3 @@ export class PeersToNodeKeysMigration implements AppDataMigrationDefinition {
   }
 }
 
-export const PEERS_TO_NODE_KEYS_MIGRATION_ID = MIGRATION_ID;

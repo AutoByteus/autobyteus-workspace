@@ -52,7 +52,6 @@ const nodesPageMessages = {
   'settings.components.settings.NodesPage.line.unreachableHead': 'Not reachable.',
   'settings.components.settings.NodesPage.line.partialHead': 'Paired here, but not finished on {{name}}.',
   'settings.components.settings.NodesPage.line.fixChangeAddress': 'Change address',
-  'settings.components.settings.NodesPage.line.fixTurnOn': 'Pair',
   'settings.components.settings.NodesPage.line.fixCheckAgain': 'Check again',
   'settings.components.settings.NodesPage.line.fixTryAgain': 'Try again',
   'settings.components.settings.NodesPage.cause.refused': 'Nothing answers at that address and port.',

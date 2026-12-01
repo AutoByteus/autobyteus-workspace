@@ -60,11 +60,6 @@ export class LocalNetworkAnnouncer {
     return this.serialized(() => this.withdraw());
   }
 
-  /** Whether this node is announced now. */
-  isAnnounced(): boolean {
-    return this.announced !== null;
-  }
-
   private async wanted(): Promise<Wanted | null> {
     const port = this.dependencies.port();
     if (!this.dependencies.visibility.state().localNetwork || port === null || !await this.dependencies.localNetworkAllowed()) return null;

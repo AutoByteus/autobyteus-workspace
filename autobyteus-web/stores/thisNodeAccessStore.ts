@@ -33,7 +33,6 @@ const REQUEST_TIMEOUT_MS = 15_000
 export const useThisNodeAccessStore = defineStore('thisNodeAccess', () => {
   const codeAddress = ref<string | null>(null)
   const controllers = ref<NodeController[]>([])
-  const controllersLoaded = ref(false)
 
   const base = (): string => useWindowNodeContextStore().getBoundEndpoints().rest.replace(/\/+$/, '')
 
@@ -76,7 +75,6 @@ export const useThisNodeAccessStore = defineStore('thisNodeAccess', () => {
       if (!response.ok) return
       const body = await response.json() as { credentials?: NodeController[] }
       controllers.value = Array.isArray(body.credentials) ? body.credentials : []
-      controllersLoaded.value = true
     } catch {
       // Kept as last read; the section shows what it knows.
     }
@@ -93,5 +91,5 @@ export const useThisNodeAccessStore = defineStore('thisNodeAccess', () => {
     }
   }
 
-  return { codeAddress, controllers, controllersLoaded, refreshCodeAddress, createAccessCode, refreshControllers, revoke }
+  return { codeAddress, controllers, refreshCodeAddress, createAccessCode, refreshControllers, revoke }
 })

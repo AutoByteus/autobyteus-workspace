@@ -58,7 +58,6 @@ describe("LocalNetworkAnnouncer", () => {
     await visibility.set({ localNetwork: true });
     await announcer.sync();
     expect(network.live()).toEqual([expect.objectContaining({ name: "home-mac", type: "autobyteus", port: 29695, txt: { id: SELF } })]);
-    expect(announcer.isAnnounced()).toBe(true);
     await announcer.sync();
     expect(network.published).toHaveLength(1);
 
@@ -100,8 +99,11 @@ describe("LocalNetworkAnnouncer", () => {
     const announcer = new LocalNetworkAnnouncer({ visibility: { state: () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
       ownNodeId: async () => SELF, ownName: async () => "home-mac", port: () => 29695, mdns: network.factory, warn });
     await announcer.sync();
+    expect(network.live()).toHaveLength(1);
     network.stacks[0]!.fail(Object.assign(new Error("bind EADDRINUSE 0.0.0.0:5353"), { code: "EADDRINUSE" }));
-    await vi.waitFor(() => expect(announcer.isAnnounced()).toBe(false));
+    // The failed stack's announcement is withdrawn and the stack closed.
+    await vi.waitFor(() => expect(network.live()).toEqual([]));
+    expect(network.stacks[0]!.destroyed).toBe(true);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("EADDRINUSE"));
     const broken = new LocalNetworkAnnouncer({ visibility: { state: () => ({ privateNetwork: false, localNetwork: true }) }, localNetworkAllowed: async () => true,
       ownNodeId: async () => SELF, ownName: async () => "home-mac", port: () => 29695, mdns: () => { throw new Error("no multicast here"); }, warn });

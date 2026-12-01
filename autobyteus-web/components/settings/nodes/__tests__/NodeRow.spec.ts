@@ -148,6 +148,19 @@ describe('NodeRow', () => {
     expect(line(wrapper)).toContain("Agents here can't work with studio yet.")
   })
 
+  it('UI-001 an unpaired row that needs connecting shows Connect (the notice) and no Pair, neither the row\'s nor the line\'s', () => {
+    useNodeAccessStore().states = { 'remote-1': 'needs_connecting' }
+    try {
+      const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
+      expect(wrapper.find(`[data-testid="node-access-connect-${B}"]`).exists()).toBe(true)
+      expect(wrapper.find(`[data-testid="node-pair-${B}"]`).exists()).toBe(false)
+      expect(wrapper.find(`[data-testid="node-fix-${B}"]`).exists()).toBe(false)
+      expect(wrapper.findAll('button').filter((button) => button.text().trim() === 'Pair')).toHaveLength(0)
+    } finally {
+      useNodeAccessStore().states = {}
+    }
+  })
+
   it('TR-011 not paired: Pair is one click for a node this AutoByteus controls (no confirmation); Pairing… while it runs', async () => {
     const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
     expect(get(wrapper, 'node-pair').attributes('aria-label')).toBe('Pair with studio')
