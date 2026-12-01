@@ -54,3 +54,4 @@
   - "Revise the model" was rejected: the model is ticket evidence, its size is unclear, and the Collaboration Model document is the contract.
   - "A separate Task" was rejected: the founder's one-ticket rule.
 - **Classification:** Round B stays Medium / Low, direct. Its product change is one best-effort cleanup loop in an existing owner.
+- **The founder confirmed REQ-B3** (2026-12-01, his words): "if you permanently deleted the history, it doesn't make any sense that you still keep the temporary task there".
