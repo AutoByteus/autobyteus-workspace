@@ -77,6 +77,12 @@
 | AC-C4 | C4 | A stop probe run's frame log lists the `ROOT_EXECUTION_EVENT` frames with their type and event kind, and no payload content. The cases that count Stops and messages count the same as before | A probe log |
 | AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window, records the number of `projectTasks(` reads in the window, and passes quiet and under heavy load. Store specs: a background or "Try again" read that succeeds clears the error; one that fails keeps it; **while a read is in flight the error stays** (fails on the base at `projectTaskStore.ts:117`). The original under-load trigger is recorded as not reproduced (0 background reads in 34 runs at load 166–335) | Probe logs; specs |
 
+### Evidence decisions: Round C
+
+| ID | Criterion | Decision | Who decided | Status |
+| --- | --- | --- | --- | --- |
+| DEC-C2 | AC-C1's "MSP-105 passes under load (about 100)" and AC-C3's load clause | The PM's machine-load rule (2026-12-01) forbids running at or inducing a load of about 100.<br>- **AC-C1** is proven by the 9 deterministic C-1 specs, which force both race points (red on the base, green on the change), plus MSP-105 passing on the branch at load ≤ 40 (once or a few times). The load clause is **not run**: load only made the race likely, and the specs drive the same path directly. The remaining risk is stated as low.<br>- **AC-C3** accepts the implementer's recorded run at load 166–335 (IMP-C3-05, made before the rule), plus a quiet projects-probe run by API/E2E | Solution Designer (API/E2E's request, 2026-12-01) | Decided |
+
 ## Requirements: Round D1 (web and server projection; SR-004, approved within the direction)
 
 | ID | Requirement | Basis |
