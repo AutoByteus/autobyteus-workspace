@@ -246,6 +246,8 @@ and the remote collaboration tests for `task`, `launches` and `modelRouting`.
 E2E: `tests/e2e/model-routing/model-routing-delegation.e2e.test.ts` (MR-01…09, scripted AGY CLI with
 `RUN_AGY_FAILURE_E2E=1`), RC-39…41 in `tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts`, and
 the usage-limit built-server E2E `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-03: the
-router answers a switch request; UL-14: it does not answer in 40 s; UL-07 and UL-13: Model Routing off), LR-3 in the gated live test `tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts`
+router answers a switch request; UL-14: it does not answer in 40 s; UL-07 and UL-13: Model Routing off; UL-15: a stored
+`AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED` is read by nothing; UL-16, gated with `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and
+the test vault: a live router answers from its "Switch requests" text), LR-3 in the gated live test `tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts`
 (`RUN_ROUTED_DELEGATION_E2E=1` with the runtimes' `RUN_*_E2E` flags). Web: the browser probe
 `autobyteus-web/tests/e2e/model-routing-decisions-probe.mjs` (`pnpm test:e2e:model-routing-decisions`).
