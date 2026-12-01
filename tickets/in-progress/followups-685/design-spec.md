@@ -321,6 +321,14 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
    - If any request lacks a dedupe, stop and report: that is a design addition.
 3. **If it does not:** record what the trace found. RC-60 then waits for beta to answer a peer request after RC-52's restart before delegating, and the product candidate is closed as not reproduced.
 
+**E-7 (SR-012, REQ-E7).** E-2's named cause appeared live: "ps did not answer within 2 s" at load about 59, while ten reads right afterwards took 23–27 ms, so it is a rare transient stall.
+- In the AGY stop's process-group discovery (`agy-stream-process.ts`, where `groupDiscoveryFailure` is caught), retry `readProcessTable` **once** on a timeout, with the same 2 s limit, before recording the failure.
+- Other errors (a non-zero exit, a spawn error) are not retried.
+- The stop's existing 5 s deadline still bounds the whole stop.
+- No change to the limit, and no other caller (the shutdown sweep keeps its own behavior).
+
+**E-8 (SR-012, REQ-E8).** The E-4 trace closed the product candidate: undici `fetch` never reused a stale socket. The file's capturing proxy (the `http` global agent) did, and its `socket hang up` reached alpha as "fetch failed". The proxy forwards with `agent: false`. RC-60's wait for beta stays.
+
 **E-5 (FU-B1).** The three suites gate on `liveClaudeTestVault() !== ""` (vault given). Gate on the capability instead:
 - the vault holds `provider.anthropic.api-key`;
 - otherwise skip with TESTING.md's reason text, using the shared capability helper if the server tests have one (find it; e.g. what other live suites use).
@@ -335,6 +343,8 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - possibly `src/remote-collaboration/channel/peer-client.ts` (E-4);
   - the three live Claude suites or `tests/helpers/live-claude-home.ts` (E-5);
   - `autobyteus-web/tests/e2e/stop-generation-probe.mjs` (E-6);
+  - `agy-stream-process.ts` (E-7, one retry on a `ps` timeout);
+  - the RC file's capturing proxy (E-8);
   - specs.
 - **Not changed:**
   - project rule files;

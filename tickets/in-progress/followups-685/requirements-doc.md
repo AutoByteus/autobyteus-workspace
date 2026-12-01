@@ -118,6 +118,9 @@
 | REQ-E5 | The live Claude suites skip, with the reason "missing capability `<secret id>` (test vault `<dir>`)", when the vault lacks the Anthropic key, as TESTING.md § Test vault says; they no longer fail | FU-B1 |
 | REQ-E6 | The stop probe's SGD-06 (b) observes the Stop button from the click on, and asserts the sequence the product defines rather than one sample at 300 ms | FU-C1 |
 
+| REQ-E7 | A rare stall of the process-table read (over 2 s) does not fail a user's Stop of an AGY run on the first try: the read is retried once, with the same limit, before the Stop reports the named cause (SR-012) | E-2's named cause, seen live (IMP-E6-02) |
+| REQ-E8 | The two-server file's capturing proxy forwards without a pooled keep-alive agent, so no case after a peer restart meets a stale socket on the proxy's hop (SR-012) | E-4 trace (IMP-E4-trace) |
+
 ## Acceptance Criteria: Round E
 
 | AC | REQ | Expected | Verification |
@@ -128,4 +131,6 @@
 | AC-E4 | E4 | The trace is written down: a reproduction (a peer restarted on the same port, then an immediate request) shows whether a pooled socket is reused. If yes, a fix with a spec, and a proof that a retried request is delivered once (the receiver's dedupe). If no, the cause found, or "not reproduced" with the evidence | Trace notes; specs; run log |
 | AC-E5 | E5 | With a vault without the Anthropic key, the three suites report skips with the reason; with the key, they run; without the gate, they skip | Run logs |
 | AC-E6 | E6 | SGD-06 passes repeatedly at load ≤ 40, and its new check fails when the button's sequence is wrong (a mutated fixture) | Run logs |
+| AC-E8 | E7 | A spec where the first `ps` read times out and the second answers: the Stop succeeds. Where both time out: the Stop fails with the named cause | Specs |
+| AC-E9 | E8 | The RC file passes, and the proxy's forwarding uses no keep-alive agent | Run log; code |
 | AC-E7 | all | All runs follow the machine-load rule. No induced load: the load-sensitive cases are fixed by removing the race, not by proving behavior under load | Logs with `vm.loadavg` |
