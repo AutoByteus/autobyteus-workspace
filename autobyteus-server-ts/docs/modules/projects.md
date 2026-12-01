@@ -1131,7 +1131,9 @@ A Task with no Project makes a description-only delegation closable. The user's
    calls `ProjectTaskService.deleteAdHocTasksDelegatedFrom(run)` after the delete
    committed. It removes the folders of the ad-hoc Tasks whose entries name
    that run as their delegating run, using the in-memory view; failures are logged and never fail the
-   delete. This is the only dependency from run history to Projects.
+   delete. An Org run's delete does this for the Org run and for each of its unit runs: a unit run
+   delegates as its own run (Collaboration Model CM-3), so the ad-hoc Tasks its agents assigned name
+   the unit run (autobyteus-685). This is the only dependency from run history to Projects.
 6. **No Projects lockout.** Creation, lookup and DONE never touch the Projects
    store, so they keep working while the Projects migration is pending.
 
