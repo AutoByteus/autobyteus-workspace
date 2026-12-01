@@ -1077,8 +1077,10 @@ live member load never makes a block of one tool call: see
 
 The Event Monitor is a recent operational view rather than a complete run
 archive. The backend projection keeps the existing GraphQL bundle shape, but
-`LocalMemoryRunViewProjectionProvider` reads only `raw_traces_active.jsonl`,
-normalizes the complete active-file lifecycle, and then applies
+`LocalMemoryRunViewProjectionProvider` reads the run's chat traces: its
+runtime-switch segments and then `raw_traces_active.jsonl`
+(`memory-file-store.ts` `readChatRawTraces`; compaction segments are not
+read). It normalizes their complete lifecycle, and then applies
 `RECENT_RUN_PROJECTION_EVENT_LIMIT` (`100`) before building conversation and
 Activity projections. Selection must happen after lifecycle reconstruction;
 raw-record tail slicing can separate related tool-call and result evidence.

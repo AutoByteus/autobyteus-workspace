@@ -1,0 +1,8 @@
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests) 17832ms
+     ✓ MS-E2E-001: a delegated agent run opens with a New task notice (on opening and read back), never a user message; the model still reads the packet  645ms
+     ✓ MS-E2E-002: a delegated Team's coordinator records and reads back a New task notice, and is no member input on the Team stream; the model still reads the packet  2155ms
+     ✓ MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading  3927ms
+     ✓ MS-E2E-005: a message between two standalone runs (the receiver on an external runtime) is stored with its sender and read back as from that agent (688 REQ-A5)  852ms
+     ✓ MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing  6751ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

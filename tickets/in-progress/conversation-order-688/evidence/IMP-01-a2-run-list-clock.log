@@ -1,0 +1,43 @@
+# IMP-01 autobyteus-688 A-2 (DEC-005): the run list's activity time is the node's
+# commit: 9934fc94b5 + the uncommitted A-2 change (agentStreamMutationEffects.ts, agentStreamMessageProjector.ts, agentStreamMessageProjector.spec.ts)
+# environment: macOS 26.5.2, node v22.23.1; jsdom; fake timers (viewer clock 2026-12-02T08:00Z, node time 2026-11-30T19:39Z)
+# date: 2026-12-01T10:02:57Z
+## the new specs on the base source: pnpm -C autobyteus-web exec vitest run services/agentStreaming/__tests__/agentStreamMessageProjector.spec.ts
+      ✓ agent stream message projector > commits visible changes once and ignores structural-only protocol traffic 21ms
+      × agent stream message projector > preserves terminal status presentation plus activity in one standalone exact patch 18ms
+      × agent stream message projector > preserves terminal status presentation plus activity in one team_member exact patch 3ms
+      × agent stream message projector > the run list's activity time is the node's (autobyteus-688 DEC-005) > a timed frame moves the run list to exactly its occurred_at 3ms
+      × agent stream message projector > the run list's activity time is the node's (autobyteus-688 DEC-005) > a SEGMENT_END (no node time) changes the conversation and leaves the run list's time as it is 3ms
+      × agent stream message projector > the run list's activity time is the node's (autobyteus-688 DEC-005) > an input state moves the run list to its newest entry's accepted_at 1ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+   AssertionError: expected { kind: 'PRESENTATION', …(1) } to deeply equal { kind: 'PRESENTATION' }
+   - Expected
+   + Received
+   +   "occurredAt": "2026-08-09T10:15:30.000Z",
+   AssertionError: expected { kind: 'ACTIVITY', …(1) } to deeply equal { kind: 'ACTIVITY', …(1) }
+   - Expected
+   + Received
+   -   "occurredAt": "2026-11-30T19:39:00.000Z",
+   +   "occurredAt": "2026-12-02T08:00:00.000Z",
+   AssertionError: expected { kind: 'ACTIVITY', …(1) } to deeply equal { kind: 'NONE' }
+   - Expected
+   + Received
+   -   "kind": "NONE",
+   +   "kind": "ACTIVITY",
+   +   "occurredAt": "2026-12-02T08:00:00.000Z",
+   AssertionError: expected { kind: 'ACTIVITY', …(1) } to deeply equal { kind: 'ACTIVITY', …(1) }
+   - Expected
+   + Received
+   -   "occurredAt": "2026-11-30T19:39:00.000Z",
+   +   "occurredAt": "2026-12-02T08:00:00.000Z",
+    Test Files  1 failed (1)
+         Tests  5 failed | 1 passed (6)
+## with the change: the same spec, then services/agentStreaming, services/runHydration, stores, components/conversation
+   (the run was cut by the app's restart to v1.5.15-beta.6 at 10:06 UTC; re-run from here at 2026-12-01T10:06:29Z)
+    Test Files  1 passed (1)
+         Tests  6 passed (6)
+   exit 1: every test passes; vitest reports 1 unhandled error after teardown (below)
+    Test Files  181 passed (181)
+         Tests  1760 passed (1760)
+## the unhandled error: `ReferenceError: window is not defined` in @apollo/client ApolloClient.js:174 (a Timeout), from services/agentStreaming/__tests__/agentStreamSendDelivery.spec.ts, caught after its environment was torn down. That file alone: Test Files 1 passed, no error, twice with the change and once on the base source: an Apollo client timer outliving its environment in the long run, not this change.
+## done 2026-12-01T10:18:06Z

@@ -73,7 +73,7 @@ describe("GlobalAgentRunMessageRouter", () => {
     expect(postedMessage.content).toContain("Direct body.");
     expect(postedMessage.content).toContain("/tmp/direct.md");
     expect(postedMessage.metadata).toEqual(expect.objectContaining({
-      input_origin: "direct_inter_agent_delivery",
+      input_origin: "inter_agent_delivery",
       sender_agent_id: "sender-run",
       receiver_run_id: "standalone-target",
       reference_files: ["/tmp/direct.md"],
