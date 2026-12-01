@@ -1,0 +1,14 @@
+# API-01 part 1: whole server unit suite
+# Commit: e788e74172 (test change in tests/e2e only, not in this suite)
+# Command: env -i PATH HOME=<real temp> TMPDIR USER pnpm -C autobyteus-server-ts test:unit
+# Look for: "Test Files  1126 passed | 5 skipped (1131)", "Tests  9380 passed | 9 skipped (9389)"
+ Test Files  1126 passed | 5 skipped (1131)
+      Tests  9380 passed | 9 skipped (9389)
+   Duration  757.72s (transform 18.32s, setup 23.55s, import 320.56s, tests 316.63s, environment 1.04s)
+
+# API-01 part 2: whole server integration suite
+# Command: env -i PATH HOME=<real temp> TMPDIR USER pnpm -C autobyteus-server-ts test:integration:prepare; then test:integration
+# Look for: "Test Files  95 passed | 21 skipped (116)", "Tests  546 passed | 71 skipped (617)"
+ Test Files  95 passed | 21 skipped (116)
+      Tests  546 passed | 71 skipped (617)
+   Duration  280.74s (transform 13.25s, setup 3.58s, import 159.12s, tests 105.16s, environment 8ms)

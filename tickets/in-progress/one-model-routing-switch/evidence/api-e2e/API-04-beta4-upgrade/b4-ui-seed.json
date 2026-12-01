@@ -1,0 +1,12 @@
+{
+  "url": "file:///Applications/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html",
+  "before": {
+    "modelRouting": "false",
+    "usageLimit": "true"
+  },
+  "after": {
+    "modelRouting": "true",
+    "usageLimit": "false"
+  },
+  "switches": 2
+}

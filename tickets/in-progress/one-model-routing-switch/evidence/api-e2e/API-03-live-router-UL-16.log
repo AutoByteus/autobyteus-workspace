@@ -1,0 +1,11 @@
+# API-03 UL-16 live Model Router (Claude Agent SDK, haiku, key from the test vault)
+# Commit: e788e74172 + this round's test change
+# Command (autobyteus-server-ts): env -i PATH HOME=<real temp> TMPDIR USER RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts -t UL-16 --no-watch
+# Environment: ENV-2 (ENV-1 + node reads the test vault, CLAUDE_AGENT_SDK_AUTH_MODE=api-key, throwaway HOME)
+# Date: 2026-12-01
+# Look for: "Tests  1 passed | 15 skipped (16)"; receipt "UL-16".records[0]: chosenBy "model_router", to claude_agent_sdk/sonnet, routerFailure null, at − eventAt = 10.6 s; "request" (the switch request the router read); routerConversation names only submit_runtime_switch
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (16 tests | 15 skipped) 23767ms
+     ✓ UL-16 live router (W2): a Model Router on Claude Agent SDK answers a switch request from its instructions, with submit_runtime_switch, within the budget  19554ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Duration  24.27s (transform 73ms, setup 54ms, import 72ms, tests 23.77s, environment 0ms)
