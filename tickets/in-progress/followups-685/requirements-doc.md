@@ -68,3 +68,15 @@
 | AC-C1 | C1 | A spec where the history sync's mount commits during a member tap's load: the tap ends committed, with that member focused and selected, on desktop and in mobile selection mode. The same holds when the mount commits between the caller's "mounted?" check and `openTeamRun`'s own check. The phone probe MSP-105 passes under load (about 100) | Specs; the probe at load |
 | AC-C2 | C2 | Rendered screenshots of the add-node form at the smallest window and the largest Display size, in en and zh-CN, before and after: the inputs are readable and full width, with no overflow. A wide window keeps the one-line layout | Probe screenshots |
 | AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window and passes quiet and under load (about 400). It records the number of `projectTasks(` reads during the window, which names the background re-read as the cause. A spec shows a successful background re-read clears the error | Probe logs; a spec |
+
+## Requirements: Round D1 (web and server projection; SR-004, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-D1 | On a long run's **earlier** trace pages (the event monitor's browse view), a platform notice shows as its own notice row, exactly as in the latest feed: the same component, the same sender label rule ("New task" for `system.task_delegation`, the background-task label, and so on), en and zh-CN. A delegated run whose first turn is on an earlier page shows its "New task" notice there | 677 FU-001 |
+
+## Acceptance Criteria: Round D1
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-D1 | D1 | A synthetic delegated run with more than 100 events: scrolling to its first page shows the "New task" notice row, not a "You" row and not nothing, on desktop and phone. A background-task notice on an earlier page shows too. Server projection specs and a web browse presentation spec cover it | Specs; a rendered probe with screenshots |

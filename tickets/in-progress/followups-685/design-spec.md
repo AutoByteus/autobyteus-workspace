@@ -4,7 +4,7 @@
 
 - Requirements: `requirements-doc.md` SR-001, Round A (`Approved`).
 - Evidence: `investigation-notes.md`. Every item was verified present on `b835c56f5c`.
-- Round B: SR-002. Round C: SR-003. Round D is designed in a later solution revision.
+- Round B: SR-002. Round C: SR-003. Round D1: SR-004. Round D2 (677 FU-002) is designed in a later solution revision: data contract first, with a prototype, then architecture review.
 
 ## Round A: test code only
 
@@ -148,4 +148,56 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
   - the history sync's behavior;
   - the Projects store's clearing rule;
   - stored data and the wire;
+  - project rule files.
+
+## Round D1: notices on earlier trace pages (SR-004)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Small–Medium**. One server projection, one GraphQL union member, the web fragment, the browse presentation and the browse row, with specs.
+- `architectural_risk`: **Low**.
+  - It is an additive contract between the web and server of one release (DESIGN.md rule 9: a clean cut).
+  - No stored data changes: the notice traces are already stored and already replayed into `EventMonitorReplayEvent` (`historical-replay-event-types.ts:88–95`).
+- Route: **direct**. It follows Round C.
+
+### Data Contract
+
+**Server, `EventMonitorActiveTracePageVisual`** (`event-monitor-active-trace-page-types.ts`) gains:
+
+```ts
+{ kind: "notice"; visualId: string; eventId: string; kindOrdinal: number;
+  senderId: string | null; content: string; messageId: string | null }
+```
+
+Every field has a reader:
+- `senderId` feeds the label rule;
+- `content` is the notice text;
+- `messageId` gives the notice its one identity (autobyteus-526), the same as the conversation's segment;
+- the others are the existing visual identity fields.
+
+**GraphQL:** `EventMonitorNoticeVisual` in the visual union (`api/graphql/types/event-monitor-active-trace-page.ts`), plus the same fields in the web fragment (`graphql/queries/runHistoryQueries.ts` `EventMonitorActiveTracePageFields`). Run codegen.
+
+### Design
+
+**D1-1. Server.** `event-monitor-active-trace-page-projection.ts:137–138` replaces "no system-notice visual" with one `notice` visual from the replay event's `senderId`, `content` and `messageId`.
+
+**D1-2. Web.** `eventMonitorActiveTraceBrowsePresentation.ts` maps an `EventMonitorNoticeVisual` to its own browse item `{ kind: 'notice', segment: SystemTaskNotificationSegment }`. That segment is the type the latest feed uses (`types/segments.ts:71`).
+- A notice **ends** the agent's run of visuals, as in the latest feed (`recentEventMonitorWindow.ts:234`, "a notice ends the agent's run of segments"). The next assistant visual of the same turn group starts a new assistant item after the notice.
+- The browse row renders it with the same `SystemTaskNotificationSegment` component that `EventMonitorLatestRow.vue:22` uses, so the label rule has one owner.
+
+**D1-3. Specs and probe.**
+- Server projection specs: a delegation notice and a background-task notice become notice visuals with their sender.
+- Web browse presentation spec: a notice is its own item and splits the agent's run.
+- A rendered probe of a synthetic delegated run with more than 100 events: its first page shows the "New task" row, desktop and phone, en (and one zh-CN shot).
+
+### Change Scope
+
+- **Changed:**
+  - server: `run-history/projection/event-monitor-active-trace-page-projection.ts`, `event-monitor-active-trace-page-types.ts`, `api/graphql/types/event-monitor-active-trace-page.ts`;
+  - web: `graphql/queries/runHistoryQueries.ts` and the generated types, `services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts`, the browse row component;
+  - their specs.
+- **Not changed:**
+  - stored data;
+  - the latest feed;
+  - the label rule;
   - project rule files.
