@@ -1,0 +1,148 @@
+# IMP-A3-05 RC-12 and RC-50 receipt fields (REMOTE_E2E_EVIDENCE_DIR) of runs 2-4. run2: before the RC-12 fix (diagnostics only); run3: fix + forced idle; run4: fix, natural idle.
+{
+  "run2": {
+    "RC-12": {
+      "liveAtStart": false,
+      "teamLiveAtStart": {
+        "coordinator": true,
+        "checker": true
+      },
+      "teamLiveAtBusy": null,
+      "busyLaunches": [],
+      "heldAfterGrace": {
+        "coordinator": true,
+        "checker": true,
+        "atMs": 76188
+      },
+      "shutDownAfterMs": 248,
+      "teamShutDownAfterMs": 151925
+    },
+    "RC-50": {
+      "ownPages": [
+        {
+          "size": 50,
+          "hasMore": true
+        },
+        {
+          "size": 9,
+          "hasMore": false
+        }
+      ],
+      "ownLog": 59,
+      "matePages": [
+        {
+          "size": 50,
+          "hasMore": true
+        },
+        {
+          "size": 6,
+          "hasMore": false
+        }
+      ],
+      "ownLogTies": 40,
+      "mateRowTies": 32
+    }
+  },
+  "run3": {
+    "RC-12": {
+      "liveAtStart": false,
+      "teamLiveAtStart": {
+        "coordinator": false,
+        "checker": false
+      },
+      "teamLiveAtBusy": {
+        "coordinator": true,
+        "checker": true
+      },
+      "busyLaunches": [
+        {
+          "member": "checker",
+          "restored": true
+        }
+      ],
+      "heldAfterGrace": {
+        "coordinator": true,
+        "checker": true,
+        "atMs": 76102
+      },
+      "shutDownAfterMs": 387,
+      "teamShutDownAfterMs": 151578
+    },
+    "RC-50": {
+      "ownPages": [
+        {
+          "size": 50,
+          "hasMore": true
+        },
+        {
+          "size": 9,
+          "hasMore": false
+        }
+      ],
+      "ownLog": 59,
+      "matePages": [
+        {
+          "size": 50,
+          "hasMore": true
+        },
+        {
+          "size": 6,
+          "hasMore": false
+        }
+      ],
+      "ownLogTies": 38,
+      "mateRowTies": 31
+    }
+  },
+  "run4": {
+    "RC-12": {
+      "liveAtStart": false,
+      "teamLiveAtStart": {
+        "coordinator": false,
+        "checker": false
+      },
+      "teamLiveAtBusy": {
+        "coordinator": true,
+        "checker": true
+      },
+      "busyLaunches": [
+        {
+          "member": "checker",
+          "restored": true
+        }
+      ],
+      "heldAfterGrace": {
+        "coordinator": true,
+        "checker": true,
+        "atMs": 75848
+      },
+      "shutDownAfterMs": 327,
+      "teamShutDownAfterMs": 152178
+    },
+    "RC-50": {
+      "ownPages": [
+        {
+          "size": 50,
+          "hasMore": true
+        },
+        {
+          "size": 9,
+          "hasMore": false
+        }
+      ],
+      "ownLog": 59,
+      "matePages": [
+        {
+          "size": 50,
+          "hasMore": true
+        },
+        {
+          "size": 6,
+          "hasMore": false
+        }
+      ],
+      "ownLogTies": 40,
+      "mateRowTies": 31
+    }
+  }
+}

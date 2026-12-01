@@ -1,0 +1,9 @@
+# IMP-A1-01 A-1 red: languageDetector.spec.ts at the base (b835c56f5c), under induced load
+# Load: 80 x `yes > /dev/null` on 10 cores (60 s warm-up) plus other sessions; env -i; npx vitest run utils/highlighting/__tests__/languageDetector.spec.ts
+
+## load before: { 273.59 151.67 81.50 }
+Error: Hook timed out in 10000ms.
+ Test Files  1 failed (1)
+      Tests  38 skipped (38)
+   Duration  20.43s (transform 8.08s, setup 1.32s, collect 1.32s, tests 10.07s, environment 3.03s, prepare 827ms)
+## load after: { 321.65 183.26 97.18 }
