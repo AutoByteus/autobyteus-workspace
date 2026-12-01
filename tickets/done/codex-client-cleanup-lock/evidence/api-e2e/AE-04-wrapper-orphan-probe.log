@@ -1,0 +1,37 @@
+# AE-04 support: the real codex.js wrapper form, kill -9 of the wrapper alone, native child observed — 2026-12-01T09:01:27Z, codex-cli 0.171.0, Node v22.23.5
+# wrapper form = node -r no-execve.cjs (process.execve removed) codex.js app-server; probe spawns it detached with pipes (as the client does)
+$ node wrapper-orphan-probe.mjs <codex-wrapper-form> <cwd>   (probe source below the output)
+# (the app-server's stdout lines are omitted from this file: account metadata; the probe sent only `initialize`, no thread)
+2505ms group before:
+87843 87843 87836 Ssl  /usr/bin/node -r /root/.autobyteus-e2e/ae43/probe/no-execve.cjs /usr/lib/node_modules/@openai/codex/bin/codex.js app-server -c agents.enabled=false
+87850 87843 87843 Sl   /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server -c agents.enabled=false
+2526ms kill -9 wrapper 87843 native 87850
+2528ms exit null SIGKILL
+2537ms close null SIGKILL
+2632ms native 87850 Z        1
+3057ms native 87850 gone
+
+## probe source
+// Kill the codex.js wrapper alone (pipes held by the server side like the client does) and watch the native child.
+import { spawn, execSync } from "node:child_process";
+const t0 = Date.now(); const at = () => `${Date.now() - t0}ms`;
+const child = spawn(process.argv[2], ["app-server", "-c", "agents.enabled=false"], { stdio: ["pipe", "pipe", "pipe"], detached: true, cwd: process.argv[3] });
+child.stdout.on("data", (d) => console.log(at(), "stdout", String(d).slice(0, 120).trim()));
+child.stderr.on("data", (d) => console.log(at(), "stderr", String(d).slice(0, 200).trim()));
+child.on("exit", (c, s) => console.log(at(), "exit", c, s));
+child.on("close", (c, s) => console.log(at(), "close", c, s));
+child.stdin.write(JSON.stringify({ id: 1, method: "initialize", params: { clientInfo: { name: "probe", version: "0" }, capabilities: {} } }) + "\n");
+await new Promise((r) => setTimeout(r, 2500));
+const group = () => execSync(`ps -eo pid=,pgid=,ppid=,stat=,args= | awk '$2==${child.pid}'`).toString().trim();
+console.log(at(), "group before:\n" + group());
+const native = Number(group().split("\n").find((l) => !l.includes("codex.js"))?.trim().split(/\s+/)[0]);
+console.log(at(), "kill -9 wrapper", child.pid, "native", native);
+process.kill(child.pid, "SIGKILL");
+for (let i = 0; i < 30; i++) {
+  await new Promise((r) => setTimeout(r, 100));
+  let st = ""; try { st = execSync(`ps -o stat=,ppid= -p ${native}`).toString().trim(); } catch { st = "gone"; }
+  if (i % 5 === 0 || st === "gone") console.log(at(), "native", native, st);
+  if (st === "gone") break;
+}
+try { process.kill(-child.pid, "SIGKILL"); } catch {}
+setTimeout(() => process.exit(0), 300);

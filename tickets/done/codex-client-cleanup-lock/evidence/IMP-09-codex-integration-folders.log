@@ -1,0 +1,8 @@
+# IMP-09
+# Command: pnpm -C autobyteus-server-ts test:integration:prepare (once); pnpm exec vitest run tests/integration/runtime-management/codex tests/integration/runtime-execution/codex-app-server tests/integration/agent-execution/codex-agent-run-backend-factory.integration.test.ts tests/integration/agent-execution/codex-segment-turn-rejection-logging.integration.test.ts tests/integration/agent-execution/codex-thread-bootstrapper.integration.test.ts tests/integration/services/codex-model-catalog.integration.test.ts (no live gate: live cases skip)
+# Commit: 0ebd45c876
+# Environment: Linux aarch64 container, Node v22.23.5
+# Date: 2026-12-01T08:23:07Z
+
+ Test Files  2 passed | 9 skipped (11)
+      Tests  8 passed | 34 skipped (42)

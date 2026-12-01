@@ -1,0 +1,20 @@
+# IMP-02
+# Command: pnpm exec vitest run tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts --reporter=verbose (+ the same file against the base manager, see note)
+# Commit: 17515c52ea
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:13:27Z
+
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > reuses one refcounted client per canonical cwd 3ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > protects other exact holders; the successor retries the failed close and starts once the old process is gone 2ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AC-001: a start during a close waits for that close, then starts a new generation 2ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AC-002: after the process exits, the next lease starts a new generation although a holder never releases 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AC-003: a close that cannot confirm the exit is retried (forced) by the next start, which starts only after the exit 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AC-004: a startup that never settles does not block the folder once its process is ended 53ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AC-005: refuses a start while the old process cannot be proved gone, with an actionable message, and tries again next time 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AR-001: a refused generation never stands in for the live predecessor; the next start still waits on it and never spawns 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AR-005 (i), N-1: a crashed app-server whose group lives on is stopped at once, and the next start waits for that stop 2ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts > CodexAppServerClientManager > AR-005 (iii): gone generations leave the retiring set, so shutdown stops only what may still run 1ms
+Test Files  1 passed (1)
+Tests  10 passed (10)
+
+# Against the base manager (src/.../codex-app-server-client-manager.ts from b835c56f5c, run during IR-001): 9 failed | 1 passed (only 'reuses one refcounted client per canonical cwd' passes there).

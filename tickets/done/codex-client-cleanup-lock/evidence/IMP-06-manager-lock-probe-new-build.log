@@ -1,0 +1,25 @@
+# IMP-06
+# Command: node tickets/in-progress/codex-client-cleanup-lock/probes/manager-lock-probe-sr003.mjs autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client-manager.js (dist built from 6956d5f114)
+# Commit: 6956d5f114
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:13:36Z
+
+
+## M1 in-flight close race: last holder releases (close takes 300 ms), another run starts meanwhile
+[CodexAppServerClientManager] start-waited-for-previous runtime=codex_app_server cwd="/ws/a" previousPid=7000 waitedMs=301
+during close: accepted (after 301 ms)
+
+## M2 process exits unexpectedly while a stale holder keeps its lease (never releases)
+[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd="/ws/b" pid=7002 code=unknown signal=unknown holders=1 cause="Codex app server process closed unexpectedly (1)."
+0 ms after exit: accepted (after 0 ms)
+
+## M3 close cannot confirm exit (first close() rejects; the forced retry confirms it): no other holder
+[CodexAppServerClientManager] generation-close-failed runtime=codex_app_server cwd="/ws/c" pid=7004 holders=0 cause="Codex exact process exit could not be confirmed (pid 7004)."
+release rejected: Codex exact process exit could not be confirmed (pid 7004).
+[CodexAppServerClientManager] start-waited-for-previous runtime=codex_app_server cwd="/ws/c" previousPid=7004 waitedMs=51
+next start: accepted (after 51 ms)
+
+## M3b startup still pending when the generation is released
+afterwards: accepted (after 0 ms)
+
+total 429 ms

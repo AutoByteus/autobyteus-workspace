@@ -1,0 +1,17 @@
+# AE-06 regression check: the new suite against the BASE code (b835c56f5c) — 2026-12-01T09:01:30Z
+# method: a copy of the built dist with the 7 changed modules replaced by their base versions (git show b835c56f5c:<file>, transpiled ESM with the project's TypeScript: AE-06-transpile-base.mjs), swapped into autobyteus-server-ts/dist for the run and restored in a trap (restored: generation-exited-unexpectedly present in dist again)
+
+## LP-03 (input in flight) on BASE: the incident
+       × LP-03: the app-server dies while B's input is unanswered: both runs answer again, B after a resume (REQ-005, AC-007, AC-008) 7279ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: LP-03 A after the loss: errors: expected [ { …(11) } ] to deeply equal []
++     "message": "Codex client generation for '/home/autobyteus/workspace/.codex/worktrees/codex-client-cleanup-lock/autobyteus-server-ts/tests/.tmp/codex-lost-process-in-flight-82476-1796115364278/shared-workspace' has unresolved cleanup.",
++       "error_message": "Codex client generation for '/home/autobyteus/workspace/.codex/worktrees/codex-client-cleanup-lock/autobyteus-server-ts/tests/.tmp/codex-lost-process-in-flight-82476-1796115364278/shared-workspace' has unresolved cleanup.",
+      Tests  1 failed | 2 skipped (3)
+
+## LP-01 (crash mid-turn) on BASE: recovers too (the crash clears the active turn); fails only at the new log line
+       × LP-01: after `kill -9` of the app-server, both runs answer again on a new app-server; the exit is logged (AC-007, REQ-005, AC-008) 53987ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out: LP-01: the exit is logged
+     61|   throw new Error(`Timed out: ${label}`);
+      Tests  1 failed | 1 skipped (2)

@@ -1,0 +1,13 @@
+# AE-03/AE-04/AE-05 round 2 (CRR-003 TR-001/TR-002 fixes) — commit 068b5ea5b2 + uncommitted test edits, dist at 7d4e6d0af1 source (unchanged), 2026-12-01T09:20:25Z
+$ env -i PATH HOME USER LOGNAME TMPDIR RUN_CODEX_E2E=1 CODEX_LOST_PROCESS_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts > a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) > execve form (the default on this Node) > LP-01: after `kill -9` of the app-server, both runs answer again on a new app-server; the exit is logged (AC-007, REQ-005, AC-008) 43270ms
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts > a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) > wrapper form (the real codex.js spawning the native binary) > LP-02: the native app-server dies behind codex.js, then the wrapper alone dies: each time both runs answer again on a new app-server (AC-007, AC-008) 57068ms
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts > a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) > an input in flight when the app-server dies (fault-injecting launch command) > LP-03: the app-server dies while B's input is unanswered: both runs answer again, B after a resume (REQ-005, AC-007, AC-008) 33919ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  372.94s (transform 445ms, setup 436ms, import 343ms, tests 366.59s, environment 0ms)
+exit=0
+
+## busy commands found by the narrowed matcher (cwd = the suite's workspace folder)
+LP-01-execve commandsBefore [{'pid': 94041, 'pgid': 94041, 'ppid': 93617, 'args': 'sleep 127'}] commandsAfter []
+LP-02-wrapper commandsBefore [{'pid': 96543, 'pgid': 96543, 'ppid': 95424, 'args': 'sleep 127'}] commandsAfter []
