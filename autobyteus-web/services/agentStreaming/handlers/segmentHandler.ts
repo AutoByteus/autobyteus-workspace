@@ -75,7 +75,7 @@ export function handleSegmentStart(
     }
     return changed ? 'PRESENTATION' : 'NONE';
   }
-  const aiMessage = findOrCreateAIMessage(context, payload.occurred_at);
+  const aiMessage = findOrCreateAIMessage(context, payload.occurred_at, payload.turn_id);
   const segment = createSegmentFromPayload(payload);
 
   setStreamSegmentIdentity(segment, payload.turn_id, payload.id, payload.segment_type);
@@ -250,12 +250,17 @@ export function handleSegmentEnd(
 }
 
 /**
- * Find or create the current AI message for streaming content.
+ * The agent block that takes an event's output (autobyteus-681 S-1): the last message when it is an agent block that is
+ * still open, or that holds output of the event's turn (`turnId`; a block a load brought in is complete, and the rest
+ * of its turn continues it). Otherwise a new block. A complete block is never reopened, so output without a turn id
+ * after a finished block (a provider-started turn opens with its notice) starts a new one.
  */
-export function findOrCreateAIMessage(context: AgentContext, occurredAt: string): AIMessage {
+export function findOrCreateAIMessage(context: AgentContext, occurredAt: string, turnId?: string | null): AIMessage {
   const lastMessage = context.conversation.messages[context.conversation.messages.length - 1];
-  
-  if (lastMessage?.type === 'ai' && !lastMessage.isComplete) {
+  const turn = typeof turnId === 'string' && turnId.trim() ? turnId : undefined;
+
+  if (lastMessage?.type === 'ai' && (!lastMessage.isComplete || (turn !== undefined && lastMessage.turnId === turn))) {
+    if (turn !== undefined) lastMessage.turnId = turn;
     return lastMessage;
   }
 
@@ -266,6 +271,7 @@ export function findOrCreateAIMessage(context: AgentContext, occurredAt: string)
     timestamp: new Date(occurredAt),
     isComplete: false,
     segments: [],
+    ...(turn !== undefined ? { turnId: turn } : {}),
   };
 
   context.conversation.messages.push(newMessage);
@@ -363,7 +369,7 @@ function createSyntheticSegmentFromContent(
   context: AgentContext,
   occurredAt: string,
 ): AIResponseSegment {
-  const aiMessage = findOrCreateAIMessage(context, occurredAt);
+  const aiMessage = findOrCreateAIMessage(context, occurredAt, turnId);
   const segment = createSegmentFromPayload({
     id: segmentId,
     segment_type: segmentType,

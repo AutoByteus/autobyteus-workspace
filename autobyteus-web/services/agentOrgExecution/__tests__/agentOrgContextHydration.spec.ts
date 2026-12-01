@@ -19,7 +19,8 @@ vi.mock('~/stores/runHistoryStore', () => ({
   }),
 }))
 
-import { stageAgentOrgExecutionContext } from '../agentOrgContextHydration'
+import { orgMemberLoadTarget, stageAgentOrgExecutionContext } from '../agentOrgContextHydration'
+import { MemberLoader } from '~/services/runHydration/memberLoader'
 
 import { taskBearingView } from './taskBearingOrgFixture'
 import { GetAgentOrgMemberFileChanges, GetAgentOrgMemberRunProjection, GetRunFileChanges } from '~/graphql/queries/runHistoryQueries'
@@ -167,6 +168,38 @@ describe('staged AgentOrg context hydration and publication', () => {
     expect(mocks.resolveWorkspaceMetadataByRootPath).toHaveBeenCalledWith('/existing/workspace')
     expect(mocks.ensureWorkspaceByRootPath).not.toHaveBeenCalled()
     expect(staged.context.getAgentContext('agent-director')!.config.workspaceId).toBeNull()
+  })
+
+  it('a live member load reads where the stored window starts: an older decided call stays in Activity, a newer one joins the last block (autobyteus-681 S-2)', async () => {
+    const context = await hydrateAgentOrgExecutionContext({ orgRunId: 'org-run', view: taskBearingView() })
+    const runId = 'agent-lead-configured'
+    const decided = (invocationId: string, seconds: number) => useAgentActivityStore().addToolActivity(runId, {
+      kind: 'tool', activityId: invocationId, invocationId, toolName: 'read_file', type: 'tool_call',
+      status: 'success', arguments: { path: `/synthetic/${invocationId}` }, logs: [], result: 'ok', error: null,
+      approvalTarget: null, timestamp: new Date(seconds * 1000),
+    })
+    decided('older-call', 50)
+    decided('newer-call', 300)
+    // The stored window begins at 100 s and has earlier events; its last entry is the agent's text at 200 s.
+    mocks.query.mockImplementation(async ({ variables }) => ({ data: {
+      getAgentOrgMemberRunProjection: { agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
+        hasEarlierActiveTraceEvents: true, activities: [], conversation: [
+          { kind: 'message', role: 'user', content: 'synthetic question', ts: 100 },
+          { kind: 'message', role: 'assistant', content: 'synthetic answer', ts: 200, turnId: 'turn-1' },
+        ] },
+      getAgentOrgMemberFileChanges: [],
+    } }))
+
+    await expect(new MemberLoader().ensure('org', runId,
+      () => orgMemberLoadTarget({ orgRunId: 'org-run', context, agentRunId: runId, liveToolAuthority: () => true })))
+      .resolves.toBe('hydrated')
+
+    const messages = context.getAgentContext(runId)!.state.conversation.messages
+    expect(messages.map((message) => message.type)).toEqual(['user', 'ai'])
+    expect((messages[1] as any).segments.filter((segment: any) => segment.invocationId).map((segment: any) => segment.invocationId))
+      .toEqual(['newer-call'])
+    expect(useAgentActivityStore().getActivities(runId).map((activity) => activity.activityId).sort())
+      .toEqual(['newer-call', 'older-call'])
   })
 
   it('rejects an unavailable focused projection without publishing any staged activities', async () => {
