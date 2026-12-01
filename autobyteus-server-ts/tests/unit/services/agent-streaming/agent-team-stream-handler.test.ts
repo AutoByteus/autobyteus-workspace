@@ -161,7 +161,7 @@ describe("AgentTeamStreamHandler current root stream", () => {
     expect(output[1]!.payload).not.toHaveProperty("messages");
   });
 
-  it("streams strict live status N and the following Agent event N+1 after the snapshot barrier", async () => {
+  it("streams strict live status N and the member's following status N+1 after the snapshot barrier", async () => {
     const harness = createHarness();
     const sessionId = await harness.handler.connect(harness.connection, "team-run-root");
     sessions.push({ handler: harness.handler, id: sessionId! });
@@ -187,7 +187,11 @@ describe("AgentTeamStreamHandler current root stream", () => {
       event: {
         eventSourceType: TeamRunEventSourceType.AGENT,
         execution,
-        payload: { eventType: "TURN_STARTED", statusHint: "running", details: { turnId: "turn-1" } },
+        payload: {
+          eventType: "AGENT_STATUS",
+          statusHint: "idle",
+          details: createTeamAgentStatusDetails({ status: "idle", backgroundTasksRunning: 0, trigger: "turn_completed" }),
+        },
       },
     });
     // Every frame after the base is sent in order, through the view's ordered sends (SR-062).
@@ -208,12 +212,8 @@ describe("AgentTeamStreamHandler current root stream", () => {
         },
       },
       {
-        type: "TURN_STARTED",
-        payload: {
-          change_sequence: 33,
-          agent_run_id: "nested-task-agent-run-001",
-          turn_id: "turn-1",
-        },
+        type: "AGENT_STATUS",
+        payload: expect.objectContaining({ change_sequence: 33, agent_run_id: "nested-task-agent-run-001", status: "idle" }),
       },
     ]);
   });

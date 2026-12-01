@@ -81,14 +81,8 @@ const presentation = (message: unknown) => {
 import { foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector'
 const echo = () => {
   const command = socket.sent.at(-1)!.payload
-  presentation({ type: 'MEMBER_INPUT_MESSAGE', payload: {
-    message_id: command.message_id, dedupe_key: command.dedupe_key, content: command.content,
-    input_origin: 'user_message', received_at: '2026-09-11T23:00:00.000Z',
-    context_file_paths: command.context_file_paths.map((path: string) => ({ path, type: 'Text' })),
-    sender_agent_run_id: null,
-    parent_communication_message_id: null,
-  } })
-  // The agent's row, from its own stream (autobyteus-688 C-6): the node's USER_MESSAGE in its turn.
+  // The agent's row, from its own stream (autobyteus-688 C-6): the node's USER_MESSAGE in its turn. The Org's stream
+  // carries no member input.
   const agent = useAgentOrgContextsStore().contextFor('org-run')!.getAgentContext(command.target_agent_run_id)!
   foldAgentFrames(agent, [{ type: 'USER_MESSAGE', payload: { turn_id: 'echo-turn', message_id: command.message_id,
     dedupe_key: command.dedupe_key, content: command.content, image_urls: [], sender_peer_node: null,

@@ -67,21 +67,7 @@ describe("Team FILE_CHANGE admission", () => {
       statusHint: null, occurredAt: 1795452909697,
     });
 
-    expect(projectTeamAgentEventMessage(execution, admitted.event, 7)).toEqual({
-      type: "FILE_CHANGE",
-      payload: {
-        change_sequence: 7,
-        agent_run_id: runId,
-        file_change_id: `${runId}:src/report.txt`,
-        path: "src/report.txt",
-        file_type: "file",
-        status: "available",
-        source_tool: "write_file",
-        source_invocation_id: "write-1",
-        content: "hello\n",
-        created_at: payload.createdAt,
-        updated_at: payload.updatedAt,
-      },
-    });
+    // The Team's view does not show it: the member's own stream does (autobyteus-688 C-6).
+    expect(() => projectTeamAgentEventMessage(execution, admitted.event, 7)).toThrow("not a Team view frame");
   });
 });

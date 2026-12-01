@@ -312,10 +312,10 @@ export class AgentOrgStreamingService {
       if (message.payload.root_subject_kind !== 'agent_org') {
         throw new Error('AgentOrg stream supplied a non-Org event.')
       }
-      const { change_sequence: first, change_sequence_through: through } = message.payload
-      this.context.applyEvent(first, message.payload.event, through)
+      const sequence = message.payload.change_sequence
+      this.context.applyEvent(sequence, message.payload.event)
       // The Team tab's lists are consistent through it (SR-004).
-      useCollaborationParticipantMessagesStore().advance('agent_org', this.options.orgRunId, this.context.view.live_sequence_id, through ?? first)
+      useCollaborationParticipantMessagesStore().advance('agent_org', this.options.orgRunId, this.context.view.live_sequence_id, sequence)
       return
     }
     // The Org's own lifecycle updates the view; the stream continues (autobyteus-461 SR-045).

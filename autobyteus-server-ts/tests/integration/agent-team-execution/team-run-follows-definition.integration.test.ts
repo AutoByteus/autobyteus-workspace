@@ -103,7 +103,7 @@ describe("A live Team run follows its definition (reproduction)", () => {
     const root = await manager.createTeamRun({ config, teamDefinitionName: "Root Team" });
     const membership = () => contexts[0]!.membership;
     const events: string[] = [];
-    root.subscribeToEvents(({ event }) => { if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) events.push("membership"); });
+    root.subscribeToEvents((event) => { if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) events.push("membership"); });
     expect(membership().handoffsOf("lead_1")).toEqual([{ from: "/lead", to: "/writer", rules: ["Draft."] }]);
 
     // The definition gains a reviewer and a rule to it; one definition-change pass follows every live run.

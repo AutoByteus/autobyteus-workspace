@@ -4,7 +4,6 @@ import { handleAgentStatus } from '../agentStatusHandler';
 import { beginLocalUserSubmission } from '~/services/runSubmission/localUserSubmission';
 import { resolveAgentPrimaryAction } from '~/services/runSubmission/agentPrimaryAction';
 import { parseServerMessage } from '../../protocol/messageParser';
-import { toAgentPresentationProjectionMessage,toAgentProjectionMessage } from '../../teamStreamDtoAdapters';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 vi.mock('~/stores/runHistoryStore',()=>({useRunHistoryStore:()=>({applyRunNavigationEffect:vi.fn()})}));
@@ -38,11 +37,9 @@ describe('live compaction input projection',()=>{
   expect(c.state.recoverableBlock).toBeNull();expect(c.conversation.messages.every((m:any)=>!m.pendingInput)).toBe(true);
   expect(c.conversation.messages).toHaveLength(3);
  });
- it('strictly parses current state on standalone and routes the same payload through Team/Org projections',()=>{
+ it('strictly parses current state on the agent stream (a member\'s too: its own stream, autobyteus-688 C-6)',()=>{
   const payload=snapshot(1,[entry('A','held')]);
   expect(parseServerMessage(JSON.stringify({type:'AGENT_INPUT_STATE',payload}))).toEqual({type:'AGENT_INPUT_STATE',payload});
   expect(()=>parseServerMessage(JSON.stringify({type:'AGENT_INPUT_STATE',payload:{...payload,outbox:[]}}))).toThrow();
-  expect(toAgentPresentationProjectionMessage({type:'AGENT_INPUT_STATE',payload},'run')).toEqual({type:'AGENT_INPUT_STATE',payload});
-  expect(toAgentProjectionMessage({type:'AGENT_INPUT_STATE',payload:{...payload,agent_run_id:'run',change_sequence:1}},'run')).toEqual({type:'AGENT_INPUT_STATE',payload});
  });
 });

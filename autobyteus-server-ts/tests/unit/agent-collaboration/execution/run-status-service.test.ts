@@ -13,7 +13,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const changes = (sent: readonly RunStatusServerMessage[]) => sent.filter((message) => message.type === "RUN_STATUS_CHANGED");
 const states = (sent: readonly RunStatusServerMessage[]) => sent.filter((message) => message.type === "RUN_STATE_CHANGED");
-const ok = (status: string, backgroundTasksRunning = 0) => ({ answer: "ok", node: null, status, backgroundTasksRunning });
+const ok = (status: string, backgroundTasksRunning = 0, lastActivityAt: string | null = null) => ({ answer: "ok", node: null, status, backgroundTasksRunning, lastActivityAt });
 
 const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Record<string, Record<string, string>>; peer?: string[];
   summary?: (runId: string) => unknown }> = {}) => {
@@ -39,10 +39,12 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
   const peerObserve = observeOf("peer-team");
   peerObserves.set("peer-team", peerObserve);
   const summaryChanged = vi.fn();
+  const activity = new Set<(agentRunId: string, occurredAt: number) => void>();
   /** Each ask of a peer run's node, by the run's ID. */
   const peerSummary = vi.fn(async (peer: unknown) => (input.summary?.((peer as { link: { teamRunId: string } }).link.teamRunId) ?? null) as never);
   const sources: RunStatusSources = {
     summaryChanged,
+    activity: { subscribe: (listener) => { activity.add(listener); return () => activity.delete(listener); } },
     peerNodeName: async (nodeId) => `${nodeId}-node`,
     peerSummary,
     agents: () => access as never,
@@ -69,7 +71,9 @@ const harness = (input: Readonly<{ agents?: Record<string, string[]>; live?: Rec
     return { sent, connection: service.connect((message) => sent.push(message)) };
   };
   const register = (runId: string, registered: boolean) => { for (const listener of registration.get(runId) ?? []) listener(registered); };
-  return { service, client, listeners, ended, live, register, observe, peerSummary, summaryChanged, peer: { close: peerClose, observe: peerObserve, observer: () => peerObserver,
+  /** An agent run's event on this node, at its time (C-8). */
+  const active = (agentRunId: string, occurredAt: number) => { for (const listener of activity) listener(agentRunId, occurredAt); };
+  return { service, client, listeners, ended, live, register, observe, peerSummary, summaryChanged, active, peer: { close: peerClose, observe: peerObserve, observer: () => peerObserver,
     observerOf: (id: string) => peerObservers.get(id)!, observeOf: (id: string) => peerObserves.get(id)! } };
 };
 
@@ -304,7 +308,7 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     const h = harness({ agents: { gone: [] } });
     const { sent, connection } = h.client();
     await connection.subscribe([{ kind: "agent", runId: "gone" }]);
-    expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent", runId: "gone", answer: "not_found", node: null, status: null, backgroundTasksRunning: 0, agents: [] }] } }]);
+    expect(sent).toEqual([{ type: "RUN_STATUS_SNAPSHOT", payload: { runs: [{ kind: "agent", runId: "gone", answer: "not_found", node: null, status: null, backgroundTasksRunning: 0, lastActivityAt: null, agents: [] }] } }]);
     h.live.set("gone", { gone: "idle" });
     h.register("gone", true);
     await flush();
@@ -336,5 +340,28 @@ describe("RunStatusService (SR-082, SR-083)", () => {
     // Released with its last subscriber: its answer is not kept.
     connection.close();
     expect(h.service.peerSummaryOf("peer-team")).toBeNull();
+  });
+
+  it("autobyteus-688 C-8: a run's last activity is its own agents' latest event, told once a minute and never back in time", async () => {
+    const h = harness({ agents: { team: ["lead", "mate"] }, live: { team: { lead: "running" } } });
+    const { sent, connection } = h.client();
+    await connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+    expect(sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", lastActivityAt: null }] } });
+    const at = (iso: string) => Date.parse(iso);
+    h.active("mate", at("2026-12-01T10:15:03.000Z"));
+    expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team",
+      ...ok("running", 0, "2026-12-01T10:15:03.000Z") } });
+    // The same minute, an earlier minute, and another run's agent tell nothing.
+    const told = sent.length;
+    h.active("lead", at("2026-12-01T10:15:59.000Z"));
+    h.active("lead", at("2026-12-01T10:14:00.000Z"));
+    h.active("someone-else", at("2026-12-01T10:20:00.000Z"));
+    expect(sent).toHaveLength(told);
+    h.active("lead", at("2026-12-01T10:16:00.500Z"));
+    expect(states(sent).at(-1)).toMatchObject({ payload: { lastActivityAt: "2026-12-01T10:16:00.500Z" } });
+    // A client that subscribes later is answered the time in its snapshot.
+    const later = h.client();
+    await later.connection.subscribe([{ kind: "agent_team", runId: "team" }]);
+    expect(later.sent[0]).toMatchObject({ payload: { runs: [{ runId: "team", lastActivityAt: "2026-12-01T10:16:00.500Z" }] } });
   });
 });

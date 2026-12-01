@@ -82,19 +82,3 @@ it('maps stopped through live and saved presentation with exact copy and existin
   const saved = buildActivitiesFromProjection([{kind:'compaction', activityId:native().activityId, compactionOperationId:'op', phase:'stopped', message:'obsolete error', ts:4}]);
   expect(saved[0]).toMatchObject({ phase:'stopped', message:'Stopped', centerTimelineTimestamp:new Date(4000) });
 });
-
-import { agentPresentationPayloadSchemas } from '@autobyteus/agent-presentation-contracts';
-import { toAgentPresentationProjectionMessage, toAgentProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
-import { parseTeamStreamServerMessage } from '@autobyteus/team-stream-contracts';
-it('strict shared and Team envelopes carry stopped through both Team and Org renderer adapters', () => {
-  const fields = Object.keys(agentPresentationPayloadSchemas.COMPACTION_STATUS.shape);
-  const payload = agentPresentationPayloadSchemas.COMPACTION_STATUS.parse({
-    ...Object.fromEntries(fields.map(field => [field, null])),
-    phase:'stopped', compaction_operation_id:'op', turn_id:'turn-7', raw_trace_count:12, occurred_at:'2026-11-23T16:55:09.697Z',
-  });
-  const org = toAgentPresentationProjectionMessage({type:'COMPACTION_STATUS',payload},'run');
-  const team = parseTeamStreamServerMessage({type:'COMPACTION_STATUS',payload:{...payload,agent_run_id:'run',change_sequence:1}});
-  const projected = toAgentProjectionMessage(team as any,'run');
-  expect(org.payload).toMatchObject({phase:'stopped',compaction_operation_id:'op',raw_trace_count:12});
-  expect(projected.payload).toMatchObject(org.payload);
-});

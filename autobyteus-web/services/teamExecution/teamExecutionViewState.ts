@@ -14,7 +14,6 @@ import { collectAgentExecutionLocations, projectNavigationRows } from './teamExe
 import type {
   TeamAgentContextEntry,
   TeamAgentExecutionLocation,
-  TeamAgentStreamMessage,
   TeamExecutionApplyResult,
   TeamExecutionEffect,
   TeamExecutionNavigationRow,
@@ -82,12 +81,9 @@ const sequenceOf = (message: Exclude<TeamStreamServerMessage,
 };
 
 const targetAgentRunId = (message: Exclude<TeamStreamServerMessage,
-  { type: 'CONNECTED' | 'TEAM_RUN_LIFECYCLE' | 'TEAM_EXECUTION_VIEW_SNAPSHOT' | 'AGENT_COMMAND_ACK' | 'SEGMENT_CONTENT_BATCH' | 'TEAM_COMMUNICATION_MESSAGE'
-    | 'RUN_TREE_SNAPSHOT' | 'RUN_TREE_CHANGED' }>): string | null => {
-  if (message.type === 'MEMBER_INPUT_MESSAGE') return message.payload.recipient_agent_run_id;
-  if (message.type === 'ERROR') return message.payload.agent_run_id;
-  return message.payload.agent_run_id;
-};
+  { type: 'CONNECTED' | 'TEAM_RUN_LIFECYCLE' | 'TEAM_EXECUTION_VIEW_SNAPSHOT' | 'AGENT_COMMAND_ACK' | 'TEAM_COMMUNICATION_MESSAGE'
+    | 'RUN_TREE_SNAPSHOT' | 'RUN_TREE_CHANGED' }>): string | null =>
+  message.type === 'MEMBER_INPUT_MESSAGE' ? message.payload.recipient_agent_run_id : message.payload.agent_run_id;
 
 
 export const createTeamExecutionViewState = (
@@ -291,11 +287,10 @@ export const createTeamExecutionViewState = (
         // Unchanged: the loaded members and the Team tab's lists hold; they follow this live sequence from here.
         effects: Object.freeze(unchanged ? [{ kind: 'adopt_collaboration_messages' as const, rebuild: rebuildOfView(payload) },
           { kind: 'reconcile_team_navigation' as const }] : [
-          { kind: 'invalidate_team_member_projections' as const },
+          { kind: 'show_focused_team_member' as const },
           // A rebuilt view: the Team tab's lists load again when a message could have been missed (autobyteus-358).
           { kind: 'reload_collaboration_messages' as const, rebuild: rebuildOfView(payload) },
           { kind: 'reconcile_team_navigation' as const },
-          { kind: 'reconcile_focused_team_member_projection' as const },
         ]),
       });
     } catch (error) {
@@ -313,22 +308,12 @@ export const createTeamExecutionViewState = (
       });
     }
     const sequence = sequenceOf(message);
-    const through = message.type === 'SEGMENT_CONTENT_BATCH' ? message.payload.change_sequence_through : sequence;
-    if (sequence !== null && advanceSequencedStream(publication.value.changeSequence + 1, { first: sequence, through: through! }) === null) {
+    if (sequence !== null && advanceSequencedStream(publication.value.changeSequence + 1, { first: sequence, through: sequence }) === null) {
       return rejectGap(sequence);
     }
     const effects: TeamExecutionEffect[] = [];
     try {
-      if (message.type === 'SEGMENT_CONTENT_BATCH') {
-        const unknown = message.payload.items.find((item) => !publication.value.contexts.has(item.agent_run_id));
-        if (unknown) throw new Error(`Message 'SEGMENT_CONTENT_BATCH' targets unknown AgentRun '${unknown.agent_run_id}'.`);
-        for (const { agent_run_id: agentRunId, ...content } of message.payload.items) {
-          // Each item is that member's SEGMENT_CONTENT; the batch's first sequence stands in for its own.
-          effects.push({ kind: 'dispatch_agent', agentRunId, message: {
-            type: 'SEGMENT_CONTENT', payload: { change_sequence: message.payload.change_sequence, agent_run_id: agentRunId, ...content },
-          } });
-        }
-      } else if (message.type === 'RUN_TREE_CHANGED') { effects.push({ kind: 'apply_run_tree_change', change: message.payload }); // SR-084
+      if (message.type === 'RUN_TREE_CHANGED') { effects.push({ kind: 'apply_run_tree_change', change: message.payload }); // SR-084
       } else if (message.type === 'TEAM_COMMUNICATION_MESSAGE') {
         // The Team tab's lists own the messages (autobyteus-358); the view holds none.
         const live = message.payload.message;
@@ -345,14 +330,15 @@ export const createTeamExecutionViewState = (
         } else if (!publication.value.contexts.has(agentRunId)) {
           throw new Error(`Message '${message.type}' targets unknown AgentRun '${agentRunId}'.`);
         } else if (message.type === 'TOKEN_USAGE_UPDATED') {
+          // The Team meter's (autobyteus-688 C-6); the member's own stream folds its usage into its view.
           effects.push({ kind: 'record_team_token_usage', agentRunId, details: message.payload });
-          effects.push({ kind: 'dispatch_agent', agentRunId, message: message as TeamAgentStreamMessage });
-        } else {
-          effects.push({ kind: 'dispatch_agent', agentRunId, message: message as TeamAgentStreamMessage });
+        } else if (message.type !== 'MEMBER_INPUT_MESSAGE') {
+          // A member's input settles its send (the service); its row is its own stream's `USER_MESSAGE` (C-3, C-6).
+          effects.push({ kind: 'dispatch_agent', agentRunId, message });
         }
       }
-      if (through !== null && through !== publication.value.changeSequence) {
-        publication.value = { ...publication.value, changeSequence: through };
+      if (sequence !== null && sequence !== publication.value.changeSequence) {
+        publication.value = { ...publication.value, changeSequence: sequence };
       }
       return Object.freeze({ disposition: 'applied', effects: Object.freeze(effects) });
     } catch (error) {

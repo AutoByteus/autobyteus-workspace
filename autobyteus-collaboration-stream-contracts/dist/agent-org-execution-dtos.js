@@ -1,6 +1,6 @@
 import { agentInputStateSchema, compactionRecoveryBlockSchema } from "@autobyteus/agent-presentation-contracts";
 import { z } from "zod";
-import { agentAddressSchema, agentPresentationMessageSchema, agentPresentationPayloadSchemas, jsonValueSchema, nonEmptyStringSchema, } from "@autobyteus/agent-presentation-contracts";
+import { agentAddressSchema, agentPresentationPayloadSchemas, jsonValueSchema, nonEmptyStringSchema, } from "@autobyteus/agent-presentation-contracts";
 import { runTreeChangedEventDtoSchema } from "./run-tree-dtos.js";
 const timestamp = nonEmptyStringSchema;
 const nullableText = nonEmptyStringSchema.nullable();
@@ -19,18 +19,13 @@ const configuredAgent = z.object({
 const handoff = z.object({ from: agentAddressSchema, to: agentAddressSchema, rules: z.array(nonEmptyStringSchema).min(1) }).strict();
 // A run's delegated runs are its tree's rows (`run-tree-dtos.ts`, autobyteus-461 SR-084): no view carries them.
 /**
- * Live: response text a chat socket coalesced over one content window. Each item is the
- * concatenated text of one agent segment, in order of first appearance. The envelope covers the
- * contiguous root sequences `[change_sequence, change_sequence_through]`, including absorbed
- * identical status repeats; nothing outside that range is regrouped.
+ * What an Org's view shows of one of its agents (autobyteus-688 C-6): its status and its token usage. Its conversation
+ * is its own stream's (`/ws/agent/:agentRunId` with its root).
  */
-export const agentPresentationBatchEventDtoSchema = z.object({
-    kind: z.literal("agent_presentation_batch"),
-    items: z.array(z.object({
-        member_address: agentAddressSchema, agent_run_id: nonEmptyStringSchema,
-        message: z.object({ type: z.literal("SEGMENT_CONTENT"), payload: agentPresentationPayloadSchemas.SEGMENT_CONTENT }).strict(),
-    }).strict()).min(1),
-}).strict();
+export const agentOrgAgentFrameSchema = z.discriminatedUnion("type", [
+    z.object({ type: z.literal("AGENT_STATUS"), payload: agentPresentationPayloadSchemas.AGENT_STATUS }).strict(),
+    z.object({ type: z.literal("TOKEN_USAGE_UPDATED"), payload: agentPresentationPayloadSchemas.TOKEN_USAGE_UPDATED }).strict(),
+]);
 const configuredTeam = z.object({
     address: agentAddressSchema, teamDefinitionId: nonEmptyStringSchema,
     role: z.string().nullable(), description: z.string().nullable(), teamRunId: nonEmptyStringSchema,
@@ -80,8 +75,7 @@ export const agentOrgExecutionViewDtoSchema = z.object({
     agent_input_states: z.array(z.object({ agent_run_id: z.string().min(1), state: agentInputStateSchema }).strict()),
 }).strict();
 export const agentOrgExecutionEventDtoSchema = z.discriminatedUnion("kind", [
-    z.object({ kind: z.literal("agent_presentation"), member_address: agentAddressSchema, agent_run_id: nonEmptyStringSchema, message: agentPresentationMessageSchema }).strict(),
-    agentPresentationBatchEventDtoSchema,
+    z.object({ kind: z.literal("agent_presentation"), member_address: agentAddressSchema, agent_run_id: nonEmptyStringSchema, message: agentOrgAgentFrameSchema }).strict(),
     z.object({ kind: z.literal("communication"), message: agentOrgCommunicationMessageDtoSchema }).strict(),
     runTreeChangedEventDtoSchema,
 ]);

@@ -75,13 +75,20 @@ persisted event so the WebSocket pipeline cannot write a second raw row.
 The Team transport uses strict DTOs from `@autobyteus/team-stream-contracts`.
 A Team member is identified by its AgentRun ID, unique within the root TeamRun
 (a configured member, a delegated task Agent, or an Agent inside a delegated task
-Team). Every Agent-originated Team message is the root-neutral Agent payload plus
-the root's `change_sequence` and the member's `agent_run_id`; reply text leaves
-as `SEGMENT_CONTENT_BATCH` items carrying their own `agent_run_id`. A member's
+Team). A member's frames on the Team's view are its `AGENT_STATUS` and its
+`TOKEN_USAGE_UPDATED` only (autobyteus-688 C-6), each the root-neutral Agent payload
+plus the root's `change_sequence` and the member's `agent_run_id`; the member's
+conversation is its own stream's (`/ws/agent/:agentRunId` with its root). The view
+stream numbers only the events the view shows (`RunViewStream` with
+`isTeamRunViewEvent`; the Org's `isAgentOrgViewEvent`), so its sequence has no gap,
+and the node's own readers of the run observe every event (`RunViewStream.observe`:
+the Team's lifecycle and idle shutdown, its workers' status notice, an Org holding it,
+an application's stream). A member's
 placement (rooted address, task-Team chain) lives in the snapshot's
 `execution_tree`, not on each message. Team-only messages name runs the same way:
 `TEAM_COMMUNICATION_MESSAGE` by sender and receiver run IDs, `MEMBER_INPUT_MESSAGE`
-by recipient (and nullable sender) run ID, delegated children by `agent_run_id`
+by recipient (and nullable sender) run ID (it settles the web's send; the member's row
+is its own stream's `USER_MESSAGE`), delegated children by `agent_run_id`
 or `team_run_id`. The transport does not expose or accept member/source paths,
 route keys, task-instance IDs, generated identity, or name targets.
 
@@ -163,16 +170,16 @@ The egress composition depends on the socket:
   statuses are suppressed; segment/tool/lifecycle boundaries, terminal
   statuses, errors, completion, interruption and unknown types flush earlier
   content first.
-- Team, Org and delegated agents (sequenced composition,
-  `SequencedContentCadenceScheduler` with a `SequencedStreamShape` per wire
-  format): the window's content of every agent and segment forms one batch
-  that leaves as one frame covering the contiguous root sequences it absorbed
-  (`SEGMENT_CONTENT_BATCH` on Team, an `agent_presentation_batch`
-  `ROOT_EXECUTION_EVENT` on Org and delegated agents). Identical repeated
-  statuses are absorbed into that range while a batch is pending. Nothing
-  sequenced overtakes a pending batch; only `CONNECTED` and
+- An agent's own sequenced stream (`/ws/agent`; `SequencedContentCadenceScheduler`
+  with `agentStreamSequencedShape`): the window's content forms one batch that
+  leaves as one `SEGMENT_CONTENT_BATCH` covering the contiguous sequences it
+  absorbed. Identical repeated statuses are absorbed into that range while a batch
+  is pending. Nothing sequenced overtakes a pending batch; only `CONNECTED` and
   `AGENT_COMMAND_ACK` may pass it. The composition has no suppressing filters,
   because a suppressed message would leave its sequence uncovered.
+- A root's view (`/ws/agent-team`, `/ws/agent-org`, `/ws/agent-collaboration`;
+  `createRootViewStreamEgressControlComposition`): no agent content to coalesce
+  (autobyteus-688 C-6), so every frame leaves as published, in order.
 - Disposal of an already-lost socket cancels its timer and discards unsendable
   connection-local presentation state; the transport does not claim replay. A
   server-initiated close sends its final `ROOT_LIFECYCLE` or `ERROR` through the

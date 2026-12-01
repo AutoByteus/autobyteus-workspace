@@ -399,28 +399,6 @@ describe('AgentOrgStreamingService', () => {
     }
   })
 
-  it('passes a received content batch with its covered range to the context (autobyteus-139)', async () => {
-    const first = candidate()
-    vi.mocked(first.applyEvent).mockReturnValue('applied')
-    mocks.hydrate.mockResolvedValueOnce(first)
-    const publish = vi.fn()
-    const service = new AgentOrgStreamingService({ orgRunId: 'org-run', publish, reportError: vi.fn() })
-    service.connect()
-    const socket = TestWebSocket.instances[0]!
-    socket.emit(connected)
-    socket.emit(snapshot)
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
-    const event = { kind: 'agent_presentation_batch', items: [{ member_address: '/direct', agent_run_id: 'agent-run',
-      message: { type: 'SEGMENT_CONTENT', payload: { occurred_at: '2026-11-23T16:55:09.697Z', segment_id: 's-1', turn_id: 't-1', segment_type: 'text', delta: 'xy' } } }] }
-    socket.emit({ type: 'ROOT_EXECUTION_EVENT', payload: {
-      root_subject_kind: 'agent_org', root_run_id: 'org-run', change_sequence: 5, change_sequence_through: 9, event,
-    } })
-    await vi.waitFor(() => expect(first.applyEvent).toHaveBeenCalledWith(5, event, 9))
-    expect(TestWebSocket.instances).toHaveLength(1)
-    // The Team tab's lists are consistent through the batch's last sequence (autobyteus-358, SR-004).
-    expect(advance).toHaveBeenCalledWith('agent_org', 'org-run', 'live-1', 9)
-  })
-
   it('completes a command only from an ACK with the exact command type and target', async () => {
     const context = candidate()
     mocks.hydrate.mockResolvedValue(context)

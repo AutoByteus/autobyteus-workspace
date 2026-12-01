@@ -20,12 +20,16 @@ import type { DemoAgent, DemoRun, DemoStatus, DemoWorld } from './world/DemoWorl
 type PresentationType = keyof typeof agentPresentationPayloadSchemas | 'USER_MESSAGE';
 
 /**
- * One frame of an agent: numbered in the agent's own stream (`sequence`, `/ws/agent`) and in its run's one change sequence
- * (`changeSequence`, the Team and Org streams).
+ * One frame of an agent: numbered in the agent's own stream (`sequence`, `/ws/agent`), and, when its Team's or Org's view
+ * shows it (a member's status or token usage, autobyteus-688 C-6), in the run's one change sequence (`changeSequence`;
+ * `null` for a frame only its own stream sends).
  */
-export type DemoAgentFrame = { type: PresentationType; payload: Record<string, unknown>; sequence: number; changeSequence: number };
+export type DemoAgentFrame = { type: PresentationType; payload: Record<string, unknown>; sequence: number; changeSequence: number | null };
 
-/** A member's input, as a Team or Org run publishes it (`MEMBER_INPUT_MESSAGE`), numbered in the run's change sequence. */
+/** The member frames a Team's or Org's view shows (autobyteus-688 C-6); the rest are the member's own stream's. */
+const ROOT_VIEW_FRAMES: ReadonlySet<PresentationType> = new Set(['AGENT_STATUS', 'TOKEN_USAGE_UPDATED']);
+
+/** A member's input, as a Team run publishes it (`MEMBER_INPUT_MESSAGE`, its send's settlement), numbered in the run's change sequence. */
 export type DemoMemberInput = {
   changeSequence: number; recipientAgentRunId: string; messageId: string; dedupeKey: string; content: string; receivedAt: string;
   contextFilePaths: Array<{ path: string; type: string | null }>;
@@ -107,7 +111,8 @@ export class DemoRuntime {
     if (!type.startsWith('SEGMENT_') && type !== 'USER_MESSAGE') (agentPresentationPayloadSchemas[type] as { parse(value: unknown): unknown }).parse(payload);
     const stream = this.streamOf(agent);
     stream.sequence += 1;
-    this.world.emit({ type: 'agent_frame', agent, frame: { type, payload, sequence: stream.sequence, changeSequence: this.nextChange(agent.run) } });
+    const changeSequence = agent.memberName && ROOT_VIEW_FRAMES.has(type) ? this.nextChange(agent.run) : null;
+    this.world.emit({ type: 'agent_frame', agent, frame: { type, payload, sequence: stream.sequence, changeSequence } });
   }
 
   private setStatus(agent: DemoAgent, status: DemoStatus): void {
@@ -148,7 +153,7 @@ export class DemoRuntime {
     const turnId = nextId('demo-turn');
     const sentAt = Date.now();
 
-    if (agent.memberName) {
+    if (agent.memberName && agent.run.kind === 'team') {
       this.world.emit({ type: 'member_input', agent, input: {
         changeSequence: this.nextChange(agent.run), recipientAgentRunId: agent.agentRunId, messageId, dedupeKey, content,
         receivedAt: new Date(sentAt).toISOString(), contextFilePaths: attached.map((path) => ({ path, type: null })),

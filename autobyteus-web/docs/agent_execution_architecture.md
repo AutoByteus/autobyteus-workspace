@@ -132,7 +132,7 @@ Unopened runs are never loaded; the view shows nothing of a selected run until i
 own run is open. This replaced the per-child loading inside the delegator's view
 (`buildAgentRunCollaborationContext` with one child context per child, and the
 delegator-scoped `agentRunCollaborationMemberFileChanges`).
-  A live event (single or an `agent_presentation_batch`) or a shown local message during
+  A live event or a shown local message during
   the fetch retries the load within the same context, at most three attempts. Live
   presentation reaches every child's context, loaded or not. A failure is logged with the host and child
   and leaves the child unloaded, so selecting it again retries.
@@ -1962,17 +1962,14 @@ Claude, a particular provider, or a particular model.
   the mapped identity and does not guess frontend context.
 - The Team, Org and delegated-agent streams are sequenced: the client needs
   every root `change_sequence` after its snapshot exactly once and in order, and
-  reopens on a gap. Their reply text therefore arrives only as a content batch
-  (`SEGMENT_CONTENT_BATCH` on Team; a `ROOT_EXECUTION_EVENT` whose event is
-  `agent_presentation_batch` on Org and delegated agents). One batch covers the
-  contiguous sequences `[change_sequence, change_sequence_through]`, including
-  absorbed identical status repeats, and may hold items of several agents in
-  order. `sequencedStreamRange.ts` (`advanceSequencedStream`) accepts a frame
-  only when its first sequence is the next expected one and continues after its
-  last; the Team view state, `agentOrgExecutionContext` and
-  `agentRunCollaborationContext` then apply each item as one `SEGMENT_CONTENT`
-  through the normal handler. Every other frame covers its one sequence. The
-  server rules are in `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`
+  reopens on a gap (`sequencedStreamRange.ts`, `advanceSequencedStream`). They carry
+  no agent's conversation (autobyteus-688 C-6): a Team's member frames are its
+  `AGENT_STATUS` (folded into the member's context) and its `TOKEN_USAGE_UPDATED`
+  (the Team meter only), its `MEMBER_INPUT_MESSAGE` settles a send, and an Org's
+  `agent_presentation` is an agent's status or token usage. So no content batch
+  reaches them; each frame covers its one sequence. An agent's own stream keeps its
+  `SEGMENT_CONTENT_BATCH`. The server rules are in
+  `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`
   (Client-Bound Content Cadence).
 
 The standalone payload type and the final content remain unchanged. Raw runtime
@@ -1990,8 +1987,11 @@ reports actual effects instead of relying on message type alone:
 - `conversationChanged` controls the one authoritative `conversation.updatedAt`
   assignment;
 - Event Monitor work is `NONE`, `PRESENTATION`, or `STRUCTURAL`; and
-- run-history work is `NONE`, minute-bucketed `ACTIVITY`, or exact
-  `PRESENTATION`.
+- run-history work is `NONE` or `PRESENTATION` (the row's status and title). The
+  row's time is never a frame's: it is the node's `lastActivityAt` on
+  `/ws/run-status` (autobyteus-688 C-8), which `runStatusStore` hands to
+  `runHistoryStore.applyRunActivity`; the row keeps the later minute
+  (`isLaterRunActivity`). The run list holds every listed run's state for it.
 
 The projector commits those effects once after the handler transaction.
 Duplicate, invalid, final-equal, Activity-only-detail, or other unrepresented
@@ -2052,7 +2052,6 @@ Incoming events are routed based on their `type`:
 | `TOOL_LOG`                | `toolLifecycleHandler.handleToolLog`               | Appends diagnostic execution logs only.                         |
 | `ARTIFACT_PERSISTED`      | inline no-op compatibility                         | Ignored by the current client; published artifacts are not displayed in the current web UI. |
 | `FILE_CHANGE`             | `fileChangeHandler.handleFileChange`        | Syncs touched files and generated outputs into the run-scoped Agent Artifact store. |
-| `MEMBER_INPUT_MESSAGE`    | `memberInputMessageHandler.handleMemberInputMessage` | Inserts or updates an accepted team/member input row by backend `message_id` / `dedupe_key`, including local team sends and agent-to-agent deliveries (shown as "From <Sender>:") in the target member's transcript before assistant output. Deduped local submissions preserve existing non-empty `contextFilePaths` when a lower-fidelity echo omits attachments, while incoming non-empty context-file locators update the row. |
 | `SYSTEM_TASK_NOTIFICATION` | `systemTaskNotificationHandler.handleSystemTaskNotification` | Appends backend-provided system-task notification content as a `system_task_notification` AI message segment without rewriting the display text; a notice whose `message_id` the conversation already shows (a snapshot's stored copy, a replayed frame) adds nothing (autobyteus-526: one card per notice). The feed draws each notice as its own labelled row, never inside the agent's message (autobyteus-585). The restart reminder's card shows the stored UTC restart time in the viewer's own time zone (`utils/restartReminderLocalTime.ts`); the stored and model-facing text stay UTC. |
 | `INTER_AGENT_MESSAGE`      | `teamHandler.handleInterAgentMessage`       | Preserves existing conversation rendering only. |
 | `TEAM_COMMUNICATION_MESSAGE`| `teamHandler.handleTeamCommunicationMessage` | Upserts normalized Team Communication messages and child reference files into the Team Communication store. |

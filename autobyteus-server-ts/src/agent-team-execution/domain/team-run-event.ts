@@ -46,6 +46,13 @@ export type TeamRunEvent =
 /** DS-007 a: the team's members changed; an open Team view takes a new snapshot (no frame of its own). */
 export const TEAM_MEMBERSHIP_CHANGED_EVENT: TeamRunEvent = Object.freeze({ eventSourceType: TeamRunEventSourceType.MEMBERSHIP });
 
+/**
+ * The events a Team's view numbers and sends (autobyteus-688 C-6): all but a member's conversation, which its own stream
+ * sends (`/ws/agent/:agentRunId` with its root). A member's status and token usage (the Team meter) stay.
+ */
+export const isTeamRunViewEvent = (event: TeamRunEvent): boolean => event.eventSourceType !== TeamRunEventSourceType.AGENT
+  || event.payload.eventType === "AGENT_STATUS" || event.payload.eventType === "TOKEN_USAGE_UPDATED";
+
 /** The Team's message events: the ones the client adds to the Team tab's lists (autobyteus-358, SR-008). */
 export const isTeamRunMessageEvent = (event: TeamRunEvent): boolean =>
   event.eventSourceType === TeamRunEventSourceType.COMMUNICATION;

@@ -15,7 +15,7 @@ import {
 import type { RemoteOwnerCommand } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { RootTeamRun } from "../domain/root-team-run.js";
 import type { TeamAgentEvent } from "../domain/team-agent-event.js";
-import { TeamRunEventSourceType, type TeamRunEvent } from "../domain/team-run-event.js";
+import { isTeamRunViewEvent, TeamRunEventSourceType, type TeamRunEvent } from "../domain/team-run-event.js";
 import type { TeamRunLifecycleListener, TeamRunLifecycleUnsubscribe } from "../domain/team-run-lifecycle.js";
 import { peerStartedTeamMembers } from "../domain/team-run-remote-links.js";
 
@@ -33,18 +33,15 @@ const presentationEventOf = (event: TeamAgentEvent): AgentPresentationEvent => {
   return { ...event, details: { ...event.details, runSummaryAfterEvent: summary } } as AgentPresentationEvent;
 };
 
-/** One root event as a member's presentation message, or `null` for events that are not a member's output. */
-export const teamMemberPresentationOf = (event: TeamRunEvent): Readonly<{ agentRunId: string; message: AgentPresentationMessage }> | null => {
-  if (event.eventSourceType === TeamRunEventSourceType.AGENT) {
-    return { agentRunId: event.execution.agentRunId, message: projectAgentPresentationMessage(presentationEventOf(event.payload)) };
-  }
-  if (event.eventSourceType !== TeamRunEventSourceType.MEMBER_INPUT) return null;
-  const { recipientAgentRunId, ...details } = event.payload;
-  return {
-    agentRunId: recipientAgentRunId,
-    message: projectAgentPresentationMessage({ eventType: "MEMBER_INPUT_MESSAGE", details, statusHint: null, occurredAt: Date.parse(details.receivedAt) }),
-  };
-};
+/**
+ * One root event as a member's presentation message, for the readers of a Team's members outside it (its run status, the
+ * peer that started it, an Org holding it): a member's status and token usage, as its view shows them (autobyteus-688
+ * C-6); `null` for any other event.
+ */
+export const teamMemberPresentationOf = (event: TeamRunEvent): Readonly<{ agentRunId: string; message: AgentPresentationMessage }> | null =>
+  event.eventSourceType === TeamRunEventSourceType.AGENT && isTeamRunViewEvent(event)
+    ? { agentRunId: event.execution.agentRunId, message: projectAgentPresentationMessage(presentationEventOf(event.payload)) }
+    : null;
 
 /**
  * autobyteus-278 (AR-401): a remote Team, as its node serves the peer's owner. Its own agents are the root's members:
@@ -67,7 +64,7 @@ export class TeamRunAgentAccess implements RunAgentAccess {
       unsubscribe = null;
       if (closed || !root) return;
       members = new Set(peerStartedTeamMembers(root.getExecutionTreeSnapshot()).map((member) => member.agentRunId));
-      unsubscribe = root.subscribeToEvents(({ event }) => {
+      unsubscribe = root.subscribeToEvents((event) => {
         try {
           const frame = teamMemberPresentationOf(event);
           if (frame && members.has(frame.agentRunId)) onPresentation(frame.agentRunId, frame.message);

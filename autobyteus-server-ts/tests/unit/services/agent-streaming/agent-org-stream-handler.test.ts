@@ -295,18 +295,18 @@ describe("AgentOrgStreamHandler", () => {
     expect(JSON.parse(client.sent.at(-1)!)).toMatchObject({ type: "AGENT_COMMAND_ACK", payload: { command_id: "c-peer", state: "accepted", code: null } });
   });
 
-  it("sends pending reply text before the stopped Org's stored snapshot, and keeps the stream (autobyteus-139, SR-046)", async () => {
+  it("sends an agent's last status before the stopped Org's stored snapshot, in order, and keeps the stream (SR-046)", async () => {
     const test = harness(); const client = connection();
     expect(await test.handler.connect(client.socket, orgRunId)).toBeTruthy();
-    test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "SEGMENT_CONTENT", payload: {
-      segment_id: "segment-1", turn_id: "turn-1", segment_type: "text", delta: "last words", occurred_at: "2026-11-23T16:55:09.697Z",
+    test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "AGENT_STATUS", payload: {
+      status: "idle", background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null,
     } } });
     test.stop();
     for (let i = 0; i < 10; i += 1) await new Promise((resolve) => setTimeout(resolve, 0));
     const emitted = client.sent.slice(4).map((value) => CollaborationStreamServerMessageSchema.parse(JSON.parse(value)));
     expect(emitted).toMatchObject([
-      { type: "ROOT_EXECUTION_EVENT", payload: { change_sequence: 1, change_sequence_through: 1, event: {
-        kind: "agent_presentation_batch", items: [{ agent_run_id: agent.agentRunId, message: { payload: { delta: "last words" } } }],
+      { type: "ROOT_EXECUTION_EVENT", payload: { change_sequence: 1, event: {
+        kind: "agent_presentation", agent_run_id: agent.agentRunId, message: { type: "AGENT_STATUS", payload: { status: "idle" } },
       } } },
       // The switch is an in-band snapshot at the current sequence, in the same live sequence (SR-062, DS-8).
       { type: "ROOT_EXECUTION_VIEW_SNAPSHOT", payload: { root_org: { is_active: false, base_change_sequence: 1, live_sequence_id: test.publisher.liveSequenceId } } },
@@ -314,22 +314,6 @@ describe("AgentOrgStreamHandler", () => {
       { type: "ROOT_LIFECYCLE", payload: { is_active: false } },
     ]);
     expect(client.socket.close).not.toHaveBeenCalled();
-  });
-
-  it("drops pending reply text when the client disconnects (autobyteus-139)", async () => {
-    const test = harness(); const client = connection();
-    const sessionId = await test.handler.connect(client.socket, orgRunId);
-    vi.useFakeTimers();
-    try {
-      test.publisher.publish({ kind: "agent_presentation", execution, message: { type: "SEGMENT_CONTENT", payload: {
-        segment_id: "segment-1", turn_id: "turn-1", segment_type: "text", delta: "unsent", occurred_at: "2026-11-23T16:55:09.697Z",
-      } } });
-      test.handler.disconnect(sessionId!);
-      vi.advanceTimersByTime(2_000);
-      expect(client.sent).toHaveLength(4);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("fails closed for an Org run that does not exist (no stored tree)", async () => {

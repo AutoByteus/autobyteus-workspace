@@ -558,8 +558,8 @@ target mode.
   delegated, selected under it, shows that run's own Messages.
 - **Agent-to-agent messages (RD-004).** A `send_message_to` delivery shows its
   sender with `InterAgentMessageSegment` ("From <Sender>:") inside the receiving
-  agent's message block, live (`memberInputMessageHandler` for
-  `inter_agent_delivery`), after reopen (`inter_agent_message` replay items) and
+  agent's message block, live (the receiving run's own `INTER_AGENT_MESSAGE` row in
+  its turn, autobyteus-688 C-3; a member's on its own stream, C-6), after reopen (`inter_agent_message` replay items) and
   on the Event Monitor's "earlier events" page (`EventMonitorInterAgentVisual`,
   rendered by `eventMonitorActiveTraceBrowsePresentation.ts` and
   `EventMonitorBrowseAssistantRow`). Older stored deliveries without a recorded

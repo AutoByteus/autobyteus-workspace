@@ -144,7 +144,6 @@ describe('actual shared Org file input -> active target -> attachment upload own
   })
   it.each(['agent-director', 'agent-team-worker-configured'])('finalizes captured %s attachments only on deliberate continuation and opens the canonical sent file', async (id) => {
     const context = await open(id); await choose()
-    const address = store.contextFor('org-run')!.index.requireAgent(id).address
     const composer = mount(withActiveComposerTarget(AgentUserInputTextArea), { global: { stubs: { Icon: true } } }); mounted.push(composer)
     await composer.find('textarea').setValue('Use this file')
     await composer.find('button[title="Send message"]').trigger('click'); await flushPromises()
@@ -161,12 +160,10 @@ describe('actual shared Org file input -> active target -> attachment upload own
     const command = socket.sent[0].payload
     expect(command.target_agent_run_id).toBe(id)
     expect(command.context_file_paths).toEqual([ownerPath({ orgRunId: 'org-run', agentRunId: id }, false) + '1-notes.txt'])
-    socket.emit({ type: 'ROOT_EXECUTION_EVENT', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', change_sequence: activeView.base_change_sequence + 1,
-      event: { kind: 'agent_presentation', agent_run_id: id, member_address: address, message: { type: 'MEMBER_INPUT_MESSAGE', payload: {
-        message_id: command.message_id, dedupe_key: command.dedupe_key, content: command.content, input_origin: 'user_message',
-        received_at: '2026-09-12T00:00:00.000Z', context_file_paths: command.context_file_paths.map((path: string) => ({ path, type: 'Text' })),
-        sender_agent_run_id: null, parent_communication_message_id: null,
-      } } } } })
+    // The agent's row is its own stream's USER_MESSAGE (autobyteus-688 C-3, C-6); the Org's stream carries no member input.
+    foldAgentFrames(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 't1', message_id: command.message_id, dedupe_key: command.dedupe_key,
+      content: command.content, image_urls: [], sender_peer_node: null, occurred_at: '2026-09-12T00:00:00.000Z',
+      context_file_paths: command.context_file_paths.map((uri: string) => ({ uri, file_type: 'Text', file_name: null })) } } as never])
     socket.emit({ type: 'AGENT_COMMAND_ACK', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', command_id: command.command_id,
       command_type: 'SEND_MESSAGE', target_agent_run_id: id, state: 'accepted', code: null, message: null } })
     await flushPromises()

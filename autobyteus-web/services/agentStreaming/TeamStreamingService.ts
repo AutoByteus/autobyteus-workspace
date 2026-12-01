@@ -7,7 +7,7 @@ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import type { ToolApprovalTarget } from '~/types/segments';
 import { WebSocketClient, ConnectionState, type IWebSocketClient } from './transport';
 import type { InterruptOutcome, PendingInterruptCommand } from './protocol';
-import { applyLiveAgentFrame, applyMemberActivityOnly } from './agentStreamMessageProjector';
+import { applyLiveAgentFrame } from './agentStreamMessageProjector';
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { buildAuthenticatedWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import {
@@ -386,7 +386,7 @@ export class TeamStreamingService {
     for (const effect of effects) {
       if (effect.kind === 'team_stream_recovery_required') {
         this.enterReopenRequired(true);
-      } else if (effect.kind === 'invalidate_team_member_projections') {
+      } else if (effect.kind === 'show_focused_team_member') {
         // A fresh snapshot rebuilt the view: its shown member opens on the rebuilt context (C-6).
         if (this.isMountedContext(context)) showFocusedTeamMember(context);
       } else if (effect.kind === 'append_collaboration_message') {
@@ -399,13 +399,6 @@ export class TeamStreamingService {
       } else if (effect.kind === 'reconcile_team_navigation') {
         if (this.isMountedContext(context)) {
           useRunHistoryStore().refreshRunNavigationTopology('team-stream-structure');
-        }
-      } else if (effect.kind === 'reconcile_focused_team_member_projection') {
-        if (this.isMountedContext(context)) {
-          void useRunHistoryStore().reconcileFocusedTeamMemberProjection(
-            context.view.getRootTeamRunId(),
-            context.view.getFocusedAgentRunId(),
-          );
         }
       } else if (effect.kind === 'apply_run_tree_change') {
         const ref = this.treeRefOf(context);
@@ -427,10 +420,8 @@ export class TeamStreamingService {
           agentRunId: effect.agentRunId,
           memberAddress: context.view.getMemberAddress(effect.agentRunId)!,
         };
-        // A member's status is the Team's; its conversation is its own stream's (autobyteus-688 C-6): a root frame of
-        // it moves only the run list's row until the node's last activity replaces that (C-8).
-        if (effect.message.type === 'AGENT_STATUS') applyLiveAgentFrame(toAgentProjectionMessage(effect.message, effect.agentRunId), target);
-        else applyMemberActivityOnly(toAgentProjectionMessage(effect.message, effect.agentRunId), target);
+        // A member's status, or an error answered for it; its conversation is its own stream's (autobyteus-688 C-6).
+        applyLiveAgentFrame(toAgentProjectionMessage(effect.message, effect.agentRunId), target);
       }
     }
   }

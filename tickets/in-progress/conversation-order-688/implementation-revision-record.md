@@ -9,8 +9,19 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-001 | Solution Designer, [handoff-part-a.md](handoff-part-a.md), Part A (direct) | N/A | `Initial Baseline` | SR-002, SR-004, SR-005, SR-011 | Part A implemented: A-1 harness and MSP-688-1, A-2, A-3, F-1 (REQ-A5); F-2..F-4 recorded as `it.fails` |
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
+| IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
 
 ## Revision Entries
+
+### IR-004 — Part B, Step 3: members on their own streams, root views without their conversations, the node's last activity
+
+- Triggering role and round: Solution Designer, "go straight on to Steps 2, 3 and 4"; Step 3 of four in three commits (3a `7d562acff6`, 3b `4deb95fa7e`, 3c), on `codex/conversation-order-688`, not pushed.
+- Triggering finding IDs: N/A. No difference the design leaves open was found; the mechanism choices are in the handoff's "Decided inside the design".
+- Classification: `Part B step`. Prior result: IR-003 (`43164556c7`). Current: the Step 3c commit.
+- Behavior affected: C-6 (member identity, status and stored reads, command refusal, root streams' frame table), C-8, UC-3 (a member's view), the web's fold (live-only effects: no run-list time from frames).
+- Implementation delta and files: the handoff's Part B Step 3 section.
+- Local validation: IMP-14, IMP-15, IMP-16, IMP-17.
+- Remaining limitations: FU-003 (a live AGY e2e already broken before this ticket); the rendered check waits for step 4.
 
 ### IR-001 — Part A: the conversation-order invariant, the run list's clock, the doc, one inter-agent origin
 

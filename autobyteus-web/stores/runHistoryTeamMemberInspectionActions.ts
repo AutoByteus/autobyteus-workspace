@@ -5,8 +5,6 @@ import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore';
 import { inspectMountedTeamMember, type TeamMemberInspectionResult } from '~/services/runOpen/teamMemberInspectionCoordinator';
 import { refreshRunNavigationTopologyForStore, type RunHistoryNavigationStoreState } from './runHistoryNavigationStoreActions';
 import type { TeamMemberInspectionAttempt } from './runHistoryTypes';
-import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
-import { showTeamMember } from '~/services/teamExecution/teamMemberStreams';
 
 export type TeamMemberInspectionSelectionMode = 'desktop' | 'mobile';
 
@@ -102,31 +100,4 @@ export const inspectTeamMemberForStore = async (
     setTeamMemberInspectionError(store, teamRunId, agentRunId, result.message);
   }
   return result;
-};
-
-export const reconcileFocusedTeamMemberProjectionForStore = async (
-  store: RunHistoryTeamMemberInspectionStoreState,
-  teamRunId: string,
-  agentRunId: string,
-): Promise<void> => {
-  const attempt = setTeamMemberInspectionLoading(store, teamRunId, agentRunId);
-  const ownsAttempt = () => store.teamMemberInspectionByIdentity[teamMemberInspectionIdentity(teamRunId, agentRunId)] === attempt;
-  try {
-    const team = useAgentTeamContextsStore().getTeamContextById(teamRunId);
-    if (!team || team.view.getFocusedAgentRunId() !== agentRunId) {
-      if (ownsAttempt()) clearTeamMemberInspectionAttempt(store, teamRunId, agentRunId);
-      return;
-    }
-    // The focused member shows from its own stream (autobyteus-688 C-6).
-    showTeamMember(team, agentRunId);
-    refreshRunNavigationTopologyForStore(store, 'team-member-projection-reconcile');
-    if (ownsAttempt()) clearTeamMemberInspectionAttempt(store, teamRunId, agentRunId);
-  } catch (error) {
-    if (ownsAttempt()) setTeamMemberInspectionError(
-      store,
-      teamRunId,
-      agentRunId,
-      error instanceof Error ? error.message : String(error),
-    );
-  }
 };

@@ -71,7 +71,7 @@ describe("Team execution view strict projection", () => {
     });
   });
 
-  it("projects live status and the following Agent event contiguously through strict admission", () => {
+  it("projects a member's live status and token usage; a member's conversation is not a Team view frame (autobyteus-688 C-6)", () => {
     const execution = createTeamAgentExecutionBinding({
       root: createTeamRootExecutionIdentity("team-run-root"),
       memberAddress: "/qa/automation/tester",
@@ -89,53 +89,15 @@ describe("Team execution view strict projection", () => {
         },
       },
     })).toMatchObject({ type: "AGENT_STATUS", payload: { change_sequence: 22 } });
-    expect(projectSequencedTeamRunEvent({
+    expect(() => projectSequencedTeamRunEvent({
       changeSequence: 23,
       event: {
         eventSourceType: TeamRunEventSourceType.AGENT,
         execution,
-        payload: {
-          eventType: "TURN_STARTED",
-          statusHint: "running",
-          details: { turnId: "turn-1" },
-        },
+        payload: { eventType: "SEGMENT_CONTENT", statusHint: null, occurredAt: 1795452909697,
+          details: { segmentId: "segment-1", turnId: "turn-1", segmentType: "text", delta: "hello" } },
       },
-    })).toEqual({
-      type: "TURN_STARTED",
-      payload: { change_sequence: 23, agent_run_id: execution.agentRunId, turn_id: "turn-1" },
-    });
-  });
-
-  it("projects exact current AgentRun identity for provider segment events", () => {
-    const projected = projectSequencedTeamRunEvent({
-      changeSequence: 18,
-      event: {
-        eventSourceType: TeamRunEventSourceType.AGENT,
-        execution: createTeamAgentExecutionBinding({
-          root: createTeamRootExecutionIdentity("team-run-root"),
-          memberAddress: "/qa/automation/tester",
-          agentRunId: "nested-task-agent-run-001",
-        }),
-        payload: {
-          eventType: "SEGMENT_CONTENT",
-          statusHint: null,
-          occurredAt: 1795452909697,
-          details: { segmentId: "segment-1", turnId: "turn-1", segmentType: "text", delta: "hello" },
-        },
-      },
-    });
-    expect(projected).toEqual({
-      type: "SEGMENT_CONTENT",
-      payload: {
-        change_sequence: 18,
-        agent_run_id: "nested-task-agent-run-001",
-        segment_id: "segment-1",
-        turn_id: "turn-1",
-        segment_type: "text",
-        delta: "hello",
-        occurred_at: "2026-11-23T16:55:09.697Z",
-      },
-    });
+    } as never)).toThrow("not a Team view frame");
   });
 
   it("projects exact same-root communication and recipient input correlation", () => {

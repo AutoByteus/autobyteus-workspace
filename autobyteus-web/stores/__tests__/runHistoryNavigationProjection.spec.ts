@@ -2,12 +2,12 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildAgentOrgHistoryRow } from '~/test-support/historyFamilyPublicationFixture';
 import { parseAgentOrgHistoryItem } from '../runHistoryStoreSupport';
 import { AgentStatus } from '~/types/agent/AgentStatus';
-import type { RunNavigationEffect } from '~/services/agentStreaming/agentStreamMutationEffects';
 import {
   buildTestTeamContext,
   testAgentNode,
 } from '~/test-support/currentTeamTestFixtures';
 import {
+  applyRunActivityToProjection,
   applyRunNavigationEffectToProjection,
 } from '../runHistoryNavigationPatches';
 import {
@@ -110,34 +110,35 @@ describe('runHistoryNavigationProjection current exact execution identity', () =
     expect(second.teamNodesByWorkspaceRoot).toBe(first.teamNodesByWorkspaceRoot);
   });
 
-  it('patches only the indexed standalone branch and skips activity in the same minute bucket', () => {
+  it('autobyteus-688 C-8: a run\'s told last activity patches only its own branch, by minute, never back in time', () => {
     const state = buildProjection();
-    const sameMinute: RunNavigationEffect = { kind: 'ACTIVITY', occurredAt: '2026-07-01T10:00:59.000Z' };
-    expect(applyRunNavigationEffectToProjection(state, {
-      kind: 'standalone', runId: 'standalone-a', currentStatus: AgentStatus.Idle,
-    }, sameMinute)).toEqual({ state, changed: false });
-
-    const changed = applyRunNavigationEffectToProjection(state, {
-      kind: 'standalone', runId: 'standalone-a', currentStatus: AgentStatus.Idle,
-    }, { kind: 'ACTIVITY', occurredAt: '2026-07-01T10:01:00.000Z' });
+    const shown = state.workspaceNodes[0]!.agents[0]!.runs[0]!.lastActivityAt;
+    const sameMinute = new Date(Math.floor(Date.parse(shown) / 60_000) * 60_000 + 59_000).toISOString();
+    expect(applyRunActivityToProjection(state, { kind: 'agent', runId: 'standalone-a' }, sameMinute)).toEqual({ state, changed: false });
+    expect(applyRunActivityToProjection(state, { kind: 'agent', runId: 'standalone-a' }, '2020-01-01T00:00:00.000Z')).toEqual({ state, changed: false });
+    const later = new Date(Date.parse(shown) + 60_000).toISOString();
+    const changed = applyRunActivityToProjection(state, { kind: 'agent', runId: 'standalone-a' }, later);
     expect(changed.changed).toBe(true);
-    expect(changed.state.workspaceNodes[0]).not.toBe(state.workspaceNodes[0]);
+    expect(changed.state.workspaceNodes[0]!.agents[0]!.runs[0]!.lastActivityAt).toBe(later);
     expect(changed.state.workspaceNodes[1]).toBe(state.workspaceNodes[1]);
     expect(changed.state.teamNodes).toBe(state.teamNodes);
+    const team = applyRunActivityToProjection(state, { kind: 'agent_team', runId: 'team-a' }, '2099-01-01T00:00:00.000Z');
+    expect(team.state.teamNodes.find((candidate) => candidate.teamRunId === 'team-a')!.lastActivityAt).toBe('2099-01-01T00:00:00.000Z');
+    expect(team.state.workspaceNodes).toBe(state.workspaceNodes);
   });
 
-  it('applies combined status, summary, and activity through one exact Team branch patch', () => {
+  it('applies combined status and summary through one exact branch patch; a status leaves the time to the node (C-8)', () => {
     const state = buildProjection();
     const standalone = applyRunNavigationEffectToProjection(state, {
       kind: 'standalone',
       runId: 'standalone-a',
       currentStatus: AgentStatus.Running,
       summary: 'local standalone message',
-    }, { kind: 'PRESENTATION', occurredAt: '2026-07-01T10:01:00.000Z' });
+    }, { kind: 'PRESENTATION' });
     expect(standalone.state.workspaceNodes[0]?.agents[0]?.runs[0]).toMatchObject({
       currentStatus: AgentStatus.Running,
       summary: 'local standalone message',
-      lastActivityAt: '2026-07-01T10:01:00.000Z',
+      lastActivityAt: state.workspaceNodes[0]?.agents[0]?.runs[0]?.lastActivityAt,
     });
 
     const team = applyRunNavigationEffectToProjection(standalone.state, {
@@ -146,9 +147,10 @@ describe('runHistoryNavigationProjection current exact execution identity', () =
       agentRunId: taskAgentRunId('team-a'),
       currentStatus: AgentStatus.Idle,
       summary: 'local team message',
-    }, { kind: 'PRESENTATION', occurredAt: '2026-07-01T10:01:00.000Z' });
+    }, { kind: 'PRESENTATION' });
     const teamNode = team.state.teamNodes.find((candidate) => candidate.teamRunId === 'team-a');
-    expect(teamNode).toMatchObject({ summary: 'local team message', lastActivityAt: '2026-07-01T10:01:00.000Z' });
+    expect(teamNode).toMatchObject({ summary: 'local team message',
+      lastActivityAt: state.teamNodes.find((candidate) => candidate.teamRunId === 'team-a')?.lastActivityAt });
     expect(team.state.teamNodesByWorkspaceRoot['/workspace-b'])
       .toBe(standalone.state.teamNodesByWorkspaceRoot['/workspace-b']);
   });

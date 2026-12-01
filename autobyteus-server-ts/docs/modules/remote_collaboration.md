@@ -448,8 +448,8 @@ run's host, or a Team run's members.
   (`peer`: title, reachable; `launch`). A newly linked remote run arrives as the tree's next change, like a local one.
 - **A's statuses (`RunStatusService`).** A client holds the runs it shows on `/ws/run-status`. For a held remote run,
   A asks its node once for its summary (`runSummaries`: title, reachability, statuses, launches) and observes its
-  paired agents' statuses on that node (`openPeerRunObservation`), whether or not the delegating run is open or
-  running. An observation that ends unasked is asked once more and not reopened; a client that newly holds a run
+  paired agents' statuses on that node (`openPeerRunObservation`; the node sends their `AGENT_STATUS` frames only,
+  autobyteus-688 C-6), whether or not the delegating run is open or running. An observation that ends unasked is asked once more and not reopened; a client that newly holds a run
   whose observation ended asks once more too. `RETRY_PEERS` (the window's Retry) reopens the ended observations and
   asks again, one call in flight per run. A changed answer changes the run's row in every tree that holds it
   (`ChildRowsFeed.rowChanged`).

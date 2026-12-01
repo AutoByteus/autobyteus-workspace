@@ -75,7 +75,6 @@ describe('localUserSubmission', () => {
       summary: 'hello runtime',
     }, {
       kind: 'PRESENTATION',
-      occurredAt: expect.any(String),
     });
     // The own send has no time until the node confirms it, and the conversation keeps its server time (D-3).
     expect(handle.message.timestamp).toBeNull();

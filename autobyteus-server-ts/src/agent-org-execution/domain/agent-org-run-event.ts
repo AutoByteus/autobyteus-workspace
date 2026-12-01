@@ -9,6 +9,13 @@ export type AgentOrgRunEvent =
   /** A container's units changed (a unit root registered or unregistered, a unit's parts): its views take a new snapshot. */
   | Readonly<{ kind: "composition_changed" }>;
 
+/**
+ * The events an Org's view numbers and sends (autobyteus-688 C-6): all but an agent's conversation, which its own stream
+ * sends (`/ws/agent/:agentRunId` with its root). An agent's status and token usage stay.
+ */
+export const isAgentOrgViewEvent = (event: AgentOrgRunEvent): boolean => event.kind !== "agent_presentation"
+  || event.message.type === "AGENT_STATUS" || event.message.type === "TOKEN_USAGE_UPDATED";
+
 /** The Org's message events: the ones the client adds to the Team tab's lists (autobyteus-358, SR-008). */
 export const isAgentOrgMessageEvent = (event: AgentOrgRunEvent): boolean => event.kind === "communication";
 /** A committed message as the Org's message event (SR-072: the node's message feed numbers it in each view). */

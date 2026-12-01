@@ -1,0 +1,27 @@
+# IMP-16 Step 3c, server: root view streams number only what their view shows; the node's readers observe every event; C-8 lastActivityAt; the two contracts narrowed
+# commit: 4deb95fa7e + the uncommitted Step 3c tree (committed as Step 3c right after)
+# environment: env -i HOME PATH TMPDIR USER; synthesized data only; --maxWorkers=2, one suite at a time
+# date: 2026-12-01T22:58:10Z
+
+## autobyteus-collaboration-stream-contracts: pnpm test
+# tests 38
+# pass 38
+# fail 0
+## autobyteus-team-stream-contracts: pnpm test
+# tests 11
+# pass 11
+# fail 0
+## server unit: agent-collaboration, agent-team-execution, agent-org-execution, services/agent-streaming, remote-collaboration, run-history
+ Test Files  250 passed (250)
+      Tests  1727 passed (1727)
+## server integration: agent-team-execution, agent, agent-execution/codex-command-failure-transport, application-backend agent communication, api run-file-changes, remote-collaboration
+ Test Files  32 passed | 6 skipped (38)
+      Tests  185 passed | 38 skipped (223)
+## server typecheck (scripts/typecheck.mjs)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 9.5s
+[typecheck] server tests (tsconfig.tests.json): 949 errors, exit 2, 27.4s
+[typecheck] production errors: 0; test-file errors: 949 in 297 files (baseline 955 in 297 files)
+[typecheck] FAIL: test-file errors went down; shrink the baseline with `pnpm typecheck:update-baseline`
+[typecheck] baseline written: 949 errors in 297 files (was 955 in 297)
+[typecheck] production errors: 0; test-file errors: 949 in 297 files (baseline 949 in 297 files)
+[typecheck] PASS

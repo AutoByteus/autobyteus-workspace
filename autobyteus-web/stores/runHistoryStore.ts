@@ -43,13 +43,14 @@ import {
 } from './runHistoryNavigationProjection';
 import type { RunNavigationEffect } from '~/services/agentStreaming/agentStreamMutationEffects';
 import type { RunNavigationTarget } from './runHistoryNavigationPatches';
+import type { RunStatusRunRef } from '@autobyteus/collaboration-stream-contracts';
 import {
+  applyRunActivityForStore,
   applyRunNavigationEffectForStore,
   refreshRunNavigationTopologyForStore,
 } from './runHistoryNavigationStoreActions';
 import {
   inspectTeamMemberForStore,
-  reconcileFocusedTeamMemberProjectionForStore,
   teamMemberInspectionIdentity,
 } from './runHistoryTeamMemberInspectionActions';
 import type { TeamMemberInspectionResult } from '~/services/runOpen/teamMemberInspectionCoordinator';
@@ -496,6 +497,11 @@ export const useRunHistoryStore = defineStore('runHistory', {
       return applyRunNavigationEffectForStore(this, target, effect);
     },
 
+    /** A listed run's last activity, as its node told it on `/ws/run-status` (autobyteus-688 C-8). */
+    applyRunActivity(run: RunStatusRunRef, lastActivityAt: string): boolean {
+      return applyRunActivityForStore(this, run, lastActivityAt);
+    },
+
     getTeamMemberInspectionAttempt(
       teamRunId: string,
       agentRunId: string,
@@ -511,13 +517,6 @@ export const useRunHistoryStore = defineStore('runHistory', {
       options: { selectionMode?: RunHistorySelectionMode; selectionIntent?: WorkspaceSelectionIntent } = {},
     ): Promise<TeamMemberInspectionResult> {
       return inspectTeamMemberForStore(this, teamRunId, agentRunId, options);
-    },
-
-    async reconcileFocusedTeamMemberProjection(
-      teamRunId: string,
-      agentRunId: string,
-    ): Promise<void> {
-      await reconcileFocusedTeamMemberProjectionForStore(this, teamRunId, agentRunId);
     },
 
     async openTeamMemberRun(

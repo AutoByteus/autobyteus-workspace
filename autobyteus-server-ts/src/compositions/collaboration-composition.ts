@@ -19,12 +19,13 @@ import { getAgentConversationActivityInspector } from "../agent-memory/services/
 import { createStoredTeamRunExecutionTreeLocationService } from "../run-history/services/team-run-execution-tree-location-service.js";
 import { ClosedTaskEntryFence, ClosedTaskFence } from "../agent-collaboration/execution/task/closed-task-fence.js";
 import { isStandaloneRootMessageEvent, standaloneRootMessageEvent } from "../standalone-agent-run-root/domain/standalone-root-event.js";
-import { isTeamRunMessageEvent, teamRunMessageEvent } from "../agent-team-execution/domain/team-run-event.js";
-import { agentOrgMessageEvent, isAgentOrgMessageEvent } from "../agent-org-execution/domain/agent-org-run-event.js";
+import { isTeamRunMessageEvent, isTeamRunViewEvent, teamRunMessageEvent } from "../agent-team-execution/domain/team-run-event.js";
+import { agentOrgMessageEvent, isAgentOrgMessageEvent, isAgentOrgViewEvent } from "../agent-org-execution/domain/agent-org-run-event.js";
 import { RunViewStreams } from "../agent-collaboration/delegation/run-view-stream.js";
 import { MessageViewScope } from "../agent-collaboration/delegation/message-view-scope.js";
 import path from "node:path";
 import { RunStatusService } from "../agent-collaboration/execution/run-status-service.js";
+import { AgentRunActivity } from "../agent-collaboration/execution/agent-run-activity.js";
 import { ChildRowsFeed } from "../agent-collaboration/delegation/child-rows-feed.js";
 import { DelegationIndex } from "../agent-collaboration/delegation/delegation-index.js";
 import { displayNameOf } from "../agent-collaboration/delegation/collaboration-tree.js";
@@ -114,6 +115,8 @@ export type TaskSide = Readonly<{
   adHocTasksLayout: AdHocTasksLayout;
   /** The Org container directory (org-teams-follow-definition, design R-2, N-1): what a unit run asks its container. */
   containers: OrgContainerDirectory;
+  /** Every agent run's activity (autobyteus-688 C-8): a run-lifecycle observer in the host's notice slot, read by run status. */
+  agentActivity: AgentRunActivity;
 }>;
 
 /**
@@ -143,9 +146,11 @@ export const composeTaskSide = async (input: Readonly<{ appDataDir: string; memo
   const messageScope = new MessageViewScope({ tree });
   return Object.freeze({ resources, tree, messageScope, // Each run's view stream; which events are messages is each root kind's rule (SR-062).
     viewStreams: new RunViewStreams({ agent: isStandaloneRootMessageEvent, agent_team: isTeamRunMessageEvent, agent_org: isAgentOrgMessageEvent },
-      { tree, scope: messageScope, events: { agent: standaloneRootMessageEvent, agent_team: teamRunMessageEvent, agent_org: agentOrgMessageEvent } }), taskRecords,
+      { tree, scope: messageScope, events: { agent: standaloneRootMessageEvent, agent_team: teamRunMessageEvent, agent_org: agentOrgMessageEvent } },
+      // A Team's and an Org's views leave out their agents' conversations (autobyteus-688 C-6).
+      { agent_team: isTeamRunViewEvent, agent_org: isAgentOrgViewEvent }), taskRecords,
     closedTasks: new ClosedTaskEntryFence({ fence: new ClosedTaskFence({ tree, tasks: taskRecords }), tasks: taskRecords, files: new RunOwnAgentsReader(input.memoryDir) }),
-    projectsLayout, adHocTasksLayout, containers });
+    projectsLayout, adHocTasksLayout, containers, agentActivity: new AgentRunActivity() });
 };
 
 /** What steps 4–8 create that the host passes on: the view streams' sources and the GraphQL reads. */
@@ -318,7 +323,7 @@ export const composeCollaboration = async (input: Readonly<{
         }
         return summary;
       },
-      summaryChanged: (run) => feed.rowChanged(run) });
+      summaryChanged: (run) => feed.rowChanged(run), activity: taskSide.agentActivity });
     // A unit run's rows are its Org container's too (org-teams-follow-definition, design DS-004).
     const feed = new ChildRowsFeed({ streams: taskSide.viewStreams, tree, rowsChanged: (run) => runStatus.treeChanged(run),
       containerOf: (run) => taskSide.containers.containerOfSync(run) });

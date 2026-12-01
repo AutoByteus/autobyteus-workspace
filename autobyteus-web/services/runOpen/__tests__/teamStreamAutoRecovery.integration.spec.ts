@@ -10,8 +10,9 @@ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext'
 /**
  * autobyteus-541 A end to end in the page (AC-001's web spec, ARCH-REV-002 N-2): a real Team stream over a fake socket
  * loses an event; the recovery owner, the shared reopen and the store's verified replacement bring the view back with
- * no reselect. Each way a stream enters `reopen_required` is here once: a gap on an event, a gap on a content batch's
- * range, and a candidate that fails (an invalid snapshot, a socket that closes) before the one that recovers.
+ * no reselect. Each way a stream enters `reopen_required` is here once: a gap on an event, and a candidate that fails (an
+ * invalid snapshot, a socket that closes) before the one that recovers. (A Team's stream carries no content batch:
+ * autobyteus-688 C-6.)
  */
 
 type Listener = (...args: any[]) => void
@@ -173,19 +174,6 @@ describe('a Team stream recovers by itself after a real gap (autobyteus-541 AC-0
     void useAgentTeamRunStore().sendMessageToFocusedMember('after the gap', [])
     await vi.advanceTimersByTimeAsync(100)
     expect(sockets[1].sent.map((text: string) => JSON.parse(text).type)).toContain('SEND_MESSAGE')
-  })
-
-  it('a content batch whose range does not continue the view starts the same recovery', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const candidate = candidateRead()
-    frame(sockets[0], 'SEGMENT_CONTENT_BATCH', { change_sequence: 3, change_sequence_through: 4, items: [
-      { agent_run_id: LEAD, segment_id: 'seg-1', turn_id: 'turn-1', segment_type: 'text', occurred_at: '2026-11-27T00:00:00.000Z', delta: 'x' },
-    ] })
-    await settle()
-    expect(hydrateForRecovery).toHaveBeenCalledTimes(1)
-    ready(sockets[1], candidate, RECOVERED_BASE)
-    await settle()
-    expectRecovered(candidate)
   })
 
   it('a candidate with an invalid snapshot fails that attempt; the next one recovers', async () => {

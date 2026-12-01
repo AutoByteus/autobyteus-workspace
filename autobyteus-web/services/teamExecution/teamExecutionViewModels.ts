@@ -41,18 +41,18 @@ export interface TeamAgentExecutionLocation {
   readonly containingTeamRunId: string;
 }
 
-/** One member's message; a SEGMENT_CONTENT_BATCH is applied as one SEGMENT_CONTENT per item. */
-export type TeamAgentStreamMessage = Exclude<TeamStreamServerMessage,
-  | { type: 'CONNECTED' | 'TEAM_RUN_LIFECYCLE' | 'TEAM_EXECUTION_VIEW_SNAPSHOT' | 'SEGMENT_CONTENT_BATCH' }
-  | { type: 'AGENT_COMMAND_ACK' | 'TEAM_COMMUNICATION_MESSAGE' | 'RUN_TREE_SNAPSHOT' | 'RUN_TREE_CHANGED' }>;
+/**
+ * A frame the Team's view folds into a member's context (autobyteus-688 C-6): its status, or an error the Team's stream
+ * answered for it. Its conversation is its own stream's.
+ */
+export type TeamAgentStreamMessage = Extract<TeamStreamServerMessage, { type: 'AGENT_STATUS' | 'ERROR' }>;
 
 export type TeamExecutionEffect =
   | Readonly<{ kind: 'dispatch_agent'; agentRunId: string; message: TeamAgentStreamMessage }>
   | Readonly<{ kind: 'record_team_token_usage'; agentRunId: string; details: TeamTokenUsageDetails }>
   | Readonly<{ kind: 'reconcile_team_navigation' }>
-  | Readonly<{ kind: 'invalidate_team_member_projection'; agentRunIds: readonly string[] }>
-  | Readonly<{ kind: 'invalidate_team_member_projections' }>
-  | Readonly<{ kind: 'reconcile_focused_team_member_projection' }>
+  /** A rebuilt view: its focused member is shown again, from its own stream on the rebuilt context (C-6). */
+  | Readonly<{ kind: 'show_focused_team_member' }>
   | Readonly<{ kind: 'team_stream_recovery_required' }>
   /** A live message for the Team tab's lists (autobyteus-358). */
   | Readonly<{ kind: 'append_collaboration_message'; message: CollaborationParticipantMessageDto }>

@@ -2280,7 +2280,7 @@ describe('runHistoryStore', () => {
     agentContextsStoreMock.runs.set('run-sent', { ...draft, state: { ...draft.state, currentStatus: 'initializing' } });
     const changed = store.applyRunNavigationEffect(
       { kind: 'standalone', runId: 'run-sent', currentStatus: 'initializing' as never },
-      { kind: 'PRESENTATION', occurredAt: '2026-01-01T00:00:01.000Z' },
+      { kind: 'PRESENTATION' },
     );
 
     expect(changed).toBe(true);

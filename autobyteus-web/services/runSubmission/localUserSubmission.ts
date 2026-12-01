@@ -57,7 +57,6 @@ export interface LocalUserSubmissionHandle {
   readonly draft: ReturnableDraft;
 }
 
-const nowIso = (): string => new Date().toISOString();
 
 const toErrorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message) {
@@ -66,17 +65,17 @@ const toErrorMessage = (error: unknown): string => {
   return 'An unexpected error occurred.';
 };
 
+/** The run list row's status and title; its time is its node's (autobyteus-688 C-8), never the viewer's clock. */
 const applyLocalSubmissionNavigation = (
   context: AgentContext,
   target: LocalUserSubmissionNavigationTarget | null,
-  occurredAt: string,
 ): void => {
   if (!target) return;
   const currentStatus = context.state.currentStatus;
   const summary = resolveFirstUserMessageSummary(context.state.conversation) ?? undefined;
   useRunHistoryStore().applyRunNavigationEffect(
     { ...target, currentStatus, summary },
-    { kind: 'PRESENTATION', occurredAt },
+    { kind: 'PRESENTATION' },
   );
 };
 
@@ -89,7 +88,6 @@ export const beginLocalUserSubmission = (
   context: AgentContext,
   options: BeginLocalUserSubmissionOptions,
 ): LocalUserSubmissionHandle => {
-  const occurredAt = nowIso();
   const submittedMessage = reactive<UserMessage>({
     type: 'user',
     ...options.identity,
@@ -114,12 +112,12 @@ export const beginLocalUserSubmission = (
   context.collaboratorAddFailure = null;
   context.messageNotDelivered = null;
   context.submissionPending = true;
-  if (!handle.held) showSubmittedMessage(handle, occurredAt);
+  if (!handle.held) showSubmittedMessage(handle);
   return handle;
 };
 
 /** Shows the submitted message and clears the composer (immediately, or on acceptance when held). */
-const showSubmittedMessage = (handle: LocalUserSubmissionHandle, occurredAt: string): void => {
+const showSubmittedMessage = (handle: LocalUserSubmissionHandle): void => {
   const { context } = handle;
   const messages = context.state.conversation.messages;
   // The accepted echo of a held send may already be in the conversation (same identity).
@@ -137,14 +135,14 @@ const showSubmittedMessage = (handle: LocalUserSubmissionHandle, occurredAt: str
   context.contextFilePaths = [];
   context.requestedSkillNames = [];
   context.requestedMentions = [];
-  applyLocalSubmissionNavigation(context, handle.navigationTarget, occurredAt);
+  applyLocalSubmissionNavigation(context, handle.navigationTarget);
 };
 
 /** The root accepted a held send: show it and clear the composer. No effect for an ordinary send. */
 export const acceptLocalSubmission = (handle: LocalUserSubmissionHandle): void => {
   if (!handle.held) return;
   handle.held = false;
-  showSubmittedMessage(handle, nowIso());
+  showSubmittedMessage(handle);
 };
 
 export const retargetLocalUserSubmission = (
@@ -176,11 +174,10 @@ export const finalizeLocalSubmissionAttachments = (
   attachments: ContextAttachment[],
 ): boolean => {
   if (attachmentsEqual(handle.message.contextFilePaths, attachments)) return false;
-  const occurredAt = nowIso();
   handle.message.contextFilePaths = [...attachments];
   if (handle.held) return true;
   commitRecentEventMonitorEffect(handle.context, 'PRESENTATION');
-  applyLocalSubmissionNavigation(handle.context, handle.navigationTarget, occurredAt);
+  applyLocalSubmissionNavigation(handle.context, handle.navigationTarget);
   return true;
 };
 
@@ -239,7 +236,6 @@ export const failLocalSubmission = (
   }
   if (options.failedStatus) applyOfflineOrTerminalCleanup(handle.context, options.failedStatus);
   acceptLocalSubmission(handle);
-  const occurredAt = nowIso();
   const message = toErrorMessage(error);
   handle.context.submissionPending = false;
   handle.context.state.conversation.messages.push({
@@ -256,6 +252,6 @@ export const failLocalSubmission = (
     }],
   });
   commitRecentEventMonitorEffect(handle.context, 'STRUCTURAL');
-  applyLocalSubmissionNavigation(handle.context, handle.navigationTarget, occurredAt);
+  applyLocalSubmissionNavigation(handle.context, handle.navigationTarget);
   return 'failed';
 };

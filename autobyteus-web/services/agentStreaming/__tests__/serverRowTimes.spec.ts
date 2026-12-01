@@ -73,9 +73,9 @@ describe('every row time is the node\'s (autobyteus-628 D-3)', () => {
     expect(handle.message.timestamp).toBeNull();
     expect(context.conversation.updatedAt).toBe(at(-60_000));
 
-    // The node's echo of the send, with its receipt time.
-    dispatch(context, [{ type: 'MEMBER_INPUT_MESSAGE', payload: { message_id: 'client_b', dedupe_key: 'member_input:b', content: 'You mean …?',
-      input_origin: 'user_message', received_at: at(0), context_file_paths: [], recipient_agent_run_id: RUN } } as never], 'team_member');
+    // The node's row of the send, with its time, on the member's own stream (autobyteus-688 C-3, C-6).
+    dispatch(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 'turn-1', message_id: 'client_b', dedupe_key: 'member_input:b', content: 'You mean …?',
+      context_file_paths: [], image_urls: [], sender_peer_node: null, occurred_at: at(0) } } as never], 'team_member');
     vi.setSystemTime(NODE + 300 + viewerOffsetMs);
     dispatch(context, turnFrames(), 'team_member');
 

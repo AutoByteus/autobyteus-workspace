@@ -116,7 +116,7 @@ export class RemoteRunViewProvider {
   }
 
   /**
-   * Opens the run's live output to `sink`; the answer is the refusal, or the observation to close with the socket. A run
+   * Opens the run's agents' statuses to `sink`; the answer is the refusal, or the observation to close with the socket. A run
    * that ends by stop, terminate or delete through any path closes the sink (DS-006); the peer then reads its final
    * summary (AR-403). Idle shutdown does not end it.
    */
@@ -126,8 +126,11 @@ export class RemoteRunViewProvider {
     const refused = await this.check(run, from, null);
     if (refused) return refused;
     const agents = this.roots.runAgents(run.kind);
+    // Its agents' statuses only: the peer reads nothing else from it; an agent's conversation is read on its own
+    // stream (`/ws/peer-run`, autobyteus-688 C-6).
     const observation = await agents
-      .observeRunAgents(run.runId, (agentRunId, message) => sink.send({ agentRunId, message }), () => sink.close())
+      .observeRunAgents(run.runId, (agentRunId, message) => { if (message.type === "AGENT_STATUS") sink.send({ agentRunId, message }); },
+        () => sink.close())
       .catch(() => null);
     if (!observation) return notFound();
     // CR-461-090: the stream carries changes only, so it opens with each running agent's current status, read after the

@@ -4,6 +4,44 @@
 - **Part B, Step 1** (IR-002): history frames, the input row step, the recorder from the row, the order gate.
 - **Part A** (IR-001): delivered; its handoff follows unchanged.
 
+## Part B, Step 3 (IR-004)
+
+Step 3 of four (design-spec.md, the step table's row 3; C-6, C-8). Three commits on `codex/conversation-order-688`: 3a (`7d562acff6`, the server's member stream), 3b (`4deb95fa7e`, the web shows members from their own streams), 3c (the root streams drop members' conversations; C-8). Nothing pushed (beta.7 hold).
+
+### What changed
+
+- **3a, a member's own stream (server).** `/ws/agent/:agentRunId?root_kind=agent_team|agent_org&root_run_id=…` (`memberRootOf`). The node finds the member through its root (`AgentStreamMembers.locate`: the Team's `hasMember`, the Org's unit or location), reads its status and stored window at its location (`getHistoryWindow`), and answers commands with `ERROR COMMAND_NOT_ON_MEMBER_STREAM`. A wrong or partial root is `AGENT_NOT_FOUND`, close 4004.
+- **3b, members shown from their own streams (web).** `memberAgentStreams` (one shown member per root) opens the member's stream with its root (`AgentStreamingService` option `memberRoot`); Team and Org focus call `showTeamMember` / `showMember`. Team and Org hydration build empty member contexts and read no member. Removed: the member projection hydration, loader, tool-state reconciliation, unstored tool placement, the approval target tracker, `isFocusedProjectionAuthoritative`. Tool decisions name their target.
+- **3c, the root streams drop members' conversations (server).**
+  - `RunViewStream` takes a per-kind view rule (`isViewEvent`): it numbers only the events its view shows, so a view's sequence has no gap; `observe` gives the node's own readers every event, shown or not. Rules: `isTeamRunViewEvent` (a member's `AGENT_STATUS` and `TOKEN_USAGE_UPDATED`, and every Team event that is not a member's), `isAgentOrgViewEvent` (an agent's status and token usage). The composition passes them (`RunViewStreams`' third argument; the test helper mirrors it).
+  - The Team root's readers move to `observe` (`RootTeamRun.subscribeToEvents` now gives the event itself): its lifecycle's ERROR watch, delegated idle shutdown (BACKGROUND_TASK_UPDATED), the workers' status notice, `TeamRunAgentAccess`, an Org's Team unit, an application's agent stream. The unused `AgentTeamRunManager.subscribeToEvents` is removed.
+  - `teamMemberPresentationOf` presents a member's status and token usage only (its MEMBER_INPUT branch had no reader left). The peer relay (`RemoteRunViewProvider.observe`) sends `AGENT_STATUS` frames only: its one reader is the starter's run status.
+  - Contracts: the Team stream keeps `AGENT_STATUS`, `TOKEN_USAGE_UPDATED` and `ERROR` as member frames (no `SEGMENT_CONTENT_BATCH`); the Org's `agent_presentation` carries `agentOrgAgentFrameSchema` (status, token usage), and `agent_presentation_batch` and `change_sequence_through` are gone. `projectTeamAgentEventMessage` projects the two frames and refuses any other.
+  - Root view egress is pass-through (`createRootViewStreamEgressControlComposition`); `team-stream-sequenced-shape.ts` and `root-execution-event-sequenced-shape.ts` are removed (no content to coalesce). The agent stream keeps its cadence.
+- **3c, C-8 (server).** `AgentRunActivity`, a run-lifecycle observer in both hosts' notice slot, follows every agent run's events by `occurredAt`. `RunStatusService` subscribes once; a held run's entry tells `lastActivityAt` when one of its own agents (its entry's answers) has an event in a later minute; never back in time. The contract's run state has `lastActivityAt: string | null` (camelCase like the rest of `/ws/run-status`; the design writes `last_activity_at`).
+- **3c, web.** The Team view state folds a member's `AGENT_STATUS` (and an `ERROR` the stream answers for it) into its context; `TOKEN_USAGE_UPDATED` feeds the Team meter only; `MEMBER_INPUT_MESSAGE` settles the send and folds nothing. The snapshot's two member effects merge into `show_focused_team_member`; `reconcileFocusedTeamMemberProjection` is removed. The Org context folds one `agent_presentation` (no batch). `applyMemberActivityOnly`, the `ACTIVITY` navigation effect, the frame times in conversation effects and the local send's viewer-clock time are removed; `memberInputMessageHandler` and its protocol type are removed. `runStatusStore` keeps `lastActivityAt` and hands it to `runHistoryStore.applyRunActivity` (agent and Team rows in the projection, an Org's history item; the later minute wins). `RunListRow` holds every listed run's state, not only Teams'. The demo numbers a member frame in its root's sequence only when the root shows it, and sends Team member input only.
+
+### Decided inside the design (no SD stop)
+
+- The node's readers vs. the view: one `RunViewStream` with a view rule and `observe`, rather than a second Team channel, because committed messages reach the view stream directly from `RunMessagesFeed` and an Org's Team unit reads them there.
+- C-8's source is a node-wide `AgentRunActivity` matched by the entry's own agents, rather than each root's access: it serves every root kind the same way and needs no member frames on any stream.
+- Removed as dead with the frames: the root streams' content batching (both contracts, both shapes, the batch specs and the cadence integration test), the Team/Org DTO adapters' conversation cases, member-input conversion.
+
+### Kept for later steps (with reason)
+
+- `interAgentDelivery` (used by the stored projection and the browse presentation) and `runProjectionConversation` / `runProjectionActivityHydration` go at step 4 with the queries that feed them.
+
+### Checks Run (Step 3)
+
+| Check ID | Command Or Steps | Result | Evidence |
+| --- | --- | --- | --- |
+| IMP-14 | 3b: web typecheck, wide web specs, harness | PASS | IMP-14-step3b-web.log |
+| IMP-15 | `pnpm test:conversation-order --maxWorkers=2` (env -i) on the 3c tree | Pass 44/44 | IMP-15-step3-harness.log |
+| IMP-16 | both contract packages; server unit (agent-collaboration, agent-team-execution, agent-org-execution, services/agent-streaming, remote-collaboration, run-history); server integration (agent-team-execution, agent, application agent communication, run file changes, remote-collaboration); server typecheck | contracts 40 + 11 pass; unit 1727 pass; integration 185 pass (38 skipped: live gates); typecheck PASS, baseline 967 → 949 | IMP-16-step3c-server.log |
+| IMP-17 | web: agentStreaming, teamExecution, agentOrgExecution, runStatus, eventMonitor, runSubmission, runHydration, runOpen, stores, runList, workspace history, collaboration utils, demo; composables, conversation, workspace, mobile components, utils; web typecheck | 2116 + 2313 pass; typecheck PASS at baseline | IMP-17-step3c-web.log |
+
+- Not run: the server e2e suites (built server; API/E2E's) and the live AGY e2e (FU-003: already broken before this ticket); the rendered desktop and phone check, planned after step 4 when the earlier-history page lands.
+
 ## Part B, Step 2 (IR-003)
 
 Step 2 of four (design-spec.md, the step table's row 2; C-1, the web's fold). Committed on `codex/conversation-order-688`; nothing pushed (beta.7 hold).

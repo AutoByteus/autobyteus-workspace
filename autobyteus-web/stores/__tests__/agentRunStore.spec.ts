@@ -319,7 +319,6 @@ describe('agentRunStore', () => {
           summary: 'do something',
         }, {
           kind: 'PRESENTATION',
-          occurredAt: expect.any(String),
         });
         expect(runHistoryStoreMock.refreshRunNavigationTopology).not.toHaveBeenCalled();
         expect(runHistoryStoreMock.refreshTreeQuietly).not.toHaveBeenCalled();

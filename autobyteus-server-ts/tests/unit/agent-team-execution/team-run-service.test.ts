@@ -194,7 +194,7 @@ describe("TeamRunService current root lifecycle", () => {
   });
 
   it("projects one exact current Agent error into a failed lifecycle result", async () => {
-    let eventListener: ((input: { event: TeamRunEvent }) => void) | null = null;
+    let eventListener: ((event: TeamRunEvent) => void) | null = null;
     const activeRun = {
       teamRunId: "team-1",
       subscribeToEvents: vi.fn((listener) => {
@@ -206,7 +206,7 @@ describe("TeamRunService current root lifecycle", () => {
     const observed: Array<{ phase: string; errorMessage?: string | null }> = [];
     const unsubscribe = await service.observeTeamRunLifecycle("team-1", (event) => observed.push(event));
 
-    eventListener!({ event: {
+    eventListener!({
       eventSourceType: TeamRunEventSourceType.AGENT,
       execution: createTeamAgentExecutionBinding({
         root: createTeamRootExecutionIdentity("team-1"),
@@ -219,7 +219,7 @@ describe("TeamRunService current root lifecycle", () => {
         details: { code: "TURN_FAILED", message: "terminal failure", errorScope: "runtime", errorEffect: "terminal", turnId: null },
         statusHint: "ERROR",
       },
-    } });
+    });
 
     expect(observed).toEqual([
       expect.objectContaining({ phase: "ATTACHED", runId: "team-1" }),
