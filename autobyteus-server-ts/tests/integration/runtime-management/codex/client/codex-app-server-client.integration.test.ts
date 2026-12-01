@@ -118,31 +118,33 @@ describeCodexClientIntegration("CodexAppServerClient integration (live transport
 
 // AC-006 (autobyteus-43): the stop reaches the whole app-server and resolves only when it is gone. Small Node scripts
 // stand in for Codex: each records its pids, and some ignore SIGTERM and stdin EOF.
+/** A child records its own pid only after it installed its handlers, so a stop never meets it half-started. */
+const READY = "require('node:fs').appendFileSync(process.env.PIDS_FILE, process.pid + require('node:os').EOL);";
 const STAND_INS: Record<string, string> = {
   "ignores-term-and-eof": `
     import { appendFileSync } from "node:fs";
-    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n");
     process.on("SIGTERM", () => {}); process.stdin.on("data", () => {}); process.stdin.on("end", () => {});
+    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n");
     setInterval(() => {}, 1000);`,
   "grandchild-holds-stdout": `
     import { appendFileSync } from "node:fs"; import { spawn } from "node:child_process";
-    const grandchild = spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)"],
+    spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); ${READY} setInterval(() => {}, 1000)"],
       { stdio: ["ignore", "inherit", "inherit"] });
-    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n" + grandchild.pid + "\\n");
+    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n");
     setInterval(() => {}, 1000);`,
   "forwarding-wrapper": `
     import { appendFileSync } from "node:fs"; import { spawn } from "node:child_process";
     const native = spawn(process.execPath, ["-e",
-      "process.on('SIGTERM', () => {}); process.stdin.on('data', () => {}); process.stdin.on('end', () => {}); setInterval(() => {}, 1000)"],
+      "process.on('SIGTERM', () => {}); process.stdin.on('data', () => {}); process.stdin.on('end', () => {}); ${READY} setInterval(() => {}, 1000)"],
       { stdio: "inherit" });
-    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n" + native.pid + "\\n");
     for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => { try { native.kill(signal); } catch {} });
-    native.on("exit", (code) => { process.exitCode = code ?? 1; process.exit(); });`,
+    native.on("exit", (code) => { process.exitCode = code ?? 1; process.exit(); });
+    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n");`,
   "leader-exits-child-stays": `
-    import { appendFileSync } from "node:fs"; import { spawn } from "node:child_process";
-    const child = spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)"], { stdio: "ignore" });
-    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n" + child.pid + "\\n");
-    setTimeout(() => process.exit(1), 200);`,
+    import { appendFileSync, readFileSync } from "node:fs"; import { spawn } from "node:child_process";
+    spawn(process.execPath, ["-e", "process.on('SIGTERM', () => {}); ${READY} setInterval(() => {}, 1000)"], { stdio: "ignore" });
+    appendFileSync(process.env.PIDS_FILE, process.pid + "\\n");
+    setInterval(() => { if (readFileSync(process.env.PIDS_FILE, "utf8").trim().split("\\n").length >= 2) process.exit(1); }, 20);`,
 };
 
 const isAlive = (pid: number): boolean => {
@@ -170,7 +172,8 @@ describe.skipIf(process.platform === "win32")("CodexAppServerClient stop against
     await vi.waitFor(async () => {
       pids = (await fs.readFile(pidsFile, "utf8").catch(() => "")).split("\n").filter(Boolean).map(Number);
       expect(pids).toHaveLength(expectedPids);
-    }, { timeout: 5_000 });
+    }, { timeout: 10_000 }); // Node start-up of the stand-ins, slow on a loaded host
+    expect(pids).toHaveLength(expectedPids); // every stand-in process is up, its handlers installed
     return { client, pids };
   };
 
@@ -188,17 +191,17 @@ describe.skipIf(process.platform === "win32")("CodexAppServerClient stop against
   it("(a) ends a process that ignores SIGTERM and stdin EOF with the forced stop", async () => {
     const { client, pids } = await start("ignores-term-and-eof", 1);
     expect(await closeAndProveGone(client, pids)).toBeGreaterThanOrEqual(2_000);
-  }, 15_000);
+  }, 20_000);
 
   it("(b) resolves only when a grandchild that holds stdout and ignores SIGTERM is gone too", async () => {
     const { client, pids } = await start("grandchild-holds-stdout", 2);
     expect(await closeAndProveGone(client, pids)).toBeGreaterThanOrEqual(2_000);
-  }, 15_000);
+  }, 20_000);
 
   it("(c) reaches the native child behind a forwarding wrapper whose child ignores SIGTERM", async () => {
     const { client, pids } = await start("forwarding-wrapper", 2);
     expect(await closeAndProveGone(client, pids)).toBeGreaterThanOrEqual(2_000);
-  }, 15_000);
+  }, 20_000);
 
   it("(d) stops the remembered group after its leader exited on its own while a child in it ignores SIGTERM", async () => {
     const { client, pids } = await start("leader-exits-child-stays", 2);
@@ -206,5 +209,5 @@ describe.skipIf(process.platform === "win32")("CodexAppServerClient stop against
     expect(isAlive(pids[1]!)).toBe(true);
     expect(client.isGone).toBe(false);
     await closeAndProveGone(client, pids);
-  }, 15_000);
+  }, 20_000);
 });
