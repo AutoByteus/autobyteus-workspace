@@ -1,0 +1,16 @@
+# IMP-06
+# Command: (autobyteus-web) env -u ELECTRON_RUN_AS_NODE pnpm test:nuxt --run; then the three guards
+# Commit: 9ce6bf1f68
+# Environment: macOS 26.5.2, node v22.23.1
+# Date: 2026-11-30T21:45:04Z
+
+# Result lines (the specs' own logged errors are left out)
+ Test Files  830 passed (830)
+      Tests  6466 passed | 2 skipped (6468)
+test:nuxt exit=0
+[guard:web-boundary] Passed.
+guard:web-boundary exit=0
+[guard:localization-boundary] Passed.
+guard:localization-boundary exit=0
+[audit:localization-literals] Passed with zero unresolved findings.
+audit:localization-literals exit=0

@@ -1,0 +1,15 @@
+# API-08 model-routing-delegation.e2e.test.ts (MR-01…MR-09)
+# Commit: e788e74172. Command: env -i PATH HOME=<real temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 MODEL_ROUTING_E2E_EVIDENCE_DIR=<dir> ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch
+# Environment: ENV-1 (built server, scripted AGY router and delegators)
+# Look for: "Tests  9 passed (9)"; MR-01 routing off, MR-05 a blocked default skipped while on and used while off
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (9 tests) 400466ms
+     ✓ MR-01 routing off (the default): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  918ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and statistics (AC-001, AC-009, AC-012)  24260ms
+     ✓ MR-03 an unusable answer goes back to the router and its correction is used; a silent router gives the inherited launch with the router-failure note within the bound (AC-004)  80421ms
+     ✓ MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 40 s is never sent and falls back as "busy" (AC-006)  84049ms
+     ✓ MR-05 a default on a model blocked by a used-up limit is skipped with "blocked until …" while routing is on, and used as today while off (AC-003)  17229ms
+     ✓ MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)  41780ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  148654ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Duration  410.48s (transform 7.03s, setup 57ms, import 9.50s, tests 400.47s, environment 0ms)

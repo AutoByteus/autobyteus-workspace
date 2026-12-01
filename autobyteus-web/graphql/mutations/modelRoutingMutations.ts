@@ -1,16 +1,9 @@
 import gql from 'graphql-tag'
 
-/** Turns Model Routing on or off; answers the new status. */
+/** Turns Model Routing, the one switch of automatic runtime choices (autobyteus-675), on or off; answers the new status. */
 export const SetModelRoutingEnabled = gql`
   mutation SetModelRoutingEnabled($enabled: Boolean!) {
     setModelRoutingEnabled(enabled: $enabled)
-  }
-`
-
-/** autobyteus-646 C-6: turns "Switch runtime when a usage limit is reached" on or off; answers the new status. */
-export const SetUsageLimitSwitchEnabled = gql`
-  mutation SetUsageLimitSwitchEnabled($enabled: Boolean!) {
-    setUsageLimitSwitchEnabled(enabled: $enabled)
   }
 `
 

@@ -1,0 +1,67 @@
+{
+  "envBefore": [
+    "AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED=false",
+    "AUTOBYTEUS_MODEL_ROUTING_ENABLED=true"
+  ],
+  "statusOnStart": {
+    "enabled": true,
+    "routerLaunch": null,
+    "active": false,
+    "reasonCode": "ROUTER_NOT_SET",
+    "reasonParams": {},
+    "reasonText": "the router has no runtime/model",
+    "agentRunId": null
+  },
+  "settingsOnStart": [
+    {
+      "key": "AUTOBYTEUS_MODEL_ROUTING_ENABLED",
+      "value": "true",
+      "description": "Model Routing: the node's Model Router chooses a runtime and model for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Off: neither happens. Default: false. Set on Settings → Model Routing.",
+      "isEditable": true,
+      "isDeletable": false
+    },
+    {
+      "key": "AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED",
+      "value": "false",
+      "description": "Custom user-defined setting",
+      "isEditable": true,
+      "isDeletable": true
+    }
+  ],
+  "oldMutationRefused": {
+    "data": null,
+    "errors": [
+      {
+        "message": "Cannot query field \"setUsageLimitSwitchEnabled\" on type \"Mutation\". Did you mean \"setApplicationsEnabled\"?",
+        "locations": [
+          {
+            "line": 1,
+            "column": 10
+          }
+        ]
+      }
+    ]
+  },
+  "deleted": "Server setting 'AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED' has been deleted successfully.",
+  "settingsAfterDelete": [
+    {
+      "key": "AUTOBYTEUS_MODEL_ROUTING_ENABLED",
+      "value": "true",
+      "description": "Model Routing: the node's Model Router chooses a runtime and model for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Off: neither happens. Default: false. Set on Settings → Model Routing.",
+      "isEditable": true,
+      "isDeletable": false
+    }
+  ],
+  "envAfterDelete": [
+    "AUTOBYTEUS_MODEL_ROUTING_ENABLED=true"
+  ],
+  "statusAfterDelete": {
+    "enabled": true,
+    "routerLaunch": null,
+    "active": false,
+    "reasonCode": "ROUTER_NOT_SET",
+    "reasonParams": {},
+    "reasonText": "the router has no runtime/model",
+    "agentRunId": null
+  }
+}

@@ -1,0 +1,804 @@
+{
+  "MR-01": {
+    "result": {
+      "delegated": true,
+      "target_kind": "team",
+      "target_team_run_id": "mr_team_a93b_2b125781e18249cb9ee2825c63f9c914",
+      "target_team_coordinator_agent_run_id": "mr_designer_dafd_588e18c3dd94474fb38873e76f438fe2",
+      "task_id": "ad_hoc_task_d106726e-2fbd-4c20-ac65-ff9d33de7aff"
+    }
+  },
+  "MR-02": {
+    "result": {
+      "delegated": true,
+      "target_kind": "team",
+      "target_team_run_id": "mr_team_a93b_756e6fe68fc64f47831901c8b6b008c2",
+      "target_team_coordinator_agent_run_id": "mr_designer_dafd_d5124f18ce9a4fc3a3f084f30bac4a55",
+      "task_id": "ad_hoc_task_f1d415e4-098e-4a6e-bc96-4ac257db2f74",
+      "launch_notes": [
+        "engineer: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is signed in with limit left.",
+        "reviewer: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is signed in with limit left."
+      ]
+    },
+    "elapsedMs": 8960
+  },
+  "MR-02-addresses": [
+    "/mr_team_a93b/engineer",
+    "/mr_team_a93b/reviewer"
+  ],
+  "MR-02-sources": [
+    {
+      "address": "/designer",
+      "runtimeKind": "antigravity_cli",
+      "model": "gemini-3.8-flash-low",
+      "source": {
+        "origin": "agent_default",
+        "fallbacks": []
+      }
+    },
+    {
+      "address": "/engineer",
+      "runtimeKind": "grok_build",
+      "model": "grok-4.7",
+      "source": {
+        "origin": "model_router",
+        "fallbacks": [],
+        "choiceReason": "Grok is signed in with limit left.",
+        "taskKind": "implementation"
+      }
+    },
+    {
+      "address": "/reviewer",
+      "runtimeKind": "grok_build",
+      "model": "grok-4.7",
+      "source": {
+        "origin": "model_router",
+        "fallbacks": [],
+        "choiceReason": "Grok is signed in with limit left.",
+        "taskKind": "implementation"
+      }
+    }
+  ],
+  "MR-02-decisions": {
+    "groups": [
+      {
+        "taskId": "ad_hoc_task_f1d415e4-098e-4a6e-bc96-4ac257db2f74",
+        "taskKey": null,
+        "projectId": null,
+        "taskTitle": "Implement the login form. Reply OK.",
+        "latestAt": "2026-12-01T00:04:13.904Z",
+        "delegations": [
+          {
+            "recordedAt": "2026-12-01T00:04:13.904Z",
+            "delegatingRunId": "mr_manager_f75a_863a4a9595b6423babcefb780355dce0",
+            "delegatingAgentName": "mr_manager_f75a",
+            "fromNode": null,
+            "copyAddress": "/mr_team_a93b",
+            "copyKind": "agent_team",
+            "records": [
+              {
+                "recordedAt": "2026-12-01T00:04:13.904Z",
+                "taskId": "ad_hoc_task_f1d415e4-098e-4a6e-bc96-4ac257db2f74",
+                "taskKey": null,
+                "projectId": null,
+                "taskTitle": "Implement the login form. Reply OK.",
+                "delegatingRunId": "mr_manager_f75a_863a4a9595b6423babcefb780355dce0",
+                "delegatingAgentName": "mr_manager_f75a",
+                "fromNode": null,
+                "copyAddress": "/mr_team_a93b",
+                "copyKind": "agent_team",
+                "agentAddress": "/mr_team_a93b/designer",
+                "runtimeKind": "antigravity_cli",
+                "llmModelIdentifier": "gemini-3.8-flash-low",
+                "source": "agent_default",
+                "taskKind": null,
+                "choiceReason": null,
+                "routerFailure": null,
+                "skipped": []
+              },
+              {
+                "recordedAt": "2026-12-01T00:04:13.904Z",
+                "taskId": "ad_hoc_task_f1d415e4-098e-4a6e-bc96-4ac257db2f74",
+                "taskKey": null,
+                "projectId": null,
+                "taskTitle": "Implement the login form. Reply OK.",
+                "delegatingRunId": "mr_manager_f75a_863a4a9595b6423babcefb780355dce0",
+                "delegatingAgentName": "mr_manager_f75a",
+                "fromNode": null,
+                "copyAddress": "/mr_team_a93b",
+                "copyKind": "agent_team",
+                "agentAddress": "/mr_team_a93b/engineer",
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "source": "model_router",
+                "taskKind": "implementation",
+                "choiceReason": "Grok is signed in with limit left.",
+                "routerFailure": null,
+                "skipped": []
+              },
+              {
+                "recordedAt": "2026-12-01T00:04:13.904Z",
+                "taskId": "ad_hoc_task_f1d415e4-098e-4a6e-bc96-4ac257db2f74",
+                "taskKey": null,
+                "projectId": null,
+                "taskTitle": "Implement the login form. Reply OK.",
+                "delegatingRunId": "mr_manager_f75a_863a4a9595b6423babcefb780355dce0",
+                "delegatingAgentName": "mr_manager_f75a",
+                "fromNode": null,
+                "copyAddress": "/mr_team_a93b",
+                "copyKind": "agent_team",
+                "agentAddress": "/mr_team_a93b/reviewer",
+                "runtimeKind": "grok_build",
+                "llmModelIdentifier": "grok-4.7",
+                "source": "model_router",
+                "taskKind": "implementation",
+                "choiceReason": "Grok is signed in with limit left.",
+                "routerFailure": null,
+                "skipped": []
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "totalTasks": 1
+  },
+  "MR-02-statistics": {
+    "period": "all",
+    "totalAgents": 3,
+    "sources": {
+      "model_router": 2,
+      "agent_default": 1,
+      "team_default": 0,
+      "agent_history": 0,
+      "node_fallback": 0,
+      "inherited": 0
+    },
+    "taskKinds": [
+      {
+        "taskKind": "implementation",
+        "count": 2,
+        "runtimes": [
+          {
+            "runtimeKind": "grok_build",
+            "count": 2
+          }
+        ],
+        "models": [
+          {
+            "runtimeKind": "grok_build",
+            "llmModelIdentifier": "grok-4.7",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "notRouted": {
+      "count": 1,
+      "runtimes": [
+        {
+          "runtimeKind": "antigravity_cli",
+          "count": 1
+        }
+      ],
+      "models": [
+        {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "count": 1
+        }
+      ]
+    },
+    "routerFailures": 0
+  },
+  "MR-03-corrected": {
+    "result": {
+      "delegated": true,
+      "target_kind": "agent",
+      "target_agent_run_id": "mr_solo_015c_086a84b9613e48449c1e435a045ae160",
+      "task_id": "ad_hoc_task_df6ef3bc-3691-4bc8-beac-f5a760b90aab",
+      "launch_notes": [
+        "MR solo 015c: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (review): Antigravity has Gemini left."
+      ]
+    },
+    "request": {
+      "requestId": "req_656c1337",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083469034,
+      "answeredAt": 1796083469052,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": true,
+          "text": "Not accepted; nothing was changed. Correct these and submit again for request req_656c1337:\n- /mr_solo_015c: Antigravity CLI does not offer the model mr-no-such-model on this node."
+        },
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_656c1337."
+        }
+      ]
+    }
+  },
+  "MR-03-turn-ended": {
+    "result": {
+      "delegated": true,
+      "target_kind": "agent",
+      "target_agent_run_id": "mr_solo_015c_62105ea82c0e4881af17e99c1181b345",
+      "task_id": "ad_hoc_task_b4c0f677-2897-4bf1-9789-9f7ac25855ac",
+      "launch_notes": [
+        "MR solo 015c: Model Router could not choose (the Model Router's turn ended without a decision); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      ]
+    },
+    "elapsedMs": 8444
+  },
+  "MR-03-silent": {
+    "result": {
+      "delegated": true,
+      "target_kind": "agent",
+      "target_agent_run_id": "mr_solo_015c_18dc16a6d36440b4ad26ca0abf595767",
+      "task_id": "ad_hoc_task_cc319bab-a03a-43b5-86ca-4cc5f13d5d28",
+      "launch_notes": [
+        "MR solo 015c: Model Router could not choose (no valid answer within 40 seconds); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      ]
+    },
+    "elapsedMs": 40229
+  },
+  "MR-04-quick": {
+    "burst": [
+      {
+        "requestId": "req_cf7dd8f5",
+        "addresses": [
+          "/mr_solo_015c"
+        ],
+        "receivedAt": 1796083549515,
+        "answeredAt": 1796083552525,
+        "results": [
+          {
+            "tool": "submit_launch_choices",
+            "isError": false,
+            "text": "Accepted: 1 launch choice for request req_cf7dd8f5."
+          }
+        ]
+      },
+      {
+        "requestId": "req_5de3480f",
+        "addresses": [
+          "/mr_solo_015c"
+        ],
+        "receivedAt": 1796083552527,
+        "answeredAt": 1796083555535,
+        "results": [
+          {
+            "tool": "submit_launch_choices",
+            "isError": false,
+            "text": "Accepted: 1 launch choice for request req_5de3480f."
+          }
+        ]
+      },
+      {
+        "requestId": "req_13a5c170",
+        "addresses": [
+          "/mr_solo_015c"
+        ],
+        "receivedAt": 1796083555538,
+        "answeredAt": 1796083558551,
+        "results": [
+          {
+            "tool": "submit_launch_choices",
+            "isError": false,
+            "text": "Accepted: 1 launch choice for request req_13a5c170."
+          }
+        ]
+      }
+    ],
+    "results": [
+      {
+        "elapsedMs": 11524,
+        "notes": [
+          "MR solo 015c: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+        ]
+      },
+      {
+        "elapsedMs": 14555,
+        "notes": [
+          "MR solo 015c: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+        ]
+      },
+      {
+        "elapsedMs": 17524,
+        "notes": [
+          "MR solo 015c: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+        ]
+      }
+    ]
+  },
+  "MR-04-slow": {
+    "requests": [
+      {
+        "requestId": "req_3108d0ed",
+        "addresses": [
+          "/mr_solo_015c"
+        ],
+        "receivedAt": 1796083566895,
+        "answeredAt": 1796083591913,
+        "results": [
+          {
+            "tool": "submit_launch_choices",
+            "isError": false,
+            "text": "Accepted: 1 launch choice for request req_3108d0ed."
+          }
+        ]
+      },
+      {
+        "requestId": "req_d45ad992",
+        "addresses": [
+          "/mr_solo_015c"
+        ],
+        "receivedAt": 1796083591918,
+        "answeredAt": 1796083616927,
+        "results": [
+          {
+            "tool": "submit_launch_choices",
+            "isError": true,
+            "text": "Routing request req_d45ad992 is no longer open (answered or timed out); nothing was changed."
+          }
+        ]
+      }
+    ],
+    "results": [
+      {
+        "elapsedMs": 40297,
+        "notes": "MR solo 015c: Model Router could not choose (the Model Router was busy); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      },
+      {
+        "elapsedMs": 33387,
+        "notes": "MR solo 015c: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+      },
+      {
+        "elapsedMs": 40296,
+        "notes": "MR solo 015c: Model Router could not choose (no valid answer within 40 seconds); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      }
+    ]
+  },
+  "MR-05-on": {
+    "delegated": true,
+    "target_kind": "agent",
+    "target_agent_run_id": "mr_blocked_4887_122f67526ba4494e8f69e6e2202ea122",
+    "task_id": "ad_hoc_task_6ee0ddf1-07cc-41f0-9acd-af17e324dc6b",
+    "launch_notes": [
+      "MR blocked 4887: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Gemini has limit left.",
+      "MR blocked 4887: its agent default Antigravity CLI / mr-blocked-model could not be used (mr-blocked-model is blocked until 2026-11-02 10:00 UTC (Retiring · weekly)); it runs on Antigravity CLI / gemini-3.8-flash-low (chosen by the Model Router)."
+    ]
+  },
+  "MR-05-off": {
+    "delegated": true,
+    "target_kind": "agent",
+    "target_agent_run_id": "mr_blocked_4887_43481b62766742ecb4606b86cbc89f98",
+    "task_id": "ad_hoc_task_cacacb66-082c-43f9-aa55-b8e6faeac37f"
+  },
+  "MR-06-status": {
+    "enabled": true,
+    "routerLaunch": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "haiku",
+      "llmConfig": null
+    },
+    "active": false,
+    "reasonCode": "SIGNED_OUT",
+    "reasonParams": {
+      "runtime": "claude_agent_sdk",
+      "model": "haiku"
+    },
+    "reasonText": "Claude Agent SDK is signed out",
+    "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+  },
+  "MR-07": {
+    "routerRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e",
+    "hidden": {
+      "definition": false,
+      "run": false,
+      "workspace": false
+    },
+    "shown": {
+      "definition": true,
+      "run": true,
+      "workspace": true
+    }
+  },
+  "MR-08": [
+    "list_available_agent_runtimes",
+    "submit_launch_choices",
+    "submit_runtime_switch",
+    "search_memory"
+  ],
+  "MR-09": [
+    {
+      "label": "Router crash",
+      "elapsedMs": 8522,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: Model Router could not choose (the Model Router's turn was interrupted); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    },
+    {
+      "label": "After crash, 1",
+      "elapsedMs": 8711,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    },
+    {
+      "label": "After crash, 2",
+      "elapsedMs": 8393,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    },
+    {
+      "label": "Router throw",
+      "elapsedMs": 8412,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: Model Router could not choose (the Model Router's turn failed (Scripted router failure: Cannot find package 'scripted-missing-module')); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    },
+    {
+      "label": "After throw, 1",
+      "elapsedMs": 8406,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    },
+    {
+      "label": "After throw, 2",
+      "elapsedMs": 8413,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    },
+    {
+      "label": "After a new router launch",
+      "elapsedMs": 8430,
+      "delegated": true,
+      "notes": [
+        "MR solo 015c: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."
+      ],
+      "status": {
+        "enabled": true,
+        "routerLaunch": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null
+        },
+        "active": true,
+        "reasonCode": null,
+        "reasonParams": {},
+        "reasonText": null,
+        "agentRunId": "model_router_badf3d048b5e4e9bbe1d1abe83932f9e"
+      }
+    }
+  ],
+  "routerRequests": [
+    {
+      "requestId": "req_049f374f",
+      "addresses": [
+        "/mr_team_a93b/engineer",
+        "/mr_team_a93b/reviewer"
+      ],
+      "receivedAt": 1796083453509,
+      "answeredAt": 1796083453613,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 2 launch choices for request req_049f374f."
+        }
+      ]
+    },
+    {
+      "requestId": "req_656c1337",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083469034,
+      "answeredAt": 1796083469052,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": true,
+          "text": "Not accepted; nothing was changed. Correct these and submit again for request req_656c1337:\n- /mr_solo_015c: Antigravity CLI does not offer the model mr-no-such-model on this node."
+        },
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_656c1337."
+        }
+      ]
+    },
+    {
+      "requestId": "req_a7056def",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083477502,
+      "answeredAt": 1796083477502,
+      "results": []
+    },
+    {
+      "requestId": "req_fdc55050",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083485953,
+      "answeredAt": 1796083540956,
+      "results": []
+    },
+    {
+      "requestId": "req_cf7dd8f5",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083549515,
+      "answeredAt": 1796083552525,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_cf7dd8f5."
+        }
+      ]
+    },
+    {
+      "requestId": "req_5de3480f",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083552527,
+      "answeredAt": 1796083555535,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_5de3480f."
+        }
+      ]
+    },
+    {
+      "requestId": "req_13a5c170",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083555538,
+      "answeredAt": 1796083558551,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_13a5c170."
+        }
+      ]
+    },
+    {
+      "requestId": "req_3108d0ed",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083566895,
+      "answeredAt": 1796083591913,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_3108d0ed."
+        }
+      ]
+    },
+    {
+      "requestId": "req_d45ad992",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083591918,
+      "answeredAt": 1796083616927,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": true,
+          "text": "Routing request req_d45ad992 is no longer open (answered or timed out); nothing was changed."
+        }
+      ]
+    },
+    {
+      "requestId": "req_501142ca",
+      "addresses": [
+        "/mr_blocked_4887"
+      ],
+      "receivedAt": 1796083633524,
+      "answeredAt": 1796083633532,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_501142ca."
+        }
+      ]
+    },
+    {
+      "requestId": "req_4cf7d8a8",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083708826,
+      "crashed": true
+    },
+    {
+      "requestId": "req_4087ec5a",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083725544,
+      "answeredAt": 1796083725654,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_4087ec5a."
+        }
+      ]
+    },
+    {
+      "requestId": "req_64865c36",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083742109,
+      "answeredAt": 1796083742118,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_64865c36."
+        }
+      ]
+    },
+    {
+      "requestId": "req_e1cb7eb7",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083758595,
+      "threw": true
+    },
+    {
+      "requestId": "req_168e51db",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083775122,
+      "answeredAt": 1796083775132,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_168e51db."
+        }
+      ]
+    },
+    {
+      "requestId": "req_65e0c928",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083791626,
+      "answeredAt": 1796083791633,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_65e0c928."
+        }
+      ]
+    },
+    {
+      "requestId": "req_0926f600",
+      "addresses": [
+        "/mr_solo_015c"
+      ],
+      "receivedAt": 1796083824455,
+      "answeredAt": 1796083824462,
+      "results": [
+        {
+          "tool": "submit_launch_choices",
+          "isError": false,
+          "text": "Accepted: 1 launch choice for request req_0926f600."
+        }
+      ]
+    }
+  ],
+  "leftover": ""
+}

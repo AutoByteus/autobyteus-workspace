@@ -1,0 +1,9 @@
+# IMP-09
+# Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution tests/unit/run-events tests/unit/model-routing tests/unit/launch-preferences tests/unit/agent-collaboration/collaborators tests/unit/standalone-agent-run-root tests/unit/agent-team-execution tests/unit/remote-collaboration
+# Commit: c30994905d (rebased onto 9bc64adff5)
+# Environment: macOS 26.5.2, node v22.23.1
+# Date: 2026-11-30T21:55:48Z
+
+ Test Files  284 passed | 4 skipped (288)
+      Tests  2589 passed | 6 skipped (2595)
+exit=0

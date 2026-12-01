@@ -9,19 +9,21 @@
  * - AutoByteus (the fallback): an LM Studio-compatible scripted model, which records what each agent's model received.
  * - Antigravity (UL-08): `tests/fixtures/agy-failure-cli.mjs`, `runtime_error`, with a scripted usage read.
  *
- *   UL-01  first-turn switch, Model Routing off: one event for the turn's three errors; the run continues on the
- *          agent's most-used runtime (agent_history); one row (the marker), no row for the continue message; the model
- *          reads the continue text; C-2 `switched`.
+ * autobyteus-675: Model Routing is the one switch. The node turns it on in `beforeAll` with no router set (W4: history and
+ * the node choose); UL-07 and UL-13 turn it off (W1, W5); UL-03 and UL-14, last, set the router (W2, W3).
+ *
+ *   UL-01  first-turn switch, Model Routing on with no router set: one event for the turn's three errors; the run
+ *          continues on the agent's most-used runtime (agent_history); one row (the marker), no row for the continue
+ *          message; the model reads the continue text; C-2 `switched`.
  *   UL-02  mid-work switch: an answered Codex turn, then the limit; the new runtime receives the earlier work.
- *   UL-03  Model Routing on: the router receives "Switch request <id>"; its turn ends without a decision (the template
- *          has no switch section until R-6), so history decides, with the router's failure recorded.
  *   UL-04  a Team member: the coordinator on Codex is switched while the Team runs; its tree holds the new launch; after a
  *          graceful restart it answers on AutoByteus and Codex gets no turn.
  *   UL-05  nothing usable (AutoByteus' model server down, every AGY model used up): the run stays on Codex with one
  *          Error notice pointing to Settings (R-18); C-2 `no_fallback`.
  *   UL-09  no history of this agent, AutoByteus usable: the node fallback (R-17), recorded as `node_fallback` (R-19).
  *   UL-06  delegation: an agent whose default is the exhausted Codex model is started from its history, with the note.
- *   UL-07  the setting off: the event is logged, nothing is switched or recorded.
+ *   UL-07  Model Routing off (W1): no event, nothing remembered, switched or recorded; the run stays on Codex in Error
+ *          with the runtime's own message, as before autobyteus-646.
  *   UL-08  Antigravity, which gives no usage-limit signal (R-16): its ERROR goes out at once (one live error row), its
  *          backend's limits read after it sends ERROR_CLASSIFIED (no client frame), and the run switches (the scripted
  *          AGY CLI `runtime_error` "quota" turn; its scripted usage read shows the run's model used up).
@@ -33,12 +35,26 @@
  *   UL-10  not quiet: the person's second message is still running on Codex (held 4 s) when the switch decided at the
  *          first failure arrives; the switch waits for the run's next idle status (after that turn ends), switches once,
  *          and the hand-over carries both messages.
+ *   UL-13  Model Routing off (W5): a delegation whose default is the Codex model remembered exhausted starts on it, as
+ *          before autobyteus-646; no history is asked.
+ *   UL-03  the router answers (W2): the Model Router agent (AutoByteus, the scripted model) receives "Switch request <id>",
+ *          answers with `submit_runtime_switch` within the budget; the switch is chosen by the Model Router.
+ *   UL-14  the router does not answer (W3): its turn is held past the 40 s budget; history decides, with the router's
+ *          failure "no valid answer within 40 seconds".
+ *   UL-15  W8: the node's `.env` keeps `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED=false` (a node that opted out before
+ *          autobyteus-675) for every case; it is listed as a custom, deletable setting, and every switch above happens
+ *          with it there: Model Routing alone decides.
+ *   UL-16  live, gated separately: the Model Router on Claude Agent SDK (test vault) gets a real switch request and answers
+ *          from its "Switch requests" instructions: `submit_runtime_switch` within 40 s, a model from the request's usable
+ *          list, a reason, and no second read of the runtimes.
  *
  * Gate: RUN_USAGE_LIMIT_SWITCH_E2E=1. Prerequisite: `pnpm -C autobyteus-server-ts build` for this worktree. No
- * credentials. macOS/Linux. About 3 minutes. Run (in autobyteus-server-ts):
+ * credentials. macOS/Linux. About 4 minutes. Run (in autobyteus-server-ts):
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_USAGE_LIMIT_SWITCH_E2E=1 \
  *     pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch
  * Optional: USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR keeps a JSON receipt per case.
+ * UL-16 also needs RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
+ * (`provider.anthropic.api-key`); it runs alone with `-t UL-16`, about 2 minutes.
  */
 import { once } from "node:events";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -51,6 +67,7 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
+import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 
 const ENABLED = process.env.RUN_USAGE_LIMIT_SWITCH_E2E === "1" && process.platform !== "win32";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
@@ -60,6 +77,11 @@ const AGY_CLI = path.join(SERVER_DIR, "tests", "fixtures", "agy-failure-cli.mjs"
 const AGY_LIMITED_MODEL = "agy-limited";
 const EVIDENCE_DIR = process.env.USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR?.trim() || null;
 const MODEL_KEY = "usage-limit-fixture";
+/** The usage-limit switch removed by autobyteus-675; the node's `.env` keeps it set to false (W8). */
+const STORED_OLD_SWITCH = "AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED";
+/** UL-16: a live Model Router on Claude Agent SDK; its key comes only from the test vault. */
+const VAULT = capturedTestVaultSetting();
+const LIVE_ROUTER = process.env.RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER === "1" && Boolean(VAULT);
 const CODEX_MODEL = "gpt-e2e";
 const CODEX = "codex_app_server";
 const RESET_AT = new Date(Math.ceil((Date.now() + 3 * 3_600_000) / 60_000) * 60_000).toISOString();
@@ -87,7 +109,7 @@ const textOf = (content: unknown): string => typeof content === "string" ? conte
 // --- the scripted AutoByteus model: each request is kept with its messages -------------------------------------
 
 type ModelRequest = { at: number; lastUser: string; all: string; toolResults: string[] };
-type Reply = { toolCalls?: Array<{ name: string; args: Json }>; text?: string };
+type Reply = { toolCalls?: Array<{ name: string; args: Json }>; text?: string; delayMs?: number };
 
 class ScriptedModel {
   readonly requests: ModelRequest[] = [];
@@ -97,6 +119,8 @@ class ScriptedModel {
   origin = "";
   /** While true, the model list is not served: the node's AutoByteus LM Studio provider is left out (not usable). */
   down = false;
+  /** The Model Router agent's replies to a switch request (its turn's last user message starts "Switch request <id>."). */
+  router: ((request: ModelRequest, requestId: string) => Reply) | null = null;
   script(tag: string, steps: Array<(request: ModelRequest) => Reply>): void { this.scripts.set(tag, [...steps]); }
   of(text: string): ModelRequest[] { return this.requests.filter((request) => request.all.includes(text)); }
   async listen(): Promise<void> {
@@ -126,8 +150,11 @@ class ScriptedModel {
     const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
     if (hasTools) this.requests.push(request);
     const tag = request.all.match(/CASE:([A-Z0-9-]+)/)?.[1];
-    const step = hasTools && tag ? this.scripts.get(tag)?.shift() : undefined;
+    const switchRequestId = /^Switch request (sw_\w+)\./.exec(request.lastUser)?.[1];
+    const step = hasTools && switchRequestId && this.router ? (r: ModelRequest) => this.router!(r, switchRequestId)
+      : hasTools && tag ? this.scripts.get(tag)?.shift() : undefined;
     const reply: Reply = step ? step(request) : { text: "OK." };
+    if (reply.delayMs) await new Promise((resolve) => setTimeout(resolve, reply.delayMs));
     const toolCalls = reply.toolCalls?.map((call, index) => ({ index, id: `call-${randomUUID().slice(0, 12)}`, type: "function",
       function: { name: call.name, arguments: JSON.stringify(call.args) } }));
     const delta = toolCalls?.length ? { role: "assistant", tool_calls: toolCalls } : { role: "assistant", content: reply.text ?? "OK." };
@@ -148,7 +175,9 @@ class TestNode {
   static async create(env: Record<string, string>): Promise<TestNode> {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "usage-limit-e2e-")));
     for (const dir of ["home", "db", "workspace"]) await fs.mkdir(path.join(root, dir));
-    await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\nLMSTUDIO_HOSTS=${env.LMSTUDIO_HOSTS ?? ""}\n`);
+    // W8: like a node that turned the removed usage-limit switch off before autobyteus-675; nothing reads the line.
+    await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\nAPP_ENV=test\nLMSTUDIO_HOSTS=${env.LMSTUDIO_HOSTS ?? ""}\n`
+      + `${STORED_OLD_SWITCH}=false\n`);
     return new TestNode(root, env);
   }
   get workspace(): string { return path.join(this.root, "workspace"); }
@@ -252,6 +281,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   };
   /** R-10: the continue message, an input presented as a notice; the hand-over preface combines into it on the same turn. */
   const CONTINUE = "Continue the task where you left off.";
+  /** The router's failure while Model Routing is on with no router set (W4). */
+  const ROUTER_NOT_SET = "the Model Router is not active (the router has no runtime/model)";
   /** The continue turn's request: its last user message carries the hand-over and the continue text together. */
   const continueTurnOf = (runId: string) => model.requests.find((entry) => entry.lastUser.includes(CONTINUE) && entry.all.includes(runId));
 
@@ -263,7 +294,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   beforeAll(async () => {
     await fs.access(path.join(SERVER_DIR, "dist", "app.js"));
     await model.listen();
-    node = await TestNode.create({ LMSTUDIO_HOSTS: model.origin });
+    // UL-16 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
+    node = await TestNode.create({ LMSTUDIO_HOSTS: model.origin,
+      ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT!, CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" } : {}) });
     await agyUsage("Retiring test model");
     await node.setCodex("ok");
     session = await node.start();
@@ -271,6 +304,11 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
     autobyteusModel = models.find((id: string) => id.startsWith(MODEL_KEY)) ?? "";
     expect(autobyteusModel, models.join(", ")).toBeTruthy();
+    // autobyteus-675: the one switch. On, with no router set: history and the node choose (W4).
+    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: false, reasonCode: "OFF" });
+    const on = (await session.gql(`mutation{setModelRoutingEnabled(enabled:true)}`)).setModelRoutingEnabled;
+    expect(on).toMatchObject({ enabled: true, active: false, reasonCode: "ROUTER_NOT_SET" });
+    expect(on, "the usage-limit setting is gone").not.toHaveProperty("usageLimitSwitchEnabled");
   }, 240_000);
 
   afterAll(async () => {
@@ -285,7 +323,17 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     if (node) await fs.rm(node.root, { recursive: true, force: true });
   }, 60_000);
 
-  it("UL-01 first-turn switch with Model Routing off: one event for three errors, the history runtime, the marker and continue notice rows, the hand-over in the continue turn, C-2", async () => {
+  it("UL-15 a stored usage-limit switch left from before autobyteus-675 (W8) is listed as a custom setting and read by nothing", async () => {
+    const settings = (await session.gql(`{getServerSettings{key value description isEditable isDeletable}}`)).getServerSettings as Json[];
+    expect(settings.find((setting) => setting.key === STORED_OLD_SWITCH), "listed as a custom, deletable setting").toEqual({
+      key: STORED_OLD_SWITCH, value: "false", description: "Custom user-defined setting", isEditable: true, isDeletable: true });
+    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus, "Model Routing alone decides").toMatchObject({ enabled: true });
+    // Every switch below (UL-01…UL-12, UL-03, UL-14) happens with this line in the node's `.env`.
+    expect(await fs.readFile(path.join(node.root, ".env"), "utf8")).toContain(`${STORED_OLD_SWITCH}=false`);
+    evidence["UL-15"] = { listed: settings.find((setting) => setting.key === STORED_OLD_SWITCH) };
+  }, 30_000);
+
+  it("UL-01 first-turn switch with Model Routing on, no router set: one event for three errors, the history runtime, the marker and continue notice rows, the hand-over in the continue turn, C-2", async () => {
     const operator = await definition("operator");
     await history(operator, "UL-01H");
     await node.setCodex("limit");
@@ -302,7 +350,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const switches = await until(async () => (await switchesOf(runId)).length ? switchesOf(runId) : null, "the switch record");
     expect(switches).toEqual([{ at: expect.any(String), agentRunId: runId, agentDefinitionId: operator, from: { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL },
       to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel }, chosenBy: "agent_history", reason: "most used by this agent in the last 30 days",
-      routerFailure: "Model Routing is off", outcome: "switched" }]);
+      routerFailure: ROUTER_NOT_SET, outcome: "switched" }]);
     // R-19: the run's launch records who chose it.
     expect(await node.metadata(runId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel,
       launchSource: { origin: "agent_history", fallbacks: [] } });
@@ -345,28 +393,6 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(await switchesOf(runId)).toMatchObject([{ outcome: "switched", chosenBy: "agent_history" }]);
     stream.close();
     evidence["UL-02"] = { runId, continueRequest: request.lastUser };
-  }, 180_000);
-
-  it("UL-03 Model Routing on: the router gets the switch request; its turn ends without a decision (R-6 pending), so history decides", async () => {
-    await session.gql(`mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}`, { r: "autobyteus", m: autobyteusModel });
-    expect((await session.gql(`mutation{setModelRoutingEnabled(enabled:true)}`)).setModelRoutingEnabled).toMatchObject({ enabled: true, active: true });
-    try {
-      const planner = await definition("planner");
-      await history(planner, "UL-03H");
-      await node.setCodex("limit");
-      const runId = await agentRun(planner, CODEX, CODEX_MODEL);
-      const stream = await openStream(session, "agent", runId);
-      stream.send(runId, "CASE:UL-03 Plan the trip.");
-      const records = await until(async () => (await switchesOf(runId)).length ? switchesOf(runId) : null, "the switch record", 120_000);
-      expect(records).toMatchObject([{ outcome: "switched", chosenBy: "agent_history", routerFailure: "the Model Router's turn ended without a decision" }]);
-      const routerRequest = model.requests.find((entry) => /^Switch request sw_\w+\./.test(entry.lastUser));
-      expect(routerRequest?.lastUser, "the router read the switch request").toContain(`Why: its usage limit was reached on ${CODEX} / ${CODEX_MODEL}`);
-      expect(routerRequest?.lastUser).toContain(`- autobyteus: ${autobyteusModel}`);
-      stream.close();
-      evidence["UL-03"] = { runId, records, routerRequest: routerRequest?.lastUser };
-    } finally {
-      await session.gql(`mutation{setModelRoutingEnabled(enabled:false)}`);
-    }
   }, 180_000);
 
   it("UL-04 a Team member is switched while the Team runs, and after a graceful restart it answers on AutoByteus", async () => {
@@ -443,7 +469,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     stream.send(runId, "CASE:UL-09 Start the work.");
     const records = await until(async () => (await switchesOf(runId)).length ? switchesOf(runId) : null, "the switch record", 90_000);
     expect(records).toEqual([expect.objectContaining({ to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel }, chosenBy: "node_fallback",
-      reason: "most used on this node in the last 30 days", routerFailure: "Model Routing is off", outcome: "switched" })]);
+      reason: "most used on this node in the last 30 days", routerFailure: ROUTER_NOT_SET, outcome: "switched" })]);
     await until(() => continueTurnOf(runId), "the continue message reached AutoByteus", 90_000);
     expect(await node.metadata(runId)).toMatchObject({ runtimeKind: "autobyteus", launchSource: { origin: "node_fallback", fallbacks: [] } });
     const rows = (await conversation(runId)) as Json[];
@@ -455,6 +481,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   it("UL-06 delegation: a default on the exhausted Codex model is skipped; the agent starts from its history with the note", async () => {
     const coder = await definition("coder", [], { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: null });
     await history(coder, "UL-06H");
+    // The node remembers the Codex model exhausted (UL-01); Codex's own read shows nothing used up, so that memory decides.
+    await node.setCodex("ok");
     const manager = await definition("manager", ["delegate_task"]);
     const managerRun = await agentRun(manager, "autobyteus", autobyteusModel);
     const coderName = (await session.gql(`query($id:String!){agentDefinition(id:$id){name}}`, { id: coder })).agentDefinition.name as string;
@@ -473,20 +501,31 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     evidence["UL-06"] = { result };
   }, 180_000);
 
-  it("UL-07 the setting off: the event is logged, nothing is switched or recorded", async () => {
-    expect((await session.gql(`mutation{setUsageLimitSwitchEnabled(enabled:false)}`)).setUsageLimitSwitchEnabled).toMatchObject({ usageLimitSwitchEnabled: false });
+  it("UL-07 Model Routing off (W1): no event, nothing switched or recorded; the run stays on Codex in Error with the runtime's message", async () => {
     const idle = await definition("idle");
     await history(idle, "UL-07H");
-    await node.setCodex("limit");
-    const runId = await agentRun(idle, CODEX, CODEX_MODEL);
-    const stream = await openStream(session, "agent", runId);
-    stream.send(runId, "CASE:UL-07 Try it.");
-    await until(async () => (await eventsOf(runId)).length === 1, "the event", 60_000);
-    await wait(3_000);
-    expect(await switchesOf(runId)).toEqual([]);
-    expect(await node.metadata(runId)).toMatchObject({ runtimeKind: CODEX });
-    await session.gql(`mutation{setUsageLimitSwitchEnabled(enabled:true)}`);
-    stream.close();
+    expect((await session.gql(`mutation{setModelRoutingEnabled(enabled:false)}`)).setModelRoutingEnabled).toMatchObject({ enabled: false, reasonCode: "OFF" });
+    try {
+      await node.setCodex("limit");
+      const runId = await agentRun(idle, CODEX, CODEX_MODEL);
+      const stream = await openStream(session, "agent", runId);
+      stream.send(runId, "CASE:UL-07 Try it.");
+      const errors = await until(() => {
+        const found = stream.frames.filter((frame) => frame.type === "ERROR" && frame.payload.error_effect === "terminal");
+        return found.length ? found : null;
+      }, "the run's terminal error", 60_000);
+      await wait(3_000);
+      expect(await eventsOf(runId), "no usage-limit event while off").toEqual([]);
+      expect(await switchesOf(runId), "no switch record").toEqual([]);
+      expect(await node.metadata(runId)).toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL });
+      expect(stream.frames.filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION" && ["system.usage_limit", "system.runtime_handover"]
+        .includes(String(frame.payload.sender_id))), "no switch notice").toEqual([]);
+      expect((await jsonLines(node.codexLog)).filter((turn) => turn.text.includes("CASE:UL-07")), "one Codex turn").toHaveLength(1);
+      stream.close();
+      evidence["UL-07"] = { runId, errors: errors.map((frame) => frame.payload) };
+    } finally {
+      await session.gql(`mutation{setModelRoutingEnabled(enabled:true)}`);
+    }
   }, 120_000);
 
   it("UL-08 Antigravity (no usage-limit signal): the ERROR at once, ERROR_CLASSIFIED after its limits read; exactly one error row, then the switch rows", async () => {
@@ -530,6 +569,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     // In order after UL-01 (the Codex model remembered exhausted) and UL-08 (the AGY model remembered exhausted).
     const tester = await definition("tester", [], { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: null });
     const lead = await definition("delegating-lead", ["delegate_task"]);
+    // The node remembers the Codex model exhausted; Codex's own read shows nothing used up, so that memory decides.
+    await node.setCodex("ok");
     // The delegator's own launch is the AGY model UL-08 recorded as exhausted: the inherited launch can't run.
     const leadRun = await agentRun(lead, "antigravity_cli", AGY_LIMITED_MODEL);
     const testerName = (await session.gql(`query($id:String!){agentDefinition(id:$id){name}}`, { id: tester })).agentDefinition.name as string;
@@ -616,4 +657,144 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     stream.close();
     evidence["UL-10"] = { runId, events: events.map((event) => event.at), heldTurnEndedAt: secondEnded!.endedAt, switchedAt: records[0]!.at };
   }, 180_000);
+
+  /** A delegation by an AutoByteus manager to a definition with a Codex default: the `delegate_task` result's text. */
+  const delegateFromManager = async (tag: string, target: string): Promise<string> => {
+    const manager = await definition("manager", ["delegate_task"]);
+    const managerRun = await agentRun(manager, "autobyteus", autobyteusModel);
+    const targetName = (await session.gql(`query($id:String!){agentDefinition(id:$id){name}}`, { id: target })).agentDefinition.name as string;
+    const address = `/${targetName.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")}`;
+    model.script(tag, [
+      () => ({ toolCalls: [{ name: "delegate_task", args: { recipient_address: address, description: `CASE:${tag}C Write the parser.` } }] }),
+      () => ({ text: "Delegated." }),
+    ]);
+    const stream = await openStream(session, "agent", managerRun);
+    stream.send(managerRun, `CASE:${tag} Delegate the parser.`);
+    const answer = await until(() => model.requests.find((entry) => entry.all.includes(`CASE:${tag} Delegate`) && entry.toolResults.length > 0),
+      "the delegation result", 120_000);
+    stream.close();
+    return answer.toolResults.join("\n");
+  };
+
+  it("UL-13 Model Routing off (W5): a delegation whose default is the Codex model remembered exhausted starts on it, as before 646; its limit leaves it in Error", async () => {
+    // The node remembers gpt-e2e exhausted (UL-01) and the coder has AutoByteus history: while on, history would launch it.
+    const coder = await definition("off-coder", [], { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: null });
+    await history(coder, "UL-13H");
+    expect((await session.gql(`mutation{setModelRoutingEnabled(enabled:false)}`)).setModelRoutingEnabled).toMatchObject({ enabled: false });
+    try {
+      await node.setCodex("limit");
+      const result = await delegateFromManager("UL-13", coder);
+      expect(result, "no exhaustion note, no history").not.toMatch(/exhausted|chosen from its history|Model Router/);
+      const copyRunId = (result.match(/"target_agent_run_id\\?"\s*:\s*\\?"([^"\\]+)/) ?? [])[1] ?? "";
+      expect(copyRunId, result).toBeTruthy();
+      expect(await node.metadata(copyRunId)).toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL,
+        launchSource: expect.objectContaining({ origin: "agent_default" }) });
+      // Its first turn runs on Codex and hits the limit (W1): no event, no switch.
+      await until(async () => (await jsonLines(node.codexLog)).some((turn) => turn.text.includes("CASE:UL-13C")), "the copy's Codex turn", 60_000);
+      await wait(3_000);
+      expect(await eventsOf(copyRunId)).toEqual([]);
+      expect(await switchesOf(copyRunId)).toEqual([]);
+      expect(await node.metadata(copyRunId)).toMatchObject({ runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL });
+      evidence["UL-13"] = { result, copyRunId };
+    } finally {
+      await session.gql(`mutation{setModelRoutingEnabled(enabled:true)}`);
+    }
+  }, 180_000);
+
+  it("UL-03 the router answers (W2): the Model Router agent gets the switch request and answers with submit_runtime_switch; the switch is the router's", async () => {
+    await session.gql(`mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}`, { r: "autobyteus", m: autobyteusModel });
+    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: true, active: true });
+    const reason = "It ran this agent well before and has limit left.";
+    model.router = (request, requestId) => request.toolResults.length ? { text: "Answered." }
+      : { toolCalls: [{ name: "submit_runtime_switch", args: { requestId, runtime: "autobyteus", model: autobyteusModel, reason } }] };
+    try {
+      const planner = await definition("planner");
+      await history(planner, "UL-03H");
+      await node.setCodex("limit");
+      const runId = await agentRun(planner, CODEX, CODEX_MODEL);
+      const stream = await openStream(session, "agent", runId);
+      stream.send(runId, "CASE:UL-03 Plan the trip.");
+      const records = await until(async () => (await switchesOf(runId)).length ? switchesOf(runId) : null, "the switch record", 120_000);
+      const [event] = await eventsOf(runId);
+      expect(records).toEqual([expect.objectContaining({ to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel },
+        chosenBy: "model_router", reason, routerFailure: null, outcome: "switched" })]);
+      expect(Date.parse(records[0]!.at) - Date.parse(event!.at), "answered within the 40 s budget").toBeLessThan(40_000);
+      const routerRequest = model.requests.find((entry) => /^Switch request sw_\w+\./.test(entry.lastUser) && entry.toolResults.length === 0);
+      expect(routerRequest?.lastUser, "the router read the switch request").toContain(`Why: its usage limit was reached on ${CODEX} / ${CODEX_MODEL}`);
+      expect(routerRequest?.lastUser).toContain(`- autobyteus: ${autobyteusModel}`);
+      expect(routerRequest?.all, "the router's instructions carry the switch section").toContain("## Switch requests");
+      const toolResult = model.requests.find((entry) => entry.lastUser === routerRequest?.lastUser && entry.toolResults.length > 0)?.toolResults.join("\n");
+      await until(() => continueTurnOf(runId), "the continue message reached AutoByteus", 90_000);
+      expect(await node.metadata(runId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel,
+        launchSource: expect.objectContaining({ origin: "model_router" }) });
+      const rows = (await conversation(runId)) as Json[];
+      expect(rows.filter((row) => row.content === marker(`Chosen by the Model Router: ${reason.replace(/\.$/, "")}.`)), "the marker names the router").toHaveLength(1);
+      stream.close();
+      evidence["UL-03"] = { runId, records, routerRequest: routerRequest?.lastUser, toolResult };
+    } finally {
+      model.router = null;
+    }
+  }, 180_000);
+
+  it("UL-14 the router does not answer in time (W3): its turn is held past 40 s; history decides, with the router's failure", async () => {
+    model.router = (request) => request.toolResults.length ? { text: "Done." } : { text: "Still thinking.", delayMs: 45_000 };
+    try {
+      const reviewer = await definition("reviewer");
+      await history(reviewer, "UL-14H");
+      await node.setCodex("limit");
+      const runId = await agentRun(reviewer, CODEX, CODEX_MODEL);
+      const stream = await openStream(session, "agent", runId);
+      stream.send(runId, "CASE:UL-14 Review the change.");
+      const records = await until(async () => (await switchesOf(runId)).length ? switchesOf(runId) : null, "the switch record", 120_000);
+      const [event] = await eventsOf(runId);
+      expect(records).toEqual([expect.objectContaining({ to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel },
+        chosenBy: "agent_history", routerFailure: "no valid answer within 40 seconds", outcome: "switched" })]);
+      expect(Date.parse(records[0]!.at) - Date.parse(event!.at), "history decided after the 40 s budget").toBeGreaterThanOrEqual(40_000);
+      expect(model.requests.some((entry) => /^Switch request sw_\w+\./.test(entry.lastUser) && entry.all.includes("reviewer (usage limit E2E)")),
+        "the router received the request").toBe(true);
+      await until(() => continueTurnOf(runId), "the continue message reached AutoByteus", 90_000);
+      stream.close();
+      evidence["UL-14"] = { runId, records, eventAt: event!.at };
+      // Let the router's held turn end before the node stops.
+      await wait(6_000);
+    } finally {
+      model.router = null;
+    }
+  }, 180_000);
+
+  it.skipIf(!LIVE_ROUTER)("UL-16 live router (W2): a Model Router on Claude Agent SDK answers a switch request from its instructions, with submit_runtime_switch, within the budget", async () => {
+    const claudeModels = ((await session.gql(`query{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier}}}`))
+      .providerModelCatalogSnapshots as Json[]).flatMap((snapshot) => (snapshot.llmModels as Json[]).map((entry) => entry.modelIdentifier as string));
+    const routerModel = claudeModels.find((id) => /haiku/i.test(id)) ?? claudeModels[0];
+    expect(routerModel, claudeModels.join(", ")).toBeTruthy();
+    await session.gql(`mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}`, { r: "claude_agent_sdk", m: routerModel });
+    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: true, active: true });
+    // The router's run exists before the limit, as on a node where it has already routed.
+    const routerRunId = (await session.gql(`mutation{openModelRouterAgent}`)).openModelRouterAgent as string;
+    const writer = await definition("writer");
+    await history(writer, "UL-16H");
+    await node.setCodex("limit");
+    const runId = await agentRun(writer, CODEX, CODEX_MODEL);
+    const stream = await openStream(session, "agent", runId);
+    stream.send(runId, "CASE:UL-16 Write a one-line release note.");
+    const records = await until(async () => (await switchesOf(runId)).length ? switchesOf(runId) : null, "the switch record", 120_000);
+    const [event] = await eventsOf(runId);
+    const routerRows = await conversation(routerRunId) ?? [];
+    const stringsIn = (value: unknown): string[] => typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(stringsIn)
+      : value && typeof value === "object" ? Object.values(value).flatMap(stringsIn) : [];
+    const request = stringsIn(routerRows).find((text) => /^Switch request sw_\w+\./.test(text)) ?? "";
+    const routerConversation = JSON.stringify(routerRows);
+    const [record] = records;
+    evidence["UL-16"] = { routerModel, routerRunId, runId, records, eventAt: event?.at, request, routerConversation: routerRows };
+    expect(request, "the router received the switch request").toContain(`Why: its usage limit was reached on ${CODEX} / ${CODEX_MODEL}`);
+    expect(record, JSON.stringify(records)).toMatchObject({ chosenBy: "model_router", routerFailure: null, outcome: "switched" });
+    expect(String(record!.reason).trim(), "a one-sentence reason").not.toBe("");
+    expect(Date.parse(record!.at) - Date.parse(event!.at), "answered within the 40 s budget").toBeLessThan(40_000);
+    const usableLine = request.split("\n").find((line) => line.startsWith(`- ${record!.to.runtimeKind}: `)) ?? "";
+    expect(usableLine.split(": ")[1]?.split(", "), "chosen from the request's usable list").toContain(record!.to.llmModelIdentifier);
+    expect(routerConversation, "it did not read the runtimes again (instruction 1)").not.toContain("list_available_agent_runtimes");
+    expect(await node.metadata(runId)).toMatchObject({ runtimeKind: record!.to.runtimeKind, llmModelIdentifier: record!.to.llmModelIdentifier,
+      launchSource: expect.objectContaining({ origin: "model_router" }) });
+    stream.close();
+  }, 240_000);
 });

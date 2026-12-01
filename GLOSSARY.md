@@ -531,10 +531,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   autobyteus-53): choosing another AutoByteus model whose context window is smaller
   or unknown than the one the run last ran on switches the same way, because there
   is no saved context to resume into unchecked. Since autobyteus-646 a usage limit
-  can also make the switch without the user (an **automatic runtime switch**): when a
-  run's turn fails because its runtime reached a usage limit, the run continues on
-  another usable runtime, chosen by the Model Router, else by the agent's history, else
-  by the node's most-used usable runtime (the switch listener; see
+  can also make the switch without the user (an **automatic runtime switch**), only
+  while Model Routing is on (autobyteus-675): when a run's turn fails because its
+  runtime reached a usage limit, the run continues on another usable runtime, chosen
+  by the Model Router, else by the agent's history, else by the node's most-used
+  usable runtime (the switch listener; see
   [Run Events](autobyteus-server-ts/docs/modules/run_events.md) and
   [Model Routing](autobyteus-server-ts/docs/modules/model_routing.md#runtime-switch-on-a-usage-limit)).
 - **Lost runtime session:** a run's saved external runtime session that its
@@ -715,9 +716,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Model Routing
 
-- **Model Routing:** a node's switch (off by default; Settings → Model Routing) under which its Model Router chooses
-  a runtime and model for the agents of a new delegated run that no usable default covers. Off, delegation behaves
-  as before.
+- **Model Routing:** a node's one switch for automatic runtime choices (off by default; Settings → Model Routing,
+  `AUTOBYTEUS_MODEL_ROUTING_ENABLED`). On, its Model Router chooses in two situations: a runtime and model for the
+  agents of a new delegated run that no usable default covers, and the runtime a run continues on when its runtime
+  reached its usage limit (a switch request). Off, neither happens and nothing else chooses automatically: delegation
+  and usage limits behave as before autobyteus-646 (a run at its limit stops with the runtime's message).
 - **Model Router:** the built-in, internal agent definition `autobyteus-model-router` that makes those choices. Never
   "router" alone in code.
 - **Model Router agent:** the node's one long-lived run of the Model Router (an ordinary agent run, kept across
@@ -728,6 +731,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Routing request:** one system notice (sender `system.model_router`) sent to the Model Router agent for one
   delegation, identified by its `requestId`; answered with `submit_launch_choices`. One at a time: the next is sent
   when the agent is idle.
+- **Switch request:** one system notice (sender `system.model_router`) sent to the Model Router agent for one run
+  whose runtime reached its usage limit, identified by its `requestId`; answered with `submit_runtime_switch` from
+  the usable list it carries. Without a valid answer in 40 s, the agent's history decides.
 - **Launch choice:** the Model Router's answer for one agent: runtime, model, task kind and a one-sentence reason
   (`choiceReason` in a launch source, because `reason` already names a skipped layer's reason).
 - **Knowledge file:** `knowledge.md` in the Model Router agent's workspace, its own durable memory, which it writes

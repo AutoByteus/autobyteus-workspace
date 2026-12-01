@@ -1,0 +1,18 @@
+# IMP-14
+# Command: (autobyteus-web) pnpm typecheck; env -u ELECTRON_RUN_AS_NODE pnpm test:nuxt --run; the three guards
+# Commit: 605ea0d6c9 (rebased onto 1131b41003)
+# Environment: macOS 26.5.2, node v22.23.1
+# Date: 2026-11-30T23:41:59Z
+
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+typecheck exit=0
+ Test Files  832 passed (832)
+      Tests  6475 passed | 2 skipped (6477)
+test:nuxt exit=0
+[guard:web-boundary] Passed.
+guard:web-boundary exit=0
+[guard:localization-boundary] Passed.
+guard:localization-boundary exit=0
+[audit:localization-literals] Passed with zero unresolved findings.
+audit:localization-literals exit=0

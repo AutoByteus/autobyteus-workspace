@@ -1,0 +1,29 @@
+# IMP-05
+# Command (in autobyteus-server-ts): env -i PATH HOME=<temp> TMPDIR USER RUN_USAGE_LIMIT_PEER_E2E=1 pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts --no-watch --reporter=verbose
+# Commit: 891a36f7b1 + uncommitted fixture option `reported: false` and ULP-01 state (committed next; built dist of 891a36f7b1)
+# Environment: macOS 26.5.2, node v22.23.1; two built servers, scripted Codex, AGY CLI and AutoByteus model; no credentials
+# Date: 2026-11-30T21:44:03Z
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+
+ ✓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts > A peer-started run switches runtime on its own node > ULP-01: the copy alpha delegated fails on beta's Codex, switches on beta to its history runtime, and alpha's tree shows beta's new launch 5964ms
+ ✓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts > A peer-started run switches runtime on its own node > ULP-02: a worker whose default is beta's exhausted Codex model and which has no history there starts on beta's node fallback (no inherited launch on a peer) 1858ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  22:44:04
+   Duration  8.49s (transform 58ms, setup 58ms, import 40ms, tests 7.97s, environment 0ms)
+
+exit=0

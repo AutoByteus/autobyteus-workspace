@@ -119,6 +119,7 @@ export class TeamMembershipPlanner {
       context: { workspaceRootPath: run.workspaceRootPath, autoExecuteTools: run.autoExecuteTools },
       inherited: run,
       facts: null,
+      exhaustion: null,
     });
     const ownVerdict = result.verdicts[0];
     if (ownVerdict?.usable === true) return { launchConfiguration: ownVerdict.launch, launchSource: source("agent_default", []) };

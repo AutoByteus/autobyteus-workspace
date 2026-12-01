@@ -17,7 +17,7 @@ import type {
   ModelRoutingOutcome,
   RoutingRequest,
 } from "../domain/model-routing-types.js";
-import { readModelRouterLaunch, readModelRoutingEnabled, readUsageLimitSwitchEnabled, type ModelRouterLaunch } from "../model-routing-settings.js";
+import { readModelRouterLaunch, readModelRoutingEnabled, type ModelRouterLaunch } from "../model-routing-settings.js";
 import type { ModelRouterAgent } from "./model-router-agent.js";
 import type { ModelRoutingSessions } from "./model-routing-sessions.js";
 import { RoutingRequestQueue } from "./routing-request-queue.js";
@@ -34,8 +34,6 @@ export type ModelRoutingReasonCode =
 
 export type ModelRoutingStatus = Readonly<{
   enabled: boolean;
-  /** "Switch runtime when a usage limit is reached" (autobyteus-646 C-6); independent of `enabled`. */
-  usageLimitSwitchEnabled: boolean;
   routerLaunch: ModelRouterLaunch | null;
   active: boolean;
   /** Null when active. */
@@ -112,14 +110,13 @@ export class ModelRouter implements ModelRouterPort {
     const enabled = readModelRoutingEnabled();
     const routerLaunch = readModelRouterLaunch();
     const agentRunId = await this.dependencies.agent.storedRunId();
-    const usageLimitSwitchEnabled = readUsageLimitSwitchEnabled();
     if (!enabled) {
-      return Object.freeze({ enabled, usageLimitSwitchEnabled, routerLaunch, active: false, reasonCode: "OFF", reasonParams: {}, reasonText: "Model Routing is off", agentRunId });
+      return Object.freeze({ enabled, routerLaunch, active: false, reasonCode: "OFF", reasonParams: {}, reasonText: "Model Routing is off", agentRunId });
     }
     const facts = routerLaunch ? await this.readFacts(this.now() + ROUTING_BUDGET_MS) : null;
     const inactive = inactiveReason(routerLaunch, facts);
     return Object.freeze({
-      enabled, usageLimitSwitchEnabled, routerLaunch, active: !inactive,
+      enabled, routerLaunch, active: !inactive,
       reasonCode: inactive?.code ?? null, reasonParams: inactive?.params ?? {}, reasonText: inactive?.text ?? null, agentRunId,
     });
   }

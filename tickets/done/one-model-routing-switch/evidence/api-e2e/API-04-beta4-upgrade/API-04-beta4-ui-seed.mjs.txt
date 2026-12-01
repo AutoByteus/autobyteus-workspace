@@ -1,0 +1,35 @@
+// autobyteus-675 API-04 step 1 (UI): in the released v1.5.15-beta.4 isolated instance's own window, Settings → Model
+// Routing: turn the usage-limit switch off and Model Routing on, as a user would. Usage: node b4-ui-seed.mjs <controlEndpoint> <outDir>
+import { createRequire } from 'node:module';
+import fs from 'node:fs/promises';
+const require = createRequire('/Users/normy/autobyteus_org/autobyteus-worktrees/one-model-routing-switch/autobyteus-web/package.json');
+const { chromium } = require('playwright-core');
+const [endpoint, outDir] = process.argv.slice(2);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await chromium.connectOverCDP(endpoint);
+const out = {};
+try {
+  const pages = browser.contexts().flatMap((c) => c.pages());
+  const page = pages.find((p) => !p.url().startsWith('devtools')) ?? pages[0];
+  out.url = page.url().replace(/[?#].*/, '');
+  const app = await page.evaluate(() => !!document.querySelector('#__nuxt'));
+  if (!app) throw new Error('no app page');
+  await page.evaluate(() => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$router.push('/settings?section=model-routing'));
+  await sleep(1500);
+  const nav = page.locator('[data-testid="settings-nav-model-routing"]');
+  if (await nav.count()) await nav.first().click();
+  await page.locator('[data-testid="settings-model-routing-panel"]').waitFor({ timeout: 30000 });
+  const state = async () => ({ modelRouting: await page.locator('[data-testid="model-routing-switch"]').getAttribute('aria-checked'),
+    usageLimit: await page.locator('[data-testid="model-routing-usage-limit-switch"]').getAttribute('aria-checked') });
+  out.before = await state();
+  if (out.before.usageLimit === 'true') await page.locator('[data-testid="model-routing-usage-limit-switch"]').click();
+  await sleep(1500);
+  if (out.before.modelRouting !== 'true') await page.locator('[data-testid="model-routing-switch"]').click();
+  await sleep(2500);
+  out.after = await state();
+  out.switches = await page.locator('[data-testid="settings-model-routing-panel"] [role="switch"]').count();
+  await page.screenshot({ path: `${outDir}/API-04a-beta4-page-after.png` });
+} catch (error) { out.error = String(error.stack || error); }
+await fs.writeFile(`${outDir}/b4-ui-seed.json`, JSON.stringify(out, null, 2));
+console.log(JSON.stringify(out));
+await browser.close().catch(() => {});

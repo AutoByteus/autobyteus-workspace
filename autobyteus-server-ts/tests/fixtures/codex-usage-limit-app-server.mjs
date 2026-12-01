@@ -4,7 +4,8 @@
 // - initialize, account/read (signed in), model/list (CODEX_FAKE_MODEL), skills/list, thread/start, thread/resume,
 //   thread/unsubscribe, turn/interrupt;
 // - account/rateLimits/read: while the state says `limit`, the 5-hour window is used up until CODEX_FAKE_RESET_AT
-//   (an ISO time), so the runtime's limits read shows the model blocked; otherwise 10 % used;
+//   (an ISO time), so the runtime's limits read shows the model blocked; otherwise 10 % used. `"reported": false` in
+//   the state keeps the read at 10 % while turns fail (a limit the runtime's read does not show yet);
 // - turn/start: `turn/started`, then, by the state file CODEX_FAKE_STATE ({"mode":"ok"|"limit"}, read per turn):
 //   ok    -> one agent message "CODEX_OK <n>" and `turn/completed` (completed);
 //   limit -> the three terminal errors of one turn, as Codex sends them for a used-up limit: the `error` notification
@@ -40,7 +41,7 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
   if (method === 'initialize') result = { userAgent: 'codex-fake/0.163.0' };
   if (method === 'account/read') result = { account: { type: 'chatgpt', email: 'e2e@example.invalid', planType: 'plus' }, requiresOpenaiAuth: true };
   if (method === 'account/rateLimits/read') {
-    const used = state().mode === 'limit' ? 100 : 10;
+    const used = state().mode === 'limit' && state().reported !== false ? 100 : 10;
     result = { rateLimits: { limitId: 'codex', primary: { usedPercent: used, windowDurationMins: 300, resetsAt: resetSeconds() },
       secondary: { usedPercent: 20, windowDurationMins: 10080, resetsAt: resetSeconds() + 86400 }, credits: { hasCredits: false, unlimited: false } } };
   }

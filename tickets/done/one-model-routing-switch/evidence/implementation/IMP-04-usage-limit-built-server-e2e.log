@@ -1,0 +1,121 @@
+# IMP-04
+# Command (in autobyteus-server-ts): env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" USER="$USER" RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR=<evidence>/ul-receipts pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --reporter=verbose
+# Commit: 891a36f7b1 (run on the identical uncommitted tree just before the commit; built dist from pnpm -C autobyteus-web codegen:local)
+# Environment: macOS 26.5.2, node v22.23.1; scripted Codex app-server, scripted AutoByteus model (LM Studio API), scripted AGY CLI; no credentials
+# Date: 2026-11-30T21:23Z
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-01 first-turn switch with Model Routing on, no router set: one event for three errors, the history runtime, the marker and continue notice rows, the hand-over in the continue turn, C-2 2858ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-02 mid-work switch: an answered Codex turn, then the limit; the new runtime receives the earlier work 2039ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-04 a Team member is switched while the Team runs, and after a graceful restart it answers on AutoByteus 6140ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-05 nothing usable (R-17, R-18): the run stays on Codex with one Error notice that points to Settings; C-2 no_fallback 712ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-09 the agent has no history but AutoByteus is usable (R-17, R-19): it switches by the node fallback, recorded as chosen by the node 977ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-06 delegation: a default on the exhausted Codex model is skipped; the agent starts from its history with the note 1872ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-07 Model Routing off (W1): no event, nothing switched or recorded; the run stays on Codex in Error with the runtime's message 4244ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-08 Antigravity (no usage-limit signal): the ERROR at once, ERROR_CLASSIFIED after its limits read; exactly one error row, then the switch rows 2464ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-11 delegation by the node fallback: the inherited launch is exhausted, the default is exhausted and there is no history; the copy starts on the node fallback, noted and recorded 1413ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-12 a Team member is switched by the node fallback (no history); the Team tree holds its new launch 1192ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-10 not quiet: the person's second message is still running on Codex when the switch arrives; the switch waits for that turn's end, then switches once and hands both messages over 6097ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-13 Model Routing off (W5): a delegation whose default is the Codex model remembered exhausted starts on it, as before 646; its limit leaves it in Error 4440ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-03 the router answers (W2): the Model Router agent gets the switch request and answers with submit_runtime_switch; the switch is the router's 2494ms
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-14 the router does not answer in time (W3): its turn is held past 40 s; history decides, with the router's failure 47600ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  22:25:10
+   Duration  89.64s (transform 83ms, setup 67ms, import 79ms, tests 88.27s, environment 0ms)
+
