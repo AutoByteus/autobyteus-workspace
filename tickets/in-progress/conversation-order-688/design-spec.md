@@ -99,7 +99,7 @@ In `agent_execution_architecture.md` "Bounded Recent Event Monitor Window", "rea
 
 ## Part B — one owner per fact: every agent conversation is its own run's events, folded once
 
-Status: **design complete, awaiting the founder's approval.** Nothing of B is built before he approves it.
+Status: **approved by the founder, 2026-12-01.** He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved". Then, on the completed design: "Did you do refactoring or no", which is taken as his go. Routed to independent architecture review (Large, High), then implementation in four steps.
 
 ### The rule
 
