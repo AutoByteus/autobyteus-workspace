@@ -1,0 +1,54 @@
+{
+  "model": "gpt-6.1-terra",
+  "leader": {
+    "pid": 87076,
+    "pgid": 87076,
+    "ppid": 86707,
+    "args": "/usr/bin/node <RUNTIME_ROOT>/bin/codex-crash-on-marked-turn.cjs app-server -c agents.enabled=false"
+  },
+  "lostOutcome": [
+    {
+      "type": "AGENT_COMMAND_ACK",
+      "payload": {
+        "command_type": "SEND_MESSAGE",
+        "run_id": "lp_03_b_0981ab_8a80a23ada1b49d18ade92402096e982",
+        "message_id": "e2e-855dd821-cfdd-400f-b151-9b935b0a2557",
+        "dedupe_key": "agent_run_input:e2e:e2e-855dd821-cfdd-400f-b151-9b935b0a2557",
+        "state": "accepted",
+        "accepted": true,
+        "duplicate": false,
+        "status": {
+          "status": "initializing",
+          "background_tasks_running": 0,
+          "recoverableBlock": null,
+          "agent_id": "lp_03_b_0981ab_8a80a23ada1b49d18ade92402096e982"
+        },
+        "occurred_at": "2026-12-01T09:00:53.970Z"
+      }
+    },
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "CODEX_APP_SERVER_CLOSED",
+        "message": "Codex app server process closed unexpectedly (SIGKILL).",
+        "error_scope": "runtime",
+        "error_effect": "terminal",
+        "turn_id": null,
+        "occurred_at": "2026-12-01T09:00:53.983Z"
+      }
+    }
+  ],
+  "answerA": "OK",
+  "answerB": "OK",
+  "newLeader": {
+    "pid": 87400,
+    "pgid": 87400,
+    "ppid": 86707,
+    "args": "/usr/bin/node <RUNTIME_ROOT>/bin/codex-crash-on-marked-turn.cjs app-server -c agents.enabled=false"
+  },
+  "exitLine": "[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd=\"<RUNTIME_ROOT>/shared-workspace\" pid=87076 code=null signal=SIGKILL holders=2 cause=\"Codex app server process closed unexpectedly (SIGKILL).\"",
+  "managerLines": [
+    "[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd=\"<RUNTIME_ROOT>/shared-workspace\" pid=87076 code=null signal=SIGKILL holders=2 cause=\"Codex app server process closed unexpectedly (SIGKILL).\"",
+    "[CodexAppServerClientManager] start-waited-for-previous runtime=codex_app_server cwd=\"<RUNTIME_ROOT>/shared-workspace\" previousPid=87076 waitedMs=626"
+  ]
+}

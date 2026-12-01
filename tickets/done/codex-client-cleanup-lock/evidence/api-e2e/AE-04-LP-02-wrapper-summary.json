@@ -1,0 +1,116 @@
+{
+  "model": "gpt-6.1-terra",
+  "leader": {
+    "pid": 85574,
+    "pgid": 85574,
+    "ppid": 85307,
+    "args": "/usr/bin/node -r <RUNTIME_ROOT>/bin/no-execve.cjs /usr/lib/node_modules/@openai/codex/bin/codex.js app-server -c agents.enabled=false"
+  },
+  "native": {
+    "pid": 85581,
+    "pgid": 85574,
+    "ppid": 85574,
+    "args": "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server -c agents.enabled=false"
+  },
+  "groupBefore": [
+    {
+      "pid": 85574,
+      "pgid": 85574,
+      "ppid": 85307,
+      "args": "/usr/bin/node -r <RUNTIME_ROOT>/bin/no-execve.cjs /usr/lib/node_modules/@openai/codex/bin/codex.js app-server -c agents.enabled=false"
+    },
+    {
+      "pid": 85581,
+      "pgid": 85574,
+      "ppid": 85574,
+      "args": "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server -c agents.enabled=false"
+    }
+  ],
+  "commandsBefore": [
+    {
+      "pid": 85921,
+      "pgid": 85921,
+      "ppid": 85581,
+      "args": "sleep 127"
+    }
+  ],
+  "commandsAfter": [],
+  "busyTurn": [
+    {
+      "type": "TOOL_EXECUTION_STARTED",
+      "payload": {
+        "item": {
+          "type": "commandExecution",
+          "id": "exec-6df0b4f4-ff86-4d77-b4e4-d47a03a3f97e",
+          "pluginId": null,
+          "scriptPath": null,
+          "command": "/bin/bash -lc 'sleep 127'",
+          "cwd": "<RUNTIME_ROOT>/shared-workspace",
+          "processId": "93626",
+          "source": "unifiedExecStartup",
+          "status": "inProgress",
+          "commandActions": [
+            {
+              "type": "unknown",
+              "command": "sleep 127"
+            }
+          ],
+          "aggregatedOutput": null,
+          "exitCode": null,
+          "durationMs": null,
+          "startedAtMs": 1796115585777,
+          "completedAtMs": null
+        },
+        "threadId": "01a230d4-b70e-74e2-b61b-a153d834844e",
+        "turnId": "01a230d4-cf1c-7461-b6b1-bacec930968c",
+        "startedAtMs": 1796115585777,
+        "turn_id": "01a230d4-cf1c-7461-b6b1-bacec930968c",
+        "invocation_id": "exec-6df0b4f4-ff86-4d77-b4e4-d47a03a3f97e",
+        "tool_name": "run_bash",
+        "arguments": {
+          "command": "/bin/bash -lc 'sleep 127'",
+          "cwd": "<RUNTIME_ROOT>/shared-workspace"
+        },
+        "occurred_at": "2026-12-01T08:59:45.784Z"
+      }
+    },
+    {
+      "type": "ERROR",
+      "payload": {
+        "code": "CODEX_APP_SERVER_CLOSED",
+        "message": "Codex app server process closed unexpectedly (SIGKILL).",
+        "error_scope": "runtime",
+        "error_effect": "terminal",
+        "turn_id": null,
+        "occurred_at": "2026-12-01T08:59:45.848Z"
+      }
+    }
+  ],
+  "answerA": "OK",
+  "answerB": "OK",
+  "newLeader": {
+    "pid": 86016,
+    "pgid": 86016,
+    "ppid": 85307,
+    "args": "/usr/bin/node -r <RUNTIME_ROOT>/bin/no-execve.cjs /usr/lib/node_modules/@openai/codex/bin/codex.js app-server -c agents.enabled=false"
+  },
+  "newNative": {
+    "pid": 86023,
+    "pgid": 86016,
+    "ppid": 86016,
+    "args": "/usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server -c agents.enabled=false"
+  },
+  "wrapperExitLine": "[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd=\"<RUNTIME_ROOT>/shared-workspace\" pid=86016 code=null signal=SIGKILL holders=2 cause=\"Codex app server process closed unexpectedly (SIGKILL).\"",
+  "answerA2": "OK",
+  "answerB2": "OK",
+  "thirdLeader": {
+    "pid": 86381,
+    "pgid": 86381,
+    "ppid": 85307,
+    "args": "/usr/bin/node -r <RUNTIME_ROOT>/bin/no-execve.cjs /usr/lib/node_modules/@openai/codex/bin/codex.js app-server -c agents.enabled=false"
+  },
+  "managerLines": [
+    "[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd=\"<RUNTIME_ROOT>/shared-workspace\" pid=85574 code=null signal=SIGKILL holders=2 cause=\"Codex app server process closed unexpectedly (SIGKILL).\"",
+    "[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd=\"<RUNTIME_ROOT>/shared-workspace\" pid=86016 code=null signal=SIGKILL holders=2 cause=\"Codex app server process closed unexpectedly (SIGKILL).\""
+  ]
+}

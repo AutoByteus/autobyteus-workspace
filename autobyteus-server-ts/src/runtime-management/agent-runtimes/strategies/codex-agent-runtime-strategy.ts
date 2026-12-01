@@ -66,15 +66,11 @@ export const createCodexAgentRuntimeStrategy = (dependencies: Readonly<{
       client.request<unknown>("account/rateLimits/read", {}))),
   /**
    * A lease taken without `acquire()`: the app-server generation for `cwd` stays open while the steps' own leases come
-   * and go, and closes when the hold is released. Null when that generation is closing now (`beginAcquire` refuses).
+   * and go, and closes when the hold is released.
    */
   holdClient(cwd) {
-    try {
-      const lease = dependencies.codexClientManager.beginAcquire(cwd);
-      return { release: () => lease.release() };
-    } catch {
-      return null;
-    }
+    const lease = dependencies.codexClientManager.beginAcquire(cwd);
+    return { release: () => lease.release() };
   },
   updateArgv: (executable) => [executable, "update"],
   signInArgv: (executable) => [executable, "login"],

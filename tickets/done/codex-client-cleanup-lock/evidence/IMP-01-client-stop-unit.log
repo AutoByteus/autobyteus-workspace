@@ -1,0 +1,24 @@
+# IMP-01
+# Command: pnpm exec vitest run tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts --reporter=verbose
+# Commit: 17515c52ea
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:13:25Z
+
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > spawns in its own process group on POSIX and remembers its pid 3ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > stops gracefully: stdin EOF and SIGTERM to the group; resolves once the process exited and its group is empty 2ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > tells its close listeners of the intentional close when the stdio closes after the exit was proven 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > forces SIGKILL to the group after 2 s and keeps waiting for the group to empty 2ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > rejects at 5 s naming the pid, and a later close repeats the stop on the same process without a relaunch 3ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > rejects when the forced signal fails 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > AR-005 (i): stops the remembered group although the spawned process already exited on its own 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > AR-005 (ii): once gone, it never reads or signals the group again, even when that group id is in use again 0ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > is gone without signalling when the spawn produced no process 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > fails the close loudly when the group's state cannot be read 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > on Windows > spawns without a process group, stops with stdin EOF, and ends the tree with taskkill after 2 s 2ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient stop (autobyteus-43) > on Windows > does not run taskkill once the spawned process exited (its pid may be reused); gone needs its stdio closed too 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient spawn diagnostics > preserves the pre-ticket external Codex environment and real home selection 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient spawn diagnostics > uses an explicitly supplied Codex environment without applying the governed-launcher policy 0ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient spawn diagnostics > includes descriptor pressure and runtime context for EBADF failures 1ms
+✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts > CodexAppServerClient spawn diagnostics > keeps non-descriptor spawn errors distinguishable 0ms
+Test Files  1 passed (1)
+Tests  16 passed (16)

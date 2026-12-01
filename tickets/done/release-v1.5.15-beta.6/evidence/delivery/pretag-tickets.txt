@@ -1,0 +1,37 @@
+# release contents since v1.5.15-beta.5, at e11a7373a2, 2026-12-01T09:07:40Z
+## commits: 32
+## first-parent merges
+d8df477ad6 Merge org-view-live-684: an Org started from its own view keeps a working composer: the pending-send registry of the Org contexts store is tracked, so Stop works while a member runs and Send comes back after its turn, also when a
+08dae358b0 merge(followups-685 Round A): load-safe and order-correct remote, highlighting and runtime-switch tests (autobyteus-685)
+585526d725 merge(response-blocks-681): one agent response is one block, live and after a load, on desktop and phone, in agent, Team and Org runs (autobyteus-681)
+## all first-parent commits
+e11a7373a2 docs(delivery): record org-view-live-684 finalization on personal, no release (autobyteus-684, DR-001)
+d8df477ad6 Merge org-view-live-684: an Org started from its own view keeps a working composer: the pending-send registry of the Org contexts store is tracked, s
+88cdace762 docs(followups-685): record the Round A finalization (autobyteus-685)
+a7ebb6042d docs(followups-685): delivery round DR-001 for Round A: docs sync, delivery artifacts (autobyteus-685)
+9f39fa40e3 docs(testing): assert the product's order and wait for what an assertion reads (autobyteus-685 Round A)
+08dae358b0 merge(followups-685 Round A): load-safe and order-correct remote, highlighting and runtime-switch tests (autobyteus-685)
+b835c56f5c docs(response-blocks-681): record the finalization (autobyteus-681)
+585526d725 merge(response-blocks-681): one agent response is one block, live and after a load, on desktop and phone, in agent, Team and Org runs (autobyteus-681
+5e184a6e86 docs(release): record the v1.5.15-beta.5 release: published state, report, notes and follow-ups (autobyteus-686, DR-001)
+## files changed outside tickets/ since beta.5
+  15 autobyteus-web/services
+   3 autobyteus-web/tests
+   2 autobyteus-web/docs
+   2 autobyteus-server-ts/tests
+   1 autobyteus-web/utils
+   1 autobyteus-web/types
+   1 autobyteus-web/stores
+   1 autobyteus-server-ts/src
+   1 TESTING.md/
+## release-relevant paths
+autobyteus-server-ts/src/app-data-migrations:        0 files
+autobyteus-server-ts/prisma:        0 files
+.github/workflows:        0 files
+autobyteus-server-ts/docker:        0 files
+scripts:        0 files
+RELEASE.md:        0 files
+TESTING.md:        1 files
+autobyteus-server-ts/src/extensions:        0 files
+autobyteus-ios:        0 files
+autobyteus-android:        0 files

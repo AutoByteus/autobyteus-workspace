@@ -1,0 +1,19 @@
+# IMP-03
+# Command: pnpm exec vitest run tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts --reporter=verbose
+# Commit: 17515c52ea
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:13:29Z
+
+✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts > available agent runtimes: concurrent reads and the Codex client (CR-004, AC-013) > one read starts the home-folder app-server once and closes it once, after the answer 76ms
+✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts > available agent runtimes: concurrent reads and the Codex client (CR-004, AC-013) > concurrent callers share one read: every caller gets Codex models and limits 19ms
+✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts > available agent runtimes: concurrent reads and the Codex client (CR-004, AC-013) > back-to-back reads never meet the previous read's closing app-server 21ms
+✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts > available agent runtimes: concurrent reads and the Codex client (CR-004, AC-013) > the answer arrives before a slow release finishes; a read during the release gets that answer 53ms
+✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts > available agent runtimes: concurrent reads and the Codex client (CR-004, AC-013) > Codex holdClient is a lease without acquire; a hold during a close holds the successor and the read goes on 1ms
+✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts > CodexThreadManager after its app-server process died (REQ-005) > finishes the run's cleanup on the process's exit, although its last input's outcome is unknown, and restarts it 56ms
+✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts > CodexThreadManager after its app-server process died (REQ-005) > retries a failed leftover cleanup when the run next starts, once the process is gone 56ms
+✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts > CodexThreadManager after its app-server process died (REQ-005) > refuses with the cleanup's cause while the leftover cleanup still fails, and tries again on the next start 56ms
+✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts > CodexThreadManager after its app-server process died (REQ-005) > keeps refusing a run whose preparation is still live 1ms
+Test Files  2 passed (2)
+Tests  9 passed (9)
+
+# Against the base release scope and thread manager (b835c56f5c): 3 failed | 1 passed (the live-preparation refusal is preserved behavior).
