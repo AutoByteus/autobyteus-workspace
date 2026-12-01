@@ -127,7 +127,7 @@ describe("available agent runtimes: concurrent reads and the Codex client (CR-00
     expect(strategy.holdClient).toHaveBeenCalledTimes(2);
   });
 
-  it("Codex holdClient is a lease without acquire; a closing generation gives no hold and the read goes on", async () => {
+  it("Codex holdClient is a lease without acquire; a hold during a close holds the successor and the read goes on", async () => {
     const release = vi.fn(async () => undefined);
     const acquire = vi.fn();
     const beginAcquire = vi.fn(() => ({ acquire, release }));
@@ -135,11 +135,32 @@ describe("available agent runtimes: concurrent reads and the Codex client (CR-00
     const hold = strategy.holdClient!("/home/test");
     expect(beginAcquire).toHaveBeenCalledExactlyOnceWith("/home/test");
     expect(acquire).not.toHaveBeenCalled();
-    await hold!.release();
+    await hold.release();
     expect(release).toHaveBeenCalledOnce();
-    const closing = createCodexAgentRuntimeStrategy({ codexClientManager: {
-      beginAcquire: () => { throw new Error("Codex client generation for '/home/test' has unresolved cleanup."); },
-    } as never });
-    expect(closing.holdClient!("/home/test")).toBeNull();
+
+    let finishClose!: () => void;
+    const clients: CodexAppServerClient[] = [];
+    const manager = new CodexAppServerClientManager({ createClient: () => {
+      let gone = false;
+      const client = {
+        start: async () => undefined, request: async () => ({}), notify: () => undefined, onClose: () => () => undefined,
+        close: vi.fn(() => gone ? Promise.resolve() : new Promise<void>((done) => { finishClose = () => { gone = true; done(); }; })),
+        get isGone() { return gone; }, processId: 900 + clients.length, exitStatus: null,
+      } as unknown as CodexAppServerClient;
+      clients.push(client);
+      return client;
+    } });
+    const run = manager.beginAcquire("/home/test"); await run.acquire();
+    const closing = run.release(); // the generation is closing now
+    const held = createCodexAgentRuntimeStrategy({ codexClientManager: manager }).holdClient!("/home/test");
+    const read = manager.beginAcquire("/home/test");
+    const reading = read.acquire();
+    finishClose(); await closing;
+    expect(await reading).toBe(clients[1]); // the hold and the read share the successor generation
+    await read.release();
+    expect(clients[1]!.close).not.toHaveBeenCalled(); // the hold keeps the successor open
+    const releasingHold = held.release();
+    finishClose(); await releasingHold;
+    expect(clients[1]!.close).toHaveBeenCalledOnce();
   });
 });

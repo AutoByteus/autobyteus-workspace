@@ -1,0 +1,6 @@
+# AE-08 TR-002 check: a foreign 'sleep 127' outside the suite's folder survives the suite — 2026-12-01T09:20:25Z
+$ (cd /tmp && sleep 127 &); env -i … RUN_CODEX_E2E=1 pnpm exec vitest run tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts --no-watch -t LP-03
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts (3 tests | 2 skipped) 94456ms
+       ✓ LP-03: the app-server dies while B's input is unanswered: both runs answer again, B after a resume (REQ-005, AC-007, AC-008)  17720ms
+      Tests  1 passed | 2 skipped (3)
+foreign sleep (cwd /tmp) alive after the suite's teardown: yes (pid shown in the run; then ended by me)

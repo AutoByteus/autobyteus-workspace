@@ -1,0 +1,394 @@
+{
+  "startedAt": "2026-12-01T07:03:28.619Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 58817,
+      "nodeId": "srv_B1l_uVAqxpADl0kfDriFMUws5N8X_FOS",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 58816,
+      "nodeId": "srv_EBQBLxHCxQRtAaSzSUdD-ATiY27oJ7cO",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_568dc479ea5841bd8d9a95fad151387e",
+    "writerRun": "release_notes_writer_65eaaba8052f40b89bc1a3117a005167",
+    "squadRun": "docs_review_team_9c0e0d700d5b48a19f15d868f6c67f1e",
+    "reviewer": "release_notes_writer_9c88be2053fc472b8c1dc20ad2d1eb0d",
+    "memberDelegated": "fact_checker_5dff31d77a2b4f808cab890e2d5977f9",
+    "remoteAgentRun": "publisher_16b6e5d0582748f8be975fd5619a6298",
+    "remoteTeamRun": "studio_team_310309cb65404adaab8ef739bc183049",
+    "plain": [
+      "fact_checker_df8da33659444548b6f02e4691b69a97",
+      "fact_checker_7a988740e4764c8b8d4b78c55dc47322",
+      "fact_checker_f0929b98b13e459ebf60a197cbd8b81e"
+    ],
+    "org": "delivery_org_a8941110291c435f9c65d6661a13b724",
+    "orgPlanner": "release_notes_writer_307520d2435a4e91b9fd61fa75e16296",
+    "reviewOrg": "review_org_8c01c5f7dac047b3b24d337d50f15170",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_52a3b1d40f25448eb672e9ed0cdad1ba",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_1a9ce00eb77f4aa9aec8f0a695a4b5b3",
+    "deliveryLead": "fact_checker_89e42873a5454730ad2817933ceb8906",
+    "deliveryMate": "release_notes_writer_29217cf57be643fdaf136f7779fb9f77",
+    "leadDelegated": "changelog_helper_d544ef80fbad40b89566c28cf7959202",
+    "approver": "approver_08f185a26a1d4c43a1f0a57c7f410f22",
+    "taskA": "launch-b78965-1",
+    "taskB": "launch-b78965-2"
+  },
+  "cases": {
+    "MSP-08": {
+      "result": "Pass",
+      "seconds": 13.5,
+      "items": [
+        [
+          "mobile-run-menu-artifacts",
+          "Artifacts"
+        ],
+        [
+          "mobile-run-menu-files",
+          "Files"
+        ],
+        [
+          "mobile-run-menu-messages",
+          "Messages"
+        ],
+        [
+          "mobile-run-menu-activity",
+          "Activity"
+        ],
+        [
+          "mobile-run-menu-settings",
+          "Settings"
+        ]
+      ],
+      "artifacts": {
+        "direct": 1,
+        "list": 0,
+        "title": "Artifacts",
+        "text": true
+      },
+      "filesTop": [
+        "docs",
+        "src",
+        "notes.md",
+        "README.md"
+      ],
+      "filters": 0,
+      "pathLine": "workspace docs",
+      "attach": 0,
+      "searchRows": [
+        "app.ts src/app.ts"
+      ],
+      "messages": [
+        "To mate Dec 1, 07:03 AM Read the guide first. Marker TEAM-NOTE. guide.md"
+      ],
+      "referenceText": true,
+      "activity": [
+        "generate_image fixture image"
+      ],
+      "plainItems": [
+        "Artifacts",
+        "Files",
+        "Messages",
+        "Activity",
+        "Settings"
+      ],
+      "plainFirst": 50,
+      "plainMoreShown": true,
+      "plainRows": [
+        {
+          "text": "To publisherbeta-nodeDec 1, 07:04 AMPEER-NOTE-565 to beta.",
+          "chip": "beta-node"
+        },
+        {
+          "text": "From fact checkerDec 1, 07:04 AMPLAIN-NOTE-565 from a local run.",
+          "chip": null
+        }
+      ],
+      "rowCount": 57,
+      "toPeer": "{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"{\\\\\\\"accepted\\\\\\\":true,\\\\\\\"code\\\\\\\":\\\\\\\"DELIVERED\\\\\\\",\\\\\\\"message\\\\\\\":\\\\\\\"Delivered message to publisher_16b6e5d0582748f8be975fd5619a6298 on node \\\\\\\\\\\\\\\"beta-node\\\\\\\\\\\\\\\".\\\\\\\",\\\\\\\"target_agent_run_id\\\\\\\":\\\\\\\"publisher_16b6e5d0582748f8be975fd5619a6298\\\\\\\"}\\\"}],\\\"structuredContent\\\":{\\\"accepted\\\":true,\\\"code\\\":\\\"DELIVERED\\\",\\\"message\\\":\\\"Delivered message to publisher_16b6e5d0582748f8be975fd5619a6298 on node \\\\\\\"beta-node\\\\\\\".\\\",\\\"target_agent_run_id\\\":\\\"publisher_16b6e5d0582748f8be975fd5619a6298\\\"}}\",\"media\":null,\"ts\":1796108651.134}]",
+      "artifactsEmpty": "No Artifacts yet Generated or edited files for this run will appear here as they become available.",
+      "activityEmpty": "No activity yet",
+      "remoteArtifacts": "The files this run wrote are on beta-node. Open it in that node's window to see them.",
+      "remoteFiles": "The files of this run are on beta-node. Open it in that node's window to see them."
+    },
+    "MSP-103": {
+      "result": "Pass",
+      "seconds": 11.6,
+      "team": "delivery_team_bb3ed58f039b435f897d7abe0e2af8da",
+      "lead": "fact_checker_8eb321b9c9d04289863c7ef7f2550b87",
+      "mate": "release_notes_writer_188a7f29f5b84027881cdabe63eba67c",
+      "phoneLive": {
+        "status": "interrupted",
+        "word": "Stopped"
+      },
+      "deskCard": {
+        "name": "run_command",
+        "summary": "sleep 600 # HOLD_TURN",
+        "stopped": true,
+        "error": false
+      },
+      "deskActivity": [
+        {
+          "name": "run_command",
+          "chip": "Stopped",
+          "note": "Tool execution interrupted.",
+          "error": false
+        }
+      ],
+      "phoneReadBack": {
+        "status": "interrupted",
+        "word": "Stopped"
+      },
+      "readBackDetail": {
+        "note": "Tool execution interrupted.",
+        "error": false
+      },
+      "stored": [
+        "interrupted"
+      ],
+      "conflicts": [],
+      "deskErrors": []
+    },
+    "MSP-70": {
+      "result": "Pass",
+      "seconds": 17.8,
+      "taskAgent": "changelog_helper_05afa173d47c4286931b811014055c6f",
+      "taskTeam": "delivery_team_94ba4be661594766a08796dbd3bb45e2",
+      "agentEntries": [
+        "artifacts",
+        "files",
+        "messages",
+        "activity",
+        "settings"
+      ],
+      "agentStop": {
+        "live": {
+          "open": true,
+          "subject": "changelog helperIdle",
+          "status": "Idle",
+          "runtime": "Antigravity CLI",
+          "model": "Gemini test",
+          "rows": true,
+          "runtimeDisabled": true,
+          "save": true,
+          "saveDisabled": true,
+          "stop": true,
+          "remote": null,
+          "error": null
+        },
+        "stopped": {
+          "open": true,
+          "subject": "changelog helperStopped",
+          "status": "Stopped",
+          "runtime": "Antigravity CLI",
+          "model": "Gemini test",
+          "rows": true,
+          "runtimeDisabled": false,
+          "save": true,
+          "saveDisabled": true,
+          "stop": false,
+          "remote": null,
+          "error": null
+        }
+      },
+      "orgAfterAgentStop": true,
+      "agentSaved": {
+        "chosen": {
+          "open": true,
+          "subject": "changelog helperStopped",
+          "status": "Stopped",
+          "runtime": "Grok Build",
+          "model": "Grok 4.7",
+          "rows": true,
+          "runtimeDisabled": false,
+          "save": true,
+          "saveDisabled": false,
+          "stop": false,
+          "remote": null,
+          "error": null
+        },
+        "back": true
+      },
+      "afterAgent": {
+        "org": {
+          "isActive": true,
+          "members": {
+            "/planner": {
+              "agentRunId": "release_notes_writer_b575d2b9c66342938105fd00d1e330f3",
+              "runtimeKind": "antigravity_cli",
+              "model": "gemini-3.8-flash-low"
+            },
+            "/squad/reviewer": {
+              "agentRunId": "release_notes_writer_b24a3e12fa434e1289f6df1dc97b2560",
+              "runtimeKind": "antigravity_cli",
+              "model": "gemini-3.8-flash-low"
+            },
+            "/squad/editor": {
+              "agentRunId": "fact_checker_b2e78aafbb2d42b2820263fcfc5a65d9",
+              "runtimeKind": "antigravity_cli",
+              "model": "gemini-3.8-flash-low"
+            }
+          }
+        },
+        "agent": {
+          "isActive": false,
+          "runtimeKind": "grok_build",
+          "model": "grok-4.7"
+        }
+      },
+      "memberEntries": [
+        "artifacts",
+        "files",
+        "messages",
+        "activity",
+        "settings"
+      ],
+      "memberStop": {
+        "live": {
+          "open": true,
+          "subject": "leadIdle",
+          "status": "Idle",
+          "runtime": "Antigravity CLI",
+          "model": "Gemini test",
+          "rows": true,
+          "runtimeDisabled": true,
+          "save": true,
+          "saveDisabled": true,
+          "stop": true,
+          "remote": null,
+          "error": null
+        },
+        "stopped": {
+          "open": true,
+          "subject": "leadStopped",
+          "status": "Stopped",
+          "runtime": "Antigravity CLI",
+          "model": "Gemini test",
+          "rows": true,
+          "runtimeDisabled": false,
+          "save": true,
+          "saveDisabled": true,
+          "stop": false,
+          "remote": null,
+          "error": null
+        }
+      },
+      "orgAfterTeamStop": true,
+      "memberSaved": {
+        "chosen": {
+          "open": true,
+          "subject": "leadStopped",
+          "status": "Stopped",
+          "runtime": "Grok Build",
+          "model": "Grok 4.7",
+          "rows": true,
+          "runtimeDisabled": false,
+          "save": true,
+          "saveDisabled": false,
+          "stop": false,
+          "remote": null,
+          "error": null
+        },
+        "back": true
+      },
+      "before": {
+        "org": {
+          "/planner": {
+            "agentRunId": "release_notes_writer_b575d2b9c66342938105fd00d1e330f3",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          },
+          "/squad/reviewer": {
+            "agentRunId": "release_notes_writer_b24a3e12fa434e1289f6df1dc97b2560",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          },
+          "/squad/editor": {
+            "agentRunId": "fact_checker_b2e78aafbb2d42b2820263fcfc5a65d9",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          }
+        },
+        "team": {
+          "/lead": {
+            "agentRunId": "fact_checker_ccaeebc47b244979ba18acf5f530e5e1",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          },
+          "/mate": {
+            "agentRunId": "release_notes_writer_40833ff24f0d4350912aa6cd7ef20a27",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          }
+        }
+      },
+      "after": {
+        "org": {
+          "/planner": {
+            "agentRunId": "release_notes_writer_b575d2b9c66342938105fd00d1e330f3",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          },
+          "/squad/reviewer": {
+            "agentRunId": "release_notes_writer_b24a3e12fa434e1289f6df1dc97b2560",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          },
+          "/squad/editor": {
+            "agentRunId": "fact_checker_b2e78aafbb2d42b2820263fcfc5a65d9",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          }
+        },
+        "team": {
+          "/lead": {
+            "agentRunId": "fact_checker_ccaeebc47b244979ba18acf5f530e5e1",
+            "runtimeKind": "grok_build",
+            "model": "grok-4.7"
+          },
+          "/mate": {
+            "agentRunId": "release_notes_writer_40833ff24f0d4350912aa6cd7ef20a27",
+            "runtimeKind": "antigravity_cli",
+            "model": "gemini-3.8-flash-low"
+          }
+        }
+      }
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-08": "Pass",
+      "MSP-103": "Pass",
+      "MSP-70": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-01T07:04:49.714Z"
+}

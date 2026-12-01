@@ -668,3 +668,39 @@ describe('Org strict candidate and terminal boundaries', () => {
     } finally { vi.useRealTimers() }
   })
 })
+
+describe('autobyteus-684: an Org member\'s composer after an in-band snapshot during its pending send', () => {
+  it('is read-only while the send is pending and comes back on its ack: Stop while running, Send when idle', async () => {
+    const { active, context } = await open('agent-director')
+    const primary = () => wrapper!.find('button[aria-label="Stop generation"], button[aria-label="Send message"]')
+    await wrapper!.find('textarea').setValue('start the Org')
+    await wrapper!.find('button[title="Send message"]').trigger('click')
+    await flushPromises()
+    expect(socket.sent).toHaveLength(1)
+    expect(active.activeWorkspaceTarget?.access).toBe('read_only')
+
+    // A fresh Org's first message starts its unit: the stream sends a new snapshot before the send's ack (dc9df13941).
+    const view = taskBearingView()
+    socket.emit({ type: 'ROOT_EXECUTION_VIEW_SNAPSHOT', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } })
+    await vi.waitFor(() => expect(useAgentOrgContextsStore().contextFor('org-run')?.phase).toBe('live'))
+    sequence = view.base_change_sequence
+    treeSnapshot(view.base_change_sequence)
+    await flushPromises()
+    expect(active.activeWorkspaceTarget?.access).toBe('read_only')
+    expect(context.submissionPending).toBe(true)
+
+    echo(); ack(); status('running')
+    await flushPromises()
+    expect(context.submissionPending).toBe(false)
+    expect(active.activeWorkspaceTarget?.access).toBe('live')
+    expect(primary().attributes('aria-label')).toBe('Stop generation')
+    expect(primary().attributes('disabled')).toBeUndefined()
+
+    status('idle')
+    await flushPromises()
+    await wrapper!.find('textarea').setValue('next message')
+    expect(primary().attributes('aria-label')).toBe('Send message')
+    expect(primary().attributes('disabled')).toBeUndefined()
+    expect(useAgentOrgContextsStore().errorFor('org-run')).toBeNull()
+  })
+})

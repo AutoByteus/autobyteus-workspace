@@ -1,0 +1,7 @@
+### language-detector: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run utils/highlighting/__tests__/languageDetector.spec.ts
+load at start: 8:22  up 9 days, 18:40, 9 users, load averages: 70.55 52.51 91.27
+ ✓ utils/highlighting/__tests__/languageDetector.spec.ts (38 tests) 3447ms
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Duration  4.42s (transform 2.30s, setup 97ms, collect 108ms, tests 3.45s, environment 445ms, prepare 67ms)
+exit 0

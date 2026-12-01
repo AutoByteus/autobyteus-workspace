@@ -1,0 +1,7 @@
+
+> autobyteus@1.5.15-beta.5 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-684-1 --output-dir=/tmp/api684/d1
+
+[mobile-shell] MSP-684-1 …
+[mobile-shell] MSP-684-1 Pass
+mobile-shell probe: Pass

@@ -1,0 +1,20 @@
+9.20s app-server pid 17962
+9.40s thread 01a2305b-aeb6-7101-be92-5191e9312c23
+27.86s command started: "/bin/bash -lc '(sleep 600 &) ; sleep 90'"
+30.86s children before close:
+17962 17955 17954 root          30      |               \_ /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server
+18104 17962 18104 root           4      |               |   \_ /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex-code-mode-host --listen grpc+stdio://
+18118 17962 18118 root           3      |               |   \_ sleep 90
+17761     1 17761 vncuser       73 sleep infinity
+18120     1 18118 root           3 sleep 600
+17761 sleep infinity
+18118 sleep 90
+18120 sleep 600
+
+[2m2026-12-01T06:47:46.495669Z[0m [31mERROR[0m [2mcodex_core::session[0m[2m:[0m failed to record rollout items: thread 01a2305b-aeb6-7101-be92-5191e9312c23 not found
+31.20s onClose null
+31.20s close() resolved after 322 ms
+31.20s app-server alive? no
+31.20s leftover sleeps:
+17761 sleep infinity
+

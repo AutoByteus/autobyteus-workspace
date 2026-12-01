@@ -1,0 +1,79 @@
+{
+  "startedAt": "2026-12-01T07:11:40.100Z",
+  "result": "Fail",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 61939,
+      "nodeId": "srv_mn0tkb_53dPYGpe6JZ_8mVdtAWugPXpW",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 61938,
+      "nodeId": "srv_tBJ0WYVaAA6_NjjYHJVTFrqTXYUC_X6Z",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_64195a8ded514601abc10bccb4e85fb3",
+    "writerRun": "release_notes_writer_919b6c6772d8401f92df7832c8a6e285",
+    "squadRun": "docs_review_team_92c2b523b8bd4891bdee150cfced4dcb",
+    "reviewer": "release_notes_writer_2bc7fdd083bb4c34a72a8d6cec6d3fb8",
+    "memberDelegated": "fact_checker_ed1f1167de4a420d84d1cf3aa7430dd5",
+    "remoteAgentRun": "publisher_29a5e83af5cd4449bca714b004fd48d0",
+    "remoteTeamRun": "studio_team_96f1063d02f741c08119ae593845f216",
+    "plain": [
+      "fact_checker_009980dcfe5b4df08b3253a99137bbb5",
+      "fact_checker_55e6bcbf0ea64cb78c4c64e9fab413c9",
+      "fact_checker_4cee71a74470420fa1e41c7ed36adda6"
+    ],
+    "org": "delivery_org_5e3a82c492a24e44a96312ffbcd3f35c",
+    "orgPlanner": "release_notes_writer_3c4f700ad7744d459982e1e6b5075d7c",
+    "reviewOrg": "review_org_ae2121b62a064bab9ab02b0767400ae6",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_ba0fab35045e41e39c7e30ef9da50c66",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_5e13e86b71c44ee3bef549eda306924a",
+    "deliveryLead": "fact_checker_5b88658d8362499492b01715a8f15c48",
+    "deliveryMate": "release_notes_writer_a70a94c12ce04489af0121082404eb2d",
+    "leadDelegated": "changelog_helper_c5b0af23ade443c5bf29124b246afd13",
+    "approver": "approver_4f2e069bf4234c1fa717c3fdf830f277",
+    "taskA": "launch-46741d-1",
+    "taskB": "launch-46741d-2"
+  },
+  "cases": {
+    "TMP-684-D": {
+      "result": "Fail",
+      "seconds": 65.1,
+      "error": "Timed out waiting for Stop offered and enabled while the member runs",
+      "details": null
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "TMP-684-D": "Fail"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-01T07:13:22.557Z"
+}
