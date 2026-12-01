@@ -1,0 +1,35 @@
+# IMP-03
+# command: cd autobyteus-web && NUXT_TEST=true pnpm exec vitest run components/applications utils/application stores/__tests__/applicationStore.spec.ts pages scripts/__tests__/mobileBuildChecks.spec.ts --no-watch
+# commit: cd18cbb897
+# environment: Linux aarch64, Node v22.23.5, root
+# date: 2026-12-01T20:53:31Z
+
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 943ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  932ms
+ ✓ components/applications/__tests__/ApplicationImmersiveControlPanel.spec.ts (5 tests) 53ms
+ ✓ stores/__tests__/applicationStore.spec.ts (8 tests) 126ms
+ ✓ components/applications/setup/__tests__/ApplicationConfigurationSection.spec.ts (6 tests) 80ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.spec.ts (4 tests) 93ms
+ ✓ components/applications/__tests__/ApplicationShell.spec.ts (3 tests) 527ms
+   ✓ ApplicationShell > shows the setup-first route, hides technical details by default, and does not auto-launch on initial load  510ms
+ ✓ pages/__tests__/memory.spec.ts (16 tests) 199ms
+ ✓ pages/__tests__/org-definition-navigation.spec.ts (3 tests) 177ms
+ ✓ pages/__tests__/settings.spec.ts (26 tests) 191ms
+ ✓ pages/__tests__/chat.spec.ts (13 tests) 85ms
+ ✓ components/applications/setup/__tests__/ApplicationTeamLaunchProfileEditor.spec.ts (4 tests) 48ms
+ ✓ components/applications/__tests__/ApplicationSurface.spec.ts (6 tests) 41ms
+ ✓ components/applications/setup/__tests__/ApplicationAgentLaunchProfileEditor.spec.ts (6 tests) 35ms
+ ✓ components/applications/__tests__/ApplicationLaunchSetupPanel.configuration.spec.ts (3 tests) 33ms
+ ✓ pages/__tests__/mobile-root-shell.spec.ts (2 tests) 28ms
+ ✓ pages/__tests__/skills.spec.ts (1 test) 26ms
+ ✓ components/applications/__tests__/ApplicationIframeHost.spec.ts (2 tests) 17ms
+ ✓ pages/__tests__/workspace-chat-redirect.spec.ts (3 tests) 17ms
+ ✓ pages/__tests__/mobile-root.spec.ts (2 tests) 12ms
+ ✓ components/applications/__tests__/ApplicationCard.spec.ts (1 test) 8ms
+ ✓ services/eventMonitor/__tests__/eventMonitorActiveTracePageService.spec.ts (3 tests) 4ms
+ ✓ utils/application/__tests__/applicationSetupGate.spec.ts (6 tests) 4ms
+ ✓ pages/__tests__/nodes.spec.ts (1 test) 9ms
+ ✓ utils/application/__tests__/applicationAssetUrl.spec.ts (3 tests) 3ms
+ ✓ utils/application/__tests__/applicationHostTransport.spec.ts (2 tests) 3ms
+ Test Files  25 passed (25)
+      Tests  137 passed (137)
