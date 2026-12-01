@@ -6,9 +6,10 @@ import { configureModelBlockedReading } from "../agent-execution/backends/shared
 import { AgentRunEventType } from "../agent-execution/domain/agent-run-event.js";
 import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../agent-execution/domain/system-task-notification-senders.js";
 import { AgentRunManager } from "../agent-execution/services/agent-run-manager.js";
+import { publishRunNotice } from "../agent-execution/services/run-notice-publication.js";
 import { findAvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 import type { NodeRuntimesReading } from "../available-agent-runtimes/available-agent-runtimes-report.js";
-import { readUsageLimitSwitchEnabled } from "../model-routing/model-routing-settings.js";
+import { readModelRoutingEnabled } from "../model-routing/model-routing-settings.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { findModelRouting } from "../model-routing/services/model-routing-binding.js";
 import { SwitchRecordLog, switchRecordLogDir } from "../model-routing/stores/switch-record-log.js";
@@ -74,9 +75,9 @@ const nextIdle = (agentRunId: string): Promise<boolean> => new Promise((resolve)
 /**
  * The run event hub (autobyteus-646 C-1) for the studio server, in two steps. `composeRunEvents`, before the run
  * supervisor: the hub and its log, the exhaustion view (loaded from the log, then kept current, listening first), and the
- * usage-limit detector for the platform notice fan-out. `startSwitching`, once the roots and Model Routing are composed:
- * the switch listener with its chooser, switcher and switch records. Nothing is replayed: an event before a listener
- * subscribes is in the log only.
+ * usage-limit detector for the platform notice fan-out (it publishes only while Model Routing is on). `startSwitching`,
+ * once the roots and Model Routing are composed: the switch listener with its chooser, switcher and switch records.
+ * Nothing is replayed: an event before a listener subscribes is in the log only.
  */
 export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) => {
   const eventLog = new RunEventLog({ appDataDir: input.appDataDir });
@@ -86,7 +87,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   const exhaustion = new RuntimeExhaustionView({ log: eventLog });
   await exhaustion.load().catch((error: unknown) => console.warn(`Run events: the usage limits in force could not be read: ${String(error)}`));
   const unsubscribeExhaustion = hub.subscribe("usage_limit_reached", (event) => exhaustion.record(event));
-  // R-2: delegation's launch check reads exhaustion always.
+  // R-2: delegation's launch check reads exhaustion while Model Routing is on for the delegation (autobyteus-675 W5).
   const exhaustionBinding = configureRuntimeExhaustion(exhaustion);
   // R-16: the backends without a usage-limit signal classify by their runtime's limits read after a terminal error.
   const blockedReadingBinding = configureModelBlockedReading({ isModelBlocked: async (runtimeKind, llmModelIdentifier) => {
@@ -96,6 +97,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   let historyBinding: Readonly<{ close(): void }> | null = null;
   const detector = new UsageLimitDetector({
     publish: (event) => hub.publish(event),
+    enabled: () => readModelRoutingEnabled(),
     roots: getActiveCollaborationRootDirectory(),
     runtimes: { readRuntime: (kind) => findAvailableAgentRuntimesService()?.readRuntime(kind) ?? Promise.resolve(null) },
   });
@@ -120,7 +122,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       },
     });
     const listener = new UsageLimitSwitchListener({
-      enabled: () => readUsageLimitSwitchEnabled(),
+      enabled: () => readModelRoutingEnabled(),
       describeRun: async (agentRunId) => {
         const run = AgentRunManager.getInstance().getActiveRun(agentRunId);
         if (!run) return null;
@@ -133,17 +135,13 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
         { ...action, launch: { ...action.launch, runtimeKind: action.launch.runtimeKind as RuntimeKind } }) },
       nextIdle,
       exhaustion,
-      showNotice: async (agentRunId, notice) => {
-        const run = AgentRunManager.getInstance().getActiveRun(agentRunId);
-        if (!run) return;
-        await run.publishEvent({ eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: agentRunId, statusHint: null,
-          payload: { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: notice.text, message_id: notice.messageId ?? randomUUID(),
-            ...(notice.turnId ? { turn_id: notice.turnId } : {}) } });
-      },
+      showNotice: (agentRunId, notice) => publishRunNotice(agentRunId, { senderId: USAGE_LIMIT_NOTICE_SENDER_ID, content: notice.text,
+        messageId: notice.messageId ?? randomUUID(), turnId: notice.turnId ?? null }),
       records: switchRecords,
     });
     unsubscribeSwitching = hub.subscribe("usage_limit_reached", (event) => listener.handle(event));
-    // R-2, R-17: delegation's layers after an exhausted skip (this agent's history, then the node fallback).
+    // R-2, R-17: delegation's layers after an exhausted skip (this agent's history, then the node fallback). The resolver
+    // asks only after an exhausted skip, which happens only while Model Routing is on for that delegation (autobyteus-675).
     historyBinding = configureFallbackLaunch({ fallbackLaunch: async (agentDefinitionId, withNodeFallback) => {
       const chosen = await chooser.fallbackLaunch(agentDefinitionId, withNodeFallback);
       return chosen && chosen.chosenBy !== "model_router" ? { ...chosen.launch, chosenBy: chosen.chosenBy } : null;

@@ -41,7 +41,7 @@ export class MemberExecutionContextBuilder {
     /** The root's `list_available_agents` for this member; absent in application-owned runs. */
     listAvailableAgents?: ((identity: CollaborationMemberExecutionIdentity) => Promise<readonly AvailableCollaborator[]>) | null;
     taskCapability: MemberTaskCapability;
-    /** The TeamRun hosting the Agent (a Team copy); absent for the root TeamRun's own members. */
+    /** The TeamRun hosting the Agent (a delegated Team run); absent for the root TeamRun's own members. */
     hostTeam?: MemberHostTeam | null;
   }): Promise<MemberExecutionContext> {
     const root = requireRootExecutionIdentityKind(input.teamContext.rootIdentity, "agent_team");

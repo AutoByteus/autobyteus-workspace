@@ -22,6 +22,7 @@ class UserVisualObject {
   @Field(() => String) kind!: string;
   @Field(() => String) text!: string;
   @Field(() => [EventMonitorActiveTraceAttachmentObject]) attachments!: EventMonitorActiveTraceAttachmentObject[];
+  @Field(() => String, { nullable: true }) peerOwnerNode!: string | null;
 }
 @ObjectType("EventMonitorInterAgentVisual")
 class InterAgentVisualObject {

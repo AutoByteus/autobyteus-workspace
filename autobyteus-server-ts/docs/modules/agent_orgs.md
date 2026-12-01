@@ -334,9 +334,14 @@ parent message id, origin, and committed time.
 Rejected, failed, self-targeted, cross-root, or uncommitted sends publish no
 receiver input event.
 
-The delegation work packet is the only task-system input. The shared
-`task-system-input-presentation.ts` helper marks its SYSTEM provenance, display
-content, and backend-response suppression. There are no later task
+The delegation work packet is the only task-system input. It is a SYSTEM input
+the agent reads, presented to the person as a "New task" notice (autobyteus-677):
+`buildTaskAssigneeWorkPacket` tags it `present_as_notice` from
+`system.task_delegation` with its own `message_id` and the backend-response
+suppression key, and `postAsNotice` posts it through the receiving root's own
+input path (Team and Org members through the `post_message` command with its
+post options), so the run publishes its notice once it is forwarded and memory
+records it as a notice. It is never a member input row. There are no later task
 notifications (submission, review, interruption); older conversations that
 contain them still render as history. There is no notification ledger or retry
 queue.

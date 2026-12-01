@@ -1,0 +1,18 @@
+# IMP-18 A (Iconify icons, Font Awesome guard), B (Memory page literals localized, strict audit), E (script-literal audit files): specs, guards and audits at the current head
+# command: (cd autobyteus-web && pnpm exec vitest run components/agentInput/__tests__/ContextFilePathInputArea.spec.ts components/memory localization scripts; pnpm guard:web-boundary; pnpm audit:localization-literals; pnpm icons:check); control for A's guard: the base ContextFilePathInputArea.vue restored
+# commit: a7ae203be2 (A 319233ce4d, B a21d5e8c46, E a84f2db4dd) + uncommitted M/P work in other files
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T07:53:13Z
+ Test Files  42 passed (42)
+      Tests  241 passed (241)
+## guard:web-boundary:
+[guard:web-boundary] Passed.
+## audit:localization-literals: exit 0 | [audit:localization-literals] Passed with zero unresolved findings.
+## icons:check:
+[icons] the bundle is current.
+## control A: the base file (Font Awesome <i class="fas ...">) restored, the guard must fail:
+exit 1
+[guard:web-boundary] Font Awesome class icons render blank (their webfont is not loaded); use an Iconify <Icon> from the local bundle:
+components/agentInput/ContextFilePathInputArea.vue:82: <i :class="['fas', getContextAttachmentIcon(item.type)]"></i>
+components/agentInput/ContextFilePathInputArea.vue:97: <i class="fas fa-spinner fa-spin mr-1"></i>{{ uploadProgressText(item) }}
+restored: (empty = clean)

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { StandaloneStoppedRunSelectionUpdater } from "../../../src/agent-execution/services/standalone-stopped-run-selection-updater.js";
-import { canSwitchRuntime } from "../../../src/agent-execution/services/standalone-agent-run-eligibility.js";
+import { canSwitchRuntime, stoppedRunHandOver } from "../../../src/agent-execution/services/standalone-agent-run-eligibility.js";
 import { selectionContextFor } from "../../../src/agent-execution/services/stopped-run-selection-context.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../../../src/run-history/store/agent-run-metadata-types.js";
@@ -9,6 +9,8 @@ const stopped = (overrides: Partial<AgentRunMetadata> = {}): AgentRunMetadata =>
   runId: "run-1", agentDefinitionId: "agent-1", workspaceRootPath: "/work", memoryDir: "/mem/run-1", llmModelIdentifier: "sonnet", llmConfig: null,
   autoExecuteTools: false, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, platformAgentRunId: "session-1", startedAt: "2026-10-29T09:00:00.000Z", ...overrides,
 });
+const peerStarted = (overrides: Partial<AgentRunMetadata> = {}): AgentRunMetadata =>
+  stopped({ delegatedFrom: { delegatingRun: { kind: "agent", runId: "r" }, delegatorAgentRunId: "d", nodeId: "n" }, ...overrides });
 const input = (runtimeKind: RuntimeKind, llmModelIdentifier = "gpt-5") => ({ agentRunId: "run-1", runtimeKind, llmModelIdentifier, llmConfig: null });
 
 const updater = (metadata: AgentRunMetadata, options: { active?: boolean; archived?: boolean; validation?: unknown; committed?: unknown; continuation?: "same_session" | "hand_over" } = {}) => {
@@ -26,14 +28,22 @@ const updater = (metadata: AgentRunMetadata, options: { active?: boolean; archiv
 };
 
 describe("which stopped runs may switch their agent runtime (REQ-013)", () => {
-  it("a started standalone Agent run may; a prepared run, a delegated copy, an application-owned and a system-owned run may not", () => {
+  it("a started standalone Agent run may, whoever delegated it; a prepared run, an application-owned and a system-owned run may not", () => {
     expect(canSwitchRuntime(stopped())).toBe(true);
     expect(canSwitchRuntime(stopped({ startedAt: null, preparedAt: "2026-10-29T08:00:00.000Z" }))).toBe(false);
-    // AR-016: only a run a peer started keeps its runtime; a local delegated run switches like any run (REQ-006, TC-5).
-    expect(canSwitchRuntime(stopped({ delegatedFrom: { delegatingRun: { kind: "agent", runId: "r" }, delegatorAgentRunId: "d", nodeId: "n" } }))).toBe(false);
+    // autobyteus-18 REQ-001 (CM-10): a run a peer node delegated here switches like a local delegated run and any other run.
+    expect(canSwitchRuntime(peerStarted())).toBe(true);
     expect(canSwitchRuntime(stopped({ delegatedFrom: { delegatingRun: { kind: "agent", runId: "r" }, delegatorAgentRunId: "d" } }))).toBe(true);
     expect(canSwitchRuntime(stopped({ applicationExecutionContext: { applicationId: "app" } as never }))).toBe(false);
     expect(canSwitchRuntime(stopped({ systemRunOwner: "model_router" }))).toBe(false);
+  });
+
+  it("autobyteus-18 AC-002: a started peer-started run can hand over, as a local one; only application/system-owned runs cannot", () => {
+    expect(stoppedRunHandOver(peerStarted())).toBe("available");
+    expect(stoppedRunHandOver(stopped())).toBe("available");
+    expect(stoppedRunHandOver(peerStarted({ startedAt: null, preparedAt: "2026-10-29T08:00:00.000Z" }))).toBe("no_session");
+    expect(stoppedRunHandOver(stopped({ applicationExecutionContext: { applicationId: "app" } as never }))).toBe("unavailable");
+    expect(stoppedRunHandOver(stopped({ systemRunOwner: "model_router" }))).toBe("unavailable");
   });
 });
 
@@ -79,6 +89,21 @@ describe("StandaloneStoppedRunSelectionUpdater (AC-001)", () => {
     expect(result).toMatchObject({ success: true, outcome: "UPDATED", message: "Model saved. Your next message starts a fresh session on the new model, which continues from the work journal." });
   });
 
+  it("autobyteus-18 AC-001: a stopped run a peer node delegated here saves another agent runtime as a pending switch, as a local run", async () => {
+    const { instance, validate, commitRunRuntimeSwitch } = updater(peerStarted());
+    const result = await instance.update("run-1", input(RuntimeKind.CODEX_APP_SERVER));
+    expect(validate).toHaveBeenCalledWith({
+      context: { runtimeKind: "codex_app_server", currentModelIdentifier: null, workspaceRootPath: "/work", handOver: "available" },
+      selection: { llmModelIdentifier: "gpt-5", llmConfig: null },
+    });
+    expect(commitRunRuntimeSwitch).toHaveBeenCalledWith({
+      runId: "run-1", selection: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5", llmConfig: null, continuation: "hand_over" },
+      switchId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
+    expect(result).toMatchObject({ success: true, outcome: "UPDATED",
+      message: "Agent runtime and model saved. The agent runtime changes when you send your next message." });
+  });
+
   it("a model-only edit on the run's own agent runtime validates against the stored model as before", async () => {
     const { instance, validate } = updater(stopped(), { committed: { kind: "committed", metadata: stopped({ llmModelIdentifier: "opus" }) } });
     const result = await instance.update("run-1", input(RuntimeKind.CLAUDE_AGENT_SDK, "opus"));
@@ -96,13 +121,14 @@ describe("StandaloneStoppedRunSelectionUpdater (AC-001)", () => {
 
   it.each([
     ["a prepared run", stopped({ startedAt: null, preparedAt: "2026-10-29T08:00:00.000Z" })],
-    ["a run a peer started", stopped({ delegatedFrom: { delegatingRun: { kind: "agent", runId: "r" }, delegatorAgentRunId: "d", nodeId: "n" } })],
     ["an application-owned run", stopped({ applicationExecutionContext: { applicationId: "app" } as never })],
     ["a system-owned run", stopped({ systemRunOwner: "model_router" })],
-  ])("rejects a switch for %s, changes nothing and says why", async (_name, metadata) => {
+  ])("rejects a switch for %s, changes nothing and says why (autobyteus-18 AC-006)", async (_name, metadata) => {
     const { instance, validate, commitRunRuntimeSwitch } = updater(metadata);
     const result = await instance.update("run-1", input(RuntimeKind.CODEX_APP_SERVER));
-    expect(result).toMatchObject({ success: false, outcome: "VALIDATION_FAILED", message: expect.stringContaining("cannot change its agent runtime") });
+    expect(result).toMatchObject({ success: false, outcome: "VALIDATION_FAILED",
+      message: "This run cannot change its agent runtime. Only a started Agent run that no application or system feature owns can." });
+    expect(result.message).not.toMatch(/peer/i);
     expect(result.fieldErrors).toEqual([expect.objectContaining({ path: "runtimeKind" })]);
     expect(validate).not.toHaveBeenCalled();
     expect(commitRunRuntimeSwitch).not.toHaveBeenCalled();

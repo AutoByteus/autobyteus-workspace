@@ -1,0 +1,19 @@
+# Merged state (origin/personal 393eb49593 merged into codex/small-followups-654; local merge commit, no manual resolution)
+# pnpm install --frozen-lockfile
+Done in 1.3s using pnpm v10.28.2
+exit=0
+# pnpm -C autobyteus-web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+exit=0
+# pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+exit=0
+# pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+# tests/unit/runtime-management + tests/architecture (claude-sdk-client.ts and its test were changed by both sides)
+ Test Files  50 passed (50)
+      Tests  390 passed (390)
+exit=0

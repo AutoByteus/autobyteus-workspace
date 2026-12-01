@@ -1,0 +1,6 @@
+Use the Bash tool. Exactly one command per tool call. Do not explain anything between steps.
+1) Start `sleep 3 && echo bg-one` IN THE BACKGROUND (run_in_background true).
+2) Start `sleep 45 && echo bg-two` IN THE BACKGROUND (run_in_background true).
+3) Then run these one at a time, each only after you have seen the previous one's output: `sleep 2 && echo a`, `sleep 2 && echo b`, `sleep 2 && echo c`, `sleep 2 && echo d`, `sleep 2 && echo e`, `sleep 2 && echo f`.
+4) Answer: first part done.
+Whenever you are told a background task finished, run `echo seen` once, one at a time `echo x1` and `echo x2`, then answer: noted.

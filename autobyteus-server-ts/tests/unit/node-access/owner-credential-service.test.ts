@@ -81,6 +81,27 @@ describe("OwnerCredentialService", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
+  it("654-I3 settled() resolves only after the last-seen write in progress has finished", async () => {
+    const dir = await dataDir();
+    const store = new OwnerCredentialStore({ getAppDataDir: () => dir });
+    const service = new OwnerCredentialService(store, null, () => new Date("2026-11-08T10:00:00.000Z"));
+    const issued = await service.issue("Desktop");
+    let finishWrite: () => void = () => undefined;
+    const realWrite = store.write.bind(store);
+    vi.spyOn(store, "write").mockImplementation(async (records) => {
+      await new Promise<void>((resolve) => { finishWrite = resolve; });
+      await realWrite(records);
+    });
+    await service.verify(issued.credential);
+    let settled = false;
+    const waiting = service.settled().then(() => { settled = true; });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(settled).toBe(false);
+    finishWrite();
+    await waiting;
+    expect((await service.list())[0]?.lastSeenAt).toBe("2026-11-08T10:00:00.000Z");
+  });
+
   it("DESIGN.md rule 7: a row that cannot be read is left out with a warning and kept as it is on every write", async () => {
     const dir = await dataDir();
     const file = path.join(dir, "node-access", "owner-credentials.json");

@@ -85,7 +85,7 @@ describe("Node files: one file by absolute path, read-only (autobyteus-436)", ()
 
   // autobyteus-574 D-1 (AC-005): a paired phone's player reads a node file by range, with the credential in the header;
   // the version lets it reuse what it has, and a refusal is unchanged.
-  it("a paired phone reads a node file by range: 206 with the bytes, ETag, no-cache; 304 for the same version; 401 without the credential", async () => {
+  it("a paired phone reads a node file by range: 206 with the bytes, ETag, no-cache; 304 for the same version; a same-size rewrite in the same second is a new version; 401 without the credential", async () => {
     const image = path.join(outside, "worktree", "diagram.png");
     const asPhone = { authorization: `Bearer ${phoneCredential}` };
     const ranged = await inject({ url: fileUrl(image), headers: { ...asPhone, range: "bytes=1-3" } });
@@ -95,9 +95,24 @@ describe("Node files: one file by absolute path, read-only (autobyteus-436)", ()
     expect(ranged.headers["accept-ranges"]).toBe("bytes");
     expect(ranged.headers["cache-control"]).toBe("no-cache");
     expect(ranged.headers["content-security-policy"]).toBe("sandbox allow-scripts");
+    // The version: size, modification and change times (full milliseconds) and inode (autobyteus-654 J1).
     const etag = String(ranged.headers.etag);
-    expect(etag).toMatch(/^"8-\d+"$/);
+    const stat = await fs.stat(image);
+    expect(etag).toBe(`"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-${stat.ino}"`);
     expect((await inject({ url: fileUrl(image), headers: { ...asPhone, "if-none-match": etag } })).statusCode).toBe(304);
+    // Rewritten in place with other bytes of the same size, its modification time set back to the read version's: a new
+    // version, so the phone's copy is not reused (J1: size and whole-second mtime alone gave the same ETag).
+    const original = await fs.readFile(image);
+    await fs.writeFile(image, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0b]));
+    await fs.utimes(image, stat.atime, stat.mtime);
+    try {
+      const rewritten = await inject({ url: fileUrl(image), headers: { ...asPhone, "if-none-match": etag } });
+      expect(rewritten.statusCode).toBe(200);
+      expect(rewritten.rawPayload.at(-1)).toBe(0x0b);
+      expect(String(rewritten.headers.etag)).not.toBe(etag);
+    } finally {
+      await fs.writeFile(image, original);
+    }
     expect((await inject({ url: fileUrl(image), headers: { range: "bytes=1-3" } })).statusCode).toBe(401);
   });
 

@@ -103,6 +103,12 @@ function walkDir(dirPath, collector, extensions = fileExtensions) {
 }
 
 const violations = [];
+/**
+ * autobyteus-654 A: no Font Awesome class icons. Their webfont is not loaded, so `<i class="fas …">` renders blank; the
+ * web's icons are Iconify icons from the local bundle (`<Icon icon="heroicons:…">`).
+ */
+const fontAwesomeClassPattern = /\bclass="fas?\b|\bclass="fa-|['"]fas['"]/;
+const fontAwesomeViolations = [];
 const guardScriptRelativePath = path.join('scripts', 'guard-web-boundary.mjs');
 
 for (const dir of includeDirs) {
@@ -113,6 +119,9 @@ for (const dir of includeDirs) {
       const line = lines[index];
       if (importPatterns.some((pattern) => pattern.test(line))) {
         violations.push(`${path.relative(appRoot, filePath)}:${index + 1}: ${line.trim()}`);
+      }
+      if (filePath.endsWith('.vue') && fontAwesomeClassPattern.test(line)) {
+        fontAwesomeViolations.push(`${path.relative(appRoot, filePath)}:${index + 1}: ${line.trim()}`);
       }
     }
   });
@@ -151,6 +160,13 @@ walkDir(path.join(appRoot, 'electron'), (filePath) => {
     }
   }
 });
+
+if (fontAwesomeViolations.length > 0) {
+  fail(
+    'Font Awesome class icons render blank (their webfont is not loaded); use an Iconify <Icon> from the local bundle:\n' +
+      fontAwesomeViolations.join('\n'),
+  );
+}
 
 if (violations.length > 0) {
   fail(

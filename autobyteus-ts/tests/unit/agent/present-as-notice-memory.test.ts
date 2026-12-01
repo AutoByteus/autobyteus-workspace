@@ -11,6 +11,8 @@ import { MemoryIngestInputProcessor } from '../../../src/agent/input-processor/m
 import { LLMRequestAssembler } from '../../../src/agent/llm-request-assembler.js';
 import { platformInputPrefaceMetadata } from '../../../src/agent/message/platform-input-preface-metadata.js';
 import { presentAsNoticeMetadata, readPresentAsNotice } from '../../../src/agent/message/present-as-notice-metadata.js';
+import { peerOwnerMetadata, readPeerOwnerNode } from '../../../src/agent/message/peer-owner-metadata.js';
+import { RawTraceItem } from '../../../src/memory/models/raw-trace-item.js';
 import { buildLLMUserMessage } from '../../../src/agent/message/multimodal-message-builder.js';
 import { SenderType } from '../../../src/agent/sender-type.js';
 import { BaseLLM } from '../../../src/llm/base.js';
@@ -89,5 +91,36 @@ describe('an input presented as a notice (autobyteus-646 R-10)', () => {
       ['system_task_notification', CONTINUE, SENDER, 'continue-2'],
     ]);
     expect(userEntry.content).toBe(CONTINUE);
+  });
+});
+
+describe('an input another node\'s owner wrote (autobyteus-677 REQ-003, S-5)', () => {
+  it('round-trips the tag and rejects a malformed one', () => {
+    expect(readPeerOwnerNode(peerOwnerMetadata({ nodeName: 'studio' }))).toBe('studio');
+    expect(readPeerOwnerNode({ peer_owner: { node_name: ' ' } })).toBeNull();
+    expect(readPeerOwnerNode({ peer_owner: 'studio' })).toBeNull();
+    expect(readPeerOwnerNode({})).toBeNull();
+  });
+
+  it('is one user trace naming its node (stored as peer_owner_node); the model reads it as any input', async () => {
+    const content = 'From the owner of node "studio":\n\nstatus?';
+    const message = new AgentInputUserMessage(content, SenderType.USER, null, {
+      input_origin: 'user_message', message_id: 'm-peer', dedupe_key: 'd-peer', ...peerOwnerMetadata({ nodeName: 'studio' }),
+    });
+    const { traces, userEntry } = await ingestAndAssemble(message);
+    expect(traces.map((trace) => [trace.traceType, trace.content, trace.peerOwnerNode, trace.messageId])).toEqual([
+      ['user', content, 'studio', 'm-peer'],
+    ]);
+    expect(traces[0]!.toDict()).toMatchObject({ trace_type: 'user', peer_owner_node: 'studio' });
+    expect(userEntry.content).toBe(content);
+  });
+
+  it('the person\'s own input has no peer_owner_node; a trace of another type never carries it', () => {
+    const own = new RawTraceItem({ id: 'u', ts: 1, turnId: 't', seq: 1, traceType: 'user', content: 'mine', sourceEvent: 'x' });
+    expect(own.toDict()).not.toHaveProperty('peer_owner_node');
+    const assistant = RawTraceItem.fromDict({ id: 'a', ts: 1, turn_id: 't', seq: 2, trace_type: 'assistant', content: 'ok', source_event: 'x', peer_owner_node: 'studio' });
+    expect(assistant.peerOwnerNode).toBeUndefined();
+    expect(assistant.toDict()).not.toHaveProperty('peer_owner_node');
+    expect(RawTraceItem.fromDict({ id: 'p', ts: 1, turn_id: 't', seq: 3, trace_type: 'user', content: 'c', source_event: 'x', peer_owner_node: ' studio ' }).peerOwnerNode).toBe('studio');
   });
 });

@@ -1,0 +1,5 @@
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 2:42  up 9 days, 13 hrs, 9 users, load averages: 28.56 78.26 73.60
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+exit 0

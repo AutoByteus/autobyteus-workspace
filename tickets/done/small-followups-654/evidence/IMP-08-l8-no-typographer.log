@@ -1,0 +1,13 @@
+# IMP-08 L8 typographer off: markdown specs, control with the typographer on, anchor-text comparison
+# command: (cd autobyteus-web && pnpm exec vitest run composables/__tests__ utils/__tests__/markdownHeadingAnchors.spec.ts components/conversation/segments/renderer/__tests__ components/fileExplorer)
+# commit: d5976c73e6 + uncommitted L8 change
+# environment: macOS 26.5.2, node v22.23.1, jsdom
+# date: 2026-11-30T06:44:49Z
+## markdown specs:
+ ✓ composables/__tests__/useMarkdownSegments.spec.ts > useMarkdownSegments: no typographer > renders (c) (r) (tm) +- ... -- --- and straight quotes unchanged 2ms
+ Test Files  71 passed (71)
+      Tests  585 passed (585)
+## control: the same L8 spec with typographer: true restored (expect the L8 case to fail): 1 failed | 3 passed (run during implementation)
+## anchor re-parse kept: compared old re-parse vs the heading's own inline tokens (probe during implementation):
+   SAME for links, emphasis/code, '-- "q" (c)', inline HTML, link text, unicode; DIFF for math: '# Cost $x^2$ here' old='Cost $x^2$ here' new='Cost  here'; '# Price \(a\) and \$5' old='Price (a) and $5' new='Price  and $5'
+   so the re-parse is not only for the typographer (KaTeX tokens); kept, comment corrected.

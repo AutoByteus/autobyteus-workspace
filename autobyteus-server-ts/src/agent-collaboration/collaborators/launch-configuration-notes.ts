@@ -65,7 +65,7 @@ export const launchNotesOf = (sources: readonly LaunchConfigurationSourceWithNam
     return [`${name}: runs on ${target}, chosen by the Model Router (${source.taskKind}): ${reason}`, ...skipped];
   });
 
-/** The notes of one freshly resolved collaborator or catalog copy: the Agent, or the Team and each member. */
+/** The notes of one freshly resolved collaborator or catalog delegated run: the Agent, or the Team and each member. */
 export const entryPlanLaunchNotes = (plan: CollaboratorEntryPlan): string[] => {
   if (plan.kind === "agent") {
     return launchNotesOf([{ name: plan.name, subject: "agent", launch: plan.launchConfiguration, source: plan.launchSource }]);

@@ -204,8 +204,9 @@ General lifecycle owners:
   per-run transition lane with restore/activation and commits the validated
   pair to `run_metadata.json` through `AgentRunHistoryCatalogService`.
 - `StandaloneStoppedRunSelectionUpdater` (inside that lane) decides model-only edit, switch or undo. A switch is
-  allowed only for a started standalone Agent run that is not application-owned, system-owned or started by a peer
-  node (`canSwitchRuntime`; a local delegated run switches like any run), and validates the pair as a fresh selection of the new agent runtime
+  allowed only for a started standalone Agent run that is not application-owned or system-owned (`canSwitchRuntime`),
+  whoever delegated it: a run delegated on this node or by a peer node switches like any run (CM-10). It validates
+  the pair as a fresh selection of the new agent runtime
   (`selectionContextFor`: the stored model counts as the current one only on the run's own agent runtime and while no
   switch is pending). It commits through `AgentRunHistoryCatalogService.commitRunRuntimeSwitch`: the new binding,
   `platformAgentRunId: null` and `pendingRuntimeSwitch { switchId, from }` in `run_metadata.json` (`switchId` is a UUID
@@ -991,6 +992,10 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
   notice there only as a preface). A notice that opened its own turn (a restart or task notice) with an input appended to
   that turn later, and any other notice, keep their stored place. The stored traces are not changed, so old and new runs read alike, and the
   earlier-events page follows the same order.
+- The hand-over preface of a runtime switch to the native AutoByteus runtime is not a row of its own: the switch's marker is that
+  notice's row (autobyteus-654 I1). Native ingest keeps only the input trace for a notice tagged not to be recorded, and the replay
+  leaves out a `system_task_notification` trace with sender `system.runtime_handover` and the native input source event that an
+  older run stored (`isStoredNativeHandoverPreface`); stored files are not changed.
 - A stored tool result that is an interruption reads back as `interrupted`, the
   status the web shows as "Stopped" (autobyteus-609). One rule decides it,
   `isInterruptedToolResult` (`src/agent-memory/domain/tool-result-interruption.ts`),
@@ -1033,12 +1038,11 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
   carries the start-owned finite type. Recording never creates a fallback turn,
   derives a segment ID/type, synthesizes a missing start, or recovers text from
   a segment end.
-- Runtime-native providers such as `ClaudeRunViewProjectionProvider` are
-  diagnostic utilities only. They are not reachable from normal
-  `getRunProjection` / `getTeamMemberRunProjection` UI history and must not be
-  used to recover missing local display rows. (The Codex one, with Codex's
-  `thread/read` reader and normalizer, was removed in autobyteus-609: nothing
-  but their own tests called them.)
+- No runtime-native projection provider exists: missing local display rows are
+  never recovered from a runtime's own session store. (The Codex one, with
+  Codex's `thread/read` reader and normalizer, was removed in autobyteus-609,
+  and the Claude one in autobyteus-654: nothing but their own tests called
+  them.)
 - Local replay is the only display source, so there is no local/native
   transcript reconciliation for focused history reload.
 
@@ -1168,10 +1172,6 @@ Projection files:
 - `src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts`
 - `src/run-history/services/agent-run-view-projection-service.ts`
 - `src/run-history/services/team-member-run-view-projection-service.ts`
-
-Runtime-native diagnostic utility:
-
-- `src/run-history/projection/providers/claude-run-view-projection-provider.ts`
 
 ## Archive / Rotation / Retention Boundaries
 

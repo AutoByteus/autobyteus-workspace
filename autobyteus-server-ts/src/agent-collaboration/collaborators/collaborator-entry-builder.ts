@@ -16,7 +16,7 @@ type PlanIdentity = Readonly<{ name: string; address: AgentTeamAddress }>;
 type TeamLayout = Readonly<{ teamDefinitionId: string; coordinatorAddress: AgentTeamAddress; handoffs: readonly CollaborationHandoff[] }>;
 
 /**
- * A catalog copy before its launch is resolved: the structural snapshot and
+ * A catalog delegated run before its launch is resolved: the structural snapshot and
  * the definition defaults captured with it (an Agent's own default; a Team's default and each
  * member's agent default). Admission's launch resolver turns it into an entry plan.
  */
@@ -52,7 +52,7 @@ export type CollaboratorEntryPlanMember = Readonly<{
   launchSource?: LaunchConfigurationSource;
 }>;
 
-/** A catalog copy plan with resolved launches: what a copy's source snapshot is built from. */
+/** A catalog delegated run plan with resolved launches: what a delegated run's source snapshot is built from. */
 export type CollaboratorEntryPlan =
   | (PlanIdentity & Readonly<{
       kind: "agent";
@@ -77,7 +77,7 @@ const captured = (value: DefaultLaunchConfig | null | undefined): DefaultLaunchC
 
 /**
  * Snapshots a definition into a definition plan. A Team plan keeps its layout (mounted at the
- * copy address), its rebased Team-local handoffs and the defaults of the Team and of
+ * delegated run's address), its rebased Team-local handoffs and the defaults of the Team and of
  * each member's agent definition, so reopening the run never depends on later definition
  * edits. Resolving the Team layout fails when a member definition is missing.
  */

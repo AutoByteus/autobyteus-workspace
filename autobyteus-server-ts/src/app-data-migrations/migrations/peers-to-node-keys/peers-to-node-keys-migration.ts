@@ -7,7 +7,7 @@ import type {
 } from "../../domain/app-data-migration-types.js";
 import { isReleasedPeerRow, RELEASED_PEER_ROLE_SANDBOX, type ReleasedPeerRow } from "../../frozen/released-peers-file.js";
 
-const MIGRATION_ID = "20261127_peers_to_node_keys";
+const MIGRATION_ID = "20261201_peers_to_node_keys";
 const PEERS_ITEM_ID = "remote-collaboration/peers";
 const SWITCH_ITEM_ID = "env/ENABLE_REMOTE_COLLABORATION";
 /** The deleted collaboration switch (autobyteus-661 D-4). */

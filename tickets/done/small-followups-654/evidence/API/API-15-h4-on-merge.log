@@ -1,0 +1,11 @@
+
+> autobyteus@1.5.15-beta.4 test:e2e:mobile-shell /Users/normy/autobyteus_org/autobyteus-worktrees/small-followups-654/autobyteus-web
+> node tests/e2e/mobile-shell-probe.mjs --cases=MSP-119,MSP-120,MSP-654-1 --output-dir=/tmp/api654/r4
+
+[mobile-shell] MSP-119 …
+[mobile-shell] MSP-119 Pass
+[mobile-shell] MSP-120 …
+[mobile-shell] MSP-120 Pass
+[mobile-shell] MSP-654-1 …
+[mobile-shell] MSP-654-1 Pass
+mobile-shell probe: Pass

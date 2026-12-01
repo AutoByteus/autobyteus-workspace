@@ -53,7 +53,7 @@ const readPeers = async () => JSON.parse(await fs.readFile(peersFile(), "utf8"))
 beforeEach(async () => { appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "autobyteus-661-migration-")); });
 afterEach(async () => { await fs.rm(appDataDir, { recursive: true, force: true }); });
 
-describe("PeersToNodeKeysMigration (20261127_peers_to_node_keys)", () => {
+describe("PeersToNodeKeysMigration (20261201_peers_to_node_keys)", () => {
   it("is registered last and runs on startup without holding back anything (no lockout: the rest of the node works)", () => {
     const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
     expect(ids.at(-1)).toBe(PEERS_TO_NODE_KEYS_MIGRATION_ID);

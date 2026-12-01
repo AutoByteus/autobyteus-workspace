@@ -28,6 +28,8 @@ export type RawTraceItemOptions = {
   senderId?: string | null;
   messageId?: string;
   dedupeKey?: string;
+  /** On a `user` trace: the peer node whose owner wrote it (autobyteus-677 REQ-003); absent for this node's person. */
+  peerOwnerNode?: string | null;
 };
 
 export class RawTraceItem {
@@ -50,6 +52,7 @@ export class RawTraceItem {
   senderId: string | null;
   readonly messageId?: string;
   readonly dedupeKey?: string;
+  readonly peerOwnerNode?: string;
 
   constructor(options: RawTraceItemOptions) {
     this.id = options.id;
@@ -75,6 +78,7 @@ export class RawTraceItem {
     if (this.traceType === 'user') {
       this.messageId = normalizeInputKey(options.messageId);
       this.dedupeKey = normalizeInputKey(options.dedupeKey);
+      this.peerOwnerNode = normalizeInputKey(options.peerOwnerNode);
     } else if (this.traceType === 'system_task_notification') {
       // A notice's one id (autobyteus-526), the same as on its published notice.
       this.messageId = normalizeInputKey(options.messageId);
@@ -105,6 +109,7 @@ export class RawTraceItem {
     if (this.traceType === 'user') {
       if (this.messageId) data.message_id = this.messageId;
       if (this.dedupeKey) data.dedupe_key = this.dedupeKey;
+      if (this.peerOwnerNode) data.peer_owner_node = this.peerOwnerNode;
     } else if (this.traceType === 'system_task_notification' && this.messageId) {
       data.message_id = this.messageId;
     }
@@ -134,7 +139,8 @@ export class RawTraceItem {
       correlationId: typeof data.correlation_id === 'string' ? data.correlation_id : null,
       senderId: typeof data.sender_id === 'string' ? data.sender_id : null,
       messageId: normalizeInputKey(data.message_id),
-      dedupeKey: normalizeInputKey(data.dedupe_key)
+      dedupeKey: normalizeInputKey(data.dedupe_key),
+      peerOwnerNode: normalizeInputKey(data.peer_owner_node)
     });
   }
 }

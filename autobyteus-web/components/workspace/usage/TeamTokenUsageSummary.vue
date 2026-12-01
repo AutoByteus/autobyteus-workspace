@@ -159,7 +159,7 @@ const {
 } = createTokenUsageFormatter(t);
 
 const compactStatusClass = (status: string): string => {
-  const base = 'inline-flex max-w-full rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-tight';
+  const base = 'inline-flex max-w-full rounded-full px-1.5 py-0.5 text-[0.625rem] font-semibold leading-tight';
   if (status === 'estimated') return `${base} text-emerald-700`;
   if (status === 'local_no_api_bill') return `${base} text-sky-700`;
   if (status === 'mixed') return `${base} text-slate-600`;

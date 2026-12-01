@@ -7,7 +7,7 @@ import {
   type LaunchUsabilityCheck,
   type LaunchVerdict,
 } from "../../launch-preferences/launch-usability-check.js";
-import type { FallbackLaunchPort } from "../../launch-preferences/launch-fallback-ports.js";
+import type { FallbackLaunchPort, RuntimeExhaustionPort } from "../../launch-preferences/launch-fallback-ports.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type {
   DelegationRouting,
@@ -85,18 +85,24 @@ const skippedOf = (verdict: LayerVerdict | null, routerActive: boolean): LaunchC
   !verdict || verdict.usable === true || (verdict.usable === "runtime_only" && routerActive) ? null : verdict.fallback;
 
 /**
- * Turns new catalog-copy definition plans into entry plans (DS-001, supplement §§ 3–5). For each agent the first usable
+ * Turns new catalog delegation definition plans into entry plans (DS-001, supplement §§ 3–5). For each agent the first usable
  * layer wins, as one unit: its agent default, then (Team members) its Team's default, then the node's Model Router
  * (while Model Routing is on and the router is active), then (this node only) the run root's launch. With the
  * `defaults_only` base (a run started for a peer node) there is no run root's launch: an agent nothing covers refuses
- * the copy, with the router's state for the delegating node's wording (§ 6). Usability is `LaunchUsabilityCheck`'s:
- * U3 and U4b only while Model Routing is on (DEC-022). Skipped layers are recorded as fallbacks (REQ-003). One routing
- * request covers every agent of the delegation that steps 1–2 did not cover.
+ * the delegated run, with the router's state for the delegating node's wording (§ 6). Usability is `LaunchUsabilityCheck`'s:
+ * U3, U4b and exhaustion (autobyteus-646 R-2) only while Model Routing is on (DEC-022, autobyteus-675). Skipped layers
+ * are recorded as fallbacks (REQ-003). One routing request covers every agent of the delegation that steps 1–2 did not
+ * cover.
  */
 export class CollaboratorLaunchResolver {
   constructor(private readonly dependencies: Readonly<{
     usability: Pick<LaunchUsabilityCheck, "check">;
     router: ModelRouterPort;
+    /**
+     * autobyteus-646 R-2: exhausted models (C-3), checked only while Model Routing is on for the delegation (autobyteus-675
+     * W5: off is as before 646); without it nothing counts as exhausted.
+     */
+    exhaustion?: RuntimeExhaustionPort;
     /** autobyteus-646 R-2, R-17: the layers after an exhausted skip (agent history, node fallback); without it there are none. */
     fallback?: FallbackLaunchPort;
   }>) {}
@@ -317,6 +323,8 @@ export class CollaboratorLaunchResolver {
         context: launchContextOf(base),
         inherited,
         facts: routing?.facts ?? null,
+        // autobyteus-675: the delegation's one switch reading is `routing` (null while Model Routing is off).
+        exhaustion: routing ? this.dependencies.exhaustion ?? null : null,
       });
     } catch (error) {
       if (error instanceof LaunchModelCheckError) throw new CollaboratorAddError(plans[0]!.name, error.reason);

@@ -161,6 +161,7 @@ describe("Team execution view strict projection", () => {
           receivedAt: "2026-08-15T00:00:00.000Z",
           contextFilePaths: [],
           senderAgentRunId: "nested-task-agent-run-001",
+          senderPeerNode: null,
           parentCommunicationMessageId: "message-010",
         },
       },

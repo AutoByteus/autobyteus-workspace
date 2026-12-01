@@ -1,4 +1,5 @@
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
+import type { ApplicationConfigurationService } from "../configuration/application-configuration-service.js";
 import type { ApplicationBackendApiGatewayService } from "../../application-backend-api-gateway/services/application-backend-api-gateway-service.js";
 import type { ApplicationBackendNotificationHub } from "../../application-backend-api-gateway/notifications/application-backend-notification-hub.js";
 import type { ApplicationAgentCommunicationService } from "../../application-agent-communication/services/application-agent-communication-service.js";
@@ -37,11 +38,17 @@ export type ApplicationExecutionResourceRestContract = Pick<
   | "removeApplicationLaunchOverride"
 >;
 
+export type ApplicationConfigurationRestContract = Pick<
+  ApplicationConfigurationService,
+  "getView" | "saveChanges"
+>;
+
 export type ApplicationPlatformRestContracts = Readonly<{
   assets: Pick<ApplicationBundleService, "resolveUiAsset">;
   backend: ApplicationBackendRestContract;
   availability: ApplicationAvailabilityRestContract;
   executionResources: ApplicationExecutionResourceRestContract;
+  configuration: ApplicationConfigurationRestContract;
 }>;
 
 export type ApplicationBackendRealtimeContract = Pick<

@@ -4,6 +4,7 @@ import { buildToolInteractions } from "autobyteus-ts/memory/tool-interaction-bui
 import type { ToolCallContext } from "autobyteus-ts/memory/tool-trace-lifecycle-index.js";
 import { NATIVE_INPUT_TRACE_SOURCE_EVENT } from "autobyteus-ts/agent/input-processor/memory-ingest-input-processor.js";
 import type { MemoryTraceEvent, MemoryTurnTraceEvent } from "../../../agent-memory/domain/models.js";
+import { RUNTIME_HANDOVER_NOTICE_SENDER_ID } from "../../../agent-execution/domain/system-task-notification-senders.js";
 import { isInterruptedToolResult } from "../../../agent-memory/domain/tool-result-interruption.js";
 import type { HistoricalReplayEvent, HistoricalReplayToolEvent } from "../historical-replay-event-types.js";
 import {
@@ -165,6 +166,16 @@ const orderPrefaceNoticesAfterTheirInput = (rawTraces: readonly MemoryTraceEvent
   return ordered;
 };
 
+/**
+ * A runtime hand-over's preface text that native ingest stored as its own notice before autobyteus-654 I1: the run's
+ * marker (`sourceEvent: "runtime_switch"`) already is that notice's row, so this second one is left out. Native ingest
+ * no longer writes it; stored files are not changed.
+ */
+const isStoredNativeHandoverPreface = (trace: MemoryTraceEvent): boolean =>
+  trace.traceType === "system_task_notification"
+  && trace.senderId === RUNTIME_HANDOVER_NOTICE_SENDER_ID
+  && trace.sourceEvent === NATIVE_INPUT_TRACE_SOURCE_EVENT;
+
 export type HistoricalReplayBuildOptions = {
   callContextByIdentity?: ReadonlyMap<string, ToolCallContext>;
 };
@@ -190,6 +201,7 @@ export const buildHistoricalReplayEvents = (
   const nextLegacyOccurrence = createLegacyOccurrenceAllocator();
 
   for (const trace of orderPrefaceNoticesAfterTheirInput(rawTraces)) {
+    if (isStoredNativeHandoverPreface(trace)) continue;
     if (trace.scope === "run") {
       events.push({
         eventId: trace.id,
@@ -209,6 +221,7 @@ export const buildHistoricalReplayEvents = (
           ...(trace.senderId ? { senderId: trace.senderId } : {}),
           ...(trace.messageId ? { messageId: trace.messageId } : {}),
           ...(trace.dedupeKey ? { dedupeKey: trace.dedupeKey } : {}),
+          ...(trace.peerOwnerNode ? { peerOwnerNode: trace.peerOwnerNode } : {}),
         } : { role: "assistant" as const }),
         content: trace.content ?? null,
         media: trace.media ?? null,

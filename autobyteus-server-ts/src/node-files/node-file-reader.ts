@@ -20,9 +20,8 @@ export type OpenedNodeFile = Readonly<{
   ok: true;
   realPath: string;
   mimeType: string;
-  /** Its length in bytes and modification time, from the opened handle: its version (autobyteus-574 D-1). */
-  size: number;
-  modifiedMs: number;
+  /** The opened handle's `stat`: its length and version (autobyteus-574 D-1). */
+  stat: fs.Stats;
 }>;
 
 const refusal = (statusCode: 400 | 404, code: NodeFileRefusalCode, message: string): NodeFileRefusal =>
@@ -79,8 +78,7 @@ export class NodeFileReader {
       ok: true,
       realPath,
       mimeType: (lookupMime(realPath) || "application/octet-stream").toString(),
-      size: stat.size,
-      modifiedMs: stat.mtimeMs,
+      stat,
     });
   }
 }

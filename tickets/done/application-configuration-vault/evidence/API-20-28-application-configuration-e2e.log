@@ -1,0 +1,406 @@
+# env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" APP_CONFIG_E2E_EVIDENCE_DIR=/tmp/api-ev-final pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications --no-watch
+# commit: 844e43f8fa
+# env: Linux aarch64, Node v22.23.5, root
+# date: 2026-11-30T18:49:12Z
+# case: API-20..28
+
+Command exited with code 0.
+Command output:
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-vault/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts [queued]
+
+   Duration 940ms
+(node:49709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 1.28s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 1.98s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 3.00s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 3.91s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 4.92s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 5.93s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 6.94s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 7.96s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 0/12
+
+   Duration 8.97s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 1/12
+
+   Duration 9.88s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 3/12
+
+   Duration 10.08s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 10.29s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 10.99s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 12.01s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 12.92s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 13.93s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 14.94s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 15.96s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 5/12
+
+   Duration 16.97s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 6/12
+
+   Duration 17.88s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 6/12
+
+   Duration 17.98s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 6/12
+
+   Duration 18.99s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 7/12
+
+   Duration 19.40s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 8/12
+
+   Duration 19.60s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 8/12
+
+   Duration 20.00s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 9/12
+
+   Duration 21.01s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 21.32s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 21.93s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 22.94s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 23.96s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 24.97s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 25.98s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 27.00s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 28.01s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 29.02s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 30.03s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 30.94s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 31.95s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 32.97s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 10/12
+
+   Duration 33.98s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 34.68s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 34.99s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 36.00s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 37.02s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 38.04s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 38.95s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 39.96s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 40.98s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 41.99s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 43.00s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 44.01s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 45.02s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 46.04s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 46.96s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 47.97s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 48.98s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 49.99s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 51.00s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 52.01s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 11/12
+
+   Duration 53.02s
+
+ ❯ tests/e2e/applications/application-configuration.e2e.test.ts 12/12
+
+   Duration 54.03s
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (12 tests) 52908ms
+     ✓ API-20a refuses invalid declarations with the field named, and imports valid packages (AC-001)  364ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  7558ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1603ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  492ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1236ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  13263ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  19347ms
+
+   Duration 54.23s
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts [queued]
+
+   Duration 54.43s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 0/1
+
+   Duration 55.04s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 0/1
+
+   Duration 56.06s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 0/1
+
+   Duration 56.97s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 0/1
+
+   Duration 57.98s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 0/1
+
+   Duration 59.00s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 0/1
+
+   Duration 60.02s
+
+
+ ❯ tests/e2e/applications/standalone-application-configuration.e2e.test.ts 1/1
+
+   Duration 61.03s
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 6533ms
+
+ Test Files  2 passed (2)
+   Duration  61.04s (transform 270ms, setup 187ms, import 237ms, tests 59.44s, environment 0ms)
+

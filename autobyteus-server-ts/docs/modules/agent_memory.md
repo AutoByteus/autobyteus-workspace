@@ -22,6 +22,18 @@ failure-epoch permission remain native runtime memory, not a persisted outbox.
 See [run-history identity](run_history.md#accepted-input-presentation-identity)
 for the scoped primary-key rule used to join new saved and live presentation.
 
+## Who Wrote An Input (autobyteus-677)
+
+- An input presented as a notice (`present_as_notice`: a delegation's work packet from `system.task_delegation`, the
+  usage-limit switch's continue message) is recorded once, as a `system_task_notification` trace from its sender with
+  the input's `message_id`, never as a `user` trace: native ingestion writes it from the input; an external runtime
+  records the notice its run publishes once the input is forwarded (its sender is allow-listed in
+  `RECORDED_SYSTEM_NOTICE_SENDER_IDS`).
+- A message another node's owner wrote (`peer_owner {node_name}`) is a `user` trace with `peer_owner_node`; replay
+  returns it as `peerOwnerNode`. A trace without it is this node's person's.
+- Runs stored before were converted once by `20261130_message_sender_marks` (a released packet's `user` trace becomes
+  the notice trace; a released peer heading's gains `peer_owner_node`); the readers hold no rule for the old shapes.
+
 ## Storage Layout
 
 Every run keeps its memory in its own folder; a task agent (a delegated run) is an ordinary run (since autobyteus-461): see the [Collaboration Model](../design/collaboration_model.md#3-run-storage-shape) and the memory-layout contract of task-agent-own-run (L1).

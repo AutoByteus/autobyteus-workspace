@@ -35,6 +35,7 @@ import {
   type ApplicationContextCapabilityInvoker,
   type ApplicationNotificationPublisher,
 } from "./application-handler-context-factory.js";
+import type { WorkerOutputRedactor } from "./application-worker-output-redactor.js";
 import { ApplicationAgentStreamObserverRegistry } from "./application-agent-stream-observer-registry.js";
 import { ApplicationWebSocketSessionRegistry } from "./application-websocket-session-registry.js";
 import { validateApplicationAgentToolResult } from "../../application-agent-tools/services/application-agent-tool-payload-validator.js";
@@ -64,6 +65,7 @@ export class ApplicationBackendHost {
     private readonly publishNotification: ApplicationNotificationPublisher,
     private readonly invokeContextCapability: ApplicationContextCapabilityInvoker,
     invokeWebSocketAction: (input: ApplicationWorkerWebSocketActionInput) => Promise<unknown>,
+    private readonly redactor: Pick<WorkerOutputRedactor, "remember">,
     private readonly definitionLoader = new ApplicationBackendDefinitionLoader(),
   ) {
     this.webSockets = new ApplicationWebSocketSessionRegistry(invokeWebSocketAction);
@@ -78,6 +80,7 @@ export class ApplicationBackendHost {
       publishNotification: this.publishNotification,
       invokeContextCapability: this.invokeContextCapability,
       observerRegistry: this.observers,
+      rememberSecret: (value) => this.redactor.remember(value),
     });
     if (loaded.definition.lifecycle?.onStart) {
       await loaded.definition.lifecycle.onStart(this.contextFactory.createLifecycle());

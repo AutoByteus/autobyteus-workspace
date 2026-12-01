@@ -18,7 +18,6 @@ import { ClaudeAgentRunContext } from "../../../../../src/agent-execution/backen
 import { buildClaudeSessionConfig } from "../../../../../src/agent-execution/backends/claude/session/claude-session-config.js";
 import { ClaudeSession } from "../../../../../src/agent-execution/backends/claude/session/claude-session.js";
 import { ClaudeProviderSessionLifecycle } from "../../../../../src/agent-execution/backends/claude/session/claude-provider-session-lifecycle.js";
-import { ClaudeSessionMessageCache } from "../../../../../src/agent-execution/backends/claude/session/claude-session-message-cache.js";
 import { ClaudeSessionToolUseCoordinator } from "../../../../../src/agent-execution/backends/claude/session/claude-session-tool-use-coordinator.js";
 import { ClaudeAgentRunBackend } from "../../../../../src/agent-execution/backends/claude/backend/claude-agent-run-backend.js";
 import { AgentRun } from "../../../../../src/agent-execution/domain/agent-run.js";
@@ -59,7 +58,7 @@ const createHarness = () => {
     runContext,
     providerSessionLifecycle: ClaudeProviderSessionLifecycle.reserveNew(() => SID),
     dependencies: {
-      sessionMessageCache: new ClaudeSessionMessageCache(), sdkClient: sdkClient as never, toolingCoordinator,
+      sdkClient: sdkClient as never, toolingCoordinator,
       agentToolMcpRunSessions: createAgentToolMcpRunSessionsStub() as never, systemInstructionCaptureService: undefined,
       isRunSessionActive: () => true, terminateRunSession: vi.fn(async () => undefined),
     },

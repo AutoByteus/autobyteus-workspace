@@ -145,8 +145,11 @@ describe("20261015_collaborators_to_delegated_runs_v1", () => {
       "20261119_delegated_run_own_attachment_links", "20261119_delegated_run_own_attachment_links_after_task_agent_own_run",
       // org-teams-follow-definition: Org units become runs of their own (after every released migration), then its follow-ups.
       AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id),
+      // autobyteus-677: stored work packets and peer owner messages read back as their senders' (raw trace lines only,
+      // by content, wherever a trace file is; no run tree or message log), after the readers of a run's first user trace.
+      "20261130_message_sender_marks",
       // autobyteus-661: pairings move to node keys (its own files only).
-      "20261127_peers_to_node_keys"]);
+      "20261201_peers_to_node_keys"]);
     expect(ours.id).toBe(COLLABORATORS_TO_DELEGATED_RUNS_V1_MIGRATION_ID);
     expect(ours).toMatchObject({ id: "20261015_collaborators_to_delegated_runs_v1", requiredOnStartup: true, executionPolicy: "STARTUP_ONLY" });
   });

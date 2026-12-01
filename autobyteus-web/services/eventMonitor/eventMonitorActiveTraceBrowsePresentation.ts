@@ -125,6 +125,7 @@ export const buildEventMonitorActiveTraceBrowsePresentation = (
           message: {
             type: 'user', text: visual.text, timestamp: new Date(event.occurredAtMs ?? 0),
             messageId: event.eventId, contextFilePaths: visual.attachments.map(toAttachment),
+            ...(visual.peerOwnerNode ? { peerOwnerNode: visual.peerOwnerNode } : {}),
           },
         });
         continue;

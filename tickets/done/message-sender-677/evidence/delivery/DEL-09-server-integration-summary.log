@@ -1,0 +1,7 @@
+### server-integration: pnpm -C autobyteus-server-ts test:integration
+16:17  up 9 days,  2:35, 9 users, load averages: 47.75 74.47 78.38
+ Test Files  93 passed | 21 skipped (114)
+      Tests  532 passed | 71 skipped (603)
+   Start at  16:17:53
+   Duration  207.77s (transform 12.81s, setup 2.78s, import 97.91s, tests 95.98s, environment 6ms)
+exit 0

@@ -1,0 +1,5 @@
+web-typecheck.log:[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+server-typecheck.log:[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.

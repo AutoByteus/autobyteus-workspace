@@ -21,6 +21,11 @@ export type PlatformInputPreface = Readonly<{
    * conversation shows it once. Every producer gives one; a message stored before this change reads `null`.
    */
   noticeId: string | null;
+  /**
+   * Whether memory keeps the notice as its own notice trace (wire `record_as_notice`; absent: true). False for a notice
+   * the conversation already shows another way, so only its input is recorded (autobyteus-654 I1).
+   */
+  recordAsNotice?: boolean;
 }>;
 
 const nonEmpty = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -32,6 +37,7 @@ export const platformInputPrefaceMetadata = (preface: PlatformInputPreface): Rec
     sender_id: preface.senderId,
     original_content: preface.originalContent,
     notice_id: preface.noticeId,
+    ...(preface.recordAsNotice === false ? { record_as_notice: false } : {}),
   },
 });
 
@@ -46,7 +52,7 @@ export const readPlatformInputPreface = (
   const original = record.original_content;
   if (original !== null && typeof original !== 'string') return null;
   return Object.freeze({ content: record.content, senderId: record.sender_id, originalContent: original,
-    noticeId: nonEmpty(record.notice_id) ? record.notice_id : null });
+    noticeId: nonEmpty(record.notice_id) ? record.notice_id : null, recordAsNotice: record.record_as_notice !== false });
 };
 
 /**

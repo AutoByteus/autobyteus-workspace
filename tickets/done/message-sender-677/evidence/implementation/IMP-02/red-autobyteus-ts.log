@@ -1,0 +1,25 @@
+
+ RUN  v4.1.12 <worktree>/autobyteus-ts
+
+ ❯ tests/unit/agent/present-as-notice-memory.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent/present-as-notice-memory.test.ts [ tests/unit/agent/present-as-notice-memory.test.ts ]
+Error: Cannot find module '../../../src/agent/message/peer-owner-metadata.js' imported from <worktree>/autobyteus-ts/tests/unit/agent/present-as-notice-memory.test.ts
+ ❯ tests/unit/agent/present-as-notice-memory.test.ts:14:1
+     12| import { platformInputPrefaceMetadata } from '../../../src/agent/messa…
+     13| import { presentAsNoticeMetadata, readPresentAsNotice } from '../../..…
+     14| import { peerOwnerMetadata, readPeerOwnerNode } from '../../../src/age…
+       | ^
+     15| import { RawTraceItem } from '../../../src/memory/models/raw-trace-ite…
+     16| import { buildLLMUserMessage } from '../../../src/agent/message/multim…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:57:42
+   Duration  607ms (transform 271ms, setup 67ms, import 0ms, tests 0ms, environment 0ms)
+

@@ -12,6 +12,12 @@ const toServerTime = (value?: string | null): Date | null => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
+/** The message's peer owner node, when another node's owner wrote it (autobyteus-677 W-2). */
+const peerOwnerOf = (value: string | null | undefined): { peerOwnerNode?: string } => {
+  const node = value?.trim();
+  return node ? { peerOwnerNode: node } : {};
+};
+
 const findExistingMessageIndex = (
   messages: AgentContext['conversation']['messages'], identity: UserMessage,
 ): number => {
@@ -39,6 +45,7 @@ export const buildUserMessageFromProjectionPayload = (
     timestamp: toServerTime(payload.received_at),
     contextFilePaths,
     ...identity,
+    ...peerOwnerOf(payload.sender_peer_node),
   };
 };
 
@@ -110,6 +117,7 @@ export const upsertPendingUserMessage = (
     content: entry.content, message_id: identity.messageId, dedupe_key: identity.dedupeKey,
     // When the node admitted the input: the message's time on a stream with no echo of it (`/ws/agent`).
     received_at: entry.accepted_at,
+    sender_peer_node: entry.sender_peer_node,
   });
   message.contextFilePaths = entry.file_attachments.map(file => hydrateContextAttachment({
     locator: file.uri, type: file.file_type, displayName: file.file_name,
@@ -128,12 +136,29 @@ export const overlayPendingUserMessages = (target: Conversation, source: Convers
   }
 };
 
+/** The node time of the earliest row the conversation holds, or null when no row has one. */
+const earliestRowTime = (messages: Conversation['messages']): number | null => messages.reduce<number | null>((min, row) => {
+  const time = row.timestamp instanceof Date ? row.timestamp.getTime() : null;
+  return time !== null && !Number.isNaN(time) && (min === null || time < min) ? time : min;
+}, null);
+
+/**
+ * A forwarded input (its turn is running) that the rows do not hold and whose node time is before every row's lies
+ * before the shown window: the stored history and its earlier pages keep it, so it is not placed after the turn's
+ * output (autobyteus-681 S-6, DEC-005). Memory is written in order, so a later stored row means it is stored too.
+ */
+const liesBeforeShownWindow = (messages: Conversation['messages'], message: UserMessage): boolean => {
+  if (message.pendingInput?.state !== 'forwarded' || !(message.timestamp instanceof Date)) return false;
+  const earliest = earliestRowTime(messages);
+  return earliest !== null && message.timestamp.getTime() < earliest;
+};
+
 const applyPendingUserMessage = (messages: Conversation['messages'], message: UserMessage): void => {
   const identity = normalizeAcceptedInputIdentity(message);
   const index = findExistingMessageIndex(messages, message);
   const existing = messages[index];
   if (existing?.type !== 'user') {
-    messages.push(message);
+    if (!liesBeforeShownWindow(messages, message)) messages.push(message);
     return;
   }
   messages[index] = {

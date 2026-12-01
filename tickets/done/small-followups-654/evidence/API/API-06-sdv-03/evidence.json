@@ -1,0 +1,78 @@
+{
+  "startedAt": "2026-11-30T12:30:55.847Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-03": {
+      "result": "Pass",
+      "description": "Org view: stored mode while stopped; the worker answers live; the org stays stopped; it starts on its first input",
+      "details": {
+        "renderedRootStatus": {
+          "view open while stopped": {
+            "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+            "samples": [
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+            ]
+          },
+          "after a child command": {
+            "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+            "samples": [
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796041886248,
+            "socket": "/ws/agent/worker_sdvorg_797d_0fc0f79dc9434c8fa126cfe5f3922953",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvorg_797d_0fc0f79dc9434c8fa126cfe5f3922953"
+        ],
+        "workerTeamTab": "no Team tab for the selected worker",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvorg_797d_b6ef1a27b2454db6b56af96235b2103c",
+        "helperRowLive": true,
+        "composerPendingIndicators": 0,
+        "restoredLive": true
+      }
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 88309,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 87289,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:60458",
+    "frontendUrl": "http://127.0.0.1:60459",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-KmJEgh"
+  },
+  "browserVersion": "158.0.8127.88",
+  "result": "Pass",
+  "finishedAt": "2026-11-30T12:32:01.333Z"
+}

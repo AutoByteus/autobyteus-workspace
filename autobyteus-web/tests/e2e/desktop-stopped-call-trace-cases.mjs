@@ -29,6 +29,13 @@ import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 const STOP = 'Stop generation';
 const TOOLS = ['send_message_to', 'get_project_task', 'run_command', 'view_file'];
 
+const INTERRUPTED_NOTE = 'Tool execution interrupted.';
+/** The phone detail's note and whether it shows an error section (autobyteus-654 L7). */
+const detailSections = async (phone) => ({
+  note: (await phone.locator('[data-testid="mobile-activity-detail-note-text"]').textContent().catch(() => null))?.trim() ?? null,
+  error: (await phone.locator('[data-testid="mobile-activity-detail-error"]').count()) > 0,
+});
+
 export const runStoppedCallTraceCases = async (probe) => {
   const { runCase, page, stack, alpha, browser, toList, openRow, menuOpen, shot, waitFor, sleep, assert, desktopRunsView, outputDir, selected, sendOver, openPhone, paired } = probe;
   if (selected && !['MSP-102', 'MSP-103'].some((id) => selected.has(id))) return;
@@ -90,6 +97,9 @@ export const runStoppedCallTraceCases = async (probe) => {
       const activityItems = () => desk.evaluate(() => [...document.querySelectorAll('[data-test="activity-feed-scroll-container"] div.border.rounded-lg')].map((item) => ({
         name: item.querySelector('span.font-bold')?.textContent.trim() ?? null,
         chip: item.querySelector('span.rounded-full')?.textContent.trim() ?? null,
+        // autobyteus-654 L7: a stopped call's text is a neutral note, never the error section.
+        note: item.querySelector('[data-test="tool-activity-note-body"]')?.textContent.trim() ?? null,
+        error: Boolean(item.querySelector('[data-test="tool-activity-error-toggle"]')),
       })).filter((item) => item.name));
       let deskActivity = [];
       await waitFor('the desktop Activity row reads Stopped', async () => (deskActivity = await activityItems()).some((item) => item.name === 'run_command' && /^stopped$/i.test(item.chip ?? '')), 30_000).catch(() => undefined);
@@ -109,6 +119,7 @@ export const runStoppedCallTraceCases = async (probe) => {
       await heldRow.tap().catch(() => undefined);
       await page.locator('[data-testid="mobile-activity-detail"]').waitFor({ timeout: 15_000 }).catch(() => undefined);
       const phoneDetail = (await page.locator('[data-testid="mobile-activity-detail-status"]').textContent().catch(() => null))?.trim() ?? null;
+      const phoneDetailSections = await detailSections(page);
       await shot(page, 'MSP-102-phone-detail-stopped');
       await page.goBack().catch(() => undefined);
 
@@ -149,13 +160,16 @@ export const runStoppedCallTraceCases = async (probe) => {
       const browseHeld = named(browsed, 'run_command').find((card) => card.summary?.includes('HOLD_TURN')) ?? null;
 
       const details = { run, fillers, pageEvents: latest.events.length, loadedEarlierCount: latest.loadedEarlierCount, pageRequests: pageRequests.length - requestsBefore,
-        live, heldCard, deskActivity: deskActivity.filter((item) => item.name === 'run_command'), phoneRow, phoneDetail, api, browse, browseHeld };
+        live, heldCard, deskActivity: deskActivity.filter((item) => item.name === 'run_command'), phoneRow, phoneDetail, phoneDetailSections, api, browse, browseHeld };
       const sameSummary = TOOLS.filter((tool) => !(live[tool]?.summary && browse[tool]?.summary === live[tool].summary));
       const failures = [
         [TOOLS.every((tool) => live[tool]?.summary), 'each of the four calls\' live card has a summary (the setup)'],
         [heldCard?.stopped === true, 'AC-D the stopped call\'s conversation card shows the stop icon (desktop, live)'],
         [deskActivity.some((item) => item.name === 'run_command' && /^stopped$/i.test(item.chip ?? '')), 'AC-D the desktop Activity panel reads "Stopped" for the stopped call'],
         [phoneRow?.status === 'interrupted' && phoneRow.word === 'Stopped' && phoneDetail === 'Stopped', 'AC-D the phone\'s Activity row and its detail read "Stopped"'],
+        [deskActivity.some((item) => item.name === 'run_command' && item.note === INTERRUPTED_NOTE && !item.error)
+          && phoneDetailSections.note === INTERRUPTED_NOTE && !phoneDetailSections.error,
+          'autobyteus-654 L7 live: "Tool execution interrupted." is a neutral note on the desktop Activity card and the phone detail, no error section'],
         [latest.loadedEarlierCount > 0 && details.pageRequests > 0, 'the reopened conversation read the node\'s earlier-trace page (the setup)'],
         [sameSummary.length === 0, `AC-E each page card shows the same summary as its live card (differs: ${sameSummary.join(', ') || 'none'})`],
         [browseHeld?.stopped === true && api.held?.statusKey === 'interrupted', 'AC-D the stopped call\'s earlier-trace card shows the stop icon (the page answers statusKey interrupted)'],
@@ -253,6 +267,9 @@ export const runStoppedCallTraceCases = async (probe) => {
       const activityItems = () => desk.evaluate(() => [...document.querySelectorAll('[data-test="activity-feed-scroll-container"] div.border.rounded-lg')].map((item) => ({
         name: item.querySelector('span.font-bold')?.textContent.trim() ?? null,
         chip: item.querySelector('span.rounded-full')?.textContent.trim() ?? null,
+        // autobyteus-654 L7: a stopped call's text is a neutral note, never the error section.
+        note: item.querySelector('[data-test="tool-activity-note-body"]')?.textContent.trim() ?? null,
+        error: Boolean(item.querySelector('[data-test="tool-activity-error-toggle"]')),
       })).filter((item) => item.name));
       let deskActivity = [];
       await waitFor('the member\'s desktop Activity reads Stopped', async () => (deskActivity = await activityItems()).some((item) => item.name === 'run_command' && /^stopped$/i.test(item.chip ?? '')), 20_000).catch(() => undefined);
@@ -266,15 +283,22 @@ export const runStoppedCallTraceCases = async (probe) => {
       await openMateOnPhone(readBackPhone.page);
       const phoneReadBack = await phoneHeld(readBackPhone.page);
       await shot(readBackPhone.page, 'MSP-103-phone-read-back-stopped');
+      await readBackPhone.page.locator('[data-testid="mobile-activity"] [data-testid="mobile-run-activity-row"]').filter({ hasText: 'HOLD_TURN' }).first().tap().catch(() => undefined);
+      await readBackPhone.page.locator('[data-testid="mobile-activity-detail"]').waitFor({ timeout: 15_000 }).catch(() => undefined);
+      const readBackDetail = await detailSections(readBackPhone.page);
+      await shot(readBackPhone.page, 'MSP-103-phone-read-back-detail');
       const stored = JSON.parse(await memberProjection(mate, 'activities')).filter((activity) => JSON.stringify(activity).includes('HOLD_TURN')).map((activity) => activity.status);
 
       const conflicts = deskErrors.filter((line) => /Conflicting terminal tool outcomes|changed while it was loading/.test(line));
-      const details = { team: team.teamRunId, lead, mate, phoneLive, deskCard, deskActivity: deskActivity.filter((item) => item.name === 'run_command'), phoneReadBack, stored, conflicts, deskErrors: deskErrors.slice(0, 10) };
+      const details = { team: team.teamRunId, lead, mate, phoneLive, deskCard, deskActivity: deskActivity.filter((item) => item.name === 'run_command'), phoneReadBack, readBackDetail, stored, conflicts, deskErrors: deskErrors.slice(0, 10) };
       const failures = [
         [phoneLive?.status === 'interrupted' && phoneLive.word === 'Stopped', 'AC-D the phone reads "Stopped" for the member\'s call it stopped (live)'],
         [deskCard?.stopped === true && deskCard.error === false, 'AC-D the desktop member card shows the stop icon after the member loads (live and read-back state reconciled)'],
         [deskActivity.some((item) => item.name === 'run_command' && /^stopped$/i.test(item.chip ?? '')), 'AC-D the desktop member Activity reads "Stopped"'],
         [conflicts.length === 0, 'no conflict between the live and the read-back state on the desktop'],
+        [deskActivity.some((item) => item.name === 'run_command' && item.note === INTERRUPTED_NOTE && !item.error)
+          && readBackDetail.note === INTERRUPTED_NOTE && !readBackDetail.error,
+          'autobyteus-654 L7 read back: the member\'s stopped call is a neutral note on the desktop Activity card (loaded from the node) and the read-back phone\'s detail'],
         [phoneReadBack?.status === 'interrupted' && phoneReadBack.word === 'Stopped' && stored.every((status) => status === 'interrupted') && stored.length > 0, 'AC-D the member\'s call read back from the node reads "Stopped" (phone after a reload; the node\'s activity status)'],
       ].filter(([ok]) => !ok).map(([, text]) => text);
       assert(failures.length === 0, failures.join('; '), details);

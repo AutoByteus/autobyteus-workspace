@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 import type { CollaborationMemberExecutionIdentity } from "../domain/root-execution-identity.js";
 import type { AgentPresentationContextPath, AgentPresentationEvent } from "./agent-presentation-event.js";
 
@@ -66,6 +67,7 @@ export const buildMemberInputPresentationEvent = (input: Readonly<{
       contextFilePaths: contextPaths(input.message),
       senderAgentRunId: text(metadata.sender_agent_id),
       parentCommunicationMessageId,
+      senderPeerNode: readPeerOwnerNode(metadata),
     }),
     statusHint: null,
     // The input's time is the node's receipt of it (autobyteus-628 D-3).

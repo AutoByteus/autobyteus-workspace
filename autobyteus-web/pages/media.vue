@@ -45,7 +45,7 @@
           <!-- Empty State -->
           <div v-else-if="store.files.length === 0" class="text-center py-20 bg-white rounded-lg border">
             <p class="text-lg font-medium text-gray-700">{{ $t('memory.pages.media.no_media_found') }}</p>
-            <p class="text-sm text-gray-500 mt-1">There are no files in the '{{ store.selectedCategory }}' category.</p>
+            <p class="text-sm text-gray-500 mt-1">{{ $t('memory.pages.media.no_files_in_category', { category: store.selectedCategory }) }}</p>
           </div>
           
           <!-- Media Grid -->
@@ -87,17 +87,17 @@
         <nav v-if="store.pagination.totalPages > 1" class="flex-shrink-0 flex items-center justify-between border-t border-gray-200 px-4 sm:px-0 mt-8 pt-4">
           <div class="-mt-px flex w-0 flex-1">
             <button @click="store.changePage(store.pagination.currentPage - 1)" :disabled="store.pagination.currentPage === 1" class="inline-flex items-center border-t-2 border-transparent pr-1 pt-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 disabled:opacity-50">
-              Previous
+              {{ $t('memory.pagination.previous') }}
             </button>
           </div>
           <div class="hidden md:-mt-px md:flex">
             <span class="inline-flex items-center border-t-2 border-transparent px-4 pt-4 text-sm font-medium text-gray-500">
-              Page {{ store.pagination.currentPage }} of {{ store.pagination.totalPages }}
+              {{ $t('memory.pages.media.page_of', { page: store.pagination.currentPage, total: store.pagination.totalPages }) }}
             </span>
           </div>
           <div class="-mt-px flex w-0 flex-1 justify-end">
             <button @click="store.changePage(store.pagination.currentPage + 1)" :disabled="store.pagination.currentPage === store.pagination.totalPages" class="inline-flex items-center border-t-2 border-transparent pl-1 pt-4 text-sm font-medium text-gray-500 hover:border-gray-300 hover:text-gray-700 disabled:opacity-50">
-              Next
+              {{ $t('memory.pagination.next') }}
             </button>
           </div>
         </nav>

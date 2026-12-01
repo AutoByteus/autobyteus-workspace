@@ -1,11 +1,13 @@
 <template>
   <div>
     <div class="conv-turn conv-turn-user flex items-start gap-3 pr-8">
-      <!-- The person's picture (autobyteus-674): given for a run of this node; a run of another node shows the icon. -->
+      <!-- The person's picture (autobyteus-674): given for a run of this node; a run of another node shows the icon. A
+           message another node's owner wrote shows that owner with the icon, never this node's picture (autobyteus-677). -->
       <PersonAvatar
         class="conv-avatar h-9 w-9 shrink-0 rounded-full bg-white border border-sky-200"
-        :avatar-url="userAvatarUrl"
+        :avatar-url="peerOwnerNode ? null : userAvatarUrl"
         :label="displayUserName"
+        :data-peer-owner-node="peerOwnerNode || undefined"
       />
 
       <!-- The phone's speaker line (autobyteus-506); hidden on the desktop. -->
@@ -82,6 +84,7 @@ import { presentSentUserMessage, splitMentionText } from '~/utils/collaborators/
 import SkillRequestChips from '~/components/conversation/SkillRequestChips.vue';
 import MessageAttachmentThumbnail from '~/components/conversation/MessageAttachmentThumbnail.vue';
 import PersonAvatar from '~/components/common/PersonAvatar.vue';
+import { useLocalization } from '~/composables/useLocalization';
 import { useMobileAttachmentOpening } from '~/composables/mobile/useMobileAttachmentOpening';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
@@ -91,8 +94,11 @@ const props = defineProps<{
   userDisplayName?: string;
   /** The person's picture address, or null (the default icon): null for a run of another node (autobyteus-674 REQ-004). */
   userAvatarUrl?: string | null;
+  /** A run another node runs: its messages' peer-owner marks are not this node's (autobyteus-677). */
+  peerRun?: boolean;
 }>();
 
+const { t } = useLocalization();
 const fileExplorerStore = useFileExplorerStore();
 const windowNodeContextStore = useWindowNodeContextStore();
 const workspaceStore = useWorkspaceStore();
@@ -109,7 +115,15 @@ const presentation = computed(() => presentSentUserMessage(props.message.text ??
 const displayText = computed(() => presentation.value.text);
 const displayParts = computed(() => splitMentionText(displayText.value, presentation.value.mentionNames));
 
-const displayUserName = computed(() => props.userDisplayName?.trim() || 'You');
+/**
+ * autobyteus-677 W-2: the node whose owner wrote this message into a run of this node; "You" only for this node's
+ * person. In a run another node runs the mark is that node's view of its own peers, so it names nobody here (the run
+ * shows as it did, 674's rule for its pictures).
+ */
+const peerOwnerNode = computed(() => (props.peerRun ? null : props.message.peerOwnerNode?.trim() || null));
+const displayUserName = computed(() => peerOwnerNode.value
+  ? t('workspace.components.conversation.UserMessage.peerOwner', { name: peerOwnerNode.value })
+  : props.userDisplayName?.trim() || 'You');
 const workspaceId = computed(() => workspaceStore.activeWorkspace?.workspaceId ?? null);
 const isEmbeddedElectronRuntime = computed(
   () => windowNodeContextStore.isEmbeddedWindow && typeof window !== 'undefined' && Boolean(window.electronAPI),

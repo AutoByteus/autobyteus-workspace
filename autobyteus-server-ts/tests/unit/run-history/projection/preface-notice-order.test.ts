@@ -16,6 +16,7 @@ import { FileMemoryStore } from "autobyteus-ts/memory/store/file-store.js";
 import { AgentRunEventType } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import {
   RESTART_RESUME_NOTICE_SENDER_ID,
+  RUNTIME_HANDOVER_NOTICE_SENDER_ID,
   SKILL_UPDATE_NOTICE_SENDER_ID,
 } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { RuntimeMemoryEventAccumulator } from "../../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
@@ -172,6 +173,43 @@ describe("a preface notice reads back after the input it came with (autobyteus-6
       manager.ingestUserMessage(new LLMUserMessage({ content: "carry on" }), turnId, NATIVE_INPUT_TRACE_SOURCE_EVENT, []);
 
       expect((await readBack(memoryDir, RuntimeKind.AUTOBYTEUS)).conversation).toEqual(["notice:the node restarted", "user:carry on"]);
+    });
+  });
+
+  // autobyteus-654 I1 (R-1): a run stored before I1 holds native's hand-over preface as its own notice trace after the
+  // marker; the read-back shows the marker once and the preface not at all. The marker itself is never dropped.
+  describe("a runtime hand-over stored by native before autobyteus-654", () => {
+    beforeEach(() => vi.useFakeTimers());
+
+    it("an existing stored run: one Runtime changed row (the marker), then the input and the reply", async () => {
+      const memoryDir = await newMemoryDir();
+      const manager = new MemoryManager({ store: new FileMemoryStore(memoryDir, "run-1", { agentRootSubdir: "" }) });
+      vi.setSystemTime(new Date("2026-11-20T10:00:00.000Z"));
+      const turnId = manager.startTurn();
+      manager.appendRawTrace({ turnId, traceType: "system_task_notification", content: "Agent runtime changed from Codex (gpt-6.1) to AutoByteus (m).",
+        senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID, sourceEvent: "runtime_switch" });
+      vi.advanceTimersByTime(1_000);
+      manager.appendRawTrace({ turnId, traceType: "system_task_notification", content: "[System: runtime hand-over] Another agent worked on this run before you.",
+        senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID, sourceEvent: NATIVE_INPUT_TRACE_SOURCE_EVENT, messageId: "notice-h" });
+      manager.ingestUserMessage(new LLMUserMessage({ content: "Carry on." }), turnId, NATIVE_INPUT_TRACE_SOURCE_EVENT, [], null, { messageId: "msg-h" });
+      vi.advanceTimersByTime(2_000);
+      manager.appendRawTrace({ turnId, traceType: "assistant", content: "Picking up from the journal.", sourceEvent: "LLMCompleteResponseReceivedEvent" });
+
+      expect((await readBack(memoryDir, RuntimeKind.AUTOBYTEUS)).conversation).toEqual([
+        "notice:Agent runtime changed from Codex (gpt-6.1) to AutoByteus (m).", "user:Carry on.", "assistant:Picking up from the journal.",
+      ]);
+    });
+
+    it("an external runtime's hand-over (the marker only; the accumulator never records the preface) is unchanged", async () => {
+      const memoryDir = await newMemoryDir();
+      // The marker as the runtime switch writes it (`sourceEvent: "runtime_switch"`), then the input the accumulator records.
+      new ExternalRuntimeMemoryWriter({ memoryDir }).appendRawTrace({ traceType: "system_task_notification", turnId: "turn-x",
+        content: "Agent runtime changed from AutoByteus (m) to Codex (gpt-6.1).", senderId: RUNTIME_HANDOVER_NOTICE_SENDER_ID,
+        sourceEvent: "runtime_switch", ts: 1_000 });
+      externalWriter(memoryDir).input("turn-x", "Carry on.", 2_000);
+      expect((await readBack(memoryDir, RuntimeKind.CODEX_APP_SERVER)).conversation).toEqual([
+        "notice:Agent runtime changed from AutoByteus (m) to Codex (gpt-6.1).", "user:Carry on.",
+      ]);
     });
   });
 });

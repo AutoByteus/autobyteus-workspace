@@ -128,7 +128,8 @@ export class MemberLoader {
       if (target.liveToolAuthority()) {
         ({ conversation, activities } = reconcileTeamMemberToolState({ agentRunId,
           currentConversation: agent.state.conversation, currentActivities: activityStore.getActivities(agentRunId),
-          projectedConversation: conversation, projectedActivities: activities }))
+          projectedConversation: conversation, projectedActivities: activities,
+          projectedHasEarlier: projection.hasEarlierActiveTraceEvents === true }))
       }
       if (commitMemberRunStates([{ runId: agentRunId, expectedActivityRevision, activities, fileChanges: fetched.fileChanges }]) === 'conflict') continue
       // Held or queued input the view or the stream already showed stays shown (it may not be stored yet).

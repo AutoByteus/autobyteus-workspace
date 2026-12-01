@@ -29,6 +29,7 @@
 //   first."; gamma leaves the list and both sides drop each other.
 // - MN-07 (UIS-010): the Docker Guide's access-code command and the connect steps.
 // - MN-08 (REQ-503): the window never asks another node for an offer; every offer query goes to alpha.
+// - MN-P (autobyteus-654 DEC-002 with 661's paired line): the compact row at two window widths, three Display sizes, en and zh-CN.
 //
 // Prerequisite: `pnpm -C autobyteus-server-ts build`. Run: `pnpm -C autobyteus-web test:e2e:remote-nodes-page`.
 // `--output-dir=<dir>` keeps the evidence, `--browser-executable=<path>` selects Chrome. Takes about 2–3 minutes.
@@ -198,7 +199,8 @@ try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
   await attachToBrowserContext(context);
   await context.addInitScript(({ key, registry }) => {
-    localStorage.setItem('autobyteus.localization.preference-mode', 'en');
+    // English, unless a case asked for another language (MN-P: `probe-locale`).
+    localStorage.setItem('autobyteus.localization.preference-mode', localStorage.getItem('probe-locale') ?? 'en');
     if (!localStorage.getItem('probe-seeded')) { localStorage.setItem(key, JSON.stringify(registry)); localStorage.setItem('probe-seeded', '1'); }
   }, { key: RELEASED_REGISTRY_KEY, registry: seededRegistry });
   const page = await context.newPage();
@@ -222,7 +224,13 @@ try {
       op: payload?.operationName ?? (url.pathname.endsWith('/graphql') ? 'graphql?' : null), nodeId: payload?.variables?.nodeId ?? null });
   });
   const clean = value => value.trim().replace(/\s+/g, ' ');
-  const text = async locator => (await locator.count()) ? clean(await locator.first().innerText()) : null;
+  /** A locator's text, null when it is not there. An element removed between the count and the read (a row's "Checking…" line
+   *  ends when its check settles) is not there either: the read does not wait 30 s for it (autobyteus-654, NP-02). */
+  const text = async locator => {
+    if (!(await locator.count())) return null;
+    const value = await locator.first().innerText({ timeout: 2_000 }).catch(() => null);
+    return value === null ? null : clean(value);
+  };
   const row = key => page.locator(`[data-testid="node-row-${key}"]`);
   const keysIn = listId => page.locator(`[data-testid="${listId}"] [data-testid^="node-row-"]`)
     .evaluateAll(items => items.map(item => item.getAttribute('data-testid').slice('node-row-'.length)));
@@ -336,6 +344,58 @@ try {
     const offerHosts = [...new Set(evidence.requests.filter(entry => entry.op === 'GetPeerNodeOffer').map(entry => entry.to))];
     expect(offerHosts.every(host => host === 'alpha'), `offers only from alpha: ${offerHosts}`);
     return { offerHosts, totalRequests: evidence.requests.length };
+  });
+
+  // autobyteus-654 P (DEC-002: the compact two-column row), with 661's paired line, on the rows the cases above left (both
+  // lists): the smallest and a very wide window, the three Display sizes, English and Chinese. Asserted: from the md width
+  // (48rem of the Nodes card) the two-column grid with the paired line under the name, below it the stacked rows; never a
+  // sideways scroll.
+  await runCase('MN-P', async () => {
+    const original = page.viewportSize();
+    const nodesUrl = `${frontendUrl}/nodes?nodeTab=manage`;
+    const facts = [];
+    try {
+      for (const [widthName, width] of [['smallest', 800], ['very-wide', 2560]]) {
+        for (const size of ['default', 'large', 'extra-large']) {
+          for (const locale of ['en', 'zh-CN']) {
+            await page.setViewportSize({ width, height: 1200 });
+            await page.evaluate(({ size, locale }) => {
+              localStorage.setItem('autobyteus.display.app-font-size', size);
+              localStorage.setItem('probe-locale', locale);
+            }, { size, locale });
+            await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+            await page.locator('[data-testid^="node-row-"]').first().waitFor({ timeout: 30_000 });
+            await sleep(1_500);
+            const measured = await page.evaluate(() => {
+              const card = document.querySelector('.nodes-card');
+              const grids = [...document.querySelectorAll('[data-testid^="node-row-"] .nr-grid')];
+              return {
+                cardRem: card ? card.getBoundingClientRect().width / Number.parseFloat(getComputedStyle(document.documentElement).fontSize) : null,
+                areas: [...new Set(grids.map((grid) => getComputedStyle(grid).gridTemplateAreas))],
+                rows: grids.length,
+                sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
+              };
+            });
+            const wide = measured.cardRem !== null && measured.cardRem >= 48;
+            const expected = !wide ? '"name actions" "paired paired" "server server" "offer offer" "collab collab"'
+              : '"name name collab actions" "paired paired paired paired" "server offer offer offer"';
+            const ok = measured.areas.length === 1 && measured.areas[0] === expected && !measured.sideways && measured.rows >= 3;
+            facts.push({ widthName, size, locale, ...measured, wide, ok });
+            expect(ok, `${widthName} ${size} ${locale}: ${JSON.stringify(measured)} expected ${expected}`);
+            await shot(`MN-P-compact-${widthName}-${size}-${locale}`);
+          }
+        }
+      }
+    } finally {
+      await page.evaluate(() => {
+        localStorage.removeItem('autobyteus.display.app-font-size');
+        localStorage.removeItem('probe-locale');
+      });
+      if (original) await page.setViewportSize(original);
+      await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+    }
+    expect(facts.some((fact) => fact.wide) && facts.some((fact) => !fact.wide), `both layouts seen: ${JSON.stringify(facts.map((fact) => [fact.widthName, fact.cardRem]))}`);
+    return { facts };
   });
 
   currentCase = null;

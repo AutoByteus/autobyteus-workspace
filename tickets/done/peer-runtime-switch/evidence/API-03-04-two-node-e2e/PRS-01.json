@@ -1,0 +1,235 @@
+{
+  "delegator": "delegator_73816a_84e67b8748324ac481a8240f706f6826",
+  "peerRun": "worker_96e14c_e894798bffa746a19add99546ff5f34b",
+  "alphaNodeId": "srv_No8ncZViCT2BIqM3jeFH9NOY1PXIbg-q",
+  "options": {
+    "currentModelIdentifier": "prs-native-32k:lmstudio@127.0.0.1:33377",
+    "modelListReadable": true,
+    "unavailableReason": null,
+    "replacements": [
+      {
+        "llmModelIdentifier": "claude-fable-5"
+      },
+      {
+        "llmModelIdentifier": "claude-fable-5-1"
+      },
+      {
+        "llmModelIdentifier": "claude-haiku-5-5"
+      },
+      {
+        "llmModelIdentifier": "claude-opus-5"
+      },
+      {
+        "llmModelIdentifier": "claude-opus-5-5"
+      },
+      {
+        "llmModelIdentifier": "claude-sonnet-5"
+      },
+      {
+        "llmModelIdentifier": "claude-sonnet-5-5"
+      },
+      {
+        "llmModelIdentifier": "deepseek-v4-flash"
+      },
+      {
+        "llmModelIdentifier": "deepseek-v4-pro"
+      },
+      {
+        "llmModelIdentifier": "devstral-2"
+      },
+      {
+        "llmModelIdentifier": "gemini-3.1-pro-preview"
+      },
+      {
+        "llmModelIdentifier": "gemini-3.8-flash"
+      },
+      {
+        "llmModelIdentifier": "glm-5.3"
+      },
+      {
+        "llmModelIdentifier": "gpt-5.4"
+      },
+      {
+        "llmModelIdentifier": "gpt-5.4-mini"
+      },
+      {
+        "llmModelIdentifier": "gpt-5.5"
+      },
+      {
+        "llmModelIdentifier": "gpt-5.6-luna"
+      },
+      {
+        "llmModelIdentifier": "gpt-5.6-sol"
+      },
+      {
+        "llmModelIdentifier": "gpt-5.6-terra"
+      },
+      {
+        "llmModelIdentifier": "gpt-6-astra"
+      },
+      {
+        "llmModelIdentifier": "gpt-6-luna"
+      },
+      {
+        "llmModelIdentifier": "gpt-6-sol"
+      },
+      {
+        "llmModelIdentifier": "gpt-6.1-terra"
+      },
+      {
+        "llmModelIdentifier": "grok-4.7"
+      },
+      {
+        "llmModelIdentifier": "kimi-k3"
+      },
+      {
+        "llmModelIdentifier": "minimax-m3"
+      },
+      {
+        "llmModelIdentifier": "mistral-large-3"
+      },
+      {
+        "llmModelIdentifier": "prs-native-8k:lmstudio@127.0.0.1:33377"
+      },
+      {
+        "llmModelIdentifier": "qwen:deepseek-v4-flash-0731"
+      },
+      {
+        "llmModelIdentifier": "qwen:deepseek-v4-pro"
+      },
+      {
+        "llmModelIdentifier": "qwen:glm-5.2"
+      },
+      {
+        "llmModelIdentifier": "qwen3-max"
+      },
+      {
+        "llmModelIdentifier": "qwen3.7-max"
+      },
+      {
+        "llmModelIdentifier": "qwen3.8-max"
+      }
+    ]
+  },
+  "smallerSave": {
+    "success": true,
+    "outcome": "UPDATED",
+    "message": "Model saved. Your next message starts a fresh session on the new model, which continues from the work journal.",
+    "fieldErrors": [],
+    "canonicalSelection": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "prs-native-8k:lmstudio@127.0.0.1:33377"
+    }
+  },
+  "agySave": {
+    "success": true,
+    "outcome": "UPDATED",
+    "message": "Agent runtime and model saved. The agent runtime changes when you send your next message.",
+    "fieldErrors": [],
+    "canonicalSelection": {
+      "runtimeKind": "antigravity_cli",
+      "llmModelIdentifier": "gemini-3.8-flash-low"
+    }
+  },
+  "undone": {
+    "runtimeKind": "autobyteus",
+    "pending": false
+  },
+  "pendingSwitch": {
+    "switchId": "31785225-3974-4301-86fd-46ff2de0aeda",
+    "from": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "prs-native-32k:lmstudio@127.0.0.1:33377",
+      "llmConfig": null,
+      "platformAgentRunId": "worker_96e14c_e894798bffa746a19add99546ff5f34b"
+    }
+  },
+  "sent": {
+    "accepted": true,
+    "code": "DELIVERED",
+    "message": "Delivered message to worker_96e14c_e894798bffa746a19add99546ff5f34b on node \"beta\".",
+    "target_agent_run_id": "worker_96e14c_e894798bffa746a19add99546ff5f34b",
+    "isError": false
+  },
+  "atAlpha": "You received a message from the agent with sender run id \"worker_96e14c_e894798bffa746a19add99546ff5f34b\" on node \"beta\".\nmessage:\nPRS-01-REPLY-ON-ANTIGRAVITY",
+  "launched": [
+    {
+      "argv": [
+        "--new-project",
+        "--agent",
+        "autobyteus-f8d6218c45d94703",
+        "--add-dir",
+        "/tmp/peer-runtime-switch-e2e-A1Zla6/beta/temp_workspace",
+        "--model",
+        "gemini-3.8-flash-low",
+        "--input-format",
+        "stream-json",
+        "--output-format",
+        "stream-json",
+        "--dangerously-skip-permissions"
+      ],
+      "cwd": "/tmp/peer-runtime-switch-e2e-A1Zla6/beta/memory/agents/worker_96e14c_e894798bffa746a19add99546ff5f34b/agy-project"
+    }
+  ],
+  "metadataAfter": {
+    "runId": "worker_96e14c_e894798bffa746a19add99546ff5f34b",
+    "agentDefinitionId": "worker-96e14c",
+    "workspaceRootPath": "/tmp/peer-runtime-switch-e2e-A1Zla6/beta/temp_workspace",
+    "memoryDir": "/tmp/peer-runtime-switch-e2e-A1Zla6/beta/memory/agents/worker_96e14c_e894798bffa746a19add99546ff5f34b",
+    "llmModelIdentifier": "gemini-3.8-flash-low",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "runtimeKind": "antigravity_cli",
+    "platformAgentRunId": "e3007bd3-9ddb-4298-bc01-1f98a8cb5b11",
+    "preparedAt": "2026-11-30T21:22:26.847Z",
+    "preparedExpiresAt": "2026-12-01T21:22:26.847Z",
+    "startedAt": "2026-11-30T21:22:26.895Z",
+    "applicationExecutionContext": null,
+    "address": "/worker_96e14c",
+    "launchSource": {
+      "origin": "settings",
+      "fallbacks": []
+    },
+    "delegatedFrom": {
+      "delegatingRun": {
+        "kind": "agent",
+        "runId": "delegator_73816a_84e67b8748324ac481a8240f706f6826"
+      },
+      "delegatorAgentRunId": "delegator_73816a_84e67b8748324ac481a8240f706f6826",
+      "nodeId": "srv_No8ncZViCT2BIqM3jeFH9NOY1PXIbg-q"
+    }
+  },
+  "segments": [
+    {
+      "index": 1,
+      "file_name": "raw_traces_000001.jsonl",
+      "boundary_type": "runtime_switch",
+      "boundary_key": "runtime_switch:worker_96e14c_e894798bffa746a19add99546ff5f34b:31785225-3974-4301-86fd-46ff2de0aeda",
+      "boundary_trace_id": "rt_runtime_switch_153b913e1c4d65ae63bd949a",
+      "runtime_kind": "autobyteus",
+      "source_event": "runtime_switch",
+      "archived_at": 1796073748.509,
+      "first_trace_id": "rt_1796073746883_81711c49-aa9e-4c0b-979b-1b3b39301d7c",
+      "last_trace_id": "rt_1796073746948_cd4a2afd-5304-4de7-9bc0-762882256f72",
+      "first_ts": 1796073746.883,
+      "last_ts": 1796073746.948,
+      "record_count": 3,
+      "status": "complete"
+    }
+  ],
+  "marker": {
+    "id": "rt_runtime_switch_153b913e1c4d65ae63bd949a",
+    "ts": 1796073748.509,
+    "turn_id": "runtime_switch",
+    "seq": 1,
+    "trace_type": "system_task_notification",
+    "content": "Agent runtime changed from AutoByteus (prs-native-32k:lmstudio@127.0.0.1:33377) to Antigravity CLI (gemini-3.8-flash-low).",
+    "source_event": "runtime_switch",
+    "correlation_id": "runtime_switch:worker_96e14c_e894798bffa746a19add99546ff5f34b:31785225-3974-4301-86fd-46ff2de0aeda",
+    "sender_id": "system.runtime_handover"
+  },
+  "inputStart": "You received a message from the agent with sender run id \"delegator_73816a_84e67b8748324ac481a8240f706f6826\" on node \"alpha\".\nmessage:\nAnswer me. CALL_TOOL:{\"name\":\"send_message_to\",\"arguments\":{\"node",
+  "liveMarkers": [
+    "Agent runtime changed from AutoByteus (prs-native-32k:lmstudio@127.0.0.1:33377) to Antigravity CLI (gemini-3.8-flash-low)."
+  ]
+}

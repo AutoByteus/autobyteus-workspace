@@ -99,6 +99,10 @@ export const reportedModel = (facts: NodeRuntimesReading, runtimeKind: string, l
   return null;
 };
 
+/** Until when the launch's model is exhausted (C-3); null when it is not, or nothing is checked. */
+const exhaustedUntil = (exhaustion: RuntimeExhaustionPort | null, launch: AgentLaunchConfiguration): string | null =>
+  exhaustion?.isExhausted(launch.runtimeKind, launch.llmModelIdentifier)?.until ?? null;
+
 /**
  * The one owner of "is this runtime/model usable on this node now" for delegated launches (supplement § 2): U1
  * complete, U2 available (each distinct runtime checked once, concurrently), U3 signed in, U4 offered and U5 settings
@@ -112,11 +116,6 @@ export class LaunchUsabilityCheck {
   constructor(private readonly dependencies: Readonly<{
     availability: Pick<RuntimeAvailabilityService, "getRuntimeAvailability">;
     validator: RunModelSelectionValidator;
-    /**
-     * autobyteus-646 R-2: exhausted models (C-3), checked for every launch, the inherited one included, whether or not
-     * the node's facts are given. Without it nothing counts as exhausted.
-     */
-    exhaustion?: RuntimeExhaustionPort;
   }>) {}
 
   /** Throws `LaunchModelCheckError` when the model check could not run at all. */
@@ -125,6 +124,11 @@ export class LaunchUsabilityCheck {
     context: LaunchUsabilityContext;
     inherited: AgentLaunchConfiguration | null;
     facts: NodeRuntimesReading | null;
+    /**
+     * autobyteus-646 R-2: exhausted models (C-3), checked for every launch, the inherited one included, whether or not
+     * the node's facts are given. Given only while Model Routing is on (autobyteus-675 W5); null: nothing is exhausted.
+     */
+    exhaustion: RuntimeExhaustionPort | null;
   }>): Promise<LaunchUsabilityResult> {
     const verdicts: (LaunchVerdict | null)[] = input.candidates.map(() => null);
     const launches = new Map<number, AgentLaunchConfiguration>();
@@ -191,7 +195,7 @@ export class LaunchUsabilityCheck {
         return;
       }
       const blocked = input.facts ? reportedModel(input.facts, launch.runtimeKind, launch.llmModelIdentifier)?.blocked : undefined;
-      const exhausted = this.exhaustedUntil(launch);
+      const exhausted = exhaustedUntil(input.exhaustion, launch);
       verdicts[index] = blocked
         ? Object.freeze({ usable: false, reason: "blocked", detail: blockedDetail(launch.llmModelIdentifier, blocked) })
         : exhausted
@@ -199,7 +203,7 @@ export class LaunchUsabilityCheck {
           : Object.freeze({ usable: true, launch: canonicalLaunch(launch, result.selection) });
     });
     const inheritedResult = results[0];
-    const inheritedExhausted = input.inherited ? this.exhaustedUntil(input.inherited) : null;
+    const inheritedExhausted = input.inherited ? exhaustedUntil(input.exhaustion, input.inherited) : null;
     const inherited: InheritedLaunchVerdict | null = !input.inherited ? null
       : inheritedResult?.kind === "valid" && inheritedExhausted
         ? Object.freeze({ usable: false, modelNoLongerOffered: false, detail: exhaustedDetail(input.inherited.llmModelIdentifier, inheritedExhausted), exhausted: true })
@@ -208,11 +212,6 @@ export class LaunchUsabilityCheck {
         : Object.freeze({ usable: false, modelNoLongerOffered: inheritedResult?.kind === "model_unavailable",
           detail: invalidModelMessage(input.inherited, inheritedResult) });
     return Object.freeze({ verdicts: Object.freeze(verdicts as LaunchVerdict[]), inherited });
-  }
-
-  /** Until when the launch's model is exhausted (C-3); null when it is not, or nothing is checked. */
-  private exhaustedUntil(launch: AgentLaunchConfiguration): string | null {
-    return this.dependencies.exhaustion?.isExhausted(launch.runtimeKind, launch.llmModelIdentifier)?.until ?? null;
   }
 
   /** U2 available, then U3 signed in (only with the node's facts): why the runtime cannot be used, or null. */

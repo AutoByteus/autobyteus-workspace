@@ -21,6 +21,8 @@ export type TeamRunMemberInputEventPayload = Readonly<{
   receivedAt: string;
   contextFilePaths: readonly TeamRunMemberInputContextFile[];
   senderAgentRunId: string | null;
+  /** The peer node whose owner wrote this input (autobyteus-677 REQ-003); null otherwise. */
+  senderPeerNode: string | null;
   parentCommunicationMessageId: string | null;
 }>;
 

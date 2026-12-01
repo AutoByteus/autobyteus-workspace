@@ -237,7 +237,7 @@ maximum. The reference model is the one the record's session last ran on
 (`selectionContextFor`: while a switch is pending, its `from` side, so an undo or a
 re-edit keeps the first session). The context's `handOver` capability decides the rest:
 `available` (a started record that can switch: every offered native model is a
-replacement), `unavailable` (an application-owned, system-owned or peer-started run: a
+replacement), `unavailable` (an application-owned or system-owned run: a
 capacity mismatch is still refused with the old message, and the options list keeps the
 capacity filter) and `no_session` (a launch default or a never-started run: nothing to
 continue, any offered model is accepted as the same session). Same-model settings bypass

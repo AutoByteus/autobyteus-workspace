@@ -3,12 +3,12 @@
     <div class="mb-4 flex flex-col gap-3 border-b border-violet-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-700">
+          <span class="rounded-full bg-violet-100 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-violet-700">
             {{ $t('agents.components.agents.AgentDetail.ownership.teamLocal') }}
           </span>
           <span
             v-if="isCoordinator"
-            class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700"
+            class="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-emerald-700"
           >
             {{ $t('agentTeams.components.agentTeams.AgentTeamDetail.badgeCoordinator') }}
           </span>

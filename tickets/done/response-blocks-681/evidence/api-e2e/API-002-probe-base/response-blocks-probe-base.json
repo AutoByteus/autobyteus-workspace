@@ -1,0 +1,1412 @@
+{
+  "probe": "response-blocks",
+  "head": "1131b41003",
+  "webChanges": [
+    "?? autobyteus-web/tests/e2e/response-blocks-probe.mjs"
+  ],
+  "startedAt": "2026-12-01T01:30:44.398Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "RB-002": {
+      "result": "Fail",
+      "description": "A live Team member with 130 calls and text between batches, opened mid-turn (desktop live member load, phone), released, reloaded: one agent block throughout",
+      "ms": 25211,
+      "message": "desktop opened: the turn shows as 10 agent blocks, not one",
+      "failedCheck": {
+        "rows": 10,
+        "agentBlocks": 10,
+        "avatars": 10,
+        "oneToolBlocks": 9,
+        "agentRows": [
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 83,
+            "text": "Wworkerworkerread_file · workspace/note-48.txtread_file · workspace/note-49.txtread_file ·",
+            "end": "29.txtread_file · workspace/note-130.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-31.txt",
+            "end": "rworkerread_file · workspace/note-31.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-32.txt",
+            "end": "rworkerread_file · workspace/note-32.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-33.txt",
+            "end": "rworkerread_file · workspace/note-33.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-34.txt",
+            "end": "rworkerread_file · workspace/note-34.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-35.txt",
+            "end": "rworkerread_file · workspace/note-35.txt"
+          }
+        ],
+        "lastRows": [
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-37.txt",
+            "end": "rworkerread_file · workspace/note-37.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-38.txt",
+            "end": "rworkerread_file · workspace/note-38.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Wworkerworkerread_file · workspace/note-39.txt",
+            "end": "rworkerread_file · workspace/note-39.txt"
+          }
+        ]
+      },
+      "details": {
+        "stored": {
+          "entries": 100,
+          "toolCalls": 91,
+          "hasEarlier": true,
+          "kinds": [
+            "tool_call",
+            "message"
+          ]
+        },
+        "liveActivityBeforeOpen": 100,
+        "desktopFeedsOpened": [
+          {
+            "rect": [
+              339,
+              73,
+              633,
+              678
+            ],
+            "visible": true,
+            "rows": 10,
+            "busy": null
+          }
+        ],
+        "desktopOpened": {
+          "store": {
+            "activities": 100,
+            "hasEarlier": true,
+            "messages": [
+              {
+                "type": "ai",
+                "tools": 83,
+                "texts": 8,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              }
+            ]
+          },
+          "feed": {
+            "rows": 10,
+            "agentBlocks": 10,
+            "avatars": 10,
+            "oneToolBlocks": 9,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 83,
+                "text": "Wworkerworkerread_file · workspace/note-48.txtread_file · workspace/note-49.txtread_file ·",
+                "end": "29.txtread_file · workspace/note-130.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-31.txt",
+                "end": "rworkerread_file · workspace/note-31.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-32.txt",
+                "end": "rworkerread_file · workspace/note-32.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-33.txt",
+                "end": "rworkerread_file · workspace/note-33.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-34.txt",
+                "end": "rworkerread_file · workspace/note-34.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-35.txt",
+                "end": "rworkerread_file · workspace/note-35.txt"
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-37.txt",
+                "end": "rworkerread_file · workspace/note-37.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-38.txt",
+                "end": "rworkerread_file · workspace/note-38.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-39.txt",
+                "end": "rworkerread_file · workspace/note-39.txt"
+              }
+            ]
+          }
+        },
+        "phoneOpened": {
+          "rows": 2,
+          "agentBlocks": 1,
+          "avatars": 2,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "WworkerworkerBatch 5 of 13: reading notes 41 to 50. read_file · workspace/note-41.txtread_",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "WworkerworkerBatch 5 of 13: reading notes 41 to 50. read_file · workspace/note-41.txtread_",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:TEAM Read the notes, ten at a time.",
+              "end": "CASE:TEAM Read the notes, ten at a time."
+            }
+          ]
+        },
+        "directOpened": {
+          "store": {
+            "activities": 91,
+            "hasEarlier": true,
+            "messages": [
+              {
+                "type": "ai",
+                "tools": 91,
+                "texts": 9,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "user"
+              }
+            ]
+          },
+          "feed": {
+            "rows": 2,
+            "agentBlocks": 1,
+            "avatars": 2,
+            "oneToolBlocks": 0,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 90,
+                "text": "WworkerworkerBatch 5 of 13: reading notes 41 to 50. read_file · workspace/note-41.txtread_",
+                "end": "29.txtread_file · workspace/note-130.txt"
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 90,
+                "text": "WworkerworkerBatch 5 of 13: reading notes 41 to 50. read_file · workspace/note-41.txtread_",
+                "end": "29.txtread_file · workspace/note-130.txt"
+              },
+              {
+                "speaker": "user",
+                "avatar": true,
+                "tools": 0,
+                "text": "YouYouCASE:TEAM Read the notes, ten at a time.",
+                "end": "CASE:TEAM Read the notes, ten at a time."
+              }
+            ]
+          }
+        },
+        "desktopFinished": {
+          "store": {
+            "activities": 100,
+            "hasEarlier": true,
+            "messages": [
+              {
+                "type": "ai",
+                "tools": 80,
+                "texts": 7,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 1,
+                "texts": 0,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "ai",
+                "tools": 2,
+                "texts": 2,
+                "turnId": null,
+                "complete": true
+              }
+            ]
+          },
+          "feed": {
+            "rows": 11,
+            "agentBlocks": 11,
+            "avatars": 11,
+            "oneToolBlocks": 9,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 80,
+                "text": "Wworkerworkerread_file · workspace/note-51.txtread_file · workspace/note-52.txtread_file ·",
+                "end": "29.txtread_file · workspace/note-130.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-31.txt",
+                "end": "rworkerread_file · workspace/note-31.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-32.txt",
+                "end": "rworkerread_file · workspace/note-32.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-33.txt",
+                "end": "rworkerread_file · workspace/note-33.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-34.txt",
+                "end": "rworkerread_file · workspace/note-34.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-35.txt",
+                "end": "rworkerread_file · workspace/note-35.txt"
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-38.txt",
+                "end": "rworkerread_file · workspace/note-38.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "Wworkerworkerread_file · workspace/note-39.txt",
+                "end": "rworkerread_file · workspace/note-39.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 2,
+                "text": "WworkerworkerLast batch: two more notes. read_file · workspace/note-131.txtread_file · wor",
+                "end": "orkspace/note-132.txtAll 132 notes read."
+              }
+            ]
+          }
+        },
+        "phoneFinished": {
+          "rows": 3,
+          "agentBlocks": 2,
+          "avatars": 3,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 87,
+              "text": "Wworkerworkerread_file · workspace/note-44.txtread_file · workspace/note-45.txtread_file ·",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 2,
+              "text": "WworkerworkerLast batch: two more notes. read_file · workspace/note-131.txtread_file · wor",
+              "end": "orkspace/note-132.txtAll 132 notes read."
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 87,
+              "text": "Wworkerworkerread_file · workspace/note-44.txtread_file · workspace/note-45.txtread_file ·",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:TEAM Read the notes, ten at a time.",
+              "end": "CASE:TEAM Read the notes, ten at a time."
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 2,
+              "text": "WworkerworkerLast batch: two more notes. read_file · workspace/note-131.txtread_file · wor",
+              "end": "orkspace/note-132.txtAll 132 notes read."
+            }
+          ]
+        },
+        "directFinished": {
+          "store": {
+            "activities": 93,
+            "hasEarlier": true,
+            "messages": [
+              {
+                "type": "ai",
+                "tools": 87,
+                "texts": 8,
+                "turnId": null,
+                "complete": true
+              },
+              {
+                "type": "user"
+              },
+              {
+                "type": "ai",
+                "tools": 2,
+                "texts": 2,
+                "turnId": null,
+                "complete": true
+              }
+            ]
+          },
+          "feed": {
+            "rows": 3,
+            "agentBlocks": 2,
+            "avatars": 3,
+            "oneToolBlocks": 0,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 87,
+                "text": "Wworkerworkerread_file · workspace/note-44.txtread_file · workspace/note-45.txtread_file ·",
+                "end": "29.txtread_file · workspace/note-130.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 2,
+                "text": "WworkerworkerLast batch: two more notes. read_file · workspace/note-131.txtread_file · wor",
+                "end": "orkspace/note-132.txtAll 132 notes read."
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 87,
+                "text": "Wworkerworkerread_file · workspace/note-44.txtread_file · workspace/note-45.txtread_file ·",
+                "end": "29.txtread_file · workspace/note-130.txt"
+              },
+              {
+                "speaker": "user",
+                "avatar": true,
+                "tools": 0,
+                "text": "YouYouCASE:TEAM Read the notes, ten at a time.",
+                "end": "CASE:TEAM Read the notes, ten at a time."
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 2,
+                "text": "WworkerworkerLast batch: two more notes. read_file · workspace/note-131.txtread_file · wor",
+                "end": "orkspace/note-132.txtAll 132 notes read."
+              }
+            ]
+          }
+        },
+        "desktopReloaded": {
+          "store": {
+            "activities": 90,
+            "hasEarlier": true,
+            "messages": [
+              {
+                "type": "ai",
+                "tools": 90,
+                "texts": 10,
+                "turnId": null,
+                "complete": true
+              }
+            ]
+          },
+          "feed": {
+            "rows": 1,
+            "agentBlocks": 1,
+            "avatars": 1,
+            "oneToolBlocks": 0,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 90,
+                "text": "Wworkerworkerread_file · workspace/note-43.txtread_file · workspace/note-44.txtread_file ·",
+                "end": "orkspace/note-132.txtAll 132 notes read."
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 90,
+                "text": "Wworkerworkerread_file · workspace/note-43.txtread_file · workspace/note-44.txtread_file ·",
+                "end": "orkspace/note-132.txtAll 132 notes read."
+              }
+            ]
+          }
+        }
+      }
+    },
+    "RB-003": {
+      "result": "Pass",
+      "description": "A standalone run opened mid-turn (desktop, phone): the rest of the turn joins the loaded block",
+      "ms": 12769,
+      "details": {
+        "desktopOpened": {
+          "store": {
+            "activities": 9,
+            "hasEarlier": false,
+            "messages": [
+              {
+                "type": "user"
+              },
+              {
+                "type": "ai",
+                "tools": 9,
+                "texts": 3,
+                "turnId": null,
+                "complete": false
+              }
+            ]
+          },
+          "feed": {
+            "rows": 2,
+            "agentBlocks": 1,
+            "avatars": 2,
+            "oneToolBlocks": 0,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 9,
+                "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+                "end": "te-8.txtread_file · workspace/note-9.txt"
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "user",
+                "avatar": true,
+                "tools": 0,
+                "text": "YouYouCASE:SOLO Read the notes, three at a time.",
+                "end": "SE:SOLO Read the notes, three at a time."
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 9,
+                "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+                "end": "te-8.txtread_file · workspace/note-9.txt"
+              }
+            ]
+          }
+        },
+        "phoneOpened": {
+          "rows": 2,
+          "agentBlocks": 1,
+          "avatars": 2,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 9,
+              "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+              "end": "te-8.txtread_file · workspace/note-9.txt"
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:SOLO Read the notes, three at a time.",
+              "end": "SE:SOLO Read the notes, three at a time."
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 9,
+              "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+              "end": "te-8.txtread_file · workspace/note-9.txt"
+            }
+          ]
+        },
+        "desktopFinished": {
+          "store": {
+            "activities": 11,
+            "hasEarlier": false,
+            "messages": [
+              {
+                "type": "user"
+              },
+              {
+                "type": "ai",
+                "tools": 11,
+                "texts": 5,
+                "turnId": null,
+                "complete": true
+              }
+            ]
+          },
+          "feed": {
+            "rows": 2,
+            "agentBlocks": 1,
+            "avatars": 2,
+            "oneToolBlocks": 0,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 11,
+                "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+                "end": " workspace/note-11.txtEleven notes read."
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "user",
+                "avatar": true,
+                "tools": 0,
+                "text": "YouYouCASE:SOLO Read the notes, three at a time.",
+                "end": "SE:SOLO Read the notes, three at a time."
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 11,
+                "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+                "end": " workspace/note-11.txtEleven notes read."
+              }
+            ]
+          }
+        },
+        "phoneFinished": {
+          "rows": 2,
+          "agentBlocks": 1,
+          "avatars": 2,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 11,
+              "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+              "end": " workspace/note-11.txtEleven notes read."
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:SOLO Read the notes, three at a time.",
+              "end": "SE:SOLO Read the notes, three at a time."
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 11,
+              "text": "Note ScannerNote ScannerFirst, notes 1 to 3. read_file · workspace/note-1.txtread_file · w",
+              "end": " workspace/note-11.txtEleven notes read."
+            }
+          ]
+        }
+      }
+    },
+    "RB-004": {
+      "result": "Fail",
+      "description": "A live Org member with 130 calls and text between batches, opened mid-turn (desktop live member load, phone), released, reloaded: one agent block throughout",
+      "ms": 24360,
+      "message": "desktop opened: the Org member's turn shows as 10 agent blocks, not one",
+      "failedCheck": {
+        "rows": 10,
+        "agentBlocks": 10,
+        "avatars": 10,
+        "oneToolBlocks": 9,
+        "agentRows": [
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 83,
+            "text": "Rreaderreaderread_file · workspace/note-48.txtread_file · workspace/note-49.txtread_file ·",
+            "end": "29.txtread_file · workspace/note-130.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-31.txt",
+            "end": "rreaderread_file · workspace/note-31.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-32.txt",
+            "end": "rreaderread_file · workspace/note-32.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-33.txt",
+            "end": "rreaderread_file · workspace/note-33.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-34.txt",
+            "end": "rreaderread_file · workspace/note-34.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-35.txt",
+            "end": "rreaderread_file · workspace/note-35.txt"
+          }
+        ],
+        "lastRows": [
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-37.txt",
+            "end": "rreaderread_file · workspace/note-37.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-38.txt",
+            "end": "rreaderread_file · workspace/note-38.txt"
+          },
+          {
+            "speaker": "agent",
+            "avatar": true,
+            "tools": 1,
+            "text": "Rreaderreaderread_file · workspace/note-39.txt",
+            "end": "rreaderread_file · workspace/note-39.txt"
+          }
+        ]
+      },
+      "details": {
+        "desktopOpened": {
+          "rows": 10,
+          "agentBlocks": 10,
+          "avatars": 10,
+          "oneToolBlocks": 9,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 83,
+              "text": "Rreaderreaderread_file · workspace/note-48.txtread_file · workspace/note-49.txtread_file ·",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-31.txt",
+              "end": "rreaderread_file · workspace/note-31.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-32.txt",
+              "end": "rreaderread_file · workspace/note-32.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-33.txt",
+              "end": "rreaderread_file · workspace/note-33.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-34.txt",
+              "end": "rreaderread_file · workspace/note-34.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-35.txt",
+              "end": "rreaderread_file · workspace/note-35.txt"
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-37.txt",
+              "end": "rreaderread_file · workspace/note-37.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-38.txt",
+              "end": "rreaderread_file · workspace/note-38.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-39.txt",
+              "end": "rreaderread_file · workspace/note-39.txt"
+            }
+          ]
+        },
+        "phoneOpened": {
+          "rows": 2,
+          "agentBlocks": 1,
+          "avatars": 2,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "RreaderreaderOrg batch 5 of 13: notes 41 to 50. read_file · workspace/note-41.txtread_file",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "RreaderreaderOrg batch 5 of 13: notes 41 to 50. read_file · workspace/note-41.txtread_file",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:ORGB Read the notes, ten at a time.",
+              "end": "CASE:ORGB Read the notes, ten at a time."
+            }
+          ]
+        },
+        "desktopFinished": {
+          "rows": 11,
+          "agentBlocks": 11,
+          "avatars": 11,
+          "oneToolBlocks": 9,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 80,
+              "text": "Rreaderreaderread_file · workspace/note-51.txtread_file · workspace/note-52.txtread_file ·",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-31.txt",
+              "end": "rreaderread_file · workspace/note-31.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-32.txt",
+              "end": "rreaderread_file · workspace/note-32.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-33.txt",
+              "end": "rreaderread_file · workspace/note-33.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-34.txt",
+              "end": "rreaderread_file · workspace/note-34.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-35.txt",
+              "end": "rreaderread_file · workspace/note-35.txt"
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-38.txt",
+              "end": "rreaderread_file · workspace/note-38.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "Rreaderreaderread_file · workspace/note-39.txt",
+              "end": "rreaderread_file · workspace/note-39.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 2,
+              "text": "RreaderreaderOrg last batch: two more. read_file · workspace/note-131.txtread_file · works",
+              "end": "e/note-132.txtOffice read all 132 notes."
+            }
+          ]
+        },
+        "phoneFinished": {
+          "rows": 3,
+          "agentBlocks": 2,
+          "avatars": 3,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 87,
+              "text": "Rreaderreaderread_file · workspace/note-44.txtread_file · workspace/note-45.txtread_file ·",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 2,
+              "text": "RreaderreaderOrg last batch: two more. read_file · workspace/note-131.txtread_file · works",
+              "end": "e/note-132.txtOffice read all 132 notes."
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 87,
+              "text": "Rreaderreaderread_file · workspace/note-44.txtread_file · workspace/note-45.txtread_file ·",
+              "end": "29.txtread_file · workspace/note-130.txt"
+            },
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:ORGB Read the notes, ten at a time.",
+              "end": "CASE:ORGB Read the notes, ten at a time."
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 2,
+              "text": "RreaderreaderOrg last batch: two more. read_file · workspace/note-131.txtread_file · works",
+              "end": "e/note-132.txtOffice read all 132 notes."
+            }
+          ]
+        },
+        "desktopReloaded": {
+          "rows": 1,
+          "agentBlocks": 1,
+          "avatars": 1,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "Rreaderreaderread_file · workspace/note-43.txtread_file · workspace/note-44.txtread_file ·",
+              "end": "e/note-132.txtOffice read all 132 notes."
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "Rreaderreaderread_file · workspace/note-43.txtread_file · workspace/note-44.txtread_file ·",
+              "end": "e/note-132.txtOffice read all 132 notes."
+            }
+          ]
+        }
+      }
+    },
+    "RB-005": {
+      "result": "Fail",
+      "description": "A live Team member waiting for a tool approval, opened (desktop live member load): the pending call is in the same block with its controls; approved there, the turn stays one block",
+      "ms": 9031,
+      "message": "approved: one agent block, no control left",
+      "failedCheck": {
+        "feed": {
+          "rows": 3,
+          "agentBlocks": 2,
+          "avatars": 3,
+          "oneToolBlocks": 1,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "WworkerworkerChecking note 1 first. read_file · workspace/note-1.txt",
+              "end": " first. read_file · workspace/note-1.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 0,
+              "text": "WworkerworkerNote 1 checked.",
+              "end": "WworkerworkerNote 1 checked."
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "YouYouCASE:APPR Check note 1.",
+              "end": "YouYouCASE:APPR Check note 1."
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 1,
+              "text": "WworkerworkerChecking note 1 first. read_file · workspace/note-1.txt",
+              "end": " first. read_file · workspace/note-1.txt"
+            },
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 0,
+              "text": "WworkerworkerNote 1 checked.",
+              "end": "WworkerworkerNote 1 checked."
+            }
+          ]
+        },
+        "controlsLeft": []
+      },
+      "details": {
+        "storedBeforeOpen": [
+          {
+            "kind": "message",
+            "status": null
+          },
+          {
+            "kind": "message",
+            "status": null
+          },
+          {
+            "kind": "tool_call_pending",
+            "status": "parsed"
+          }
+        ],
+        "opened": {
+          "feed": {
+            "rows": 2,
+            "agentBlocks": 1,
+            "avatars": 2,
+            "oneToolBlocks": 1,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "WworkerworkerChecking note 1 first. read_file · workspace/note-1.txtDenyApprove",
+                "end": "d_file · workspace/note-1.txtDenyApprove"
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "user",
+                "avatar": true,
+                "tools": 0,
+                "text": "YouYouCASE:APPR Check note 1.",
+                "end": "YouYouCASE:APPR Check note 1."
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "WworkerworkerChecking note 1 first. read_file · workspace/note-1.txtDenyApprove",
+                "end": "d_file · workspace/note-1.txtDenyApprove"
+              }
+            ]
+          },
+          "controls": [
+            {
+              "disabled": false,
+              "inAgentBlock": true
+            }
+          ]
+        },
+        "approved": {
+          "feed": {
+            "rows": 3,
+            "agentBlocks": 2,
+            "avatars": 3,
+            "oneToolBlocks": 1,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "WworkerworkerChecking note 1 first. read_file · workspace/note-1.txt",
+                "end": " first. read_file · workspace/note-1.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 0,
+                "text": "WworkerworkerNote 1 checked.",
+                "end": "WworkerworkerNote 1 checked."
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "user",
+                "avatar": true,
+                "tools": 0,
+                "text": "YouYouCASE:APPR Check note 1.",
+                "end": "YouYouCASE:APPR Check note 1."
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 1,
+                "text": "WworkerworkerChecking note 1 first. read_file · workspace/note-1.txt",
+                "end": " first. read_file · workspace/note-1.txt"
+              },
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 0,
+                "text": "WworkerworkerNote 1 checked.",
+                "end": "WworkerworkerNote 1 checked."
+              }
+            ]
+          },
+          "controlsLeft": []
+        }
+      }
+    },
+    "RB-001": {
+      "result": "Pass",
+      "description": "The standalone, Team member and Org member projections carry turnId on agent output",
+      "ms": 1274,
+      "details": {
+        "org": {
+          "agentOutput": 3,
+          "withTurnId": 3,
+          "others": [
+            {
+              "kind": "message",
+              "role": "user",
+              "turnId": null
+            }
+          ]
+        },
+        "standalone": {
+          "agentOutput": 16,
+          "withTurnId": 16,
+          "others": [
+            {
+              "kind": "message",
+              "role": "user",
+              "turnId": null
+            }
+          ]
+        },
+        "teamMember": {
+          "agentOutput": 100,
+          "withTurnId": 100,
+          "others": []
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "frontend": "terminated",
+    "backend": "terminated",
+    "root": "removed"
+  },
+  "browserErrors": [
+    {
+      "page": "desktop",
+      "line": "Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)"
+    },
+    {
+      "page": "desktop",
+      "line": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:49290/_nuxt/pages/workspace.vue"
+    },
+    {
+      "page": "desktop",
+      "line": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:49290/_nuxt/pages/workspace.vue"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "pictures": {
+    "scanner": true,
+    "worker": true
+  },
+  "finishedAt": "2026-12-01T01:32:23.096Z"
+}

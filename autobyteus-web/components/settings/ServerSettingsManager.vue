@@ -83,7 +83,7 @@
                     >
                   </td>
                   <td class="px-6 py-4 align-middle">
-                    <div class="text-sm text-gray-700">{{ setting.description }}</div>
+                    <div class="text-sm text-gray-700" :data-testid="`server-setting-description-${setting.key}`">{{ settingDescription(setting) }}</div>
                   </td>
                   <td class="px-6 py-4 text-right align-middle">
                     <div class="inline-flex items-center justify-end gap-2">
@@ -176,6 +176,7 @@ import ServerMonitor from '~/components/server/ServerMonitor.vue'
 import ServerSettingsBasicsPanel from '~/components/settings/ServerSettingsBasicsPanel.vue'
 import ServerMigrationsManager from '~/components/settings/ServerMigrationsManager.vue'
 import EmbeddingSettingsPanel from '~/components/settings/embedding/EmbeddingSettingsPanel.vue'
+import { useLocalization } from '~/composables/useLocalization'
 
 type SettingsTab = 'quick' | 'embedding' | 'advanced' | 'migrations'
 type AdvancedPanel = 'raw-settings' | 'server-status'
@@ -222,6 +223,17 @@ const isNewSettingValid = computed(() => {
 
 const isSettingChanged = (key: string) => editedSettings[key] !== originalSettings[key]
 const isDeletableSetting = (setting: ServerSettingRecord) => setting.isDeletable
+const { t } = useLocalization()
+/**
+ * A setting's description in the window's language (autobyteus-654 K2): a predefined setting's by its key, a custom
+ * (deletable) one's as the custom label; a setting the catalogs do not name shows the server's text.
+ */
+const settingDescription = (setting: ServerSettingRecord): string => {
+  if (setting.isDeletable) return t('settings.components.settings.ServerSettingsManager.custom_user_defined_setting')
+  const key = `settings.server.description.${setting.key}`
+  const localized = t(key)
+  return localized === key ? setting.description : localized
+}
 const isEditableSetting = (setting: ServerSettingRecord) => setting.isEditable
 
 const getSettingValueInputClass = (setting: ServerSettingRecord) => (

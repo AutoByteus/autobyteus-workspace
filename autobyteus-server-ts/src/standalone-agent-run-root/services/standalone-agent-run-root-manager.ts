@@ -90,7 +90,7 @@ export class StandaloneAgentRunRootManager implements StandaloneRunCommandPort, 
     memoryDir: string;
     agentServices: StandaloneRunAgentServices;
     definitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
-    /** An org definition's authored instruction, read fresh: an org copy reads its org's (SR-058). */
+    /** An org definition's authored instruction, read fresh: an Org agent's delegated run reads its org's (SR-058). */
     orgInstruction(orgDefinitionId: string): Promise<string | null>;
     rootDependencies: Omit<StandaloneRootBuilderDependencies, "packageStore">;
     packageStore?: StandaloneRootPackageStore;

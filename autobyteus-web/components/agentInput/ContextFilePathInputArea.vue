@@ -79,7 +79,7 @@
                 @failed="markImagePreviewAsFailed(item.key)"
               />
               <div v-else class="thumbnail-fallback">
-                <i :class="['fas', getContextAttachmentIcon(item.type)]"></i>
+                <Icon :icon="getContextAttachmentIcon(item.type)" class="h-6 w-6" aria-hidden="true" />
               </div>
             </button>
             <button
@@ -94,7 +94,7 @@
               </svg>
             </button>
             <div v-if="item.isUploading" class="thumbnail-uploading">
-              <i class="fas fa-spinner fa-spin mr-1"></i>{{ uploadProgressText(item) }}
+              <Icon icon="svg-spinners:180-ring" class="mr-1 inline h-3 w-3 align-[-0.125em]" aria-hidden="true" />{{ uploadProgressText(item) }}
             </div>
             <button
               v-if="item.isUploading"
@@ -120,7 +120,7 @@
           class="bg-gray-100 p-2 rounded transition-colors duration-300 flex items-start justify-between hover:bg-gray-200 group"
         >
           <div class="flex items-start space-x-2 flex-grow min-w-0">
-            <i :class="['fas', getContextAttachmentIcon(item.type), 'text-gray-500 w-4 flex-shrink-0']"></i>
+            <Icon :icon="getContextAttachmentIcon(item.type)" class="mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500" aria-hidden="true" />
             <div class="min-w-0 flex-grow">
               <button
                 type="button"
@@ -133,7 +133,7 @@
               </button>
             </div>
             <span v-if="item.isUploading" class="text-xs text-blue-500 ml-auto flex-shrink-0" data-testid="context-file-upload-progress">
-              <i class="fas fa-spinner fa-spin mr-1"></i>{{ uploadProgressText(item) }}
+              <Icon icon="svg-spinners:180-ring" class="mr-1 inline h-3 w-3 align-[-0.125em]" aria-hidden="true" />{{ uploadProgressText(item) }}
             </span>
           </div>
           <button
@@ -170,7 +170,7 @@
         :disabled="contextFileUploadStore.isUploading"
         @click.stop="clearAllContextFilePaths"
       >
-        <i class="fas fa-trash-alt mr-2"></i>{{ $t('agentInput.components.agentInput.ContextFilePathInputArea.clear_all') }}
+        <Icon icon="heroicons:trash" class="mr-2 h-3.5 w-3.5" aria-hidden="true" />{{ $t('agentInput.components.agentInput.ContextFilePathInputArea.clear_all') }}
       </button>
     </div>
   </div>
@@ -186,6 +186,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { Icon } from '@iconify/vue';
 import { useContextAttachmentComposer } from '~/composables/useContextAttachmentComposer';
 import { useAuthorizedObjectUrl } from '~/composables/useAuthorizedObjectUrl';
 import { useMobileAttachmentOpening } from '~/composables/mobile/useMobileAttachmentOpening';

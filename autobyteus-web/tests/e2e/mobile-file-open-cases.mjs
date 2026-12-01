@@ -744,8 +744,21 @@ export const runFileOpenCases = async (probe) => {
         const reference = page.locator('[data-testid="mobile-team-reference-row"]').filter({ hasText: 'ref-572.mp4' }).first();
         await reference.waitFor({ timeout: 30_000 });
         await network('slow');
-        await reference.click();
         const REF = '[data-testid="mobile-team-reference-viewer"]';
+        // Every text the viewer shows, from its first render on: a MutationObserver records each change, so a state
+        // shorter than the 100 ms sampling (a flash of "not available") is seen too (autobyteus-654 L10).
+        await page.evaluate((selector) => {
+          const seen = [];
+          window.__referenceViewerTexts = seen;
+          const record = () => {
+            const text = document.querySelector(selector)?.innerText.replace(/\s+/g, ' ').trim();
+            if (text !== undefined && seen[seen.length - 1] !== text) seen.push(text);
+          };
+          window.__referenceViewerObserver?.disconnect();
+          window.__referenceViewerObserver = new MutationObserver(record);
+          window.__referenceViewerObserver.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+        }, REF);
+        await reference.click();
         let loadingShot = false;
         const run = await sample(REF, (state) => plays(state, 20) || Boolean(state.alert), 60_000, async (state, at) => {
           if (!loadingShot && at > 2_000 && !state.media) { loadingShot = true; await shot(page, 'MSP-92-reference-loading'); }
@@ -753,11 +766,15 @@ export const runFileOpenCases = async (probe) => {
         await network('fast');
         await shot(page, 'MSP-92-reference-playing');
         await page.locator(`${REF} [data-testid="mobile-screen-back"]`).click().catch(() => undefined);
+        const observedTexts = await page.evaluate(() => { window.__referenceViewerObserver?.disconnect(); return window.__referenceViewerTexts ?? []; });
         const loadingTexts = [...new Set(run.timeline.filter((entry) => !entry.media).map((entry) => entry.text))];
-        const details = { size, teamRunId: team.teamRunId, loadingTexts, playersLoadingView: run.timeline.some((entry) => entry.progress), final: run.state, notAvailableShown: run.notAvailableShown,
-          timeline: run.timeline.filter((_, i, all) => i < 4 || i > all.length - 4) };
+        const notAvailableObserved = observedTexts.some((text) => /URL is not available|not available/i.test(text));
+        const details = { size, teamRunId: team.teamRunId, loadingTexts, observedTexts: observedTexts.slice(0, 12), observedCount: observedTexts.length,
+          firstObserved: observedTexts[0] ?? null, playersLoadingView: run.timeline.some((entry) => entry.progress), final: run.state,
+          notAvailableShown: run.notAvailableShown, notAvailableObserved, timeline: run.timeline.filter((_, i, all) => i < 4 || i > all.length - 4) };
         assert(plays(run.state, 20), 'the Team reference video plays', details);
-        assert(!run.notAvailableShown && loadingTexts.some((text) => /Loading reference file/.test(text ?? '')), 'while it loads the reference viewer says so ("Loading reference file..."), never "not available"', details);
+        assert(!run.notAvailableShown && !notAvailableObserved && /Loading reference file/.test(observedTexts[0] ?? ''),
+          'from its first render the reference viewer says it is loading ("Loading reference file..."), never "not available" (every text recorded)', details);
         return details;
       });
     } finally {

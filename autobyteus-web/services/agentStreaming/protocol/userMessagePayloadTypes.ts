@@ -29,4 +29,6 @@ export interface UserMessageProjectionPayload {
   message_id?: string | null;
   dedupe_key?: string | null;
   context_file_paths?: UserMessageContextFilePathPayload[];
+  /** The peer node whose owner wrote it (autobyteus-677); null or absent for this node's person. */
+  sender_peer_node?: string | null;
 }

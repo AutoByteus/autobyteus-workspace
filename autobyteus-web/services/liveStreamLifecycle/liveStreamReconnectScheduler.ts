@@ -16,6 +16,8 @@ export const RECONNECT_DELAYS_MS: readonly number[] = [1_000, 2_000, 4_000, 8_00
 export const RESYNC_AFTER_HIDDEN_MS = 30_000
 /** The consecutive failure that reports a persistent failure, once per failure streak. */
 export const PERSISTENT_FAILURE_ATTEMPTS = 5
+/** The wait before trying again when the owner was told to wait (a Team still working), not a failure. */
+export const WAIT_AND_ATTEMPT_AGAIN_MS = 10_000
 
 export type LiveStreamReconnectState = 'idle' | 'attempting' | 'connected' | 'waiting' | 'held'
 
@@ -61,6 +63,21 @@ export class LiveStreamReconnectScheduler {
     if (this.failures >= PERSISTENT_FAILURE_ATTEMPTS && !this.reportedThisStreak) {
       this.reportedThisStreak = true
       this.options.onPersistentFailure?.()
+    }
+  }
+
+  /**
+   * The attempt was told to wait (a Team still in its turn, autobyteus-654 H4): try again after a fixed 10 s, counting
+   * no failure and keeping the step. The same states as a loss: `waiting` on a visible page, `held` on a hidden one (the
+   * page resume attempts); nothing when already waiting or held.
+   */
+  waitAndAttemptAgain(): void {
+    if (this.disposed || this.current === 'waiting' || this.current === 'held') return
+    if (isPageVisible()) {
+      this.current = 'waiting'
+      this.timer = setTimeout(this.handleTimer, WAIT_AND_ATTEMPT_AGAIN_MS)
+    } else {
+      this.current = 'held'
     }
   }
 

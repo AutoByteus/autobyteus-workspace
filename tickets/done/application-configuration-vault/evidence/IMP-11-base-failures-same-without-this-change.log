@@ -1,0 +1,28 @@
+# IMP-11 base comparison
+# command: pnpm exec vitest run <the six files below> --no-watch, in a detached worktree of the base commit 445f5f2c9f (node_modules symlinked to the ticket worktree)
+# commit: 445f5f2c9f (base origin/personal)
+# environment: Linux aarch64, node v22.23.5, root user
+# date: 2026-11-30T14:52:19Z
+
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts [ tests/unit/agent-package-definitions/unreadable-package-root.test.ts ]
+Error: Cannot find package 'axios' imported from /tmp/acv-base/autobyteus-ts/src/tools/multimedia/download-media-tool.ts
+ FAIL  tests/unit/application-backend/socratic-live-tutor-renderer.test.ts [ tests/unit/application-backend/socratic-live-tutor-renderer.test.ts ]
+ FAIL  tests/unit/application-backend/socratic-runtime-lifecycle.test.ts [ tests/unit/application-backend/socratic-runtime-lifecycle.test.ts ]
+Error: No such built-in module: node:
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ Array(2) ] to have a length of 3 but got 2
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+ FAIL  tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > enables AGY availability using capabilities rather than release text
+Error: Test timed out in 5000ms.
+ FAIL  tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > makes AGY runtime availability await discovery and report only a safe failure
+Error: Cannot find package 'axios' imported from /tmp/acv-base/autobyteus-ts/src/tools/multimedia/download-media-tool.ts
+ FAIL  tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > reports a signed-out CLI as not signed in with the recovery step and no CLI output
+Error: Cannot find package 'axios' imported from /tmp/acv-base/autobyteus-ts/src/tools/multimedia/download-media-tool.ts
+ Test Files  6 failed (6)
+      Tests  7 failed | 104 passed | 1 skipped (112)

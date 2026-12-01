@@ -149,7 +149,7 @@ export const buildNativeToolResultTrace = (
 /** Native media and processed text remain LLM-owned; non-media references are captured from original input. */
 export function buildNativeUserMessageTrace(
   llmUserMessage: LLMUserMessage,
-  input: { turnId: string; seq: number; sourceEvent: string; fileAttachments: readonly ContextFileReference[]; senderId?: string | null } & Pick<RawTraceItemOptions, 'messageId' | 'dedupeKey'>,
+  input: { turnId: string; seq: number; sourceEvent: string; fileAttachments: readonly ContextFileReference[]; senderId?: string | null } & Pick<RawTraceItemOptions, 'messageId' | 'dedupeKey' | 'peerOwnerNode'>,
 ): RawTraceItem {
   return new RawTraceItem({
     id: `rt_${Date.now()}`, ts: Date.now() / 1000,
@@ -159,6 +159,7 @@ export function buildNativeUserMessageTrace(
     senderId: input.senderId ?? null,
     messageId: input.messageId,
     dedupeKey: input.dedupeKey,
+    peerOwnerNode: input.peerOwnerNode,
     media: {
       images: llmUserMessage.image_urls ?? [],
       audio: llmUserMessage.audio_urls ?? [],

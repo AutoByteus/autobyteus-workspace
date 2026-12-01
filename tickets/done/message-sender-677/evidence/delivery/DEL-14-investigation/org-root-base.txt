@@ -1,0 +1,10 @@
+### org-root-base
+ FAIL  tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts > @ delegates and every delegated copy is closable by its ad-hoc Task (real HTTP/WS/scoped MCP, scripted AGY actor) > Agent Org root: same journey through the Org stream
+Error: Timed out waiting for own ad-hoc Tasks deleted
+ FAIL  tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts > Team and org member file changes are read through their owner (real HTTP/GraphQL, real Team and Org runs) > Org root: direct agents, a member-team member, an org-root and a member-team task agent, read through the org run; running, then stopped
+AssertionError: Org running: direct agent /manager: run-id list: expected [ { path: 'org-manager.png' } ] to deeply equal []
+ FAIL  tests/e2e/projects/project-change-feed.e2e.test.ts > Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor) > Org root: an Org-hosted root reports its worker's status and goes Offline at DONE
+AssertionError: expected { kind: 'agent', …(11) } to match object { kind: 'agent', …(6) }
+ Test Files  3 failed (3)
+      Tests  3 failed | 9 passed (12)
+   Duration  120.10s (transform 23.37s, setup 195ms, import 42.31s, tests 76.44s, environment 0ms)

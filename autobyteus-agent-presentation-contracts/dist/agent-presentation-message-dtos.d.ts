@@ -208,6 +208,7 @@ export declare const agentPresentationPayloadSchemas: {
                 agent: "agent";
                 system: "system";
             }>;
+            sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             file_attachments: z.ZodArray<z.ZodObject<{
                 uri: z.ZodString;
                 file_type: z.ZodString;
@@ -550,6 +551,7 @@ export declare const agentPresentationPayloadSchemas: {
         occurred_at: z.ZodISODateTime;
         sender: z.ZodUnion<readonly [z.ZodObject<{
             kind: z.ZodLiteral<"system">;
+            sender_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"execution">;
             identity: z.ZodObject<{
@@ -596,6 +598,7 @@ export declare const agentPresentationPayloadSchemas: {
         }, z.core.$strict>>;
         sender_agent_run_id: z.ZodNullable<z.ZodString>;
         parent_communication_message_id: z.ZodNullable<z.ZodString>;
+        sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     }, z.core.$strict>;
 };
 export declare const agentPresentationErrorPayloadSchemas: {

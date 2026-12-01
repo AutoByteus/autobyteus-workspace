@@ -1,0 +1,8 @@
+# IMP-12 architecture tests with a 60 s test timeout (the default 5 s times out under host load: load average 5)
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture/application-framework-boundaries.test.ts tests/architecture/agent-provider-composition-boundaries.test.ts tests/architecture/node-access-boundaries.test.ts --no-watch --testTimeout=60000
+# commit: f96dd4a221
+# environment: Linux aarch64, node v22.23.5, root user
+# date: 2026-11-30T14:56:16Z
+
+ Test Files  3 passed (3)
+      Tests  37 passed (37)

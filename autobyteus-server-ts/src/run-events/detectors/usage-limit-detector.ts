@@ -27,7 +27,8 @@ const isUsageLimit = (event: AgentRunEvent): boolean => event.payload.error_kind
  * runs, the Model Router's included, are skipped). It is runtime-agnostic: classification is each backend's. The listener
  * runs inside the run's dispatch queue, so it only records the facts; the scope read, the publish and the hub's listeners
  * run detached. It publishes at most once per (run, turn): a turn's several errors and its late classification are one
- * key; one without a turn ID is keyed by the run and the second.
+ * key; one without a turn ID is keyed by the run and the second. It publishes only while Model Routing is on
+ * (autobyteus-675 W1): off, a usage limit is the run's error as before autobyteus-646, and nothing is remembered.
  */
 export class UsageLimitDetector implements AgentRunPlatformNoticeSource {
   private readonly subscriptions = new Map<string, () => void>();
@@ -35,6 +36,8 @@ export class UsageLimitDetector implements AgentRunPlatformNoticeSource {
 
   constructor(private readonly dependencies: Readonly<{
     publish: (event: RunEvent) => Promise<void>;
+    /** The one Model Routing switch (`readModelRoutingEnabled`), read at each usage limit. */
+    enabled(): boolean;
     roots: Pick<ActiveCollaborationRootDirectory, "placeOf">;
     runtimes: Pick<AvailableAgentRuntimesService, "readRuntime">;
     now?: () => Date;
@@ -57,6 +60,10 @@ export class UsageLimitDetector implements AgentRunPlatformNoticeSource {
 
   private observe(run: AgentRun, event: AgentRunEvent): void {
     if (!isUsageLimit(event) || !this.dependencies.roots.placeOf(run.runId)) return;
+    if (!this.dependencies.enabled()) {
+      console.info(`Usage limit reached by agent run '${run.runId}'; Model Routing is off, so it stays in Error.`);
+      return;
+    }
     const at = this.dependencies.now?.() ?? new Date();
     const turnId = typeof event.payload.turn_id === "string" && event.payload.turn_id.trim() ? event.payload.turn_id.trim() : null;
     if (!this.firstOfTurn(run.runId, turnId ? `turn:${turnId}` : `at:${at.toISOString().slice(0, 19)}`)) return;

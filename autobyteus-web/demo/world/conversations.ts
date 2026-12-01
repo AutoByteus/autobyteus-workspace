@@ -5,7 +5,7 @@
 import type { RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
 import { asActivities, demoAgentActivities, demoAgentEntries, demoMemberActivities, demoMemberEntries, type Entry } from './content/agentWork';
 import { showcaseActivities, showcaseEntries } from './content/showcase';
-import type { DemoAgent, DemoWorld } from './DemoWorld';
+import type { DemoAgent, DemoRun, DemoWorld } from './DemoWorld';
 import { delegatedAddressOf } from './runTree';
 
 /** The Project Task Manager's closing message in the demo (all of its delegated runs are on the demo itself). */
@@ -27,7 +27,29 @@ const projectTaskManagerEntries = (at: number, agent: DemoAgent): Entry[] => {
 const teamOf = (agent: DemoAgent) => (agent.memberName ? { name: agent.run.name, summary: agent.run.summary } : null);
 const startOf = (agent: DemoAgent, spanMs: number): number => Date.parse(agent.lastActivityAt) - spanMs;
 
-const initialEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => {
+/**
+ * A delegated run's first message is its work packet: the delegated agent reads it, and the conversation shows it as a
+ * "New task" notice, never as the person's message (autobyteus-677 REQ-002).
+ */
+const workPacketOf = (run: DemoRun, delegator: DemoAgent, ts: number): Entry => ({
+  kind: 'system_task_notification', role: null, senderId: 'system.task_delegation', messageId: `demo-task-${run.key}`, ts,
+  content: [`You have a new task from the agent with sender run id "${delegator.agentRunId}".`,
+    'When you finish, or need something you can\'t get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id.',
+    '', 'Description:', run.summary].join('\n'),
+});
+
+/** A delegated run's coordinator opens with its packet, in place of a first message of the person's. */
+const withWorkPacket = (agent: DemoAgent, entries: Entry[]): Entry[] => {
+  const delegator = agent.run.delegator;
+  if (!delegator || agent !== agent.run.coordinator || entries.length === 0) return entries;
+  const [first, ...rest] = entries;
+  const packet = workPacketOf(agent.run, delegator, typeof first!.ts === 'number' ? first!.ts : 0);
+  return first!.kind === 'message' && first!.role === 'user' ? [packet, ...rest] : [packet, ...entries];
+};
+
+const initialEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => withWorkPacket(agent, sampleEntries(world, agent));
+
+const sampleEntries = (world: DemoWorld, agent: DemoAgent): Entry[] => {
   if (agent.run.startedInDemo) return [];
   if (agent.run === world.showcaseRun) {
     const ptm = world.topLevelRuns.find((run) => run.key === 'project-task-manager-1')!;

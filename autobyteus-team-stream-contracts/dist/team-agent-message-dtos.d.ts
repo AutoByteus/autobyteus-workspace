@@ -217,6 +217,7 @@ export declare const teamAgentPayloadSchemas: {
                 agent: "agent";
                 system: "system";
             }>;
+            sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             file_attachments: z.ZodArray<z.ZodObject<{
                 uri: z.ZodString;
                 file_type: z.ZodString;
@@ -582,6 +583,7 @@ export declare const teamAgentPayloadSchemas: {
         occurred_at: z.ZodISODateTime;
         sender: z.ZodUnion<readonly [z.ZodObject<{
             kind: z.ZodLiteral<"system">;
+            sender_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"execution">;
             identity: z.ZodObject<{

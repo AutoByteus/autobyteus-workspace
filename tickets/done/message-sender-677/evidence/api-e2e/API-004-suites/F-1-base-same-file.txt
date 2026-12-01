@@ -1,0 +1,1 @@
+base a6fbab07eb, the same file (fresh clone /tmp/api677/base): Test Files 1 passed (1), Tests 12 passed (12)

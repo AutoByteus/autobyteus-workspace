@@ -1,0 +1,127 @@
+# DEL-18: third base refresh, verification on 52ecb32100 (origin/personal 393eb49593 merged)
+
+## server-typecheck
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 20:43  up 9 days,  7:01, 9 users, load averages: 10.35 11.94 19.96
+[typecheck] production errors: 0; test-file errors: 972 in 299 files (baseline 972 in 299 files)
+[typecheck] PASS
+exit 0
+
+## web-typecheck
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 20:44  up 9 days,  7:02, 9 users, load averages: 18.71 14.18 20.34
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+## codegen-check
+### codegen-check: pnpm -C autobyteus-web codegen:check
+load at start: 20:45  up 9 days,  7:03, 9 users, load averages: 18.14 16.07 20.54
+autobyteus-web/generated/graphql.ts is current.
+exit 0
+
+## contract-dist
+### contract-dist: pnpm check:contract-dist
+load at start: 20:46  up 9 days,  7:03, 9 users, load averages: 25.69 18.02 21.11
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit 0
+
+## guard-web-boundary
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+load at start: 20:46  up 9 days,  7:03, 9 users, load averages: 29.00 18.83 21.38
+[guard:web-boundary] Passed.
+exit 0
+
+## guard-localization
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+load at start: 20:46  up 9 days,  7:03, 9 users, load averages: 29.00 18.83 21.38
+[guard:localization-boundary] Passed.
+exit 0
+
+## literal-audit
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+load at start: 20:46  up 9 days,  7:03, 9 users, load averages: 29.00 18.83 21.38
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+## demo-coverage
+### demo-coverage: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts
+load at start: 20:46  up 9 days,  7:03, 9 users, load averages: 29.00 18.83 21.38
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit 0
+
+## server-unit
+### server-unit: pnpm -C autobyteus-server-ts test:unit
+load at start: 20:46  up 9 days,  7:04, 9 users, load averages: 30.52 19.32 21.54
+ Test Files  1126 passed | 5 skipped (1131)
+      Tests  9368 passed | 9 skipped (9377)
+exit 0
+
+## server-integration
+### server-integration: pnpm -C autobyteus-server-ts test:integration
+load at start: 21:01  up 9 days,  7:18, 9 users, load averages: 21.36 26.73 26.92
+ Test Files  95 passed | 21 skipped (116)
+      Tests  546 passed | 71 skipped (617)
+exit 0
+
+## server-build
+### server-build: pnpm -C autobyteus-server-ts build
+load at start: 21:04  up 9 days,  7:22, 9 users, load averages: 16.95 25.77 26.79
+exit 0
+
+## e2e-upgrade-and-sender
+### e2e-upgrade-and-sender: cenv MESSAGE_SENDER_UPGRADE_BASE_APP=/tmp/api677/base/autobyteus-server-ts/dist/app.js pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration tests/e2e/person-profile --no-watch
+load at start: 21:05  up 9 days,  7:22, 9 users, load averages: 28.61 27.78 27.48
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+exit 0
+
+## e2e-migrations
+### e2e-migrations: cenv RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/app-data-migrations tests/e2e/run-history --no-watch
+load at start: 21:05  up 9 days,  7:23, 9 users, load averages: 37.83 30.47 28.49
+ Test Files  21 passed | 3 skipped (24)
+      Tests  61 passed | 3 skipped (64)
+exit 0
+
+## e2e-org-team
+### e2e-org-team: cenv RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-org-runs tests/e2e/agent-team-runs tests/e2e/run-events --no-watch
+load at start: 21:12  up 9 days,  7:29, 9 users, load averages: 8.71 17.74 23.43
+ Test Files  8 passed | 2 skipped (10)
+      Tests  45 passed | 14 skipped (59)
+exit 0
+
+## e2e-projects (the five failures are FU-003's Org-root journeys: they fail on the base build with the same assertions; DEL-14-investigation/)
+### e2e-projects-r3
+load at start: 21:24  up 9 days,  7:42, 9 users, load averages: 10.65 27.38 27.80
+ FAIL  tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts > @ delegates and every delegated copy is closable by its ad-hoc Task (real HTTP/WS/scoped MCP, scripted AGY actor) > Agent Org root: same journey through the Org stream
+ FAIL  tests/e2e/projects/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates
+ FAIL  tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts > Team and org member file changes are read through their owner (real HTTP/GraphQL, real Team and Org runs) > Org root: direct agents, a member-team member, an org-root and a member-team ta
+ FAIL  tests/e2e/projects/project-change-feed.e2e.test.ts > Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AGY actor) > Org root: an Org-hosted root reports its worker's status and goes Offline at DONE
+ FAIL  tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts > Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MCP, scripted AGY actor) > EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not th
+ Test Files  5 failed | 35 passed | 2 skipped (42)
+      Tests  5 failed | 179 passed | 8 skipped (192)
+exit 1
+
+## web-whole
+### web-whole: env NUXT_TEST=true pnpm -C autobyteus-web test:nuxt --run
+load at start: 21:14  up 9 days,  7:32, 9 users, load averages: 9.00 14.20 21.07
+ Test Files  831 passed (831)
+      Tests  6436 passed | 2 skipped (6438)
+exit 0
+
+## demo-build
+### demo-build: pnpm -C autobyteus-web build:mobile-web --demo
+load at start: 21:22  up 9 days,  7:39, 9 users, load averages: 40.38 39.39 31.28
+The demo answers all 267 compiled operations (handled or listed as unreachable).
+exit 0
+
+## delegated-team-lazy-member-activation, alone (DEL-14-investigation/load-timeouts-second-refresh.txt)
+env -i ... RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts --no-watch
+ ✓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 1 skipped) 96083ms
+     ✓ in every root, a delegated copy starts only its coordinator; other members start on first work, through idle shutdown, DONE/reopen and a stopped root with a pre-fix saved tree  92581ms
+     ✓ Org root: a coordinator that cannot start fails delegate_task and starts no member (AC-004)  2729ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 1 skipped (3)
+   Duration  107.80s (transform 8.10s, setup 68ms, import 11.12s, tests 96.08s, environment 0ms)
+exit 0

@@ -1,0 +1,5 @@
+# pnpm -C autobyteus-ts test (unit + integration), after CR-001; env -i PATH HOME TMPDIR USER; darwin-arm64; 2026-11-30
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts (12 tests) 5384ms
+ Test Files  403 passed | 28 skipped (431)
+      Tests  2511 passed | 111 skipped (2622)
+   Duration  128.48s (transform 14.42s, setup 8.92s, import 90.85s, tests 307.07s, environment 47ms)

@@ -46,7 +46,7 @@
               <p v-if="applicationLabel" class="text-sm text-gray-500 mt-1">{{ $t('agents.components.agents.AgentDetail.applicationLabel', { application: applicationLabel }) }}</p>
               <div v-if="ownershipBadge" class="mt-2 flex justify-center">
                 <span
-                  class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                  class="rounded-full px-2.5 py-0.5 text-[0.6875rem] font-semibold"
                   :class="isApplicationOwned ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700'"
                 >
                   {{ ownershipBadge }}

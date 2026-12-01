@@ -1,0 +1,356 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 <worktree>/autobyteus-web
+
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "<worktree>/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "<worktree>/autobyteus-web/stores/agentRunStore.ts" has been ignored and "<worktree>/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoWorld.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | demo/__tests__/demoWorld.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts (5 tests | 5 failed) 18ms
+   × who wrote a user message, on every path to the window (autobyteus-677) > S-7: a pending entry from a peer owner (the standalone live path) is that owner's message; the person's own is not 6ms
+     → [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "sender_peer_node"
+    ],
+    "path": [
+      "entries",
+      0
+    ],
+    "message": "Unrecognized key: \"sender_peer_node\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "sender_peer_node"
+    ],
+    "path": [
+      "entries",
+      1
+    ],
+    "message": "Unrecognized key: \"sender_peer_node\""
+  }
+]
+   × who wrote a user message, on every path to the window (autobyteus-677) > W-2: a Team or Org member input from a peer owner is that owner's message (both stream adapters pass the node) 7ms
+     → expected { type: 'MEMBER_INPUT_MESSAGE', …(1) } to match object { type: 'MEMBER_INPUT_MESSAGE', …(1) }
+(9 matching properties omitted from actual)
+   × who wrote a user message, on every path to the window (autobyteus-677) > W-1: a Team or Org notice keeps its sender id (so the delegation's notice is "New task"); one without stays "system" 1ms
+     → expected { …(2) } to match object { Object (payload) }
+(4 matching properties omitted from actual)
+   × who wrote a user message, on every path to the window (autobyteus-677) > read back: the delegation's notice is a notice segment; a peer owner's message keeps its node; the person's own has none 2ms
+     → expected [ [ 'm-peer', null ], …(1) ] to deeply equal [ [ 'm-peer', 'studio' ], …(1) ]
+   × who wrote a user message, on every path to the window (autobyteus-677) > an earlier trace page: a peer owner's message keeps its node; the person's own has none 1ms
+     → expected [ [ 'user', null ], [ 'user', null ] ] to deeply equal [ [ 'user', 'studio' ], …(1) ]
+stderr | demo/__tests__/demoWorld.spec.ts
+Warning: fragment with name EventMonitorActiveTracePageFields already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this in the docs: http://dev.apollodata.com/core/fragments.html#unique-names
+
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (2 tests | 2 failed) 90ms
+   × who wrote each message (autobyteus-677) > a run of this node: the packet is a "New task" notice; the peer owner is named with the icon; only the person's own shows "You" and the picture 67ms
+     → expected [ 'Platform notice' ] to deeply equal [ 'New task' ]
+   × who wrote each message (autobyteus-677) > a run another node runs: its rows show as before (674): the marks are that node's, so "You" with the icon 22ms
+     → expected [ 'Platform notice' ] to deeply equal [ 'New task' ]
+ ❯ demo/__tests__/demoWorld.spec.ts (6 tests | 1 failed) 77ms
+   ✓ the demo world > lists each tool call once: an agent's Activity holds its conversation's calls, by their ids 34ms
+   × the demo world > opens each delegated run with its work packet as a "New task" notice, never a message of the person's (autobyteus-677) 7ms
+     → engineering-team-1: expected { kind: 'inter_agent_message', …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)
+   ✓ the demo world > gives every sample agent Activity, a stopped run's too (REQ-004) 0ms
+   ✓ the demo world > names only files and folders the demo folder has 0ms
+   ✓ the demo world > answers what the phone reads when it opens each run 34ms
+   ✓ the demo world > keeps a stopped run's Settings in memory, and refuses a live run's as the node does 0ms
+ ❯ components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts (23 tests | 1 failed) 523ms
+   ✓ SystemTaskNotificationSegment > renders multiline task notification content in normal markdown flow 26ms
+   ✓ SystemTaskNotificationSegment > does not render the old purple alert card title, icon, or monospace panel 22ms
+   ✓ SystemTaskNotificationSegment > uses the markdown renderer for normal message formatting 8ms
+   ✓ SystemTaskNotificationSegment > labels the skill update notice "Skill updated", live or replayed from history 27ms
+   ✓ SystemTaskNotificationSegment > renders the per-package changed-files notice as separate paragraphs and one list item per file 6ms
+   ✓ SystemTaskNotificationSegment > shows the changed paths and the skill folder literally (autobyteus-320, AC-009) 4ms
+   ✓ SystemTaskNotificationSegment > labels the tool list notice "Tools updated" and shows only what changed, live or replayed 13ms
+   × SystemTaskNotificationSegment > labels a delegation's work packet "New task" by its sender, live or read back, in both languages, and shows it as written (autobyteus-677 W-1) 9ms
+     → expected 'Platform notice' to be 'New task' // Object.is equality
+   ✓ SystemTaskNotificationSegment > labels the tool list notice in both locales 0ms
+   ✓ SystemTaskNotificationSegment > labels the agent runtime switch marker by its sender and shows the sentence as written, in both languages 4ms
+   ✓ SystemTaskNotificationSegment > the restart reminder (autobyteus-526 AC-003) > shows the restart time in the viewer's zone (Europe/Berlin: 06:41 CET), by sender or by header; the segment keeps UTC 27ms
+   ✓ SystemTaskNotificationSegment > the restart reminder (autobyteus-526 AC-003) > leaves another notice's UTC text as it is 3ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the restart notice in both locales, as its aria-label, and does not repeat the header line 30ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the skill notice in both locales, as its aria-label, and does not repeat the header line 24ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the tools notice in both locales, as its aria-label, and does not repeat the header line 39ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the runtime change notice in both locales, as its aria-label, and does not repeat the header line 57ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the usage-limit continue notice (autobyteus-646) notice in both locales, as its aria-label, and does not repeat the header line 30ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the background tasks notice in both locales, as its aria-label, and does not repeat the header line 81ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the background tasks, replayed notice in both locales, as its aria-label, and does not repeat the header line 26ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the task notice notice in both locales, as its aria-label, and does not repeat the header line 27ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > labels the other, unknown sender notice in both locales, as its aria-label, and does not repeat the header line 42ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > keeps a body that has no header line as written, and the tools body as only what changed 7ms
+   ✓ SystemTaskNotificationSegment > labels and row layout (autobyteus-585) > is laid out as its own light turn: an icon where an avatar would be, the label as the phone speaker line 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  demo/__tests__/demoWorld.spec.ts > the demo world > opens each delegated run with its work packet as a "New task" notice, never a message of the person's (autobyteus-677)
+AssertionError: engineering-team-1: expected { kind: 'inter_agent_message', …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "system_task_notification",
+-   "senderId": "system.task_delegation",
++   "kind": "inter_agent_message",
+  }
+
+ ❯ demo/__tests__/demoWorld.spec.ts:28:30
+     26|     for (const run of delegated) {
+     27|       const [first] = conversationOf(world, run.coordinator);
+     28|       expect(first, run.key).toMatchObject({ kind: 'system_task_notifi…
+       |                              ^
+     29|       expect(first!.content, run.key).toContain(`sender run id "${run.…
+     30|       expect(first!.content, run.key).toContain(run.summary);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts > SystemTaskNotificationSegment > labels a delegation's work packet "New task" by its sender, live or read back, in both languages, and shows it as written (autobyteus-677 W-1)
+AssertionError: expected 'Platform notice' to be 'New task' // Object.is equality
+
+Expected: "New task"
+Received: "Platform notice"
+
+ ❯ components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts:176:82
+    174|     ].join('\n');
+    175|     const wrapper = mountSegment(packet, 'system.task_delegation');
+    176|     expect(wrapper.get('[data-testid="system-task-notification-label"]…
+       |                                                                                  ^
+    177|     expect(wrapper.text()).toContain('Draft the plan.');
+    178|     expect(wrapper.text()).not.toContain('You'.concat(' avatar'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts > who wrote each message (autobyteus-677) > a run of this node: the packet is a "New task" notice; the peer owner is named with the icon; only the person's own shows "You" and the picture
+AssertionError: expected [ 'Platform notice' ] to deeply equal [ 'New task' ]
+
+- Expected
++ Received
+
+  [
+-   "New task",
++   "Platform notice",
+  ]
+
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts:80:108
+     78|   it('a run of this node: the packet is a "New task" notice; the peer …
+     79|     const wrapper = await mountRunView('local-A');
+     80|     expect(wrapper.findAll('[data-testid="system-task-notification-lab…
+       |                                                                                                            ^
+     81|     expect(userRows(wrapper)).toEqual([
+     82|       { speaker: 'Owner of node studio', avatar: 'fallback', label: 'O…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts > who wrote each message (autobyteus-677) > a run another node runs: its rows show as before (674): the marks are that node's, so "You" with the icon
+AssertionError: expected [ 'Platform notice' ] to deeply equal [ 'New task' ]
+
+- Expected
++ Received
+
+  [
+-   "New task",
++   "Platform notice",
+  ]
+
+ ❯ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts:94:108
+     92|       { speaker: 'You', avatar: 'fallback', label: 'You' },
+     93|     ]);
+     94|     expect(wrapper.findAll('[data-testid="system-task-notification-lab…
+       |                                                                                                            ^
+     95|   });
+     96| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts > who wrote a user message, on every path to the window (autobyteus-677) > S-7: a pending entry from a peer owner (the standalone live path) is that owner's message; the person's own is not
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "sender_peer_node"
+    ],
+    "path": [
+      "entries",
+      0
+    ],
+    "message": "Unrecognized key: \"sender_peer_node\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "sender_peer_node"
+    ],
+    "path": [
+      "entries",
+      1
+    ],
+    "message": "Unrecognized key: \"sender_peer_node\""
+  }
+]
+ ❯ validateCanonicalBoundary services/agentStreaming/protocol/messageParser.ts:62:61
+     60|     throw new Error(`${type} payload has no occurred_at: its node did …
+     61|   }
+     62|   if (type === 'AGENT_INPUT_STATE') { agentInputStateSchema.parse(payl…
+       |                                                             ^
+     63|   else if (type === 'COMPACTION_BLOCKED' || type === 'COMPACTION_RESUM…
+     64|   else if (type === 'AGENT_STATUS') { compactionRecoveryBlockSchema.nu…
+ ❯ Module.parseServerMessage services/agentStreaming/protocol/messageParser.ts:140:3
+ ❯ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts:36:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts > who wrote a user message, on every path to the window (autobyteus-677) > W-2: a Team or Org member input from a peer owner is that owner's message (both stream adapters pass the node)
+AssertionError: expected { type: 'MEMBER_INPUT_MESSAGE', …(1) } to match object { type: 'MEMBER_INPUT_MESSAGE', …(1) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "payload": {
+-     "sender_peer_node": "studio",
++     "content": "From the owner of node \"studio\":
++
++ status?",
++     "context_file_paths": [],
++     "dedupe_key": "d-peer",
++     "input_origin": "user_message",
++     "message_id": "m-peer",
++     "parent_communication_message_id": null,
++     "received_at": "2026-11-30T08:00:00.000Z",
++     "recipient_agent_run_id": "writer-run",
++     "sender_agent_run_id": null,
+    },
+    "type": "MEMBER_INPUT_MESSAGE",
+  }
+
+ ❯ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts:50:21
+     48|     const org = toAgentPresentationProjectionMessage({ type: 'MEMBER_I…
+     49|     for (const frame of [team, org]) {
+     50|       expect(frame).toMatchObject({ type: 'MEMBER_INPUT_MESSAGE', payl…
+       |                     ^
+     51|       const c = context();
+     52|       handleMemberInputMessage(frame.payload as any, c);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts > who wrote a user message, on every path to the window (autobyteus-677) > W-1: a Team or Org notice keeps its sender id (so the delegation's notice is "New task"); one without stays "system"
+AssertionError: expected { …(2) } to match object { Object (payload) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "payload": {
+-     "sender_id": "system.task_delegation",
++     "sender_id": "system",
+    },
+  }
+
+ ❯ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts:64:8
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts > who wrote a user message, on every path to the window (autobyteus-677) > read back: the delegation's notice is a notice segment; a peer owner's message keeps its node; the person's own has none
+AssertionError: expected [ [ 'm-peer', null ], …(1) ] to deeply equal [ [ 'm-peer', 'studio' ], …(1) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+      "m-peer",
+-     "studio",
++     null,
+    ],
+    [
+      "m-own",
+      null,
+    ],
+
+ ❯ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts:80:8
+     78|       .toContainEqual({ type: 'system_task_notification', senderId: 's…
+     79|     expect(conversation.messages.filter((message) => message.type === …
+     80|       .toEqual([['m-peer', 'studio'], ['m-own', null]]);
+       |        ^
+     81|   });
+     82| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts > who wrote a user message, on every path to the window (autobyteus-677) > an earlier trace page: a peer owner's message keeps its node; the person's own has none
+AssertionError: expected [ [ 'user', null ], [ 'user', null ] ] to deeply equal [ [ 'user', 'studio' ], …(1) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+      "user",
+-     "studio",
++     null,
+    ],
+    [
+      "user",
+      null,
+    ],
+
+ ❯ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts:89:87
+     87|     });
+     88|     const items = buildEventMonitorActiveTraceBrowsePresentation([user…
+     89|     expect(items.map((item: any) => [item.kind, item.message.peerOwner…
+       |                                                                                       ^
+     90|   });
+     91| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  9 failed | 27 passed (36)
+   Start at  13:57:47
+   Duration  12.37s (transform 6.38s, setup 42.47s, collect 1.71s, tests 707ms, environment 1.20s, prepare 798ms)
+

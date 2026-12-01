@@ -1,0 +1,48 @@
+# API-07 fresh-start desktop build (TESTING.md § Fresh-start build), macOS arm64, unsigned
+# Commit: b95d82451a. Command: env -i PATH HOME=<temp, empty pnpm store> TMPDIR USER bash API-07-fresh-build.sh.txt <worktree> b95d82451a /private/tmp/api675/fresh
+# Steps (release-desktop.yml build-macos-arm64): git clone --no-local; pnpm install --frozen-lockfile; cd autobyteus-web && NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64; Verify bundled Prisma ARM64; Verify packaged terminal runtime ARM64 (incl. spawn probe)
+# Not tested (runner only): signing, notarization, signing-policy check, other OS jobs
+# Look for: "build exit 0", "prisma ok", "[terminal-runtime] ok: node-pty spawn probe", nothing under "tracked changes after the build"; build log: "[typecheck] PASS", guards "Passed"
+== clone 01:30:13
+b95d82451a test(run-events): a stored old usage-limit switch is ignored; a live router answers a switch request (autobyteus-675)
+== install 01:31:33
+install exit 0
+== build 01:32:16
+build exit 0
+== verify bundled Prisma 01:38:21
+prisma ok
+== verify packaged terminal runtime 01:38:22
+[terminal-runtime] node-pty root: /private/tmp/api675/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api675/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api675/fresh/autobyteus-web/resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/api675/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api675/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api675/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] node-pty root: /private/tmp/api675/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty
+[terminal-runtime] ok target helper: /private/tmp/api675/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+[terminal-runtime] ok selected helper: /private/tmp/api675/fresh/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/server/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/Release/spawn-helper
+[terminal-runtime] ok: node-pty spawn probe
+== tracked changes after the build
+== done 01:38:27
+
+## build log excerpt
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 38.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 22.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Artifact base name: AutoByteus_personal
+Starting electron-builder...
+  • electron-builder  version=25.1.8 os=25.5.0
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.4.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.4.zip
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.4.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.4.zip.blockmap
+  '/private/tmp/api675/fresh/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.4.dmg.blockmap',
+  '/private/tmp/api675/fresh/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.4.dmg',

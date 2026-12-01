@@ -1,0 +1,16 @@
+# Final state 87052bc3b1, server dist rebuilt from it. HOME is a real path (/private/tmp/...), per TESTING.md.
+# case-ID guard (the duplicate MSP-124 of round 2 is fixed): cd autobyteus-web && NUXT_TEST=true pnpm exec vitest run tests/e2e/__tests__/mobile-shell-case-ids.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0
+
+# K1: env -i … RUN_READ_FILE_E2E=1 READ_FILE_E2E_EVIDENCE_DIR=<dir> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/tools/read-file-large-built-server.e2e.test.ts --no-watch
+ ✓ tests/e2e/tools/read-file-large-built-server.e2e.test.ts (1 test) 3941ms
+     ✓ RF-01: a large log is refused whole, then read in parts by its continuation notes, every line once; a CRLF file keeps its CR LF  1294ms
+      Tests  1 passed (1)
+exit=0
+
+# J1: env -i … pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-files/node-files.e2e.test.ts --no-watch
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 308ms
+      Tests  6 passed (6)
+exit=0

@@ -1,0 +1,22 @@
+### codegen-check: pnpm -C autobyteus-web codegen:check
+autobyteus-web/generated/graphql.ts is current.
+exit 0
+
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+exit 0
+
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+exit 0
+
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+### demo-coverage: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit 0
+
+tracked files changed by these checks (git status outside tickets and dist): 0

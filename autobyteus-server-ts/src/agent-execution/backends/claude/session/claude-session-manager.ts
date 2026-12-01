@@ -2,8 +2,6 @@ import type { IntegrationRunAccess } from "../../../../credential-proxy/integrat
 import type { ProviderRelayAccess } from "../../../../credential-proxy/provider-relays/provider-relay-access.js";
 import type { WorkspaceManager } from "../../../../workspaces/workspace-manager.js";
 import { getWorkspaceManager } from "../../../../workspaces/workspace-manager.js";
-import { normalizeSessionMessages } from "../claude-runtime-message-normalizers.js";
-import { ClaudeSessionMessageCache } from "./claude-session-message-cache.js";
 import { ClaudeSessionToolUseCoordinator } from "./claude-session-tool-use-coordinator.js";
 import { ClaudeSession } from "./claude-session.js";
 import { ClaudeSessionCleanup } from "./claude-session-cleanup.js";
@@ -26,7 +24,6 @@ export class ClaudeSessionManager {
   private readonly released = new WeakSet<ClaudeSession>();
   private readonly releaseAttempts = new WeakMap<ClaudeSession, Promise<void>>();
   private readonly sessions = new Map<string, ClaudeSession>();
-  private readonly sessionMessageCache = new ClaudeSessionMessageCache();
   private readonly sdkClient: ClaudeSdkClient;
   private readonly agentToolMcpRunSessions: AgentToolMcpRunSessionAuthority;
   private readonly toolingCoordinator = new ClaudeSessionToolUseCoordinator(
@@ -68,7 +65,6 @@ export class ClaudeSessionManager {
     });
     this.sessions.set(runContext.runId, session);
     ownSession(session);
-    this.sessionMessageCache.ensureSession(session.sessionId);
     return session;
   }
 
@@ -89,7 +85,6 @@ export class ClaudeSessionManager {
     });
     this.sessions.set(runContext.runId, session);
     ownSession(session);
-    this.sessionMessageCache.ensureSession(providerSessionLifecycle.sessionId);
     return session;
   }
 
@@ -134,22 +129,6 @@ export class ClaudeSessionManager {
     return attempt;
   }
 
-  async getSessionMessages(
-    sessionId: string,
-  ): Promise<Array<Record<string, unknown>>> {
-    const normalizedSessionId = sessionId.trim();
-    if (!normalizedSessionId) {
-      return [];
-    }
-    const cachedMessages = this.sessionMessageCache.getCachedMessages(normalizedSessionId);
-    const raw = await this.sdkClient.getSessionMessages(normalizedSessionId);
-    const normalized = normalizeSessionMessages(raw);
-    if (normalized.length > 0) {
-      return this.sessionMessageCache.getMergedMessages(normalizedSessionId, normalized);
-    }
-
-    return cachedMessages;
-  }
 
   async listModels() {
     return this.sdkClient.listModels();
@@ -169,7 +148,6 @@ export class ClaudeSessionManager {
 
   private buildSessionDependencies(runId: string, exact: () => ClaudeSession) {
     return {
-      sessionMessageCache: this.sessionMessageCache,
       sdkClient: this.sdkClient,
       toolingCoordinator: this.toolingCoordinator,
       agentToolMcpRunSessions: this.agentToolMcpRunSessions,

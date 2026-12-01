@@ -1,0 +1,179 @@
+{
+  "peerRun": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+  "metadataBack": {
+    "runId": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "agentDefinitionId": "worker-0c2428",
+    "workspaceRootPath": "/tmp/peer-runtime-switch-e2e-dSf4ad/beta/temp_workspace",
+    "memoryDir": "/tmp/peer-runtime-switch-e2e-dSf4ad/beta/memory/agents/worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "llmModelIdentifier": "prs-native-8k:lmstudio@127.0.0.1:44341",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "runtimeKind": "autobyteus",
+    "platformAgentRunId": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "preparedAt": "2026-11-30T21:39:09.666Z",
+    "preparedExpiresAt": "2026-12-01T21:39:09.666Z",
+    "startedAt": "2026-11-30T21:39:09.718Z",
+    "applicationExecutionContext": null,
+    "address": "/worker_0c2428",
+    "launchSource": {
+      "origin": "settings",
+      "fallbacks": []
+    },
+    "delegatedFrom": {
+      "delegatingRun": {
+        "kind": "agent",
+        "runId": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa"
+      },
+      "delegatorAgentRunId": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa",
+      "nodeId": "srv_eOX-Dgr2ZVJl4RUCBvIt_2gcax_PMt_5"
+    }
+  },
+  "metadataAgain": {
+    "runId": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "agentDefinitionId": "worker-0c2428",
+    "workspaceRootPath": "/tmp/peer-runtime-switch-e2e-dSf4ad/beta/temp_workspace",
+    "memoryDir": "/tmp/peer-runtime-switch-e2e-dSf4ad/beta/memory/agents/worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "llmModelIdentifier": "gemini-3.8-flash-low",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "runtimeKind": "antigravity_cli",
+    "platformAgentRunId": "ee4ed600-6956-44a4-95c1-896592fcaa98",
+    "preparedAt": "2026-11-30T21:39:09.666Z",
+    "preparedExpiresAt": "2026-12-01T21:39:09.666Z",
+    "startedAt": "2026-11-30T21:39:09.718Z",
+    "applicationExecutionContext": null,
+    "address": "/worker_0c2428",
+    "launchSource": {
+      "origin": "settings",
+      "fallbacks": []
+    },
+    "delegatedFrom": {
+      "delegatingRun": {
+        "kind": "agent",
+        "runId": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa"
+      },
+      "delegatorAgentRunId": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa",
+      "nodeId": "srv_eOX-Dgr2ZVJl4RUCBvIt_2gcax_PMt_5"
+    }
+  },
+  "metadataFourth": {
+    "runId": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "agentDefinitionId": "worker-0c2428",
+    "workspaceRootPath": "/tmp/peer-runtime-switch-e2e-dSf4ad/beta/temp_workspace",
+    "memoryDir": "/tmp/peer-runtime-switch-e2e-dSf4ad/beta/memory/agents/worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "llmModelIdentifier": "prs-native-32k:lmstudio@127.0.0.1:44341",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "runtimeKind": "autobyteus",
+    "platformAgentRunId": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "preparedAt": "2026-11-30T21:39:09.666Z",
+    "preparedExpiresAt": "2026-12-01T21:39:09.666Z",
+    "startedAt": "2026-11-30T21:39:09.718Z",
+    "applicationExecutionContext": null,
+    "address": "/worker_0c2428",
+    "launchSource": {
+      "origin": "settings",
+      "fallbacks": []
+    },
+    "delegatedFrom": {
+      "delegatingRun": {
+        "kind": "agent",
+        "runId": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa"
+      },
+      "delegatorAgentRunId": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa",
+      "nodeId": "srv_eOX-Dgr2ZVJl4RUCBvIt_2gcax_PMt_5"
+    }
+  },
+  "segments": [
+    {
+      "index": 1,
+      "file_name": "raw_traces_000001.jsonl",
+      "boundary_type": "runtime_switch",
+      "boundary_key": "runtime_switch:worker_0c2428_643057d611c8481999e37d6c67fe877b:a44fc691-7489-48a9-9b17-ab41b2b9ef99",
+      "boundary_trace_id": "rt_runtime_switch_713ad5bd1b7ec9cd5727f9bf",
+      "runtime_kind": "autobyteus",
+      "source_event": "runtime_switch",
+      "archived_at": 1796074751.3,
+      "first_trace_id": "rt_1796074749705_d807e9d2-2ffb-471e-b186-43a97bab546d",
+      "last_trace_id": "rt_1796074749771_ef529262-fb35-48f5-98aa-8339657a9b3b",
+      "first_ts": 1796074749.705,
+      "last_ts": 1796074749.771,
+      "record_count": 3,
+      "status": "complete"
+    },
+    {
+      "index": 2,
+      "file_name": "raw_traces_000002.jsonl",
+      "boundary_type": "runtime_switch",
+      "boundary_key": "runtime_switch:worker_0c2428_643057d611c8481999e37d6c67fe877b:626d6e8e-866b-4f51-89dd-531a8db2cd36",
+      "boundary_trace_id": "rt_runtime_switch_0a672e9ca9aa3b5b9fd964e3",
+      "runtime_kind": "antigravity_cli",
+      "source_event": "runtime_switch",
+      "archived_at": 1796074754.802,
+      "first_trace_id": "rt_runtime_switch_713ad5bd1b7ec9cd5727f9bf",
+      "last_trace_id": "rt_1796074751522_7333f494-c2eb-42a1-8d25-12a2a0403640",
+      "first_ts": 1796074751.299,
+      "last_ts": 1796074751.522,
+      "record_count": 3,
+      "status": "complete"
+    },
+    {
+      "index": 3,
+      "file_name": "raw_traces_000003.jsonl",
+      "boundary_type": "runtime_switch",
+      "boundary_key": "runtime_switch:worker_0c2428_643057d611c8481999e37d6c67fe877b:cdd4a33e-e034-4e6f-b614-48113c9c089c",
+      "boundary_trace_id": "rt_runtime_switch_fde70a555f72f3b6dd1ae54d",
+      "runtime_kind": "autobyteus",
+      "source_event": "runtime_switch",
+      "archived_at": 1796074755.504,
+      "first_trace_id": "rt_runtime_switch_0a672e9ca9aa3b5b9fd964e3",
+      "last_trace_id": "rt_1796074754882_a5999379-1067-47e1-bd1c-5e424d219e5e",
+      "first_ts": 1796074754.801,
+      "last_ts": 1796074754.882,
+      "record_count": 4,
+      "status": "complete"
+    },
+    {
+      "index": 4,
+      "file_name": "raw_traces_000004.jsonl",
+      "boundary_type": "runtime_switch",
+      "boundary_key": "runtime_switch:worker_0c2428_643057d611c8481999e37d6c67fe877b:78c33a65-6dcd-4997-a19b-974dc9b6d73a",
+      "boundary_trace_id": "rt_runtime_switch_d5265d5f8ce00d3777f2819c",
+      "runtime_kind": "antigravity_cli",
+      "source_event": "runtime_switch",
+      "archived_at": 1796074756.076,
+      "first_trace_id": "rt_runtime_switch_fde70a555f72f3b6dd1ae54d",
+      "last_trace_id": "rt_1796074755714_eca5031f-23ee-4fc3-b2db-822da0f4b062",
+      "first_ts": 1796074755.503,
+      "last_ts": 1796074755.714,
+      "record_count": 3,
+      "status": "complete"
+    }
+  ],
+  "userInputNoticeAt": 5167,
+  "userTextAt": 6324,
+  "alphaInputNoticeAt": 5167,
+  "alphaHeaderAt": 6480,
+  "answered": {
+    "accepted": true,
+    "code": "DELIVERED",
+    "message": "Delivered message to delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa on node \"alpha\".",
+    "target_agent_run_id": "delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa",
+    "isError": false
+  },
+  "atAlpha": "You received a message from the agent with sender run id \"worker_0c2428_643057d611c8481999e37d6c67fe877b\" on node \"beta\".\nmessage:\nPRS-02-REPLY-AFTER-USER-SWITCH",
+  "followUp": {
+    "accepted": true,
+    "code": "DELIVERED",
+    "message": "Delivered message to worker_0c2428_643057d611c8481999e37d6c67fe877b on node \"beta\".",
+    "target_agent_run_id": "worker_0c2428_643057d611c8481999e37d6c67fe877b",
+    "isError": false
+  },
+  "atBeta": "You received a message from the agent with sender run id \"delegator_d6aa0b_5297d6ce692f4b7ca27bc77eb08137fa\" on node \"alpha\".\nmessage:\nPRS-02-FOLLOWUP-FROM-ALPHA",
+  "markers": [
+    "Agent runtime changed from AutoByteus (prs-native-32k:lmstudio@127.0.0.1:44341) to Antigravity CLI (gemini-3.8-flash-low).",
+    "Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (prs-native-8k:lmstudio@127.0.0.1:44341).",
+    "Agent runtime changed from AutoByteus (prs-native-8k:lmstudio@127.0.0.1:44341) to Antigravity CLI (gemini-3.8-flash-low).",
+    "Agent runtime changed from Antigravity CLI (gemini-3.8-flash-low) to AutoByteus (prs-native-32k:lmstudio@127.0.0.1:44341)."
+  ]
+}

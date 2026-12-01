@@ -4,12 +4,19 @@ import {
   type ApplicationWorkerContextCapabilityInput,
   type ApplicationWorkerWebSocketActionInput,
 } from "../runtime/protocol.js";
+import type { WorkerFrameWriter, WorkerFrameMemberPath } from "./application-worker-output-redactor.js";
 import {
   ApplicationAgentEventStreamSubscribeError,
+  ApplicationConfigurationError,
+  isApplicationConfigurationErrorCode,
   type ApplicationAgentEventStreamSubscribeErrorCode,
 } from "@autobyteus/application-sdk-contracts";
 
 type JsonRpcId = string;
+
+/** The members of a bridge request that carry application data; the redactor redacts them by value. */
+const CONTEXT_CAPABILITY_APP_DATA: readonly WorkerFrameMemberPath[] = [["params", "input"]];
+const WEBSOCKET_ACTION_APP_DATA: readonly WorkerFrameMemberPath[] = [["params", "frame"], ["params", "reason"]];
 
 type PendingRequest = {
   resolve: (value: unknown) => void;
@@ -22,15 +29,23 @@ export class ApplicationWorkerHostBridgeClient {
   private closeError: Error | null = null;
 
   constructor(
-    private readonly writeFrame: (frame: Record<string, unknown>) => Promise<void>,
+    private readonly writeFrame: WorkerFrameWriter,
   ) {}
 
   async invokeContextCapability(input: ApplicationWorkerContextCapabilityInput): Promise<unknown> {
-    return this.request(APPLICATION_ENGINE_METHOD_CONTEXT_CAPABILITY, input as unknown as Record<string, unknown>);
+    return this.request(
+      APPLICATION_ENGINE_METHOD_CONTEXT_CAPABILITY,
+      input as unknown as Record<string, unknown>,
+      CONTEXT_CAPABILITY_APP_DATA,
+    );
   }
 
   async invokeWebSocketAction(input: ApplicationWorkerWebSocketActionInput): Promise<unknown> {
-    return this.request(APPLICATION_ENGINE_METHOD_WEBSOCKET_ACTION, input as unknown as Record<string, unknown>);
+    return this.request(
+      APPLICATION_ENGINE_METHOD_WEBSOCKET_ACTION,
+      input as unknown as Record<string, unknown>,
+      WEBSOCKET_ACTION_APP_DATA,
+    );
   }
 
   close(error: Error): void {
@@ -72,6 +87,8 @@ export class ApplicationWorkerHostBridgeClient {
           message,
           recoverable: errorPayload?.recoverable === true,
         }));
+      } else if (isApplicationConfigurationErrorCode(errorPayload?.code)) {
+        pending.reject(new ApplicationConfigurationError(errorPayload.code, message));
       } else {
         pending.reject(new Error(message));
       }
@@ -82,7 +99,11 @@ export class ApplicationWorkerHostBridgeClient {
     return true;
   }
 
-  private async request(method: string, params: Record<string, unknown>): Promise<unknown> {
+  private async request(
+    method: string,
+    params: Record<string, unknown>,
+    appDataMembers: readonly WorkerFrameMemberPath[],
+  ): Promise<unknown> {
     if (this.closeError) throw this.closeError;
     const id = `host:${this.nextRequestId++}`;
     const promise = new Promise<unknown>((resolve, reject) => {
@@ -94,7 +115,7 @@ export class ApplicationWorkerHostBridgeClient {
       id,
       method,
       params,
-    }).catch((error) => {
+    }, appDataMembers).catch((error) => {
       const pending = this.pendingRequests.get(id);
       if (!pending) return;
       this.pendingRequests.delete(id);

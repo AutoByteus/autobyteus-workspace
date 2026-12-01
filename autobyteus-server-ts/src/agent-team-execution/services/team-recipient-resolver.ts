@@ -17,7 +17,7 @@ import type { TeamDelegationPlacement } from "./resolved-team-recipient.js";
 export class TeamRecipientResolver {
   /**
    * A configured Agent placement outside the sender's own Team (CM-1 is checked before this), with the
-   * snapshot its copy starts from: the placement as it is now.
+   * snapshot its delegated run starts from: the placement as it is now.
    */
   resolveInRunDelegationPlacement(index: TeamExecutionIndex, address: AgentTeamAddress): TeamDelegationPlacement {
     const node = index.getConfiguredPlacement(address);

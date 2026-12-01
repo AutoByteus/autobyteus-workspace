@@ -1,0 +1,11 @@
+# IMP-13 (usage-limit-switch-peer-run)
+# Command (in autobyteus-server-ts): env -i PATH HOME=<temp> TMPDIR USER RUN_USAGE_LIMIT_PEER_E2E=1 pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts --no-watch --reporter=verbose
+# Commit: 605ea0d6c9 (rebased onto 1131b41003; built)
+# Environment: macOS 26.5.2, node v22.23.1; scripted runtimes, no credentials
+# Date: 2026-11-30T23:41:42Z
+
+  ✓ ULP-01: the copy alpha delegated fails on beta's Codex, switches on beta to its history runtime, and alpha's tree shows beta's new launch 5535ms
+  ✓ ULP-02: a worker whose default is beta's exhausted Codex model and which has no history there starts on beta's node fallback (no inherited launch on a peer) 1656ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0

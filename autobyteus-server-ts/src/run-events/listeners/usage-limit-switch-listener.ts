@@ -7,6 +7,7 @@ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { resetTimeText } from "../../agent-execution/domain/runtime-switch.js";
 import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { AgentRunInputOptions } from "../../agent-execution/input/agent-run-input-contract.js";
+import { presentAsNoticePostOptions } from "../../agent-execution/input/post-as-notice.js";
 import type { RunEvent, UsageLimitReachedData } from "../run-event-types.js";
 import type { ExhaustedModel } from "./runtime-exhaustion-view.js";
 
@@ -62,7 +63,7 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
 };
 
 /**
- * The switch policy (autobyteus-646 DS-003, REQ-004..008): on `usage_limit_reached`, when the setting is on, it chooses
+ * The switch policy (autobyteus-646 DS-003, REQ-004..008): on `usage_limit_reached`, while Model Routing is on, it chooses
  * where the run's agent continues (the router, then history), has the agent's root switch it (a quiet stop, the pending
  * switch with its cause, the continue message as a system input that shows no row), and records the outcome (C-2). With
  * nothing usable it shows one Error notice. Whether the run is already switched is the root's to say, from the run's own
@@ -71,7 +72,7 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
  */
 export class UsageLimitSwitchListener {
   constructor(private readonly dependencies: Readonly<{
-    /** `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED`, read at each event. */
+    /** The one Model Routing switch (`readModelRoutingEnabled`, autobyteus-675), read at each event. */
     enabled(): boolean;
     describeRun(agentRunId: string): Promise<SwitchSubject | null>;
     chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null; why: UsageLimitReachedData }>): Promise<SwitchChoice> }>;
@@ -88,7 +89,7 @@ export class UsageLimitSwitchListener {
   async handle(event: RunEvent<"usage_limit_reached">): Promise<void> {
     const agentRunId = event.agentRunId;
     if (!this.dependencies.enabled()) {
-      console.info(`Usage limit switch: off; agent run '${agentRunId}' stays in Error.`);
+      console.info(`Usage limit switch: Model Routing is off; agent run '${agentRunId}' stays in Error.`);
       return;
     }
     await this.switchRun(event);
@@ -116,23 +117,21 @@ export class UsageLimitSwitchListener {
     const action = (): SwitchAction => {
       // R-10: an ordinary SYSTEM input (the hand-over preface combines into it on the same turn), presented as a notice:
       // memory records it as one, and the run publishes it once forwarded.
-      const messageId = randomUUID();
+      const notice = new AgentInputUserMessage(CONTINUE_TEXT, SenderType.SYSTEM, null, {
+        sender_id: USAGE_LIMIT_NOTICE_SENDER_ID,
+        message_id: randomUUID(),
+        [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
+        ...presentAsNoticeMetadata({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID }),
+      });
       return {
         from,
         launch: { ...choice.launch, llmConfig: null },
         cause: { kind: "usage_limit", resetAt: why.resetAt, chosenBy: choice.chosenBy, reason: choice.chosenBy === "model_router" ? choice.reason : null },
-        notice: new AgentInputUserMessage(CONTINUE_TEXT, SenderType.SYSTEM, null, {
-          sender_id: USAGE_LIMIT_NOTICE_SENDER_ID,
-          message_id: messageId,
-          [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
-          ...presentAsNoticeMetadata({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID }),
-        }),
-        postOptions: {
-          lifecycleObserver: (fact) => {
-            if (fact.kind !== "forwarded") return;
-            void this.dependencies.showNotice(agentRunId, { text: CONTINUE_TEXT, messageId, turnId: fact.turnId ?? null }).catch(() => undefined);
-          },
-        },
+        notice,
+        // autobyteus-677 S-2 (N-2): the one "show the notice once forwarded" of every input presented as a notice; the
+        // root posts it with these options, and its notice keeps the message's id and the turn it went into.
+        postOptions: presentAsNoticePostOptions(notice, (shown) =>
+          this.dependencies.showNotice(agentRunId, { text: shown.content, messageId: shown.messageId, turnId: shown.turnId })),
       };
     };
     let outcome = await this.attempt(agentRunId, action());

@@ -50,6 +50,7 @@ import { RemoveSkillImprovementDataMigration } from "./migrations/remove-skill-i
 import { NodeIdentityFileNameMigration } from "./migrations/node-identity-file-name/node-identity-file-name-migration.js";
 import { MemorySyncSourceIdNamesMigration } from "./migrations/memory-sync-source-id-names/memory-sync-source-id-names-migration.js";
 import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
+import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
 
 /**
  * Definition names as the application resolves them. The definition providers are loaded only when a migration needs a
@@ -188,8 +189,13 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // agents are runs of their own; registered after every released migration (guideline §4), then one follow-up per
     // writer or reader predecessor (each after it and ours) converts what that predecessor left.
     ...createAgentOrgUnitsMigrations(appDataDir, memoryDir, liveDefinitionNames, liveRunHistoryCatalogs, ledger),
+    // autobyteus-677 S-6 (the founder's DEC-002): stored delegation packets become New task notices and peer owner
+    // messages name their node, once; appended after every released migration, after the four that read a run's first
+    // user trace (its prerequisites; every other predecessor is classified in its predecessors file).
+    new MessageSenderMarksMigration(appDataDir, memoryDir),
     // autobyteus-661 (D-2…D-4): pairings move to node keys: peers.json drops its shared secrets (baseUrl → address,
-    // role → sandbox) and .env loses ENABLE_REMOTE_COLLABORATION. Reads only its own files; no other migration touches them.
+    // role → sandbox) and .env loses ENABLE_REMOTE_COLLABORATION. Reads only its own files; no other migration touches
+    // them (677's reads only run traces under memory/), so it is appended after 677's, released in v1.5.15-beta.5.
     new PeersToNodeKeysMigration(appDataDir),
   ];
 };

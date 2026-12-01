@@ -345,10 +345,10 @@ export class RootTeamRun {
   commitSentToRun(...sent: Parameters<RootCommunicationEngine["commitSentToRun"]>) { return this.communication.commitSentToRun(...sent); }
   acceptWorkPacket(packet: import("../../agent-collaboration/execution/task/task-delegation.js").WorkPacket): Promise<AgentOperationResult> {
     return this.materializationGate.run(() => acceptWorkPacketIfAllowed(packet, // CR-461-003: the Task side first, in the gate
-      () => this.delivery.acceptWorkPacket(packet, this.getCoordinatorAgentRunId(), (message, agentRunId) => this.postMessage(message, agentRunId))));
+      () => this.delivery.acceptWorkPacket(packet, this.getCoordinatorAgentRunId(), (message, agentRunId, postOptions) => this.executeAgentCommand(agentRunId, { kind: "post_message", message, postOptions }))));
   }
   acceptRemoteWorkPacket(input: RemoteInboundWorkPacket): Promise<AgentOperationResult> {
-    return this.delivery.acceptRemoteWorkPacket(input, this.getCoordinatorAgentRunId(), (message, agentRunId) => this.postMessage(message, agentRunId));
+    return this.delivery.acceptRemoteWorkPacket(input, this.getCoordinatorAgentRunId(), (message, agentRunId, postOptions) => this.executeAgentCommand(agentRunId, { kind: "post_message", message, postOptions }));
   }
 
   async executeAgentCommand(
@@ -361,7 +361,7 @@ export class RootTeamRun {
       if (!execution) {
         return { accepted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${agentRunId}' is not in root '${this.teamRunId}'.` };
       }
-      // DS-15: a delegated team run whose Task is closed takes no input (a message or an approval), as base fenced a copy.
+      // DS-15: a delegated team run whose Task is closed takes no input (a message or an approval), as base fenced a delegated run.
       const refusal = command.kind === "interrupt" ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
       if (refusal) return refusal;
       if (command.kind !== "post_message" && !this.members.isLiveAgent(agentRunId)) {

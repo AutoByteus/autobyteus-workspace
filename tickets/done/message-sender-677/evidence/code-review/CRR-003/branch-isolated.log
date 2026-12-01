@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/message-sender-677/autobyteus-ts
+
+
+ Test Files  3 passed (3)
+      Tests  24 passed (24)
+   Start at  15:35:36
+   Duration  151.50s (transform 4.37s, setup 332ms, import 6.13s, tests 153.97s, environment 0ms)
+
+exit 0

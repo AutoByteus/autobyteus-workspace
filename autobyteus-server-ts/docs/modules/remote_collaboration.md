@@ -42,7 +42,7 @@ later slices.
   (`null` when paired by plain address); `relation`, `own` or `teammate` (never control); `sandbox: true` on a host's
   record of a sandbox it created (autobyteus-581; it changes no route or permission, it labels the peer and lets the
   host's start sweep remove it, [Sandboxes](./sandboxes.md)). A record without `publicKey` (a pair made before node
-  keys, written by the migration `20261127_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier
+  keys, written by the migration `20261201_peers_to_node_keys`) is `paired: false`: "Pair again", and the verifier
   refuses it. `name` is this owner's label, the `node` agents pass.
 - The reader is tolerant (known fields, unknown dropped on the next write); the writer writes every field (`null` where
   unknown; `sandbox` only when set). A file that cannot be read (for example a released file the migration could not
@@ -436,9 +436,12 @@ run's host, or a Team run's members.
   - `POST /rest/remote/owner-commands` `{targetRoot, agentRunId, command}`. The command is one of:
     - `post_message {content, messageId, dedupeKey}`, a user message to the paired agent. Its content is the
       owner's text under the heading `From the owner of node "<B's name for A>":` and a blank line (DS-004a,
-      `remoteOwnerUserMessage`, the heading's one owner). The agent, B's stored conversation and both nodes'
-      windows read the mark there. `messageId` and `dedupeKey` pass through unchanged, so A's window replaces its
-      echo with the streamed message. The message makes the agent ready, restoring it after idle shutdown, as any
+      `remoteOwnerUserMessage`, the heading's one owner). The agent reads the mark there. The input also carries
+      `peer_owner {node_name}` (autobyteus-677 DEC-003): memory stores it on the user trace as `peer_owner_node`,
+      replay returns `peerOwnerNode`, and a pending entry and a Team or Org member input carry `sender_peer_node`, so
+      B's window shows the row as "Owner of node <name>" with the default icon, never B's person's picture or "You".
+      A window viewing the run from A (a peer run) shows it as before. `messageId` and `dedupeKey` pass through
+      unchanged, so A's window replaces its echo with the streamed message. The message makes the agent ready, restoring it after idle shutdown, as any
       input does;
     - `interrupt`;
     - `terminate`, which stops the whole run (an Agent root's Stop, a Team's terminate) and keeps its history.

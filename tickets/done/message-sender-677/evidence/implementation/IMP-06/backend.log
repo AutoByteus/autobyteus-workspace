@@ -1,0 +1,838 @@
+Platform detection: Windows=false
+App root directory: <worktree>/autobyteus-server-ts
+App data directory: <probe-root>/beta/server-data
+Config file path: <probe-root>/beta/server-data/.env
+Loading environment from: <probe-root>/beta/server-data/.env
+◇ injected env (0) from ../../../../../..<probe-root>/beta/server-data/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:57194
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: <worktree>/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:57194
+APP ROOT DIRECTORY: <worktree>/autobyteus-server-ts
+APP DATA DIRECTORY: <probe-root>/beta/server-data
+DB DIRECTORY: <probe-root>/beta/server-data/db
+LOGS DIRECTORY: <probe-root>/beta/server-data/logs
+DOWNLOAD DIRECTORY: <probe-root>/beta/server-data/download
+MEMORY DIRECTORY: <probe-root>/beta/server-data/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: <worktree>/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:<probe-root>/beta/server-data/db/production.db"
+
+SQLite database production.db created at file:<probe-root>/beta/server-data/db/production.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:48640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 21 connections.
+[2026-11-30T10:07:23.617Z] [INFO] [secret-management.vault] Secret vault: application database
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 39 predefined settings
+AgentRunManager initialized.
+Node access: local control socket not opened. The node's local control socket path is 132 bytes, longer than the 103 bytes a Unix socket path may have: <probe-root>/beta/server-data/node-access/local-control.sock. Use a shorter data folder path.
+AgentRunManager initialized.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: <probe-root>/beta/server-data/temp_workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/beta/server-data/temp_workspace.
+Initialized TempWorkspace at <probe-root>/beta/server-data/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1796033245070,"pid":48640,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:57242"}
+{"level":30,"time":1796033245103,"pid":48640,"hostname":"MacBookPro","msg":"Server listening at http://127.0.0.1:57194"}
+[2026-11-30T10:07:25.103Z] [INFO] [server.runtime] Server listening on 127.0.0.1:57194
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+Discovering LM Studio models from host: http://127.0.0.1:57197
+MediaStorageService initialized. Media root: <probe-root>/beta/server-data/media
+File saved successfully to persistent storage: <probe-root>/beta/server-data/media/images/d7fc694f-4b54-401e-b65f-bbba8925463b.png
+Returning file URL: /rest/files/images/d7fc694f-4b54-401e-b65f-bbba8925463b.png
+GraphQL mutation to create workspace metadata
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Created and registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+Agent Definition created successfully with ID: plan-lead
+Agent Definition created successfully with ID: plan-writer
+Agent Definition created successfully with ID: crew-coordinator
+Agent Team Definition created successfully with ID: plan-crew
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Reusing registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Reusing registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+MediaStorageService initialized. Media root: <probe-root>/beta/server-data/media
+AgentRuntimeState initialized for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' with config: 'Plan Lead'.
+AgentWorker initialized for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'.
+Registered AgentContext for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Context registered.
+Agent facade initialized for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' created and stored successfully.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' requesting runtime to start.
+AgentRuntime for 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Starting worker.
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Starting...
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' asyncRun(): Starting.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Runtime init completed (event store initialized).
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Runtime init completed (status deriver initialized).
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Runtime init completed (AgentEventInbox initialized).
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' to become idle (timeout: 30s)...
+AgentEventStream (ID: d9062125-64a7-43be-95e4-ec433b50fbd4) initialized for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Subscribed to notifier.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Bootstrapper starting direct lifecycle execution.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Executing McpServerPrewarmingStep.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Executing SystemPromptProcessingStep.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': No configured skills. Skipping skill catalog.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Final processed system prompt configured and captured. Trace ID: rt_1796033250488_da644866-cf9b-479a-a309-3f83f0850d9e. Final length: 5201.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' initialized successfully. Entering main event scheduler loop.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' has become idle.
+AgentEventStream (ID: d9062125-64a7-43be-95e4-ec433b50fbd4) for 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 91044304-b426-491b-89e0-30de20cf2680) initialized for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Subscribed to notifier.
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 36e60d37-44a0-402b-a718-7e7147d415b0 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=36e60d37-44a0-402b-a718-7e7147d415b0, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': UserInputContextBuildingProcessor completed. Final content length: 137
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Reusing registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Reusing registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+MediaStorageService initialized. Media root: <probe-root>/beta/server-data/media
+AgentRuntimeState initialized for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'plan_writer_040bedddebeb45d186e864e40bd1531d' with config: 'Plan Writer'.
+AgentWorker initialized for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'.
+Registered AgentContext for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Context registered.
+Agent facade initialized for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d' created and stored successfully.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d' requesting runtime to start.
+AgentRuntime for 'plan_writer_040bedddebeb45d186e864e40bd1531d': Starting worker.
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d': Starting...
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d' asyncRun(): Starting.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Runtime init completed (event store initialized).
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Runtime init completed (status deriver initialized).
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Runtime init completed (AgentEventInbox initialized).
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'plan_writer_040bedddebeb45d186e864e40bd1531d' to become idle (timeout: 30s)...
+AgentEventStream (ID: f1a78727-ea59-407a-ad24-facb050c621b) initialized for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Subscribed to notifier.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Bootstrapper starting direct lifecycle execution.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Executing McpServerPrewarmingStep.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Executing SystemPromptProcessingStep.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': No configured skills. Skipping skill catalog.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Final processed system prompt configured and captured. Trace ID: rt_1796033250839_88d7d883-5427-40cd-9401-355c5e58adda. Final length: 5468.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d' initialized successfully. Entering main event scheduler loop.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d' has become idle.
+AgentEventStream (ID: f1a78727-ea59-407a-ad24-facb050c621b) for 'plan_writer_040bedddebeb45d186e864e40bd1531d': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 24100e7a-2746-428b-aa5a-d53d1d249e33) initialized for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Subscribed to notifier.
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_writer_040bedddebeb45d186e864e40bd1531d': UserInputContextBuildingProcessor completed. Final content length: 402
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_writer_040bedddebeb45d186e864e40bd1531d': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': UserInputContextBuildingProcessor completed. Final content length: 51
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': UserInputContextBuildingProcessor completed. Final content length: 135
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 1 tool invocations.
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Reusing registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+Creating new workspace for rootPath: <probe-root>/workspace
+Created metadata-only FileSystemWorkspace at <probe-root>/workspace.
+Reusing registered workspace ID: agent_ws_ca06415dc937160fe081c870a4eb151f3a31582700973f302d0915c2ed19ee5c
+MediaStorageService initialized. Media root: <probe-root>/beta/server-data/media
+AgentRuntimeState initialized for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': LLM instance 'LMStudioLLM' and 8 tools prepared and stored in state.
+AgentContext composed for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' with config: 'Crew Coordinator'.
+AgentWorker initialized for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'.
+Registered AgentContext for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Total registered contexts: 3
+AgentRuntime initialized for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Context registered.
+Agent facade initialized for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' created and stored successfully.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' requesting runtime to start.
+AgentRuntime for 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Starting worker.
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Starting...
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' asyncRun(): Starting.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Runtime init completed (event store initialized).
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Runtime init completed (status deriver initialized).
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Runtime init completed (AgentEventInbox initialized).
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' to become idle (timeout: 30s)...
+AgentEventStream (ID: 03764b4b-9a5f-4514-b257-0419c827e71c) initialized for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Subscribed to notifier.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Bootstrapper starting direct lifecycle execution.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Executing McpServerPrewarmingStep.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Executing SystemPromptProcessingStep.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': No configured skills. Skipping skill catalog.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Final processed system prompt configured and captured. Trace ID: rt_1796033251228_1f4578d8-38eb-41d2-8e50-87622818d631. Final length: 7199.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' initialized successfully. Entering main event scheduler loop.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' has become idle.
+AgentEventStream (ID: 03764b4b-9a5f-4514-b257-0419c827e71c) for 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 61fab88a-086a-4452-8c92-01f8c7068399) initialized for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Subscribed to notifier.
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': UserInputContextBuildingProcessor completed. Final content length: 402
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_tool_execution_succeeded. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': UserInputContextBuildingProcessor completed. Final content length: 51
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session 36e60d37-44a0-402b-a718-7e7147d415b0
+Agent WebSocket disconnected: 36e60d37-44a0-402b-a718-7e7147d415b0
+Agent websocket attached for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Created agent session ec327d29-559c-40c8-847d-55dda6fb383c for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Agent WebSocket connected: session=ec327d29-559c-40c8-847d-55dda6fb383c, run=plan_writer_040bedddebeb45d186e864e40bd1531d
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_writer_040bedddebeb45d186e864e40bd1531d': UserInputContextBuildingProcessor completed. Final content length: 22
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'plan_writer_040bedddebeb45d186e864e40bd1531d': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session ec327d29-559c-40c8-847d-55dda6fb383c
+Agent WebSocket disconnected: ec327d29-559c-40c8-847d-55dda6fb383c
+Created agent session cc5133e7-8c68-4b57-9f14-2f3e420cf0e7 for run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent team websocket attached for team run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent Team WebSocket connected: session=cc5133e7-8c68-4b57-9f14-2f3e420cf0e7, run=plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': UserInputContextBuildingProcessor completed. Final content length: 22
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Closed agent session cc5133e7-8c68-4b57-9f14-2f3e420cf0e7
+Agent Definition created successfully with ID: beta-analyst
+Resolved configured temp workspace root to TempWorkspace.
+Resolved configured temp workspace root to TempWorkspace.
+MediaStorageService initialized. Media root: <probe-root>/beta/server-data/media
+AgentRuntimeState initialized for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': LLM instance 'LMStudioLLM' and 7 tools prepared and stored in state.
+AgentContext composed for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' with config: 'Beta Analyst'.
+AgentWorker initialized for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'.
+Registered AgentContext for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Total registered contexts: 4
+AgentRuntime initialized for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Context registered.
+Agent facade initialized for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' created and stored successfully.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' requesting runtime to start.
+AgentRuntime for 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Starting worker.
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Starting...
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' asyncRun(): Starting.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Runtime init completed (event store initialized).
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Runtime init completed (status deriver initialized).
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Runtime init completed (AgentEventInbox initialized).
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' to become idle (timeout: 30s)...
+AgentEventStream (ID: d700b715-af46-4828-a4a2-94b215ffb093) initialized for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Subscribed to notifier.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Bootstrapper starting direct lifecycle execution.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Executing McpServerPrewarmingStep.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Executing SystemPromptProcessingStep.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': No configured skills. Skipping skill catalog.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Final processed system prompt configured and captured. Trace ID: rt_1796033252422_0dc2aae3-e940-4122-93b4-0006ce258515. Final length: 5232.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' initialized successfully. Entering main event scheduler loop.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' has become idle.
+AgentEventStream (ID: d700b715-af46-4828-a4a2-94b215ffb093) for 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 55bb6737-3819-40ed-89a8-b2399852c16d) initialized for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Subscribed to notifier.
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': UserInputContextBuildingProcessor completed. Final content length: 343
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': UserInputContextBuildingProcessor completed. Final content length: 51
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent run 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': MediaUrlTransformerProcessor successfully processed media URLs for the CompleteResponse.
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Created terminal session 050070c2-6edd-4e91-986c-e6e5f4195da7 using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: 050070c2-6edd-4e91-986c-e6e5f4195da7
+Terminal websocket attached for cwd <probe-root>/beta-home
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 334d5434-0666-417b-9f88-9514c3379c50 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=334d5434-0666-417b-9f88-9514c3379c50, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 4bbdd134-2932-4965-8db7-a9406f54ddba for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=4bbdd134-2932-4965-8db7-a9406f54ddba, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed agent session 4bbdd134-2932-4965-8db7-a9406f54ddba
+Agent WebSocket disconnected: 4bbdd134-2932-4965-8db7-a9406f54ddba
+Closed agent session 334d5434-0666-417b-9f88-9514c3379c50
+Agent WebSocket disconnected: 334d5434-0666-417b-9f88-9514c3379c50
+Closed PTY session 050070c2-6edd-4e91-986c-e6e5f4195da7
+Terminal WebSocket disconnected: 050070c2-6edd-4e91-986c-e6e5f4195da7
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Created terminal session f3a1cb3c-f539-40c3-98bb-7197108f27ca using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: f3a1cb3c-f539-40c3-98bb-7197108f27ca
+Terminal websocket attached for cwd <probe-root>/beta-home
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session c3441c80-e26c-4d0a-8417-85bc072467be for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=c3441c80-e26c-4d0a-8417-85bc072467be, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 53914781-bca9-47ee-9928-6cb64f2ebe55 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=53914781-bca9-47ee-9928-6cb64f2ebe55, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed PTY session f3a1cb3c-f539-40c3-98bb-7197108f27ca
+Terminal WebSocket disconnected: f3a1cb3c-f539-40c3-98bb-7197108f27ca
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Created agent session 63e26464-92b4-4d1f-8230-b4e485aeaa2e for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Agent WebSocket connected: session=63e26464-92b4-4d1f-8230-b4e485aeaa2e, run=plan_writer_040bedddebeb45d186e864e40bd1531d
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+Closed agent session 53914781-bca9-47ee-9928-6cb64f2ebe55
+Agent WebSocket disconnected: 53914781-bca9-47ee-9928-6cb64f2ebe55
+Closed agent session c3441c80-e26c-4d0a-8417-85bc072467be
+Agent WebSocket disconnected: c3441c80-e26c-4d0a-8417-85bc072467be
+Closed agent session 63e26464-92b4-4d1f-8230-b4e485aeaa2e
+Agent WebSocket disconnected: 63e26464-92b4-4d1f-8230-b4e485aeaa2e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 8f80332e-2c36-4533-995a-cb523f70ad4a for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=8f80332e-2c36-4533-995a-cb523f70ad4a, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Created terminal session 9e5804f3-f71f-4d85-b4b1-106a15dbcf69 using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: 9e5804f3-f71f-4d85-b4b1-106a15dbcf69
+Terminal websocket attached for cwd <probe-root>/beta-home
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 07402518-8be8-4c89-9e17-7ab3bf4d1ce6 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=07402518-8be8-4c89-9e17-7ab3bf4d1ce6, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed PTY session 9e5804f3-f71f-4d85-b4b1-106a15dbcf69
+Terminal WebSocket disconnected: 9e5804f3-f71f-4d85-b4b1-106a15dbcf69
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Created agent session 99e448c1-4db9-461f-af93-4ba1db60aea5 for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Agent WebSocket connected: session=99e448c1-4db9-461f-af93-4ba1db60aea5, run=plan_writer_040bedddebeb45d186e864e40bd1531d
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+Closed agent session 99e448c1-4db9-461f-af93-4ba1db60aea5
+Agent WebSocket disconnected: 99e448c1-4db9-461f-af93-4ba1db60aea5
+Closed agent session 8f80332e-2c36-4533-995a-cb523f70ad4a
+Agent WebSocket disconnected: 8f80332e-2c36-4533-995a-cb523f70ad4a
+Closed agent session 07402518-8be8-4c89-9e17-7ab3bf4d1ce6
+Agent WebSocket disconnected: 07402518-8be8-4c89-9e17-7ab3bf4d1ce6
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 2681cd3b-23de-4525-ba44-e43275e44e83 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=2681cd3b-23de-4525-ba44-e43275e44e83, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Created terminal session 82500a62-906c-4b7f-9533-9c190d876a67 using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: 82500a62-906c-4b7f-9533-9c190d876a67
+Terminal websocket attached for cwd <probe-root>/beta-home
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 74ccc47d-730a-4d6e-9828-3bf7e7928f10 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=74ccc47d-730a-4d6e-9828-3bf7e7928f10, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed PTY session 82500a62-906c-4b7f-9533-9c190d876a67
+Terminal WebSocket disconnected: 82500a62-906c-4b7f-9533-9c190d876a67
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+Created agent session 7abf162c-f6f7-4b06-b439-a6bf0ebe6c24 for run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent team websocket attached for team run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent Team WebSocket connected: session=7abf162c-f6f7-4b06-b439-a6bf0ebe6c24, run=plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+Closed agent session 7abf162c-f6f7-4b06-b439-a6bf0ebe6c24
+Closed agent session 74ccc47d-730a-4d6e-9828-3bf7e7928f10
+Agent WebSocket disconnected: 74ccc47d-730a-4d6e-9828-3bf7e7928f10
+Closed agent session 2681cd3b-23de-4525-ba44-e43275e44e83
+Agent WebSocket disconnected: 2681cd3b-23de-4525-ba44-e43275e44e83
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 89a67741-a3b9-4b3a-8137-2b76eabaa8f5 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=89a67741-a3b9-4b3a-8137-2b76eabaa8f5, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session b86ef7f6-79d8-4b32-ad58-5909ffec67a2 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=b86ef7f6-79d8-4b32-ad58-5909ffec67a2, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Created terminal session 709d2fb7-8073-4307-98e9-5d6208b174b5 using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: 709d2fb7-8073-4307-98e9-5d6208b174b5
+Terminal websocket attached for cwd <probe-root>/beta-home
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed PTY session 709d2fb7-8073-4307-98e9-5d6208b174b5
+Terminal WebSocket disconnected: 709d2fb7-8073-4307-98e9-5d6208b174b5
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+Created agent session c7d71c08-b9fd-4274-aeb4-6ca988a156f9 for run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent team websocket attached for team run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent Team WebSocket connected: session=c7d71c08-b9fd-4274-aeb4-6ca988a156f9, run=plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+Closed agent session c7d71c08-b9fd-4274-aeb4-6ca988a156f9
+Closed agent session 89a67741-a3b9-4b3a-8137-2b76eabaa8f5
+Agent WebSocket disconnected: 89a67741-a3b9-4b3a-8137-2b76eabaa8f5
+Closed agent session b86ef7f6-79d8-4b32-ad58-5909ffec67a2
+Agent WebSocket disconnected: b86ef7f6-79d8-4b32-ad58-5909ffec67a2
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Created terminal session b1b09fa9-33c5-424c-afb1-aea7cbe53595 using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: b1b09fa9-33c5-424c-afb1-aea7cbe53595
+Terminal websocket attached for cwd <probe-root>/beta-home
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 23e53189-8c2b-4743-8086-ccf6eb4239b3 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=23e53189-8c2b-4743-8086-ccf6eb4239b3, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session c499236a-2da2-46c2-b6b1-70a8e9995c68 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=c499236a-2da2-46c2-b6b1-70a8e9995c68, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Closed PTY session b1b09fa9-33c5-424c-afb1-aea7cbe53595
+Terminal WebSocket disconnected: b1b09fa9-33c5-424c-afb1-aea7cbe53595
+Closed agent session c499236a-2da2-46c2-b6b1-70a8e9995c68
+Agent WebSocket disconnected: c499236a-2da2-46c2-b6b1-70a8e9995c68
+Closed agent session 23e53189-8c2b-4743-8086-ccf6eb4239b3
+Agent WebSocket disconnected: 23e53189-8c2b-4743-8086-ccf6eb4239b3
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session c8d0c114-029f-4958-a39b-b4ea16861402 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=c8d0c114-029f-4958-a39b-b4ea16861402, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session d85f550f-0ae2-453d-827a-6fe20133a991 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=d85f550f-0ae2-453d-827a-6fe20133a991, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created terminal session a14deb0c-67a8-4990-a83b-ce2b48b3984c using backend IsolatedPtySession for target <probe-root>/beta-home
+Terminal WebSocket connected: a14deb0c-67a8-4990-a83b-ce2b48b3984c
+Terminal websocket attached for cwd <probe-root>/beta-home
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed PTY session a14deb0c-67a8-4990-a83b-ce2b48b3984c
+Terminal WebSocket disconnected: a14deb0c-67a8-4990-a83b-ce2b48b3984c
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Closed agent session d85f550f-0ae2-453d-827a-6fe20133a991
+Agent WebSocket disconnected: d85f550f-0ae2-453d-827a-6fe20133a991
+Closed agent session c8d0c114-029f-4958-a39b-b4ea16861402
+Agent WebSocket disconnected: c8d0c114-029f-4958-a39b-b4ea16861402
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033275780,"pid":48640,"hostname":"MacBookPro","reqId":"req-ej","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.3690000000060536,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276021,"pid":48640,"hostname":"MacBookPro","reqId":"req-er","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.8783750000002328,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 455bede7-43b2-491a-a29c-6ce71be56c00 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=455bede7-43b2-491a-a29c-6ce71be56c00, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 72be48b1-9177-4fdd-9ba0-c852b465d47c for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=72be48b1-9177-4fdd-9ba0-c852b465d47c, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Closed agent session 72be48b1-9177-4fdd-9ba0-c852b465d47c
+Agent WebSocket disconnected: 72be48b1-9177-4fdd-9ba0-c852b465d47c
+Closed agent session 455bede7-43b2-491a-a29c-6ce71be56c00
+Agent WebSocket disconnected: 455bede7-43b2-491a-a29c-6ce71be56c00
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276183,"pid":48640,"hostname":"MacBookPro","reqId":"req-h2","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.19191700000374112,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session e0a0b680-d543-4cc9-b8db-f252dde8a16c for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=e0a0b680-d543-4cc9-b8db-f252dde8a16c, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 0f498f87-c678-4e82-9941-2f44d824ac0b for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=0f498f87-c678-4e82-9941-2f44d824ac0b, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276336,"pid":48640,"hostname":"MacBookPro","reqId":"req-i1","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.34808300000440795,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276360,"pid":48640,"hostname":"MacBookPro","reqId":"req-i9","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.17258399999991525,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Created agent session 630da050-488f-40c8-9ff2-574335d47dcf for run plan_writer_040bedddebeb45d186e864e40bd1531d
+Agent WebSocket connected: session=630da050-488f-40c8-9ff2-574335d47dcf, run=plan_writer_040bedddebeb45d186e864e40bd1531d
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_writer_040bedddebeb45d186e864e40bd1531d/raw_traces_manifest.json
+Closed agent session e0a0b680-d543-4cc9-b8db-f252dde8a16c
+Agent WebSocket disconnected: e0a0b680-d543-4cc9-b8db-f252dde8a16c
+Closed agent session 630da050-488f-40c8-9ff2-574335d47dcf
+Agent WebSocket disconnected: 630da050-488f-40c8-9ff2-574335d47dcf
+Closed agent session 0f498f87-c678-4e82-9941-2f44d824ac0b
+Agent WebSocket disconnected: 0f498f87-c678-4e82-9941-2f44d824ac0b
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276559,"pid":48640,"hostname":"MacBookPro","reqId":"req-jx","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.23049999999784632,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 356cb6c0-6317-4eb2-8543-df166d7569e2 for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=356cb6c0-6317-4eb2-8543-df166d7569e2, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session ab3c6eda-4d90-4b78-8a16-2a1ab6121105 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=ab3c6eda-4d90-4b78-8a16-2a1ab6121105, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276740,"pid":48640,"hostname":"MacBookPro","reqId":"req-kw","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.4125830000048154,"msg":"http request completed"}
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276759,"pid":48640,"hostname":"MacBookPro","reqId":"req-l2","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.1759170000004815,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+Created agent session 248ebbd2-77c6-4043-9958-a527dfbb799a for run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent team websocket attached for team run plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Agent Team WebSocket connected: session=248ebbd2-77c6-4043-9958-a527dfbb799a, run=plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b
+Memory file missing: <probe-root>/beta/server-data/memory/agent_teams/plan_crew_9d8fe181fcfa43c79e47b3d0e582fc5b/crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9/raw_traces_manifest.json
+Closed agent session 248ebbd2-77c6-4043-9958-a527dfbb799a
+Closed agent session ab3c6eda-4d90-4b78-8a16-2a1ab6121105
+Agent WebSocket disconnected: ab3c6eda-4d90-4b78-8a16-2a1ab6121105
+Closed agent session 356cb6c0-6317-4eb2-8543-df166d7569e2
+Agent WebSocket disconnected: 356cb6c0-6317-4eb2-8543-df166d7569e2
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033276994,"pid":48640,"hostname":"MacBookPro","reqId":"req-mt","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.1983330000002752,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Created agent session 6fb5d63f-45a6-40b4-b13d-96fa2d2b59ba for run beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Agent WebSocket connected: session=6fb5d63f-45a6-40b4-b13d-96fa2d2b59ba, run=beta_analyst_f996bbaf060c46b9bdd051296eba783e
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Agent websocket attached for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Created agent session 07713ead-0573-48dd-a105-2cde5299fbf7 for run plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Agent WebSocket connected: session=07713ead-0573-48dd-a105-2cde5299fbf7, run=plan_lead_b99d3983c2e543b7a0c8adfdc4336437
+Memory file missing: <probe-root>/beta/server-data/memory/agents/plan_lead_b99d3983c2e543b7a0c8adfdc4336437/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033277152,"pid":48640,"hostname":"MacBookPro","reqId":"req-ns","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.3404579999987618,"msg":"http request completed"}
+Memory file missing: <probe-root>/beta/server-data/memory/agents/beta_analyst_f996bbaf060c46b9bdd051296eba783e/raw_traces_manifest.json
+Node request refused NODE_CREDENTIAL_REQUIRED /favicon.ico from 127.0.0.1
+{"level":40,"time":1796033277175,"pid":48640,"hostname":"MacBookPro","reqId":"req-nw","method":"GET","url":"/favicon.ico","statusCode":401,"elapsedMs":0.19620900000154506,"msg":"http request completed"}
+Closed agent session 07713ead-0573-48dd-a105-2cde5299fbf7
+Agent WebSocket disconnected: 07713ead-0573-48dd-a105-2cde5299fbf7
+Closed agent session 6fb5d63f-45a6-40b4-b13d-96fa2d2b59ba
+Agent WebSocket disconnected: 6fb5d63f-45a6-40b4-b13d-96fa2d2b59ba
+Recorded 1 running run(s) to bring back after the restart
+Removing agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'. Attempting graceful shutdown.
+Agent 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Stop requested.
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: b8974710-475e-4296-90dd-c584c2b8026b, AgentID: crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' asyncRun() loop has finished.
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Running shutdown sequence on worker loop.
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Shutdown resource cleanup completed successfully.
+AgentWorker 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9'.
+AgentRuntime for 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': Context unregistered.
+AgentRuntime for 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9' stop() method completed.
+AgentEventStream (ID: 61fab88a-086a-4452-8c92-01f8c7068399) for 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 61fab88a-086a-4452-8c92-01f8c7068399) for 'crew_coordinator_7d294d2669594bb0bcb44ffce4a927d9': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'. Attempting graceful shutdown.
+Agent 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Stop requested.
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 10ea1c45-b3c3-4e86-a879-068e93c43728, AgentID: plan_lead_b99d3983c2e543b7a0c8adfdc4336437) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' asyncRun() loop has finished.
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Running shutdown sequence on worker loop.
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Shutdown resource cleanup completed successfully.
+AgentWorker 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437'.
+AgentRuntime for 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': Context unregistered.
+AgentRuntime for 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437' stop() method completed.
+AgentEventStream (ID: 91044304-b426-491b-89e0-30de20cf2680) for 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 91044304-b426-491b-89e0-30de20cf2680) for 'plan_lead_b99d3983c2e543b7a0c8adfdc4336437': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'plan_writer_040bedddebeb45d186e864e40bd1531d'. Attempting graceful shutdown.
+Agent 'plan_writer_040bedddebeb45d186e864e40bd1531d' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d': Stop requested.
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 56c31fc1-1e88-479b-8a38-5181546c88e4, AgentID: plan_writer_040bedddebeb45d186e864e40bd1531d) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d' asyncRun() loop has finished.
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d': Running shutdown sequence on worker loop.
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d': Shutdown resource cleanup completed successfully.
+AgentWorker 'plan_writer_040bedddebeb45d186e864e40bd1531d': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'plan_writer_040bedddebeb45d186e864e40bd1531d'.
+AgentRuntime for 'plan_writer_040bedddebeb45d186e864e40bd1531d': Context unregistered.
+AgentRuntime for 'plan_writer_040bedddebeb45d186e864e40bd1531d' stop() method completed.
+AgentEventStream (ID: 24100e7a-2746-428b-aa5a-d53d1d249e33) for 'plan_writer_040bedddebeb45d186e864e40bd1531d': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 24100e7a-2746-428b-aa5a-d53d1d249e33) for 'plan_writer_040bedddebeb45d186e864e40bd1531d': close() called. Unsubscribing all listeners and signaling.
+Removing agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'. Attempting graceful shutdown.
+Agent 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' requesting runtime to stop (timeout: 10s).
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Stop requested.
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 08539e07-e5c2-4679-8596-252d9a1bceb2, AgentID: beta_analyst_f996bbaf060c46b9bdd051296eba783e) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' asyncRun() loop has finished.
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Running shutdown sequence on worker loop.
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Shutdown resource cleanup completed successfully.
+AgentWorker 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'beta_analyst_f996bbaf060c46b9bdd051296eba783e'.
+AgentRuntime for 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': Context unregistered.
+AgentRuntime for 'beta_analyst_f996bbaf060c46b9bdd051296eba783e' stop() method completed.
+AgentEventStream (ID: 55bb6737-3819-40ed-89a8-b2399852c16d) for 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': close() called. Unsubscribing all listeners and signaling.
+AgentEventStream (ID: 55bb6737-3819-40ed-89a8-b2399852c16d) for 'beta_analyst_f996bbaf060c46b9bdd051296eba783e': close() called. Unsubscribing all listeners and signaling.

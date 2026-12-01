@@ -1,0 +1,47 @@
+import type { TranslationCatalog } from '../../runtime/types';
+
+/** Settings → Server Settings: each predefined server setting's description, by its key (autobyteus-654 K2). */
+const serverSettingDescriptionMessages = {
+  "settings.server.description.AUTOBYTEUS_SERVER_HOST": "此服务器的公开 URL。由启动环境在启动时管理，此处不可编辑。",
+  "settings.server.description.OLLAMA_HOSTS": "Ollama 服务器的主机 URL，以逗号分隔（例如 http://localhost:11434）",
+  "settings.server.description.LMSTUDIO_HOSTS": "LM Studio 服务器的主机 URL，以逗号分隔（例如 http://localhost:1234）",
+  "settings.server.description.MEDIA_OPERATION_TIMEOUT_MS": "同步图像生成的超时时间（毫秒），由能力负责（10,000-3,600,000；默认 300,000）。",
+  "settings.server.description.AUTOBYTEUS_COMPACTION_TRIGGER_RATIO": "响应后预算检查使用的压缩触发比例，小数（默认 0.8）",
+  "settings.server.description.AUTOBYTEUS_FEATURED_CATALOG_ITEMS": "带版本的 JSON 列表，列出在“智能体”和“智能体团队”页面上展示的精选目录智能体与智能体团队。",
+  "settings.server.description.AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "可选：压缩预算使用的有效上下文上限覆盖值，以 token 计",
+  "settings.server.description.AUTOBYTEUS_COMPACTION_DEBUG_LOGS": "启用详细的压缩与 token 预算诊断日志",
+  "settings.server.description.ENABLE_APPLICATIONS": "控制此节点运行时是否提供“应用”模块。",
+  "settings.server.description.ENABLE_UPDATE_CHECKS": "控制此节点是否在后台检查其导入的 GitHub 智能体包和技能源（在桌面应用自身的节点上，还包括其智能体运行时）的更新，并应用自动更新。默认开启。",
+  "settings.server.description.UPDATE_CHECK_INTERVAL_AGENT_PACKAGES_MINUTES": "此节点检查智能体包更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",
+  "settings.server.description.UPDATE_CHECK_INTERVAL_SKILL_SOURCES_MINUTES": "此节点检查技能源更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",
+  "settings.server.description.UPDATE_CHECK_INTERVAL_AGENT_RUNTIMES_MINUTES": "此节点检查智能体运行时更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",
+  "settings.server.description.AUTO_UPDATE_AGENT_PACKAGES": "此节点是否自动应用智能体包更新（true/false）。默认 false。在“服务器设置 → 基本 → 更新检查”中设置。",
+  "settings.server.description.AUTO_UPDATE_SKILL_SOURCES": "此节点是否自动应用技能源更新（true/false）。默认 false。在“服务器设置 → 基本 → 更新检查”中设置。",
+  "settings.server.description.AUTO_UPDATE_AGENT_RUNTIMES": "此节点是否自动应用智能体运行时更新（true/false）。默认 false。在“服务器设置 → 基本 → 更新检查”中设置。",
+  "settings.server.description.CODEX_APP_SERVER_SANDBOX": "之后新会话的 Codex app server 文件系统沙箱模式。允许的值：read-only、workspace-write、danger-full-access。danger-full-access 会关闭文件系统沙箱。",
+  "settings.server.description.CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE": "Claude 运行时：为之后启动的智能体会话请求 Claude Code 的一小时提示缓存（true/false，默认 true）。用户 Claude Code 设置中的 promptCacheTtl、CLAUDE_CODE_PROMPT_CACHE_TTL 或 FORCE_PROMPT_CACHING_5M 优先。",
+  "settings.server.description.AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS": "实时响应内容两次更新之间的毫秒数。值越小更新越频繁；值越大界面和传输的工作越少。建议默认值：500。",
+  "settings.server.description.AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS": "委派的智能体或团队可以保持空闲多少毫秒后被关闭。发送到其运行 ID 的消息会连同其对话一起恢复它。默认：600000（10 分钟）；允许范围 60000 到 86400000。",
+  "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "此节点随消息或委派从另一个节点接收的最大文件，以 MiB 计。从下一个文件开始生效。默认：2048（2 GiB）；允许范围 1 到 4096。",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "模型路由：节点的模型路由器为没有可用默认设置的委派智能体选择运行时和模型，并为运行时达到用量上限的运行选择运行时（true/false）。关闭时两者都不发生。默认：false。在“设置 → 模型路由”中设置。",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "模型路由器智能体的运行时（例如 codex_app_server）。在“设置 → 模型路由”中设置。",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "模型路由器智能体在其运行时上的模型。在“设置 → 模型路由”中设置。",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG": "模型路由器智能体的模型设置（一个 JSON 对象，例如其思考级别）；为空表示没有。在“设置 → 模型路由”中设置。",
+  "settings.server.description.AUTOBYTEUS_SHOW_INTERNAL_AGENTS": "在智能体列表、智能体选择器、运行历史、记忆页面中以及对其他智能体显示内部智能体（系统自身的助手，例如模型路由器）（true/false）。默认：false。在下一次列出时生效。在“服务器设置 → 基本”中设置。",
+  "settings.server.description.AUTOBYTEUS_EMBEDDING_MODEL": "用于项目任务语义搜索的嵌入模型。为空时使用默认模型（granite-embedding-small-english-r2）。模型在首次使用时下载，更改后在后台重建搜索索引。允许的值：granite-embedding-small-english-r2：IBM Granite Embedding Small English R2。默认。英文；读取任务的前 1,024 个 token，在大型项目上保持相关性。下载约 55 MB；在快速笔记本 CPU 上索引每个任务约 0.5 秒。mdbr-leaf-ir：MongoDB LEAF-IR。英文；适合小型项目。下载约 24 MB，索引最快（在快速笔记本 CPU 上每个任务约 0.1 秒），但在大型项目（数百个任务）上相关性下降：无关的搜索开始出现匹配。embeddinggemma-2：Google EmbeddingGemma 2。多语言（100 多种语言）。较重：下载约 346 MB，索引每个任务约 4 秒，索引时最多占用 1.5 GB 内存。",
+  "settings.server.description.AUTOBYTEUS_MEMORY_SEARCH_DEFAULT_LIMIT": "当搜索未指定数量时，记忆搜索（search_memory 和记忆页面）返回多少个运行。为空时使用 10；允许 1 到 20。",
+  "settings.server.description.DEFAULT_IMAGE_EDIT_MODEL": "之后的媒体工具调用使用的默认图像编辑模型标识。",
+  "settings.server.description.DEFAULT_IMAGE_GENERATION_MODEL": "之后的媒体工具调用使用的默认图像生成模型标识。",
+  "settings.server.description.DEFAULT_SPEECH_GENERATION_MODEL": "之后的文本转语音媒体工具调用使用的默认语音生成模型标识。",
+  "settings.server.description.DEFAULT_VIDEO_GENERATION_MODEL": "之后的媒体工具调用使用的默认视频生成模型标识。",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_PEER": "为此节点中继模型调用并附加凭据的已配对节点的节点 ID；为空：不中继。重启后生效。",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAYS": "在被中继的节点上：中继节点拥有 API 密钥的中继（以逗号分隔：anthropic、openai、xai、deepseek、gemini、kimi、glm、qwen、mistral、minimax）。重启后生效。",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "在被中继的节点上：使用中继节点登录令牌运行的运行时（claude_agent_sdk、grok_build）。重启后生效。",
+  "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "在中继节点上：为 true 时，被中继的调用使用此节点的登录令牌（Claude、Grok）而不是 API 密钥。默认关闭。",
+  "settings.server.description.AUTOBYTEUS_SANDBOX_IMAGE": "沙箱启动所用的服务器镜像；默认：此节点自身的版本（autobyteus/autobyteus-server:<version>）。",
+  // autobyteus-661：Manage Nodes → 此节点的两个可见性开关（措辞同 nodes.privateNetwork.findable.label、nodes.localNetwork.label）。
+  "settings.server.description.PRIVATE_NETWORK_VISIBLE": "在我的私有网络中可见：私有网络中的其他 AutoByteus 节点可以看到此节点的名称并请求配对。默认关闭。",
+  "settings.server.description.LOCAL_NETWORK_VISIBLE": "在我的局域网中可见：此节点在其局域网中公布自己的名称和地址。需要允许局域网连接。默认关闭。",
+} satisfies TranslationCatalog;
+
+export default serverSettingDescriptionMessages;

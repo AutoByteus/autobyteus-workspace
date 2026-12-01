@@ -18,7 +18,8 @@
     "tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts",
     "tests/integration/novnc-node-desktop-filter-contract.integration.test.ts",
     "tests/integration/voice-input-extension.integration.test.ts",
-    "tests/integration/private-network-one-click-pair.integration.test.ts"
+    "tests/integration/private-network-one-click-pair.integration.test.ts",
+    "tests/integration/server-setting-descriptions-catalog.integration.test.ts"
   ],
   "exclude": []
 }

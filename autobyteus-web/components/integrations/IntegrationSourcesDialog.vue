@@ -41,7 +41,7 @@
 
       <div v-if="message" class="shrink-0 border-t border-slate-100 px-4 py-3 sm:px-6">
         <p
-          class="flex items-start gap-2 rounded-lg border px-3 py-2 text-[13px] leading-5"
+          class="flex items-start gap-2 rounded-lg border px-3 py-2 text-[0.8125rem] leading-5"
           :class="message.kind === 'error' ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-900'"
           :role="message.kind === 'error' ? 'alert' : 'status'"
           data-testid="integration-sources-message"

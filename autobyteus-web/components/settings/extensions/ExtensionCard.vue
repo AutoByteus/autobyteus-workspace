@@ -172,8 +172,8 @@ const props = defineProps<{ item: ExtensionItem; platform: string; canInstall: b
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 
-/** A status that only says it is ready is not repeated under the pill. */
-const READY_MESSAGE = 'Ready.';
+/** The extension's status line that only says it is ready (the server's text, compared, never shown): not repeated under the pill. */
+const SERVER_READY_STATUS = 'Ready.';
 
 const shown = computed(() => extensionTextOf(props.item, String(resolvedLocale.value ?? 'en')));
 const installed = computed(() => props.item.state === 'installed');
@@ -185,7 +185,7 @@ const progress = computed(() => (removing.value
   ? { message: t('extensions.state.removing'), percent: null }
   : props.item.state === 'installing' || props.item.state === 'updating' ? props.item.progress : null));
 const shownMessage = computed(() => {
-  const message = props.item.message && props.item.message !== READY_MESSAGE ? props.item.message : '';
+  const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? props.item.message : '';
   return store.justInstalled[props.item.id] && props.item.starting ? `${t('extensions.card.installedAndOn')} ${message}`.trim() : message;
 });
 

@@ -138,6 +138,7 @@ describe("Brief persisted-artifact startup catch-up", () => {
     const publishNotification = vi.fn(async () => undefined);
     const context: ApplicationHandlerContext = {
       requestContext: null,
+      configuration: {} as never,
       storage: {
         rootPath: path.dirname(appDatabasePath),
         runtimePath: path.join(path.dirname(appDatabasePath), "runtime"),

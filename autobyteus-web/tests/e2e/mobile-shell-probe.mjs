@@ -197,6 +197,10 @@
 //                  answered. MSP-120 AC-002: with the recovery's reads refused, a message meanwhile comes back with text (a),
 //                  the fifth failure shows the notice, and the recovery succeeds once the reads pass:
 //                  `mobile-team-stream-recovery-cases.mjs` (after 540's cases, before MSP-13).
+//   MSP-654-1 autobyteus-654 H4  The same gap while the member's turn runs long (a tool call held until the case creates a
+//                  file): for 40 s the recovery asks again every 10 s with no failure counted and no notice; once the turn ends
+//                  the stream is replaced with no notice and the reply shows: `mobile-team-stream-recovery-cases.mjs` (after
+//                  MSP-120).
 //   MSP-121 autobyteus-669 REQ-004, DEC-006  A peer node's run shows the fallback avatar, though this node has a picture
 //                  for a definition of the same ID: the PTM's row of beta's Publisher run, on the phone and the desktop
 //                  Workspaces tree: `mobile-definition-avatar-cases.mjs` (after 541's cases, before MSP-13).
@@ -311,7 +315,7 @@ const PEER = 'beta-node';
 const ALPHA_NAME = 'Alpha Test Node';
 const PHONE_HOST = '192.168.77.10';
 const redact = text => redactCredentials(text).replace(/mra_[A-Za-z0-9_-]+/g, 'mra_…').replace(/pairing=[^&\s"']+/g, 'pairing=…');
-const evidence = { startedAt: new Date().toISOString(), result: 'Fail', node: process.version, servers: {}, runs: {}, cases: {}, browserErrors: [], failedRequests: [], network: {}, cleanup: {}, error: null };
+const evidence = { startedAt: new Date().toISOString(), result: 'Fail', node: process.version, servers: {}, runs: {}, cases: {}, browserErrors: [], failedRequests: [], openFailures: [], network: {}, cleanup: {}, error: null };
 const assert = (condition, message, details) => { if (!condition) throw Object.assign(new Error(message), { details }); };
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const waitFor = async (description, fn, timeoutMs = 60_000) => {
@@ -673,7 +677,13 @@ const openPhone = async ({ width = 390, height = 844, storageState, label = 'pho
   // The URL behind a "Failed to load resource" console line (the console line names none).
   page.on('requestfailed', request => evidence.failedRequests.push({ case: currentCase, label, url: redact(request.url()), error: request.failure()?.errorText ?? null }));
   page.on('pageerror', error => recordBrowserError(`${label} pageerror`, error.message));
-  page.on('console', message => { if (message.type() === 'error') recordBrowserError(`${label} console`, message.text()); });
+  page.on('console', message => {
+    if (message.type() === 'error') recordBrowserError(`${label} console`, message.text());
+    // The phone's own word for an open that failed (autobyteus-654 L9): a diagnostic, named by openRow when it times out.
+    else if (message.type() === 'warning' && message.text().startsWith('[mobile] Failed to open run')) {
+      evidence.openFailures.push({ case: currentCase, label, text: message.text().slice(0, 600) });
+    }
+  });
   return { context, page };
 };
 const sel = id => `[data-testid="${id}"]`;
@@ -719,7 +729,16 @@ const runScreen = page => page.evaluate(() => {
 });
 const openRow = async (page, key) => {
   await page.locator(`${rowSel(key)} ${sel('mobile-run-open')}`).click();
-  await waitFor(`the run screen of ${key}`, async () => (await runScreen(page)).state === 'open', 30_000);
+  try {
+    await waitFor(`the run screen of ${key}`, async () => (await runScreen(page)).state === 'open', 30_000);
+  } catch (error) {
+    // What the phone shows instead names the cause (autobyteus-654 L9).
+    const shown = await runScreen(page).catch(() => null);
+    const name = `open-row-timeout-${key.replace(/[^a-z0-9]+/gi, '-').slice(0, 80)}`;
+    await page.screenshot({ path: path.join(outputDir, `${name}.png`) }).catch(() => undefined);
+    const failure = evidence.openFailures.filter((entry) => entry.case === currentCase).at(-1)?.text ?? null;
+    throw new Error(`${error.message}; the phone shows ${JSON.stringify({ ...shown, conversation: shown?.conversation?.slice(0, 300) ?? null })} (${name}.png); its open: ${failure}`);
+  }
   await sleep(500);
   return runScreen(page);
 };

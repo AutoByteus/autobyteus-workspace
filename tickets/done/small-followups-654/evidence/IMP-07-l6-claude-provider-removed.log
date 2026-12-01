@@ -1,0 +1,29 @@
+# IMP-07 L6 dead Claude projection provider removed: reference search, server typecheck, run-history tests
+# command: git grep -n -i 'claude-run-view-projection-provider|ClaudeRunViewProjectionProvider|resolveProviderReplayIdentity|buildProviderRowFingerprint' -- . ':!tickets' ':!test-results'; (cd autobyteus-server-ts && pnpm typecheck; pnpm exec vitest run tests/unit/run-history tests/integration/run-history)
+# commit: 97e355f950 + uncommitted L6 change
+# environment: macOS 26.5.2, node v22.23.1
+# date: 2026-11-30T06:39:54Z
+## search before the removal (base 97e355f950):
+HEAD:autobyteus-server-ts/docs/modules/run_history.md:1036:- Runtime-native providers such as `ClaudeRunViewProjectionProvider` are
+HEAD:autobyteus-server-ts/docs/modules/run_history.md:1174:- `src/run-history/projection/providers/claude-run-view-projection-provider.ts`
+HEAD:autobyteus-server-ts/src/run-history/projection/historical-replay-event-identity.ts:51:export const buildProviderRowFingerprint = (fields: readonly unknown[]): string => digest(
+HEAD:autobyteus-server-ts/src/run-history/projection/historical-replay-event-identity.ts:60:export const resolveProviderReplayIdentity = (input: {
+HEAD:autobyteus-server-ts/src/run-history/projection/historical-replay-event-identity.ts:72:        const fingerprint = buildProviderRowFingerprint([provider, ...input.fingerprintFields]);
+HEAD:autobyteus-server-ts/src/run-history/projection/providers/claude-run-view-projection-provider.ts:12:  resolveProviderReplayIdentity,
+HEAD:autobyteus-server-ts/src/run-history/projection/providers/claude-run-view-projection-provider.ts:113:    ...resolveProviderReplayIdentity({
+HEAD:autobyteus-server-ts/src/run-history/projection/providers/claude-run-view-projection-provider.ts:134:export class ClaudeRunViewProjectionProvider implements RunProjectionProvider {
+HEAD:autobyteus-server-ts/tests/unit/run-history/projection/claude-run-view-projection-provider.test.ts:17:import { ClaudeRunViewProjectionProvider } from "../../../../src/run-history/projection/provi
+HEAD:autobyteus-server-ts/tests/unit/run-history/projection/claude-run-view-projection-provider.test.ts:50:describe("ClaudeRunViewProjectionProvider", () => {
+HEAD:autobyteus-server-ts/tests/unit/run-history/projection/claude-run-view-projection-provider.test.ts:58:    const provider = new ClaudeRunViewProjectionProvider(sessionManager);
+HEAD:autobyteus-server-ts/tests/unit/run-history/projection/claude-run-view-projection-provider.test.ts:74:    const provider = new ClaudeRunViewProjectionProvider(sessionManager);
+HEAD:autobyteus-server-ts/typecheck-baseline.json:259:  "tests/unit/run-history/projection/claude-run-view-projection-provider.test.ts": 1,
+## search after (expect nothing):
+(exit 1: 1 = no match)
+## note: old electron build logs under test-results/ list the file among packaged paths; they are records of past builds, not references.
+## typecheck:
+[typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 28.6s
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+## run-history tests:
+ Test Files  68 passed (68)
+      Tests  381 passed (381)

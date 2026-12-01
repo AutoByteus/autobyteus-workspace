@@ -1,0 +1,50 @@
+# PRS-01 (autobyteus-18's `peer-runtime-switch-two-server.e2e.test.ts`) failed once in the fifth refresh's folder run: a read-before-write window of the test
+
+TESTING.md rule 9: find the cause before classifying. The final tree is `62ca1cfee2` (`origin/personal` `8aae2b78e5` merged); the file is new on that base and was not on this ticket's earlier trees.
+
+## The failure (`tests/e2e/remote-collaboration`, the first run of the folder on the final tree)
+```
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts > a run a peer node delegated here switches its agent runtime like a local run (autobyteus-18) > PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegate
+AssertionError: the Antigravity agent answered: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:359:151
+    357|     const inputText = String(input!.content);
+    358|     expect(inputText, "the run's record of alpha's message names alpha…
+    359|     expect(active.some((entry) => entry.trace_type === "assistant" && …
+       |                                                                                                                                                       ^
+```
+The assertion (line 359) is the last of a block that reads the run's `raw_traces_active.jsonl` right after `receives(alpha, …)` saw the reply: it expects an `assistant` trace starting with `CALLED:`. The assertion before it (alpha's message recorded as a `user` trace naming alpha) passed. The other 66 tests of the folder passed.
+
+## Reruns
+
+- The file alone, on the final tree, nine runs: **nine passes** (`Tests 2 passed (2)`; PRS-01 2.5 s), at machine load averages of 25 to 127.
+- The whole `remote-collaboration` folder, rerun on the final tree (`e2e-remote-rerun`): Test Files  4 passed | 1 skipped (5), Tests  67 passed | 1 skipped (68), PRS-01 and PRS-02 among them, `exit 0`.
+
+## Cause, shown by widening the window
+
+The reply reaches alpha while beta's scripted CLI is still inside its turn: the CLI prints `CALLED:<result>` after the tool call returns, and memory writes the `assistant` trace after that. The test reads the records a few file reads after alpha saw the reply, so it passes when the CLI finishes first and fails when it does not.
+
+Experiment (not committed; the fixture was restored with `git checkout` and the worktree is clean): in `autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs`, line 316, the CLI's answer to the one call whose content is `PRS-01-REPLY-ON-ANTIGRAVITY` was delayed by 600 ms after the tool call returned:
+```
+-      : call ? `CALLED:${JSON.stringify(await callAgentTool(call.name, call.arguments))}`
++      : call ? `CALLED:${JSON.stringify(await callAgentTool(call.name, call.arguments).then(async (result) => { if (call.arguments?.content === "PRS-01-REPLY-ON-ANTIGRAVITY") await new Promise((resolve) => setTimeout(resolve, 600)); return result; }))}`
+```
+The same file alone then failed at the same assertion with the same message, PRS-02 passing:
+```
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts > a run a peer node delegated here switches its agent runtime like a local run (autobyteus-18) > PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegate
+AssertionError: the Antigravity agent answered: expected false to be true // Object.is equality
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:359:151
+      Tests  1 failed | 1 passed (2)
+```
+
+## Why it is not this ticket's
+
+- The assertion is on the Antigravity run's `assistant` trace. This ticket's change in that path (`runtime-memory-event-accumulator.ts`, `external-runtime-memory-writer.ts`) adds only the `peerOwnerNode` option to a `user` input trace and the delegation notice's sender id; it does not read, write or delay an assistant trace.
+- The failure is reproduced by a delay in the CLI alone, and the test passes nine times alone and once more in the folder.
+- The test is autobyteus-18's (merged on `personal`, `8aae2b78e5`). A pure-base build was not made for this comparison: the experiment shows the dependence on timing alone.
+- Follow-up FU-005 (not urgent): PRS-01 should wait for the assistant trace (`until`) before it reads it.

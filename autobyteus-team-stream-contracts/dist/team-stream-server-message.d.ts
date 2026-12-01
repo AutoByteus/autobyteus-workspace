@@ -105,6 +105,7 @@ export declare const teamExecutionViewSnapshotPayloadSchema: z.ZodObject<{
                     agent: "agent";
                     system: "system";
                 }>;
+                sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                 file_attachments: z.ZodArray<z.ZodObject<{
                     uri: z.ZodString;
                     file_type: z.ZodString;
@@ -692,6 +693,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
                 agent: "agent";
                 system: "system";
             }>;
+            sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             file_attachments: z.ZodArray<z.ZodObject<{
                 uri: z.ZodString;
                 file_type: z.ZodString;
@@ -1081,6 +1083,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
         occurred_at: z.ZodISODateTime;
         sender: z.ZodUnion<readonly [z.ZodObject<{
             kind: z.ZodLiteral<"system">;
+            sender_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"execution">;
             identity: z.ZodObject<{
@@ -1238,6 +1241,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
                         agent: "agent";
                         system: "system";
                     }>;
+                    sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
                     file_attachments: z.ZodArray<z.ZodObject<{
                         uri: z.ZodString;
                         file_type: z.ZodString;
@@ -1332,6 +1336,7 @@ export declare const teamStreamServerMessageSchema: z.ZodDiscriminatedUnion<[z.Z
         }, z.core.$strict>>;
         sender_agent_run_id: z.ZodNullable<z.ZodString>;
         parent_communication_message_id: z.ZodNullable<z.ZodString>;
+        sender_peer_node: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     }, z.core.$strict>;
 }, z.core.$strict>, z.ZodObject<{
     type: z.ZodLiteral<"RUN_TREE_SNAPSHOT">;

@@ -1,0 +1,117 @@
+# Value-free receipt from API-20..28 (APP_CONFIG_E2E_EVIDENCE_DIR)
+# commit: 844e43f8fa
+# env: Linux aarch64, Node v22.23.5, root
+# date: 2026-11-30T18:49:12Z
+# case: API-20..28
+
+{
+  "at": "2026-11-30T18:48:57.932Z",
+  "marker": "<redacted-secret>",
+  "API-22": {
+    "capturedPieces": 51,
+    "piecesHoldingSecret": 0,
+    "workerLogFiles": [
+      "applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d636f6e6669672d67617465642d6e55544776752532467061636b616765__67617465642d70726f6265/logs/worker.stderr.log",
+      "applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d636f6e6669672d67617465642d6e55544776752532467061636b616765__67617465642d70726f6265/logs/worker.stdout.log",
+      "applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d636f6e6669672d706b672d5954546864692532467061636b616765__636f6e66696775726174696f6e2d70726f6265/logs/worker.stderr.log",
+      "applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d636f6e6669672d706b672d5954546864692532467061636b616765__636f6e66696775726174696f6e2d70726f6265/logs/worker.stdout.log"
+    ],
+    "workerLogFilesHoldingSecret": 0,
+    "serverOutputBytes": 9362,
+    "serverOutputOccurrences": 0,
+    "leakResult": {
+      "leaked": "<redacted-secret>",
+      "text": "key=<redacted-secret>",
+      "wrapped": "<redacted-secret>",
+      "interpolated": "<redacted-secret>",
+      "<redacted-secret>": "as-key",
+      "nested": {
+        "list": [
+          "<redacted-secret>",
+          1,
+          true,
+          null
+        ]
+      },
+      "count": 51234
+    },
+    "notificationFrames": [
+      "{\"type\":\"connected\",\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d636f6e6669672d706b672d5954546864692532467061636b616765__636f6e66696775726174696f6e2d70726f6265\"}",
+      "{\"type\":\"notification\",\"notification\":{\"applicationId\":\"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466170702d636f6e6669672d706b672d5954546864692532467061636b616765__636f6e66696775726174696f6e2d70726f6265\",\"topic\":\"probe.leak\",\"payload\":{\"key\":\"<redacted-secret>\",\"wrapped\":\"<reda"
+    ],
+    "routeFrames": [
+      "{\"protocol\":\"autobyteus.application-backend.websocket.v1\",\"type\":\"CONNECTION_READY\"}",
+      "{\"kind\":\"opened\",\"key\":\"<redacted-secret>\"}",
+      "echo:{\"kind\":\"text\",\"text\":\"ping\"}:<redacted-secret>"
+    ],
+    "workerStdoutLinesWithMarker": [
+      "{\"jsonrpc\":\"2.0\",\"id\":\"host:5\",\"method\":\"invokeApplicationWebSocketAction\",\"params\":{\"action\":\"send\",\"sessionId\":\"807932d6-9911-4ae7-b49f-2de4c2652112\",\"frame\":{\"kind\":\"text\",\"text\":\"{\\\"kind\\\":\\\"opened\\\",\\\"key\\\":\\\"<redacted-secret>\\\"}\"}}}",
+      "console.log: <redacted-secret>",
+      "direct buffer write: <redacted-secret>",
+      "{\"jsonrpc\":\"2.0\",\"method\":\"application.notification\",\"params\":{\"topic\":\"probe.leak\",\"payload\":{\"key\":\"<redacted-secret>\",\"wrapped\":\"<redacted-secret>\",\"<redacted-secret>\":\"as-key\"},\"publishedAt\":\"2026-11-30T18:48:21.802Z\"}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"leaked\":\"<redacted-secret>\",\"text\":\"key=<redacted-secret>\",\"wrapped\":\"<redacted-secret>\",\"interpolated\":\"<redacted-secret>\",\"<redacted-secret>\":\"as-key\",\"nested\":{\"list\":[\"<redacted-secret>\",1,true,null]},\"count\":51234}}",
+      "{\"jsonrpc\":\"2.0\",\"id\":\"host:7\",\"method\":\"invokeApplicationWebSocketAction\",\"params\":{\"action\":\"send\",\"sessionId\":\"807932d6-9911-4ae7-b49f-2de4c2652112\",\"frame\":{\"kind\":\"text\",\"text\":\"echo:{\\\"kind\\\":\\\"text\\\",\\\"text\\\":\\\"ping\\\"}:<redacted-secret>\"}}}"
+    ],
+    "workerStderrLinesWithMarker": [
+      "console.error: <redacted-secret> <redacted-secret> <redacted-secret> {\"secret\":\"<redacted-secret>\"}",
+      "direct string write: <redacted-secret>"
+    ]
+  },
+  "API-24": {
+    "teamRunId": "probe_team_65f5ac1592664b90b67e28d93b2017bb",
+    "memoryFiles": [
+      "memory/agent_teams/probe_team_65f5ac1592664b90b67e28d93b2017bb/probe_agent_566bcac5c233443aaf42e88f57daa5b8/raw_traces_active.jsonl",
+      "memory/agent_teams/probe_team_65f5ac1592664b90b67e28d93b2017bb/probe_agent_566bcac5c233443aaf42e88f57daa5b8/work_journal/work_journal_active.md"
+    ],
+    "toolResultLines": [
+      "raw_traces_active.jsonl: {\"id\":\"rt_1796064504804_82a32f31-b635-4b87-a7ed-83533ed28a5d\",\"ts\":1796064504.804,\"turn_id\":\"c08dcc8b-766c-44b3-80b5-2efeb4193e97\",\"seq\":2,\"trace_type\":\"assistant\",\"content\":\"CALLED:{\\\"content\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"searched with key=<redacted-secret>\\\"}]}\",\"source_event\":\"SEGMENT_END\"}",
+      "work_journal_active.md: [18:48:24] Agent: CALLED:{\"content\":[{\"type\":\"text\",\"text\":\"searched with key=<redacted-secret>\"}]} [↗](../raw_traces_active.jsonl#rt_1796064504804_82a32f31-b635-4b87-a7ed-83533ed28a5d)"
+    ],
+    "dataFilesSearched": 118
+  },
+  "API-26": {
+    "removalWarningLines": [
+      "Could not remove application configuration secret app-config.60fcc2a8-0f47-4c26-bcd8-8db2da0023a6 from the vault (READ_ONLY); it is left unreferenced."
+    ],
+    "refusedStatus": 409,
+    "refusedBody": {
+      "detail": "The secret vault is read-only; the secret was not saved.",
+      "code": "VAULT_READ_ONLY"
+    }
+  },
+  "API-28": {
+    "vaultHealth": {
+      "health": "LOCKED",
+      "instructionCode": "SECRET_VAULT_LOCKED"
+    },
+    "secretState": {
+      "kind": "SECRET",
+      "secretState": "UNAVAILABLE"
+    },
+    "readinessIssues": [
+      {
+        "fieldKey": "backupKey",
+        "code": "SECRET_UNAVAILABLE",
+        "message": "Backup key cannot be read: the secret vault is not available."
+      }
+    ],
+    "refusedStatus": 409,
+    "refusedBody": {
+      "detail": "The secret vault is not available; the secret was not saved.",
+      "code": "VAULT_UNAVAILABLE"
+    },
+    "backendSecrets": {
+      "apiKey": "NOT_SET",
+      "backupKey": "UNAVAILABLE"
+    },
+    "resolveOutcome": {
+      "resolved": false,
+      "name": "ApplicationConfigurationError",
+      "code": "VAULT_UNAVAILABLE",
+      "message": "The secret vault is not available."
+    },
+    "removalWarningLines": [
+      "Could not remove application configuration secret app-config.e98a97a2-3473-4f41-a86c-4ef44d2dbe43 from the vault (VAULT_LOCKED); it is left unreferenced."
+    ]
+  }
+}

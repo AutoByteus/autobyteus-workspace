@@ -1,0 +1,18 @@
+# IMP-02 J1 ETag: file-route tests (unit, integration, architecture)
+# command: (cd autobyteus-server-ts && pnpm exec vitest run tests/unit/api/rest/ tests/unit/node-files tests/unit/run-history/message-reference-content-reader.test.ts tests/architecture/user-file-replies.test.ts tests/integration/api/rest/context-files.integration.test.ts)
+#   plus: the J1 case (-t same-size) run against the old versionOf (size-floor(mtime)) restored temporarily
+# commit: 2500cec80d + uncommitted J1 change
+# environment: macOS 26.5.2, node v22.23.1, temp folders only
+# date: 2026-11-30T06:16:18Z
+## old versionOf (control):
+     × F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 15ms
+     × F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+     × F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     × F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+     × F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 4ms
+     × F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 1ms
+     × F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 1ms
+      Tests  7 failed | 17 skipped (24)
+## new versionOf:
+ Test Files  16 passed (16)
+      Tests  135 passed (135)

@@ -56,7 +56,7 @@ describe("PeerDirectory", () => {
   it("NAS-23 a pair made before node keys reads as not paired (Pair again); pairing again keeps its name and mark and sets key, address and relation", async () => {
     const f = await directory();
     await fs.mkdir(path.dirname(f.file), { recursive: true });
-    // The migration's row (20261127_peers_to_node_keys): no key, no machine, no relation.
+    // The migration's row (20261201_peers_to_node_keys): no key, no machine, no relation.
     await fs.writeFile(f.file, JSON.stringify({ peers: [{ nodeId: B, name: "nas", address: "http://localhost:8001", addedAt: "2026-10-01T09:00:00.000Z", sandbox: true }] }));
     await expect(f.peers.list()).resolves.toEqual([{ nodeId: B, name: "nas", address: "http://localhost:8001", machine: null, account: null, relation: null,
       sandbox: true, addedAt: "2026-10-01T09:00:00.000Z", paired: false }]);

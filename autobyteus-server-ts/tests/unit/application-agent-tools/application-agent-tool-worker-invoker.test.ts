@@ -26,6 +26,7 @@ const buildHarness = () => {
     storageLifecycleService: {} as never,
     orchestrationHostService: {} as never,
     agentStreamingService: { stopApplication: vi.fn() } as never,
+    applicationConfiguration: {} as never,
     controller,
   });
   const handle = {

@@ -43,12 +43,15 @@ export interface RunProjectionConversationEntry {
   messageId?: string;
   dedupeKey?: string;
   senderId?: string | null;
+  /** A user message's peer owner node (autobyteus-677 REQ-003): another node's owner wrote it. */
+  peerOwnerNode?: string;
   /** `inter_agent_message` only: the sender AgentRun and, when its root can resolve it, its address. */
   senderAgentRunId?: string | null;
   senderAddress?: string | null;
   /**
-   * Server-side only (autobyteus-461 SR-087): the raw trace turn of an agent's own output, by which an agent stream
-   * snapshot keeps or leaves out the entry. The web ignores it.
+   * The raw trace turn of an agent's own output. The server keeps or leaves out the entry of an agent stream snapshot
+   * by it (autobyteus-461 SR-087); the web reads it so live output of the same turn continues the loaded response
+   * block instead of opening a new one (autobyteus-681 S-1).
    */
   turnId?: string;
   ts?: number | null;

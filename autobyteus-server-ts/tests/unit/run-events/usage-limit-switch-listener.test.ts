@@ -66,6 +66,10 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
     expect(readPlatformInputPreface(action.notice.metadata)).toBeNull();
     expect(f.showNotice).not.toHaveBeenCalled();
     // Once forwarded, the run publishes the notice with the input's id and turn (so it is recorded once, with its turn).
+    // autobyteus-677 N-2: through `presentAsNoticePostOptions`, the switch's exact message_id, turn_id and suppression key
+    // are unchanged; an earlier lifecycle fact publishes nothing.
+    action.postOptions.lifecycleObserver?.({ kind: "admitted" } as never);
+    expect(f.showNotice).not.toHaveBeenCalled();
     action.postOptions.lifecycleObserver?.({ kind: "forwarded", acceptedAt: "2026-11-25T06:43:06.000Z", dispatchKind: "start_turn", turnId: "turn-9" } as never);
     expect(f.showNotice).toHaveBeenCalledWith("run-1", { text: CONTINUE_TEXT, messageId: action.notice.metadata.message_id, turnId: "turn-9" });
     expect(f.record).toHaveBeenCalledWith({ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-1", agentDefinitionId: "operator",

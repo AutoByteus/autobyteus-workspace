@@ -224,6 +224,13 @@ test('validator rejects stale manifests, nested exposure authority, and six-flag
       expectedPath: 'backend.supportedExposures',
     },
     {
+      name: 'secret-configuration-field-with-default',
+      mutate: (applicationManifest) => {
+        applicationManifest.configurationFields = [{ key: 'apiKey', label: 'API key', kind: 'secret', default: 'sk-in-package' }];
+      },
+      expectedPath: 'configurationFields',
+    },
+    {
       name: 'missing-websocket-exposure',
       mutate: (_applicationManifest, backendManifest) => { delete backendManifest.supportedExposures.webSockets; },
       expectedPath: 'supportedExposures.webSockets',
@@ -247,6 +254,23 @@ test('validator rejects stale manifests, nested exposure authority, and six-flag
       assert.equal(validation.diagnostics.some((diagnostic) => diagnostic.path === scenario.expectedPath), true);
     });
   }
+});
+
+test('validator accepts declared configuration fields of every kind', async () => {
+  const target = path.join(await createTempDirectory('configuration-fields'), 'sample-app');
+  await materializeApplicationTemplate({ targetDirectory: target, applicationId: 'sample-app', applicationName: 'Sample App' });
+  await rewriteApplicationManifest(target, {
+    configurationFields: [
+      { key: 'name', label: 'Name', kind: 'text', required: true, maxLength: 80 },
+      { key: 'tone', label: 'Tone', kind: 'choice', default: 'friendly', options: [{ value: 'friendly', label: 'Friendly' }] },
+      { key: 'maxLeads', label: 'Maximum', kind: 'number', integer: true, min: 1, max: 50, default: 10 },
+      { key: 'apiKey', label: 'API key', kind: 'secret' },
+    ],
+  });
+  const result = await packApplicationProject({ projectRoot: target });
+  const validation = await validateApplicationPackage(result.packageRoot);
+  assert.deepEqual(validation.diagnostics, []);
+  assert.equal(validation.valid, true);
 });
 
 test('validator reports actionable diagnostics for missing generated files', async () => {

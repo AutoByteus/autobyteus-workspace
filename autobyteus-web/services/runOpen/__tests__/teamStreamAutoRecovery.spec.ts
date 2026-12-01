@@ -68,7 +68,7 @@ describe('teamStreamAutoRecovery (autobyteus-541 D-A2)', () => {
 
   it('tries again on the reconnect cadence; the fifth failure shows the notice and the attempts go on', async () => {
     openTeam()
-    reopen.mockRejectedValue(new Error('TEAM_STREAM_RECOVERY_WAIT: still working'))
+    reopen.mockRejectedValue(new Error('Failed to fetch'))
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     await fail()
     await settle()
@@ -89,6 +89,50 @@ describe('teamStreamAutoRecovery (autobyteus-541 D-A2)', () => {
     await vi.advanceTimersByTimeAsync(16_000)
     expect(reopen).toHaveBeenCalledTimes(6)
     expect(useTeamStreamRecoveryStore().stateOf(ROOT)).toBeNull()
+  })
+
+  // autobyteus-654 H4 (R-3, R-9): a Team still in its turn is waited for, not failed: asked again every 10 s, never
+  // counted, and no "could not recover" notice however long the turn lasts.
+  it('waits through a long turn (TEAM_STREAM_RECOVERY_WAIT) every 10 s with no notice; the turn\'s end commits', async () => {
+    openTeam()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    reopen.mockRejectedValue(new Error('TEAM_STREAM_RECOVERY_WAIT: This Team is still working.'))
+    await fail()
+    await settle()
+    expect(reopen).toHaveBeenCalledTimes(1)
+    // A 70 s turn: asked again at 10, 20, …, 70 s; recovering all along, never exhausted.
+    for (let attempts = 2; attempts <= 8; attempts += 1) {
+      await vi.advanceTimersByTimeAsync(9_999)
+      expect(reopen).toHaveBeenCalledTimes(attempts - 1)
+      await vi.advanceTimersByTimeAsync(1)
+      expect(reopen).toHaveBeenCalledTimes(attempts)
+      expect(useTeamStreamRecoveryStore().stateOf(ROOT)).toBe('recovering')
+    }
+    expect(warn).not.toHaveBeenCalled()
+    // The turn ends: the next ask commits and the recovery ends.
+    reopen.mockImplementation(async () => { await committed(); return { disposition: 'committed' } })
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(reopen).toHaveBeenCalledTimes(9)
+    expect(useTeamStreamRecoveryStore().stateOf(ROOT)).toBeNull()
+  })
+
+  it('a real failure after waits takes the first step (1 s); waits never add to the failure count', async () => {
+    openTeam()
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    reopen.mockRejectedValueOnce(new Error('TEAM_STREAM_RECOVERY_WAIT: still working'))
+      .mockRejectedValueOnce(new Error('TEAM_STREAM_RECOVERY_WAIT: still working'))
+      .mockRejectedValue(new Error('Failed to fetch'))
+    await fail()
+    await settle()
+    await vi.advanceTimersByTimeAsync(10_000)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(reopen).toHaveBeenCalledTimes(3)
+    // Failures 1 to 4 (1, 2, 4 s waits): still no notice; the fifth shows it.
+    for (const wait of [1_000, 2_000, 4_000]) await vi.advanceTimersByTimeAsync(wait)
+    expect(reopen).toHaveBeenCalledTimes(6)
+    expect(useTeamStreamRecoveryStore().stateOf(ROOT)).toBe('recovering')
+    await vi.advanceTimersByTimeAsync(8_000)
+    expect(useTeamStreamRecoveryStore().stateOf(ROOT)).toBe('exhausted')
   })
 
   it('makes no attempt while the page is hidden; the page coming back attempts at once', async () => {

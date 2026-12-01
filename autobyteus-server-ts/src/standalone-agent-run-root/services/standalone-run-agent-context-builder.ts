@@ -17,13 +17,13 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
 
 /**
  * Builds the agent member context of an eligible standalone run; its root passes it to the agent's
- * activation. Its role, and an org copy's handoff rules and instruction, come from the run's collaboration tree. Tool calls resolve the run's active root at call time, so a root that is replaced
+ * activation. Its role, and an Org agent's delegated run's handoff rules and instruction, come from the run's collaboration tree. Tool calls resolve the run's active root at call time, so a root that is replaced
  * (after a fail-stop) or stopped answers for itself.
  */
 export class StandaloneRunAgentContextBuilder {
   constructor(private readonly options: Readonly<{
     definitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
-    /** The run's collaboration tree: a task agent when delegated, and what an org copy inherits (SR-058, SR-060). */
+    /** The run's collaboration tree: a task agent when delegated, and what an Org agent's delegated run inherits (SR-058, SR-060). */
     tree: Pick<DelegationIndex, "collaborationTreeOf">;
     orgInstruction(orgDefinitionId: string): Promise<string | null>;
     getActiveRoot(agentRunId: string): StandaloneAgentRunRoot | null;
@@ -46,13 +46,13 @@ export class StandaloneRunAgentContextBuilder {
       memberAddress: await this.resolveAgentAddress(metadata),
       agentRunId: metadata.runId,
     });
-    // SR-058: a delegated run's agent is a task agent; a copy of an org's configured agent keeps its rules and instruction;
+    // SR-058: a delegated run's agent is a task agent; a delegated run of an org's configured agent keeps its rules and instruction;
     // a direct Org agent (an agent unit) has the Org's rules from its address and the Org's instruction.
     const collaboration = await this.options.tree.collaborationTreeOf(root).agentCollaboration();
     const instruction = collaboration.placement ? await this.options.orgInstruction(collaboration.placement.orgDefinitionId) : null;
     return new MemberExecutionContext({
       identity,
-      // Team-scoped where base's hosted copy was (CR-461-114): its tree starts at a Team or an Org run.
+      // Team-scoped where base's hosted delegated run was (CR-461-114): its tree starts at a Team or an Org run.
       teamScoped: collaboration.teamScoped,
       collaborationRole: collaboration.role,
       inOrganization: collaboration.inOrganization,

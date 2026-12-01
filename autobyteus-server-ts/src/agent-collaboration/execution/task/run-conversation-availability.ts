@@ -12,7 +12,7 @@ const logger = createServerLogger("agent-collaboration.task-execution");
 export type RunConversationAvailability = Readonly<{ entryAddress: string; activity: AgentConversationActivity }>;
 
 /**
- * Whether a delegated run can take a follow-up Task (autobyteus-461 CR-461-043, as base checked a shut-down copy before
+ * Whether a delegated run can take a follow-up Task (autobyteus-461 CR-461-043, as base checked a shut-down delegated run before
  * assigning it): a run whose entry agent is live can; otherwise its entry agent's saved conversation is inspected,
  * read-only. Built by the composition root.
  */

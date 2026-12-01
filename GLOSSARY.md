@@ -309,12 +309,15 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Vault secret ID:** the stable name of one vault entry (`SecretId`), for
   example `provider.openai.api-key`, an MCP secret's `mcp.<uuid>`, or the
   test-only `test.github.token`. It is not a server ID or a field.
-- **Secret reference:** what `mcps.json` stores in place of a secret value:
-  `{ "vaultSecretId": "mcp.<uuid>" }`. It is not the value; the managed MCP
-  server resolves it when it connects, and never earlier.
+- **Secret reference:** what an owner stores in place of a secret value, its
+  `vaultSecretId`: `{ "vaultSecretId": "mcp.<uuid>" }` in `mcps.json`, or
+  `app-config.<uuid>` in the `vault_secret_id` column of an application's
+  configuration row. It is not the value; the consumer resolves it when it
+  uses it (an MCP server when it connects, an application backend when it
+  calls `resolveSecret`), and never earlier.
 - **MCP secret:** an MCP server value (env value, header value or token)
   stored as a vault entry. Provider keys are not MCP secrets.
-- **Secret field (`field`):** which value of an MCP server is meant:
+- **Secret field (`field`)** (MCP): which value of an MCP server is meant:
   `env:<NAME>`, `header:<Name>` or `token`; names keep their case. Every
   interface about one value of a server uses it (resolver context, errors,
   states, move candidates and selection, `storedSecrets`). It is not the env or
@@ -340,6 +343,29 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   in the review dialog, "Keep as they are", or unlocked after the rule
   pre-locked it). The move banner leaves it out; the per-row hint still offers
   the move. Kept per device and node (`mcpSecretReviewState`).
+
+## Application Configuration
+
+- **Configuration field:** one declared setting of an application
+  (`configurationFields[]` in `application.json`), identified by its `key`. Its
+  kind is `text`, `number`, `boolean`, `choice`, `multiChoice` or `secret`. It
+  is not a launch setup slot (`executionResourceSlots`, "launch configuration"):
+  say "application configuration" or "configuration field" for this feature.
+- **Secret field** (application configuration): a configuration field of kind
+  `secret`. Its value lives only in the vault, as an `app-config.<uuid>`
+  entry; the setup page shows it only as set or not set. It is not the MCP
+  section's **Secret field (`field`)**, which names which value of an MCP
+  server is meant.
+- **Configuration value:** the saved value of a non-secret field, or its
+  declared default when none is saved. Defaults are never stored.
+- **Secret state** (application configuration): `SET`, `NOT_SET` or
+  `UNAVAILABLE` (the vault cannot answer). It is not `McpSecretState` and not
+  the vault's health.
+- **Redaction marker:** `<redacted-secret>`, what replaces a resolved secret
+  in everything an application's worker writes (frames, console, log files).
+- **`ApplicationSecret`:** what `context.configuration.resolveSecret(key)`
+  returns inside the worker: it renders as the redaction marker when
+  stringified, serialized or inspected; only `reveal()` gives the value.
 
 ## Extensions
 
@@ -531,10 +557,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   autobyteus-53): choosing another AutoByteus model whose context window is smaller
   or unknown than the one the run last ran on switches the same way, because there
   is no saved context to resume into unchecked. Since autobyteus-646 a usage limit
-  can also make the switch without the user (an **automatic runtime switch**): when a
-  run's turn fails because its runtime reached a usage limit, the run continues on
-  another usable runtime, chosen by the Model Router, else by the agent's history, else
-  by the node's most-used usable runtime (the switch listener; see
+  can also make the switch without the user (an **automatic runtime switch**), only
+  while Model Routing is on (autobyteus-675): when a run's turn fails because its
+  runtime reached a usage limit, the run continues on another usable runtime, chosen
+  by the Model Router, else by the agent's history, else by the node's most-used
+  usable runtime (the switch listener; see
   [Run Events](autobyteus-server-ts/docs/modules/run_events.md) and
   [Model Routing](autobyteus-server-ts/docs/modules/model_routing.md#runtime-switch-on-a-usage-limit)).
 - **Lost runtime session:** a run's saved external runtime session that its
@@ -715,9 +742,11 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 ## Model Routing
 
-- **Model Routing:** a node's switch (off by default; Settings → Model Routing) under which its Model Router chooses
-  a runtime and model for the agents of a new delegated run that no usable default covers. Off, delegation behaves
-  as before.
+- **Model Routing:** a node's one switch for automatic runtime choices (off by default; Settings → Model Routing,
+  `AUTOBYTEUS_MODEL_ROUTING_ENABLED`). On, its Model Router chooses in two situations: a runtime and model for the
+  agents of a new delegated run that no usable default covers, and the runtime a run continues on when its runtime
+  reached its usage limit (a switch request). Off, neither happens and nothing else chooses automatically: delegation
+  and usage limits behave as before autobyteus-646 (a run at its limit stops with the runtime's message).
 - **Model Router:** the built-in, internal agent definition `autobyteus-model-router` that makes those choices. Never
   "router" alone in code.
 - **Model Router agent:** the node's one long-lived run of the Model Router (an ordinary agent run, kept across
@@ -728,6 +757,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Routing request:** one system notice (sender `system.model_router`) sent to the Model Router agent for one
   delegation, identified by its `requestId`; answered with `submit_launch_choices`. One at a time: the next is sent
   when the agent is idle.
+- **Switch request:** one system notice (sender `system.model_router`) sent to the Model Router agent for one run
+  whose runtime reached its usage limit, identified by its `requestId`; answered with `submit_runtime_switch` from
+  the usable list it carries. Without a valid answer in 40 s, the agent's history decides.
 - **Launch choice:** the Model Router's answer for one agent: runtime, model, task kind and a one-sentence reason
   (`choiceReason` in a launch source, because `reason` already names a skipped layer's reason).
 - **Knowledge file:** `knowledge.md` in the Model Router agent's workspace, its own durable memory, which it writes

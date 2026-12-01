@@ -1,0 +1,32 @@
+# IMP-05 migration cost: node evidence/implementation/IMP-05-migration-cost.mjs <worktree>
+# commit 15cf083fe1 (migration with the byte pre-check, built dist); darwin-arm64, node v22.23.1; 2026-11-30; synthetic data only
+{
+  "case": "IMP-05 migration cost",
+  "date": "2026-11-30T09:44:01.404Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "data": {
+    "files": 7514,
+    "bytes": 8602370889,
+    "largestBytes": 41999984,
+    "candidates": 440,
+    "synthesizedMs": 8022
+  },
+  "firstConversion": {
+    "ms": 21645.186375,
+    "status": "SUCCEEDED",
+    "scanned": 7514,
+    "migrated": 440,
+    "failed": 0
+  },
+  "retryAllCurrent": {
+    "ms": 15331.747416,
+    "status": "SUCCEEDED",
+    "scanned": 7514,
+    "migrated": 0,
+    "failed": 0
+  },
+  "backupsLeft": false,
+  "passes": "every file: one full read (a byte pre-check on its text); a candidate file: parse, then per converted file one copy (write + fsync + rename), one rewrite (write + fsync + rename), one re-read, one copy delete",
+  "cache": "warm (the files were just written); cold not measured"
+}

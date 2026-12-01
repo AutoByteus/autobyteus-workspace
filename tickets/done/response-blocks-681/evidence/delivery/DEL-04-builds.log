@@ -1,0 +1,4 @@
+### server-build: pnpm -C autobyteus-server-ts build
+exit 0
+### mobile-build: pnpm -C autobyteus-web build:mobile-web
+exit 0

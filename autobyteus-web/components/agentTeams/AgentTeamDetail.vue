@@ -48,7 +48,7 @@
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <p class="truncate text-sm font-semibold text-slate-900">{{ node.memberName }}</p>
-                  <span v-if="node.memberName === teamDef.coordinatorMemberName" class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">{{ $t('agentTeams.components.agentTeams.AgentTeamDetail.badgeCoordinator') }}</span>
+                  <span v-if="node.memberName === teamDef.coordinatorMemberName" class="rounded-full bg-emerald-50 px-2 py-0.5 text-[0.625rem] font-semibold text-emerald-700">{{ $t('agentTeams.components.agentTeams.AgentTeamDetail.badgeCoordinator') }}</span>
                 </div>
                 <p class="truncate text-xs text-slate-500">{{ agentName(node) }}</p>
               </div>

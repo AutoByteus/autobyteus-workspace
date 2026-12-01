@@ -70,6 +70,8 @@ type RuntimeMemoryUserTraceInput = Omit<RuntimeMemoryNonToolTraceInput, "traceTy
   /** The accepted input's identity, so a loaded conversation matches the live input state (autobyteus-434). */
   messageId?: string;
   dedupeKey?: string;
+  /** The peer node whose owner wrote the input (autobyteus-677 S-5); absent for this node's person. */
+  peerOwnerNode?: string | null;
 };
 
 /**

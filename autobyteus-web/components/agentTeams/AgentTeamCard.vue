@@ -51,7 +51,7 @@
         :title="node.memberName"
         class="inline-flex max-w-[14rem] items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700"
       >
-        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/80 text-[10px] font-semibold">{{ node.memberName.slice(0, 1).toUpperCase() }}</span>
+        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/80 text-[0.625rem] font-semibold">{{ node.memberName.slice(0, 1).toUpperCase() }}</span>
         <span class="truncate">{{ node.memberName }}</span>
       </div>
       <span v-if="remainingNodesCount > 0" class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600">

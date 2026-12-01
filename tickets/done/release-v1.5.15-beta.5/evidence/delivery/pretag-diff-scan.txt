@@ -1,0 +1,26 @@
+# files changed outside tickets/ since v1.5.15-beta.4 that matter to a release, at 8f293d0440
+## autobyteus-server-ts/src/app-data-migrations:        6 files
+autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-app-data-migration.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/message-sender-marks/message-sender-marks-predecessors.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/message-sender-marks/message-sender-trace-conversion.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/message-sender-marks/message-sender-trace-files.ts
+autobyteus-server-ts/src/app-data-migrations/migrations/message-sender-marks/released-sender-shapes.ts
+## autobyteus-server-ts/prisma:        0 files
+## .github/workflows:        0 files
+## autobyteus-server-ts/docker:        0 files
+## scripts:        1 files
+scripts/public/docker/autobyteus-docker.d/powershell/DockerRuntime.ps1
+## RELEASE.md:        1 files
+RELEASE.md
+## autobyteus-server-ts/src/extensions:        0 files
+## autobyteus-ios:        5 files
+autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/AppIcon-ipad-20x20@1x.png
+autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/AppIcon-ipad-29x29@1x.png
+autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/AppIcon-ipad-40x40@1x.png
+autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/AppIcon-ipad-76x76@1x.png
+autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/Contents.json
+## autobyteus-android:        0 files
+## autobyteus-web/electron:        0 files
+## diff stat (source vs tests vs docs vs tickets)
+tickets: 837  tests: 248  docs(.md): 38  other source/config: 331

@@ -21,12 +21,14 @@ import {
   MODEL_ROUTER_REQUEST_SENDER_ID,
   RESTART_RESUME_NOTICE_SENDER_ID,
   SKILL_UPDATE_NOTICE_SENDER_ID,
+  TASK_DELEGATION_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
   TOOL_LIST_UPDATE_NOTICE_SENDER_ID,
   USAGE_LIMIT_NOTICE_SENDER_ID,
 } from "../../agent-execution/domain/system-task-notification-senders.js";
 import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
+import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
 
 /** Producers whose system notices are recorded (other producers keep their history behavior). */
 const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
@@ -39,6 +41,8 @@ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
   USAGE_LIMIT_NOTICE_SENDER_ID,
+  // autobyteus-677 S-3: a delegation's work packet, recorded as the delegated run's "New task" notice.
+  TASK_DELEGATION_NOTICE_SENDER_ID,
 ]);
 
 type SegmentState = {
@@ -94,6 +98,8 @@ export class RuntimeMemoryEventAccumulator {
       media,
       fileAttachments,
       senderId: resolveInterAgentSenderId(payload.message.metadata),
+      // autobyteus-677 S-5: another node's owner wrote it; the user trace keeps whose message it is.
+      peerOwnerNode: readPeerOwnerNode(payload.message.metadata),
       ...normalizeAcceptedInputIdentity({
         messageId: payload.message.metadata?.message_id,
         dedupeKey: payload.message.metadata?.dedupe_key,

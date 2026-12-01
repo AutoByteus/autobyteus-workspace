@@ -162,6 +162,22 @@ describe("Project Task local context files", () => {
     expect(await fs.readFile(first, "utf8")).toBe("bytes of first.md");
   });
 
+  it("654-K3: a copy that fails on a full disk (ENOSPC) says so, and removes this call's copies", async () => {
+    const first = await source("first.md"), second = await source("second.md");
+    vi.spyOn(fs, "copyFile").mockImplementation(async (from, to, mode) => {
+      if (String(from) === second) throw Object.assign(new Error("ENOSPC: no space left on device"), { code: "ENOSPC" });
+      return originalCopyFile(from, to, mode);
+    });
+    const error = await tasks.createTaskWithLocalContextFiles({ projectId, title: "Never", description: "Never", localContextFiles: [first, second] }).catch(e => e);
+    expect(error).toMatchObject({
+      code: "TASK_CONTEXT_FILE_UNAVAILABLE",
+      message: `Context file '${second}' could not be copied: the node has no free disk space.`,
+    });
+    expect(await tasks.listTasks(projectId)).toEqual([]);
+    const [taskDir] = await taskDirs();
+    expect(await fs.readdir(path.join(layout.tasksDir(projectId), taskDir!, "context"))).toEqual([]);
+  });
+
   it("records the copied size, so a source still growing during the copy stays readable (P-001)", async () => {
     const log = await source("server.log", "line 1\n");
     vi.spyOn(fs, "copyFile").mockImplementation(async (from, to, mode) => {

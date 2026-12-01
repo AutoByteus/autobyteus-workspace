@@ -46,10 +46,10 @@
         >
           <p class="hidden text-xs font-semibold uppercase tracking-wide text-gray-400 xl:block">{{ $t('memory.index.step_number', { number: i + 1 }) }}</p>
       <span class="absolute right-4 top-4 flex h-5 w-5 items-center justify-center xl:right-5 xl:top-5">
-        <Icon v-if="step.state === 'done'" icon="heroicons:check-circle-20-solid" class="h-5 w-5 text-emerald-500" aria-label="Done" />
+        <Icon v-if="step.state === 'done'" icon="heroicons:check-circle-20-solid" class="h-5 w-5 text-emerald-500" :aria-label="t('memory.index.state.done')" />
         <MemorySpinner v-else-if="step.state === 'running'" class="h-4 w-4 text-blue-600" />
-        <Icon v-else-if="step.state === 'failed'" icon="heroicons:exclamation-circle-20-solid" class="h-5 w-5 text-red-500" aria-label="Failed" />
-        <span v-else class="h-3.5 w-3.5 rounded-full border-2 border-gray-300" aria-label="Waiting" />
+        <Icon v-else-if="step.state === 'failed'" icon="heroicons:exclamation-circle-20-solid" class="h-5 w-5 text-red-500" :aria-label="t('memory.index.state.failed')" />
+        <span v-else class="h-3.5 w-3.5 rounded-full border-2 border-gray-300" :aria-label="t('memory.index.state.waiting')" />
       </span>
           <h3 class="pr-8 text-base font-semibold text-gray-900 xl:mt-1"><span class="mr-1.5 font-normal text-gray-400 xl:hidden">{{ i + 1 }}</span>{{ $t(`memory.index.step.${step.id}.name`) }}</h3>
           <p class="mt-0.5 text-sm leading-[1.375rem] text-gray-500 xl:min-h-[2.75rem]">{{ $t(`memory.index.step.${step.id}.description`) }}</p>

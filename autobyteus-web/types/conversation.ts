@@ -80,6 +80,11 @@ export interface UserMessage extends Message {
   mentionNames?: string[];
   messageId?: string;
   dedupeKey?: string;
+  /**
+   * The peer node whose owner wrote this message into a run of this node (autobyteus-677 REQ-003): its row shows
+   * "Owner of node <name>" and the default icon, never this node's person's picture or "You". Absent for the person's own.
+   */
+  peerOwnerNode?: string;
   promptTokens?: number;
   promptCost?: number;
 }
@@ -89,6 +94,11 @@ export interface AIMessage extends Message {
   text: string;
   segments: AIResponseSegment[];
   isComplete: boolean;
+  /**
+   * The turn of the latest output this block holds (autobyteus-681 S-1), from a live event's turn id or the stored
+   * projection's. Read only to continue the block with more output of the same turn; never stored.
+   */
+  turnId?: string;
   completionTokens?: number;
   completionCost?: number;
   reasoning?: string | null;

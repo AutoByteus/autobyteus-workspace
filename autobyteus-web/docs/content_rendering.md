@@ -225,7 +225,7 @@ File explorer and artifact viewers intentionally follow the shared **Settings ->
 
 ## Markdown Rendering
 
-Markdown files are rendered using `MarkdownRenderer.vue`, which uses `markdown-it` for parsing. The parsing logic is encapsulated in `useMarkdownSegments.ts`.
+Markdown files are rendered using `MarkdownRenderer.vue`, which uses `markdown-it` for parsing. The parsing logic is encapsulated in `useMarkdownSegments.ts`. The markdown typographer is off (autobyteus-654 L8): text an agent or a person wrote reads exactly as written, so `(c)` stays `(c)`, `--` stays `--` and straight quotes stay straight, in messages, code-like text and file previews.
 
 The rendered HTML is sanitized with DOMPurify (`sanitize(html, opts)` in
 `useMarkdownSegments.ts`, its only call). `autobyteus-web/package.json` pins

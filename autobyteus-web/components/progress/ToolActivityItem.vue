@@ -23,7 +23,7 @@
       <!-- Right: Status Chip -->
       <div class="ml-auto shrink-0">
         <span 
-          class="inline-flex max-w-full px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wide border shadow-sm"
+          class="inline-flex max-w-full px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold uppercase tracking-wide border shadow-sm"
           :class="[statusChipClasses, 'whitespace-nowrap']"
         >
           {{ statusLabel }}
@@ -94,6 +94,14 @@
           </div>
         </div>
 
+        <!-- A stopped call's note (autobyteus-654 L7): neutral, not an error. -->
+        <div v-if="sections.note" data-test="tool-activity-note">
+          <div class="mb-1.5 text-xs font-semibold text-gray-600">{{ $t('workspace.components.progress.ToolActivityItem.note') }}</div>
+          <div class="pl-5">
+            <div class="rounded border border-gray-200 bg-gray-50 p-2.5 text-xs text-gray-700 whitespace-pre-wrap" data-test="tool-activity-note-body">{{ sections.note.text }}</div>
+          </div>
+        </div>
+
         <!-- Error Section -->
         <div v-if="sections.error">
           <div
@@ -123,6 +131,7 @@
 import { ref, computed, reactive } from 'vue';
 import { Icon } from '@iconify/vue';
 import type { ToolActivity } from '~/types/activity/RunActivity';
+import { useLocalization } from '~/composables/useLocalization';
 import {
   toolActivityDetailSections,
   toolActivityStatusPresentation,
@@ -130,6 +139,8 @@ import {
   type ToolActivityDetailSectionKey,
   type ToolActivityTone,
 } from '~/utils/activity/toolActivityPresentation';
+
+const { t } = useLocalization();
 
 const props = defineProps<{
   activity: ToolActivity;
@@ -158,7 +169,7 @@ const shortId = computed(() => props.activity.invocationId.slice(0, 6));
 // The status and the details sections come from their one owner, shared with the phone (autobyteus-590 D-3); the classes
 // for each tone are the panel's own.
 const status = computed(() => toolActivityStatusPresentation(props.activity.status));
-const sections = computed(() => Object.fromEntries(toolActivityDetailSections(props.activity).map((section) => [section.key, section])) as Partial<Record<ToolActivityDetailSectionKey, ToolActivityDetailSection>>);
+const sections = computed(() => Object.fromEntries(toolActivityDetailSections(props.activity, t).map((section) => [section.key, section])) as Partial<Record<ToolActivityDetailSectionKey, ToolActivityDetailSection>>);
 
 const statusIconName = computed(() => status.value.icon);
 const statusLabel = computed(() => status.value.label);
