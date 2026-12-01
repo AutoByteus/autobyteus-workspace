@@ -68,3 +68,4 @@
   - AR-007: every handler is assigned to fold or live-only.
   - Route: back to architecture review.
 - 2026-12-01, ARCH-REV-003: **Pass** (about 9). N-1 (the native `team_run_id` case is empty; dead path FU-002) and N-2 (an Org or collaboration case in the order gate) are folded into design-spec.md C-3. The reviewer sent the implementation handoff to the implementation engineer, which is paused until the founder's go.
+- 2026-12-01, SR-011: the founder lifted the stop ("Of course it should be implemented"). The implementation engineer goes on with Part A first, then Part B steps 1 to 4. No release (the PM releases beta.7 without A).
