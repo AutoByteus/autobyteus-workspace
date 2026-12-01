@@ -1,0 +1,75 @@
+{
+ "entries": 338,
+ "rootExecutionEvents": 160,
+ "rootExecutionEventKeySets": [
+  [
+   "at",
+   "dir",
+   "eventKind",
+   "link",
+   "type",
+   "url"
+  ]
+ ],
+ "eventKinds": {
+  "agent_presentation": 160
+ },
+ "typesCount": {
+  "RUN_STATUS_SNAPSHOT": 5,
+  "CONNECTED": 14,
+  "AGENT_STATUS": 10,
+  "RUN_STATUS_CHANGED": 37,
+  "AGENT_STREAM_SNAPSHOT": 10,
+  "TEAM_EXECUTION_VIEW_SNAPSHOT": 2,
+  "RUN_TREE_SNAPSHOT": 6,
+  "ROOT_EXECUTION_VIEW_SNAPSHOT": 4,
+  "SEND_MESSAGE": 11,
+  "ROOT_EXECUTION_EVENT": 160,
+  "AGENT_COMMAND_ACK": 46,
+  "INTERRUPT_GENERATION": 13,
+  "DROPPED": 10,
+  "REFUSED (path down)": 10
+ },
+ "firstFive": [
+  {
+   "at": 1796128053900,
+   "link": 10,
+   "dir": "down",
+   "url": "/ws/agent-org/delivery_org_263c3c353ec94ffabd9e9e3b0c140216",
+   "type": "ROOT_EXECUTION_EVENT",
+   "eventKind": "agent_presentation"
+  },
+  {
+   "at": 1796128053900,
+   "link": 10,
+   "dir": "down",
+   "url": "/ws/agent-org/delivery_org_263c3c353ec94ffabd9e9e3b0c140216",
+   "type": "ROOT_EXECUTION_EVENT",
+   "eventKind": "agent_presentation"
+  },
+  {
+   "at": 1796128053901,
+   "link": 10,
+   "dir": "down",
+   "url": "/ws/agent-org/delivery_org_263c3c353ec94ffabd9e9e3b0c140216",
+   "type": "ROOT_EXECUTION_EVENT",
+   "eventKind": "agent_presentation"
+  },
+  {
+   "at": 1796128053903,
+   "link": 10,
+   "dir": "down",
+   "url": "/ws/agent-org/delivery_org_263c3c353ec94ffabd9e9e3b0c140216",
+   "type": "ROOT_EXECUTION_EVENT",
+   "eventKind": "agent_presentation"
+  },
+  {
+   "at": 1796128053904,
+   "link": 10,
+   "dir": "down",
+   "url": "/ws/agent-org/delivery_org_263c3c353ec94ffabd9e9e3b0c140216",
+   "type": "ROOT_EXECUTION_EVENT",
+   "eventKind": "agent_presentation"
+  }
+ ]
+}

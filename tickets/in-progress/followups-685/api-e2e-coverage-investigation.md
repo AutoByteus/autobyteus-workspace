@@ -65,3 +65,20 @@ SR-002 and SR-005; the implementer's trace notes `evidence/implementation/IMP-B1
 | API-B04 | AC-B2 | the three live suites with the vault; no vault; no gate; a fake-key vault; a vault without the Anthropic key; `~/.claude/projects` and the throwaway config listing |
 | API-B05 | regression | the whole server unit suite and the typecheck |
 | API-B06 | AC-B5 | the diff from the base |
+
+# API/E2E Coverage Investigation — Round C
+
+Round C head `700ed967d8` (code `1e65bd1989`; `origin/personal` `373d9e42cd` merged in), Small–Medium / Low, direct, web
+only. REQ-C1…C4, AC-C1…C4; design SR-003, SR-006, SR-008; evidence decision DEC-C2 (`dcc2d33854`). The PM's machine-load
+rule applies: one heavy run at a time, `--maxWorkers=2`, start only at 1-minute load ≤ 40, no induced load.
+
+| Item | Change | Existing coverage | My plan |
+| --- | --- | --- | --- |
+| C-1 (AC-C1) | `TeamMountedElsewhereError` at both race points; the callers continue on the mounted Team | 9 new spec cases | red/green of the 7 spec files with the product undone; MSP-105 on the phone at load ≤ 40 (DEC-C2); the "about 100" clause not run (DEC-C2) |
+| C-2 (AC-C2) | `AddNodePanel.vue` container layout | NP-C2 in the nodes probe, with before pictures (IMP-C2-01) | the whole nodes probe; I look at the after pictures (smallest and Extra Large, en and zh-CN, very wide) against the before ones |
+| C-3 (AC-C3) | `projectTaskStore` keeps the error while a read is in flight; PT-E2E-008 counts background reads | 3 spec cases; IMP-C3-05 under load (accepted by DEC-C2) | red/green; the projects probe quiet |
+| C-4 (AC-C4) | the wire log keeps `ROOT_EXECUTION_EVENT` by type and event kind | 1 spec | a stop probe run whose log has root events: the desktop stop probe has none (agent and Team sockets), so the phone's Org stop case MSP-82, with a temporary dump of the phone wire's log (not committed); the whole desktop stop probe for unchanged counts |
+| regression | — | — | web `test:nuxt --maxWorkers=2`, typecheck, guards |
+
+The phone shell at 390×844 is covered by MSP-105/MSP-82. The add-node form is on the desktop Nodes page, measured by
+NP-C2 from an 800 px window to 2560 px.

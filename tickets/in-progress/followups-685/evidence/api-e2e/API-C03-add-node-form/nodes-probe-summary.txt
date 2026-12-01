@@ -1,0 +1,18 @@
+start 12:16:15 { 26.19 95.22 116.42 }
+end 12:38:48 exit 0
+[probe] NP-01 Pass
+[probe] NP-02 Pass
+[probe] NP-03 Pass
+[probe] NP-11 Pass
+[probe] NP-04 Pass
+[probe] NP-05 Pass
+[probe] NP-P Pass
+[probe] NP-C2 Pass
+[probe] NP-13 Pass
+[probe] NP-06 Pass
+[probe] NP-07 Pass
+[probe] NP-08 Pass
+[probe] NP-09 Pass
+[probe] NP-10 Pass
+[probe] NP-12 Pass
+remote-nodes-page probe: Pass
