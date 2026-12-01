@@ -1,0 +1,20 @@
+
+## M1 in-flight close race: last holder releases (close takes 300 ms), another run starts meanwhile
+during close: REFUSED: Codex client generation for '/ws/a' has unresolved cleanup.
+after close settled: accepted
+
+## M2 process exits unexpectedly while a holder keeps its lease
+0 ms after exit: REFUSED: Codex client generation for '/ws/b' has unresolved cleanup.
+1000 ms after exit: REFUSED: Codex client generation for '/ws/b' has unresolved cleanup.
+5000 ms after exit: REFUSED: Codex client generation for '/ws/b' has unresolved cleanup.
+after the holder releases: accepted
+
+## M3 close cannot confirm exit (close() rejects): no other holder
+release rejected: Codex exact process exit could not be confirmed.
+0 ms later: REFUSED: Codex client generation for '/ws/c' has unresolved cleanup.
+6000 ms later: REFUSED: Codex client generation for '/ws/c' has unresolved cleanup.
+second release (nobody calls it in production) rejected: Codex exact process exit could not be confirmed.
+
+## M3b startup still pending 5 s after close
+release rejected: Codex exact startup remains pending after close.
+afterwards: REFUSED: Codex client generation for '/ws/d' has unresolved cleanup.

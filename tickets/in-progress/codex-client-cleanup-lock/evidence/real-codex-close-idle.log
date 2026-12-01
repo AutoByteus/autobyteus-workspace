@@ -1,0 +1,4 @@
+# idle close of real codex app-server 0.171.0 via deployed CodexAppServerClient (1.5.15-beta.5), 2026-12-01 06:46 UTC
+7.77s onClose null
+7.77s close() resolved after 38 ms
+7.78s app-server alive? no
