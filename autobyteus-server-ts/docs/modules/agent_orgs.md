@@ -509,7 +509,11 @@ Stopped top-level AgentOrg history roots support two subject-explicit commands:
   complete package remains on disk and the inactive row leaves the default
   history view.
 - `deleteStoredAgentOrgRun(orgRunId)` permanently removes only the confirmed
-  exact AgentOrg package and its index row.
+  exact AgentOrg package and its index row, and its unit runs with it. After the
+  committed delete it also removes the ad-hoc Tasks that the Org run and each
+  unit run delegated, as for every permanently deleted run
+  ([Projects, Retention](projects.md#tasks-with-no-project-ad-hoc)): best effort, never failing the
+  delete (autobyteus-685).
 
 Both commands execute inside the manager's exact-root lifecycle transition and
 reject an active or otherwise managed root without restoring it or starting any

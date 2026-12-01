@@ -26,11 +26,15 @@ import { createFakeClaudeSdkClient, flushClaudeSession } from "../../helpers/fak
 import type { AgentToolMcpRunSessionActivationInput } from "../../../src/agent-tools/mcp/agent-tool-mcp-session-authority.js";
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
 import { createTestRunWorkspaceSkills } from "../../fixtures/run-workspace-skills-fixtures.js";
+import { liveClaudeTestVault, startLiveClaudeHome, type LiveClaudeHome } from "../../helpers/live-claude-home.js";
 
 const claudeBinaryReady = spawnSync("claude", ["--version"], {
   stdio: "ignore",
 }).status === 0;
-const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
+// Live: RUN_CLAUDE_E2E=1 with the test vault (AUTOBYTEUS_TEST_VAULT, its `provider.anthropic.api-key`); the CLI runs on a
+// throwaway HOME and CLAUDE_CONFIG_DIR with the vault's key, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1" && liveClaudeTestVault() !== "";
+let claudeHome: LiveClaudeHome | null = null;
 
 // Every run has an Agent Tools MCP session, so a live Claude run needs a live endpoint.
 let agentToolsTestHost: Awaited<ReturnType<typeof startAgentToolsMcpTestHost>> | null = null;
@@ -39,11 +43,15 @@ const requireAgentToolsTestHost = () => {
   return agentToolsTestHost;
 };
 beforeAll(async () => {
-  if (liveClaudeTestsEnabled) agentToolsTestHost = await startAgentToolsMcpTestHost();
+  if (!liveClaudeTestsEnabled) return;
+  claudeHome = await startLiveClaudeHome("claude-session-manager-live");
+  agentToolsTestHost = await startAgentToolsMcpTestHost();
 });
 afterAll(async () => {
   await agentToolsTestHost?.close();
   agentToolsTestHost = null;
+  await claudeHome?.stop();
+  claudeHome = null;
 });
 const describeClaudeSessionIntegration =
   claudeBinaryReady && liveClaudeTestsEnabled ? describe : describe.skip;

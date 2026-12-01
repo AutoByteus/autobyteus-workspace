@@ -1,0 +1,10 @@
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests | 2 failed) 123408ms
+     × PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha 120490ms
+     × PRS-02 (AC-004, REQ-003, Rule 10): back to the native runtime from beta's user after beta restarts, then Antigravity again; the reply reaches alpha and alpha still messages the run by run ID 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Error: Timed out after 120000 ms waiting for alpha delegator_90f895_1127db58fcbd42ba8d59b3f700c45f81 result of delegate_task
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:281:23
+AssertionError: PRS-01 ran: expected undefined to be truthy
+ ❯ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts:389:33
+ Test Files  1 failed (1)
+      Tests  2 failed (2)

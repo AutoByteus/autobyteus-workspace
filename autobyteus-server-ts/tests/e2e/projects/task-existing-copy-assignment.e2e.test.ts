@@ -36,6 +36,14 @@ type Kind = "agent" | "team" | "org";
 type TaskNode = Record<string, any> & { startedAt: string };
 const PROJECT_TOOLS = ["list_projects", "list_project_tasks", "get_project_task", "create_project", "update_project", "create_task", "update_task"];
 const ROOT_FIELDS = "kind recipientAddress ingressAgentRunId teamRunId delegatingRun { kind runId } start startError { code message } closed status";
+
+/**
+ * The run a root's /manager delegates as: the root's own run for a standalone Agent or a Team (its members are parts of it);
+ * for an Org, /manager's own unit run (Collaboration Model CM-3: "a delegation's delegating run is the unit run";
+ * autobyteus-685 B-1).
+ */
+const delegatingRunOf = (kind: Kind, root: { rootId: string; managerRunId: string }) =>
+  kind === "org" ? { kind: "agent", runId: root.managerRunId } : { kind: kind === "agent" ? "agent" : "agent_team", runId: root.rootId };
 const segment = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
 const keyOf = (ref: Record<string, any>) => ref.teamRunId ?? ref.team_run_id ? `team:${ref.teamRunId ?? ref.team_run_id}` : `agent:${ref.agentRunId ?? ref.agent_run_id}`;
 const keys = (refs: readonly Record<string, any>[]) => refs.map(keyOf).sort();
@@ -516,8 +524,13 @@ suite("Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MC
     } else {
       const teammate = kind === "team" ? "/worker" : "/helper";
       nonAssigner = await root.agentCalls(root.members[teammate]!, teammate, callTool("delegate_task", { target_team_run_id: team, task_id: taskB }));
-      expect(nonAssigner).toEqual({ delegated: false, message: "Only the agent that gave this task agent its most recent Task can give it a new one. "
-        + `Delegate Task ${k(taskB)} to a new task agent with recipient_address instead.` });
+      // A Team's members are parts of one run, so a teammate of the assigner is told only the assigner can. An Org's units are
+      // runs of their own and the delegating run is the unit run (Collaboration Model CM-3; § 1 "Assigner"), so the copy is not
+      // one of /helper's run's task agents at all (autobyteus-685 B-1).
+      expect(nonAssigner).toEqual(kind === "team"
+        ? { delegated: false, message: "Only the agent that gave this task agent its most recent Task can give it a new one. "
+          + `Delegate Task ${k(taskB)} to a new task agent with recipient_address instead.` }
+        : { delegated: false, message: `${team} is not one of your task agents. Use a run id that delegate_task returned to you, or delegate to a new task agent with recipient_address.` });
     }
     expect(await filesNow()).toEqual(files);
     expect(root.reopenedSince(from)).toEqual([]);
@@ -581,7 +594,7 @@ suite("Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MC
     expect(await fs.readFile(path.join(taskDir(projectId, taskA), "task.json"), "utf8")).toBe(aTaskAtDone);
     const bEntries = await entriesOf(projectId, taskB, teamKey);
     // The stored entry names its delegator one hop (contract §3.1).
-    expect(bEntries).toEqual([expect.objectContaining({ role: "assigned", delegatedFrom: { delegatingRun: { kind: kind === "agent" ? "agent" : kind === "team" ? "agent_team" : "agent_org", runId: root.rootId }, delegatorAgentRunId: root.managerRunId }, recipientAddress: squadAddress,
+    expect(bEntries).toEqual([expect.objectContaining({ role: "assigned", delegatedFrom: { delegatingRun: delegatingRunOf(kind, root), delegatorAgentRunId: root.managerRunId }, recipientAddress: squadAddress,
       start: "started", closedAt: null, agentRun: { kind: "team", teamRunId: team, coordinatorAgentRunId: coordinator } })]);
     record.assignedB = { assignedB, resumedB, bRoot: bTask.root, aRoot: aTask.root };
 
@@ -680,7 +693,7 @@ suite("Follow-up Tasks to an existing copy in every root (real HTTP/WS/scoped MC
     const aEntries = await entriesOf(projectId, taskA, teamKey);
     expect(aEntries).toHaveLength(2);
     expect(aEntries[0]).toEqual(aEntryAtDone[0]);
-    expect(aEntries[1]).toMatchObject({ role: "assigned", delegatedFrom: { delegatingRun: { kind: kind === "agent" ? "agent" : kind === "team" ? "agent_team" : "agent_org", runId: root.rootId }, delegatorAgentRunId: root.managerRunId }, recipientAddress: squadAddress, start: "started", closedAt: null });
+    expect(aEntries[1]).toMatchObject({ role: "assigned", delegatedFrom: { delegatingRun: delegatingRunOf(kind, root), delegatorAgentRunId: root.managerRunId }, recipientAddress: squadAddress, start: "started", closedAt: null });
     expect(Date.parse(aEntries[1]!.linkedAt)).toBeGreaterThan(Date.parse(aEntries[0]!.closedAt));
     expect(await fs.readFile(resourcesFile(projectId, taskB), "utf8")).toBe(bFileAtDone);
     await until(async () => (await taskOf(projectId, taskA)).root?.closed === false, "Task A root is the copy again", 30_000);

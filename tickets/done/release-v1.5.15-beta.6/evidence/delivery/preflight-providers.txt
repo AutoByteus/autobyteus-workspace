@@ -1,0 +1,17 @@
+# provider usability pre-flight, 2026-12-01T09:06:55Z: one tiny turn per live CLI on its cheapest model (Grok: sign-in only, no model turn), run from /tmp, no config edited
+## claude (haiku)
+OK
+exit=0
+## codex (gpt-5.6-luna)
+OK
+tokens used
+3.392
+OK
+exit=0
+## grok (models list; a first call can print 'not authenticated' while it refreshes its token, so twice)
+You are logged in with grok.com.
+
+Default model: grok-4.7
+
+Available models:
+exit=0

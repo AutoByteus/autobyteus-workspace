@@ -1,0 +1,27 @@
+start 10:38:29 gate=1 vault=/tmp/api685/vault-badkey
+end 10:57:27 exit 1
+     ✓ materializes an activated headerless provider-neutral descriptor into the Claude streaming session config 261ms
+     × creates a run session, adopts the SDK session id, and serves conversation from the session boundary 3410ms
+     × restores a run session against the same Claude session id and continues the conversation 4609ms
+     × requests tool approval and completes the tool-backed turn after approval 8015ms
+     × requests tool approval and denies the tool-backed turn without creating the target file 7176ms
+     × auto-executes a tool-backed turn without emitting approval requests 6686ms
+     × interrupts a tool-backed turn while approval is pending and leaves the target file untouched 95950ms
+     × terminates a run while approval is pending and removes the run session without creating the target file 98045ms
+     × restores the Claude session after an auto-executed tool turn and continues the same conversation 3245ms
+     × converts status and text events for a normal Claude backend turn 93457ms
+     × converts approval, tool execution, and success events for an approved Claude Write tool turn 91711ms
+     × converts deny events for a Claude tool approval rejection 91497ms
+     × auto-executes a Claude Write tool turn without approval events 91645ms
+     × interrupts a pending Claude tool approval through the backend and emits deny/idle events 91451ms
+     × restores a Claude backend after a tool-using turn and continues the same conversation 91504ms
+     × executes open_tab through the live Claude Agent Tools MCP path 91405ms
+     × executes the full browser tool surface through the live Claude Agent Tools MCP path 95475ms
+     × lists live models and answers consecutive messages on one streaming session 8308ms
+     × loads a project skill from .claude/skills when project skill settings are enabled 5581ms
+     × resumes a closed streaming session in a new process and retains prior session history 9464ms
+     × path-claude cancels a queued message atomically with the interrupt and keeps the process usable 62917ms
+     × sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable 64100ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  21 failed | 1 passed (22)

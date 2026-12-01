@@ -215,8 +215,11 @@ the clock afterwards (timers and `Date.now()` can disagree by a millisecond).
 shared client for the rest of the read (`AgentRuntimeStrategy.holdClient`, Codex
 only: a home-folder lease taken without `acquire()`), so sign-in, models and
 limits start the app-server once and no step meets another's close; the hold
-is released when the read is done. Another Codex user of the same folder
-closing it meanwhile still gives that step's reason (follow-up FU-003). A failed or timed-out step
+is released when the read is done. When another Codex user of the same folder
+is closing its app-server as the hold is taken, the hold is on the next
+generation. The step that starts it waits for the close to end and then goes
+on, and is not refused (autobyteus-43; see
+[Codex Integration](./codex_integration.md#app-server-generations-per-folder)). A failed or timed-out step
 gives: install → left out; sign-in → `signIn: "not checked"`; models →
 `"unknown: …"` (an empty model list is never "no models"); limits →
 `"unknown: …"`.

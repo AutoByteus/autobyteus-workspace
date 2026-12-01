@@ -1,0 +1,7 @@
+start 10:07:08
+end 10:07:29 exit 1
+     × §5.3 O0 … O9: an org the user starts delegates 6364ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/projects/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates
+AssertionError: the Task's delegating run: expected { kind: 'agent', …(1) } to deeply equal { kind: 'agent_org', …(1) }
+      Tests  1 failed | 2 skipped (3)

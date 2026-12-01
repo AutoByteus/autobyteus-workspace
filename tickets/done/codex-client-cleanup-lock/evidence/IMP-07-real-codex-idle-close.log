@@ -1,0 +1,24 @@
+# IMP-07
+# Command: node tickets/in-progress/codex-client-cleanup-lock/probes/close-probe.mjs autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js idle /tmp/ac43-idle
+# Commit: 6956d5f114
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:13:36Z
+
+0.10s app-server pid 50736
+0.10s children before close:
+50728 50719 50728 root           0      |       \_ timeout 120 node tickets/in-progress/codex-client-cleanup-lock/probes/close-probe.mjs autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js idle /tmp/ac43-idle
+50729 50728 50728 root           0      |           \_ node tickets/in-progress/codex-client-cleanup-lock/probes/close-probe.mjs autobyteus-server-ts/dist/runtime-management/codex/client/codex-app-server-client.js idle /tmp/ac43-idle
+50736 50729 50736 root           0      |               \_ /usr/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex app-server
+17761     1 17761 vncuser     4711 sleep infinity
+26539     1 26539 root        1978 /root/.codex/packages/app-server-daemon/releases/0.172.0-aarch64-unknown-linux-musl/bin/codex app-server daemon pid-update-loop
+29589 26539 29589 root        1654  \_ /root/.codex/packages/app-server-daemon/releases/0.172.0-aarch64-unknown-linux-musl/bin/codex app-server --listen unix:// --analytics-default-enabled --managed-daemon
+17761 sleep infinity
+
+0.14s onClose null
+0.17s close() resolved after 52 ms
+0.17s app-server alive? no
+0.17s leftover sleeps:
+17761 sleep infinity
+
+
+# 'sleep infinity' (pid 17761, user vncuser, started ~48 min before this run) is not a child of this probe.

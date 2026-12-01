@@ -162,6 +162,100 @@ for local absolute paths, and keeps eligible images as `localImage` items.
 HTTP(S), data URL, empty, malformed, and unresolved locator values are not
 listed as local reference files.
 
+### App-server generations per folder
+
+`CodexAppServerClientManager`
+(`src/runtime-management/codex/client/codex-app-server-client-manager.ts`) keeps
+one app-server **generation** per canonical workspace folder: one
+`CodexAppServerClient` and its process, shared by every Codex run in that folder
+(one lease each, `beginAcquire` then `acquire()`). The folder's slot holds only
+its starting or live generation. A generation leaves the slot (is retired) in
+three ways:
+
+- its last holder releases its lease, and the manager closes it;
+- its app-server exits on its own (crash, `kill -9`, OOM): the runs bound to it
+  get the existing "closed" error, and the manager retires the generation at
+  once, whatever its holders do, and stops what is left of its app-server;
+- server shutdown (`close()`) closes every generation, live or retiring.
+
+A retired generation stays in the manager until its whole app-server is gone.
+The folder's next lease always gets a new generation, and that generation
+starts its process only after every earlier generation of the folder is gone.
+It closes each one that is not, and waits for it (typically well under a
+second; the worst case is the client's stop bound, retried once). A close in
+progress never refuses a run, and a holder that never releases, a failed close
+or a hung startup cannot lock the folder.
+
+A start is refused only when an earlier app-server is still not gone after its
+stop was forced twice:
+
+```text
+Codex's previous app-server for '<folder>' (pid <pid>) did not exit after it was stopped. AutoByteus will try again on the next message; if this keeps happening, restart the AutoByteus server.
+```
+
+The refusal belongs to that attempt only: the next message gets a new
+generation, which checks again.
+
+A run whose app-server died while its last input had no known outcome keeps a
+failed cleanup. When that run starts again (resume or next message),
+`CodexThreadManager.startThread` retries the leftover cleanup first. Once the
+app-server is gone, the cleanup no longer needs the input's outcome
+(`CodexThreadReleaseScope`), so the run resumes. If the retry still fails, the
+start is refused with `Codex run '<runId>' could not finish cleaning up its
+previous session: <cause>. AutoByteus will try again on the next message.` A
+cleanup of a run on a live app-server keeps its proof rules: the turn ended, and
+the input's outcome is known.
+
+**Stopping an app-server** (`CodexAppServerClient.close()`):
+
+- On POSIX the app-server is spawned `detached`, so it leads its own process
+  group. When `codex` is the Node wrapper `codex.js` that spawns the native
+  binary (older Node, and always on Windows), the group holds the native
+  app-server too. A SIGKILL to the wrapper alone would not reach it.
+- The stop ends stdin (Codex exits on EOF, in both launch forms) and sends
+  SIGTERM to the group. After 2 s it forces: SIGKILL to the group on POSIX, or
+  `taskkill /PID <pid> /T /F` on Windows while the spawned process still runs.
+  After 5 s it rejects, naming the pid, and it can be called again.
+- **Gone** (`isGone`) means that the spawned process exited and, on POSIX, its
+  process group is empty. On Windows it means the process exited and its stdio
+  closed. It does not wait for stdio to close on POSIX, because a grandchild can
+  hold stdout open. Once proven, it is latched: the remembered pid and group are
+  never read or signalled again, because an emptied group's id can be reused.
+- Windows: the forced tree kill and its proof are covered by unit tests of
+  their command and decisions only. No Windows host ran them.
+- Because `detached` also starts a new session on POSIX, a terminal Ctrl+C on a
+  dev server no longer reaches the Codex app-servers directly. Server shutdown
+  closes them.
+
+**Observed with real Codex** (0.171.0, Linux):
+
+- Codex runs shell commands in process groups of their own. They are not in the
+  app-server's group, so the group signals of a stop do not reach them.
+- The native app-server exits by itself about 150 ms after its `codex.js`
+  wrapper dies, so a wrapper death is one more lost process, not an orphan that
+  keeps serving.
+- A crash during an active turn clears the turn, and the run recovers. The
+  "unresolved cleanup" lock of the earlier code needed a crash while an input
+  was pending (`turn/start` sent, no outcome yet). The gated live suite
+  `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts`
+  (`RUN_CODEX_E2E=1`, POSIX) reproduces it with a fault-injecting launch
+  command.
+
+**Server log.** Each lifecycle event is one line from `console.warn` or
+`console.error`, in the form
+`[CodexAppServerClientManager] <event> runtime=codex_app_server cwd="<folder>" <fields>`.
+An undefined field prints `unknown`, a pid with no spawned process prints
+`none`, and `cause` is a JSON string. For example:
+`generation-exited-unexpectedly runtime=codex_app_server cwd="…/shared-workspace" pid=87076 code=null signal=SIGKILL holders=2 cause="Codex app server process closed unexpectedly (SIGKILL)."`
+
+| Event | Level | Fields | When |
+| --- | --- | --- | --- |
+| `generation-exited-unexpectedly` | warn | `pid`, `code`, `signal`, `holders`, `cause` | The app-server exited without a close by the manager |
+| `generation-close-failed` | warn | `pid`, `holders`, `cause` | A close did not confirm the app-server gone within its bound |
+| `generation-forced-exit` | warn | `pid` | A start retried a failed predecessor close, and that second close succeeded |
+| `start-waited-for-previous` | warn | `previousPid`, `waitedMs` | A start waited for an earlier generation of its folder to be gone |
+| `start-refused` | error | `previousPid`, `cause` | An earlier app-server was still not gone after both closes: the refusal above |
+
 ### Serialized input submission and active-turn steering
 
 `CodexThread.submitInput(...)` is the single owner of Codex input method
@@ -647,6 +741,19 @@ the user's running app/data. Follow `TESTING.md` isolation and exact cleanup.
   sanitized environment that does not inherit a real `DATABASE_URL` or
   `AUTOBYTEUS_MEMORY_DIR`. Example:
   `RUN_LMSTUDIO_E2E=1 RUN_CODEX_E2E=1 RUN_CLAUDE_E2E=1 AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS=60000 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/mixed-task-delegation.e2e.test.ts --no-file-parallelism`.
+- `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts` is the
+  gated live proof of [App-server generations per folder](#app-server-generations-per-folder),
+  with real Codex on the built server. It kills the app-server under two runs in
+  one folder (execve form, wrapper form, and an input in flight), and checks
+  that both runs answer again on a new generation, that the exit is logged, and
+  that the old process group is empty. Gate `RUN_CODEX_E2E=1`, POSIX only; build
+  the server first; the command is in the file header. The client's stop against
+  real processes (the ignored SIGTERM, a grandchild holding stdout, a forwarding
+  wrapper, a group whose leader exited) is in
+  `tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts`.
+  It runs ungated on POSIX; the live-transport cases in the same file need
+  `RUN_CODEX_E2E=1`. The manager's wait, refusal, forced close and log lines are
+  unit-tested in `tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts`.
 - These live probes are intentionally opt-in and require the matching local
   runtime prerequisites; they must not become default CI prerequisites.
 

@@ -1,0 +1,8 @@
+# AE-01 units, commit 7d4e6d0af1, 2026-12-01T08:40:46Z, node v22.23.5
+$ pnpm exec vitest run <4 files>
+ ✓ tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts (5 tests) 175ms
+ ✓ tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts (4 tests) 166ms
+ ✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts (10 tests) 79ms
+ ✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts (16 tests) 35ms
+ Test Files  4 passed (4)
+      Tests  35 passed (35)

@@ -1,0 +1,14 @@
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 44.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+> autobyteus@1.5.15-beta.5 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+> autobyteus@1.5.15-beta.5 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+== case-ID spec: Tests 4 passed (4)
+== python3 scripts/check_repository_artifact_hygiene.py: Repository artifact hygiene check passed.

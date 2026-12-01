@@ -1,0 +1,17 @@
+# IMP-03 autobyteus-684 AC-002: the whole phone probe, then its reds alone
+# command: env -i HOME=<mktemp> PATH=... TMPDIR=/tmp USER=... node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --output-dir=<dir> [--cases=MSP-08,MSP-70,MSP-103]; builds after the fix (server prepare:shared + build, build:mobile-web)
+# commit: 49f35eda9a
+# environment: macOS 26.5.2, node v22.23.1, Chrome headless, the probe's own nodes (alpha, beta); isolated HOME; no keys (live-gated cases skip); shared machine (other sessions' runs)
+# date: 2026-12-01T07:05:01Z
+## whole probe: exit 1, 4734s
+   120 cases, 117 Pass, 3 Fail
+   MSP-82 Pass ; MSP-87 Pass
+   MSP-08 Fail: Timed out waiting for the 55 stored
+   MSP-103 Fail: locator.waitFor: Timeout 30000ms exceeded.
+   MSP-70 Fail: locator.click: Timeout 30000ms exceeded.
+## the three reds alone (--cases=MSP-08,MSP-70,MSP-103): exit 0, 81s
+   MSP-08 Pass
+   MSP-103 Pass
+   MSP-70 Pass
+## named: MSP-08 (a plain agent run's 55 stored messages, 120 s wait), MSP-70 (the runtime selector of a run's settings, still disabled at 30 s) and MSP-103 (a Team run's conversation on the read-back phone, 30 s) timed out in the 79-minute whole run on the shared machine and pass alone on the same build; none is an Org member composer path
+## evidence: IMP-03-whole-phone-probe/ (both probe JSONs; MSP-82 and MSP-87 screenshots of the whole run)

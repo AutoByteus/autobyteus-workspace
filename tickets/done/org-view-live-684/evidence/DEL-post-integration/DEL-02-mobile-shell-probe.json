@@ -1,0 +1,423 @@
+{
+  "startedAt": "2026-12-01T08:23:21.479Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 49317,
+      "nodeId": "srv_byRlkGP9MZ6hN9vO1KMfXlMkYcLdEzvk",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 49316,
+      "nodeId": "srv_OrSg7xY2U52qz7L_XmdUilFNaB3nU0IU",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_aa695d06490c4be087327cc2e5c1869f",
+    "writerRun": "release_notes_writer_372a1c914810459fa4f21c429e6918a1",
+    "squadRun": "docs_review_team_7994758408ba42cb8676e7d55f3c0b15",
+    "reviewer": "release_notes_writer_42958e4c06f6494b8e7bb7910326a67a",
+    "memberDelegated": "fact_checker_dadb5b4fd2604f67b906cae3f02fd261",
+    "remoteAgentRun": "publisher_486c8f82f0cf4a5f9274b1f1019cd45f",
+    "remoteTeamRun": "studio_team_ce0049898e214975a7007bc8bd7d24d1",
+    "plain": [
+      "fact_checker_4617465130ac405482cc2f49fc120fd8",
+      "fact_checker_3fb658e8831043eda3d56716771685ac",
+      "fact_checker_153a930f2666453b82ce53d8dc0c9b93"
+    ],
+    "org": "delivery_org_36e37adc63c64f048db2813e41217595",
+    "orgPlanner": "release_notes_writer_e55b000c46ed4963b163d31f77e2c6da",
+    "reviewOrg": "review_org_74cdc894f34e43ac8e6e8bbb074007cb",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_cd3d63ed0a0540b481c5b309af636b5d",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_f652ca8e805044a883f64aa16bb5f970",
+    "deliveryLead": "fact_checker_efb7257330d445bb9956a1659c05ca31",
+    "deliveryMate": "release_notes_writer_0fad17155d72430b807c404a37aad3c6",
+    "leadDelegated": "changelog_helper_b72129a42688445fabee7e0aa8e8b308",
+    "approver": "approver_9f11847a39ed4fca927b9590a747968c",
+    "taskA": "launch-a8d659-1",
+    "taskB": "launch-a8d659-2"
+  },
+  "cases": {
+    "MSP-82": {
+      "result": "Pass",
+      "seconds": 59.4,
+      "orgRunId": "delivery_org_046e11e3d4dd4ed3a1e4708143f18907",
+      "planner": "release_notes_writer_f37f1fff05ee4855b00ca7fae82f3cb5",
+      "squadReviewer": "release_notes_writer_fd048a136e074fcca14f8aea8ddc60d0",
+      "member": {
+        "screen": {
+          "name": "planner",
+          "subtitle": "Stopped · in Delivery Org"
+        },
+        "rounds": {
+          "gap0": {
+            "stops": 1,
+            "acks": [
+              "accepted"
+            ],
+            "nodeAnswers": [
+              "accepted"
+            ],
+            "toasts": [],
+            "button": [
+              [
+                47,
+                "Stopping…",
+                true,
+                false
+              ],
+              [
+                72,
+                "Send message",
+                false,
+                false
+              ]
+            ],
+            "secondAt": 48,
+            "secondLabel": "Stopping…"
+          },
+          "gap150": {
+            "stops": 1,
+            "acks": [
+              "accepted"
+            ],
+            "nodeAnswers": [
+              "accepted"
+            ],
+            "toasts": [],
+            "button": [
+              [
+                23,
+                "Stopping…",
+                true,
+                false
+              ],
+              [
+                44,
+                "Send message",
+                false,
+                false
+              ]
+            ],
+            "secondAt": 156,
+            "secondLabel": "Send message"
+          }
+        },
+        "stale": {
+          "other": {
+            "state": "accepted",
+            "code": null
+          },
+          "labelWhenTapped": "Stop generation",
+          "stops": 1,
+          "acks": [
+            "accepted"
+          ],
+          "nodeAnswers": [
+            "accepted"
+          ],
+          "toasts": [],
+          "button": [
+            [
+              34,
+              "Stopping…",
+              true,
+              false
+            ],
+            [
+              1383,
+              "Send message",
+              false,
+              false
+            ]
+          ]
+        },
+        "refused": {
+          "stops": 1,
+          "acks": [
+            "failed:INTERRUPT_EXECUTION_FAILED"
+          ],
+          "nodeAnswers": [],
+          "toasts": [
+            "Could not stop planner. Please try again."
+          ],
+          "button": [],
+          "after": {
+            "label": "Stop generation",
+            "enabled": true
+          }
+        },
+        "notConnected": {
+          "offeredWhenDown": {
+            "label": "Stop generation",
+            "enabled": false
+          },
+          "stops": 0,
+          "acks": [],
+          "nodeAnswers": [],
+          "toasts": [],
+          "button": [
+            [
+              11,
+              "Stop generation",
+              false,
+              false
+            ]
+          ],
+          "pressable": false
+        },
+        "refusedName": "planner"
+      },
+      "orgTeamMember": {
+        "screen": {
+          "name": "reviewer",
+          "subtitle": "Stopped · in squad"
+        },
+        "rounds": {
+          "gap0": {
+            "stops": 1,
+            "acks": [
+              "accepted"
+            ],
+            "nodeAnswers": [
+              "accepted"
+            ],
+            "toasts": [],
+            "button": [
+              [
+                38,
+                "Stopping…",
+                true,
+                false
+              ],
+              [
+                54,
+                "Send message",
+                false,
+                false
+              ]
+            ],
+            "secondAt": 39,
+            "secondLabel": "Stopping…"
+          },
+          "gap150": {
+            "stops": 1,
+            "acks": [
+              "accepted"
+            ],
+            "nodeAnswers": [
+              "accepted"
+            ],
+            "toasts": [],
+            "button": [
+              [
+                24,
+                "Stopping…",
+                true,
+                false
+              ],
+              [
+                42,
+                "Send message",
+                false,
+                false
+              ]
+            ],
+            "secondAt": 159,
+            "secondLabel": "Send message"
+          }
+        },
+        "stale": {
+          "other": {
+            "state": "accepted",
+            "code": null
+          },
+          "labelWhenTapped": "Stop generation",
+          "stops": 1,
+          "acks": [
+            "accepted"
+          ],
+          "nodeAnswers": [
+            "accepted"
+          ],
+          "toasts": [],
+          "button": [
+            [
+              36,
+              "Stopping…",
+              true,
+              false
+            ],
+            [
+              1393,
+              "Send message",
+              false,
+              false
+            ]
+          ]
+        },
+        "refused": {
+          "stops": 1,
+          "acks": [
+            "failed:INTERRUPT_EXECUTION_FAILED"
+          ],
+          "nodeAnswers": [],
+          "toasts": [
+            "Could not stop reviewer. Please try again."
+          ],
+          "button": [],
+          "after": {
+            "label": "Stop generation",
+            "enabled": true
+          }
+        },
+        "refusedName": "reviewer"
+      },
+      "sends": 11,
+      "sendStalls": []
+    },
+    "MSP-87": {
+      "result": "Pass",
+      "seconds": 11.4,
+      "before": "Idle · in Delivery Org",
+      "lost": {
+        "status": "Idle · in Delivery Org",
+        "notice": {
+          "certainty": "unknown",
+          "text": "The connection to the node was lost while sending. Your message is back in the message box; if it does not appear in the conversation, send it again."
+        },
+        "draft": "PLAIN MSP-87-lost-4e5d",
+        "count": 0
+      },
+      "lostFrames": [
+        "182 L31 up /ws/agent-org SEND_MESSAGE (lost on the way)",
+        "214 L21 down /ws/agent-package-definitions DROPPED (the path dropped with the message on it)",
+        "214 L22 down /ws/run-status DROPPED (the path dropped with the message on it)",
+        "214 L23 down /ws/projects DROPPED (the path dropped with the message on it)",
+        "214 L24 down /ws/agent DROPPED (the path dropped with the message on it)",
+        "214 L25 down /ws/agent DROPPED (the path dropped with the message on it)",
+        "215 L26 down /ws/agent DROPPED (the path dropped with the message on it)",
+        "215 L27 down /ws/agent DROPPED (the path dropped with the message on it)",
+        "215 L28 down /ws/agent DROPPED (the path dropped with the message on it)",
+        "215 L29 down /ws/agent-team DROPPED (the path dropped with the message on it)",
+        "215 L30 down /ws/agent-org DROPPED (the path dropped with the message on it)",
+        "215 L31 down /ws/agent-org DROPPED (the path dropped with the message on it)",
+        "1230 L35 down /ws/agent CONNECTED",
+        "1231 L35 down /ws/agent AGENT_STATUS idle",
+        "1231 L35 down /ws/agent AGENT_STREAM_SNAPSHOT input_state={\"revision\":1,\"entries\":[]}",
+        "1231 L36 down /ws/agent CONNECTED",
+        "1231 L36 down /ws/agent AGENT_STATUS idle",
+        "1231 L36 down /ws/agent AGENT_STREAM_SNAPSHOT input_state={\"revision\":5,\"entries\":[]}",
+        "1233 L37 down /ws/agent CONNECTED",
+        "1233 L37 down /ws/agent AGENT_STATUS idle",
+        "1233 L38 down /ws/agent CONNECTED",
+        "1233 L38 down /ws/agent AGENT_STATUS idle",
+        "1234 L39 down /ws/agent CONNECTED",
+        "1234 L39 down /ws/agent AGENT_STATUS idle",
+        "1235 L37 down /ws/agent AGENT_STREAM_SNAPSHOT input_state={\"revision\":5,\"entries\":[]}",
+        "1236 L38 down /ws/agent AGENT_STREAM_SNAPSHOT input_state={\"revision\":5,\"entries\":[]}",
+        "1236 L39 down /ws/agent AGENT_STREAM_SNAPSHOT input_state={\"revision\":21,\"entries\":[]}",
+        "1243 L40 down /ws/agent-team CONNECTED",
+        "1243 L40 down /ws/agent-team TEAM_EXECUTION_VIEW_SNAPSHOT",
+        "1243 L40 down /ws/agent-team RUN_TREE_SNAPSHOT",
+        "1246 L33 down /ws/run-status RUN_STATUS_SNAPSHOT",
+        "1255 L33 down /ws/run-status RUN_STATUS_CHANGED idle",
+        "1255 L33 down /ws/run-status RUN_STATUS_CHANGED idle",
+        "1275 L41 down /ws/agent-org CONNECTED",
+        "1275 L41 down /ws/agent-org ROOT_EXECUTION_VIEW_SNAPSHOT",
+        "1275 L41 down /ws/agent-org RUN_TREE_SNAPSHOT",
+        "1276 L42 down /ws/agent-org CONNECTED",
+        "1276 L42 down /ws/agent-org ROOT_EXECUTION_VIEW_SNAPSHOT",
+        "1276 L42 down /ws/agent-org RUN_TREE_SNAPSHOT"
+      ],
+      "offered": {
+        "label": "Send message",
+        "enabled": false
+      },
+      "down": null
+    },
+    "MSP-684-1": {
+      "result": "Pass",
+      "seconds": 10.6,
+      "orgRunId": "delivery_org_7e53c865425741cf9e6254702ab25291",
+      "sentAt": 5156,
+      "stopEnabledAt": 5511,
+      "whileRunning": {
+        "state": [
+          "Stop generation",
+          true
+        ],
+        "heldShown": true
+      },
+      "endedAt": 7568,
+      "sendBackAt": 7736,
+      "secondSent": true,
+      "answered": true,
+      "buttonChanges": [
+        [
+          0,
+          "Send message",
+          false
+        ],
+        [
+          5168,
+          "Send message",
+          true
+        ],
+        [
+          5423,
+          "Stop generation",
+          true
+        ],
+        [
+          7720,
+          "Send message",
+          false
+        ],
+        [
+          7982,
+          "Stop generation",
+          true
+        ],
+        [
+          10026,
+          "Send message",
+          false
+        ]
+      ]
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-82": "Pass",
+      "MSP-87": "Pass",
+      "MSP-684-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-01T08:25:19.417Z"
+}

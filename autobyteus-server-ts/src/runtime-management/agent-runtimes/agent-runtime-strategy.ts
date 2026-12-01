@@ -38,9 +38,9 @@ export interface AgentRuntimeStrategy {
   readUsageLimits(executable: string, cwd: string, options: Readonly<{ deadline: ReadDeadline }>): Promise<UsageLimitsReading>;
   /**
    * Keeps the runtime's shared client for `cwd` open across one read's steps, so they start it once and no step meets
-   * another's close. Only runtimes with a shared client implement it (Codex). Null when it cannot be held now.
+   * another's close. Only runtimes with a shared client implement it (Codex).
    */
-  holdClient?(cwd: string): RuntimeClientHold | null;
+  holdClient?(cwd: string): RuntimeClientHold;
   /** The vendor's own update command (DEC-001). */
   updateArgv(executable: string): readonly string[];
   /** The vendor's own browser login; present only for the BROWSER route (Codex, Grok). */

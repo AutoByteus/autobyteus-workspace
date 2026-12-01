@@ -1,0 +1,4 @@
+929c929
+<         expect(await delegatingRunOf(ctx, "project_task_4d4d"), "the Task's delegating run").toEqual({ kind: "agent", runId: ctx.real(CEO) });
+---
+>         expect(await delegatingRunOf(ctx, "project_task_4d4d"), "the Task's delegating run").toEqual({ kind: "agent_org", runId: ctx.real(O) });

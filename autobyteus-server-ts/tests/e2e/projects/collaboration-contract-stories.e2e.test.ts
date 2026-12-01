@@ -265,7 +265,12 @@ suite("The collaboration contract's stories, run against the built server (autob
   }, 120_000);
 
   /** One story's run: nodes by model name ("A", "B"), the bindings, and the steps' drivers. */
-  const runStory = async (story: Story, steps: Record<string, (ctx: Ctx) => Promise<void>>, setup: (ctx: Ctx) => Promise<void>) => {
+  /**
+   * `compareModel: false` (§5.3 since autobyteus-685 B-4): the story's steps are driven as the contract's model names them,
+   * but nothing is compared with the model's states; each step asserts its behavior against the product itself.
+   */
+  const runStory = async (story: Story, steps: Record<string, (ctx: Ctx) => Promise<void>>, setup: (ctx: Ctx) => Promise<void>,
+    options: Readonly<{ compareModel?: boolean }> = {}) => {
     root ||= await fsp.realpath(await fsp.mkdtemp(path.join(os.tmpdir(), "contract-stories-e2e-")));
     const ctx = new Ctx(story, new Bindings(ids));
     for (const name of story.nodes) {
@@ -283,7 +288,7 @@ suite("The collaboration contract's stories, run against the built server (autob
       if (!driver) throw new Error(`no driver for ${state.id}`);
       ctx.state = state; ctx.results = []; ctx.refusals = [];
       let all: string[];
-      try { await driver(ctx); all = await ctx.settle(state); }
+      try { await driver(ctx); all = options.compareModel === false ? [] : await ctx.settle(state); }
       catch (error) {
         if (!continueOnDifference) throw error;
         all = [`the step failed: ${String((error as Error)?.stack ?? error).slice(0, 800)}`];
@@ -424,9 +429,12 @@ suite("The collaboration contract's stories, run against the built server (autob
       if (!entry) return;
       if (entry.run.kind === "agent") { for (const a of entry.agents) this.bindings.bind(a.agentRunId, realRun); return; }
       const dataDir = this.nodes[node]!.dataDir;
-      const file = entry.run.kind === "agent_team" ? path.join(dataDir, "memory", "agent_teams", realRun, "team_run_execution_tree.json")
-        : path.join(dataDir, "memory", "agent_orgs", realRun, "agent_org_run_execution_tree.json");
-      const tree = JSON.parse(await fsp.readFile(file, "utf8")) as Rec;
+      // An Org run is a container of unit runs (Collaboration Model CM-3, § 3 Run Storage Shape): its own file lists units
+      // by `runId`, and a Team unit's members are in that Team run's file. The run's composed view (`executionTree`, the
+      // Org as one tree of agents at their Org addresses) names every agent with its run ID (autobyteus-685 B-1).
+      const tree = entry.run.kind === "agent_team"
+        ? JSON.parse(await fsp.readFile(path.join(dataDir, "memory", "agent_teams", realRun, "team_run_execution_tree.json"), "utf8")) as Rec
+        : (await this.nodes[node]!.gql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`, { id: realRun })).getAgentOrgRunConfig.executionTree as Rec;
       const members: Rec[] = [];
       const visit = (value: unknown) => { if (Array.isArray(value)) value.forEach(visit); else if (value && typeof value === "object") {
         const r = value as Rec; if (typeof r.agentRunId === "string" && typeof r.address === "string") members.push(r); Object.values(r).forEach(visit); } };
@@ -834,10 +842,44 @@ suite("The collaboration contract's stories, run against the built server (autob
   }, 900_000);
 
   // ---- §5.3: the org (O) ----------------------------------------------------------------------------------------------------
+  // §5.3 no longer compares the Org's states with the 461 model (autobyteus-685 B-4, SR-005): that model predates CM-3 and keeps
+  // the Org as one run (its members, its log and their memory inside the Org's folder). Since org-teams-follow-definition an
+  // Org is a container of unit runs (Collaboration Model CM-3; § 3 Run Storage Shape). Each step asserts its behavior against
+  // the product, citing the model; the storage of units is proven by the CM-3 Org journeys named per step (the map is in the
+  // ticket's trace notes, followups-685 `evidence/implementation/IMP-B1-00-trace-notes.md`).
   it("§5.3 O0 … O9: an org the user starts delegates", async () => {
     const story = FIXTURE.stories.find((s) => s.section === "5.3")!;
     const O = "company_org_9d00", CEO = "ceo_agent_1f2e", DL = "dev_lead_4c3d", COPY = "dev_team_9a9a", COPY_DL = "dev_lead_9a01";
+    const delivered = (ctx: Ctx, address: string, receiver: string) => ({ accepted: true, code: "DELIVERED", message: `Delivered message to ${address}.`, target_agent_run_id: ctx.real(receiver) });
+    /**
+     * The named receiver's own conversation holds the header (O1 and O2, and O6 and O7, send the same header to different
+     * receivers, so a search of every agent would pass on the earlier step's message).
+     */
+    const sees = async (ctx: Ctx, receiver: string, header: string) => {
+      const text = JSON.stringify(header).slice(1, -1);
+      const deadline = Date.now() + 20_000;
+      let conversation = "";
+      while (Date.now() < deadline) {
+        conversation = JSON.stringify(await ctx.conversation(receiver).catch(() => null) ?? "");
+        if (conversation.includes(text)) break;
+        await sleep(500);
+      }
+      expect(conversation.includes(text), `${receiver} sees: ${header}`).toBe(true);
+    };
+    const fromAddress = (ctx: Ctx, address: string, sender: string) => `You received a message from the agent with sender address "${address}" and sender run id "${ctx.real(sender)}".`;
+    const fromRun = (ctx: Ctx, sender: string) => `You received a message from the agent with sender run id "${ctx.real(sender)}".`;
+    /** The Task's assignment root (its delegating run, from the Project's Task list). */
+    const delegatingRunOf = async (ctx: Ctx, modelTask: string) => {
+      const tasks = (await ctx.nodes.A!.gql(`query($p:String!){projectTasks(projectId:$p){taskId root{delegatingRun{kind runId}}}}`, { p: ctx.real("project_8f21") })).projectTasks as Rec[];
+      return tasks.find((task) => task.taskId === ctx.real(modelTask))?.root?.delegatingRun as Rec | undefined;
+    };
+    const refusedWith = (result: Rec, code: string, message: string) => {
+      const text = JSON.stringify(result);
+      expect(text, "refused with its code").toContain(code);
+      expect(text, "refused with its text").toContain(JSON.stringify(message).slice(1, -1));
+    };
     await runStory(story, {
+      // RUN-3. Covered for storage by OC-01 and OF-01. Here: the Org is a container of unit runs (CM-3; § 3 `rootOrg.units`).
       O0: async (ctx) => {
         await projectWithTasks(ctx, "project_8f21", [["project_task_4d4d", "demo-4", "Run the study program", "IN_PROGRESS"], ["project_task_5e5e", "demo-5", "Prepare the release notes", "IN_PROGRESS"]]);
         const created = (await ctx.nodes.A!.gql(`mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}`,
@@ -845,26 +887,74 @@ suite("The collaboration contract's stories, run against the built server (autob
         expect(created.success, created.message).toBe(true);
         await ctx.bindRun(O, created.agentOrgRunId);
         const tree = JSON.parse(await fsp.readFile(path.join(ctx.nodes.A!.dataDir, "memory", "agent_orgs", created.agentOrgRunId, "agent_org_run_execution_tree.json"), "utf8")) as Rec;
-        const mounted = (tree.rootOrg.members as Rec[]).find((m) => m.address === "/dev_team");
-        if (mounted?.teamRunId) ctx.bindings.bind("dev_team_6b70", mounted.teamRunId as string);
+        const units = tree.rootOrg.units as Rec[];
+        expect(units.map((unit) => [unit.address, unit.kind]).sort(), "the Org's units").toEqual([["/Teacher", "agent"], ["/ceo_agent", "agent"], ["/cto", "agent"], ["/dev_team", "agent_team"]]);
+        expect(units.find((unit) => unit.address === "/ceo_agent")?.runId, "the CEO agent is its own agent run").toBe(ctx.real(CEO));
+        // The mounted Team is a unit: a Team run of its own, listed by its run ID.
+        const mounted = units.find((unit) => unit.address === "/dev_team" && unit.kind === "agent_team");
+        expect(mounted?.runId, `the Org's /dev_team unit: ${JSON.stringify(units)}`).toEqual(expect.any(String));
+        ctx.bindings.bind("dev_team_6b70", mounted!.runId as string);
         await startTasks(ctx, CEO);
       },
-      O1: async (ctx) => { await ctx.call(CEO, "send_message_to", { recipient_address: "/cto", content: "Plan the quarter …" }); },
-      O2: async (ctx) => { await ctx.call(CEO, "send_message_to", { recipient_address: "/dev_team", content: "Ship the fix …" }); },
-      O3: async (ctx) => { await ctx.call(DL, "send_message_to", { recipient_address: "/dev_team/qa", content: "Please test …" }); },
-      O4: async (ctx) => { await ctx.call(DL, "send_message_to", { recipient_address: "/dev_team/designer", content: "…" }); },
-      // A copy of the org's own mounted team: a team run of its own carrying the org's handoff `/dev_lead` → `/ceo_agent` (SR-054).
-      O5: async (ctx) => { const r = await ctx.call(CEO, "delegate_task", { recipient_address: "/dev_team", task_id: key(ctx, "demo-4") }); await ctx.bindRun(COPY, r.target_team_run_id as string); },
+      // IN-5, A-2. Covered for the logs by OF-02 and OC-02 (a message between units is in both units' logs, CM-9). Here: a unit
+      // messages another unit's standing instance by its Org address (CM-3, CM-4).
+      O1: async (ctx) => {
+        expect(await ctx.call(CEO, "send_message_to", { recipient_address: "/cto", content: "Plan the quarter …" })).toMatchObject(delivered(ctx, "/cto", "cto_2a3b"));
+        await sees(ctx, "cto_2a3b", fromAddress(ctx, "/ceo_agent", CEO));
+      },
+      // IN-5, A-2. Not covered elsewhere: a message to a mounted Team's address enters through its coordinator (§ 1 Entry agent).
+      O2: async (ctx) => {
+        expect(await ctx.call(CEO, "send_message_to", { recipient_address: "/dev_team", content: "Ship the fix …" })).toMatchObject(delivered(ctx, "/dev_team", DL));
+        await sees(ctx, DL, fromAddress(ctx, "/ceo_agent", CEO));
+      },
+      // IN-6, A-3. Not covered elsewhere: inside one mounted Team its members message each other (CM-3: "Inside one mounted Team,
+      // CM-1 applies"; CM-4), the sender named by its Org address.
+      O3: async (ctx) => {
+        expect(await ctx.call(DL, "send_message_to", { recipient_address: "/dev_team/qa", content: "Please test …" })).toMatchObject(delivered(ctx, "/dev_team/qa", "qa_8e9f"));
+        await sees(ctx, "qa_8e9f", fromAddress(ctx, "/dev_team/dev_lead", DL));
+      },
+      // IN-6, C-4. Not covered elsewhere: an address that is no standing instance is not found (CM-4).
+      O4: async (ctx) => {
+        refusedWith(await ctx.call(DL, "send_message_to", { recipient_address: "/dev_team/designer", content: "…" }), "COLLABORATION_TARGET_NOT_FOUND",
+          "No agent or agent team you can talk with has the address /dev_team/designer. To answer a message or report your task result, use send_message_to with target_agent_run_id set to the sender run id. To have a task done by a new agent, use delegate_task.");
+      },
+      // DL-3. Not covered elsewhere: a unit delegates to the Org's own mounted Team (CM-2, CM-3): a new Team run, and the Task's
+      // delegating run is the CEO agent's unit run (CM-3: "a delegation's delegating run is the unit run").
+      O5: async (ctx) => {
+        const r = await ctx.call(CEO, "delegate_task", { recipient_address: "/dev_team", task_id: key(ctx, "demo-4") });
+        expect(r, JSON.stringify(r)).toMatchObject({ delegated: true, target_kind: "team", target_team_run_id: expect.any(String), target_team_coordinator_agent_run_id: expect.any(String) });
+        expect(r.target_team_run_id, "a new Team run, not the mounted unit").not.toBe(ctx.real("dev_team_6b70"));
+        await ctx.bindRun(COPY, r.target_team_run_id as string);
+        expect(r.target_team_coordinator_agent_run_id).toBe(ctx.real(COPY_DL));
+        expect(await delegatingRunOf(ctx, "project_task_4d4d"), "the Task's delegating run").toEqual({ kind: "agent", runId: ctx.real(CEO) });
+      },
+      // B-5. Not covered elsewhere: the copy carries the Org's handoff (SR-054) to an external target, and reaches it by its
+      // address as a run the Org unit delegated (CM-5: related to every unit of that container); the receiver sees its run ID.
       O6: async (ctx) => {
         const rules = await ctx.call(COPY_DL, "get_handoff_rules", {}, false);
         expect(rules, "the copy's handoff names the org's CEO agent, an external target").toMatchObject({ handoffs: [{ when: "When the release is ready …", recipient_address: "/ceo_agent" }] });
-        await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/ceo_agent", content: "The release is ready …" });
+        expect(await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/ceo_agent", content: "The release is ready …" })).toMatchObject(delivered(ctx, "/ceo_agent", CEO));
+        await sees(ctx, CEO, fromRun(ctx, COPY_DL));
       },
-      O7: async (ctx) => { await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/Teacher", content: "Need a review …" }); },
-      O8: async (ctx) => { const r = await ctx.call(DL, "delegate_task", { recipient_address: "/release_agent", task_id: key(ctx, "demo-5") }); await ctx.bindRun("release_agent_66c3", r.target_agent_run_id as string); },
-      // O9 (461 SR-081, CR-461-081): the copy's lead names its teammate under the team's old name; corrected to the copy's own
-      // address, never the org's own mounted member. The model gained O9 before the fixture was last regenerated (autobyteus-492).
-      O9: async (ctx) => { await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/dev_team/qa", content: "Please test …" }); },
-    }, async (ctx) => { await catalog(ctx); });
+      // B-4. Covered by OF-06 (a run a unit delegated reaches another unit's member by its Org address). Here: another direct agent.
+      O7: async (ctx) => {
+        expect(await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/Teacher", content: "Need a review …" })).toMatchObject(delivered(ctx, "/Teacher", "Teacher_5c6d"));
+        await sees(ctx, "Teacher_5c6d", fromRun(ctx, COPY_DL));
+      },
+      // DL-4. Partly covered by OC-07 (a Team unit member's delegation). Here: the Task's delegating run is the Team unit run
+      // the dev lead is a part of (CM-3; § 2.1: a Team's members are parts of one run).
+      O8: async (ctx) => {
+        const r = await ctx.call(DL, "delegate_task", { recipient_address: "/release_agent", task_id: key(ctx, "demo-5") });
+        expect(r, JSON.stringify(r)).toMatchObject({ delegated: true, target_kind: "agent", target_agent_run_id: expect.any(String) });
+        await ctx.bindRun("release_agent_66c3", r.target_agent_run_id as string);
+        expect(await delegatingRunOf(ctx, "project_task_5e5e"), "the Task's delegating run").toEqual({ kind: "agent_team", runId: ctx.real("dev_team_6b70") });
+      },
+      // A-5, A-6 (461 SR-081, CR-461-081). Not covered elsewhere: the copy's lead names its teammate under the team's old name;
+      // corrected to the copy's own address, never the org's own mounted member (a delegated Team is rooted at `/`, CM-5).
+      O9: async (ctx) => {
+        refusedWith(await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/dev_team/qa", content: "Please test …" }), "COLLABORATION_TARGET_NOT_FOUND",
+          "/dev_team/qa is no longer an address: your team is addressed from its own root. Use /qa.");
+      },
+    }, async (ctx) => { await catalog(ctx); }, { compareModel: false });
   }, 900_000);
 });

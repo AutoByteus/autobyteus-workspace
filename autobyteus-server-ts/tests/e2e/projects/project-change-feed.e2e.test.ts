@@ -476,8 +476,10 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
     const taskId = await createTask(projectId, "Draft notes.");
     const delegated = await root.managerCalls(callTool("delegate_task", { recipient_address: "/worker", task_id: taskId }));
     const task = await settledTask(scope, taskId, "org root", (t) => t.root?.status === "idle");
+    // The delegating run is the unit run that called delegate_task: /manager's own agent run, not the Org container
+    // (Collaboration Model CM-3: "a delegation's delegating run is the unit run"; autobyteus-685 B-1).
     expect(task.root).toMatchObject({ kind: "agent", recipientAddress: "/worker", displayName: "worker", ingressAgentRunId: delegated.target_agent_run_id,
-      delegatingRun: { kind: "agent_org", runId: root.rootId }, start: "started", closed: false });
+      delegatingRun: { kind: "agent", runId: root.managerRunId }, start: "started", closed: false });
     await root.managerCalls(callTool("update_task", { task_id: taskId, status: "DONE" }));
     await settledTask(scope, taskId, "org DONE", (t) => t.root?.closed === true && t.root?.status === "offline");
     root.close();

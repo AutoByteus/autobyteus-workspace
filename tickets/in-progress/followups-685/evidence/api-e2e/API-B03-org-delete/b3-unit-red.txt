@@ -1,0 +1,21 @@
+start 10:08:42
+end 10:08:56 exit 1
+     ✓ a described-delegation link creates a text-only Task with no Project and links the copy as its assignment (AC-003, AC-015) 109ms
+     ✓ gives a Project Task's title by its long ID, never its description; no title for a Task with no Project or one not there (autobyteus-493) 69ms
+     ✓ each described delegation gets its own Task 63ms
+     ✓ DONE by task_id alone closes the copy and its sub-work, writes the status and asks its root to stop them (AC-004, AC-007) 118ms
+     ✓ closure survives a restart: the reloaded view keeps the copy closed and hidden (AC-008) 78ms
+     ✓ patches an ad-hoc description and a Project Task by task_id alone (AC-005); unknown IDs fail TASK_NOT_FOUND (AC-004) 111ms
+     ✓ DONE on a Project Task by task_id alone behaves exactly like the Project-scoped update (AC-014) 88ms
+     ✓ linked delegation stays Project-only: an ad-hoc ID is TASK_NOT_FOUND for resolveAssignment and a linked assignment 38ms
+     ✓ works while the Projects migration is pending; Project operations still report it (AC-013) 88ms
+     ✓ a permanent run delete removes only that root's ad-hoc Tasks, from the view and from disk (AC-010)  315ms
+     ✓ a delete cleanup failure is logged and never thrown to the run delete 83ms
+       × the units' ad-hoc Tasks go with the Org; a Task another run assigned stays 130ms
+       × a unit's cleanup failure is logged and never fails the Org delete 195ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/projects/ad-hoc-tasks.test.ts > ad-hoc Tasks (no Project) > an Org delete removes its unit runs' ad-hoc Tasks (autobyteus-685 B-3) > the units' ad-hoc Tasks go with the Org; a Task another run assigned stays
+AssertionError: expected true to be false // Object.is equality
+ FAIL  tests/unit/projects/ad-hoc-tasks.test.ts > ad-hoc Tasks (no Project) > an Org delete removes its unit runs' ad-hoc Tasks (autobyteus-685 B-3) > a unit's cleanup failure is logged and never fails the Org delete
+AssertionError: expected "Mock" to be called with arguments: [ 'AD_HOC_TASK_DELETE_FAILED', …(1) ]
+      Tests  2 failed | 11 passed (13)

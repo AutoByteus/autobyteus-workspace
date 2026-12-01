@@ -286,6 +286,9 @@ class NodeServer {
   get baseUrl() { return `http://127.0.0.1:${this.port}`; }
   get memory() { return path.join(this.dataDir, "memory"); }
   async start(): Promise<void> {
+    // Never a server on the user's own data (the PM's rule after autobyteus-675; autobyteus-685): refuse a root under ~/.autobyteus.
+    const userData = path.join(os.homedir(), ".autobyteus");
+    if (!path.relative(userData, path.resolve(this.root)).startsWith("..")) throw new Error(`Refusing to start ${this.name} on data under ~/.autobyteus`);
     for (const dir of [this.dataDir, this.home, this.workspace]) await fsp.mkdir(dir, { recursive: true });
     const envFile = path.join(this.dataDir, ".env");
     if (!fs.existsSync(envFile)) {
@@ -2116,17 +2119,23 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const other = standaloneActor(alpha, ids.other, "alpha other root");
     const lead = teamActor(alpha, ids.team.teamRunId, ids.team.lead, "alpha team lead");
     const pad = (n: number) => String(n).padStart(2, "0");
-    /** One turn of many `send_message_to` calls (the scripted CLI's `CALL_TOOLS`, 30 ms apart so their order is the send order). */
+    /**
+     * One turn of many `send_message_to` calls (the scripted CLI's `CALL_TOOLS`), with no spacing: messages may share a
+     * millisecond. Nothing here relies on the send order; the expected order is the product's (autobyteus-685 A-2).
+     */
     const sendMany = async (actor: Actor, target: string, contents: string[]) => {
       const count = () => actor.conversation().then((conversation) => stringsOf(conversation).filter((value) => value.startsWith("CALLED_ALL:")).length);
       const before = await count();
-      await actor.send(`CALL_TOOLS:${JSON.stringify(contents.map((content, index) => ({ name: "send_message_to", arguments: { target_agent_run_id: target, content }, delayMs: index * 30 })))}`);
+      await actor.send(`CALL_TOOLS:${JSON.stringify(contents.map((content) => ({ name: "send_message_to", arguments: { target_agent_run_id: target, content } })))}`);
       await until(async () => (await count()) > before, `${actor.label} sent ${contents.length} messages`, 120_000);
       const results = stringsOf(await actor.conversation()).filter((value) => value.startsWith("CALLED_ALL:")).at(-1)!;
       const parsed = JSON.parse(results.slice("CALLED_ALL:".length)) as Rec[];
       expect(parsed.map((result) => toolResult(JSON.stringify(result)).accepted), `${actor.label}: every message accepted`).toEqual(contents.map(() => true));
     };
+    /** The product's one order (`participantMessageOrder`, autobyteus-565 § Paging Order): newest `createdAt` first, then message ID. */
     const order = (a: Rec, b: Rec) => (a.createdAt === b.createdAt ? String(a.messageId).localeCompare(String(b.messageId)) : String(b.createdAt).localeCompare(String(a.createdAt)));
+    /** How many messages share a `createdAt` with an earlier one: the ties the order's message-ID rule decides. */
+    const tiesIn = (rows: Rec[]) => rows.length - new Set(rows.map((row) => String(row.createdAt))).size;
     const logOf = async (node: NodeServer, relative: string) => (await fsp.readFile(path.join(node.dataDir, relative), "utf8")).split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec);
     const checkPages = (pages: MessagesPage[], label: string) => {
       const rows = pages.flatMap((page) => page.messages);
@@ -2150,7 +2159,9 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(ownRows.length, "the own list is the run's whole log").toBe(otherLog.length);
     expect(ownRows.map((row) => row.messageId).sort()).toEqual(otherLog.map((line) => line.messageId).sort());
     expect(ownPages.length, "more than one page").toBeGreaterThan(1);
-    expect(ownPages[0]!.messages.slice(0, 3).map((row) => row.content), "newest first").toEqual(["PAGE-55", "PAGE-54", "PAGE-53"]);
+    // Newest first by the node's own record of each message (its `createdAt` and ID), not the send order: messages of one
+    // turn can share a millisecond, and then the message ID decides (677 FU-004).
+    expect(ownRows.map((row) => row.messageId), "the pages are the log in the product's order").toEqual([...otherLog].sort(order).map((line) => line.messageId));
     // A live message while the next page loads: it is newer than the cursor, so the next page never repeats it.
     const firstPage = await teamTab(alpha, "agent", ids.other, ids.other);
     const cursor = { createdAt: firstPage.messages.at(-1)!.createdAt, messageId: firstPage.messages.at(-1)!.messageId };
@@ -2200,6 +2211,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(linkerPage.messages.map((row) => row.content)).toContain("OLD-LINKED");
     expect(linkerPage.counterparts, JSON.stringify(linkerPage.counterparts)).toContainEqual({ kind: "remote", agentRunId: r8, address: "/publisher", nodeName: LABEL.beta });
     record("RC-50", { ownPages: ownPages.map((page) => ({ size: page.messages.length, hasMore: page.hasMore })), ownLog: otherLog.length,
+      ownLogTies: tiesIn(otherLog), mateRowTies: tiesIn(mateRows),
       matePages: matePages.map((page) => ({ size: page.messages.length, hasMore: page.hasMore })), elderCounterparts: elderPage.counterparts,
       linkerCounterparts: linkerPage.counterparts, liveDuring: { nextPageSize: nextPage.messages.length } });
   }, 900_000);
@@ -2867,6 +2879,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const delegated = await calls(delegator, "delegate_task", { node: LABEL.beta, recipient_address: "/publisher", description: "Tree work. Marker TREE-PACKET." });
     expect(delegated, JSON.stringify(delegated)).toMatchObject({ delegated: true, target_kind: "agent" });
     const r9 = delegated.target_agent_run_id as string;
+    // RC-37 reads this delegator's remote run: recorded as soon as it exists, not only when every step below passed.
+    ids.treeRun = r9;
     await receives(composeOnBeta(r9), "TREE-PACKET");
     // A second remote run of the same delegator that stays quiet: RC-36 finds it shut down after the idle grace.
     const idle = await calls(delegator, "delegate_task", { node: LABEL.beta, recipient_address: "/publisher", description: "Idle work. Marker IDLE-PACKET." });
@@ -2941,7 +2955,6 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(finalSummary.status, "after Stop the run reads offline by its run ID (the observation ended)").toBe("offline");
     peerStatus.socket.close();
     opened.socket.close();
-    ids.treeRun = r9;
     record("RC-31", { r9, row, liveSeen, sent, ownerEntry, retried, whileHeld, afterInterrupt, stopped, finalSummary,
       peerRunFrameTypes: [...new Set(opened.frames.map((frame) => frame.type))] });
   }, 300_000);
@@ -3142,7 +3155,12 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   }, 420_000);
 
   it("RC-35 278 security, 461 SR-088, 591 AC-005: a registered peer that did not start the run is refused on every route (the agent stream snapshot and observation too, and the delegated-run state); naming an agent outside the run is refused; summaries omit runs the caller did not start", async () => {
-    const r9 = ids.treeRun as string;
+    // A run alpha started on beta, set up here: this case depends on no earlier case's state (677 FU-004, autobyteus-685 A-3).
+    const starter = await createStandalone(alpha, defs.delegator, "RC-35 delegator");
+    const started = await delegateRemote(starter, "Security work. Marker RC35-PACKET.");
+    expect(started, JSON.stringify(started)).toMatchObject({ delegated: true, node: LABEL.beta });
+    const r9 = started.target_agent_run_id as string;
+    await receives(composeOnBeta(r9), "RC35-PACKET");
     const gamma = new NodeServer("gamma", root, await getFreePort());
     try {
       await gamma.start();
@@ -3236,12 +3254,25 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const solo = standaloneActor(alpha, ids.solo, "alpha standalone delegator");
     const lead = teamActor(alpha, ids.team.teamRunId, ids.team.lead, "alpha team lead");
     const liveAtStart = await processLive(ids.r1);
+    // The remote Team's members at this case's start (diagnostics). The Team was last used by RC-33: when the cases between
+    // take longer than one grace period it is already idle-stopped here, and a message restores only the member it addresses
+    // (677 FU-004: RC-34 + RC-43 + RC-35 took 71 s under load). So the case wakes the coordinator first, then the checker.
+    const teamLiveAtStart = { coordinator: await processLive(ids.studio.coord), checker: await processLive(ids.studio.checker) };
+    const coordinatorOnBeta = teamActor(beta, ids.studio.teamRunId, ids.studio.coord, "beta studio coordinator");
+    expect(await calls(lead, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.studio.coord, content: "RC12-WAKE-COORDINATOR" })).toMatchObject({ accepted: true });
+    await receives(coordinatorOnBeta, "RC12-WAKE-COORDINATOR");
+    const launchesBeforeBusy = (await beta.launches()).length;
     // 247: a member with a running background task is not quiet, so the whole remote Team stays (all or nothing).
     const BUSY_SECONDS = 90;
     const busyFrom = Date.now();
     expect(await calls(lead, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.studio.checker,
       content: `BUSY-CHECKER BACKGROUND_STEP:${JSON.stringify({ seconds: BUSY_SECONDS, exitCode: 0 })}` })).toMatchObject({ accepted: true });
     await receives(teamActor(beta, ids.studio.teamRunId, ids.studio.checker, "beta studio checker"), "BUSY-CHECKER");
+    const busyLaunches = (await beta.launches()).slice(launchesBeforeBusy).filter((launch) => launch.cwd.includes(ids.studio.teamRunId) || launch.cwd.includes(ids.studio.checker))
+      .map((launch) => ({ member: launch.cwd.includes(ids.studio.checker) ? "checker" : "other", restored: launch.argv.includes("--conversation") }));
+    // The case's premise: both members run when the busy task starts.
+    const teamLiveAtBusy = { coordinator: await processLive(ids.studio.coord), checker: await processLive(ids.studio.checker) };
+    expect(teamLiveAtBusy, `both members of the remote Team run when the busy task starts ${JSON.stringify({ teamLiveAtStart, busyLaunches })}`).toEqual({ coordinator: true, checker: true });
     const startedWaiting = Date.now();
     await until(async () => !(await processLive(ids.r1)), "remote run shut down after the idle grace period", GRACE_MS + 120_000);
     const shutDownAfterMs = Date.now() - startedWaiting;
@@ -3254,7 +3285,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     // The remote Team: past one grace period, the busy checker holds every member, the idle coordinator included.
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, busyFrom + GRACE_MS + 15_000 - Date.now())));
     const heldAfterGrace = { coordinator: await processLive(ids.studio.coord), checker: await processLive(ids.studio.checker), atMs: Date.now() - busyFrom };
-    expect(heldAfterGrace, "a busy member holds the whole Team past the grace period").toMatchObject({ coordinator: true, checker: true });
+    expect(heldAfterGrace, `a busy member holds the whole Team past the grace period ${JSON.stringify({ teamLiveAtStart, busyLaunches })}`).toMatchObject({ coordinator: true, checker: true });
     // When the background task ends, every member is quiet: one grace period later the Team stops (its package kept).
     await until(async () => !(await processLive(ids.studio.coord)) && !(await processLive(ids.studio.checker)), "remote Team shut down after the idle grace period", BUSY_SECONDS * 1000 + GRACE_MS + 120_000);
     const teamShutDownAfterMs = Date.now() - busyFrom;
@@ -3274,7 +3305,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const teamRelaunches = (await beta.launches()).slice(teamLaunchesBefore).filter((launch) => launch.cwd.includes(ids.studio.coord));
     expect(teamRelaunches.filter((launch) => launch.argv.includes("--conversation")), "the coordinator restored with its conversation").toHaveLength(1);
     expect((await beta.launches()).slice(teamLaunchesBefore).filter((launch) => launch.cwd.includes(ids.studio.checker)), "only the addressed member restarts").toEqual([]);
-    record("RC-12", { liveAtStart, shutDownAfterMs, relaunch: relaunches[0], heldAfterGrace, teamShutDownAfterMs, studioListedWhenStopped: studioListed, unusedListed, teamRelaunch: teamRelaunches[0] });
+    record("RC-12", { liveAtStart, teamLiveAtStart, teamLiveAtBusy, busyLaunches, shutDownAfterMs, relaunch: relaunches[0], heldAfterGrace, teamShutDownAfterMs, studioListedWhenStopped: studioListed, unusedListed, teamRelaunch: teamRelaunches[0] });
   }, 480_000);
 
   it("RC-36 278 AC-805: after the idle grace a quiet remote run reads offline in alpha's view; a message from alpha's window restores it with its conversation", async () => {
@@ -3817,6 +3848,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   it("RC-37 278 AC-804: with beta stopped, the view shows its remote runs unreachable within the bound and the rest works; after beta returns, Retry reads them again", async () => {
     const delegatorId = ids.treeDelegator as string;
     const r9 = ids.treeRun as string;
+    // RC-37 reads RC-31's delegator and its remote run "Tree work. Marker TREE-PACKET." (named, so its absence is not an undefined id).
+    expect({ delegatorId, r9 }, "RC-37 needs RC-31's delegator and remote run; RC-31 did not create them").toEqual({ delegatorId: expect.any(String), r9: expect.any(String) });
     await beta.stop();
     let retried: Rec | null = null, whileDown: Rec | null = null, unreachableRow: Rec | null = null;
     let started = 0, unreachableAfterMs = 0, projectionError: unknown = null, ownConversation = false;

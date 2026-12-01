@@ -1,0 +1,8 @@
+# DEL-B02: the targeted server unit run (the areas Round B and the base's runtime-availability change reach), --maxWorkers=2
+### unit-targeted: pnpm -C autobyteus-server-ts exec vitest run tests/unit/projects tests/unit/agent-org-execution tests/unit/available-agent-runtimes tests/architecture --maxWorkers=2 --no-watch
+load at start: 11:29  up 9 days, 21:47, 9 users, load averages: 39.34 120.53 185.98
+waited for the load to fall below 40: 510 s
+ Test Files  65 passed (65)
+      Tests  501 passed (501)
+   Duration  90.30s (transform 6.12s, setup 1.52s, import 33.84s, tests 48.83s, environment 3ms)
+exit 0

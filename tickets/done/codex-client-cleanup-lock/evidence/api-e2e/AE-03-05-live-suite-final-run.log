@@ -1,0 +1,10 @@
+# AE-03/AE-04/AE-05 final run of the new live suite — commit 7d4e6d0af1 + uncommitted test file, dist built at 7d4e6d0af1 (source d42eee50cb), 2026-12-01T09:01:27Z
+# host aarch64, Node v22.23.5, codex-cli 0.171.0; CODEX_HOME throwaway with auth.json link; model gpt-6.1-terra (medium)
+$ env -i PATH HOME USER LOGNAME TMPDIR RUN_CODEX_E2E=1 CODEX_LOST_PROCESS_E2E_EVIDENCE_DIR=<dir> pnpm exec vitest run tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts --no-watch --reporter=verbose   (cwd autobyteus-server-ts)
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts > a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) > execve form (the default on this Node) > LP-01: after `kill -9` of the app-server, both runs answer again on a new app-server; the exit is logged (AC-007, REQ-005, AC-008) 18633ms
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts > a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) > wrapper form (the real codex.js spawning the native binary) > LP-02: the native app-server dies behind codex.js, then the wrapper alone dies: each time both runs answer again on a new app-server (AC-007, AC-008) 36490ms
+ ✓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts > a Codex app-server that dies under two runs in one folder (autobyteus-43, AC-007, AC-008) > an input in flight when the app-server dies (fault-injecting launch command) > LP-03: the app-server dies while B's input is unanswered: both runs answer again, B after a resume (REQ-005, AC-007, AC-008) 24385ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  138.49s (transform 137ms, setup 111ms, import 112ms, tests 137.31s, environment 0ms)
+exit=0

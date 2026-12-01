@@ -1,0 +1,5 @@
+start 10:05:51
+end 10:06:24 exit 0
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests | 2 skipped) 8635ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  8611ms
+      Tests  1 passed | 2 skipped (3)

@@ -1,0 +1,7 @@
+start 10:06:24
+end 10:07:02 exit 1
+     × §5.3 O0 … O9: an org the user starts delegates 24052ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/projects/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates
+AssertionError: dev_lead_4c3d sees: You received a message from the agent with sender address "/ceo_agent" and sender run id "ceo_agent_0975b6910af546f28a861ae5ab4815db".: expected false to be true // Object.is equality
+      Tests  1 failed | 2 skipped (3)

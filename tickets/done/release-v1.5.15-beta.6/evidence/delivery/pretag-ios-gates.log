@@ -1,0 +1,11 @@
+# iOS job's gates reproduced locally: ios-icon:check, then the bundled-demo gate (build workspace packages, then 'pnpm --dir autobyteus-web build:mobile-web --demo'); 2026-12-01T09:07:47Z; at e11a7373a2; env -i allowlist
+[ios-icon] AppIcon-ipad-83_5x83_5@2x.png: 167x167 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-1024.png: 1024x1024 matches (max 0, mean 0.000)
+[ios-icon] all 14 slots match the logo (on #1E3A8A).
+icon exit=0
+deps build exit=0
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 266 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/release-v1.5.15-beta.6/autobyteus-web/dist-mobile-demo/public
+# end 2026-12-01T09:08:26Z
