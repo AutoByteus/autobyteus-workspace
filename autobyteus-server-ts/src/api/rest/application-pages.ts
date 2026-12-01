@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { ApplicationPageDescriptor } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationPageTokens } from "../../application-platform/page-access/application-page-tokens.js";
 import type {
   ApplicationAssetRestContract,
@@ -16,12 +17,6 @@ const APPLICATION_PAGE_NOT_FOUND: RequestRefusal = {
   code: "APPLICATION_PAGE_NOT_FOUND",
   message: "This application page was not found.",
 };
-
-/** Where an application's page lives: its page path, and its entry file under it (both REST/WebSocket-base-relative). */
-export type ApplicationPageDescriptor = Readonly<{
-  pagePath: string;
-  entryAssetPath: string;
-}>;
 
 /**
  * The hook of every application page route: the path's page token must be the application's own, or the request is

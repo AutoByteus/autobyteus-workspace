@@ -90,6 +90,7 @@ import {
   APPLICATION_IFRAME_READY_EVENT,
   createApplicationHostBootstrapEnvelope,
   type ApplicationHostBootstrapEnvelope,
+  type ApplicationPageDescriptor,
   type ApplicationIframeReadySignal,
 } from '@autobyteus/application-sdk-contracts'
 import ApplicationIframeHost from '~/components/applications/ApplicationIframeHost.vue'
@@ -108,12 +109,6 @@ import { buildApplicationHostTransport } from '~/utils/application/applicationHo
 import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 
 const APPLICATION_IFRAME_READY_TIMEOUT_MS = 10_000
-
-/** Where the node serves this application's page (`GET /rest/applications/:id/page`); both paths are REST/WS-base-relative. */
-type ApplicationPageDescriptor = {
-  pagePath: string
-  entryAssetPath: string
-}
 
 const props = defineProps<{
   application: ApplicationDetailRecord | null
