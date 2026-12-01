@@ -70,3 +70,7 @@
 ## Audit Problem List (P-*)
 
 See requirements-doc.md once written; the list as reported to the founder on 2026-12-01 is in `audit-report.md`.
+
+## Coordination Notes
+
+- 2026-12-01, PM: v1.5.15-beta.6 is being cut from origin/personal; nothing is merged into origin/personal until the PM says the release is out. This ticket is in audit/design; no merge planned. Rebase on the new origin/personal before implementation.
