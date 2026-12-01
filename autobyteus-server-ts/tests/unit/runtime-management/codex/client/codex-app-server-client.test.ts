@@ -13,8 +13,9 @@ vi.mock("node:child_process", () => ({ spawn: spawnMock, spawnSync: spawnSyncMoc
 vi.mock("../../../../../src/utils/process-tree.js", () => processTree);
 
 /** `pid: null`: the spawn failed (Node leaves `pid` undefined). */
-const mockChildProcess = (pid: number | null = 4321) => {
-  const child = new EventEmitter() as EventEmitter & Record<string, unknown>;
+type MockChild = EventEmitter & Record<string, unknown> & { stdin: { write: ReturnType<typeof vi.fn>; end: ReturnType<typeof vi.fn> } };
+const mockChildProcess = (pid: number | null = 4321): MockChild => {
+  const child = new EventEmitter() as MockChild;
   child.pid = pid ?? undefined;
   child.stdin = { write: vi.fn(), end: vi.fn() };
   child.stdout = new EventEmitter();

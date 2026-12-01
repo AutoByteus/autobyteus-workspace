@@ -44,14 +44,15 @@ const refusal = "Codex's previous app-server for '/ws' (pid 101) did not exit af
   + "AutoByteus will try again on the next message; if this keeps happening, restart the AutoByteus server.";
 
 describe("CodexAppServerClientManager", () => {
-  let warn: ReturnType<typeof vi.spyOn>;
-  let error: ReturnType<typeof vi.spyOn>;
+  type ConsoleSpy = { mock: { calls: unknown[][] } };
+  let warn: ConsoleSpy;
+  let error: ConsoleSpy;
   beforeEach(() => {
     warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     error = vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
   afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
-  const logged = (spy: ReturnType<typeof vi.spyOn>) => spy.mock.calls.map((call) => String(call[0]));
+  const logged = (spy: ConsoleSpy) => spy.mock.calls.map((call) => String(call[0]));
 
   it("reuses one refcounted client per canonical cwd", async () => {
     const { clients, manager } = setup();
@@ -149,7 +150,7 @@ describe("CodexAppServerClientManager", () => {
 
   it("AC-004: a startup that never settles does not block the folder once its process is ended", async () => {
     const { clients, manager } = setup((client, index) => {
-      if (index === 0) client.start.mockImplementation(() => new Promise<void>(() => {}));
+      if (index === 0) client.start.mockImplementation(() => new Promise<undefined>(() => {}));
     });
     const a = manager.beginAcquire("/ws");
     void a.acquire().catch(() => undefined);
