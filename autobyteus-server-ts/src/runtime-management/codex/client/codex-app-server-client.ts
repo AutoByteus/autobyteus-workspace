@@ -134,7 +134,6 @@ export class CodexAppServerClient {
     });
     child.on("close", (code, signal) => {
       spawned.stdioClosed = true;
-      if (this.process !== child) return;
       this.process = null;
       const error = this.closed ? null : new Error(`Codex app server process closed unexpectedly (${code ?? signal}).`);
       this.closed = true;

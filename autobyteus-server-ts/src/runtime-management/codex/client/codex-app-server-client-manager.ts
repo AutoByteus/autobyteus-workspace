@@ -76,7 +76,7 @@ export class CodexAppServerClientManager {
   private retire(generation: Generation): void {
     if (generation.retired) return;
     generation.retired = true;
-    if (this.slots.get(generation.key) === generation) this.slots.delete(generation.key);
+    this.slots.delete(generation.key); // a generation is its folder's slot from creation until this, its one retirement
     if (generation.client) this.retiring.add(generation);
   }
 
