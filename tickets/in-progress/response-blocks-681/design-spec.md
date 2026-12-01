@@ -91,6 +91,12 @@
   - a standalone run opened mid-turn;
   - rendered desktop and phone screenshots, before on the base and after.
 - The investigation's replay file stays **uncommitted** (it reads `/tmp`). Its method and results are in the ticket.
+- **Server isolation for every built-server step (PM's warning from autobyteus-675, until autobyteus-623 fixes TESTING.md).**
+  - Start every server of an E2E, live or probe run under `env -i` with an explicit allowlist.
+  - Never inherit `DATABASE_URL`, `ENABLE_*` or `*_API_KEY`. Unsetting the `AUTOBYTEUS_*` roots alone is not enough.
+  - Refuse to start a server whose database or data root is under `~/.autobyteus`.
+  - Why: in 675, an inherited `DATABASE_URL` let `prisma migrate deploy` reach the founder's live `production.db`.
+  - The investigation's `capture.mjs` already builds its environment from an allowlist with a temporary database and data root. Its `HOME` is the real one only for the signed-in Claude CLI.
 
 ### Walks
 
