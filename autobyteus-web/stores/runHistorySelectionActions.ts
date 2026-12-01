@@ -12,6 +12,7 @@ import { useAgentRunConfigStore } from '~/stores/agentRunConfigStore';
 import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { openTeamRun, reopenTeamRunAfterStreamLoss } from '~/services/runOpen/teamRunOpenCoordinator';
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import type { TeamMemberInspectionResult } from '~/services/runOpen/teamMemberInspectionCoordinator';
 import {
@@ -101,6 +102,15 @@ export const openTeamMemberRunFromHistory = async (
   const stopWatching = watch(intent.isCurrent, (current) => {
     if (!current) { store.openingRun = false; clearOwned(); }
   }, { flush: 'sync' });
+  // The Team was mounted by another caller meanwhile (the history sync, autobyteus-685 C-1): continue once on it, as the
+  // mounted path does, under the same intent.
+  const continueOnMounted = async (): Promise<WorkspaceSelectionOutcome> => {
+    if (!intent.isCurrent()) return { disposition: 'superseded' };
+    clearOwned();
+    const result = await store.inspectTeamMember(teamRunId, agentRunId, { selectionIntent: intent, selectionMode: options.selectionMode });
+    if (result.disposition === 'rejected') throw new Error(result.message);
+    return result;
+  };
   const openOnce = () => {
     const open = useAgentTeamRunStore().isTeamStreamReopenRequired(teamRunId)
       ? reopenTeamRunAfterStreamLoss : openTeamRun;
@@ -120,16 +130,22 @@ export const openTeamMemberRunFromHistory = async (
       },
     });
   };
+  const openOrContinue = async (): Promise<WorkspaceSelectionOutcome> => {
+    try { return await openOnce(); } catch (error) {
+      if (error instanceof TeamMountedElsewhereError) return continueOnMounted();
+      throw error;
+    }
+  };
   try {
     try {
-      return await openOnce();
+      return await openOrContinue();
     } catch (error) {
       // The Team's recovery committed meanwhile (feedback `retry`): once it ends, one retry on the context it committed,
       // still under this intent. An exhausted recovery or 30 s without an end shows today's message (autobyteus-654 H2).
       if (getTeamStreamRecoverySelectionFeedback(error) !== 'retry' || !intent.isCurrent()) throw error;
       if (await whenTeamRecoveryEnds(teamRunId) !== 'ended') throw error;
       if (!intent.isCurrent()) return { disposition: 'superseded' };
-      return await openOnce();
+      return await openOrContinue();
     }
   } catch (error) {
     if (!intent.isCurrent()) return { disposition: 'superseded' };

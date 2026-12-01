@@ -1,7 +1,7 @@
 <template>
-  <form class="border-y border-slate-200 bg-slate-50 px-5 py-3.5" data-testid="add-node-panel" @submit.prevent="submit">
-    <div class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] md:items-start">
-      <div>
+  <form class="anp-form border-y border-slate-200 bg-slate-50 px-5 py-3.5" data-testid="add-node-panel" @submit.prevent="submit">
+    <div class="anp-grid" data-testid="add-node-grid">
+      <div class="anp-address">
         <input
           v-model="draft.address"
           type="text"
@@ -14,7 +14,7 @@
         >
         <p v-if="errors.address" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-address-error">{{ errors.address }}</p>
       </div>
-      <div>
+      <div class="anp-name">
         <input
           v-model="draft.name"
           type="text"
@@ -28,6 +28,7 @@
         <p v-if="errors.name" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-name-error">{{ errors.name }}</p>
       </div>
       <NodeCollaborationSwitch
+        class="anp-collab"
         tall
         :model-value="draft.collaborate"
         :label="t(k('add.collaborate'))"
@@ -38,7 +39,7 @@
       />
       <button
         type="submit"
-        class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-50"
+        class="anp-submit inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:opacity-50"
         :disabled="busy"
         data-testid="add-node-submit"
       >
@@ -51,6 +52,25 @@
     <p v-if="duplicate" class="mt-3 flex items-center gap-2 text-sm text-blue-700" role="status" data-testid="add-node-duplicate"><NodeNoticeIcon tone="info" />{{ t(k('add.duplicate'), { name: duplicate }) }}</p>
   </form>
 </template>
+
+<style scoped>
+/* The form wraps by its own width, not the window's (autobyteus-685 C-2, 654 FU-005), as the node rows do by the Nodes
+   card's: below 48rem the address and the name each take the whole width, then the switch and Add node share a line;
+   from 48rem one line (address 2 : name 1, then the switch and the button). 48rem keeps both inputs readable with the
+   widest labels, Chinese at Extra Large (the measured widths are in the ticket's evidence, NP-C2). */
+.anp-form { container-type: inline-size; }
+.anp-grid { display: grid; gap: 0.75rem; align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'address address' 'name name' 'collab submit'; }
+.anp-address { grid-area: address; }
+.anp-name { grid-area: name; }
+.anp-collab { grid-area: collab; justify-self: start; }
+.anp-submit { grid-area: submit; justify-self: end; }
+@container (min-width: 48rem) {
+  .anp-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto; grid-template-areas: 'address name collab submit'; align-items: start; }
+  .anp-collab, .anp-submit { justify-self: stretch; }
+}
+</style>
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'

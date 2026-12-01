@@ -523,10 +523,26 @@ try {
   });
   await runCase('PT-E2E-008', 'Failed Refresh retains prior success and persistent actionable error, then retry; no-match and empty are distinct', async obs => {
     const idsBefore = await page.locator('div[data-testid^=project-task-row-]').evaluateAll(es => es.map(e => e.dataset.testid));
-    const handler = async route => { if (route.request().postDataJSON().query?.includes('projectTasks(')) await route.fulfill({ status: 503, body: 'backend temporarily unavailable' }); else await route.continue(); };
-    await page.route('**/graphql', handler); try { await refresh().click(); await page.getByTestId('project-tasks-error').waitFor(); } finally { await page.unroute('**/graphql', handler); }
-    assert(JSON.stringify(await page.locator('div[data-testid^=project-task-row-]').evaluateAll(es => es.map(e => e.dataset.testid))) === JSON.stringify(idsBefore), 'Last successful rows retained');
-    await sleep(3200); assert(await page.getByTestId('project-tasks-error').isVisible(), 'Error does not auto-dismiss');
+    // DEC-C1 (autobyteus-685 C-3, 654 FU-002): any successful read of the Task list clears the error, from any trigger. So every
+    // Task read fails through the whole persistence window, and the background re-reads in it (a `/ws/projects` reconnect's
+    // `connected`, the change feed) are counted; the failing route goes only before "Try again".
+    let windowReads = null; let inFlight = 0;
+    const handler = async route => {
+      if (!route.request().postDataJSON().query?.includes('projectTasks(')) { await route.continue(); return; }
+      if (windowReads !== null) windowReads += 1;
+      inFlight += 1;
+      try { await route.fulfill({ status: 503, body: 'backend temporarily unavailable' }); } finally { inFlight -= 1; }
+    };
+    await page.route('**/graphql', handler);
+    try {
+      await refresh().click(); await page.getByTestId('project-tasks-error').waitFor();
+      assert(JSON.stringify(await page.locator('div[data-testid^=project-task-row-]').evaluateAll(es => es.map(e => e.dataset.testid))) === JSON.stringify(idsBefore), 'Last successful rows retained');
+      windowReads = 0; await sleep(3200);
+      // Judged once no Task read is in flight, so the count is final (since SR-008 a read in flight no longer hides the error).
+      await waitFor('no Task read in flight', async () => inFlight === 0); await sleep(300);
+      obs.backgroundTaskReadsInWindow = windowReads;
+      assert(await page.getByTestId('project-tasks-error').isVisible(), `The error stays while every Task read fails (${windowReads} background reads in the window)`);
+    } finally { await page.unroute('**/graphql', handler); }
     await page.getByTestId('project-tasks-error').getByRole('button', { name: 'Try again' }).click(); await waitFor('Error clears after actual success', async () => await page.getByTestId('project-tasks-error').count() === 0);
     await search().fill('no such match'); await page.getByTestId('project-tasks-no-match').waitFor(); await page.getByTestId('project-tasks-clear-search').click(); await row(task.taskId).waitFor(); obs.retainedRows = idsBefore;
   });

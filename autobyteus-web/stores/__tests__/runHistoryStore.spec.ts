@@ -1073,6 +1073,26 @@ describe('runHistoryStore', () => {
     expect(agentTeamRunStoreMock.connectToTeamStream).toHaveBeenCalledWith('team-live-1');
   });
 
+  it('a Team another open mounted while the sync loaded it is left to that open: no warning, nothing added (autobyteus-685 C-1)', async () => {
+    queryMock.mockResolvedValue({ data: { listWorkspaceRunHistory: [buildWorkspaceHistoryGroup({ workspaceRootPath: '/ws/a', workspaceName: 'a', agents: [],
+      teamRuns: [{ teamRunId: 'team-live-1', teamDefinitionId: 'team-def-1', teamDefinitionName: 'Team Alpha', workspaceRootPath: '/ws/a', summary: 'Live team task',
+        lastActivityAt: new Date().toISOString(), lastKnownStatus: 'ACTIVE', deleteLifecycle: 'READY', isActive: true,
+        members: [{ memberAddress: '/super_agent', displayName: 'Super Agent', agentRunId: 'member-run-live-1', workspaceRootPath: '/ws/a' }] }] })] }, errors: [] });
+    const load = hydrateLiveTeamRunContextMock.getMockImplementation()!;
+    hydrateLiveTeamRunContextMock.mockImplementation(async (input: { teamRunId: string }) => {
+      const hydrated = await load(input);
+      // A member tap's open mounted the Team while the sync loaded it.
+      teamContextsStoreMock.teams.set(input.teamRunId, hydrated.hydratedContext);
+      return hydrated;
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await useRunHistoryStore().fetchTree();
+    expect(hydrateLiveTeamRunContextMock).toHaveBeenCalledWith(expect.objectContaining({ teamRunId: 'team-live-1', selectRun: false }));
+    expect(warn.mock.calls.filter(([text]) => String(text).includes('Failed to hydrate active team run'))).toEqual([]);
+    expect(teamContextsStoreMock.addTeamContext).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('fetchWorkspaceHistory does not reconcile unrelated active contexts outside the scoped workspace', async () => {
     queryMock.mockImplementation(async ({ query, variables }: { query: string; variables: Record<string, unknown> }) => {
       expect(query).toBe('GetWorkspaceRunHistory');

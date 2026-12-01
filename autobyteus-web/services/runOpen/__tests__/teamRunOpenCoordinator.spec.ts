@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { openTeamRun, reopenTeamRunAfterStreamLoss } from '~/services/runOpen/teamRunOpenCoordinator'
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
 import {
   buildTestTeamContext,
   testAgentNode,
@@ -128,6 +129,39 @@ describe('openTeamRun current exact execution identity', () => {
 
     expect(hydrateLiveTeamRunContextMock).not.toHaveBeenCalled()
     expect(addTeamContextMock).not.toHaveBeenCalled()
+  })
+
+  describe('a Team mounted by another caller is a typed outcome at both race points (autobyteus-685 C-1)', () => {
+    const open = () => openTeamRun({ teamRunId: ROOT, agentRunId: 'run-b', resolveWorkspaceMetadataByRootPath: vi.fn(), ensureWorkspaceByRootPath: vi.fn() })
+
+    it('at the start: TeamMountedElsewhereError, nothing loaded', async () => {
+      getTeamContextByIdMock.mockReturnValue(makeTeam())
+      const error = await open().catch((cause: unknown) => cause)
+      expect(error).toBeInstanceOf(TeamMountedElsewhereError)
+      expect(error).toMatchObject({ code: 'TEAM_MOUNTED_ELSEWHERE', teamRunId: ROOT, when: 'at_start' })
+      expect(hydrateLiveTeamRunContextMock).not.toHaveBeenCalled()
+    })
+
+    it('while it loaded (the history sync mounted it): TeamMountedElsewhereError; its own load is discarded, nothing selected', async () => {
+      const mounted = makeTeam()
+      getTeamContextByIdMock.mockReturnValueOnce(null).mockReturnValue(mounted)
+      hydrateLiveTeamRunContextMock.mockResolvedValue(hydration(makeTeam({ focus: 'run-b' })))
+      const error = await open().catch((cause: unknown) => cause)
+      expect(error).toBeInstanceOf(TeamMountedElsewhereError)
+      expect(error).toMatchObject({ teamRunId: ROOT, when: 'while_loading' })
+      expect(commitTeamRunHydrationMock).not.toHaveBeenCalled()
+      expect(addTeamContextMock).not.toHaveBeenCalled()
+      expect(selectRunMock).not.toHaveBeenCalled()
+      expect(connectToTeamStreamMock).not.toHaveBeenCalled()
+    })
+
+    it('a superseded intent still returns superseded, even when the Team was mounted meanwhile', async () => {
+      let current = true
+      getTeamContextByIdMock.mockReturnValueOnce(null).mockReturnValue(makeTeam())
+      hydrateLiveTeamRunContextMock.mockImplementation(async () => { current = false; return hydration(makeTeam({ focus: 'run-b' })) })
+      await expect(openTeamRun({ teamRunId: ROOT, agentRunId: 'run-b', selectionIntent: { isCurrent: () => current } as never,
+        resolveWorkspaceMetadataByRootPath: vi.fn(), ensureWorkspaceByRootPath: vi.fn() })).resolves.toEqual({ disposition: 'superseded' })
+    })
   })
 
   it('adds a fresh current Team projection and performs desktop selection cleanup', async () => {
