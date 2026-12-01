@@ -1,0 +1,25 @@
+# IMP-06 autobyteus-688 Part A: fresh-start build (TESTING.md: the root package.json changed)
+# commit: ede51d31d4, cloned with git clone --no-local into a new folder
+# environment: macOS 26.5.2 arm64, node v22.23.1; env -i; one heavy run at a time
+# date: 2026-12-01T12:28:19Z
+## clone and checkout: exit 0
+## pnpm install --frozen-lockfile: exit 0
+## autobyteus-web: pnpm build:electron:mac -- --arm64 (NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=... CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace): exit 0
+   [guard:web-boundary] Passed.
+   [guard:localization-boundary] Passed.
+   [typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 38.6s
+   [typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.7s
+   [typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+   [typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 22.4s
+   [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+   [typecheck] PASS
+     • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg
+     • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.zip
+     • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg.blockmap
+     '/private/tmp/688/fresh-clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg.blockmap',
+     '/private/tmp/688/fresh-clone/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg',
+## Verify bundled Prisma ARM64 engine target: exit 0
+## Verify packaged terminal runtime ARM64 (resources and the packaged app): exit 0
+## not tested: signing and notarization (the runner's secrets), the x64 and Windows/Linux jobs (other machines); the Android job reads no changed input (Gradle alone); the server Docker job's inputs are unchanged apart from the root script
+## done 2026-12-01T12:36:34Z
+## the clone was removed after the run

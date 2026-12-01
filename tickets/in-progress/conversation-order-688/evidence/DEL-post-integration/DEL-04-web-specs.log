@@ -1,0 +1,20 @@
+# DEL-post-integration 4: web specs on the merged state — the 688 specs, their neighbours, the specs the base changed, the phone case-ID guard
+# commit: eeaab8671b
+# date: 2026-12-01T13:57:19Z  load: 47.77 38.53 47.99
+stderr | services/agentStreaming/__tests__/TeamStreamingService.spec.ts > TeamStreamingService current AgentRun event dispatch > acts on the first rejected gap effect once and cannot revive the failed instance
+Rejected invalid Team WebSocket message: Error: TEAM_STREAM_SNAPSHOT_BASE_MISMATCH: Expected 7, received 8.
+Agent WebSocket error: Error: socket failed
+Rejected invalid Team WebSocket message: Error: Team CONNECTED message is invalid during 'awaiting_snapshot'.
+Error sending user input: MessageNotDeliveredError: The stream closed before the node answered message 'client_2c1beb74-77f3-43be-940f-cb1e11f09536'.
+Error sending user input: MessageNotDeliveredError: The agent stream for run 'run-1' was not ready within 10000 ms.
+Error sending user input: MessageNotDeliveredError: The message 'client_918ce5d9-2067-4318-8949-65b4dfc9b01f' was not in the stream's snapshot after the connection was lost.
+Error sending user input: MessageNotDeliveredError: The message 'client_81554ee2-6ac5-4f26-a775-68d3ba71f77e' was not in the stream's snapshot after the connection was lost.
+Error sending user input: MessageNotDeliveredError: The stream closed before the node answered message 'client_873eae38-63e3-460c-9af6-bf06752442e6'.
+Error sending user input: MessageNotDeliveredError: The agent stream for run 'run-1' was not ready within 10000 ms.
+Error sending user input: MessageNotDeliveredError: The agent stream for run 'run-1' was not ready within 10000 ms.
+Error sending user input: MessageNotDeliveredError: The message 'client_fbb2df8f-0a86-4113-908c-258ed8e3517c' was not in the stream's snapshot after the connection was lost.
+stderr | stores/__tests__/delegatedRunsStore.spec.ts > delegatedRunsStore > a failed open is kept as the run's error, and selecting the row again retries
+[delegatedRuns] Could not open delegated run 'agent:child-run'. Error: projection unavailable
+ Test Files  65 passed (65)
+      Tests  676 passed (676)
+## exit: 0

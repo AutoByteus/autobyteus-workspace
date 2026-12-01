@@ -1,0 +1,100 @@
+{
+  "startedAt": "2026-12-01T12:26:22.347Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 54222,
+      "nodeId": "srv_QNIoCiw67O_tCgGIyZ_132uUvwEmH70_",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 54221,
+      "nodeId": "srv_oKiBIso11kVlh3ZZKQcNMpDfR1sVAcM-",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_3f1dd795b77d4e89ba7033aa57b2d508",
+    "writerRun": "release_notes_writer_c4da6425fc714b01ac95ebdc5c7c6073",
+    "squadRun": "docs_review_team_102d6a3f47e4427c8987c164b1552fc2",
+    "reviewer": "release_notes_writer_1dc05358c8af4a6796e5363bfd8a1776",
+    "memberDelegated": "fact_checker_f04b6eee5c3943028619e0d76e5f5860",
+    "remoteAgentRun": "publisher_623c3b654c9c4d809eb735b716287084",
+    "remoteTeamRun": "studio_team_904f853e7d3d4dbeae6a1db54d4f7fbf",
+    "plain": [
+      "fact_checker_263beb0c115042b1a90d6d3006692088",
+      "fact_checker_2615617c6746453bbfc137e6c2226306",
+      "fact_checker_9eec486d3ed943488707f38e07a90342"
+    ],
+    "org": "delivery_org_a2e20357f5b049f8837e2cbf14f80c70",
+    "orgPlanner": "release_notes_writer_4b8b74a51fb1415eb085b4b10ebf59a0",
+    "reviewOrg": "review_org_f0f281a5d025491e893453e308a68422",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_7e4c83ff31b84b75a29865aa8ca63def",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_de950bf5dc8a4488bdb4a8934af0ac99",
+    "deliveryLead": "fact_checker_bfcef80ad27e4d08bf06890abafb1b9b",
+    "deliveryMate": "release_notes_writer_124a4f95e2e7463a8f0b9b714fccc7a3",
+    "leadDelegated": "changelog_helper_e672d6d2775949b6a587f6b85f58599f",
+    "approver": "approver_f70842a56bd0434d9a19978dc5bc0274",
+    "taskA": "launch-b9971a-1",
+    "taskB": "launch-b9971a-2"
+  },
+  "cases": {
+    "MSP-688-1": {
+      "result": "Pass",
+      "seconds": 34,
+      "teamRunId": "delivery_team_3d14c880b65e481baf7887bad3d36489",
+      "lead": "fact_checker_aa6c1d277a024f408af3ab773e760323",
+      "storedHasEarlier": true,
+      "storedHoldsReading": false,
+      "rowCount": 35,
+      "summaryRow": 33,
+      "tail": [
+        {
+          "speaker": "agent",
+          "toolCards": 4,
+          "text": "L lead lead send_message_to · → /release_notes_writer get_project_task · autobyteus-609 run_command · ls -la docs view_file · docs/notes-609.md AGENT_TOOL_STEPS"
+        },
+        {
+          "speaker": "user",
+          "toolCards": 0,
+          "text": "You You PLAIN SUMMARY-cff34e wrap up."
+        },
+        {
+          "speaker": "agent",
+          "toolCards": 0,
+          "text": "L lead lead OK"
+        }
+      ]
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-688-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-01T12:27:30.621Z"
+}

@@ -1,0 +1,7 @@
+# DEL-D04: the demo build (the authority for the phone demo's operations; D1 changes a GraphQL query and the generated types)
+
+### demo-build: pnpm -C autobyteus-web build:mobile-web --demo
+load at start: 15:38  up 10 days,  1:55, 9 users, load averages: 29.50 34.03 39.98
+waited for the load to fall below 40: 0 s
+The demo answers all 266 compiled operations (handled or listed as unreachable).
+exit 0

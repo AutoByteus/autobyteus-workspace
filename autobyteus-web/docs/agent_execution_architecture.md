@@ -1077,8 +1077,10 @@ live member load never makes a block of one tool call: see
 
 The Event Monitor is a recent operational view rather than a complete run
 archive. The backend projection keeps the existing GraphQL bundle shape, but
-`LocalMemoryRunViewProjectionProvider` reads only `raw_traces_active.jsonl`,
-normalizes the complete active-file lifecycle, and then applies
+`LocalMemoryRunViewProjectionProvider` reads the run's chat traces: its
+runtime-switch segments and then `raw_traces_active.jsonl`
+(`memory-file-store.ts` `readChatRawTraces`; compaction segments are not
+read). It normalizes their complete lifecycle, and then applies
 `RECENT_RUN_PROJECTION_EVENT_LIMIT` (`100`) before building conversation and
 Activity projections. Selection must happen after lifecycle reconstruction;
 raw-record tail slicing can separate related tool-call and result evidence.
@@ -1100,6 +1102,12 @@ current latest 100 plus at most 50 immediately preceding canonical events, and
 each opaque-cursor continuation prepends at most 50 more. Standalone and
 team-member queries use a dedicated central-only typed projection; raw tool
 results, logs, Activity detail, and generic payload objects are not transported.
+A platform notice (a delegation's "New task", a background-task notice) is a
+central visual of its own: its sender, content and message ID travel
+(`EventMonitorNoticeVisual`), and the browse feed draws it as the same notice
+row as the latest feed, labelled by the same sender rule, so a delegated run
+whose first turn is on an earlier page still shows its "New task" there
+(autobyteus-685 D1).
 Cursors are bound to the authorized subject and active-trace generation, remain
 valid across ordinary appends, and expire on rewrite or compaction instead of
 falling back to an archive.

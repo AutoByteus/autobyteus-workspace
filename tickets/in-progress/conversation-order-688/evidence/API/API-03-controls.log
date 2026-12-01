@@ -1,0 +1,9 @@
+# control 1: native receiver, builder with the base origin name (dist rebuilt): MS-E2E-005
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests | 4 skipped) 3671ms
+     ✓ MS-E2E-005: a direct message between two standalone runs is stored with its sender and read back as from that agent (688 F-1)  764ms
+      Tests  1 passed | 4 skipped (5)
+# control 2: AGY receiver, builder with the base origin name (dist rebuilt): MS-E2E-005
+ ✓ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests | 4 skipped) 3583ms
+     ✓ MS-E2E-005: a direct message between two standalone runs is stored with its sender and read back as from that agent (688 F-1)  838ms
+      Tests  1 passed | 4 skipped (5)
+# both pass: on one node a standalone-to-standalone send_message_to goes through CrossRunMessageDelivery (inter_agent_delivery before 688 too), not buildDirectAgentRunInputMessage. Source restored (git status clean for src) and dist rebuilt from it (build-restore2 exit 0).

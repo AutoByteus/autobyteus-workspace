@@ -23,3 +23,93 @@ Not run, with the reason:
 - the server unit, integration and web suites, the guards, the demo and the builds: no product code, no GraphQL document, no shared foundation changed (TESTING.md "Rerun by impact");
 - the fresh-start build: no build input changed;
 - Round B: not delivered here.
+
+---
+
+# Delivery evidence — Round B, round DR-002
+
+Checks the Delivery Engineer ran for Round B on `f5806d302b`: the ticket commit `fc1295007e` (implementation `e470f42603`, handoff `5ea653f641`, API/E2E's validation commit) with `origin/personal` `373d9e42cd` merged in (40 commits: Round A's merge, autobyteus-684, autobyteus-43 and the v1.5.15-beta.6 release; no conflict, no file in common with Round B), in a **separate delivery worktree** (`followups-685-delivery-b`), because the ticket's own worktree is shared with Round C's implementer. macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round B evidence is in `../api-e2e/` (`API-B01` to `API-B05`), the implementation's in `../implementation/` (`IMP-B1-00` to `IMP-B4-02`).
+
+The PM's machine-load rule (one heavy run at a time, `--maxWorkers=2`, wait while the 1-minute load is 40 or more) arrived while the first chain ran. `DEL-B01` ran before it (the two typechecks; nothing heavy was running beside them); the first chain's unit stage was stopped as it started, and `DEL-B02` to `DEL-B04` ran after it, each log recording the load at its start and the seconds it waited.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-B01-typechecks.log` | both typechecks after the merge (TESTING.md "Rerun by impact" step 5) | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | at baseline: `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`; `85 in 35 files (baseline 85 in 35 files)`; `exit 0` |
+| `DEL-B02-unit-targeted.log` | the unit areas Round B and the base's runtime-availability change reach, plus the architecture tests (they read source by path) | `vitest run tests/unit/projects tests/unit/agent-org-execution tests/unit/available-agent-runtimes tests/architecture --maxWorkers=2` | `Test Files 65 passed (65)`, `Tests 501 passed (501)` |
+| `DEL-B03-org-five-journeys.log` | Round B's core proof on the merged tree: the five Org-root journeys (in-process server from `src`, scripted AGY CLI) | `vitest run` the five files, `RUN_AGY_FAILURE_E2E=1`, `--maxWorkers=2` | `Test Files 5 passed (5)`, `Tests 22 passed \| 2 skipped (24)` (the file's own skips, as API/E2E's), 1615 s |
+| `DEL-B04-fresh-start.log` | the fresh-start check, because Round B changes `autobyteus-server-ts/typecheck-baseline.json`, a build input in TESTING.md's list | a fresh `git clone --no-local` of `f5806d302b`; `pnpm install --frozen-lockfile`; server `typecheck`; server `build`; web `typecheck` | all `exit 0`; typechecks at baseline (969 in 298, 85 in 35). The desktop packaging is not part of it (see below) |
+
+What delivery opened itself (not only the report's summary):
+
+- **AC-B3** (`../api-e2e/API-B03-org-delete/`): with the fix reverted, "Agent Org root" `Error: Timed out waiting for own ad-hoc Tasks deleted` (the Agent and Team roots pass) and the unit spec `2 failed` (`the units' ad-hoc Tasks go with the Org…`, `a unit's cleanup failure is logged and never fails the Org delete`); with the fix `13 passed` and the journey passes.
+- **AC-B4** (`../api-e2e/API-B02-section-5-3/`): §5.3 passes with the receiver check; wrong receiver `qa_… sees: … expected false`; O2 sending nothing: the **old** check passes, the **new** fails (`dev_lead_… sees … expected false`); O5 expecting the Org as the delegating run `expected { kind: 'agent' } to deeply equal { kind: 'agent_org' }`.
+- **AC-B2** (`../api-e2e/API-B04-live-claude/`): `22 passed` with the vault and the gate; `1 passed / 21 skipped` without a vault or without the gate; `21 failed` with a fake key and with a vault lacking the Anthropic key; `home-claude-check.txt`: no `~/.claude/projects` folder added in any run, and the CLIs' own folders under the throwaway config.
+- **AC-B1 and AC-B5**: the five files 22 passed, 2 skipped; `git diff --stat f28a43f145 fc1295007e -- . ':!tickets'` lists 11 files, the only product file `agent-org-run-service.ts` (+8 −3), plus the new `tests/helpers/live-claude-home.ts`, the four Org journey files, the unit spec, the three live suites and the baseline number (41 to 39). No project rule file is among them.
+- **The trace notes** (`../implementation/IMP-B1-00-trace-notes.md`): each journey's first divergence, the Collaboration Model section that judges it, and §5.3's step-by-step coverage map.
+
+Not run, with the reason:
+
+- the three live Claude suites on the merged tree (the base changed Codex runtime code only; API/E2E ran them with the isolation proof, and a run costs real tokens);
+- the whole server unit, integration and web suites (Round B changes no web code and one service; the typechecks cover the merge);
+- the desktop packaging of the fresh-start build (`build:electron:mac`), signing and the other operating systems: the change touches no web, Electron, Prisma or packaging input; the release runners cover the rest;
+- the two-server remote files (Round A's);
+- Rounds C and D.
+
+---
+
+# Delivery evidence — Round C, round DR-003
+
+Checks the Delivery Engineer ran for Round C on the delivery branch: the ticket branch up to `7655314faf` (code `1e65bd1989`, handoff `700ed967d8`, DEC-C2 `dcc2d33854`), API/E2E's report commit applied as `bc9e6fa451` (the ticket branch's `3a90f79594`, `tickets/` files only), and `origin/personal` `aa6427ed70` merged in (Round B's merge and record; no conflict, no file in common with Round C), in a **separate delivery worktree** (`followups-685-delivery-c`). Round D1's code (`da270178b0`) and handoff (`3fabaf9827`) sit between those commits on the ticket branch and are **not** part of this delivery. macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round C evidence is in `../api-e2e/` (`API-C01` to `API-C06`), the implementation's in `../implementation/` (`IMP-C1-01` to `IMP-C4-01`).
+
+Under the PM's machine-load rule every heavy run started at a 1-minute load below 40, one at a time, `--maxWorkers=2`; each log records the load at its start and the seconds it waited.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-C01-typecheck-guards.log` | the web typecheck after the merge, and the web guards and the localization literal audit (the add-node band is a component) | `pnpm -C autobyteus-web typecheck`; `guard:web-boundary`; `guard:localization-boundary`; `audit:localization-literals` | at baseline: `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`; `Passed`; `Passed`; `Passed with zero unresolved findings` |
+| `DEL-C02-web-whole-summary.log` | the whole web suite on the merged tree (the full log is not kept); it holds the seven Round C spec files and `AddNodePanel.spec.ts` | `pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2` | `Test Files 836 passed (836)`, `Tests 6515 passed \| 2 skipped (6517)`, `exit 0` (API/E2E's API-C02: the same counts) |
+
+What delivery opened itself (not only the report's summary):
+
+- **Specs, red and green** (`../api-e2e/API-C01-specs/`): the seven files `148 passed`; with the seven product and fixture files at `1e65bd1989^` (the new error module kept) `13 failed`, named: three `projectTaskStore` (C-3), one `runHistoryStore`, four `openTeamMemberRunFromHistory` and two `openTeamRun` (C-1's race points, desktop, mobile, at start, a rejected inspection), one `workspaceNavigationService`, one `delegatedRunsStore`, one `stop-generation wire log` (C-4).
+- **AC-C2** (`../api-e2e/API-C03-add-node-form/`): `NP-C2-facts.json` `result: Pass` with the measured input and form widths, `oneLine` and overflow facts per window, Display size and language; I looked at the smallest window, Extra Large, zh-CN, **after** (this ticket's `C2-add-node-smallest-extra-large-zh-CN.png`: both inputs full width and readable, the capsule and Add node on the line beneath) and **before** (`../implementation/IMP-C2-01-add-node-form-before/`, the same name: the two inputs are slivers beside the switch and the button).
+- **AC-C3 and AC-C4** (`../api-e2e/API-C04-projects-probe/`, `API-C05-stop-probe/`, `API-C06-phone/`): the projects probe 17 of 17 with `backgroundTaskReadsInWindow: 0`; MSP-82's wire log with 160 `ROOT_EXECUTION_EVENT` entries each `{at, dir, link, url, type, eventKind}` and no content (a temporary dump in the probe's harness, reverted and `cmp`-checked by API/E2E); the desktop stop probe's first run 7 of 8 with SGD-06 (b) failing, classified as a fixed-300 ms sampling race (the reconnect finished at 263 ms; 0 `ROOT_EXECUTION_EVENT` on those sockets, so not C-4), then SGD-06 alone 3 of 3 and a whole run 8 of 8.
+- **DEC-C2** (`../../requirements-doc.md`): AC-C1's load clause not run, AC-C3's load clause accepted from the implementer's recorded run; delivery checked it covers exactly these.
+- **The round's content**: `git show --stat 1e65bd1989` lists 18 files (8 web source files, one of them the new `teamMountedElsewhereError.ts`; 7 specs; the stop probe's fixture; two probes), none a build input, rule file or doc.
+
+Not run, with the reason:
+
+- the web probes (nodes, projects, stop, phone) on the merged tree: API/E2E ran them on `700ed967d8`, on the same beta.6 base, and the merge added only Round B's server test code and one service, which they do not exercise;
+- the server suites and the fresh-start build: Round C changes no server code and no build input;
+- the "about 100" load clauses: `DEC-C2` and the PM's load rule;
+- a physical phone; Round D1.
+
+---
+
+# Delivery evidence — Round D1, round DR-004
+
+Checks the Delivery Engineer ran for Round D1 on the delivery branch: the ticket branch up to `3fabaf9827` (code `da270178b0`, handoff `3fabaf9827`), `origin/personal` merged in twice (`a337db18e7` as `037e097a44`, then `fd23fe4326`, autobyteus-688 Part A, as `4ae9a04b9f`; no conflict), and API/E2E's commit applied as `e7b8eb6800` (the ticket branch's `9703e726de`), in a **separate delivery worktree** (`followups-685-delivery-d1`). The Solution Designer's Round D2 design commits and Round D2's uncommitted code are **not** part of this delivery. macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round D1 evidence is in `../api-e2e/` (`API-D01` to `API-D04`), the implementation's in `../implementation/` (`IMP-D1-01` to `IMP-D1-03`).
+
+Under the PM's machine-load rule every heavy run started at a 1-minute load below 40, one at a time, `--maxWorkers=2`; each log records the load at its start and the seconds it waited.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-D01-typecheck-codegen-guards.log` | install, both typechecks, the generated GraphQL types (D1 regenerated them), the web guards and the literal audit, the demo coverage spec; first merge | `pnpm install --frozen-lockfile --offline`; both `typecheck`; `codegen:check`; the three guards; `mobileBuildChecks.spec.ts` | at baseline (`969 in 298`, `85 in 35`, production 0); `generated/graphql.ts is current`; `Passed` ×3; `Tests 8 passed (8)`; the only tracked file changed afterwards is delivery's own uncommitted doc edit |
+| `DEL-D02-server-targeted.log` | the projection's unit tests, the recent-run projection GraphQL e2e (it queries the new union member) and the architecture tests | `vitest run tests/unit/run-history tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts tests/architecture --maxWorkers=2` | `Test Files 80 passed (80)`, `Tests 457 passed (457)` |
+| `DEL-D03-web-whole-summary.log` | the whole web suite on the first merged tree (the full log is not kept); it holds `AgentConversationFeed.spec.ts` (19 tests, API/E2E's case among them) and the browse presentation spec (8) | `pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2` | `Test Files 836 passed (836)`, `Tests 6518 passed \| 2 skipped (6520)`, `exit 0` |
+| `DEL-D04-demo-build.log` | the demo build, the authority for the phone demo's operations (D1 changes a GraphQL query and the generated types) | `pnpm -C autobyteus-web build:mobile-web --demo` | `The demo answers all 266 compiled operations (handled or listed as unreachable).`, `exit 0`; the generated `dist-mobile-demo/` was removed |
+| `DEL-D05-second-refresh-summary.log` | the second base refresh (autobyteus-688 Part A), rerun by impact | both typechecks; the three guards; the server targeted run; the whole web suite | at baseline; `Passed` ×3; `Tests 457 passed`; `Test Files 837 passed (837)`, `Tests 6522 passed \| 2 skipped (6524)` |
+
+What delivery opened itself (not only the report's summary):
+
+- **The specs** (`../api-e2e/API-D02-specs/`): server `23 passed`, web `26 passed`; with the seven D1 product files at `700ed967d8` `8 failed` and `2 failed`; the new feed case `feed-new-green.txt` (green) and `feed-new-red.txt` (`TypeError … 'phase'`: the old feed draws the notice as a compaction row), its diff in `my-feed-spec-case.diff`.
+- **The rendered probe** (`../api-e2e/API-D03-probe/`): I looked at the first page after the change, desktop zh-CN (`MSP-685-1-desktop-first-page-zh-CN.png`: "新任务" as the first row, the packet body, then the agent's "OK") and phone (`MSP-685-1-phone-first-page-en.png`: "New task", the packet, the agent's "OK", then the fillers), and the red picture (`red-MSP-685-1-desktop-first-page-en.png`: only the web files reverted, the first page starts at the filler messages with no notice and no first "OK").
+- **The fresh-start build** (`../api-e2e/API-D01-fresh-start/`): `build exit 0` (start load 39), `verify prisma exit 0` (`schema-engine-darwin-arm64 ok`, `libquery_engine-darwin-arm64 ok`), `verify terminal exit 0` (`resources ok`, `app ok`, the node-pty spawn probe ok). It covers the delivery tree: `git diff --name-only 3fabaf9827 <first merged tree> -- . ':!tickets' ':!*.md'` lists one file, API/E2E's `AgentConversationFeed.spec.ts`, and no build input differs.
+- **The code**: `git show --stat da270178b0` lists 13 files (the server projection, its types and the GraphQL type; the feed, the browse presentation and their specs; the query and the generated types; the probe case and its hook), none a rule file.
+
+Not run, with the reason:
+
+- the probes on the merged tree (`MSP-685-1`, `MSP-102`): API/E2E ran them on `3fabaf9827`; the second base adds `MSP-688-1`, which is autobyteus-688's;
+- the whole server unit suite (the targeted run and both typechecks cover the projection and the type; API/E2E ran the whole suite: 9406 passed);
+- the desktop packaging of the fresh-start build (API/E2E's `API-D01` covers the tree);
+- a rendered background-task notice (it needs a live Claude background task);
+- Round D2.

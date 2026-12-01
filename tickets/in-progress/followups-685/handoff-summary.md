@@ -51,3 +51,157 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round A changes no behavior a user sees (so there is no `release-notes.md`).
+
+---
+
+# Handoff Summary — Round B
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round B**: test code and test infrastructure, plus one product fix (REQ-B3, confirmed by the founder, SR-005). Rounds C and D (web items) are not delivered here; the ticket stays in `tickets/in-progress/` until the last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Medium`, `architectural_risk: Low`; route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-B1` `Pass`, confidence 95 %.
+- Current Status: `Round B verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: `codex/followups-685` at `fc1295007e` (implementation `e470f42603`, handoff `5ea653f641`, API/E2E `fc1295007e`); `origin/personal` was `373d9e42cd` at delivery, 40 commits past it (Round A's merge, autobyteus-684 and -43, and the v1.5.15-beta.6 release), merged cleanly into the delivery branch.
+- Delivery rounds: `DR-002` (Round B) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (server code and tests; no web, contract, GraphQL or migration change):
+  - **Product fix, REQ-B3** (`agent-org-run-service.ts`, +8 −3): deleting an Org run permanently now also deletes the ad-hoc Tasks its **unit runs** delegated, after the committed delete, best effort. Under CM-3 a unit run is the delegating run of its members' delegations, so those Tasks name the unit run, and the delete had called the cleanup only for the Org run. `projects.md` Retention already said "every permanently deleted run": the code was wrong, the doc right. Found by tracing `ad-hoc-task-delegation` "Agent Org root" ("Timed out waiting for own ad-hoc Tasks deleted").
+  - **The five Org-root journeys on the current Org model** (REQ-B1, REQ-B4; 677 FU-003), each expectation changed only where the Collaboration Model says the product's answer is right, and citing it: `project-change-feed` (the delegating run is the unit run, CM-3), `owner-scoped-member-file-changes` (an Org's direct agent is an agent run of its own, CM-3 and § 3), `task-existing-copy-assignment` EXC-E2E-003 (another unit is another run, so a helper in another unit is not the Team copy's assigner), `collaboration-contract-stories` §5.3 O0 to O9 (asserted directly under CM-3, with a map of what each step's existing journey already proves; the S and U stories still compare with the 461 model), and `ad-hoc-task-delegation` (passes unchanged with the fix). The three causes 677 had not traced are written down in `evidence/implementation/IMP-B1-00-trace-notes.md`.
+  - **The three gated live Claude suites on the test vault** (REQ-B2; 654 FU-006): a throwaway `HOME` and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key`, the in-process vault from the test vault (`tests/helpers/live-claude-home.ts`, new); the backend-factory suite's setup error fixed; the server's `typecheck-baseline.json` shrank by 2 (41 to 39 for that suite). Without the gate or without a vault they skip.
+  - **API/E2E's own durable change:** §5.3's "the receiver saw it" check now reads the **named receiver's** conversation. The old check searched every agent's, and O1 and O2 (and O6 and O7) send identical headers, so O2's and O7's checks passed on the earlier step's message.
+- Docs synced (`docs-sync-report.md`): delivery updated `projects.md` (Retention), `agent_orgs.md` (the Org delete) and `agent_execution.md` (the live Claude check's vault); no project rule file was changed (PM rule), and delivery's proposals for them are in the release/deployment report.
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round B acceptance criterion (AC-B1 to AC-B5) is directly proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - AC-B3, the fix: with it reverted, "Agent Org root" fails `Timed out waiting for own ad-hoc Tasks deleted` (the Agent and Team roots pass) and the unit spec fails 2 tests; with it, 13 of 13 and the journey passes;
+  - AC-B4, §5.3: the new receiver check passes; with a wrong receiver it fails (`qa_… sees: … expected false`); with O2 sending nothing the **old** check still passes and the **new** one fails (`dev_lead_… sees … expected false`); with O5 expecting the Org as the delegating run it fails (`expected { kind: 'agent' } to deeply equal { kind: 'agent_org' }`): every control reverted and `cmp`-checked;
+  - AC-B2, the live suites: with the vault and the gate 22 passed; without the vault or without the gate 1 passed, 21 skipped (the one is a fake-client test); with a fake key 21 failed; with a vault lacking the Anthropic key 21 failed; the CLIs' own folders show they wrote only under the throwaway config, and no `~/.claude/projects` folder was added in any run;
+  - AC-B1: the five files pass (22 passed, 2 skipped, the file's own skips); AC-B5: the only product file is `agent-org-run-service.ts` (and the baseline number);
+  - the trace notes (each journey's first divergence and the CM section that judges it) and the product diff itself, read by delivery.
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-B01` to `DEL-B04`), under the PM's machine-load rule (one heavy run at a time, `--maxWorkers=2`, wait while load is 40 or more):
+  - both typechecks at baseline (server 969 in 298 files, web 85 in 35, production errors 0);
+  - a targeted server unit run (`tests/unit/projects`, `agent-org-execution`, `available-agent-runtimes`, `tests/architecture`): 65 files, 501 tests passed;
+  - the five Org-root journeys: `Test Files 5 passed`, `Tests 22 passed | 2 skipped`, the same as API/E2E's;
+  - the fresh-start check, because Round B changes `typecheck-baseline.json`, a build input (TESTING.md "Fresh-start build"): a fresh `git clone --no-local`, `pnpm install --frozen-lockfile`, server typecheck at baseline, server build `exit 0`, web typecheck at baseline.
+- Not tested here: the live Claude suites on the merged tree (the base changed Codex runtime code only; API/E2E ran them once, on haiku, with the isolation proof); the whole server unit, integration and web suites; the desktop packaging of the fresh-start build (the change touches no web, Electron or packaging input); an E2E journey that deletes an Org whose Team unit delegated (the unit spec proves it with the real task service); Rounds C and D.
+
+## Residual Risks For The User
+
+- Round B changes one product behavior: deleting an Org now removes the ad-hoc Tasks its unit runs delegated, as the docs always said it should for every deleted run. It runs after the committed delete, is best effort and never fails the delete. Reverting the merge restores the earlier behavior; nothing stored is rewritten.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4 (Round A, unchanged) and
+- **FU-B1 (test, not urgent, API/E2E's OBS-B1):** with a vault lacking `provider.anthropic.api-key`, the three live Claude suites fail (21 failed) instead of skipping with `missing capability …`, as TESTING.md § Test vault says. Never a pass, so safe.
+- Round B **resolves** 677's FU-003 (the five Org-root journeys) and 654's FU-006 (the live Claude suites on the vault).
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round B changes no behavior a user sees outside deleting an Org's history (so there is no `release-notes.md`).
+
+---
+
+# Handoff Summary — Round C
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round C**: four small web items. Round D1 (notices on earlier trace pages) is later; its code is already on the ticket branch (`da270178b0`) and was deliberately **not** delivered here. The ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Small–Medium`, `architectural_risk: Low`; route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-C1` `Pass`, confidence 95 %.
+- Current Status: `Round C verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round C is the ticket branch `codex/followups-685` up to `7655314faf` (code `1e65bd1989`, handoff `700ed967d8`, DEC-C2 `dcc2d33854`), plus API/E2E's report commit `3a90f79594` (applied to the delivery branch as `bc9e6fa451`). `origin/personal` was `aa6427ed70` at delivery (Round B's merge and record), merged into the delivery branch without conflict.
+- Delivery rounds: `DR-003` (Round C) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (web app only; no server, contract, GraphQL, build-input or migration change):
+  - **C-1, a member tap on a live Team always opens it** (REQ-C1; 654 FU-007): when another caller, such as the history sync that mounts every active Team, mounts the same Team before or while the tap's own open loads, `openTeamRun` now says so with a typed `TeamMountedElsewhereError` (at the start, or while loading). A selecting caller continues once on the mounted Team, as if it had found it mounted, and a non-selecting one ignores it; the open's own hydration is discarded because the mounted context is the one owner. Before, the tap failed silently and needed a second tap. Desktop, mobile selection mode and delegated runs are covered.
+  - **C-2, the Nodes page's add-node band wraps by its own width** (REQ-C2; 654 FU-005): below 48 rem the address and name inputs each take the whole width and the capsule and Add node share the line beneath; from 48 rem one line. It was a window-width grid that left the inputs slivers at the smallest window and the largest Display size.
+  - **C-3, a Projects Refresh error stays until a read of the Task list succeeds** (REQ-C3; 654 FU-002): a read in flight no longer clears a loaded list's error or replaces its status with a loading state (DEC-C1, SR-008), so a background re-read cannot hide a failed Refresh. During "Try again" the Refresh button's pending state is the feedback.
+  - **C-4, the stop and send probes' frame capture also keeps `ROOT_EXECUTION_EVENT` frames** (REQ-C4; 684 FU-01): by type and event kind only, never content, so a stalled run's evidence shows whether live frames arrived.
+- Docs synced (`docs-sync-report.md`): delivery updated `projects.md` (the Refresh error) and `settings.md` (the add band); no project rule file was changed (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round C acceptance criterion (AC-C1 to AC-C4) is directly proven, with the two load clauses covered by the Solution Designer's evidence decision below; nothing needs the user's check.
+- **Accepted unverified risk, `DEC-C2`** (Solution Designer, 2026-12-01, requested by API/E2E, after the PM's machine-load rule forbade a load of about 100): AC-C1's "MSP-105 passes under load (about 100)" is **not run** (the 9 deterministic specs force both race points, red on the base and green on the change, and MSP-105 passes at load 40 or less; remaining risk stated as low), and AC-C3's load clause rests on the implementer's recorded run at load 166 to 335 (IMP-C3-05, made before the rule) plus API/E2E's quiet run. I checked that the decision covers exactly these two clauses and nothing else.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - AC-C1, C-3, C-4 specs (`API-C01-specs/`): the seven spec files pass 148 of 148; with the seven product and fixture files reverted to `1e65bd1989^` (the new error module kept) 13 fail: C-1's nine (both race points, desktop, mobile, at start, a rejected inspection, a Team-only link, delegated runs, the history sync), C-3's three, C-4's one;
+  - AC-C2 (`API-C03-add-node-form/`, `NP-C2-facts.json`): the whole nodes probe 15 of 15; I looked at the smallest window, Extra Large, zh-CN, before (`../implementation/IMP-C2-01-add-node-form-before/`, slivers) and after (both inputs full width and readable, the capsule and Add node on one line); the first one-line width is 1420 px (48.25 rem), placeholders whole, in both languages;
+  - AC-C3 (`API-C04-projects-probe/`): the projects probe 17 of 17, PT-E2E-008 `backgroundTaskReadsInWindow: 0`, the prior rows retained;
+  - AC-C4 (`API-C06-phone/`, `API-C05-stop-probe/`): MSP-82's wire log has 160 `ROOT_EXECUTION_EVENT` entries each holding only `{at, dir, link, url, type, eventKind}`, no content (taken with a temporary dump that API/E2E reverted and `cmp`-checked); MSP-82 and MSP-105 pass; the desktop stop probe passes 8 of 8;
+  - the first desktop stop-probe run failed SGD-06 (b): the probe reads the button once at a fixed 300 ms and the reconnect finished at 263 ms; the product's sequence was right, C-4 was not involved (0 `ROOT_EXECUTION_EVENT` on those sockets), SGD-06 then passed 3 of 3 alone and the next whole run 8 of 8: classified as a probe timing race (FU-C1).
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-C01`, `DEL-C02`), under the PM's machine-load rule (every heavy run at load 40 or less, `--maxWorkers=2`):
+  - the web typecheck at baseline (85 in 35 files, production errors 0); `guard:web-boundary`, `guard:localization-boundary` and `audit:localization-literals` passed (zero unresolved findings);
+  - the whole web suite: `Test Files 836 passed (836)`, `Tests 6515 passed | 2 skipped (6517)`, the same counts as API/E2E's, with the Round C specs among them.
+- Not tested here: the web probes on the merged tree (API/E2E ran them on `700ed967d8` with the same beta.6 base; the only content added since is Round B's server test code and one service, which no web probe exercises); the "about 100" load clauses (DEC-C2); a physical phone; Round D1.
+
+## Residual Risks For The User
+
+- Web changes only. The Team-open race fix changes what a tap does when the Team is already mounted (it selects that Team instead of failing); the Refresh error now stays until a read succeeds; the add-node band's layout changes at narrow widths. Reverting the merge restores each; nothing stored is touched.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4 and FU-B1 (already in Round E), and
+- **FU-C1 (test, not urgent, API/E2E's OBS-C1):** the desktop stop probe's SGD-06 (b) reads the Stop button once at a fixed 300 ms and fails when the reconnect finishes first, although the product's sequence was right (`stop-generation-probe.mjs` line 358). Observe the button from the click on instead.
+- Round C **resolves** 654's FU-002, FU-005 and FU-007 and 684's FU-01.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round C's changes are small presentation and race fixes; no `release-notes.md` was written.
+
+---
+
+# Handoff Summary — Round D1
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round D1**: notices on the event monitor's earlier trace pages (677 FU-001). Round D2 (a web label rule; its design is on the ticket branch, its code uncommitted in the shared worktree) and Round E are later; the ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Small–Medium`, `architectural_risk: Low` (an additive contract between the web and the server of one release, no stored data change); route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-D1` `Pass`, confidence 95 %.
+- Current Status: `Round D1 verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round D1 is the ticket branch's `da270178b0` (code) and `3fabaf9827` (handoff), on top of Rounds A to C, plus API/E2E's commit `9703e726de` (applied to the delivery branch as `e7b8eb6800`). The Solution Designer's Round D2 design commits (`c6ade71900`, `ead949c2bc`, `95fa3c5a49`, `0c2eef3293`, the last with design case 36) are **not** in this delivery. `origin/personal` was `fd23fe4326` at delivery, merged into the delivery branch in two steps without conflict.
+- Delivery rounds: `DR-004` (Round D1) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (server projection, GraphQL, the web feed and presentation; no stored data, wire-breaking or migration change):
+  - **A platform notice is a visual of the earlier trace pages** (REQ-D1; 677 FU-001): the server's event-monitor projection turns a stored `system_task_notification` event into one `notice` visual `{ senderId, content, messageId }`, and `EventMonitorNoticeVisual` joins the GraphQL union. It used to leave every notice out, so a delegated run whose first turn was on an earlier page showed no "New task" there (and, before 677, a "You" row).
+  - **The browse feed draws it as the latest feed does**: the query fragment carries the notice's fields (generated types regenerated), the browse presentation makes a notice its own item and ends the agent's run of visuals at it (the turn's next visual starts a new row with its own key), and the feed renders it with `SystemTaskNotificationSegment`, labelled by the same sender rule ("New task" for `system.task_delegation`, "Background tasks finished" for a background-task notice, en and zh-CN). A notice stored without a sender is labelled as the conversation replay labels it.
+  - **API/E2E's durable case** in `AgentConversationFeed.spec.ts`: a browse page's background-task notice and its "New task" notice render through the real notice component with those two labels; green on the change, red without the feed change.
+  - The new probe case `MSP-685-1` (`earlier-page-notice-cases.mjs`, run by the mobile-shell probe).
+- Docs synced (`docs-sync-report.md`): delivery added one paragraph to `agent_execution_architecture.md` (the browse projection carries a notice); no project rule file was changed (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round D1 acceptance criterion (AC-D1) is directly proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk. AC-D1's own verification column names "Specs; a rendered probe with screenshots", and API/E2E's evidence is exactly that, so the one part not seen in a rendered run (a real background-task notice, which needs a live Claude background task) is covered by the specs the criterion itself names.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - AC-D1 specs (`API-D02-specs/`): the server unit and GraphQL e2e files 23 passed and the web presentation and feed specs 26 passed; with the seven D1 product files reverted 8 server and 2 web tests fail; API/E2E's new feed case is green on the change and red without it (`TypeError … 'phase'`: the old feed draws the notice as a compaction row);
+  - AC-D1 rendered (`API-D03-probe/`): `MSP-685-1` and `MSP-102` pass; I looked at the first page of a synthetic delegated run past 100 events: "新任务" (and "New task") is its own row first on the desktop in zh-CN and in English, then the packet body, then the agent's "OK", and the phone shows the same at 390 px; **red** (only the four web files reverted, the server notice kept, the phone bundle rebuilt): `MSP-685-1` fails on the desktop en, zh-CN and phone checks while the API check holds, and the first page starts at the filler messages with no notice and no first "OK";
+  - the fresh-start build (`API-D01-fresh-start/`): `git clone --no-local` of `3fabaf9827`, `pnpm install --frozen-lockfile`, `build:electron:mac -- --arm64` `exit 0`, "Verify bundled Prisma ARM64" (`schema-engine-darwin-arm64 ok`, `libquery_engine-darwin-arm64 ok`) and "Verify packaged terminal runtime ARM64" (`resources ok`, `app ok`, the node-pty spawn probe ok), started at load 39. It was required because Round D1 changes `autobyteus-web/generated/graphql.ts`, a build input; signing and notarization need the runner;
+  - API/E2E's correction to its own Round B check: `autobyteus-server-ts/typecheck-baseline.json` (Round B) is also a build input; this fresh-start build of `3fabaf9827` contains it, so Round B is now covered by a full packaging run too (delivery's Round B check had run the typecheck gates and the server build on a fresh clone and left the packaging out).
+- Delivery checked that API/E2E's fresh-built tree covers the delivery tree: `git diff` of non-ticket, non-markdown files between `3fabaf9827` and the first delivery tree is one spec file, and no build input differs.
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-D01` to `DEL-D05`), under the PM's machine-load rule (every heavy run at load 40 or less, one at a time, `--maxWorkers=2`):
+  - first merge (`origin/personal` `a337db18e7`, `037e097a44`): both typechecks at baseline (969 in 298, 85 in 35), `codegen:check` current, both guards and the literal audit passed, the demo coverage spec 8, the server targeted run (the run-history unit folder, the recent-run projection GraphQL e2e and the architecture tests: 80 files / 457 tests), the whole web suite (836 files / 6518 passed, 2 skipped) and the demo build (`The demo answers all 266 compiled operations`, `exit 0`);
+  - second merge (autobyteus-688 Part A, `fd23fe4326`, `4ae9a04b9f`; one probe file and one doc in common with this round, both sides' additions checked present): both typechecks at baseline, the guards and the audit, the server targeted run again (80 files / 457) and the whole web suite (837 files / 6522 passed, 2 skipped).
+- Not tested here: the rendered background-task notice on an earlier page (it needs a live Claude background task; the specs and API/E2E's feed case cover it); the probes on the merged tree (API/E2E ran them on `3fabaf9827`; the second base adds a probe case of its own, `MSP-688-1`, which delivery did not run); signing and notarization; a physical phone; Round D2.
+
+## Residual Risks For The User
+
+- The server and the web app must be the same release: the web query now asks for a new union member, and an older server would reject the fragment (additive within one release; the desktop app ships both, and a phone is served by its node). Nothing stored is touched. Reverting the merge restores today's earlier pages without notices.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4, FU-B1 and FU-C1 (Round E). Round D1 added none. Round D1 **resolves** 677's FU-001.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round D1's change is a missing row appearing on earlier pages; no `release-notes.md` was written.

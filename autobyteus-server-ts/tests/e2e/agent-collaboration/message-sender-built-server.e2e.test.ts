@@ -30,6 +30,13 @@ import { pairNodes } from "../helpers/pair-nodes.js";
 //              the message names its node: the pending entry (`sender_peer_node`) on the run's own stream, the member
 //              input (`sender_peer_node`) on the Team stream, the stored user trace (`peer_owner_node`) and the reload
 //              (`peerOwnerNode`); the model still reads the heading.
+//   MS-E2E-005 (autobyteus-688 REQ-A5) a standalone agent's `send_message_to` to another standalone run of the node, the
+//              receiver on an external runtime (the scripted Antigravity CLI, whose memory recorder takes the sender from the
+//              input's origin): the receiver's stored user trace carries the sender's run ID (`sender_id`), and its read-back
+//              is an inter-agent message from that sender, not the person's own message. On one node this send goes through
+//              the cross-run delivery (`CrossRunMessageDelivery`), which wrote `inter_agent_delivery` before 688 too; the direct
+//              post that F-1 fixed (`buildDirectAgentRunInputMessage`) is reached only by a sender without a collaboration
+//              context (helper and application-owned runs) or a receiver the cross-run route declines.
 //   MS-E2E-004 (AC-004) a stored run in the released shapes (frozen fixtures), on a node whose ledger has not run
 //              20261130_message_sender_marks: at startup the migration converts it (a notice, a marked peer message,
 //              other lines byte-identical, no backup left); the next startup changes nothing.
@@ -42,6 +49,10 @@ const ENABLED = existsSync(path.resolve("dist/app.js"));
 const EVIDENCE_DIR = process.env.MESSAGE_SENDER_E2E_EVIDENCE_DIR?.trim() || "";
 const NATIVE = "autobyteus";
 const NATIVE_KEY = "ms-native";
+/** The repository's scripted Antigravity CLI (MS-E2E-005's receiver: an external runtime, whose memory recorder reads the input's origin). */
+const AGY = "antigravity_cli";
+const AGY_MODEL = "gemini-3.8-flash-low";
+const AGY_CLI = path.resolve("tests/fixtures/agy-failure-cli.mjs");
 const FIXTURES = path.resolve("tests/app-data-migrations/message-sender-marks/fixtures");
 const MIGRATION_ID = "20261130_message_sender_marks";
 
@@ -123,7 +134,8 @@ class Node {
     await fs.mkdir(path.join(this.root, "home"), { recursive: true });
     await fs.writeFile(path.join(this.root, ".env"), `APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=${this.url}\n`);
     const env = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${this.database}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin });
+    Object.assign(env, { HOME: path.join(this.root, "home"), DATABASE_URL: `file:${this.database}`, AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: this.lm.origin,
+      ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills" });
     this.logs = "";
     this.child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", this.root, "--host", "127.0.0.1", "--port", String(this.port)],
       { env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -174,9 +186,9 @@ describe.runIf(ENABLED)("who wrote each message, on built nodes (autobyteus-677)
     "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
     { input: { name, role: "assistant", description: `${name} (message sender E2E)`, instructions: "Follow the request.", toolNames,
       defaultLaunchConfig: { runtimeKind: NATIVE, llmModelIdentifier: model } } }).then((data) => data.createAgentDefinition.id);
-  const agentRun = async (node: Node, agentDefinitionId: string) => {
+  const agentRun = async (node: Node, agentDefinitionId: string, launch: Json = {}) => {
     const created = (await node.gql<{ createAgentRun: { success: boolean; message: string; runId: string } }>(
-      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", { input: { agentDefinitionId, ...native() } })).createAgentRun;
+      "mutation($input: CreateAgentRunInput!) { createAgentRun(input: $input) { success message runId } }", { input: { agentDefinitionId, ...native(), ...launch } })).createAgentRun;
     expect(created.success, created.message).toBe(true);
     return created.runId;
   };
@@ -359,6 +371,41 @@ describe.runIf(ENABLED)("who wrote each message, on built nodes (autobyteus-677)
     receipt.peerOwner = { betaRunId: runId, betaTeamRunId: teamRunId, pendingEntry: pending[0], memberInputs,
       runReadBack: runEntries.map((entry) => ({ kind: entry.kind, role: entry.role, senderId: entry.senderId ?? null, peerOwnerNode: entry.peerOwnerNode ?? null })) };
   }, 400_000);
+
+  it("MS-E2E-005: a message between two standalone runs (the receiver on an external runtime) is stored with its sender and read back as from that agent (688 REQ-A5)", async () => {
+    const suffix = randomUUID().slice(0, 6);
+    const marker = `MS-DIRECT-${suffix}`;
+    const sender = await agentRun(alpha, await agentDefinition(alpha, `MS Sender ${suffix}`, ["send_message_to"]));
+    const receiver = await agentRun(alpha, await agentDefinition(alpha, `MS Receiver ${suffix}`, []), { runtimeKind: AGY, llmModelIdentifier: AGY_MODEL });
+    // The receiver has worked once, so it is an ordinary standalone run with its own history.
+    const receiverStream = await alpha.open(`agent/${receiver}`);
+    await turn(receiverStream, receiver, "First hello.");
+    const senderStream = await alpha.open(`agent/${sender}`);
+    const mark = receiverStream.frames.length;
+    await turn(senderStream, sender, `NATIVE_CALL:${JSON.stringify({ name: "send_message_to", arguments: { target_agent_run_id: receiver, content: `Status of the notes? ${marker}` } })}`);
+    senderStream.close();
+    await until(() => receiverStream.frames.slice(mark).some((frame) => frame.type === "TURN_COMPLETED"), "the receiver's turn on the message", 90_000);
+    receiverStream.close();
+    // The tool's result: delivered to the receiver.
+    const toolResult = lm.requests.flatMap((request) => (request.messages as Json[]))
+      .filter((message) => message.role === "tool").map((message) => textOf(message.content)).find((text) => text.includes(receiver)) ?? null;
+    expect(toolResult, "send_message_to's result names the receiver").toContain(receiver);
+    // The stored user trace carries the sender's run ID.
+    const [traceFile] = traceFilesHolding(alpha.memory, marker).filter((file) => file.includes(receiver));
+    expect(traceFile, "the receiver's trace").toBeTruthy();
+    const traces = recordsOf(traceFile!).filter((record) => String(record.content ?? "").includes(marker));
+    expect(traces.map((record) => record.trace_type)).toEqual(["user"]);
+    // Its sender field, not the text (the delivered text names the sender's run too).
+    expect(traces[0]!.sender_id, "the user trace's sender is the sending run").toBe(sender);
+    // Read back: an inter-agent message from the sender, never the person's own message.
+    const entries = await conversation(alpha, receiver);
+    const withMarker = entries.filter((entry) => String(entry.content ?? "").includes(marker));
+    expect(withMarker.map((entry) => [entry.kind, entry.role ?? null, entry.senderAgentRunId ?? null]))
+      .toEqual([["inter_agent_message", expect.anything(), sender]]);
+    expect(entries.filter((entry) => entry.kind !== "inter_agent_message" && entry.role === "user").map((entry) => String(entry.content)))
+      .not.toContainEqual(expect.stringContaining(marker));
+    receipt.directMessage = { sender, receiver, trace: traces[0], readBack: withMarker };
+  }, 300_000);
 
   it("MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing", async () => {
     const node = new Node("upgrade", base, lm);
