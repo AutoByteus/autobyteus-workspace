@@ -1,0 +1,197 @@
+{
+  "probe": "response-blocks",
+  "head": "6b016798b9",
+  "webChanges": [
+    "M  autobyteus-web/docs/agent_execution_architecture.md",
+    "M  autobyteus-web/docs/agent_teams.md",
+    "M  autobyteus-web/services/agentOrgExecution/__tests__/agentOrgContextHydration.spec.ts",
+    "A  autobyteus-web/services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts",
+    "M  autobyteus-web/services/agentStreaming/handlers/agentStatusHandler.ts",
+    "M  autobyteus-web/services/agentStreaming/handlers/segmentHandler.ts",
+    "M  autobyteus-web/services/agentStreaming/handlers/toolLifecycleHandler.ts",
+    "M  autobyteus-web/services/runHydration/__tests__/teamMemberProjectionHydrationService.spec.ts",
+    "M  autobyteus-web/services/runHydration/__tests__/teamMemberToolStateReconciliation.spec.ts",
+    "A  autobyteus-web/services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts",
+    "M  autobyteus-web/services/runHydration/memberLoader.ts",
+    "M  autobyteus-web/services/runHydration/runProjectionConversation.ts",
+    "M  autobyteus-web/services/runHydration/teamMemberToolStateReconciliation.ts",
+    "A  autobyteus-web/services/runHydration/unstoredToolCallPlacement.ts",
+    "M  autobyteus-web/types/conversation.ts",
+    "?? autobyteus-web/tests/e2e/response-blocks-probe.mjs"
+  ],
+  "startedAt": "2026-12-01T00:51:14.187Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "cases": {
+    "RB-002": {
+      "result": "Fail",
+      "description": "A live Team member with 130 calls and text between batches, opened mid-turn (desktop live member load, phone), released, reloaded: one agent block throughout",
+      "ms": 71982,
+      "message": "Timed out: the worker's closing line on the desktop",
+      "failedCheck": null,
+      "details": {
+        "stored": {
+          "entries": 100,
+          "toolCalls": 91,
+          "hasEarlier": true,
+          "kinds": [
+            "tool_call",
+            "message"
+          ]
+        },
+        "liveActivityBeforeOpen": 100,
+        "desktopOpened": {
+          "store": {
+            "activities": 100,
+            "hasEarlier": true,
+            "messages": [
+              {
+                "type": "ai",
+                "tools": 91,
+                "texts": 9,
+                "turnId": "turn_0001",
+                "complete": true
+              }
+            ]
+          },
+          "feed": {
+            "rows": 1,
+            "agentBlocks": 1,
+            "avatars": 1,
+            "oneToolBlocks": 0,
+            "agentRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 91,
+                "text": "W worker read_file · workspace/note-40.txt Batch 5 of 13: reading notes 41 to 50. read_fil"
+              }
+            ],
+            "lastRows": [
+              {
+                "speaker": "agent",
+                "avatar": true,
+                "tools": 91,
+                "text": "W worker read_file · workspace/note-40.txt Batch 5 of 13: reading notes 41 to 50. read_fil"
+              }
+            ]
+          }
+        },
+        "phoneOpened": {
+          "rows": 2,
+          "agentBlocks": 1,
+          "avatars": 2,
+          "oneToolBlocks": 0,
+          "agentRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "W worker worker Batch 5 of 13: reading notes 41 to 50. read_file · workspace/note-41.txt r"
+            }
+          ],
+          "lastRows": [
+            {
+              "speaker": "agent",
+              "avatar": true,
+              "tools": 90,
+              "text": "W worker worker Batch 5 of 13: reading notes 41 to 50. read_file · workspace/note-41.txt r"
+            },
+            {
+              "speaker": "user",
+              "avatar": true,
+              "tools": 0,
+              "text": "You You CASE:TEAM Read the notes, ten at a time."
+            }
+          ]
+        }
+      }
+    },
+    "RB-003": {
+      "result": "Fail",
+      "description": "A standalone run opened mid-turn (desktop, phone): the rest of the turn joins the loaded block",
+      "ms": 64185,
+      "message": "Timed out: the run's feed",
+      "failedCheck": null,
+      "details": {}
+    },
+    "RB-001": {
+      "result": "Pass",
+      "description": "The standalone, Team member and Org member projections carry turnId on agent output",
+      "ms": 1370,
+      "details": {
+        "org": {
+          "agentOutput": 3,
+          "withTurnId": 3,
+          "others": [
+            {
+              "kind": "message",
+              "role": "user",
+              "turnId": null
+            }
+          ]
+        },
+        "standalone": {
+          "agentOutput": 12,
+          "withTurnId": 12,
+          "others": [
+            {
+              "kind": "message",
+              "role": "user",
+              "turnId": null
+            }
+          ]
+        },
+        "teamMember": {
+          "agentOutput": 100,
+          "withTurnId": 100,
+          "others": []
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "frontend": "terminated",
+    "backend": "terminated",
+    "root": "removed"
+  },
+  "browserErrors": [
+    {
+      "page": "desktop",
+      "line": "Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)"
+    },
+    {
+      "page": "desktop",
+      "line": "TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:58507/_nuxt/pages/workspace.vue"
+    },
+    {
+      "page": "desktop",
+      "line": "[nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:58507/_nuxt/pages/workspace.vue"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "page": "phone",
+      "line": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "pictures": {
+    "scanner": true,
+    "worker": true
+  },
+  "finishedAt": "2026-12-01T00:53:59.469Z"
+}
