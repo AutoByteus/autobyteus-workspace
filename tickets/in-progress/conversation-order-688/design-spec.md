@@ -159,6 +159,10 @@ Approved in direction by the founder (above). It was refined during the design (
 - Writer: AgentRun, at its input fact `forwarded`, before the input's preface notice. The converter writes it from a stored user trace.
 - Readers: the stream handlers (the row); the pending tray (it drops the entry with that `message_id`).
 - **Refined:** the external memory recorder keeps recording the user trace from the `forwarded` fact, as today. Switching it to read the event would change nothing visible, so it is not done.
+- **Refined (A-1 F-4): every input that enters a turn is one event with its turn.**
+  - A person's input is `USER_MESSAGE`. An agent's input is `INTER_AGENT_MESSAGE`, which gains `turn_id` and is published by AgentRun at the same `forwarded` fact. Today the live frame carries no turn, and the stored entry has none either.
+  - A row frame without a turn exists only for run-scoped rows (system instructions).
+  - Notices carry the turn they belong to. Step 1 verifies `SYSTEM_TASK_NOTIFICATION` against this and adds `turn_id` where it is missing.
 
 **C-4. Earlier history:**
 - The GraphQL query `agentRunHistoryPage(agentRunId, root, before)` returns `{ frames, earlier }`, a JSON list of frames.
@@ -225,7 +229,7 @@ Before deleting anything not on the view path (for example `getRunProjection`'s 
 
 | Step | What | Size | Risk |
 | --- | --- | --- | --- |
-| 1 | `historyFrames` + `USER_MESSAGE` (server, contracts); **gate:** the prototype for every runtime writer | Medium | the converter covers every stored kind; the gate proves it |
+| 1 | `historyFrames`, `USER_MESSAGE`, and `turn_id` on `INTER_AGENT_MESSAGE` and on every turn-scoped row frame (server, contracts); **gate:** the prototype for every runtime writer | Medium | the converter covers every stored kind; the gate proves it |
 | 2 | `/ws/agent` snapshot `frames`; the web folds it; the stored builders go (standalone, delegated, peer) | Medium | Activity details only the projection carried (checked by the invariant test) |
 | 3 | Members on their own stream (server lookup with root, command refusal; web member focus opens it); the root streams drop member conversation frames; the member merge goes | Large | access (Node Access Model: the member stream uses the same owner credential as `/ws/agent`); a stopped Team's restore through the member's follower; the phone's member view |
 | 4 | Whole-turn window and earlier history (C-4, C-5); browse presentation and page queries go | Medium | the visible scroll change (DEC-006) |

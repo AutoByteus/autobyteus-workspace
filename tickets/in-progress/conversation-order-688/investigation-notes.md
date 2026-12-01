@@ -120,3 +120,7 @@ No Android or iOS code reads them (the phone apps wrap the web).
   - A single agent (E3) keeps it through SR-087's unconfirmed-turn frames.
 - **F-3 (B evidence, B-003 and Step 4):** earlier pages show no notices. The page DTO and the GraphQL union have no notice visual (`buildEventMonitorActiveTracePageEvents`; `event-monitor-active-trace-page.ts`).
 - **Passing:** 26 of 33 cases, including every E1 to E5 case of H-long, H-handover and H-toolheavy, and the founder's-shape E4.
+- **F-4 (B evidence, Steps 1 and 2):** an agent's message that opens a turn, opened mid-turn (E3), splits the turn into two blocks.
+  - Live shows `[-]:inter_agent` then `[turn-3]:tool,text`; a reload shows `[turn-3]:inter_agent,tool,text`.
+  - Cause: `historical-replay-events-to-conversation.ts` gives an `inter_agent_message` entry no `turnId`. `activeRunSnapshot` keeps turnless entries from storage while the rest of the unconfirmed turn comes from frames, and 681 S-1 continues a block only for the same turn. The live `INTER_AGENT_MESSAGE` frame carries no turn either.
+  - It was already reachable on Team and Org paths; the F-1 fix made it reachable on standalone runs. Recorded as `it.fails`.
