@@ -337,3 +337,11 @@
   - `docs/settings.md`: 661's text, with the band's layout.
 - Checks and semantic reading: `merge-semantic-check.md` → "Merge 4". Only what proves the resolution was run, per the founder and the PM's load rule; the broad suites are left to API/E2E. Classification Large / High unchanged.
 - Next: `/code_reviewer` (the component, MN-C2, the docs lines), then API/E2E's rerun on the merged head, then the test-code check, then delivery resumes (DR-002).
+- Source review: **Pass** for the resolution, CRR-049 (`code-review-report-merge.md`), with one Local Fix in 661's own code, CR-PC-03.
+
+### IR-017 — Local Fix: CR-PC-03 (CRR-049), unused message keys
+
+- Trigger: code review CRR-049. 661's Manage Nodes rewrite left 22 message keys that nothing reads (already unused before merge 4).
+- Change: removed from `localization/messages/{en,zh-CN}/nodesPage.ts`: 18 `settings.components.settings.NodesPage.*` keys (collab.title/description; rules.title/lead/runtime/workspace/login/refused; list.description/empty; row.agentsHint/agentsLabel; add.collaborate/collaborateHint; access.needsConnectingText/codeLabel/codePlaceholder/disconnect). Removed from `privateNetworkNodes.ts`: 4 keys (nodes.sections.controlSample; nodes.dockerGuide.simulate/printedHead/printedTail). Before removing, a grep for each key over `.ts`/`.vue`/`.js`/`.mjs` outside the catalogs found no reader; the only other hits were in a stale build output (`resources/server/mobile-web`). No dynamic key builder for these prefixes.
+- Checks: `guard:localization-boundary` and `audit:localization-literals` PASS; localization, literal-audit and Nodes specs 29 files 153/153; web typecheck PASS (0 production errors; tests at baseline 85 in 35). No behavior change. Classification Large / High unchanged.
+- Next: `/code_reviewer` (targeted), then API/E2E's rerun on the merged head.
