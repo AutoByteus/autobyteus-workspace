@@ -213,6 +213,9 @@
 //   MSP-124 autobyteus-674 REQ-004, AC-003  alpha and beta each hold their own person picture; on alpha's phone the Project
 //                  Task Manager's own run shows alpha's, and the peer run (beta's Publisher), after the phone's message into
 //                  it, shows the default icon on its "You" rows; beta's picture is never requested: `mobile-person-avatar-cases.mjs`.
+//   MSP-688-1 autobyteus-688 REQ-A1, DEC-007, DEC-010  A Team member's reading turn (four tool calls) pushed out of its stored window by later
+//                  turns while the phone has the Team open; the member then opened while its Team runs ends with its newest
+//                  text, never a tool card of the earlier reading turn: `mobile-conversation-order-688-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -260,6 +263,7 @@ import { runBackgroundTaskCases } from './mobile-background-tasks-cases.mjs';
 import { runActivityDetailsCases } from './mobile-activity-details-cases.mjs';
 import { runStoppedCallTraceCases } from './desktop-stopped-call-trace-cases.mjs';
 import { runConversationOrderCases } from './mobile-conversation-order-cases.mjs';
+import { runConversationOrder688Cases } from './mobile-conversation-order-688-cases.mjs';
 import { runConversationOrderLiveCases } from './mobile-conversation-order-live-cases.mjs';
 import { runHeadingLinksCases } from './mobile-heading-links-cases.mjs';
 import { runCodeWrapCases } from './mobile-code-wrap-cases.mjs';
@@ -1884,6 +1888,7 @@ const runCases = async () => {
   await runStoppedCallTraceCases({ runCase, page, stack, alpha, browser, toList, openRow, menuOpen, shot, waitFor, sleep, assert, desktopRunsView, outputDir, selected, sendOver, openPhone, paired });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
+  await runConversationOrder688Cases({ runCase, page, stack, alpha, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
   // autobyteus-628, gated (real models): the order and the node's row times on Claude and native runs (`mobile-conversation-order-live-cases.mjs`).
   await runConversationOrderLiveCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
 

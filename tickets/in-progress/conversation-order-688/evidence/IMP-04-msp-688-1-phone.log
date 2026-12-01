@@ -1,0 +1,20 @@
+# IMP-04 autobyteus-688 A-1 (REQ-A1, DEC-007): MSP-688-1, the founder's shape on the phone bundle (no runtime switch)
+# commit: 2486e69e5a + the uncommitted case (mobile-conversation-order-688-cases.mjs, its registration in mobile-shell-probe.mjs)
+# environment: macOS 26.5.2, node v22.23.1, Chrome headless, the probe's own nodes (scripted AGY); env -i; synthetic data
+# date: 2026-12-01T12:17:12Z
+## prepare-shared: pnpm -C autobyteus-server-ts prepare:shared: exit 0
+## server-build: pnpm -C autobyteus-server-ts build: exit 0
+## phone-bundle: pnpm -C autobyteus-web build:mobile-web: exit 0
+## probe: env -i HOME=<mktemp> ... node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --cases=MSP-688-1 --output-dir=<dir> (load 31.56)
+   exit 1, 52s
+## done 2026-12-01T12:20:55Z
+## re-run after DEC-010 (the case on AGENT_TOOL_STEPS), commit 05b293333f + the uncommitted case: env -i HOME=<mktemp> ... node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --cases=MSP-688-1 (load 22.64)
+   exit 1, 65s
+   (failed its own precondition: a call and its result are one stored event, so 12 later turns did not fill the window; LATER_TURNS 18)
+## re-run with 18 later turns (load 16.68)
+   exit 0, 68s
+   MSP-688-1 Pass: storedHasEarlier true, storedHoldsReading false, 35 rows, the summary turn rows 33-34; the last row: agent 'OK', 0 tool cards
+## notes
+   - The first run (CALL_TOOLS, DEC-007) failed its own precondition: the scripted AGY makes those calls inside the CLI, so no tool card or stored tool event exists (DEC-010 replaces it with AGENT_TOOL_STEPS).
+   - Untested phone scope (DEC-010): the eleven-call reading turn and the runtime switch; both are proven at the integration layer (IMP-03, H-handover).
+## evidence: IMP-04-msp-688-1-phone/ (the probe JSON and the screenshot of the member opened)
