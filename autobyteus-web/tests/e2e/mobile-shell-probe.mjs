@@ -217,6 +217,8 @@
 //   MSP-685-2 autobyteus-685 REQ-D2  The same peer run with beta's owner also writing into it: alpha's view, phone and
 //                  desktop, live and after a reload: alpha's owner's messages "You" with alpha's picture, beta's owner's
 //                  "Owner of node beta-node" with the default icon: `mobile-person-avatar-cases.mjs`.
+//   MSP-685-3 autobyteus-685 REQ-D2  D2-2's remaining steps on the phone: a peer Team member run (beta's Studio Team), and
+//                  queued messages while beta's run is held (live; OBS-D2-1 after a reload): each keeps its writer: `mobile-person-avatar-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),

@@ -1,0 +1,5 @@
+start 15:32:21 { 38.08 36.93 42.74 }
+end 15:37:33 exit 1
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Fail: after the Stop and a reload: each message keeps its writer
