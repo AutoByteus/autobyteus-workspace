@@ -1,0 +1,7 @@
+# IMP-B2-03 the user's ~/.claude before and after both live runs: names and modification times only (find -maxdepth 3, stat %m), never contents
+# entries before 3463, after 3463; new 0; removed 0; changed 2
+# The only changes are this implementation agent's own Claude Code session files (written by the session itself, not by the suites);
+# no project folder for the suites' temporary workspaces, nothing else touched.
+
+changed: ~/.claude/projects/<this agent session's project>/<this agent session>.jsonl
+changed: ~/.claude/sessions/<this agent session's process>.json

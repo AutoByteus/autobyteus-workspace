@@ -1,0 +1,13 @@
+# DEL-B03: the five Org-root journeys on the merged delivery tree, --maxWorkers=2
+### org-five: cenv RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/project-change-feed.e2e.test.ts tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts tests/e2e/projects/collaboration-contract-stories.e2e.test.ts tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts tests/e2e/pr
+load at start: 11:31  up 9 days, 21:48, 9 users, load averages: 24.96 93.74 169.01
+waited for the load to fall below 40: 0 s
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 2 skipped) 311972ms
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1254022ms
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (7 tests) 9753ms
+ ✓ tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests) 11820ms
+ ✓ tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts (2 tests) 5443ms
+ Test Files  5 passed (5)
+      Tests  22 passed | 2 skipped (24)
+   Duration  1614.71s (transform 7.80s, setup 156ms, import 20.21s, tests 1593.01s, environment 0ms)
+exit 0

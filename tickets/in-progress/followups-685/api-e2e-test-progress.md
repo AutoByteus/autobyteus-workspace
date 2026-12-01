@@ -13,3 +13,32 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 08:14 | API-003 | Completed: Pass | the RC file 62/62 (743.6 s), load 82 → 18; RC-50 ties 46 and 36 |
 | 08:14 | API-001 | Completed: Pass | 38/38 at load 54 |
 | 08:15 | API-004 | Completed: Pass | the diff from the base: three test files |
+
+## Round B (head `5ea653f641`, my clone `/tmp/api685/clone-b`)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 09:36 | — | Checkpoint | clone, frozen install, `prepare:source`, `build`, `test:integration:prepare` done; load 45 |
+| 10:03 | API-B01 | Completed: Pass | the five files: 22 passed, 2 skipped (09:38–10:03, load 18–92) |
+| 10:04 | API-B02 | Checkpoint | found: §5.3's header check searched every agent; changed it to the named receiver; §5.3 passes |
+| 10:07 | API-B02 | Completed: Pass | NC-1 and the new-check NC-2 fail as they should; the old-check NC-2 passes (the weakness); NC-3 fails as it should; each control reverted |
+| 10:08 | API-B03 | Completed: Pass | without the fix: the "Agent Org root" journey times out and the unit spec fails 2; restored: green |
+| 10:32 | API-B05 | Checkpoint | the whole unit suite: 9382 passed |
+| 10:34 | API-B05 | Completed: Pass | typecheck PASS (969 = baseline) |
+| 10:37 | API-B04 | Checkpoint | live suites on the vault: 22 passed; CLIs wrote only to their throwaway config |
+| 10:58 | API-B04 | Completed: Pass | no vault or no gate: 21 skipped; fake key: 21 failed; no key: 21 failed (OBS-B1); direct CLI check; no new `~/.claude/projects` folder |
+
+## Round C (head `700ed967d8`, my clone `/tmp/api685/clone-c`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 11:49 | — | Checkpoint | asked the Solution Designer for an evidence decision on AC-C1's load clause; DEC-C2 received: option (a) |
+| 11:56 | API-C02 | Checkpoint | web typecheck PASS at baseline (start load 18) |
+| 11:59 | API-C01 | Completed: Pass | 7 spec files green 148; with the product undone 13 red; restored |
+| 12:16 | API-C02 | Completed: Pass | `test:nuxt --maxWorkers=2` 6515 passed (11:59–12:16); guards pass |
+| 12:38 | API-C03 | Completed: Pass | nodes probe 15/15 with NP-C2; pictures looked at |
+| 12:40 | API-C04 | Completed: Pass | projects probe 17/17, PT-E2E-008 0 background reads |
+| 12:43 | API-C05 | Checkpoint | desktop stop probe 7/8: SGD-06 (b) sampled after a 263 ms rebind; 3 solo reruns pass |
+| 13:26 | API-C06 | Checkpoint | phone bundle built; MSP-105 and MSP-82 pass |
+| 13:28 | API-C06 | Completed: Pass | MSP-82 with a temporary wire-log dump: 160 root events, type and kind only; dump reverted |
+| 13:30 | API-C05 | Completed: Pass | desktop stop probe 8/8 |

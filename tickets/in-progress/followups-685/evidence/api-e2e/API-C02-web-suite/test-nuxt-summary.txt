@@ -1,0 +1,5 @@
+start 11:59:46 { 28.23 37.34 56.32 }
+end 12:15:56 exit 0
+ Test Files  836 passed (836)
+      Tests  6515 passed | 2 skipped (6517)
+   Duration  965.27s (transform 24.97s, setup 1395.12s, collect 127.34s, tests 93.69s, environment 122.46s, prepare 72.84s)

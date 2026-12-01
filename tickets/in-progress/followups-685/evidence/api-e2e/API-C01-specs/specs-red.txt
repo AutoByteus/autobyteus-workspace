@@ -1,0 +1,18 @@
+start 11:59:23 { 36.16 39.46 57.61 }
+end 11:59:40 exit 1
+   × projectTaskStore > a failed Refresh's error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008) > a background re-read that succeeds clears the error: the list is current again 6ms
+   × projectTaskStore > a failed Refresh's error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008) > a "Try again" keeps the error while it reads (the Refresh button is pending), then success clears it 1ms
+   × projectTaskStore > a failed Refresh's error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008) > a background re-read that fails keeps the error, and the rows 1ms
+   × runHistoryStore > a Team another open mounted while the sync loaded it is left to that open: no warning, nothing added (autobyteus-685 C-1) 7ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > desktop: continues once on the mounted Team through the mounted path, under the same intent 3ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > mobile: continues once on the mounted Team through the mounted path, under the same intent 1ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > at the start too: the mounted path, not an error 0ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > a rejected inspection of the mounted member fails the open with its message 2ms
+   × openTeamRun current exact execution identity > a Team mounted by another caller is a typed outcome at both race points (autobyteus-685 C-1) > at the start: TeamMountedElsewhereError, nothing loaded 4ms
+   × openTeamRun current exact execution identity > a Team mounted by another caller is a typed outcome at both race points (autobyteus-685 C-1) > while it loaded (the history sync mounted it): TeamMountedElsewhereError; its own load is discarded, nothing selected 1ms
+   × workspaceNavigationService > a Team-only link whose Team another caller mounted meanwhile selects that Team (autobyteus-685 C-1) 3ms
+   × delegatedRunsStore > a delegated Team mounted by another caller while it opened: the open continues on it, as for a loaded Team (autobyteus-685 C-1) 5ms
+   × stop-generation wire log > logs a root execution event by its type and event kind only, and still delivers it whole 6ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  7 failed (7)
+      Tests  13 failed | 135 passed (148)

@@ -280,4 +280,67 @@ describe('projectTaskStore', () => {
     expect(apolloClientMock.mutate).not.toHaveBeenCalled()
   })
 
+  describe('a failed Refresh\'s error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008)', () => {
+    const unavailable = () => Object.assign(new Error('backend temporarily unavailable'), { networkError: { statusCode: 503 } })
+    /** A loaded list whose Refresh failed: the rows kept, the error shown. */
+    const failedRefresh = async () => {
+      apolloClientMock.query.mockResolvedValueOnce({ data: { projectTasks: [task('t1', '2026-09-26T01:00:00.000Z')] } })
+      const store = useProjectTaskStore()
+      await store.fetchTasks('p1')
+      apolloClientMock.query.mockRejectedValueOnce(unavailable())
+      await expect(store.refreshTasks('p1')).rejects.toBeInstanceOf(ProjectRequestError)
+      expect(store.getList('p1')).toMatchObject({ status: 'error', hasLoaded: true, error: expect.any(ProjectRequestError) })
+      expect(store.getList('p1')?.tasks.map((entry) => entry.taskId)).toEqual(['t1'])
+      return store
+    }
+    const settle = async () => { for (let i = 0; i < 5; i += 1) await nextTick() }
+    /** A read whose answer the case gives later: the store's state while it is in flight can be read. */
+    const heldRead = () => {
+      let answer!: (value: unknown) => void, refuse!: (cause: unknown) => void
+      apolloClientMock.query.mockImplementationOnce(() => new Promise((resolve, reject) => { answer = resolve; refuse = reject }))
+      return { answer: (value: unknown) => answer(value), refuse: (cause: unknown) => refuse(cause) }
+    }
+    const expectErrorWhileInFlight = (store: ReturnType<typeof useProjectTaskStore>) => {
+      // A read in flight decides nothing: the error and the rows stay until its own outcome.
+      expect(store.getList('p1')).toMatchObject({ status: 'error', error: expect.any(ProjectRequestError) })
+      expect(store.getList('p1')?.tasks.map((entry) => entry.taskId)).toEqual(['t1'])
+    }
+
+    it('a background re-read that succeeds clears the error: the list is current again', async () => {
+      const store = await failedRefresh()
+      const read = heldRead()
+      store.applyChange({ type: 'connected' } as never)
+      await settle()
+      expectErrorWhileInFlight(store)
+      read.answer({ data: { projectTasks: [task('t1', '2026-09-26T01:00:00.000Z'), task('t2', '2026-09-26T02:00:00.000Z')] } })
+      await settle()
+      expect(store.getList('p1')).toMatchObject({ status: 'ready', error: null })
+      expect(store.getList('p1')?.tasks.map((entry) => entry.taskId)).toEqual(['t2', 't1'])
+    })
+
+    it('a "Try again" keeps the error while it reads (the Refresh button is pending), then success clears it', async () => {
+      const store = await failedRefresh()
+      const read = heldRead()
+      const retry = store.refreshTasks('p1')
+      await settle()
+      expectErrorWhileInFlight(store)
+      expect(store.getList('p1')?.refreshPending).toBe(true)
+      read.answer({ data: { projectTasks: [task('t1', '2026-09-26T01:00:00.000Z')] } })
+      await retry
+      expect(store.getList('p1')).toMatchObject({ status: 'ready', error: null, refreshPending: false })
+    })
+
+    it('a background re-read that fails keeps the error, and the rows', async () => {
+      const store = await failedRefresh()
+      const read = heldRead()
+      store.applyChange({ type: 'connected' } as never)
+      await settle()
+      expectErrorWhileInFlight(store)
+      read.refuse(unavailable())
+      await settle()
+      expect(store.getList('p1')).toMatchObject({ status: 'error', error: expect.any(ProjectRequestError) })
+      expect(store.getList('p1')?.tasks.map((entry) => entry.taskId)).toEqual(['t1'])
+    })
+  })
+
 })

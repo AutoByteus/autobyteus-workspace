@@ -1,6 +1,7 @@
 import type { LocationQuery, LocationQueryRaw, LocationQueryValue, RouteLocationRaw } from 'vue-router'
 import { openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator'
 import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator'
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
 import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore'
@@ -154,11 +155,19 @@ export const openWorkspaceExecutionLink = async (
   if (link.agentRunId) {
     return useRunHistoryStore().openTeamMemberRun(link.teamRunId, link.agentRunId, { selectionIntent: intent })
   }
-  return openTeamRun({
-    selectionIntent: intent,
-    teamRunId: link.teamRunId,
-    agentRunId: link.agentRunId,
-    resolveWorkspaceMetadataByRootPath: resolveRunHistoryWorkspaceMetadataByRootPath,
-    ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath,
-  })
+  try {
+    return await openTeamRun({
+      selectionIntent: intent,
+      teamRunId: link.teamRunId,
+      agentRunId: link.agentRunId,
+      resolveWorkspaceMetadataByRootPath: resolveRunHistoryWorkspaceMetadataByRootPath,
+      ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath,
+    })
+  } catch (error) {
+    // Mounted by another caller meanwhile (the history sync): select it, as for a Team found mounted (autobyteus-685 C-1).
+    if (!(error instanceof TeamMountedElsewhereError)) throw error
+    if (!intent.isCurrent()) return { disposition: 'superseded' }
+    useAgentSelectionStore().selectRun(link.teamRunId, 'team')
+    return { disposition: 'committed' }
+  }
 }

@@ -1,0 +1,6 @@
+# IMP-B4-01 §5.3 off the 461 model, every step asserted against the product (-t 5.3)
+
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests | 2 skipped) 8418ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  8376ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)

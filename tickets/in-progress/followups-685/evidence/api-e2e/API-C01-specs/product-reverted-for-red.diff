@@ -1,0 +1,214 @@
+diff --git a/autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts b/autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts
+index da5368007b..06233fd6e0 100644
+--- a/autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts
++++ b/autobyteus-web/services/runOpen/teamRunOpenCoordinator.ts
+@@ -15,7 +15,6 @@ import {
+ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
+ import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
+ import { ensureAuthoritativeTeamMemberProjection } from '~/services/runHydration/teamMemberProjectionHydrationService';
+-import { TeamMountedElsewhereError } from './teamMountedElsewhereError';
+ import { useRunHistoryStore } from '~/stores/runHistoryStore';
+ 
+ export type TeamRunOpenSelectionMode = 'desktop' | 'mobile';
+@@ -44,7 +43,9 @@ export async function openTeamRun(input: OpenTeamRunWithCoordinatorInput): Promi
+     : input.selectionIntent ?? useAgentSelectionStore().beginSelectionIntent();
+   if (intent && !intent.isCurrent()) return { disposition: 'superseded' };
+   const contexts = useAgentTeamContextsStore();
+-  if (contexts.getTeamContextById(input.teamRunId)) throw new TeamMountedElsewhereError(input.teamRunId, 'at_start');
++  if (contexts.getTeamContextById(input.teamRunId)) {
++    throw new Error(`Team context '${input.teamRunId}' is already mounted.`);
++  }
+   const preferredAgentRunId = input.agentRunId?.trim() || null;
+   const runStore = useAgentTeamRunStore();
+   let hydrated: Awaited<ReturnType<typeof hydrateLiveTeamRunContext>>;
+@@ -56,7 +57,9 @@ export async function openTeamRun(input: OpenTeamRunWithCoordinatorInput): Promi
+   }
+   if (intent && !intent.isCurrent()) return { disposition: 'superseded' };
+   const context = hydrated.hydratedContext;
+-  if (contexts.getTeamContextById(input.teamRunId)) throw new TeamMountedElsewhereError(input.teamRunId, 'while_loading');
++  if (contexts.getTeamContextById(input.teamRunId)) {
++    throw new Error(`Team context '${input.teamRunId}' became mounted while it was loading.`);
++  }
+   if (context.view.getRootTeamRunId() !== input.teamRunId
+     || context.view.getFocusedAgentRunId() !== hydrated.focusedAgentRunId
+     || hydrated.projectionByAgentRunId.get(hydrated.focusedAgentRunId) == null) {
+diff --git a/autobyteus-web/services/workspace/workspaceNavigationService.ts b/autobyteus-web/services/workspace/workspaceNavigationService.ts
+index 94044fc3ea..c9b80635ea 100644
+--- a/autobyteus-web/services/workspace/workspaceNavigationService.ts
++++ b/autobyteus-web/services/workspace/workspaceNavigationService.ts
+@@ -1,7 +1,6 @@
+ import type { LocationQuery, LocationQueryRaw, LocationQueryValue, RouteLocationRaw } from 'vue-router'
+ import { openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator'
+ import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator'
+-import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
+ import { useRunHistoryStore } from '~/stores/runHistoryStore'
+ import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore'
+ import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore'
+@@ -155,19 +154,11 @@ export const openWorkspaceExecutionLink = async (
+   if (link.agentRunId) {
+     return useRunHistoryStore().openTeamMemberRun(link.teamRunId, link.agentRunId, { selectionIntent: intent })
+   }
+-  try {
+-    return await openTeamRun({
+-      selectionIntent: intent,
+-      teamRunId: link.teamRunId,
+-      agentRunId: link.agentRunId,
+-      resolveWorkspaceMetadataByRootPath: resolveRunHistoryWorkspaceMetadataByRootPath,
+-      ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath,
+-    })
+-  } catch (error) {
+-    // Mounted by another caller meanwhile (the history sync): select it, as for a Team found mounted (autobyteus-685 C-1).
+-    if (!(error instanceof TeamMountedElsewhereError)) throw error
+-    if (!intent.isCurrent()) return { disposition: 'superseded' }
+-    useAgentSelectionStore().selectRun(link.teamRunId, 'team')
+-    return { disposition: 'committed' }
+-  }
++  return openTeamRun({
++    selectionIntent: intent,
++    teamRunId: link.teamRunId,
++    agentRunId: link.agentRunId,
++    resolveWorkspaceMetadataByRootPath: resolveRunHistoryWorkspaceMetadataByRootPath,
++    ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath,
++  })
+ }
+diff --git a/autobyteus-web/stores/delegatedRunsStore.ts b/autobyteus-web/stores/delegatedRunsStore.ts
+index 90f80e9045..f4eaa91333 100644
+--- a/autobyteus-web/stores/delegatedRunsStore.ts
++++ b/autobyteus-web/stores/delegatedRunsStore.ts
+@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
+ import { reactive, watch } from 'vue'
+ import { openAgentRun } from '~/services/runOpen/agentRunOpenCoordinator'
+ import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator'
+-import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
+ import { ensureRunHistoryWorkspaceByRootPath } from '~/stores/runHistoryLoadActions'
+ import { ensureAuthoritativeTeamMemberProjection } from '~/services/runHydration/teamMemberProjectionHydrationService'
+ import type { DelegatedRunSubject } from '~/services/delegatedRuns/delegatedRunSubjects'
+@@ -103,12 +102,7 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
+         // without it the open of a running delegated Team failed and its row's conversation stayed empty).
+         : openTeamRun({ teamRunId: subject.teamRunId, agentRunId: subject.agentRunId, resolveWorkspaceMetadataByRootPath,
+           ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath, selectRun: false })
+-          .then(() => undefined, (cause: unknown) => {
+-            // Mounted by another caller meanwhile (the history sync): continue once on it, as for a loaded Team (autobyteus-685 C-1).
+-            if (!(cause instanceof TeamMountedElsewhereError) || !isLoaded(subject)) throw cause
+-            connect(subject)
+-            return loadMember(subject)
+-          })
++          .then(() => undefined)
+       attempt = open
+     }
+     const tracked = attempt
+diff --git a/autobyteus-web/stores/projectTaskStore.ts b/autobyteus-web/stores/projectTaskStore.ts
+index 5197fcabfd..d00a0ca2d7 100644
+--- a/autobyteus-web/stores/projectTaskStore.ts
++++ b/autobyteus-web/stores/projectTaskStore.ts
+@@ -114,12 +114,7 @@ export const useProjectTaskStore = defineStore('projectTasks', () => {
+     const token = {revision: node.bindingRevision, read: ++owner.read, write: owner.write, deleted: owner.deleted}
+     const client = getApolloClient()
+     const current = () => node.bindingRevision === token.revision && owner.read === token.read && owner.write === token.write && owner.deleted === token.deleted
+-    // A read in flight decides nothing (DEC-C1, autobyteus-685 SR-008): a loaded list keeps its status and error until this
+-    // read's own outcome (success clears the error, failure sets the new one); during a "Try again" the Refresh button's
+-    // pending state is the feedback. An initial load with no data shows its loading state, as before.
+-    setList(id, state.hasLoaded
+-      ? {...state, initialPending: false, refreshPending: refresh}
+-      : {...state, status: 'loading', initialPending: true, refreshPending: refresh, error: null})
++    setList(id, {...state, status: state.hasLoaded ? 'ready' : 'loading', initialPending: !state.hasLoaded, refreshPending: refresh, error: null})
+     try {
+       await ready(token.revision)
+       if (!current()) return []
+diff --git a/autobyteus-web/stores/runHistoryLoadActions.ts b/autobyteus-web/stores/runHistoryLoadActions.ts
+index 1d36ab0aae..cd36008cde 100644
+--- a/autobyteus-web/stores/runHistoryLoadActions.ts
++++ b/autobyteus-web/stores/runHistoryLoadActions.ts
+@@ -38,7 +38,6 @@ import {
+   openAgentRun,
+ } from '~/services/runOpen/agentRunOpenCoordinator';
+ import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator';
+-import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError';
+ import { hydrateLiveRunContext } from '~/services/runHydration/runContextHydrationService';
+ import { AgentStatus } from '~/types/agent/AgentStatus';
+ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
+@@ -388,8 +387,6 @@ export const reconcileDiscoveredActiveRuns = async (
+         selectRun: false,
+       });
+     } catch (error) {
+-      // Another open mounted it meanwhile: that context owns it (autobyteus-685 C-1).
+-      if (error instanceof TeamMountedElsewhereError) continue;
+       console.warn(`[runHistorySync] Failed to hydrate active team run '${teamRunId}'.`, error);
+     }
+   }
+diff --git a/autobyteus-web/stores/runHistorySelectionActions.ts b/autobyteus-web/stores/runHistorySelectionActions.ts
+index e1450c1e61..5a96b28fda 100644
+--- a/autobyteus-web/stores/runHistorySelectionActions.ts
++++ b/autobyteus-web/stores/runHistorySelectionActions.ts
+@@ -12,7 +12,6 @@ import { useAgentRunConfigStore } from '~/stores/agentRunConfigStore';
+ import { useTeamRunConfigStore } from '~/stores/teamRunConfigStore';
+ import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
+ import { openTeamRun, reopenTeamRunAfterStreamLoss } from '~/services/runOpen/teamRunOpenCoordinator';
+-import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError';
+ import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
+ import type { TeamMemberInspectionResult } from '~/services/runOpen/teamMemberInspectionCoordinator';
+ import {
+@@ -102,15 +101,6 @@ export const openTeamMemberRunFromHistory = async (
+   const stopWatching = watch(intent.isCurrent, (current) => {
+     if (!current) { store.openingRun = false; clearOwned(); }
+   }, { flush: 'sync' });
+-  // The Team was mounted by another caller meanwhile (the history sync, autobyteus-685 C-1): continue once on it, as the
+-  // mounted path does, under the same intent.
+-  const continueOnMounted = async (): Promise<WorkspaceSelectionOutcome> => {
+-    if (!intent.isCurrent()) return { disposition: 'superseded' };
+-    clearOwned();
+-    const result = await store.inspectTeamMember(teamRunId, agentRunId, { selectionIntent: intent, selectionMode: options.selectionMode });
+-    if (result.disposition === 'rejected') throw new Error(result.message);
+-    return result;
+-  };
+   const openOnce = () => {
+     const open = useAgentTeamRunStore().isTeamStreamReopenRequired(teamRunId)
+       ? reopenTeamRunAfterStreamLoss : openTeamRun;
+@@ -130,22 +120,16 @@ export const openTeamMemberRunFromHistory = async (
+       },
+     });
+   };
+-  const openOrContinue = async (): Promise<WorkspaceSelectionOutcome> => {
+-    try { return await openOnce(); } catch (error) {
+-      if (error instanceof TeamMountedElsewhereError) return continueOnMounted();
+-      throw error;
+-    }
+-  };
+   try {
+     try {
+-      return await openOrContinue();
++      return await openOnce();
+     } catch (error) {
+       // The Team's recovery committed meanwhile (feedback `retry`): once it ends, one retry on the context it committed,
+       // still under this intent. An exhausted recovery or 30 s without an end shows today's message (autobyteus-654 H2).
+       if (getTeamStreamRecoverySelectionFeedback(error) !== 'retry' || !intent.isCurrent()) throw error;
+       if (await whenTeamRecoveryEnds(teamRunId) !== 'ended') throw error;
+       if (!intent.isCurrent()) return { disposition: 'superseded' };
+-      return await openOrContinue();
++      return await openOnce();
+     }
+   } catch (error) {
+     if (!intent.isCurrent()) return { disposition: 'superseded' };
+diff --git a/autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs b/autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs
+index 22ddcfc6f8..ff6e59cf25 100644
+--- a/autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs
++++ b/autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs
+@@ -29,17 +29,12 @@
+ // delay or after the frame before it, whichever is later, drained in order by one timer (autobyteus-541 D-A8).
+ // Every Stop- and send-related frame is logged with its time (`log`), so a case counts the Stops and messages the page
+ // sent and reads the node's answers; an `AGENT_STREAM_SNAPSHOT`'s `input_state` (the run's queued input) is logged too.
+-// A root view's `ROOT_EXECUTION_EVENT` is logged by its type and its event's kind only, never its content (684 FU-01,
+-// autobyteus-685 C-4): a case that misses an Org's live output can then see which root events did arrive.
+ 
+-const KEEP = /INTERRUPT_GENERATION|SEND_MESSAGE|AGENT_COMMAND_ACK|STATUS|^CONNECTED$|SNAPSHOT|^TURN_|^ERROR$|^ROOT_EXECUTION_EVENT$/;
++const KEEP = /INTERRUPT_GENERATION|SEND_MESSAGE|AGENT_COMMAND_ACK|STATUS|^CONNECTED$|SNAPSHOT|^TURN_|^ERROR$/;
+ 
+ /** The parts of a frame a case reads: type, command, answer and status. */
+ const summarize = (frame) => {
+   const p = frame?.payload ?? {};
+-  // `@autobyteus/collaboration-stream-contracts` RootExecutionEventDto: `{ root_subject_kind, root_run_id, change_sequence,
+-  // event }`, every root kind's event discriminated by `kind`.
+-  if (frame?.type === 'ROOT_EXECUTION_EVENT') return { type: frame.type, eventKind: typeof p.event?.kind === 'string' ? p.event.kind : null };
+   return {
+     type: frame?.type ?? null,
+     commandType: p.command_type ?? null,

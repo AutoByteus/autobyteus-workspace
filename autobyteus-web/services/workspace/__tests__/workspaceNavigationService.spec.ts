@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { LocationQuery } from 'vue-router'
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError'
 
 const {
   openAgentRunMock,
@@ -183,6 +184,23 @@ describe('workspaceNavigationService', () => {
     await openWorkspaceExecutionLink({ kind: 'team', teamRunId: 'team-run-1', agentRunId: 'writer-run-1' })
     expect(inspectTeamMemberMock).toHaveBeenCalledTimes(1)
     expect(openTeamMemberRunMock).toHaveBeenCalledTimes(1)
+    getTeamContextByIdMock.mockReset()
+  })
+
+  it('a Team-only link whose Team another caller mounted meanwhile selects that Team (autobyteus-685 C-1)', async () => {
+    getTeamContextByIdMock.mockReturnValue(undefined)
+    selectRunMock.mockClear()
+    openTeamRunMock.mockRejectedValueOnce(new TeamMountedElsewhereError('team-run-2', 'while_loading'))
+    await expect(openWorkspaceExecutionLink({ kind: 'team', teamRunId: 'team-run-2', agentRunId: null })).resolves.toEqual({ disposition: 'committed' })
+    expect(selectRunMock).toHaveBeenCalledExactlyOnceWith('team-run-2', 'team')
+
+    let current = true
+    openTeamRunMock.mockImplementationOnce(async () => { current = false; throw new TeamMountedElsewhereError('team-run-2', 'while_loading') })
+    await expect(openWorkspaceExecutionLink({ kind: 'team', teamRunId: 'team-run-2', agentRunId: null }, { isCurrent: () => current } as never))
+      .resolves.toEqual({ disposition: 'superseded' })
+    expect(selectRunMock).toHaveBeenCalledTimes(1)
+    openTeamRunMock.mockRejectedValueOnce(new Error('projection unavailable'))
+    await expect(openWorkspaceExecutionLink({ kind: 'team', teamRunId: 'team-run-2', agentRunId: null })).rejects.toThrow('projection unavailable')
     getTeamContextByIdMock.mockReset()
   })
 })

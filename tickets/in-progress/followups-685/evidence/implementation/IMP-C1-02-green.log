@@ -1,0 +1,9 @@
+# IMP-C1-02 C-1 green: the same spec files with the change
+
+ ✓ services/workspace/__tests__/workspaceNavigationService.spec.ts (10 tests) 9ms
+ ✓ services/runOpen/__tests__/teamRunOpenCoordinator.spec.ts (23 tests) 28ms
+ ✓ stores/__tests__/delegatedRunsStore.spec.ts (10 tests) 17ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts (19 tests) 18ms
+ ✓ stores/__tests__/runHistoryStore.spec.ts (64 tests) 420ms
+ Test Files  5 passed (5)
+      Tests  126 passed (126)

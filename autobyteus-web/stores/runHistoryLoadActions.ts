@@ -38,6 +38,7 @@ import {
   openAgentRun,
 } from '~/services/runOpen/agentRunOpenCoordinator';
 import { openTeamRun } from '~/services/runOpen/teamRunOpenCoordinator';
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError';
 import { hydrateLiveRunContext } from '~/services/runHydration/runContextHydrationService';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
@@ -387,6 +388,8 @@ export const reconcileDiscoveredActiveRuns = async (
         selectRun: false,
       });
     } catch (error) {
+      // Another open mounted it meanwhile: that context owns it (autobyteus-685 C-1).
+      if (error instanceof TeamMountedElsewhereError) continue;
       console.warn(`[runHistorySync] Failed to hydrate active team run '${teamRunId}'.`, error);
     }
   }

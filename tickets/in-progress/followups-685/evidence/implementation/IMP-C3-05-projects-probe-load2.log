@@ -1,0 +1,22 @@
+# IMP-C3-05 projects-feature-probe (under 40 induced CPU burners, before the PM load rule of 2026-12-01), with the C-3 probe change; the store at HEAD (before SR-008)
+# node tests/e2e/projects-feature-probe.mjs --skip-server-build --output-dir=<tmp> (env -i)
+## load before: { 220.97 270.22 212.96 }
+## load after: { 301.43 309.47 274.24 }
+result: Pass; cases: 17
+  PT-E2E-001 Pass
+  PT-E2E-002 Pass
+  PT-E2E-003 Pass
+  PT-E2E-004 Pass
+  PT-E2E-005 Pass
+  PT-E2E-006 Pass
+  PT-E2E-007 Pass
+  PT-E2E-008 Pass backgroundTaskReadsInWindow=0
+  PT-E2E-009 Pass
+  PT-E2E-010 Pass
+  PT-E2E-011 Pass
+  PT-E2E-012 Pass
+  PT-E2E-013 Pass
+  PT-E2E-014 Pass
+  PT-E2E-015 Pass
+  PT-E2E-016 Pass
+  PT-E2E-017 Pass

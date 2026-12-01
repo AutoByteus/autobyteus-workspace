@@ -1,4 +1,105 @@
-# Implementation Handoff — followups-685 (autobyteus-685), Round A
+# Implementation Handoff — followups-685 (autobyteus-685)
+
+The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
+
+# Round C (IR-C1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Small–Medium / Low, direct. Next: `/api_e2e_engineer`.
+- **Requirements:** REQ-C1…C3 and AC-C1…C3, plus C-4.
+- **Design spec:** `design-spec.md`, Round C. Revisions:
+  - SR-003 (C-1…C-3);
+  - SR-006 (C-4);
+  - SR-008: C-3, option (b), the product change in `projectTaskStore.ts`, and the PM's machine-load rule.
+- **Base:** `origin/personal` `373d9e42cd` (v1.5.15-beta.6, autobyteus-684 and autobyteus-43) is merged into the branch (`f62076c4ad`). An earlier local merge, made before the release hold, was undone unpushed.
+
+## Current Implementation Summary
+
+- Implementation cycle: `Initial` (Round C). Revision `IR-C1`.
+- Product changes are web only:
+  - the Team open race (C-1);
+  - the add-node form layout (C-2);
+  - the Task list's error while a read is in flight (C-3).
+- Test changes: the probes and the wire fixture (C-3, C-4).
+
+## Routing Classification
+
+- Task size: `Small–Medium`. Architecture risk: `Low`. Confirmed: existing owners, no store-shape, wire or data change.
+- Selected route: `Direct`.
+- New design impact: `None` open. C-3's cause question was reported and decided (SR-008).
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| C-1 (REQ-C1, 654 FU-007) | `openTeamRun` throws a typed `TeamMountedElsewhereError` (`code: TEAM_MOUNTED_ELSEWHERE`, `when: at_start / while_loading`, in its own module) at both race points. Callers that select continue once on the mounted Team under the same intent: the member open from history uses `inspectTeamMember` with its selection mode (also after a recovery retry); the Team-only link selects the Team; the delegated runs treat it as a loaded Team (connect, then load the member). The history sync ignores it without a warning. The open's own load is discarded | `services/runOpen/teamMountedElsewhereError.ts` (new), `teamRunOpenCoordinator.ts`, `stores/runHistorySelectionActions.ts`, `services/workspace/workspaceNavigationService.ts`, `stores/delegatedRunsStore.ts`, `stores/runHistoryLoadActions.ts`; specs in the five spec files | 9 new cases fail on the base: both race points, desktop and mobile, the Team-only link, delegated runs, the sync (`IMP-C1-01`). The superseded-intent cases pass both ways, as guards. 126/126 with the change (`IMP-C1-02`). Re-checked against 684 (its `agentOrgContextsStore.ts` submissions line): no shared file or path |
+| C-2 (REQ-C2, 654 FU-005) | `AddNodePanel.vue` is a container (`container-type: inline-size` on the form) with named grid areas, in the style of `NodeRow.vue`. Below 48rem of the form's content: address and name full width, then the switch and Add node on one line. From 48rem: one line | `components/settings/nodes/AddNodePanel.vue`; probe case NP-C2 in `tests/e2e/remote-nodes-page-probe.mjs` | Before (`IMP-C2-01`): at the smallest window with Extra Large, the inputs are slivers. After (`IMP-C2-02`): wrapped and full width; one line in a very wide window. The whole nodes probe passes 15/15. **Measured threshold:** the query reads the form's content box in root rem. At Extra Large, the one-line layout starts at 48.25rem of content (a 1015 px form) in both languages, and there both inputs show their whole placeholders (en address 333 px text in a 373 px box; zh-CN 255 in 379). At an 800 px window with Extra Large, the English address placeholder (333 px) is wider than the full-width input (303 px); no layout can fit it there |
+| C-3 (REQ-C3, DEC-C1, SR-008) | **Product:** `stores/projectTaskStore.ts` `read()` no longer sets `error: null` when a read starts. A loaded list keeps its status and error until the read's own outcome (success clears it, failure sets the new one). An initial load with no data keeps today's loading state. **Probe PT-E2E-008:** the failing route stays through the 3.2 s window, the `projectTasks(` reads in it are counted (`backgroundTaskReadsInWindow`), and the route comes off only before "Try again" | `stores/projectTaskStore.ts`; `stores/__tests__/projectTaskStore.spec.ts`; `tests/e2e/projects-feature-probe.mjs` | Three spec cases fail on the base: the error stays while a read is in flight, for a background success, a "Try again" and a background failure (`IMP-C3-02`). Green with the change, with the projects component specs, 157 tests (`IMP-C3-03`). The probe passed 17/17 without burners (machine load 166–335) and under burners (220–309), each with **0** background reads in the window (`IMP-C3-04`, `IMP-C3-05`). **The original under-load trigger is not reproduced** |
+| C-4 (684 FU-01) | The stop probes' wire log keeps `ROOT_EXECUTION_EVENT` frames by `type` and `eventKind` (the event's `kind`) only, never content. Every case that counts from the log filters by the type it counts (`INTERRUPT_GENERATION`, `AGENT_COMMAND_ACK`, `SEND_MESSAGE`, snapshots), so no count changes | `tests/e2e/fixtures/stop-generation-wire.mjs`; new `tests/e2e/__tests__/stop-generation-wire.spec.ts` | Red on the old module, then green (`IMP-C4-01`) |
+
+## Checks Run
+
+- Web `test:nuxt` on the merged tree before SR-008: 836 files, 6514 passed.
+- Guards pass.
+- The specs above.
+- The nodes probe: 15/15.
+- The projects probe: 17/17 twice.
+- After SR-008, each started at load below 40, per the PM's rule:
+  - web typecheck: PASS at baseline (85);
+  - `test:nuxt --maxWorkers=2`: 836 files, 6515 passed (`IMP-C-07`);
+  - the projects probe with the SR-008 store: 17/17, PT-E2E-008 with 0 background reads (`IMP-C3-06`).
+
+## Machine load (the PM's rule, binding since 2026-12-01)
+
+- The probe runs under induced load (`IMP-C3-05`, and Round A's) came before the rule.
+- Since the rule: no induced load, one heavy run at a time with `--maxWorkers=2`, and `uptime` below 40 first.
+
+# Round B (IR-B1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Medium / Low, direct. Next: `/api_e2e_engineer`.
+- **Requirements doc:** `requirements-doc.md`, Round B: REQ-B1…B4 and AC-B1…B5.
+  - SR-002 designed B-1 and B-2.
+  - SR-005 decided B-3 (the defect) and B-4 (§5.3).
+- **Design spec:** `design-spec.md`, Round B (B-1…B-4). Commits `bb75067eb2` and `c49e1ffd72`.
+- **Trace notes and the §5.3 coverage map:** `evidence/implementation/IMP-B1-00-trace-notes.md`.
+
+## Current Implementation Summary
+
+- Implementation cycle: `Initial` (Round B). Revision `IR-B1`. Solution revisions SR-002 and SR-005.
+- The only product change is B-3: one loop in `agent-org-run-service.ts`. Everything else is test code and one test helper.
+
+## Routing Classification
+
+- Task size: `Medium`. Architecture risk: `Low`. Confirmed.
+- Selected route: `Direct`.
+- New design impact or escalation trigger: `None` open. The two Round B findings went to the Solution Designer and are decided (SR-005).
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| B-1 (REQ-B1) | Each expectation that changed cites CM-3, the Collaboration Model rule that settles it: the Org's delegating run is the `/manager` unit run; an Org's direct agents are runs of their own (their run-id surfaces answer as the Org's route does, while a Team member still gets nothing); and in an Org, `/helper` is another unit run ("not one of your task agents…"). §5.3's two direct reads follow CM-3 too | `project-change-feed`, `owner-scoped-member-file-changes`, `task-existing-copy-assignment`, `collaboration-contract-stories` (e2e) | The causes of all five journeys are traced in `IMP-B1-00`. All five files pass in full (22 passed, 2 skipped as before; `IMP-B1-03`) |
+| B-3 (REQ-B3) | `AgentOrgRunService.deleteStoredRun` also calls `deleteAdHocTasksDelegatedFrom(unit)` for each deleted unit run, in the loop that already reports them to the episodic catalog. It stays best effort | `src/agent-org-execution/services/agent-org-run-service.ts`; spec `tests/unit/projects/ad-hoc-tasks.test.ts` (two cases with the real task service) | Red without the fix (`IMP-B3-01`). Green with it: the units' Tasks go, an outside run's stays, a failed cleanup is logged and the delete succeeds. The "Agent Org root" journey passes unchanged (`IMP-B3-02`) |
+| B-4 (REQ-B4) | §5.3 drives its steps as before but compares nothing with `contract-states.json` (`runStory(…, { compareModel: false })`). Each O step asserts its result, refusal, receiver header and, for O5 and O8, the Task's delegating run, citing CM-2…CM-5. The S and U stories keep the model comparison | `collaboration-contract-stories.e2e.test.ts` | Passes (`IMP-B4-01`). A negative control proves the direct assertions run (`IMP-B4-02`). The map from each step to the CM-3 Org journey that covers it is in `IMP-B1-00` |
+| B-2 (REQ-B2) | A new helper, `tests/helpers/live-claude-home.ts` (`startLiveClaudeHome`, `liveClaudeTestVault`): a throwaway HOME and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key` and `initializeLiveServerVault()`; it restores the variables and removes the folder. The three suites gate on `RUN_CLAUDE_E2E=1` plus a test vault. The SDK client's cancel-queued case uses api-key instead of `cli`, the CLI's own sign-in. The backend-factory builder gets what production supplies: `nativeCommandProcessScope` from `new NativeCommandShutdown().scope` (closed in teardown), plus the `createForExecution` dispositions of a host without a credential proxy, a node that is not relayed, and remote collaboration off (`integrationRunAccess: null`, `providerRelayAccess: null`, `OFF_DISCOVERY`). No production parameter was added | the three suites and the helper; `typecheck-baseline.json` (the factory suite's two fixed type errors: 971 → 969) | On the vault with haiku: the session manager passes 9/9, the SDK client 5/5 (both CLIs) and the backend factory 8/8 (`IMP-B2-01`). Without the gate, or with no vault, every live case skips (`IMP-B2-02`). `~/.claude` (names and modification times only): no new, removed or changed entry from the suites; only this agent's own session files changed (`IMP-B2-03`). No suite is retired: each covers a different layer |
+
+## Checks Run
+
+- Server typecheck: PASS (production 0; tests 969 = the new baseline).
+- `pnpm -C autobyteus-server-ts test:unit`: 9381 passed. `tracked-imports` failed only while the new helper was untracked; it passes 2/2 staged.
+- The five projects e2e files in full: 22 passed, 2 skipped.
+- The three live Claude suites: 22/22 on the vault.
+
+## Lessons for the project rule files (for the founder; nothing was changed)
+
+- **TESTING.md § "Claude Code (`claude`)"** names only a built-server example. An in-process suite can now use `autobyteus-server-ts/tests/helpers/live-claude-home.ts`; the section could name it.
+- **TESTING.md** could say a contract fixture generated from a ticket's executable model is frozen evidence. When the canonical model moves on (here CM-3), a story leaves the fixture and asserts the product directly, with a map to the journeys that cover it. It should not keep comparing against the frozen model.
+
+# Round A (IR-A1)
+
 
 ## Upstream Artifact Package
 

@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   ClaudeSdkClient,
   type ClaudeSdkCanUseTool,
@@ -14,11 +14,22 @@ import {
   buildStandaloneClaudeProcessEnv,
   resolveClaudeCliExecutableCandidates,
 } from "../../../../helpers/claude-cli-executable-candidates.js";
+import { liveClaudeTestVault, startLiveClaudeHome, type LiveClaudeHome } from "../../../../helpers/live-claude-home.js";
 
 const claudeBinaryReady = spawnSync("claude", ["--version"], {
   stdio: "ignore",
 }).status === 0;
-const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
+// Live: RUN_CLAUDE_E2E=1 with the test vault (AUTOBYTEUS_TEST_VAULT, its `provider.anthropic.api-key`); the CLI runs on a
+// throwaway HOME and CLAUDE_CONFIG_DIR with the vault's key, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1" && liveClaudeTestVault() !== "";
+let claudeHome: LiveClaudeHome | null = null;
+beforeAll(async () => {
+  if (liveClaudeTestsEnabled) claudeHome = await startLiveClaudeHome("claude-sdk-client-live");
+});
+afterAll(async () => {
+  await claudeHome?.stop();
+  claudeHome = null;
+});
 const describeClaudeSdkClientIntegration =
   claudeBinaryReady && liveClaudeTestsEnabled ? describe : describe.skip;
 
@@ -257,10 +268,11 @@ describeCancelQueued("Claude CLI Stop contract (interrupt with cancelQueued)", (
     "%s cancels a queued message atomically with the interrupt and keeps the process usable",
     async (_label, candidate) => {
       vi.stubEnv("CLAUDE_CODE_EXECUTABLE_PATH", candidate.executablePath);
-      // Launch like a standalone server (no inherited Claude Code session variables), with CLI sign-in.
+      // Launch like a standalone server (no inherited Claude Code session variables), signed in with the test vault's key on
+      // the suite's throwaway Claude home (api-key mode), never the CLI's own sign-in in the user's ~/.claude.
       const standaloneEnv = buildStandaloneClaudeProcessEnv();
       for (const key of Object.keys(process.env)) if (!(key in standaloneEnv)) vi.stubEnv(key, undefined);
-      vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "cli");
+      vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
       const workspaceRoot = await createWorkspace("claude-cancel-queued");
       const client = new ClaudeSdkClient();
       const live = await openLiveSession(client, {

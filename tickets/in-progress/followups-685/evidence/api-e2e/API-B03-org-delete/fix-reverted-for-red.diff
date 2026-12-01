@@ -1,0 +1,23 @@
+diff --git a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+index 28d6030f2a..738ebffe61 100644
+--- a/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
++++ b/autobyteus-server-ts/src/agent-org-execution/services/agent-org-run-service.ts
+@@ -246,15 +246,10 @@ export class AgentOrgRunService {
+     const result = await this.guarded(normalized, "deleted", () => this.dependencies.history.deleteStored(normalized));
+     if (!result.success) return result;
+     this.dependencies.episodicCatalog.runDeleted(root);
+-    const adHocTasks = this.dependencies.adHocTasks ?? getProjectTaskService();
++    // An Org container's unit runs were deleted with it (org-teams-follow-definition).
++    for (const unit of ("unitRuns" in result ? result.unitRuns : undefined) ?? []) this.dependencies.episodicCatalog.runDeleted(unit);
+     // After the committed delete, the run's ad-hoc Tasks go too (best effort; never throws).
+-    await adHocTasks.deleteAdHocTasksDelegatedFrom(root);
+-    // An Org container's unit runs were deleted with it (org-teams-follow-definition). A unit delegates as its own run
+-    // (CM-3), so the ad-hoc Tasks its agents assigned name the unit run and go with it, best effort too (autobyteus-685 B-3).
+-    for (const unit of ("unitRuns" in result ? result.unitRuns : undefined) ?? []) {
+-      this.dependencies.episodicCatalog.runDeleted(unit);
+-      await adHocTasks.deleteAdHocTasksDelegatedFrom(unit);
+-    }
++    await (this.dependencies.adHocTasks ?? getProjectTaskService()).deleteAdHocTasksDelegatedFrom(root);
+     return result;
+   }
+ 

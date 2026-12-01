@@ -1,0 +1,15 @@
+# IMP-B3-01 B-3 red: the two new ad-hoc-tasks.test.ts cases with agent-org-run-service.ts at HEAD (no unit cleanup)
+
+       × the units' ad-hoc Tasks go with the Org; a Task another run assigned stays 75ms
+       × a unit's cleanup failure is logged and never fails the Org delete 42ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected true to be false // Object.is equality
+- Expected
++ Received
+- false
++ true
+ ❯ tests/unit/projects/ad-hoc-tasks.test.ts:221:66
+AssertionError: expected "Mock" to be called with arguments: [ 'AD_HOC_TASK_DELETE_FAILED', …(1) ]
+ ❯ tests/unit/projects/ad-hoc-tasks.test.ts:235:20
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 skipped (13)

@@ -1268,8 +1268,10 @@ uses SDK `sessionId` with the UUID reserved before the first input; every later
 open (after an exit or a restore) uses `resume`. A provider-reported session id
 that conflicts with that UUID is fatal for the process. Re-verify the
 `cancelQueued` contract after Claude CLI or Agent SDK bumps with the gated live
-check in `claude-sdk-client.integration.test.ts` (`RUN_CLAUDE_E2E=1`, PATH and
-bundled CLIs).
+check in `claude-sdk-client.integration.test.ts` (`RUN_CLAUDE_E2E=1` with the
+test vault's Anthropic key, PATH and bundled CLIs; it runs on a throwaway `HOME`
+and `CLAUDE_CONFIG_DIR` in api-key mode and never touches `~/.claude`,
+autobyteus-685).
 
 Native AutoByteus runs expose the same user-facing interrupt contract through
 the `autobyteus-ts` runtime. `AgentRun.interrupt(...)` delegates to

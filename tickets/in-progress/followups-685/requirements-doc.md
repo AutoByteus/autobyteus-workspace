@@ -45,10 +45,52 @@
 | REQ-B1 | The five Org-root journeys in `autobyteus-server-ts/tests/e2e/projects/` assert what the **current** Org model defines (the Collaboration Model, `autobyteus-server-ts/docs/design/collaboration_model.md`): `project-change-feed` "Org root", `owner-scoped-member-file-changes` "Org root", `collaboration-contract-stories` §5.3 O0…O9, `ad-hoc-task-delegation` "Agent Org root", and `task-existing-copy-assignment` EXC-E2E-003. The three causes that were not traced are traced first. An expectation changes **only** where the model says the product's answer is right. A product answer the model contradicts is a product defect: stop and report it | 677 FU-003 |
 | REQ-B2 | The three gated live Claude suites (`claude-session-manager.integration.test.ts`, `claude-agent-run-backend-factory.integration.test.ts`, `claude-sdk-client.integration.test.ts`) run on the **test vault** the way TESTING.md prescribes: a throwaway `HOME` and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key`, and `initializeLiveServerVault()` (or the built-server form). The user's `~/.claude` is never read or written. The backend-factory suite's setup error (`autoByteus.nativeCommandProcessScope is required`) is fixed. A suite that duplicates another's coverage may be retired instead, with the reason recorded | 654 FU-006 |
 
+| REQ-B3 | Deleting an Org run permanently also deletes the ad-hoc Tasks its **unit runs** delegated, as `docs/modules/projects.md` § Retention says for every permanently deleted run. Under CM-3 a unit run is the delegating run of its members' delegations. This is a product defect found by B-1, included here (SR-005) | 677 FU-003 trace; projects.md Retention; CM-3 |
+| REQ-B4 | `collaboration-contract-stories` §5.3 (O0…O9) stops comparing against the 461 model's Org states. That model predates CM-3: one Org run with `members`, an Org-level log, member memory under the Org. Each O step's behavior is either already proven by a CM-3 Org journey (named) or gets a direct assertion in the suite. The 461 model and its fixture are not revised (SR-005) | 677 FU-003 trace |
+
 ## Acceptance Criteria: Round B
 
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-B1 | B1 | The five journeys pass on the branch. Each changed expectation cites the Collaboration Model section that defines it. The causes of `collaboration-contract-stories` §5.3, `ad-hoc-task-delegation` (it timed out waiting for its own ad-hoc Tasks to be deleted) and EXC-E2E-003 are written down | Run logs; the ticket's trace notes |
 | AC-B2 | B2 | With `AUTOBYTEUS_TEST_VAULT` and `RUN_CLAUDE_E2E=1`, the three suites run and pass (or are retired, with the reason). Nothing appears in or changes in the user's `~/.claude`: check its listing and modification times before and after. Without the gate they skip | Run logs; the `~/.claude` check |
-| AC-B3 | all | No product code changes in Round B, unless REQ-B1 finds a product defect; that is reported, not fixed here | Diff |
+| AC-B3 | B3 | `ad-hoc-task-delegation` "Agent Org root" passes unchanged. A unit spec of `AgentOrgRunService.deleteStoredRun` covers each unit run's ad-hoc Tasks deleted after the committed delete, and a failure that does not fail the delete | The journey; a spec |
+| AC-B4 | B4 | A table in the trace notes maps each O0…O9 step to the journey or the new direct assertion that proves its behavior under CM-3. §5.3 passes or is removed with that table. The S and U parts of the suite still compare with the model | Trace notes; run log |
+| AC-B5 | all | The only product code change in Round B is REQ-B3 | Diff |
+
+## Requirements: Round C (web; SR-003, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-C1 | A tap on a member of a live Team opens that member even when another caller, such as the history sync that mounts every active Team, mounts the same Team before or while the tap's own open loads. It never fails silently and never needs a second tap | 654 FU-007 |
+| REQ-C2 | The Nodes page's add-node form keeps usable inputs at every window size, Display size and language. Below a **card width** (not a window width) it wraps: the address and name inputs full width, the switch and the Add button on their own line | 654 FU-005 |
+| REQ-C3 | A Refresh error on the Projects board stays until a read of the Task list **succeeds**, whether from "Try again" or from a background re-read. A read that only **starts** does not hide it, and a failing read keeps it (SR-008). It is never dismissed by time. The probe proves "no time-based dismissal" without a background read interfering | 654 FU-002 |
+
+| REQ-C4 | The stop and send probes' frame capture (`autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs:33`, `KEEP`) also records `ROOT_EXECUTION_EVENT` frames, by type and event kind only, so a stall's evidence shows whether live frames arrived (SR-006) | 684 FU-01 (PM comment, 2026-12-01) |
+
+## Acceptance Criteria: Round C
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-C1 | C1 | A spec where the history sync's mount commits during a member tap's load: the tap ends committed, with that member focused and selected, on desktop and in mobile selection mode. The same holds when the mount commits between the caller's "mounted?" check and `openTeamRun`'s own check. The phone probe MSP-105 passes under load (about 100) | Specs; the probe at load |
+| AC-C2 | C2 | Rendered screenshots of the add-node form at the smallest window and the largest Display size, in en and zh-CN, before and after: the inputs are readable and full width, with no overflow. A wide window keeps the one-line layout | Probe screenshots |
+| AC-C4 | C4 | A stop probe run's frame log lists the `ROOT_EXECUTION_EVENT` frames with their type and event kind, and no payload content. The cases that count Stops and messages count the same as before | A probe log |
+| AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window, records the number of `projectTasks(` reads in the window, and passes quiet and under heavy load. Store specs: a background or "Try again" read that succeeds clears the error; one that fails keeps it; **while a read is in flight the error stays** (fails on the base at `projectTaskStore.ts:117`). The original under-load trigger is recorded as not reproduced (0 background reads in 34 runs at load 166–335) | Probe logs; specs |
+
+### Evidence decisions: Round C
+
+| ID | Criterion | Decision | Who decided | Status |
+| --- | --- | --- | --- | --- |
+| DEC-C2 | AC-C1's "MSP-105 passes under load (about 100)" and AC-C3's load clause | The PM's machine-load rule (2026-12-01) forbids running at or inducing a load of about 100.<br>- **AC-C1** is proven by the 9 deterministic C-1 specs, which force both race points (red on the base, green on the change), plus MSP-105 passing on the branch at load ≤ 40 (once or a few times). The load clause is **not run**: load only made the race likely, and the specs drive the same path directly. The remaining risk is stated as low.<br>- **AC-C3** accepts the implementer's recorded run at load 166–335 (IMP-C3-05, made before the rule), plus a quiet projects-probe run by API/E2E | Solution Designer (API/E2E's request, 2026-12-01) | Decided |
+
+## Requirements: Round D1 (web and server projection; SR-004, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-D1 | On a long run's **earlier** trace pages (the event monitor's browse view), a platform notice shows as its own notice row, exactly as in the latest feed: the same component, the same sender label rule ("New task" for `system.task_delegation`, the background-task label, and so on), en and zh-CN. A delegated run whose first turn is on an earlier page shows its "New task" notice there | 677 FU-001 |
+
+## Acceptance Criteria: Round D1
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-D1 | D1 | A synthetic delegated run with more than 100 events: scrolling to its first page shows the "New task" notice row, not a "You" row and not nothing, on desktop and phone. A background-task notice on an earlier page shows too. Server projection specs and a web browse presentation spec cover it | Specs; a rendered probe with screenshots |

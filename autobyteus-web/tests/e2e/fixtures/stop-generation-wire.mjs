@@ -29,12 +29,17 @@
 // delay or after the frame before it, whichever is later, drained in order by one timer (autobyteus-541 D-A8).
 // Every Stop- and send-related frame is logged with its time (`log`), so a case counts the Stops and messages the page
 // sent and reads the node's answers; an `AGENT_STREAM_SNAPSHOT`'s `input_state` (the run's queued input) is logged too.
+// A root view's `ROOT_EXECUTION_EVENT` is logged by its type and its event's kind only, never its content (684 FU-01,
+// autobyteus-685 C-4): a case that misses an Org's live output can then see which root events did arrive.
 
-const KEEP = /INTERRUPT_GENERATION|SEND_MESSAGE|AGENT_COMMAND_ACK|STATUS|^CONNECTED$|SNAPSHOT|^TURN_|^ERROR$/;
+const KEEP = /INTERRUPT_GENERATION|SEND_MESSAGE|AGENT_COMMAND_ACK|STATUS|^CONNECTED$|SNAPSHOT|^TURN_|^ERROR$|^ROOT_EXECUTION_EVENT$/;
 
 /** The parts of a frame a case reads: type, command, answer and status. */
 const summarize = (frame) => {
   const p = frame?.payload ?? {};
+  // `@autobyteus/collaboration-stream-contracts` RootExecutionEventDto: `{ root_subject_kind, root_run_id, change_sequence,
+  // event }`, every root kind's event discriminated by `kind`.
+  if (frame?.type === 'ROOT_EXECUTION_EVENT') return { type: frame.type, eventKind: typeof p.event?.kind === 'string' ? p.event.kind : null };
   return {
     type: frame?.type ?? null,
     commandType: p.command_type ?? null,

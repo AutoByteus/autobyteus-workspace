@@ -1,0 +1,13 @@
+# DEL-B01: both typechecks on the merged delivery tree f5806d302b (before the load rule; one run each)
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 11:06  up 9 days, 21:24, 9 users, load averages: 213.60 271.36 212.33
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 11:16  up 9 days, 21:33, 9 users, load averages: 307.78 313.07 268.73
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+

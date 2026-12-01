@@ -1,0 +1,28 @@
+# DEL-B04: the fresh-start check (TESTING.md "Fresh-start build": Round B changes autobyteus-server-ts/typecheck-baseline.json, a build input)
+a fresh `git clone --no-local` of the delivery worktree, checked out at f5806d302b277946ef5d1773ccaf8b24f681f796
+
+### fresh-install: pnpm install --frozen-lockfile --offline
+load at start: 12:14  up 9 days, 22:32, 9 users, load averages: 37.67 118.22 125.94
+waited for the load to fall below 40: 810 s
+Done in 9.6s using pnpm v10.28.2
+exit 0
+
+### fresh-server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 12:15  up 9 days, 22:33, 9 users, load averages: 31.51 100.92 118.88
+waited for the load to fall below 40: 60 s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### fresh-server-build: pnpm -C autobyteus-server-ts build
+load at start: 12:16  up 9 days, 22:34, 9 users, load averages: 26.47 86.85 112.40
+waited for the load to fall below 40: 0 s
+exit 0
+
+### fresh-web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 12:17  up 9 days, 22:34, 9 users, load averages: 23.51 82.25 110.15
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+

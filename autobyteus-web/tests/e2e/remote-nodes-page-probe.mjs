@@ -616,6 +616,98 @@ try {
     return { facts };
   });
 
+  // autobyteus-685 C-2 (654 FU-005): the add-node form wraps by its own width (a container), not the window's. Below 48rem
+  // of the form: the address and the name each full width, then the switch and Add node on one line; from 48rem one line.
+  // Screenshots first (so the same case gives the "before" pictures on the base), then the checks: each input shows its
+  // whole placeholder (readable), nothing overflows, no sideways scroll. A sweep at Extra Large Chinese records where the
+  // one-line layout starts and that it still fits there.
+  await runCase('NP-C2', async () => {
+    const original = page.viewportSize();
+    const nodesUrl = `${frontendUrl}/nodes`;
+    const facts = [];
+    const measure = () => page.evaluate(() => {
+      const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const form = document.querySelector('[data-testid="add-node-panel"]');
+      const grid = form?.firstElementChild;
+      const width = (el) => el ? Math.round(el.getBoundingClientRect().width) : null;
+      /** Whether an input's box shows its whole placeholder in its own font. */
+      const fits = (input) => {
+        const probe = document.createElement('span');
+        const style = getComputedStyle(input, '::placeholder');
+        Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', font: style.font, letterSpacing: style.letterSpacing });
+        probe.textContent = input.placeholder; document.body.append(probe);
+        const text = probe.getBoundingClientRect().width; probe.remove();
+        const box = input.clientWidth - Number.parseFloat(getComputedStyle(input).paddingLeft) - Number.parseFloat(getComputedStyle(input).paddingRight);
+        return { text: Math.round(text), box: Math.round(box), fits: text <= box + 0.5 };
+      };
+      const address = form?.querySelector('[data-testid="add-node-address"]');
+      const name = form?.querySelector('[data-testid="add-node-name"]');
+      const submit = form?.querySelector('[data-testid="add-node-submit"]');
+      const collab = form?.querySelector('[data-testid="add-node-collaborate"]')?.closest('label, div, span') ?? null;
+      const overflows = (el) => Boolean(el) && el.scrollWidth > el.clientWidth + 1;
+      const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : null;
+      return {
+        // The container query reads the form's content box (its width less its padding), in the root's rem.
+        rootPx, formPx: width(form), contentRem: grid ? +(grid.getBoundingClientRect().width / rootPx).toFixed(2) : null,
+        areas: grid ? getComputedStyle(grid).gridTemplateAreas : null,
+        oneLine: top(address) !== null && top(address) === top(name) && top(name) === top(submit),
+        addressPx: width(address), namePx: width(name), contentPx: grid ? Math.round(grid.getBoundingClientRect().width) : null,
+        address: address ? fits(address) : null, name: name ? fits(name) : null,
+        submitOverflows: overflows(submit), collabOverflows: overflows(collab),
+        sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
+      };
+    });
+    const open = async (width, size, locale) => {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.evaluate(({ size, locale }) => { localStorage.setItem('autobyteus.display.app-font-size', size); localStorage.setItem('probe-locale', locale); }, { size, locale });
+      await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+      await page.locator('[data-testid="add-node-panel"]').waitFor({ timeout: 30_000 });
+      await sleep(1_200);
+    };
+    const formShot = (name) => page.locator('[data-testid="add-node-panel"]').screenshot({ path: path.join(outputDir, `${name}.png`) });
+    try {
+      for (const [widthName, width] of [['smallest', 800], ['very-wide', 2560]]) {
+        for (const size of ['default', 'large', 'extra-large']) {
+          for (const locale of ['en', 'zh-CN']) {
+            await open(width, size, locale);
+            const m = await measure();
+            facts.push({ widthName, width, size, locale, ...m });
+            await formShot(`C2-add-node-${widthName}-${size}-${locale}`);
+            if (widthName === 'smallest' && size === 'extra-large') await shot(`C2-nodes-page-${widthName}-${size}-${locale}`);
+          }
+        }
+      }
+      // Where the one-line layout starts at Extra Large (the largest text), in both languages, and whether it fits there: the
+      // threshold is chosen so the one-line inputs still show their whole placeholders.
+      const sweep = [];
+      const firstOneLine = {};
+      for (const locale of ['en', 'zh-CN']) {
+        for (let width = 1300; width <= 1540; width += 20) {
+          await open(width, 'extra-large', locale);
+          sweep.push({ width, size: 'extra-large', locale, ...(await measure()) });
+        }
+        const first = sweep.find((entry) => entry.locale === locale && entry.oneLine) ?? null;
+        firstOneLine[locale] = first && { width: first.width, contentRem: first.contentRem, formPx: first.formPx, address: first.address, name: first.name };
+        if (first) { await open(first.width, 'extra-large', locale); await formShot(`C2-add-node-boundary-extra-large-${locale}`); }
+      }
+      for (const f of [...facts, ...sweep]) {
+        const where = `${f.widthName ?? f.width} ${f.size} ${f.locale}: ${JSON.stringify(f)}`;
+        expect(f.oneLine === (f.contentRem >= 48), `the layout follows the form's content width (one line from 48rem): ${where}`);
+        expect(!f.submitOverflows && !f.collabOverflows && !f.sideways, `nothing overflows, no sideways scroll: ${where}`);
+        // One line: both inputs show their whole placeholders. Wrapped: both take the whole width (at the smallest window
+        // with Extra Large the English address placeholder is wider than any input there can be; recorded, not asserted).
+        if (f.oneLine) expect(f.address?.fits && f.name?.fits, `one line: both inputs show their whole placeholder: ${where}`);
+        else expect(f.addressPx === f.contentPx && f.namePx === f.contentPx, `wrapped: both inputs full width: ${where}`);
+      }
+      return { facts, sweep, firstOneLine };
+    } finally {
+      await page.evaluate(() => { localStorage.removeItem('autobyteus.display.app-font-size'); localStorage.removeItem('probe-locale'); });
+      if (original) await page.setViewportSize(original);
+      await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+      await page.locator('[data-testid^="node-row-"]').first().waitFor({ timeout: 30_000 });
+    }
+  });
+
   await runCase('NP-13', async () => {
     // autobyteus-426 REQ-020 / AC-020 (2): Change address to a name kappa's Host gate refuses (`lvh.me` resolves to this
     // machine; kappa allows only its own names, AUTOBYTEUS_ALLOWED_HOSTS unset). The row says which name and what to do;
