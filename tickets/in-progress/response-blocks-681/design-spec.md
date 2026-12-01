@@ -2,7 +2,7 @@
 
 ## Basis
 
-- Requirements: `requirements-doc.md`, SR-001, `Approved` (REQ-001…004, AC-001…004, DEC-001…004).
+- Requirements: `requirements-doc.md`, SR-002, `Approved` (REQ-001…004, AC-001…005, DEC-001…005). SR-002 adds S-6 for DI-001.
 - Evidence: `investigation-notes.md` and `evidence/investigation/`, the real-frame captures and their replays through production code. The base is `origin/personal` @ `1131b41003`.
 - DESIGN.md rules applied:
   - fix the existing owner (best practice 3);
@@ -24,7 +24,7 @@
 
 ## Task Size And Architectural Risk
 
-- `task_size`: **Medium**. The change is web-only: about seven source files, their specs, and two documents (S-1…S-5), plus a built-server E2E or probe with rendered screenshots.
+- `task_size`: **Medium** (unchanged by SR-002: one more function and its specs). The change is web-only: about seven source files, their specs, and two documents (S-1…S-5), plus a built-server E2E or probe with rendered screenshots.
 - `architectural_risk`: **Low**.
   - It is a bounded change inside the existing owners: block creation in `findOrCreateAIMessage`, the hydration builder, and the reconciliation's placement of calls.
   - It changes no tool decision, no store, no wire and no stored data.
@@ -61,6 +61,23 @@
      - An older call is **not placed in the conversation.** It stays in Activity.
   2. **Newer:** everything else. All newer calls, in their own time order, are appended to the **last agent block** when the conversation ends with one; otherwise they go into **one** new agent block (its timestamp is the earliest of theirs).
 - `enforceRecentConversationWindow(conversation)` still runs last, as today.
+
+### S-6. A running turn's input is not placed after its output (C-3, SR-002, DEC-005)
+
+- **Owner:** `applyPendingUserMessage` in `services/agentStreaming/handlers/userMessageProjection.ts`. This is the one place an input-state entry enters the conversation, through `upsertPendingUserMessage` (stream snapshot and `AGENT_INPUT_STATE`) and `overlayPendingUserMessages` (member load).
+- **Rule:** when the entry is not found by identity, it is appended as today, **except** when all of these hold. In that case it is **not added**:
+  - its `pendingInput.state` is `forwarded`;
+  - it has a node time;
+  - that time is before the earliest timestamp of any row the conversation holds.
+- Held and queued entries, found entries (updated in place, as today) and entries with no time are unchanged.
+- **Why the time rule needs no `hasEarlierActiveTraceEvents` flag:** memory is written in order. If any later row of the run is stored, the input that started it is stored too. So a missing `forwarded` input older than every shown row lies outside the shown window, whether a load or the live window's eviction caused that.
+- **Specs** (`userMessageProjection` or its handler spec):
+  - the DI-001 case: a mid-turn window plus a `forwarded` older input gives no user row, and the next live output of the turn joins the block;
+  - a `forwarded` input newer than the window is appended;
+  - a held or queued input is appended;
+  - a found input is updated in place;
+  - live eviction followed by a repeated input state does not re-add it.
+- **Probe:** RB-002 on the phone, plus a desktop Team opened directly on the running member (the stream-snapshot path). Each shows one block, before and after.
 
 ### S-3. Org and standalone
 
@@ -108,7 +125,7 @@
 ## Change Scope
 
 - **Changed:**
-  - `autobyteus-web`: `types/conversation.ts`; `services/agentStreaming/handlers/segmentHandler.ts`, `toolLifecycleHandler.ts` (and `agentStatusHandler.ts` or `teamHandler.ts` only if their payloads have a turn id); `services/runHydration/runProjectionConversation.ts`, `teamMemberToolStateReconciliation.ts`, `memberLoader.ts`;
+  - `autobyteus-web`: `types/conversation.ts`; `services/agentStreaming/handlers/segmentHandler.ts`, `toolLifecycleHandler.ts`, `userMessageProjection.ts` (S-6) (and `agentStatusHandler.ts` or `teamHandler.ts` only if their payloads have a turn id); `services/runHydration/runProjectionConversation.ts`, `teamMemberToolStateReconciliation.ts`, `memberLoader.ts`;
   - their specs; `docs/agent_teams.md` and the streaming doc;
   - `autobyteus-server-ts/src/run-history/projection/run-projection-types.ts`, a comment only.
 - **Not changed:**
