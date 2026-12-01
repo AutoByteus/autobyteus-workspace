@@ -1,0 +1,58 @@
+# IMP-B2-01 the three live Claude suites on the test vault (paid; haiku), each on a throwaway HOME and CLAUDE_CONFIG_DIR with CLAUDE_AGENT_SDK_AUTH_MODE=api-key
+# Run 1: env -i PATH HOME TMPDIR USER RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault npx vitest run <the three suites>: session manager 9/9 and SDK client 5/5 pass; the backend factory fails 8/8 on a second missing builder disposition (integrationRunAccess)
+
+ ✓ tests/integration/agent-execution/claude-session-manager.integration.test.ts (9 tests) 45246ms
+     ✓ creates a run session, adopts the SDK session id, and serves conversation from the session boundary  4000ms
+     ✓ restores a run session against the same Claude session id and continues the conversation  5619ms
+     ✓ requests tool approval and completes the tool-backed turn after approval  5082ms
+     ✓ requests tool approval and denies the tool-backed turn without creating the target file  6036ms
+     ✓ auto-executes a tool-backed turn without emitting approval requests  4884ms
+     ✓ interrupts a tool-backed turn while approval is pending and leaves the target file untouched  5140ms
+     ✓ terminates a run while approval is pending and removes the run session without creating the target file  6951ms
+     ✓ restores the Claude session after an auto-executed tool turn and continues the same conversation  7146ms
+     × converts status and text events for a normal Claude backend turn 1318ms
+     × converts approval, tool execution, and success events for an approved Claude Write tool turn 580ms
+     × converts deny events for a Claude tool approval rejection 759ms
+     × auto-executes a Claude Write tool turn without approval events 733ms
+     × interrupts a pending Claude tool approval through the backend and emits deny/idle events 748ms
+     × restores a Claude backend after a tool-using turn and continues the same conversation 657ms
+     × executes open_tab through the live Claude Agent Tools MCP path 687ms
+     × executes the full browser tool surface through the live Claude Agent Tools MCP path 638ms
+ ✓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests) 29517ms
+     ✓ lists live models and answers consecutive messages on one streaming session  5006ms
+     ✓ loads a project skill from .claude/skills when project skill settings are enabled  3511ms
+     ✓ resumes a closed streaming session in a new process and retains prior session history  3543ms
+     ✓ path-claude cancels a queued message atomically with the interrupt and keeps the process usable  9003ms
+     ✓ sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable  8435ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:334:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:425:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:522:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:598:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:669:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:742:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:853:21
+Error: Agent provider factory builder integrationRunAccess disposition is required.
+ ❯ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts:938:21
+ Test Files  1 failed | 2 passed (3)
+      Tests  8 failed | 14 passed (22)
+
+## run 2, the backend factory after its dispositions: env -i PATH HOME TMPDIR USER RUN_CLAUDE_E2E=1 AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault npx vitest run <that suite>
+ ✓ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts (8 tests) 50348ms
+     ✓ converts status and text events for a normal Claude backend turn  4988ms
+     ✓ converts approval, tool execution, and success events for an approved Claude Write tool turn  3969ms
+     ✓ converts deny events for a Claude tool approval rejection  5689ms
+     ✓ auto-executes a Claude Write tool turn without approval events  3990ms
+     ✓ interrupts a pending Claude tool approval through the backend and emits deny/idle events  3289ms
+     ✓ restores a Claude backend after a tool-using turn and continues the same conversation  8637ms
+     ✓ executes open_tab through the live Claude Agent Tools MCP path  4012ms
+     ✓ executes the full browser tool surface through the live Claude Agent Tools MCP path  15653ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)

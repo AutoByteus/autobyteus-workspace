@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-A1 | `/solution_designer`, `design-spec.md` Round A (SR-001, `32d1cfc3de`) | N/A | `Initial Baseline` (Round A) | SR-001 | A-1…A-4 implemented (test code only); every failure under load classified; next `/api_e2e_engineer` |
+| IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
 
 ## Revision Entries
 
@@ -20,3 +21,14 @@
 - Approved behavior affected: REQ-A1…A4; AC-A1…A5.
 - Implementation delta: `implementation-handoff.md` "Implementation Trace".
 - Follow-ups: `follow-ups.md` FU-A1…FU-A4.
+
+### IR-B1 — Round B: the Org-root journeys on CM-3, the Org delete's unit Tasks, and the live Claude suites on the vault
+
+- Classification: `Initial Baseline` for Round B.
+- Current authoritative result:
+  - **B-1:** the causes of all five journeys are traced (`IMP-B1-00`); the five files pass in full.
+  - **B-3:** the Org delete also removes its unit runs' ad-hoc Tasks (red, then green; the journey passes unchanged).
+  - **B-4:** §5.3 asserts against the product, with a coverage map.
+  - **B-2:** the three live suites pass 22/22 on the test vault; the user's `~/.claude` is untouched.
+- Approved behavior affected: REQ-B1…B4; AC-B1…B5.
+- Implementation delta: `implementation-handoff.md` "Round B".

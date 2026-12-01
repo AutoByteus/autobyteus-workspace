@@ -1,0 +1,11 @@
+# IMP-B3-02 B-3 green: ad-hoc-tasks.test.ts and agent-org-run-service-history-order.test.ts with the fix; then the "Agent Org root" journey of ad-hoc-task-delegation unchanged
+
+ ✓ tests/unit/projects/ad-hoc-tasks.test.ts (13 tests) 959ms
+ ✓ tests/unit/agent-org-execution/agent-org-run-service-history-order.test.ts (2 tests) 6ms
+      Tests  15 passed (15)
+
+## the journey
+ ✓ tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests | 2 skipped) 4458ms
+     ✓ Agent Org root: same journey through the Org stream  3981ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
