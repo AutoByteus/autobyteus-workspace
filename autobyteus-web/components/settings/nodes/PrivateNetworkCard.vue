@@ -3,7 +3,7 @@
        part="thisNode": this node's switch (inside This node), or why the network is not ready;
        part="requests": Asking to pair; part="found": Found on your private network (Control or Pair). -->
   <template v-if="part === 'thisNode'">
-    <div v-if="mode !== 'found'" class="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between" :data-testid="`private-network-card-${mode}`">
+    <div v-if="mode !== 'found'" class="pn-split pn-split--center gap-3 border-t border-slate-100 px-5 py-4" :data-testid="`private-network-card-${mode}`">
       <div class="flex min-w-0 items-start gap-3">
         <span class="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg" :class="mode === 'notReady' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-500'"><PrivateNetworkIcon /></span>
         <div class="min-w-0">
@@ -13,7 +13,7 @@
       </div>
       <NuxtLink
         to="/settings?section=extensions"
-        class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto"
+        class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         data-testid="private-network-setup-link"
       >{{ setupAction }}</NuxtLink>
     </div>
@@ -34,14 +34,14 @@
   </template>
 
   <!-- Asking to pair: only while someone asks -->
-  <section v-else-if="part === 'requests' && shownRequests.length" class="overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm" data-testid="private-network-requests">
+  <section v-else-if="part === 'requests' && shownRequests.length" class="pn-section overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm" data-testid="private-network-requests">
     <div class="px-5 pb-3 pt-5">
       <h3 class="text-base font-semibold text-slate-900">{{ t(k('requests.title')) }}</h3>
       <p class="mt-1 max-w-3xl text-sm text-slate-500">{{ t('nodes.sections.requestsLead') }}</p>
     </div>
     <ul class="divide-y divide-slate-100 border-t border-slate-100">
       <li v-for="request in shownRequests" :key="request.id" class="bg-blue-50/40 px-5 py-3.5" :data-testid="`private-network-request-${request.name}`">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="pn-split gap-3">
           <div class="min-w-0">
             <!-- private-network-661 (D-5, REQ-008): by plain address the request names the address it gave; no account is known -->
             <p v-if="!request.machine" class="text-sm font-semibold text-slate-900">{{ t(k('requests.wantsAddress'), { name: request.name, address: plainAddress(request.address) }) }}</p>
@@ -65,7 +65,7 @@
   </section>
 
   <!-- Found on your private network: nodes in neither "Controlled nodes" nor "Paired nodes" -->
-  <section v-else-if="part === 'found' && mode === 'found'" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="private-network-found-card">
+  <section v-else-if="part === 'found' && mode === 'found'" class="pn-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="private-network-found-card">
     <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
       <div class="min-w-0">
         <h3 class="text-base font-semibold text-slate-900">{{ t(k('found.title')) }}</h3>
@@ -84,7 +84,7 @@
     </div>
     <ul v-if="shown.length" class="divide-y divide-slate-100 border-t border-slate-100" data-testid="private-network-found">
       <li v-for="node in shown" :key="node.nodeId" class="px-5 py-3.5" :data-testid="`private-network-found-${node.name}`">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="pn-split gap-3">
           <div class="flex min-w-0 items-start gap-3">
             <span class="mt-[7px] inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full" :class="online(node) ? 'bg-emerald-500' : 'bg-slate-300'" role="img" :aria-label="online(node) ? t(k('found.online')) : t(k('found.offline'))" />
             <div class="min-w-0">
@@ -93,7 +93,7 @@
               <p class="mt-1 text-xs font-medium" :class="KIND_CLASS[kindOf(node)]">{{ kindLine(node) }}</p>
             </div>
           </div>
-          <div class="flex flex-shrink-0 items-center gap-2 pl-5 sm:pl-0">
+          <div class="pn-actions flex flex-shrink-0 items-center gap-2">
             <template v-if="network.phases[node.nodeId] === 'declined'">
               <span class="text-sm text-slate-600" role="status" :data-testid="`private-network-declined-${node.name}`">{{ owner(node) ? t(k('found.declined'), { account: owner(node) }) : t(k('found.declinedUnknown')) }}</span>
               <button type="button" class="h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`private-network-pair-again-${node.name}`" @click="pair(node)">{{ t(k('found.pairAgain')) }}</button>
@@ -334,3 +334,18 @@ const SwitchControl = defineComponent({
   },
 })
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: these parts follow their card's width, not the window's (the card sits beside the sidebar,
+   so the window's width says little about it): stacked below 36rem of the card, side by side from there. */
+.pn-section { container-type: inline-size; }
+.pn-split { display: flex; flex-direction: column; }
+.pn-setup-action { align-self: flex-start; }
+.pn-actions { padding-left: 1.25rem; }
+@container (min-width: 36rem) {
+  .pn-split { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .pn-split--center { align-items: center; }
+  .pn-setup-action { align-self: auto; }
+  .pn-actions { padding-left: 0; }
+}
+</style>

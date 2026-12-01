@@ -14,7 +14,7 @@
     <p v-if="error" class="mt-2 text-sm text-red-700" role="alert" data-testid="node-code-error">{{ error }}</p>
 
     <div v-if="made" class="rounded-xl border border-slate-200 bg-slate-50 p-4" :class="expired ? 'opacity-90' : ''" data-testid="node-code">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+      <div class="ncp-split gap-4">
         <img :src="made.qr" :alt="t(k('qrAlt'))" class="h-[132px] w-[132px] flex-none rounded-md border border-slate-200 bg-white p-1" :class="expired || used ? 'opacity-30' : ''">
         <div class="min-w-0">
           <h4 class="text-sm font-semibold text-slate-900">{{ t(k('title'), { node: nodeName }) }}</h4>
@@ -124,3 +124,12 @@ async function copy(): Promise<void> {
 function close(): void { made.value = null; stop() }
 onBeforeUnmount(stop)
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: these parts follow their card's width, not the window's (the card sits beside the sidebar,
+   so the window's width says little about it): stacked below 36rem of the card, side by side from there. */
+.ncp-split { display: flex; flex-direction: column; }
+@container (min-width: 36rem) {
+  .ncp-split { flex-direction: row; align-items: flex-start; }
+}
+</style>

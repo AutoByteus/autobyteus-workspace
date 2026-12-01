@@ -2,7 +2,7 @@
   <!-- private-network-661 (D-6, REQ-018/019; pairing-contract §4b): AutoByteus nodes announcing on this local network, in
        neither Controlled nodes nor Paired nodes, and not already under Found on your private network. No accounts here:
        each row is "<name> at <address>"; Pair is pairing by address (its owner accepts); Control takes the node's access code. -->
-  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="local-network-found-card">
+  <section class="lnf-section overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="local-network-found-card">
     <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
       <div class="min-w-0">
         <h3 class="text-base font-semibold text-slate-900">{{ t('nodes.localNetwork.foundTitle') }}</h3>
@@ -21,12 +21,12 @@
     </div>
     <ul v-if="shown.length" class="divide-y divide-slate-100 border-t border-slate-100" data-testid="local-network-found">
       <li v-for="node in shown" :key="node.nodeId" class="px-5 py-3.5" :data-testid="`local-network-found-${node.name}`">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="lnf-split gap-3">
           <div class="flex min-w-0 items-start gap-3">
             <span class="mt-[7px] inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full bg-emerald-500" role="img" :aria-label="t('nodes.privateNetwork.found.online')" />
             <p class="min-w-0 break-words text-sm leading-6 text-slate-500"><span class="font-semibold text-slate-900">{{ node.name }}</span> {{ t('nodes.localNetwork.at') }} <span class="font-mono text-xs">{{ plain(node.address) }}</span></p>
           </div>
-          <div class="flex flex-shrink-0 items-center gap-2 pl-5 sm:pl-0">
+          <div class="lnf-actions flex flex-shrink-0 items-center gap-2">
             <template v-if="network.phases[node.nodeId] === 'waiting'">
               <span class="text-sm text-slate-600" role="status">{{ t('nodes.privateNetwork.found.waitingUnknown') }}</span>
               <button type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`local-network-cancel-${node.name}`" @click="network.cancel(node.nodeId)">{{ t('nodes.privateNetwork.found.cancel') }}</button>
@@ -137,3 +137,15 @@ async function control(node: FoundOnLocalNetwork): Promise<void> {
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: these parts follow their card's width, not the window's (the card sits beside the sidebar,
+   so the window's width says little about it): stacked below 36rem of the card, side by side from there. */
+.lnf-section { container-type: inline-size; }
+.lnf-split { display: flex; flex-direction: column; }
+.lnf-actions { padding-left: 1.25rem; }
+@container (min-width: 36rem) {
+  .lnf-split { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .lnf-actions { padding-left: 0; }
+}
+</style>

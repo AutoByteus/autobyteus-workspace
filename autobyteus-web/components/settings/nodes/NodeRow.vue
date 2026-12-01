@@ -137,15 +137,15 @@
     </div>
 
     <!-- private-network-661 (F-5): Pair again with someone else's node over the local network asks first -->
-    <LocalAllowPrompt v-if="askLocal" class="mx-5 mb-3.5 sm:ml-[2.75rem]" @allowed="askLocal = false; pairAgainTeammate()" @cancel="askLocal = false" />
+    <LocalAllowPrompt v-if="askLocal" class="nr-indent-m mr-5 mb-3.5" @allowed="askLocal = false; pairAgainTeammate()" @cancel="askLocal = false" />
     <!-- extensions-ui-516: Unpair confirmation, below the row like its notices -->
-    <div v-if="unpairAsk && paired" class="mx-5 mb-3.5 -mt-0.5 flex max-w-2xl sm:ml-[2.75rem] flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-700" role="alertdialog" :aria-label="t('nodes.privateNetwork.unpair')" :data-testid="`node-unpair-confirm-${row.key}`">
+    <div v-if="unpairAsk && paired" class="nr-indent-m mr-5 mb-3.5 -mt-0.5 flex max-w-2xl flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-700" role="alertdialog" :aria-label="t('nodes.privateNetwork.unpair')" :data-testid="`node-unpair-confirm-${row.key}`">
       <span class="min-w-0 flex-1 basis-56">{{ unpairText }}</span>
       <button type="button" class="h-7 rounded-md bg-red-600 px-2.5 font-medium text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="`node-unpair-yes-${row.key}`" @click="unpair">{{ t('nodes.privateNetwork.unpair') }}</button>
       <button type="button" class="h-7 rounded-md border border-slate-300 bg-white px-2.5 font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" @click="unpairAsk = false">{{ t('nodes.privateNetwork.cancel') }}</button>
     </div>
     <!-- notices: one shape for the checking line, the fixing line and the server notice -->
-    <div v-if="view.checking || (view.line && !legacy) || serverAsked || needsConnecting" class="space-y-2 px-5 pb-3.5 -mt-0.5 empty:hidden sm:pl-[2.75rem]" aria-live="polite">
+    <div v-if="view.checking || (view.line && !legacy) || serverAsked || needsConnecting" class="nr-indent-p space-y-2 pr-5 pb-3.5 -mt-0.5 empty:hidden" aria-live="polite">
       <NodeAccessNotice v-if="needsConnecting" :row="row" />
       <p v-if="view.checking" class="text-sm leading-5 text-slate-500" :data-testid="`node-line-${row.key}`">
         {{ t(k('row.checkingLine'), { name: row.name }) }}
@@ -158,13 +158,13 @@
             {{ ' ' }}{{ lineText }}
           </p>
         </div>
-        <button type="button" :class="lineButtonClass" :data-testid="`node-fix-${row.key}`" @click="runFix">{{ lineFixLabel }}</button>
+        <button v-if="view.line.fix" type="button" :class="lineButtonClass" :data-testid="`node-fix-${row.key}`" @click="runFix">{{ lineFixLabel }}</button>
       </div>
       <NodeServerUpdate v-if="serverAsked" :row="row" part="notice" />
     </div>
 
     <!-- details: the full offer list, then the connection details -->
-    <div v-if="showDetails && expanded" class="px-5 pb-4 sm:pl-[2.75rem]" :data-testid="`node-details-${row.key}`">
+    <div v-if="showDetails && expanded" class="nr-indent-p pr-5 pb-4" :data-testid="`node-details-${row.key}`">
       <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <RemoteCollaborationOfferList v-if="(view.offers ?? []).length" :entries="view.offers ?? []" :test-id="`node-offer-${row.key}-list`" />
         <div :class="(view.offers ?? []).length ? 'mt-4 border-t border-slate-100 pt-4' : ''">
@@ -193,6 +193,13 @@
 .nr-collab { grid-area: collab; justify-self: start; margin-left: 1.5rem; margin-top: 0.5rem; }
 .nr-actions { grid-area: actions; min-width: 2rem; height: 2.25rem; }
 .nr-server:empty, .nr-offer:empty, .nr-collab:empty { display: none; }
+/* autobyteus-661 F-PC-01: the lines under a row (notices, details) are indented to the name by the card's width, not the window's. */
+.nr-indent-m { margin-left: 1.25rem; }
+.nr-indent-p { padding-left: 1.25rem; }
+@container (min-width: 36rem) {
+  .nr-indent-m { margin-left: 2.75rem; }
+  .nr-indent-p { padding-left: 2.75rem; }
+}
 @container (min-width: 48rem) {
   .nr-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
     grid-template-areas: 'name name collab actions' 'paired paired paired paired' 'server offer offer offer'; }
@@ -372,7 +379,7 @@ const lineText = computed(() => {
 })
 const FIX_LABEL = { pairAgain: 'line.fixPairAgain', changeAddress: 'line.fixChangeAddress',
   checkAgain: 'line.fixCheckAgain', tryAgain: 'line.fixTryAgain', turnOn: 'line.fixTurnOn' } as const
-const lineFixLabel = computed(() => view.value.line ? t(k(FIX_LABEL[view.value.line.fix])) : '')
+const lineFixLabel = computed(() => view.value.line?.fix ? t(k(FIX_LABEL[view.value.line.fix])) : '')
 
 /** Every button that changes another node opens the confirmation first (REQ-706); Check again asks the row again. */
 const runFix = async (): Promise<void> => {

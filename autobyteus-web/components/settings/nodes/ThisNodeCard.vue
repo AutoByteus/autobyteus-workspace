@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="this-node-card">
+  <section class="this-node-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-testid="this-node-card">
     <div class="px-5 pb-4 pt-5">
       <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t(k('thisNode.title')) }}</h3>
       <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="this-node-name">
@@ -74,3 +74,8 @@ const refresh = (): void => { if (isOwnerWindow.value) void access.refreshCodeAd
 onMounted(refresh)
 watch(isOwnerWindow, refresh)
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: This node's parts lay out by this card's width (@container in PrivateNetworkCard, NodeCodePanel). */
+.this-node-card { container-type: inline-size; }
+</style>

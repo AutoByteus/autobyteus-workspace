@@ -14,9 +14,9 @@ const row = (overrides: Partial<NodeRow> = {}): NodeRow => ({
 })
 const reached: RowFacts = { probe: { ok: true, nodeId: B }, remote: { peers: [peerA] }, availability: { available: true }, checkedAt: '2026-10-23T08:00:00.000Z' }
 const working: PeerOffer = { phase: 'available', entries: [{ name: 'Writer', kind: 'agent' }], checkedAt: '2026-10-23T08:00:00.000Z' }
-const view = (input: { row?: NodeRow; facts?: RowFacts; offer?: PeerOffer; unfinished?: Parameters<typeof rowViewOf>[0]['unfinishedStep'] }) => rowViewOf({
+const view = (input: { row?: NodeRow; facts?: RowFacts; offer?: PeerOffer; unfinished?: Parameters<typeof rowViewOf>[0]['unfinishedStep']; needsConnecting?: boolean }) => rowViewOf({
   row: input.row ?? row(), thisNodeId: A, facts: 'facts' in input ? input.facts : reached,
-  offer: 'offer' in input ? input.offer : working, unfinishedStep: input.unfinished ?? null,
+  offer: 'offer' in input ? input.offer : working, unfinishedStep: input.unfinished ?? null, needsConnecting: input.needsConnecting,
 })
 
 describe('rowViewOf', () => {
@@ -68,9 +68,12 @@ describe('rowViewOf', () => {
       .toEqual({ kind: 'partial', tone: 'warn', fix: 'tryAgain', error: nameTaken.error, stepName: 'Embedded Node' })
   })
 
-  it('not collaborating: "registered only by the other node" when it has this node, else "can\'t work with it yet"; Turn on', () => {
-    expect(view({ row: row({ peer: null, name: 'nas' }), offer: undefined }).line).toEqual({ kind: 'notRegisteredHereInfo', tone: 'info', fix: 'turnOn' })
+  it('not collaborating: "registered only by the other node" when it has this node, else "can\'t work with it yet"; no button beside the row\'s own Pair (UI-001)', () => {
+    expect(view({ row: row({ peer: null, name: 'nas' }), offer: undefined }).line).toEqual({ kind: 'notRegisteredHereInfo', tone: 'info', fix: null })
     expect(view({ row: row({ peer: null }), offer: undefined, facts: { ...reached, remote: { peers: [] } } }).line)
+      .toEqual({ kind: 'agentsOff', tone: 'info', fix: null })
+    // A row that needs connecting has no Pair of its own: the line keeps its button.
+    expect(view({ row: row({ peer: null }), offer: undefined, facts: { ...reached, remote: { peers: [] } }, needsConnecting: true }).line)
       .toEqual({ kind: 'agentsOff', tone: 'info', fix: 'turnOn' })
   })
 

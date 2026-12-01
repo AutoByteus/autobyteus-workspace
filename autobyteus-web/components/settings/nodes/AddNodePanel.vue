@@ -3,7 +3,7 @@
        mode. Pasting a code fills in the address; without a code the node is listed and asks for one ("Needs connecting"). -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="add-node-panel" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ network.joined ? t('nodes.sections.addTitle') : t('nodes.sections.addTitlePlain') }}</h4>
-    <div class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] xl:items-start">
+    <div class="anp-grid gap-3">
       <div>
         <input
           v-model="draft.address"
@@ -32,7 +32,7 @@
         >
         <p v-if="errors.name" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-name-error">{{ errors.name }}</p>
       </div>
-      <div class="md:col-span-2 xl:col-span-1">
+      <div class="anp-wide">
         <input
           v-model="draft.code"
           type="text"
@@ -167,3 +167,17 @@ const submit = async (): Promise<void> => {
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: the add band follows the Controlled nodes card's width, not the window's: one column below
+   36rem of the card, two from there, one line from 56rem. */
+.anp-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 36rem) {
+  .anp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anp-wide { grid-column: span 2 / span 2; }
+}
+@container (min-width: 56rem) {
+  .anp-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; }
+  .anp-wide { grid-column: span 1 / span 1; }
+}
+</style>

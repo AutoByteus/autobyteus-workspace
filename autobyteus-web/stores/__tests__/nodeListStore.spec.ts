@@ -33,7 +33,7 @@ vi.mock('~/services/nodeCollaboration/nodeCollaborationApi', () => ({
   },
 }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => h.nodeStore }))
-vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportRefused: (entryId: string) => h.reportRefused(entryId) }) }))
+vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportRefused: (entryId: string) => h.reportRefused(entryId), stateOf: () => null }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ entryId: 'embedded-local' }) }))
 vi.mock('~/stores/remoteCollaborationStore', () => ({ useRemoteCollaborationStore: () => h.peers }))
 vi.mock('~/stores/remoteCollaborationOffersStore', () => ({ useRemoteCollaborationOffersStore: () => h.offers }))
@@ -174,7 +174,7 @@ describe('nodeListStore', () => {
     await flush()
     expect(store.facts[D1]!.remote!.peers[0]!.address).toBe('http://host.docker.internal:29695')
     expect(store.views[D1]).toMatchObject({ out: { state: 'working' }, in: { state: 'working' }, line: null })
-    expect(store.views[D3]!.line).toEqual({ kind: 'agentsOff', tone: 'info', fix: 'turnOn' })
+    expect(store.views[D3]!.line).toEqual({ kind: 'agentsOff', tone: 'info', fix: null })
   })
 
   it('AR-008: an address already listed is refused even when its node is down, and the row is highlighted', async () => {

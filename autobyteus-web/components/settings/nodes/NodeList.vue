@@ -25,7 +25,7 @@
     <ul v-if="pairedOnly.length || network.outgoing.length" class="divide-y divide-slate-100" data-testid="paired-list">
       <!-- this node's requests by address: waiting for the other owner, or declined -->
       <li v-for="request in network.outgoing" :key="request.key" class="px-5 py-3.5" :data-testid="`pair-request-${request.address}`">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="nl-split gap-3">
           <div class="flex min-w-0 items-start gap-3">
             <span class="mt-[7px] inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full bg-slate-300" aria-hidden="true" />
             <div class="min-w-0">
@@ -36,7 +36,7 @@
               <p v-else class="mt-0.5 text-xs leading-4 text-slate-600" role="status" :data-testid="`pair-request-declined-${request.address}`">{{ t('nodes.pairByAddress.declined') }}</p>
             </div>
           </div>
-          <div class="flex flex-shrink-0 items-center gap-2 pl-5 sm:pl-0">
+          <div class="nl-actions flex flex-shrink-0 items-center gap-2">
             <button v-if="request.phase === 'waiting'" type="button" class="rounded px-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`pair-request-cancel-${request.address}`" @click="network.cancel(request.key)">{{ t('nodes.privateNetwork.cancel') }}</button>
             <template v-else>
               <button type="button" class="h-8 rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" :data-testid="`pair-request-again-${request.address}`" @click="pairAgain(request.key, request.address)">{{ t('nodes.privateNetwork.found.pairAgain') }}</button>
@@ -58,6 +58,13 @@
 <style scoped>
 /* The rows lay themselves out by the width of this card (container queries), not by the window's. */
 .nodes-card { container-type: inline-size; }
+/* autobyteus-661 F-PC-01: an outgoing request's row follows the card's width, not the window's: stacked below 36rem. */
+.nl-split { display: flex; flex-direction: column; }
+.nl-actions { padding-left: 1.25rem; }
+@container (min-width: 36rem) {
+  .nl-split { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+  .nl-actions { padding-left: 0; }
+}
 </style>
 
 <script setup lang="ts">

@@ -3,8 +3,8 @@
        "Add a node" above the Controlled nodes list. -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="pair-by-address" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ t('nodes.pairByAddress.title') }}</h4>
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-      <div class="min-w-0 sm:w-[26rem]">
+    <div class="pba-split gap-3">
+      <div class="pba-field min-w-0">
         <input
           v-model="address"
           type="text"
@@ -99,3 +99,13 @@ async function send(typed: string): Promise<void> {
   }
 }
 </script>
+
+<style scoped>
+/* autobyteus-661 F-PC-01: these parts follow their card's width, not the window's (the card sits beside the sidebar,
+   so the window's width says little about it): stacked below 36rem of the card, side by side from there. */
+.pba-split { display: flex; flex-direction: column; }
+@container (min-width: 36rem) {
+  .pba-split { flex-direction: row; align-items: flex-start; }
+  .pba-field { width: 26rem; }
+}
+</style>

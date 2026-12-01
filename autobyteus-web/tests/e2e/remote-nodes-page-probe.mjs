@@ -30,7 +30,8 @@
 // - MN-07 (UIS-010): the Docker Guide's access-code command and the connect steps.
 // - MN-08 (REQ-503): the window never asks another node for an offer; every offer query goes to alpha.
 // - MN-P (autobyteus-654 DEC-002 with 661's paired line): the compact row at two window widths, three Display sizes, en and zh-CN;
-//   no sentence squeezed into a narrow column beside a button (under 40% of its card's width; 661 F-PC-01).
+//   no sentence squeezed into a narrow column beside a button (under 40% of its card's width; 661 F-PC-01); one Pair per
+//   unpaired controlled row (661 UI-001).
 //
 // Prerequisite: `pnpm -C autobyteus-server-ts build`. Run: `pnpm -C autobyteus-web test:e2e:remote-nodes-page`.
 // `--output-dir=<dir>` keeps the evidence, `--browser-executable=<path>` selects Chrome. Takes about 2–3 minutes.
@@ -378,6 +379,10 @@ try {
                 // autobyteus-661 round 16 (F-PC-01): a sentence squeezed into a narrow column beside a button, as This
                 // node's Private network line was at 800 px with Large text: any text of 40+ characters that uses less
                 // than 40% of its card's width.
+                // autobyteus-661 UI-001: an unpaired controlled row has exactly one Pair (its own; the line has no second one).
+                pairsPerUnpairedRow: [...document.querySelectorAll('[data-testid="node-list"] [data-testid^="node-row-"]')]
+                  .filter((rowEl) => rowEl.querySelector('[data-testid^="node-pair-"]'))
+                  .map((rowEl) => [...rowEl.querySelectorAll('button')].filter((button) => button.offsetParent !== null && ['Pair', '配对'].includes(button.textContent.trim())).length),
                 squeezed: [...document.querySelectorAll('section p, section h4')].flatMap((el) => {
                   const text = el.textContent.replace(/\s+/g, ' ').trim();
                   const box = el.getBoundingClientRect();
@@ -394,6 +399,8 @@ try {
             facts.push({ widthName, size, locale, ...measured, wide, ok });
             expect(ok, `${widthName} ${size} ${locale}: ${JSON.stringify(measured)} expected ${expected}`);
             expect(measured.squeezed.length === 0, `${widthName} ${size} ${locale}: text squeezed beside a button: ${JSON.stringify(measured.squeezed)}`);
+            expect(measured.pairsPerUnpairedRow.length > 0 && measured.pairsPerUnpairedRow.every((count) => count === 1),
+              `${widthName} ${size} ${locale}: one Pair per unpaired controlled row (UI-001): ${JSON.stringify(measured.pairsPerUnpairedRow)}`);
             await shot(`MN-P-compact-${widthName}-${size}-${locale}`);
           }
         }

@@ -139,8 +139,17 @@ describe('NodeRow', () => {
     expect(line(wrapper)).toContain('Try again')
   })
 
+  it('UI-001 an unpaired controlled row has exactly one Pair: its own; the line keeps its text without a button', () => {
+    const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
+    const pairs = wrapper.findAll('button').filter((button) => button.text().trim() === 'Pair')
+    expect(pairs).toHaveLength(1)
+    expect(pairs[0]!.attributes('data-testid')).toBe(`node-pair-${B}`)
+    expect(wrapper.find(`[data-testid="node-fix-${B}"]`).exists()).toBe(false)
+    expect(line(wrapper)).toContain("Agents here can't work with studio yet.")
+  })
+
   it('TR-011 not paired: Pair is one click for a node this AutoByteus controls (no confirmation); Pairing… while it runs', async () => {
-    const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: 'turnOn' } }))
+    const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
     expect(get(wrapper, 'node-pair').attributes('aria-label')).toBe('Pair with studio')
     await get(wrapper, 'node-pair').trigger('click')
     expect(h.dialog.pairDirect).toHaveBeenCalledWith(B)
