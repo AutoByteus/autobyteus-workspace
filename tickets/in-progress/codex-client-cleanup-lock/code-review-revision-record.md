@@ -8,6 +8,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) remains 
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (Local Fix; 9.4/10) | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (targeted delta) / IR-002 Local Fix | Fail (CR-001) | Pass (9.5/10) | CR-001 resolved |
+| CRR-003 | `api-e2e-test-review-report.md` | Proportional API/E2E test-code review, round 1 / API-REV-001 Pass | Pass (CRR-002, source review) | Fail (Local Fix, API/E2E) | TR-001, TR-002 |
 
 ## Revision Entries
 
@@ -62,3 +63,30 @@ None.
 - Material score or classification changes: Cleanup Completeness 8.8 → 9.5; Naming 9.3 → 9.5; overall 9.4 → 9.5
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: RSK-002, RSK-003; wrapper form tested on stand-ins only; AC-007/AC-008 for API/E2E. Docs note for delivery (`docs/modules/codex_integration.md`).
+
+### CRR-003 — Proportional review of the live lost-process suite
+
+- Canonical review report updated: `tickets/in-progress/codex-client-cleanup-lock/api-e2e-test-review-report.md`
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-001 Pass, 95%); LP-01..LP-03; AC-007, AC-008, REQ-005
+- Relevant solution revision IDs: `SR-003`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: CRR-002 Pass (source review)
+- Current authoritative result: `Fail` (test-code `Local Fix`, API/E2E)
+- What changed in the review result and why: I reviewed `tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts`. The real triggers, the wrapper form and the regression proof are sound. Two Low findings:
+  - TR-001: the N-1 "without any new message" claim is checked only after new messages in LP-01 and LP-03.
+  - TR-002: the host-wide `sleep 127` match is used for readiness, and the teardown SIGKILLs every match.
+- Supported product scenario / material-premise basis changes: None.
+
+#### Prior Finding Resolution
+
+None (first test review).
+
+- New or remaining finding IDs: TR-001, TR-002
+- Material score or classification changes: N/A
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: RSK-002, RSK-003. N-1, the forced close and the refusal paths are unit-only, because they are not reachable with real Codex (execution report).
