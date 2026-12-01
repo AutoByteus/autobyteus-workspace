@@ -34,18 +34,20 @@ All paths are under `/home/autobyteus/workspace/.codex/worktrees/codex-client-cl
   - A run's failed leftover cleanup is retried when the run next starts.
 - **Removed:** the dead `holdClient` null path.
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: CRR-001 Local Fix CR-001, two dead guards removed at `d42eee50cb`; evidence IMP-10)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
+- Current implementation revision ID: `IR-002`
 - Related solution revision IDs: `SR-003`
 - Related architecture-review revision IDs: `ARCH-REV-003`
-- Related code-review / API/E2E / delivery revision IDs: N/A
-- Triggering finding IDs: N/A. Recommendation N-1 is applied.
+- Related code-review revision IDs: `CRR-001` (Fail, CR-001 fixed in IR-002). API/E2E, delivery: N/A
+- Triggering finding IDs: CR-001 (IR-002). In IR-001, recommendation N-1 was applied.
 - Commits on `codex/codex-client-cleanup-lock` (not pushed):
   - `6956d5f114`: the implementation;
   - `17515c52ea`: test fixture types for the server typecheck gate;
   - `0ebd45c876`: AC-006 stand-ins record their pid when ready;
-  - the commit that contains this file: handoff and evidence.
+  - `42dc8a4c11`: handoff and evidence;
+  - `d42eee50cb`: CR-001 fix (IR-002);
+  - the commit that contains this revision of this file: IMP-10 and documents.
 
 ## Routing Classification (Mandatory)
 
@@ -78,7 +80,7 @@ All paths are under `/home/autobyteus/workspace/.codex/worktrees/codex-client-cl
 
 All under `autobyteus-server-ts/`.
 
-- `src/runtime-management/codex/client/codex-app-server-client.ts` (403 → 484 lines):
+- `src/runtime-management/codex/client/codex-app-server-client.ts` (403 → 483 lines):
   - `detached: true` on POSIX;
   - a `SpawnedAppServer` record (`pid`, `pgid`, `exit`, `stdioClosed`), kept after exit;
   - getters `processId`, `exitStatus`, `isGone` (latched);
@@ -166,6 +168,7 @@ Evidence is in `evidence/`. IMP-01..IMP-03 ran on `17515c52ea`, and `0ebd45c876`
 | IMP-07 | `node probes/close-probe.mjs <dist>/…/codex-app-server-client.js idle /tmp/ac43-idle` | 6956d5f114 (dist) | same, real Codex 0.171.0 | detached spawn + stop of the real app-server | AC-007 (idle part), OBS-004 | Pass | `IMP-07-real-codex-idle-close.log` | pgid = pid in the `ps` line; `close() resolved after 52 ms`; `onClose null`; `app-server alive? no` |
 | IMP-08 | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | server 0ebd45c876; web 6956d5f114 | same | src and tests under both gates | — | Pass | `IMP-08-typechecks.log` | `production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)`; web `PASS` |
 | IMP-09 | `test:integration:prepare`; the Codex integration folders without the live gate | 0ebd45c876 | same | thread manager, bootstrapper, factory, model catalog with fakes | REQ-005, BEH-004 | Pass | `IMP-09-codex-integration-folders.log` | `Tests  8 passed \| 34 skipped (42)` |
+| IMP-10 | Client and manager unit files; client integration file with `RUN_CODEX_E2E=1`; server typecheck (CR-001 rerun) | d42eee50cb | aarch64 container, Node 22.23.3, Codex 0.171.0 | client `close` handler, manager `retire` | AC-001..AC-006 (unchanged behavior) | Pass | `IMP-10-cr001-rerun.log` | unit `Tests  26 passed (26)`; integration `Tests  6 passed (6)`; typecheck `PASS` |
 
 - Failures met along the way, each with its cause:
   - **Full unit suite:**
