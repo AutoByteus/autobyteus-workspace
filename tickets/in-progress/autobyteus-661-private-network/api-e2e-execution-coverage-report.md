@@ -1,6 +1,56 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 16, PoC phase C findings PC-F1/PC-F2 and merge 2 (IR-011, IR-012, CRR-043) on 426d1b06e8 + autobyteus-network cd8421a: Fail (F-PC-01)**. PC-F1 and PC-F2 are fixed and proven, including in the packaged product on Tailscale's test network, and the merge holds. The round fails on one rendered defect the merged MN-P layout check exposed: This node's Private network line is squeezed beside its button at an 800 px window. Round 15 and the earlier rounds follow unchanged.
+Latest result: **Round 17, F-PC-01 fixed, UI-001 revised and CR-PC-02 (CRR-045, CRR-046) on 35f360dedb: Pass**, 94%. F-PC-01 is resolved and its check is proven red on the old card; an unpaired row has exactly one action in every state, the desktop's Needs connecting included. Phase C round 2 (real hardware) is next. Round 16 and the earlier rounds follow unchanged.
+
+# Round 17 — F-PC-01, UI-001, CR-PC-02 on 35f360dedb: Pass
+
+- Trigger: `/code_reviewer` CRR-046 (Pass; CRR-045 resolved F-PC-01). Revision `API-REV-019`. Large / High.
+- **Code commit under test: 35f360dedb** (docs 26a263f36e), in API/E2E's clone `/tmp/661-api/r16/clone` (checked out from 426d1b06e8; lockfile unchanged; server rebuilt, `nuxi prepare`) and a fresh clone for the packaged desktop.
+- Prior failure resolution:
+
+| Prior | Classification | Resolution | Cases |
+| --- | --- | --- | --- |
+| F-PC-01 (API-REV-018) | Local Fix (implementation) | 5922c13e52: 661's Manage Nodes parts switch by their card's width (container queries, 36rem; the add band 56rem). MN-P green; the same check is red on the pre-fix card | API-PC-08, API-PC-08m, API-PC-11 |
+| O-PC-01 (observation) | resolved as UI-001 (design) | 35f360dedb: an unpaired node's line is information only (`fix: null`); the action is the row's Pair or Needs connecting's Connect | API-PC-08 (MN-P), API-PC-12 |
+
+- Reused from round 16 (code they exercise unchanged: `git diff --name-only 426d1b06e8 35f360dedb` has no file in the network program, the connector, the pairing route, the relay, the migration's behavior or the peer suites): API-PC-01, 02, 05, 06, 07, 09, 10.
+- Durable coverage changed (API/E2E): `remote-nodes-page-probe.mjs` MN-P's squeeze rule counts only text that wraps (2+ lines); one line beside buttons in a wide card (a long node name at 1440 px, seen in API-PC-11) is not squeezed. Comments reordered so each sits on its check. Proven both ways (API-PC-08m). Implementation's durable changes in this package (MN-P's one-Pair check; `nodes-sections-layout-probe.mjs` and its fixture page) were run and judged here.
+- Evidence: `evidence/api-e2e-pc-r17/`. Probe: `probes/api-e2e-pc/pc12-up.sh`, `pc12-needs-connecting.mjs`.
+
+| Case ID | Criteria | Result | Command / environment | Evidence → what to look for |
+| --- | --- | --- | --- | --- |
+| API-PC-03r | Server delta (CR-PC-02): local network, migrations incl. peers-to-node-keys, architecture | **Pass** | `vitest run tests/unit/private-network tests/unit/app-data-migrations tests/app-data-migrations/peers-to-node-keys tests/architecture` (env -i) | `logs/server-delta.log`: `26 passed`, `147 passed` |
+| API-PC-04r | Web delta: Nodes components, row status, list, access and network stores, localization; guards (a message key was removed) | **Pass** | `vitest run components/settings/nodes stores/… localization`; `pnpm guard:localization-boundary`, `audit:localization-literals`, `guard:web-boundary` | `logs/web-delta.log`: `32 passed`, `184 passed`; `logs/web-guards.log`: "Passed with zero unresolved findings", "[guard:web-boundary] Passed." |
+| API-PC-08 | MN-01…08 and MN-P: 800/2560 px × default/large/extra-large × en/zh-CN; no squeezed text; exactly one Pair per unpaired controlled row | **Pass** | `node autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs` (env -i), committed probe; then with the tightened rule | `logs/mn.log`, `logs/mn2.log`: 9/9 Pass. `mn/remote-nodes-page-probe.json` MN-P facts: 12 combinations, `pairsPerUnpairedRow [1]`, `squeezed []`, cards 20.9–80 rem. `mn/MN-P-compact-smallest-extra-large-en.png`: the Private network sentence across the card, the button under it; `mn/MN-P-compact-smallest-default-zh-CN.png`: beta's row with one 配对 and the information line without a button |
+| API-PC-08m | The squeeze check catches F-PC-01 (tightened rule) | **Pass** | `PrivateNetworkCard.vue` of 426d1b06e8 in the clone → MN probe; then restored | `logs/mn-mutation.log`: MN-P **Fail** on exactly the four round-16 findings (en default 145 px/9 lines, large 107/14, extra-large 69/20; zh-CN extra-large 149/7); card restored, tree clean |
+| API-PC-11 | The states MN-P cannot reach (This node not set up / not ready / joined, access-code panel, Asking to pair by address and over the network, Pair by address with two outgoing requests, both Found lists): stacked at 800 px, side by side at 1440 px | **Pass** | `node tests/e2e/nodes-sections-layout-probe.mjs` (env -i); the fixture page is removed afterwards | `layout/nodes-sections-layout-probe.json`: 15 states Pass, 0 browser errors; at 800 every split `column`, at 1440 `row`; no sideways scroll. `logs/tree-after.log`: no tracked change, no page left. Screenshots read: e.g. `layout/F-PC-01-800-extra-large-en-joined-this-node-card.png`, `…-zh-CN-joined-private-network-requests.png`, `…-1440-default-en-joined-local-network-found-card.png`. Minor: at 800 px Extra large a long monospace address breaks inside its port (`studio-annex-workstation.local:2` / `9695`, `…-paired-list-card.png`); legible, not a finding |
+| API-PC-12 | The packaged desktop (35f360dedb): a node added by address without a code is Needs connecting; only the notice's Connect; no row Pair; its line without a button; 800 and 1440 px | **Pass** | `probes/api-e2e-pc/pc12-up.sh` (plain built node C with no launch credential; `isolated-app start` of the packaged app; env -i, fresh HOMEs, data under `/private/tmp`), then `pc12-needs-connecting.mjs` | `logs/pc12.json`: at both widths `needsConnecting: true`, `rowPair: false`, `lineFixButton: false`, `pairButtons: 0`, `connect: true`, line "Agents here can't work with carol-c yet.", buttons: rename, Open, Remove, Connect; `squeezed: []`. `pc12/shots/pc12-needs-connecting-800.png`, `…-1440.png`. `logs/pc12-env-check.log`: HOMEs under `/private/tmp`, no `DATABASE_URL` / `ENABLE_*` / `*_API_KEY` |
+
+## Environment incident: a macOS Keychain prompt (round 17, and very likely round 16)
+
+- In the first API-PC-12 run the probe also pressed Connect with C's code. The desktop then stores the credential through Electron's `safeStorage` (`NodeCredentialStore`), i.e. the macOS Keychain. Under the safety rule's fresh HOME there is no login keychain: D1's main thread blocked in `SecItemAdd` → `makeLoginAuthUI` → `AuthorizationCopyRights` (`logs/pc12-first-run-d1-main-sample.txt`), and macOS's SecurityAgent started at that moment, so a keychain dialog was very likely shown on the owner's screen. D1 was stopped at once; afterwards no SecurityAgent or test window was on screen (window list by owner), and the owner's own AutoByteus app was untouched. The rerun does not press Connect (now `--connect`, off by default, with the reason in the probe's header).
+- **Round 16's API-PC-10 did the same**: Found → Control stored B's credential in a fresh-HOME desktop. That probe took about 20 minutes and then finished; so a keychain dialog was very likely on the owner's screen then and was answered or dismissed. Its result (the pair's records and requests) does not depend on how the credential was stored ("without a keychain the credentials stay in memory for this run only").
+- Not a product defect: the desktop's keychain use is by design; the prompt comes from running it with a HOME that has no keychain. The rule for API/E2E runs (in my lessons and for autobyteus-623): a fresh-HOME desktop must not store a node credential unless the keychain is avoided.
+
+## Confidence
+
+| Category | Score | Why |
+| --- | --- | --- |
+| Requirement and acceptance-criteria proof | 95% | F-PC-01 fixed and proven (red on the old card); UI-001 in browser and desktop states; PC-F1/PC-F2 and the merge from round 16 unchanged |
+| Changed-boundary execution directness | 95% | The changed parts rendered at the sizes that failed, in the browser, the fixture and the packaged desktop |
+| Cross-boundary integration realism and mock gap | 92% | Tailscale's test control, not a real tailnet: phase C round 2 (the owner's accounts and devices) closes it |
+| Environment, configuration, identity, fixture fidelity | 93% | Packaged app, built servers, clean environments; the fixture probe stubs server calls (its states are layout only) |
+| Failure, edge-case, lifecycle and recovery | 92% | Needs connecting, unreachable and outgoing-request states rendered; older-node and other-network pairing fallbacks only in unit specs |
+| User surface, browser and desktop shell | 95% | MN-P 12 combinations, 15 fixture states, the desktop's Needs-connecting row at two widths; one minor address break at Extra large |
+| Durable regression coverage | 95% | MN-P's squeeze and one-Pair checks proven both ways; the layout probe covers the states MN-P cannot reach |
+| **Overall** | **94%** | The remaining gap is the real tailnet, which needs the owner's accounts and devices (phase C round 2), not more local runs |
+
+- Broader validation: **Required**, run (API-PC-08, 11, 12). Only the owner can check, after what was tried here (test control, packaged desktop): a real Tailscale sign-in, pairing and signed requests between two real machines (phase C round 2).
+- Cleanup: D1 stopped (`isolated-app stop`), C stopped, no process of this round left; the packaged-app clone and PC-12's data are removed after this report. Evidence secret-scanned clean.
+- **Result: Pass.** Next: `/code_reviewer`, proportional review of the changed durable test code; then phase C round 2.
+
+---
+
 
 # Round 16 — PC-F1, PC-F2 and merge 2 (CRR-043): Fail (F-PC-01)
 

@@ -387,3 +387,20 @@ Not tested here (phase C round 2 on real hardware, next): a real Tailscale sign-
 - MN-P's screenshots showed a defect its assertions did not cover: This node's Private network sentence squeezed into a narrow column beside **Set up Private Network** at 800 px (F-PC-01). Decision: **Add Durable Coverage**. MN-P now also fails on any text of 40+ characters that uses under 40% of its card's width, at every size it visits; it flags only that element today. The fix is proven by MN-P going green.
 - API-PC-10 needed no new mechanism: the T-6 stack probe and `isolated-app` ran unchanged under `env -i`; the row Pair probe is `probes/api-e2e-pc/pc10-pair.mjs`.
 - Remote delegation's first run had 2 failures (RC-10, RC-57) during another agent's load test (load average up to 300); rerun of the whole file decides them.
+
+---
+
+# Round 17 — F-PC-01 fixed, UI-001 revised, CR-PC-02 (CRR-045, CRR-046)
+
+- Trigger: `/code_reviewer` CRR-046 (Pass). Revision `API-REV-019`. Code commit **35f360dedb** (F-PC-01 fix 5922c13e52; UI-001 + CR-PC-01/02 35f360dedb). Large / High.
+- Delta `426d1b06e8..35f360dedb` (outside tickets): web layout of 661's Manage Nodes parts (`PrivateNetworkCard`, `LocalNetworkFoundCard`, `PairByAddressPanel`, `AddNodePanel`, `NodeCodePanel`, `NodeList`, `ThisNodeCard`, `NodeRow`) switching by their card's width (container queries, 36rem / 56rem) instead of the viewport; `nodeRowStatus.ts`: an unpaired node's line has `fix: null` (information only; the `turnOn` fix and its label removed); server: three members only tests read removed (`local-network-announcer.ts`, `peers-to-node-keys-migration.ts`), their tests adjusted; new fixture probe `nodes-sections-layout-probe.mjs` + `fixtures/nodes-sections-layout.page.vue`; MN-P gained "one Pair per unpaired controlled row".
+- Nothing in pairing, the connector, the network program, the relay or the migration's behavior changed: round 16's API-PC-01/02/05/06/07/09/10 still hold (Reused; `git diff --name-only 426d1b06e8 35f360dedb` touches none of the code they exercise, except the row's line, which API-PC-12 renders).
+
+| Case ID | What | Kind | Command / steps |
+| --- | --- | --- | --- |
+| API-PC-03r | Server delta: private-network units (local network), app-data migrations incl. peers-to-node-keys, architecture | Existing | `vitest run tests/unit/private-network tests/unit/app-data-migrations tests/app-data-migrations/peers-to-node-keys tests/architecture` |
+| API-PC-04r | Web delta: Nodes components, row status, list, access and network stores, localization; the localization and web-boundary guards (a message key was removed) | Existing | `vitest run components/settings/nodes stores/… localization`; `pnpm guard:localization-boundary`, `audit:localization-literals`, `guard:web-boundary` |
+| API-PC-08 | MN-01…08 and MN-P (squeeze rule; one Pair per unpaired controlled row) | Existing probe (API/E2E-owned check from round 16 + UI-001's) | `node autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs` |
+| API-PC-11 | The states MN-P cannot reach (This node not set up / not ready / joined, access-code panel, Asking to pair by address and over the network, Pair by address with two outgoing requests, both Found lists) at 800 px (Default, Extra large, en, zh-CN) and 1440 px | New probe (implementation's), judged here incl. screenshots | `node tests/e2e/nodes-sections-layout-probe.mjs` |
+| API-PC-12 | The packaged desktop: a node added by address without a code is Needs connecting: only the notice's Connect, no row Pair, its line without a button; at 800 and 1440 px; then Connect with its code → exactly one Pair (the row's) and the line without a button | Temporary probe (desktop-only state) | `probes/api-e2e-pc/pc12-up.sh`, `pc12-needs-connecting.mjs` |
+- Executed (round 17): all planned cases Pass. Plan changes: MN-P's squeeze rule counts wrapped text only (the fixture probe's 1440 px states showed single-line texts under 40% beside buttons, not squeezed); API-PC-12 does not press Connect by default (a fresh-HOME desktop that stores a credential reaches the macOS Keychain and prompts on the owner's screen).

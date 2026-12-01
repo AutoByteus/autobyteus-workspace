@@ -1,0 +1,21 @@
+{
+ "result": "Pass",
+ "failures": [],
+ "cases": [
+  "800-default-en-setup: Pass",
+  "800-default-en-notReady: Pass",
+  "800-default-en-joined: Pass",
+  "800-default-zh-CN-setup: Pass",
+  "800-default-zh-CN-notReady: Pass",
+  "800-default-zh-CN-joined: Pass",
+  "800-extra-large-en-setup: Pass",
+  "800-extra-large-en-notReady: Pass",
+  "800-extra-large-en-joined: Pass",
+  "800-extra-large-zh-CN-setup: Pass",
+  "800-extra-large-zh-CN-notReady: Pass",
+  "800-extra-large-zh-CN-joined: Pass",
+  "1440-default-en-setup: Pass",
+  "1440-default-en-notReady: Pass",
+  "1440-default-en-joined: Pass"
+ ]
+}

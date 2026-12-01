@@ -24,6 +24,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-016 | Code reviewer, CRR-039 (CR-661-01, 8faf971b83, no behavior change) | CRR-039 | Pass (API-REV-015) | **Pass** |
 | API-REV-017 | Solution Designer (via IR-010) + Code reviewer, CRR-041 (post-personal merge semantic check at 2ef65ec167) | IR-010, CRR-041 | Pass / 93% (API-REV-016) | **Pass / 93%** (no change) |
 | API-REV-018 | Code reviewer, CRR-043 (PoC phase C findings PC-F1, PC-F2; merge 2 to b835c56f5c) | IR-011, IR-012, CRR-043 | Pass / 93% (API-REV-017) | **Fail / 89%** (F-PC-01) |
+| API-REV-019 | Code reviewer, CRR-046 (F-PC-01 fix 5922c13e52, UI-001 + CR-PC-01/02 35f360dedb; CRR-045) | IR-013, IR-014, CRR-045, CRR-046 | Fail / 89% (API-REV-018) | **Pass / 94%** |
 
 ## Revision Entries
 
@@ -283,4 +284,13 @@ None (prior rounds passed).
 - Fail: **F-PC-01**, This node's Private network line squeezed beside its button at an 800 px window (viewport `sm:` breakpoint in `PrivateNetworkCard.vue`), found in MN-P's screenshots; MN-P now asserts it (durable change in `remote-nodes-page-probe.mjs`).
 - Observations: O-PC-01 (two Pair buttons on an unpaired controlled row). Follow-up added: FU-661-11 (`processLive` hides a missing `lsof`).
 - Current result: **Fail**, 89%. Next: failure-origin review.
+
+### API-REV-019 — F-PC-01, UI-001, CR-PC-02 on 35f360dedb: Pass
+
+- Prior failure first: F-PC-01 resolved (MN-P green; the same check red on the pre-fix card, API-PC-08m). O-PC-01 resolved as UI-001 (an unpaired node's line is information only).
+- Run: server delta 147, web delta 184, localization and web-boundary guards; MN 9/9 (MN-P 12 combinations: one Pair per unpaired row, nothing squeezed); the fixture layout probe 15 states; the packaged desktop's Needs-connecting row at 800 and 1440 px (only Connect; no row Pair; the line without a button).
+- Reused (unchanged code): round 16's PC-F1, PC-F2, merge and real-product cases.
+- Durable change: MN-P's squeeze rule counts wrapped text only (proven both ways).
+- Environment incident: a fresh-HOME packaged desktop that stores a node credential reaches the macOS Keychain, which has no login keychain there; SecurityAgent prompts on the owner's screen and blocks the app. Seen in round 17's first API-PC-12 run (stopped at once), very likely also in round 16's API-PC-10. The probe no longer connects by default.
+- Current result: **Pass**, 94% (the gap is the real tailnet: phase C round 2).
 

@@ -128,3 +128,13 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-12-01 11:21 | API-PC-06 (remote delegation rerun) | Started | — | whole file, env -i |
 | 2026-12-01 11:35 | API-PC-06 (remote delegation rerun) | Completed | Pass | 61/61 (RC-10, RC-57 pass); first run's 2 failures were load timing |
 | 2026-12-01 11:36 | Round 16 | Completed | **Fail** | F-PC-01 (MN-P); everything else Pass |
+| 2026-12-01 12:40 | Round 17 setup | Started | — | clone → 35f360dedb (lockfile unchanged), server build, nuxi prepare; packaged app in its own clone |
+| 2026-12-01 12:42 | API-PC-03r | Completed | Pass | server delta 26 files / 147 tests |
+| 2026-12-01 12:43 | API-PC-04r | Completed | Pass | web delta 32 files / 184 tests; localization-boundary, localization-literals, web-boundary guards pass |
+| 2026-12-01 12:45 | API-PC-08 | Completed | Pass | MN-01…08, MN-P: 12 combinations, pairs per unpaired row [1], squeezed 0 |
+| 2026-12-01 12:45 | API-PC-11 | Completed | Pass | fixture layout probe: 15 states, 800 stacked / 1440 side by side; 1440 has single-line texts under 40% (not squeezed; rule asserted at 800 only) |
+| 2026-12-01 12:50 | API-PC-08m | Started | — | MN-P rule tightened to wrapped text; mutation with the pre-fix card, then green run |
+| 2026-12-01 12:50 | API-PC-08m | Completed | Pass | pre-fix card → MN-P Fail on the 4 round-16 findings; 35f360dedb with the tightened rule → 9/9 |
+| 2026-12-01 13:00 | API-PC-12 (first run) | Stopped | — | Connect stored a credential → macOS Keychain prompt (fresh HOME); D1 main blocked in SecItemAdd; D1 killed at once, no prompt left on screen |
+| 2026-12-01 13:22 | API-PC-12 | Completed | Pass | Needs connecting at 800/1440: only Connect, no row Pair, line without button; no SecurityAgent |
+| 2026-12-01 13:24 | Round 17 | Completed | Pass | 94% |

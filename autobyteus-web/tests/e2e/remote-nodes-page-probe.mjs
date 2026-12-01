@@ -351,7 +351,8 @@ try {
   // autobyteus-654 P (DEC-002: the compact two-column row), with 661's paired line, on the rows the cases above left (both
   // lists): the smallest and a very wide window, the three Display sizes, English and Chinese. Asserted: from the md width
   // (48rem of the Nodes card) the two-column grid with the paired line under the name, below it the stacked rows; never a
-  // sideways scroll; no text of 40+ characters using less than 40% of its card's width (661 F-PC-01).
+  // sideways scroll; no text of 40+ characters using less than 40% of its card's width (661 F-PC-01); exactly one Pair on
+  // each unpaired controlled row (661 UI-001).
   await runCase('MN-P', async () => {
     const original = page.viewportSize();
     const nodesUrl = `${frontendUrl}/nodes?nodeTab=manage`;
@@ -376,19 +377,23 @@ try {
                 areas: [...new Set(grids.map((grid) => getComputedStyle(grid).gridTemplateAreas))],
                 rows: grids.length,
                 sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
-                // autobyteus-661 round 16 (F-PC-01): a sentence squeezed into a narrow column beside a button, as This
-                // node's Private network line was at 800 px with Large text: any text of 40+ characters that uses less
-                // than 40% of its card's width.
                 // autobyteus-661 UI-001: an unpaired controlled row has exactly one Pair (its own; the line has no second one).
                 pairsPerUnpairedRow: [...document.querySelectorAll('[data-testid="node-list"] [data-testid^="node-row-"]')]
                   .filter((rowEl) => rowEl.querySelector('[data-testid^="node-pair-"]'))
                   .map((rowEl) => [...rowEl.querySelectorAll('button')].filter((button) => button.offsetParent !== null && ['Pair', '配对'].includes(button.textContent.trim())).length),
+                // autobyteus-661 round 16 (F-PC-01): a sentence squeezed into a narrow column beside a button, as This
+                // node's Private network line was at 800 px with Large text: any text of 40+ characters that wraps and
+                // uses less than 40% of its card's width. (One line beside buttons in a wide card, such as a long node
+                // name, is not squeezed: round 17 saw such lines at 1440 px.)
                 squeezed: [...document.querySelectorAll('section p, section h4')].flatMap((el) => {
                   const text = el.textContent.replace(/\s+/g, ' ').trim();
                   const box = el.getBoundingClientRect();
                   const cardBox = el.closest('section').getBoundingClientRect();
-                  return text.length >= 40 && box.width > 0 && box.width < 0.4 * cardBox.width
-                    ? [{ text: text.slice(0, 60), width: Math.round(box.width), card: Math.round(cardBox.width), lines: Math.round(box.height / Number.parseFloat(getComputedStyle(el).lineHeight || '20')) }] : [];
+                  const style = getComputedStyle(el);
+                  const linePx = Number.parseFloat(style.lineHeight) || 1.2 * Number.parseFloat(style.fontSize);
+                  const lines = Math.round(box.height / linePx);
+                  return text.length >= 40 && box.width > 0 && lines >= 2 && box.width < 0.4 * cardBox.width
+                    ? [{ text: text.slice(0, 60), width: Math.round(box.width), card: Math.round(cardBox.width), lines }] : [];
                 }),
               };
             });
