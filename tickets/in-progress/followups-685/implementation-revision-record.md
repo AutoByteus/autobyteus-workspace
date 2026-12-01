@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-A1 | `/solution_designer`, `design-spec.md` Round A (SR-001, `32d1cfc3de`) | N/A | `Initial Baseline` (Round A) | SR-001 | A-1…A-4 implemented (test code only); every failure under load classified; next `/api_e2e_engineer` |
 | IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
+| IR-C1 | `/solution_designer`, `design-spec.md` Round C (SR-003, SR-006, SR-008) | C-3's cause not reproduced (decided in SR-008, option b) | `Initial Baseline` (Round C) | SR-003, SR-006, SR-008 | C-1…C-4 implemented and green; origin/personal 373d9e42cd merged; next `/api_e2e_engineer` |
 
 ## Revision Entries
 
@@ -32,3 +33,15 @@
   - **B-2:** the three live suites pass 22/22 on the test vault; the user's `~/.claude` is untouched.
 - Approved behavior affected: REQ-B1…B4; AC-B1…B5.
 - Implementation delta: `implementation-handoff.md` "Round B".
+
+### IR-C1 — Round C: the Team open race, the add-node form, the Refresh error, the root frames in the stop log
+
+- Classification: `Initial Baseline` for Round C.
+- Current authoritative result:
+  - **C-1:** a typed `TeamMountedElsewhereError`; the selecting callers continue on the mounted Team; red on the base, then green.
+  - **C-2:** the container layout; NP-C2 before and after; the nodes probe 15/15.
+  - **C-3:** SR-008's store change, red on the base, then green. The probe holds the failing route and counts background reads: 0 in every run, so the original trigger is not reproduced.
+  - **C-4:** root frames are logged by type and kind only.
+  - The merged tree passes typecheck and the whole web suite.
+- Approved behavior affected: REQ-C1…C3; AC-C1…C3; C-4.
+- Implementation delta: `implementation-handoff.md` "Round C".
