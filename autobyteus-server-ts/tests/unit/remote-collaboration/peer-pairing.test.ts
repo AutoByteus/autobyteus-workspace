@@ -83,6 +83,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
     privateNetwork: {
       ownAddress: async () => options.machine?.privateAddress ?? null,
       machineAccount: async (id) => { const found = machines().find((machine) => machine.id === id); return found ? found.account : undefined; },
+      machineAddress: async (id) => machines().find((machine) => machine.id === id)?.privateAddress,
     } });
   const verifier = new NodeKeyPeerVerifier({ ownNodeId: async () => nodeId, peerKey: (id) => peers.peerKey(id) });
   const node: TestNode = { label, nodeId, address, key, peers, pairing, verifier, file: path.join(dir, "remote-collaboration", "peers.json"),
@@ -351,6 +352,19 @@ describe("PeerPairing: a node found on the private network (design DS-3, contrac
     expect(await signedRequestWorks(a, b, true)).toBe(true);
     expect(await signedRequestWorks(b, a, true)).toBe(true);
     expect(await signedRequestWorks(a, b, false)).toBe(false);
+  });
+
+  it("PC-F2 one click with a machine, where the window and the grant name only plain addresses: A asks first at B's private address from its own machine list, through its relay; both records keep the machine", async () => {
+    const a = await makeNode("alpha", { machine: onNetwork("alpha", "ryan@example.com", "100.88.10.10") });
+    const b = await makeNode("beta", { machine: onNetwork("beta", "ryan@example.com", "100.88.80.80") });
+    const { grant, addresses } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId, forMachine: "machine-alpha" });
+    expect(addresses).toEqual([b.address]);
+    await expect(a.pairing.pair({ address: b.address, addresses, nodeId: b.nodeId, machine: "machine-beta", grant })).resolves.toMatchObject({
+      state: "paired", peer: { nodeId: b.nodeId, address: "http://100.88.80.80:8000", machine: "machine-beta", account: "ryan@example.com" } });
+    expect(a.probes[0]).toEqual({ address: "http://100.88.80.80:8000", machine: "machine-beta" });
+    await expect(b.peers.findByNodeId(a.nodeId)).resolves.toMatchObject({ address: "http://100.88.10.10:8000", machine: "machine-alpha", account: "ryan@example.com" });
+    expect(await signedRequestWorks(a, b, true)).toBe(true);
+    expect(await signedRequestWorks(b, a, true)).toBe(true);
   });
 
   it("someone else's node: Pair, then their Accept, both over the private network; the records say who added the machine", async () => {

@@ -1,6 +1,7 @@
 import { useNodeStore } from '~/stores/nodeStore'
 import { useRemoteCollaborationStore } from '~/stores/remoteCollaborationStore'
 import { useRemoteCollaborationOffersStore } from '~/stores/remoteCollaborationOffersStore'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 import { createNodeCollaborationApi } from '~/services/nodeCollaboration/nodeCollaborationApi'
 import {
   createNodeCollaborationConnector,
@@ -19,6 +20,7 @@ export const useNodeCollaborationConnector = (): NodeCollaborationConnector => {
     here: {
       loadPeers: async () => { const store = useRemoteCollaborationStore(); await store.load(); return store.peers },
       pairWith: (input) => useRemoteCollaborationStore().pair(input),
+      privateNetworkMachines: () => usePrivateNetworkNodesStore().readMachines(),
       renamePeer: (nodeId, name) => useRemoteCollaborationStore().rename(nodeId, name),
       unpairPeer: async (nodeId) => { await useRemoteCollaborationStore().unpair(nodeId); useRemoteCollaborationOffersStore().forget(nodeId) },
       changePeerAddress: (nodeId, address) => useRemoteCollaborationStore().changeAddress(nodeId, address),

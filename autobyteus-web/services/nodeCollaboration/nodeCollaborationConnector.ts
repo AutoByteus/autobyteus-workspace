@@ -9,6 +9,7 @@ import {
   type NodeChangeTarget,
 } from '~/services/nodeCollaboration/nodeChangePlan'
 import { asSettingsFailure, NodeSettingsError } from '~/utils/nodeSettingsError'
+import { privateNetworkPairRoute, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 
 /**
  * What the connector reads and writes. This node goes through its own stores (one-nodes-tab AR-005: its peers through
@@ -21,9 +22,12 @@ export interface NodeCollaborationConnectorDependencies {
     loadPeers(): Promise<PeerNode[]>
     /**
      * autobyteus-661: this node pairs with that node using its grant (one click: both are this app's), at the first of
-     * `address` (where this window reaches it) and `addresses` (its own list) that answers as it.
+     * `address` (where this window reaches it) and `addresses` (its own list) that answers as it; with `machine` (PC-F2)
+     * over the private network, at that machine.
      */
-    pairWith(input: { address: string; addresses: string[]; grant: string; nodeId: string; name: string }): Promise<unknown>
+    pairWith(input: { address: string; addresses: string[]; grant: string; nodeId: string; name: string; machine?: string | null }): Promise<unknown>
+    /** PC-F2: this node's machine and its network's machines, from this node's server now; `null` when not joined. */
+    privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
     renamePeer(nodeId: string, name: string): Promise<unknown>
     /** Unpair here (the other node is told when this node can reach it). */
     unpairPeer(nodeId: string): Promise<void>
@@ -140,9 +144,15 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     const nodeId = plan.target.nodeId
     switch (current.id) {
       case 'pair': {
-        const { grant, addresses } = await api(plan).createGrant({ forNodeId: requireId(plan.here.nodeId, plan.here.name), nameForAsker: current.nameThere! })
+        // Contract §3 case 1 (PC-F2): both nodes joined to the same private network pair over it: the grant names this
+        // node's machine, and this node asks at the other's machine through its relay. Each machine from its own server.
+        const there = api(plan)
+        const [hereMachines, thereMachines] = await Promise.all([deps.here.privateNetworkMachines().catch(() => null), there.privateNetworkMachines()])
+        const route = privateNetworkPairRoute(hereMachines, thereMachines)
+        const { grant, addresses } = await there.createGrant({ forNodeId: requireId(plan.here.nodeId, plan.here.name), nameForAsker: current.nameThere!,
+          forMachine: route?.forMachine ?? null })
         await deps.here.pairWith({ address: requireId(plan.target.windowAddress, plan.target.name), addresses, grant,
-          nodeId: requireId(nodeId, plan.target.name), name: current.name! })
+          nodeId: requireId(nodeId, plan.target.name), name: current.name!, machine: route?.machine ?? null })
         return
       }
       case 'removeHere': return deps.here.unpairPeer(requireId(nodeId, plan.target.name))

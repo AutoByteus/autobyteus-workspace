@@ -13,6 +13,13 @@ export const GetPrivateNetworkOverview = gql`
   }
 `
 
+/** autobyteus-661 PC-F2: a node's own machine and its network's machines, read fresh for one-click Pair. */
+export const GetPrivateNetworkMachines = gql`
+  query GetPrivateNetworkMachines {
+    privateNetwork { state machine { id } machines { id } }
+  }
+`
+
 /** autobyteus-661 contract §1: "Visible on my private network" and "Visible on my local network". */
 export const GetNodeVisibility = gql`
   query GetNodeVisibility {

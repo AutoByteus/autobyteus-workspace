@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import type { DocumentNode } from 'graphql'
 import { getApolloClient } from '~/utils/apolloClient'
 import apiService from '~/services/api'
-import { GetFoundNodes, GetNodeVisibility, GetPairRequests, GetPrivateNetworkOverview } from '~/graphql/queries/privateNetworkNodesQueries'
+import { GetFoundNodes, GetNodeVisibility, GetPairRequests, GetPrivateNetworkMachines, GetPrivateNetworkOverview } from '~/graphql/queries/privateNetworkNodesQueries'
+import { privateNetworkMachinesOf, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 import { AcceptPairRequest, CancelPairRequest, RejectPairRequest, SetNodeVisibility } from '~/graphql/mutations/privateNetworkNodesMutations'
 import { useRemoteCollaborationStore, type PeerNode } from '~/stores/remoteCollaborationStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
@@ -143,6 +144,11 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
     throwSettingsErrors(errors)
     if (!data) throw new Error('The change was not confirmed.')
     return data
+  }
+
+  /** PC-F2: this node's machine and its network's machines, read from this node's server now (never from `overview`). */
+  async function readMachines(): Promise<PrivateNetworkMachines | null> {
+    return privateNetworkMachinesOf(await query(GetPrivateNetworkMachines))
   }
 
   /** Reads everything again; a part that cannot be read keeps its last value. */
@@ -316,6 +322,6 @@ export const usePrivateNetworkNodesStore = defineStore('privateNetworkNodes', ()
     state, joined, ready, thisMachine, ownerAccount, networkLabel, possiblyBlocked, machineOf, accountLabel, othersAccount, needsJoinFor, localAllowed, localAddress,
     needsLocalAllow, localShown, outgoing, addressFormOf,
     load, loadFound, loadRequests, followWaiting, stopFollowing, requestPair, pairByAddress, cancel, dismiss, accept, reject,
-    setVisibility, allowLocal, allowLocalAndShow,
+    setVisibility, allowLocal, allowLocalAndShow, readMachines,
   }
 })

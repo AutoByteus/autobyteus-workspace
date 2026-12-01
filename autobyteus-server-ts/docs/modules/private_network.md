@@ -34,7 +34,9 @@ leaves the node unannounced or the list empty. It never stops the node (the libr
 
 ## Pairing over the private network
 
-`pairWithNode(…, machine)` pairs with a node found there (contract §3, §4): the node is asked through the relay, this
+`pairWithNode(…, machine)` pairs with a node found there (contract §3, §4): the node is asked through the relay, first
+at its own private address from this node's machine list (`http://<its ip>:8000`; the addresses a window or a grant
+names may be ones the relay cannot reach, PC-F2), this
 node offers only its own private address (`http://<its ip>:8000`, from `status`), and the record keeps the peer's
 `machine` and the `account` the network lists for it. A pair message that arrives over the private network is probed
 back through the relay at the caller's machine; the record keeps the caller's machine and account. Requests between the

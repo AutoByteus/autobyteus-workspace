@@ -1,6 +1,8 @@
 import type { ApolloClient } from '@apollo/client/core'
 import type { DocumentNode } from 'graphql'
 import { GetPeerNodeAvailability, GetRemoteCollaborationSettings } from '~/graphql/queries/remoteCollaborationQueries'
+import { GetPrivateNetworkMachines } from '~/graphql/queries/privateNetworkNodesQueries'
+import { privateNetworkMachinesOf, type PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 import { ChangePeerAddress, CreatePairingGrant, UnpairPeerNode } from '~/graphql/mutations/remoteCollaborationMutations'
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import { directNodeApolloClient } from '~/services/nodeCollaboration/directNodeApolloClient'
@@ -23,7 +25,13 @@ export interface NodeCollaborationApi {
    * autobyteus-661 contract §3: that node's one-time grant for one pair from one node this app controls (`own`,
    * `forNodeId`), with that node's own addresses (where the asking node may reach it).
    */
-  createGrant(input: { forNodeId: string; nameForAsker: string }): Promise<{ grant: string; expiresAt: string; addresses: string[] }>
+  /** A grant for the node `forNodeId`; with `forMachine` (PC-F2) only for a request from that private-network machine. */
+  createGrant(input: { forNodeId: string; nameForAsker: string; forMachine?: string | null }): Promise<{ grant: string; expiresAt: string; addresses: string[] }>
+  /**
+   * PC-F2: that node's own machine and its network's machines, from its server now; `null` when it is not joined, has
+   * no Private Network, or is a node from before it (the pair then goes by plain address).
+   */
+  privateNetworkMachines(): Promise<PrivateNetworkMachines | null>
   /** Unpair on that node: it tells this node when it can reach it, and removes the pair there. */
   unpairPeer(nodeId: string): Promise<void>
   changePeerAddress(nodeId: string, address: string): Promise<PeerNode>
@@ -59,8 +67,9 @@ export const createNodeCollaborationApi = (
 
   return {
     peers: async () => (await query<{ peerNodes: PeerNode[] }>(GetRemoteCollaborationSettings)).peerNodes,
-    createGrant: async ({ forNodeId, nameForAsker }) => (await mutate<{ createPairingGrant: { grant: string; expiresAt: string; addresses: string[] } }>(
-      CreatePairingGrant, { relation: 'own', forNodeId, forMachine: null, nameForAsker })).createPairingGrant,
+    createGrant: async ({ forNodeId, nameForAsker, forMachine }) => (await mutate<{ createPairingGrant: { grant: string; expiresAt: string; addresses: string[] } }>(
+      CreatePairingGrant, { relation: 'own', forNodeId, forMachine: forMachine ?? null, nameForAsker })).createPairingGrant,
+    privateNetworkMachines: () => query(GetPrivateNetworkMachines).then(privateNetworkMachinesOf, () => null),
     unpairPeer: async (nodeId) => { await mutate(UnpairPeerNode, { nodeId }) },
     changePeerAddress: async (nodeId, address) => (await mutate<{ changePeerAddress: PeerNode }>(ChangePeerAddress, { nodeId, address })).changePeerAddress,
     peerNodeAvailability: async (nodeId) => {

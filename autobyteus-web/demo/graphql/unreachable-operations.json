@@ -110,6 +110,7 @@
     "GetPairRequests": "peers",
     "GetPeerNodeAvailability": "peers",
     "GetPeerNodeOffer": "peers",
+    "GetPrivateNetworkMachines": "peers",
     "GetPrivateNetworkOverview": "peers",
     "GetProject": "projects",
     "GetProjectRunHistory": "projects",

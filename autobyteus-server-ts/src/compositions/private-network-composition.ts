@@ -8,7 +8,7 @@ import { LocalNetworkBrowser } from "../private-network/local-network-browser.js
 import { NodeInfoResponder } from "../private-network/node-info-responder.js";
 import { NodeVisibility } from "../private-network/node-visibility.js";
 import { PrivateNetworkListener } from "../private-network/private-network-listener.js";
-import { PrivateNetworkRole, PrivateNetworkUnavailableError, type PrivateNetworkRelay } from "../private-network/private-network-role.js";
+import { PrivateNetworkRole, PrivateNetworkUnavailableError, privateNetworkAddressOf, type PrivateNetworkRelay } from "../private-network/private-network-role.js";
 import type { PairingPrivateNetwork } from "../remote-collaboration/pairing/peer-pairing.js";
 import { readComputerName } from "../remote-access/services/computer-name.js";
 import { getNodeIdentityService } from "../remote-access/services/node-identity-service.js";
@@ -63,6 +63,11 @@ export const processPairingPrivateNetwork: PairingPrivateNetwork = Object.freeze
     if (!processPrivateNetwork) return undefined;
     const found = await processPrivateNetwork.role.machine(machine);
     return found ? found.online : undefined;
+  },
+  machineAddress: async (machine: string) => {
+    if (!processPrivateNetwork) return undefined;
+    const found = await processPrivateNetwork.role.machine(machine);
+    return found ? privateNetworkAddressOf(found.ip) : undefined;
   },
 });
 

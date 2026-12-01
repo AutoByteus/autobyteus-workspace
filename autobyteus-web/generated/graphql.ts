@@ -6140,6 +6140,11 @@ export type GetPrivateNetworkOverviewQueryVariables = Exact<{ [key: string]: nev
 
 export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }>, possiblyBlocked: Array<{ __typename?: 'PossiblyBlockedNodeGql', nodeId: string, name: string }> } };
 
+export type GetPrivateNetworkMachinesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPrivateNetworkMachinesQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', id: string } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', id: string }> } };
+
 export type GetNodeVisibilityQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -13948,6 +13953,39 @@ export function useGetPrivateNetworkOverviewLazyQuery(options: VueApolloComposab
   return VueApolloComposable.useLazyQuery<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>(GetPrivateNetworkOverviewDocument, {}, options);
 }
 export type GetPrivateNetworkOverviewQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>;
+export const GetPrivateNetworkMachinesDocument = gql`
+    query GetPrivateNetworkMachines {
+  privateNetwork {
+    state
+    machine {
+      id
+    }
+    machines {
+      id
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPrivateNetworkMachinesQuery__
+ *
+ * To run a query within a Vue component, call `useGetPrivateNetworkMachinesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPrivateNetworkMachinesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPrivateNetworkMachinesQuery();
+ */
+export function useGetPrivateNetworkMachinesQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>(GetPrivateNetworkMachinesDocument, {}, options);
+}
+export function useGetPrivateNetworkMachinesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>(GetPrivateNetworkMachinesDocument, {}, options);
+}
+export type GetPrivateNetworkMachinesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>;
 export const GetNodeVisibilityDocument = gql`
     query GetNodeVisibility {
   nodeVisibility {

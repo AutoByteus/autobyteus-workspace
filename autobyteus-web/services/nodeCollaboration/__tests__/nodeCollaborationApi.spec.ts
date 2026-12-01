@@ -31,6 +31,21 @@ describe('nodeCollaborationApi', () => {
     expect(c.mutate.mock.calls[1]![0].variables).toEqual({ nodeId: 'srv_a' })
   })
 
+  it('PC-F2: a grant for a private-network machine names it; the other node\'s machines come from its own server (null: not joined, or a node from before Private Network)', async () => {
+    const c = client()
+    const api = createNodeCollaborationApi('http://100.117.33.119:8000', c as never)
+    c.mutate.mockResolvedValueOnce({ data: { createPairingGrant: { grant: 'grant-1', expiresAt: '2026-11-08T10:10:00.000Z', addresses: [] } } })
+    await api.createGrant({ forNodeId: 'srv_a', nameForAsker: 'My Mac', forMachine: 'nHERE1CNTRL' })
+    expect(c.mutate.mock.calls[0]![0].variables).toEqual({ relation: 'own', forNodeId: 'srv_a', forMachine: 'nHERE1CNTRL', nameForAsker: 'My Mac' })
+    c.query.mockResolvedValueOnce({ data: { privateNetwork: { state: 'joined', machine: { id: 'nTHERE2CNTRL' }, machines: [{ id: 'nTHERE2CNTRL' }, { id: 'nHERE1CNTRL' }] } } })
+    await expect(api.privateNetworkMachines()).resolves.toEqual({ machine: 'nTHERE2CNTRL', machines: ['nTHERE2CNTRL', 'nHERE1CNTRL'] })
+    expect(c.query.mock.calls[0]![0].fetchPolicy).toBe('no-cache')
+    c.query.mockResolvedValueOnce({ data: { privateNetwork: { state: 'notJoined', machine: null, machines: [] } } })
+    await expect(api.privateNetworkMachines()).resolves.toBeNull()
+    c.query.mockResolvedValueOnce({ errors: [{ message: 'Cannot query field "privateNetwork" on type "Query".', extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } }] })
+    await expect(api.privateNetworkMachines()).resolves.toBeNull()
+  })
+
   it('a refusal there keeps its code and details; a request this window could not deliver is PEER_UNREACHABLE with the window\'s reason', async () => {
     const c = client()
     const api = createNodeCollaborationApi('http://localhost:8003', c as never)

@@ -39,6 +39,8 @@ export type PairingPrivateNetwork = Readonly<{
   machineAccount(machine: string): Promise<string | null | undefined>;
   /** autobyteus-661 REQ-017: whether the network lists the machine online; `undefined` when it does not list it. */
   machineOnline?(machine: string): Promise<boolean | undefined>;
+  /** autobyteus-661 PC-F2: where the network reaches the node on that machine (its private address); `undefined` when it does not list it. */
+  machineAddress?(machine: string): Promise<string | undefined>;
 }>;
 
 /** A pair request waiting for this node's owner (contract §1): who asks, and where the acceptance goes. */
@@ -163,7 +165,9 @@ export class PeerPairing {
     addressOf(input.address);
     const machine = input.machine?.trim() || null;
     const network = machine ? await this.privateNetworkFor(machine) : null;
-    const candidates = addressesOf([input.address, ...(input.addresses ?? [])]);
+    // PC-F2: over the private network the other node is tried first at its private address (from this node's own machine
+    // list): the addresses a window or a grant names may be ones the network relay cannot reach.
+    const candidates = addressesOf([...(network?.machineAddress ? [network.machineAddress] : []), input.address, ...(input.addresses ?? [])]);
     const address = input.nodeId ? await this.answeringAddress(input.nodeId, candidates, machine) : candidates[0]!;
     if (!address) {
       throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `That node answers at none of its addresses from this node; the first tried was ${candidates[0]}.`,
@@ -366,7 +370,7 @@ export class PeerPairing {
   }
 
   /** Pairing with `machine` needs this node joined and `machine` on its network; its account labels the record. */
-  private async privateNetworkFor(machine: string): Promise<Readonly<{ ownAddress: string; account: string | null }>> {
+  private async privateNetworkFor(machine: string): Promise<Readonly<{ ownAddress: string; account: string | null; machineAddress: string | null }>> {
     const network = this.dependencies.privateNetwork;
     const ownAddress = network ? await network.ownAddress() : null;
     if (!network || !ownAddress) {
@@ -376,7 +380,7 @@ export class PeerPairing {
     if (account === undefined) {
       throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", "That machine is not on this node's private network now.");
     }
-    return Object.freeze({ ownAddress, account });
+    return Object.freeze({ ownAddress, account, machineAddress: (await network.machineAddress?.(machine)) ?? null });
   }
 
   private async ownIdentity(): Promise<Identity> {

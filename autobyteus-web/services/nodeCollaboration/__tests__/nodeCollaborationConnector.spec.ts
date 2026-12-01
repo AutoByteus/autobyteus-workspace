@@ -4,6 +4,7 @@ import type { NodeCollaborationApi } from '../nodeCollaborationApi'
 import type { NodeChangeTarget } from '../nodeChangePlan'
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
 import { NodeSettingsError } from '~/utils/nodeSettingsError'
+import type { PrivateNetworkMachines } from '~/utils/privateNetworkMachines'
 
 /**
  * one-nodes-tab DS-003: the plan rule, the naming rule (§ Naming Rule) and the run rules (§ Run Rules, AR-007); with
@@ -19,13 +20,14 @@ const refusal = (code: string, extra: Record<string, unknown> = {}) => new NodeS
 const target: NodeChangeTarget = { rowKey: B, name: '8003', nodeId: B, entryIds: ['remote-8003'], windowAddress: 'http://localhost:8003' }
 const here = { name: 'Embedded Node', nodeId: A, windowAddress: 'http://127.0.0.1:29695' }
 
-const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDown?: boolean } = {}) => {
+const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDown?: boolean; hereMachines?: PrivateNetworkMachines | null; thereMachines?: PrivateNetworkMachines | null } = {}) => {
   const calls: string[] = []
   const log = (entry: string) => { calls.push(entry) }
   const herePeers = input.herePeers ?? []
   const there: NodeCollaborationApi = {
     peers: vi.fn(async () => { if (input.thereDown) throw refusal('PEER_UNREACHABLE', { reason: 'refused' }); return input.therePeers ?? [] }),
-    createGrant: vi.fn(async ({ forNodeId, nameForAsker }) => { log(`there.createGrant(${forNodeId},${nameForAsker})`); return { grant: 'grant-1', expiresAt: '2026-11-08T10:10:00.000Z', addresses: ['http://192.168.2.31:8003'] } }),
+    createGrant: vi.fn(async ({ forNodeId, nameForAsker, forMachine }) => { log(`there.createGrant(${forNodeId},${nameForAsker}${forMachine ? `,forMachine=${forMachine}` : ''})`); return { grant: 'grant-1', expiresAt: '2026-11-08T10:10:00.000Z', addresses: ['http://192.168.2.31:8003'] } }),
+    privateNetworkMachines: vi.fn(async () => input.thereMachines ?? null),
     unpairPeer: vi.fn(async (nodeId) => log(`there.unpairPeer(${nodeId})`)),
     changePeerAddress: vi.fn(),
     peerNodeAvailability: vi.fn(),
@@ -33,7 +35,8 @@ const world = (input: { herePeers?: PeerNode[]; therePeers?: PeerNode[]; thereDo
   const deps: NodeCollaborationConnectorDependencies = {
     here: {
       loadPeers: vi.fn(async () => herePeers),
-      pairWith: vi.fn(async ({ address, addresses, grant, nodeId, name }) => log(`here.pairWith(${address},${addresses.join('|')},${grant},${nodeId},${name})`)),
+      pairWith: vi.fn(async ({ address, addresses, grant, nodeId, name, machine }) => log(`here.pairWith(${address},${addresses.join('|')},${grant},${nodeId},${name}${machine ? `,machine=${machine}` : ''})`)),
+      privateNetworkMachines: vi.fn(async () => input.hereMachines ?? null),
       renamePeer: vi.fn(async (nodeId, name) => log(`here.rename(${nodeId},${name})`)),
       unpairPeer: vi.fn(async (nodeId) => log(`here.unpairPeer(${nodeId})`)),
       changePeerAddress: vi.fn(async (nodeId, url) => log(`here.changeAddress(${nodeId},${url})`)),
@@ -120,6 +123,39 @@ describe('nodeCollaborationConnector run rules (§ Run Rules)', () => {
       `there.createGrant(${A},Embedded Node)`,
       `here.pairWith(http://localhost:8003,http://192.168.2.31:8003,grant-1,${B},8003)`,
     ])
+  })
+
+  // PC-F2 (contract §3 case 1): both nodes joined to the same private network pair over it, each machine from its own server.
+  const hereMachine = 'nHEREmachine1CNTRL'
+  const thereMachine = 'nTHEREmachine2CNTRL'
+  it('PC-F2 connect over the private network: the grant names this node\'s machine, Pair asks at the other node\'s machine (each from its own server)', async () => {
+    const f = world({ hereMachines: { machine: hereMachine, machines: [hereMachine, thereMachine, 'nOTHER3CNTRL'] }, thereMachines: { machine: thereMachine, machines: [thereMachine, hereMachine] } })
+    const plan = await f.connector.plan('connect', target, here)
+    await f.connector.run(plan)
+    expect(plan.phase).toBe('done')
+    expect(f.deps.here.privateNetworkMachines).toHaveBeenCalled()
+    expect(f.there.privateNetworkMachines).toHaveBeenCalled()
+    expect(f.calls).toEqual([
+      `there.createGrant(${A},Embedded Node,forMachine=${hereMachine})`,
+      `here.pairWith(http://localhost:8003,http://192.168.2.31:8003,grant-1,${B},8003,machine=${thereMachine})`,
+    ])
+  })
+
+  it('PC-F2 connect by plain address when the nodes are not on one private network: this node not joined, the other not joined or from before it, or another network', async () => {
+    const plain = [`there.createGrant(${A},Embedded Node)`, `here.pairWith(http://localhost:8003,http://192.168.2.31:8003,grant-1,${B},8003)`]
+    for (const machines of [
+      { hereMachines: null, thereMachines: { machine: thereMachine, machines: [thereMachine] } },
+      { hereMachines: { machine: hereMachine, machines: [hereMachine, thereMachine] }, thereMachines: null },
+      { hereMachines: { machine: hereMachine, machines: [hereMachine] }, thereMachines: { machine: thereMachine, machines: [thereMachine] } },
+    ]) {
+      const f = world(machines)
+      await f.connector.run(await f.connector.plan('connect', target, here))
+      expect(f.calls).toEqual(plain)
+    }
+    const failing = world({ thereMachines: { machine: thereMachine, machines: [thereMachine] } })
+    vi.mocked(failing.deps.here.privateNetworkMachines).mockRejectedValueOnce(new Error('this node did not answer'))
+    await failing.connector.run(await failing.connector.plan('connect', target, here))
+    expect(failing.calls).toEqual(plain)
   })
 
   it('connect stops at the first failure: done stays done, the rest is not run; Try again runs only what is left', async () => {

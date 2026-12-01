@@ -1,18 +1,16 @@
-import { createPrivateKey, generateKeyPairSync, sign, type KeyObject } from "node:crypto";
-import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { sign, type KeyObject } from "node:crypto";
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import http from "node:http";
-import net from "node:net";
-import os from "node:os";
-import path from "node:path";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
-import { buildTestPackage } from "../../fixtures/extension-packages.js";
-import { startFakeNetworkRelay, type FakeNetworkRelay } from "../../helpers/fake-network-relay.js";
+import { type FakeNetworkRelay } from "../../helpers/fake-network-relay.js";
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
-import { thisPlatform } from "../../../src/extensions/domain/extension-description.js";
+import {
+  ACCOUNT, IP, PEER, PRIVATE, TEAMMATE, errorOf, extension, found, joined, peerOf, startPrivateTestNetwork, until,
+  type Json, type Node, type PrivateTestNetwork,
+} from "../helpers/private-network-test-network.js";
 
 /**
  * Private Network between two real servers (autobyteus-661 T-4; design DS-2, DS-3, DS-6; contract §1, §2, §4, §5;
@@ -53,137 +51,10 @@ import { thisPlatform } from "../../../src/extensions/domain/extension-descripti
  *     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/private-network/private-network-two-server.e2e.test.ts --no-watch
  */
 
-const serverRoot = path.resolve(import.meta.dirname, "../../..");
-const appEntry = path.join(serverRoot, "dist", "app.js");
 const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const agy = process.env.RUN_AGY_FAILURE_E2E === "1" && Boolean(cli) && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
 const MODEL = "gemini-3.8-flash-low";
-const ACCOUNT = "owner@example.com";
-const TEAMMATE = "bob@example.com";
-const IP = { a: "100.64.0.1", b: "100.64.0.2", t: "100.64.0.9" } as const;
-const PRIVATE = { a: `http://${IP.a}:8000`, b: `http://${IP.b}:8000` } as const;
 
-type Json = Record<string, any>;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const until = async <T>(what: string, check: () => Promise<T | null | undefined | false>, ms = 30_000): Promise<T> => {
-  const end = Date.now() + ms;
-  let last: unknown;
-  while (Date.now() < end) {
-    try { const value = await check(); if (value) return value; } catch (error) { last = error; }
-    await sleep(300);
-  }
-  throw new Error(`Timed out: ${what}${last ? ` (${String(last)})` : ""}`);
-};
-const freePort = () => new Promise<number>((resolve) => {
-  const server = net.createServer();
-  server.listen(0, "127.0.0.1", () => { const { port } = server.address() as net.AddressInfo; server.close(() => resolve(port)); });
-});
-
-/** The stand-in network program's server part: its role actions answer from the file the test writes for its node. */
-const STANDIN_SERVER = `import fs from "node:fs/promises";
-const read = async () => JSON.parse(await fs.readFile(process.env.PN_STANDIN_FILE, "utf8"));
-export default {
-  async install() {},
-  async start(ctx) { await fs.writeFile(process.env.PN_STANDIN_FILE + ".ctx.json", JSON.stringify(ctx.privateNetwork ?? null)); },
-  async status() { return { ready: true, message: "Ready." }; },
-  async stop() {},
-  actions: {
-    async status() { return (await read()).status; },
-    async machines() { return (await read()).machines; },
-    async relay() { const file = await read(); if (file.relayFails) throw new Error("the relay is not running"); return file.relay; },
-  },
-};`;
-const describeStandin = (id: string) => ({ id, name: id === "pn-standin" ? "Network Stand-in" : "Second Network Stand-in",
-  description: "API/E2E stand-in for the AutoByteus Network program (autobyteus-661).", version: "1.0.0", contractVersion: 1,
-  offeredOn: "every-node", platforms: [thisPlatform()], provides: "private-network" });
-
-/** The catalog of this test: both stand-ins, signed with a throwaway key, on loopback. */
-const startCatalog = async () => {
-  const keys = generateKeyPairSync("ed25519");
-  const files = new Map<string, Buffer>();
-  const server = http.createServer((request, response) => {
-    const body = files.get(new URL(request.url ?? "/", "http://x").pathname.slice(1));
-    response.statusCode = body ? 200 : 404;
-    response.end(body ?? "");
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const base = `http://127.0.0.1:${(server.address() as net.AddressInfo).port}`;
-  const entries = [];
-  for (const id of ["pn-standin", "pn-standin-two"]) {
-    const description = describeStandin(id);
-    const built = await buildTestPackage({ description: description as never, serverSource: STANDIN_SERVER });
-    files.set(`${id}.tar.gz`, built.bytes);
-    entries.push({ ...description, packageUrl: `${base}/${id}.tar.gz`, sha256: built.sha256 });
-  }
-  const catalog = Buffer.from(JSON.stringify({ extensions: entries }));
-  files.set("extensions-catalog.json", catalog);
-  files.set("extensions-catalog.json.sig", Buffer.from(sign(null, catalog, keys.privateKey).toString("base64")));
-  return { url: `${base}/extensions-catalog.json`, publicKeyPem: keys.publicKey.export({ type: "spki", format: "pem" }).toString(),
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
-};
-
-class Node {
-  child: ChildProcess | null = null;
-  nodeId = "";
-  port = 0;
-  readonly logs: string[] = [];
-  readonly dataDir: string; readonly home: string; readonly workspace: string; readonly standinFile: string;
-  constructor(readonly name: "a" | "b", readonly root: string, readonly env: NodeJS.ProcessEnv) {
-    this.dataDir = path.join(root, name, "data");
-    this.home = path.join(root, name, "home");
-    this.workspace = path.join(root, name, "ws");
-    this.standinFile = path.join(root, name, "standin.json");
-  }
-  get baseUrl() { return `http://127.0.0.1:${this.port}`; }
-  get callerSocket() { return path.join(this.dataDir, "private-network", "caller.sock"); }
-  async start(): Promise<void> {
-    this.port ||= await freePort();
-    for (const dir of [this.dataDir, this.home, this.workspace]) fs.mkdirSync(dir, { recursive: true });
-    const envFile = path.join(this.dataDir, ".env");
-    if (!fs.existsSync(envFile)) fs.writeFileSync(envFile, `AUTOBYTEUS_SERVER_HOST=${this.baseUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\nHTTP_ACCESS_LOG_MODE=off\n`);
-    const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: this.home, TMPDIR: process.env.TMPDIR, APP_ENV: "test", LOG_LEVEL: "WARN",
-      HTTP_ACCESS_LOG_MODE: "off", AUTOBYTEUS_SERVER_HOST: this.baseUrl, PN_STANDIN_FILE: this.standinFile,
-      ...(agy ? { ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills" } : {}), ...this.env };
-    const child = spawn(process.execPath, [appEntry, "--host", "127.0.0.1", "--port", String(this.port), "--data-dir", this.dataDir],
-      { cwd: serverRoot, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
-    const collect = (chunk: Buffer) => { this.logs.push(...chunk.toString("utf8").split(/\r?\n/).filter(Boolean)); while (this.logs.length > 400) this.logs.shift(); };
-    child.stdout?.on("data", collect);
-    child.stderr?.on("data", collect);
-    this.child = child;
-    await until(`${this.name} health`, async () => {
-      if (child.exitCode !== null) throw new Error(`${this.name} exited ${child.exitCode}: ${this.logs.slice(-30).join("\n")}`);
-      return (await fetch(`${this.baseUrl}/rest/health`).catch(() => null))?.ok;
-    }, 120_000);
-    this.nodeId = ((await (await fetch(`${this.baseUrl}/rest/remote-access/status`)).json()) as Json).nodeId;
-  }
-  async stop(): Promise<void> {
-    const child = this.child;
-    if (!child || child.exitCode !== null) return;
-    const exited = new Promise((resolve) => child.once("exit", resolve));
-    child.kill("SIGTERM");
-    await Promise.race([exited, sleep(15_000)]);
-    if (child.exitCode === null) child.kill("SIGKILL");
-  }
-  async gqlRaw(query: string, variables?: Json): Promise<{ data?: Json; errors?: Json[] }> {
-    return (await fetch(`${this.baseUrl}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) })).json() as never;
-  }
-  async gql(query: string, variables?: Json): Promise<Json> {
-    const body = await this.gqlRaw(query, variables);
-    if (body.errors?.length) throw new Error(`${this.name}: ${JSON.stringify(body.errors)}`);
-    return body.data!;
-  }
-  writeStandin(value: Json) { fs.mkdirSync(path.dirname(this.standinFile), { recursive: true }); fs.writeFileSync(this.standinFile, JSON.stringify(value)); }
-  nodeKey(): KeyObject { return createPrivateKey(fs.readFileSync(path.join(this.dataDir, "remote-collaboration", "node-key.pem"), "utf8")); }
-}
-
-const errorOf = (answer: { errors?: Json[] }) => answer.errors?.[0] ? { code: answer.errors[0].extensions?.code, message: answer.errors[0].message } : null;
-const EXT_FIELDS = "id state enabled ready message";
-const extension = async (node: Node, id: string) => ((await node.gql(`query{ extensions(refreshCatalog: true){ catalog extensions{ ${EXT_FIELDS} } } }`))
-  .extensions.extensions as Json[]).find((item) => item.id === id) ?? null;
-const PEER = "nodeId name address machine account relation paired";
-const peerOf = async (node: Node, other: Node) => ((await node.gql(`query{ peerNodes{ ${PEER} } }`)).peerNodes as Json[]).find((p) => p.nodeId === other.nodeId) ?? null;
-const found = async (node: Node) => (await node.gql("query{ foundNodes{ privateNetwork{ state message nodes{ nodeId name address mine machine{ id name account sharedBy } } } } }"))
-  .foundNodes.privateNetwork;
 const signedBothWays = async (a: Node, b: Node) => {
   const read = async (from: Node, to: Node) => (await from.gql("query($n:String!){ peerNodeAvailability(nodeId:$n){ available refusalCode unreachableReason } peerNodeOffer(nodeId:$n){ refusalCode } }", { n: to.nodeId }));
   return { aToB: await read(a, b), bToA: await read(b, a) };
@@ -214,50 +85,21 @@ const viaRelay = (relay: FakeNetworkRelay, authority: string, request: { method:
   });
 
 describe.skipIf(process.platform === "win32")("Private Network between two real servers (stand-in program; autobyteus-661 T-4)", () => {
-  let root = "";
+  let network!: PrivateTestNetwork;
   let a!: Node, b!: Node;
   let relayA!: FakeNetworkRelay, relayB!: FakeNetworkRelay, relayX!: FakeNetworkRelay;
-  let catalog!: Awaited<ReturnType<typeof startCatalog>>;
   const sockets: WebSocket[] = [];
-  const caller = (machine: string, ip: string) => Object.freeze({ machine, account: ACCOUNT, ip });
-  const machines = (asSeenBy: "a" | "b") => [
-    { name: "alpha-machine", ip: IP.a, id: "machine-a", account: asSeenBy === "b" ? TEAMMATE : ACCOUNT, online: true },
-    { name: "beta-machine", ip: IP.b, id: "machine-b", account: ACCOUNT, online: true },
-    { name: "plain-machine", ip: IP.t, id: "machine-t", account: ACCOUNT, online: true },
-    { name: "sleeping-machine", ip: "100.64.0.8", id: "machine-s", account: ACCOUNT, online: false },
-  ];
-  const joined = (self: "a" | "b", relay: FakeNetworkRelay) => ({
-    status: { state: "joined", machine: { name: `${self === "a" ? "alpha" : "beta"}-machine`, ip: IP[self], id: `machine-${self}`, account: ACCOUNT }, message: "On." },
-    machines: machines(self), relay: { port: relay.port, credential: relay.credential } });
 
   beforeAll(async () => {
-    if (!fs.existsSync(appEntry)) throw new Error(`Build the server first: ${appEntry} is missing`);
-    // A short root: the caller socket path must stay under the Unix socket limit (104 bytes on macOS).
-    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "pn2s-")));
-    catalog = await startCatalog();
-    const env = { AUTOBYTEUS_EXTENSIONS_CATALOG_URL: catalog.url, AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalog.publicKeyPem };
-    a = new Node("a", root, env);
-    b = new Node("b", root, env);
-    // Each node's program: its relay reaches the other machine's node through that node's caller socket, as that machine's
-    // program hands it over (the caller is the asking machine). relayX is a machine that is not A.
-    relayA = await startFakeNetworkRelay({ credential: "relay-a", route: (authority) => authority === `${IP.b}:8000` ? { callerSocket: b.callerSocket, caller: caller("machine-a", IP.a) } : null });
-    relayB = await startFakeNetworkRelay({ credential: "relay-b", route: (authority) => authority === `${IP.a}:8000` ? { callerSocket: a.callerSocket, caller: caller("machine-b", IP.b) } : null });
-    relayX = await startFakeNetworkRelay({ credential: "relay-x", route: (authority) => authority === `${IP.b}:8000` ? { callerSocket: b.callerSocket, caller: caller("machine-x", "100.64.0.7") } : null });
-    a.writeStandin(joined("a", relayA));
-    b.writeStandin(joined("b", relayB));
-    await Promise.all([a.start(), b.start()]);
-    for (const node of [a, b]) {
-      expect(node.callerSocket.length, "caller socket path under the Unix limit").toBeLessThan(104);
-      await node.gql("mutation{ installExtension(id: \"pn-standin\"){ id state } }");
-      await until(`${node.name}: the stand-in on and ready`, async () => { const item = await extension(node, "pn-standin"); return item?.state === "installed" && item.enabled && item.ready && item; }, 60_000);
-    }
+    // The nodes and their stand-in programs: `../helpers/private-network-test-network.ts` (shared with the web's one-click
+    // pairing test).
+    network = await startPrivateTestNetwork({ nodeEnv: agy ? { ANTIGRAVITY_CLI_COMMAND: cli, AGY_FAKE_CASE: "linked_skills" } : {} });
+    ({ a, b, relayA, relayB, relayX } = network);
   }, 300_000);
 
   afterAll(async () => {
     for (const socket of sockets) socket.terminate();
-    await Promise.all([a?.stop(), b?.stop()]);
-    await Promise.all([relayA?.close(), relayB?.close(), relayX?.close(), catalog?.close()]);
-    if (root) fs.rmSync(root, { recursive: true, force: true });
+    await network?.close();
   }, 120_000);
 
   it("PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN)", async () => {

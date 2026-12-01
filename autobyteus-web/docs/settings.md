@@ -371,7 +371,11 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   (nodes this AutoByteus controls), the offer summary, Pair or the paired line, Open and Remove
   icons (a slot is kept for Open only when the host can open windows, and for Remove on the
   embedded node), and at most one notice with one fixing button. Pair on a controlled node is one
-  click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). A paired
+  click, both sides, no confirmation (`nodeChangeDialogStore.pairDirect`; "Pairing…"). When both nodes are joined to
+  the same private network (each node's own `privateNetwork` read fresh from its server: this node's machine, and the
+  other node's machine in this node's list), the grant names this node's machine and this node pairs at the other's
+  machine, through its network relay, so both records keep the other's machine (autobyteus-661 PC-F2); otherwise the
+  pair goes by plain address. A paired
   node shows "Paired · [Private network] · Unpair" and whose it is, from the pairing record's
   `relation` only (an own node paired by an own grant reads own also when it is not in this
   desktop's list); a "{account}'s node" text names someone else's account only, never the owner's.
