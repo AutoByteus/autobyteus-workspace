@@ -104,4 +104,25 @@ None. A running node keeps the old behavior until it runs a release that contain
 
 ## Finalization Record
 
-(Filled in by the record commit after the push.)
+Repository finalization (RELEASE.md § Finalization Target, in the ticket worktree):
+
+- Bootstrap context source: Solution Designer bootstrap (worktree `/home/autobyteus/workspace/.codex/worktrees/codex-client-cleanup-lock`, branch `codex/codex-client-cleanup-lock`, base `origin/personal`), the same as the guide's target.
+- Ticket branch commit result: `Completed`. `74cb33b131` (delivery DR-001; ticket archived to `tickets/done/`).
+- Artifact hygiene on the staged final state: `python3 scripts/check_repository_artifact_hygiene.py` exit 0 (longest path 200, pre-existing). No staged path uses a Windows-hostile character.
+- Secret Gate before the first push of the ticket branch: `scripts/check_secrets.sh origin/personal..HEAD` → `scanning 19 commit(s)`, `PASS (no secrets found)`.
+- Ticket branch push result: `Completed` (`* [new branch] codex/codex-client-cleanup-lock`).
+- Finalization target: `origin` / `personal`.
+- Target advanced after verification: `No`. `origin/personal` was still `b0b34c8fe0` at the fetch after verification and at the fetch right before the push.
+- Re-integration before final merge: `Not needed`.
+- Merge into target result: `Completed`. `git checkout -b finalize/codex-client-cleanup-lock origin/personal`, then `git merge --no-ff codex/codex-client-cleanup-lock` → `88ac6f7057` (parents `b0b34c8fe0`, `74cb33b131`). The Secret Gate on the merged state passed.
+- Push target branch result: `Completed`. `b0b34c8fe0..88ac6f7057  HEAD -> personal`. No workflow runs on a push to `personal` (`gh run list --branch personal` shows only earlier `workflow_dispatch` runs).
+- This record commit goes on top of `88ac6f7057` and is pushed after the same fetch-and-compare. The terminal message names its commit.
+- User's checkout of the target branch (`/home/autobyteus/workspace/autobyteus-workspace`): it is on `personal` with no local commits. After the merge push, `git merge --ff-only origin/personal` was refused ("remove the file manually to continue"), so it stays at `a07767f4d0`. The cause is the stale, empty `.git/index.lock` dated 2026-11-21 06:48, with no git process running. Per the delivery rule it is left untouched and the lock is not deleted. It is retried after this record commit's push, and the result is in the terminal message.
+- Repository finalization status: `Completed`
+
+Post-finalization cleanup (after the record commit is pushed; the results are in the terminal message):
+
+- Worktree: `git worktree remove --force /home/autobyteus/workspace/.codex/worktrees/codex-client-cleanup-lock`. The force is needed only for the untracked build output (`applications/brief-studio/dist/`, `autobyteus-application-{backend-sdk,devkit,frontend-sdk,sdk-contracts}/dist/`). Nothing else is untracked or modified. Then `git worktree prune`.
+- Local branches: delete `codex/codex-client-cleanup-lock` and `finalize/codex-client-cleanup-lock` (both contained in `origin/personal`).
+- Remote branch: `Not required` (`origin/codex/codex-client-cleanup-lock` is kept by convention).
+- API/E2E's own `/root/.autobyteus-e2e/ae43/` is outside delivery's ownership. The execution report says API/E2E removes it after the test review passes; delivery does not touch it.
