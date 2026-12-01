@@ -1,0 +1,139 @@
+# Requirements Document — autobyteus-688
+
+## Document Status
+
+- Package: autobyteus-688 (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`), worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688`, branch `codex/conversation-order-688`, base `origin/personal` `88ac6f7057` (rebased 2026-12-01), finalization target `personal`, no release.
+- Requested by: Project Task Manager (`project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) for the founder.
+- Status: **Approved** (SR-002), by the Solution Designer within the founder's direction (below); the founder was told in the conversation on 2026-12-01. One decision is `Needs user` (DEC-004); it belongs to B's design approval and does not block A.
+- Authorities read: `solution-designer` SKILL.md, `requirements-engineering.md`, `ticket-scope.md`, `finding-the-cause.md`, `architecture-design.md`, `design-principles.md`; the project's `DESIGN.md`, `TESTING.md`, `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`.
+
+**The founder's direction (his words):**
+- Via the PM, 2026-12-01: "Normally a bug happens when we don't have the correct clean architecture, right? And if the architecture is too complicated, I would support that way: have a good architecture." The PM reads this as A and B, not C (assessment.md).
+- In this conversation: "a lot of times if the data modeling is clean and the UI is simply displaying the data ... the UI highly reflects what the data is".
+- In this conversation: "Go for with a much cleaner design and much simpler design. Go for it."
+- From the Task: nothing of B is built before he approves the design; there is no release in this Task.
+
+## Problem And Desired Outcome
+
+The node stores each run's history correctly. The view does not show that history; it rebuilds it from several partial copies. These are:
+- live frames;
+- a stored window of 100 events;
+- the browser's own Activity list;
+- pending inputs;
+- earlier pages, built by a third builder.
+
+The view then fits these together with rules that compare times and window edges. Every order bug in this family (628, 681, 688, the sender rows of 585 and 677) was one wrong fit.
+
+**Desired outcome:**
+- **(A)** A test that plays one synthetic history through every way a conversation is opened and requires the same rows in the same order. It covers the run list's clock, and a doc fix.
+- **(B)** A design, for the founder's approval, in which a conversation is the run's own ordered events folded by one builder. With one source and one order, the fitting rules are not needed.
+
+## Relevant Current And Desired Behavior
+
+| ID | Current (evidence: investigation-notes.md) | Desired | Preserved |
+| --- | --- | --- | --- |
+| B-001 | A single agent's view opens from its own stream: a snapshot with a base, then numbered frames. A turn comes from storage or from frames, never both. | Every agent conversation opens this way. | The snapshot-and-base rule (461 SR-087). |
+| B-002 | A Team or Org member's view fetches a stored projection with no base and merges it into what the view already shows, by time and window rules (`memberLoader`, `reconcileTeamMemberToolState`, `placeUnstoredToolCall`). | A member's view is fed only by the member's own stream, like a single agent's. | Member commands (send, stop, approve) go through the Team or Org, as today. |
+| B-003 | Stored history reaches the web as projection entries, built into rows by a second builder (`runProjectionConversation`). Earlier pages use a third (the browse presentation). | One builder: stored history reaches the web as the same frames as live and is folded by the stream handlers. | The rows a correct view shows today. |
+| B-004 | A user's own message has no event. Its row comes from the local send, the node's input state and the stored trace. A pending input is placed among rows by time. | A user message becomes a row through one event in the run's sequence. A pending input is shown after the rows until its event arrives. | Pending inputs stay visible. |
+| B-005 | The run list orders a run by the viewer's clock live and by the node's clock from history (628 FU-004). | The node's time only. | The run list's order rule. |
+| B-006 | Window and pages are cut by event counts and can split a turn. | Window and pages are cut at turn boundaries. | Bounded payloads. |
+
+## Scope Guardrail (Mandatory)
+
+### In-Scope Use Cases
+- **UC-1:** open a standalone agent's or a delegated run's conversation (live, stopped).
+- **UC-2:** reload or reopen a conversation (desktop, phone).
+- **UC-3:** open a Team or Org member's conversation while its root runs, and after it stopped.
+- **UC-4:** open a conversation while its turn is running (mid-turn).
+- **UC-5:** scroll to earlier history.
+- **UC-6:** the run list's order by last activity.
+
+### Out Of Scope
+- Building B before the founder approves its design.
+- A stored run-wide order number (option C of assessment.md).
+- The Team tab's participant message lists (already sequenced, autobyteus-358).
+- The content of rows (texts, icons, layouts).
+
+### Non-Goals
+- Performance work beyond keeping payloads bounded (DESIGN.md: phase 2).
+- Compatibility with clients of other releases (DESIGN.md rule 9).
+
+### Preserved Behavior Boundary
+- Stored run data is unchanged.
+- Rows, their content and their correct order are as a correct view shows them today.
+- Member commands keep their Team or Org route.
+- A preface notice shows after its input.
+- Times shown are the node's.
+
+### Prerequisites
+None found.
+
+### Review Authority
+The founder decides B's design. Reviewers judge against this document and the design spec's Change Scope.
+
+## Requirements
+
+- **REQ-A1 (invariant test):**
+  - One synthetic history is played through every way a conversation is opened:
+    - a single agent live, after a reload and when stopped;
+    - a Team member opened while its Team runs, after a reload and mid-turn;
+    - an Org member;
+    - earlier pages;
+    - the phone.
+  - Every one of them gives the same rows in the same order.
+  - The history has realistic shapes: longer than the window; a hand-over reading turn of 11 or more tool calls after a runtime switch; tool-call-heavy turns; notices; inter-agent messages; a compaction.
+  - It uses synthesized data only.
+- **REQ-A2 (run list clock, 631 / 628 FU-004):** a run's live activity time in the run list is the node's time of the event that caused it, never the viewer's.
+- **REQ-A3 (doc):** `autobyteus-web/docs/agent_execution_architecture.md` states which trace files the stored window reads: the runtime-switch segments and the active file.
+- **REQ-A4 (regression spec):** `handOverReadingMemberLoad.spec.ts` is merged into `personal` with this ticket, only after the PM says beta.6 is out.
+- **REQ-B1 (design):**
+  - A design spec for B, the data contract first, with:
+    - the steps, with sizes and risks;
+    - what it removes;
+    - how UC-1 to UC-5 behave;
+    - what stays unsolved.
+  - It challenges the parts the evidence does not support, and says plainly which part is not worth its cost.
+  - It is put to the founder in this conversation; nothing is built before he approves it.
+- **REQ-B2 (631 single-clock items):** B's design disposes of:
+  - 628 FU-001 (compaction row placed by time);
+  - FU-005 (hydration falls back to the viewer's clock);
+  - SD FU-004 (one event, two server times).
+- **REQ-B3 (audit):** a list, one line each, of the other places where two partial copies of one fact are merged by time or window rules. It is sent to the PM.
+
+## Acceptance Criteria
+
+- **AC-A1 (REQ-A1):**
+  - The test exists, with every listed entry point and shape.
+  - It runs in the layer TESTING.md names for it.
+  - It passes on the branch, or a failing case is recorded with its cause as B's evidence.
+  - It fails on `v1.5.15-beta.5` for the founder's shape.
+- **AC-A2 (REQ-A2):** a unit test shows that a live event carrying `occurred_at` sets the run list's activity time to exactly that value, with the viewer's clock set elsewhere.
+- **AC-A3 (REQ-A3):** the doc's sentence matches `memory-file-store.ts` `readChatRawTraces`.
+- **AC-A4 (REQ-A4):** the spec is on `personal` after the PM's word, not before.
+- **AC-B1 (REQ-B1):** `design-spec.md` holds the contract with its walks, and the founder's approval or answer is recorded.
+- **AC-B2 (REQ-B2):** each of the three items has its disposition in the design spec.
+- **AC-B3 (REQ-B3):** the audit lines are in the message to the PM and in the investigation notes.
+
+## Relevant Scenarios And Journeys
+
+All of these are `Supported Normal Scenario`s, from the founder's use (evidence: the Task's screenshots, 628, 681):
+- **SC-1:** he watches a Team's member work, then reads its finished answer.
+- **SC-2:** he reloads the app or opens it on his phone.
+- **SC-3:** he opens a member that worked for hours while the Team kept running.
+- **SC-4:** he opens a run while it is answering.
+- **SC-5:** he scrolls up to read what the agent did earlier.
+- **SC-6:** he finds his most recently active run at the top of the run list.
+
+## Data Continuity And Acceptable Loss
+
+No stored data changes. Every existing run must still open with the same rows.
+
+## Decisions
+
+| ID | Decision | Owner | Reasoning |
+| --- | --- | --- | --- |
+| DEC-001 | A and B stay in this one Task; A first. | PM, from the founder | The one-ticket rule. |
+| DEC-002 | 631's FU-001 and FU-005 are not fixed in today's code; B removes the code they live in. FU-004 (run list) is fixed in A because B does not touch the run list. | Solution Designer | Fixing code that B deletes is wasted work. If B is declined, both return to A (one line each). |
+| DEC-003 | SD FU-004 (two server times): no change. After B, time only labels a row and never orders it. The two stamps differ by milliseconds, or, for a long text, by the segment's length. Making them one would change how the native runtime writes its memory (`autobyteus-ts`). | Solution Designer | Not worth its cost once order no longer depends on time. Said plainly to the founder. |
+| DEC-004 | **Needs user:** how many whole turns the window holds. The rule "the newest whole turns covering at least 100 rows" can hold more than 100 rows when the newest turn is large. Sizing it needs a count of events per turn over his stored runs: a read-only count of numbers, no content copied. | Founder | His data. Recommendation: allow the count; otherwise the design keeps the rule and measures it later (DESIGN.md phase 2). |
