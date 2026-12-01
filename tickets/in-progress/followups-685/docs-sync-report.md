@@ -157,3 +157,55 @@
 - Result: `Pass`
 - Next delivery action: the Round C sections of the handoff summary, the release/deployment report and the revision record, then finalization.
 - Notes: Round D1's delivery appends `DR-004`.
+
+---
+
+# Docs Sync Report — Round D1
+
+## Scope
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This section covers **Round D1** (the event monitor's earlier trace pages show a platform notice as its own row; 677 FU-001): server projection, GraphQL, the browse presentation and the feed. Round D2 (the Solution Designer's web label rule on the `admitsOwner` invariant) is a later round whose design is on the ticket branch and whose code is uncommitted in the shared worktree; it is **not** in this delivery.
+- Trigger: API/E2E's handoff, `API-REV-D1` `Pass` (95 %), Round D1, direct route (`task_size` Small–Medium, `architectural_risk` `Low`; the review documents are `N/A — not applicable`). Implementation `IR-D1` (code `da270178b0`, handoff `3fabaf9827`), API/E2E's commit `9703e726de` (a report, its evidence and one durable feed spec case).
+- Bootstrap base reference: `origin/personal` `373d9e42cd` (the ticket branch merged it before Round C's handoff).
+- Integrated base reference used for docs sync: `origin/personal` `fd23fe4326` (Round C's merge and record, then autobyteus-688 Part A: the conversation order test, the run list's clock, one inter-agent origin name, the hand-over reading); merged into the delivery branch in two steps, `037e097a44` and `4ae9a04b9f`, no conflict.
+- Post-integration verification reference: `evidence/delivery/` (`DEL-D01` to `DEL-D05`).
+
+## Why Docs Were Updated
+
+- Summary: Round D1 changes what the earlier-pages projection transports: a platform notice becomes a central visual of its own (`EventMonitorNoticeVisual`), and the browse feed draws it as the latest feed's notice row. `agent_execution_architecture.md` describes that projection and said which payloads are not transported, so delivery added the notice to it. No other long-lived doc described the omission (`follow-ups.md` of autobyteus-677 held it as FU-001, which this round resolves).
+- Why this should live in long-lived project docs: a later change to the browse projection or to a notice's label rule must keep the one rule that the earlier pages and the latest feed show a notice the same way, labelled by the same sender rule, and a later reader must know the browse projection carries a notice's sender and message ID.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/agent_execution_architecture.md` (§ Bounded Recent Event Monitor Window) | It describes the earlier-pages projection and what it transports ("raw tool results, logs, Activity detail, and generic payload objects are not transported") | `Updated` | Added: a platform notice (a delegation's "New task", a background-task notice) is a central visual of its own, its sender, content and message ID travel (`EventMonitorNoticeVisual`), and the browse feed draws it as the same notice row as the latest feed, so a delegated run whose first turn is on an earlier page still shows its "New task" there. The second base (autobyteus-688) rewrote the paragraph above it; the merge kept both and the text reads coherently |
+| `autobyteus-web/docs/agent_management.md` (the "Only the person's own messages show the picture" item) | It mentions that a peer owner's mark survives "a reload and an earlier trace page" | `No change` | Still true; the notice rows of this round are not user messages |
+| `autobyteus-web/docs/agent_execution_architecture.md` (§ `systemTaskNotificationHandler`, "A notice is its own conversation row (autobyteus-585)") | It describes the latest feed's notice row, which the browse feed now matches | `No change` | The rule it states is the one the browse feed now follows; the added sentence points the other way |
+| `autobyteus-server-ts/docs/modules/run_history.md`, `agent_memory.md`, `agent_orgs.md` | They describe the conversation projection, stored notices and the Org member query names | `No change` | None describes the active-trace page's visual kinds; the GraphQL union member is documented by the generated types and the architecture paragraph above |
+| `TESTING.md`, `DESIGN.md`, `RELEASE.md`, `AGENTS.md` (project rule files) | The skill's list of project documents | `No change` (PM rule: not changed without the founder, the ticket is not about them) | Round D1 changes none of them. The second base changed `TESTING.md` (autobyteus-688's own rule change, its ticket's, not this delivery's). API/E2E's Round D1 report corrects its own Round B check (see the release/deployment report); no rule proposal follows from it |
+| `docs/design-cases.md` | Delivery checks it for a design miss found during the round | `No change` | None in Round D1. The Solution Designer's case 36 belongs to Round D2's design (`0c2eef3293`) and is not in this delivery |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/agent_execution_architecture.md` | Behavior | The earlier-pages projection carries a platform notice as a central visual; the browse feed draws it as the latest feed's notice row | REQ-D1 (677 FU-001) |
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| Notices on the browse view | The browse view has a notice visual with the notice's sender, content and message ID; the browse presentation ends the agent's run of visuals at a notice, as the latest feed does, and a notice stored without a sender is labelled as the conversation replay labels it | `design-spec.md` § Round D1 (D1-1 to D1-3), `implementation-handoff.md` (IR-D1) | `autobyteus-web/docs/agent_execution_architecture.md` (updated) |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| "The active-trace page has no system-notice visual; the notice replays in the conversation" (a code comment and the projection's behavior: every `system_task_notification` trace was left out of the earlier pages) | `EventMonitorNoticeVisual` in the server projection and the GraphQL union, `kind: 'notice'` in the browse presentation | `agent_execution_architecture.md` |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: the Round D1 sections of the handoff summary, the release/deployment report and the revision record, then finalization.
+- Notes: Round D2's delivery appends `DR-005`.

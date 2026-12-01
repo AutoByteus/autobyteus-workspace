@@ -156,3 +156,52 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round C's changes are small presentation and race fixes; no `release-notes.md` was written.
+
+---
+
+# Handoff Summary — Round D1
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round D1**: notices on the event monitor's earlier trace pages (677 FU-001). Round D2 (a web label rule; its design is on the ticket branch, its code uncommitted in the shared worktree) and Round E are later; the ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Small–Medium`, `architectural_risk: Low` (an additive contract between the web and the server of one release, no stored data change); route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-D1` `Pass`, confidence 95 %.
+- Current Status: `Round D1 verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round D1 is the ticket branch's `da270178b0` (code) and `3fabaf9827` (handoff), on top of Rounds A to C, plus API/E2E's commit `9703e726de` (applied to the delivery branch as `e7b8eb6800`). The Solution Designer's Round D2 design commits (`c6ade71900`, `ead949c2bc`, `95fa3c5a49`, `0c2eef3293`, the last with design case 36) are **not** in this delivery. `origin/personal` was `fd23fe4326` at delivery, merged into the delivery branch in two steps without conflict.
+- Delivery rounds: `DR-004` (Round D1) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (server projection, GraphQL, the web feed and presentation; no stored data, wire-breaking or migration change):
+  - **A platform notice is a visual of the earlier trace pages** (REQ-D1; 677 FU-001): the server's event-monitor projection turns a stored `system_task_notification` event into one `notice` visual `{ senderId, content, messageId }`, and `EventMonitorNoticeVisual` joins the GraphQL union. It used to leave every notice out, so a delegated run whose first turn was on an earlier page showed no "New task" there (and, before 677, a "You" row).
+  - **The browse feed draws it as the latest feed does**: the query fragment carries the notice's fields (generated types regenerated), the browse presentation makes a notice its own item and ends the agent's run of visuals at it (the turn's next visual starts a new row with its own key), and the feed renders it with `SystemTaskNotificationSegment`, labelled by the same sender rule ("New task" for `system.task_delegation`, "Background tasks finished" for a background-task notice, en and zh-CN). A notice stored without a sender is labelled as the conversation replay labels it.
+  - **API/E2E's durable case** in `AgentConversationFeed.spec.ts`: a browse page's background-task notice and its "New task" notice render through the real notice component with those two labels; green on the change, red without the feed change.
+  - The new probe case `MSP-685-1` (`earlier-page-notice-cases.mjs`, run by the mobile-shell probe).
+- Docs synced (`docs-sync-report.md`): delivery added one paragraph to `agent_execution_architecture.md` (the browse projection carries a notice); no project rule file was changed (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round D1 acceptance criterion (AC-D1) is directly proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk. AC-D1's own verification column names "Specs; a rendered probe with screenshots", and API/E2E's evidence is exactly that, so the one part not seen in a rendered run (a real background-task notice, which needs a live Claude background task) is covered by the specs the criterion itself names.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - AC-D1 specs (`API-D02-specs/`): the server unit and GraphQL e2e files 23 passed and the web presentation and feed specs 26 passed; with the seven D1 product files reverted 8 server and 2 web tests fail; API/E2E's new feed case is green on the change and red without it (`TypeError … 'phase'`: the old feed draws the notice as a compaction row);
+  - AC-D1 rendered (`API-D03-probe/`): `MSP-685-1` and `MSP-102` pass; I looked at the first page of a synthetic delegated run past 100 events: "新任务" (and "New task") is its own row first on the desktop in zh-CN and in English, then the packet body, then the agent's "OK", and the phone shows the same at 390 px; **red** (only the four web files reverted, the server notice kept, the phone bundle rebuilt): `MSP-685-1` fails on the desktop en, zh-CN and phone checks while the API check holds, and the first page starts at the filler messages with no notice and no first "OK";
+  - the fresh-start build (`API-D01-fresh-start/`): `git clone --no-local` of `3fabaf9827`, `pnpm install --frozen-lockfile`, `build:electron:mac -- --arm64` `exit 0`, "Verify bundled Prisma ARM64" (`schema-engine-darwin-arm64 ok`, `libquery_engine-darwin-arm64 ok`) and "Verify packaged terminal runtime ARM64" (`resources ok`, `app ok`, the node-pty spawn probe ok), started at load 39. It was required because Round D1 changes `autobyteus-web/generated/graphql.ts`, a build input; signing and notarization need the runner;
+  - API/E2E's correction to its own Round B check: `autobyteus-server-ts/typecheck-baseline.json` (Round B) is also a build input; this fresh-start build of `3fabaf9827` contains it, so Round B is now covered by a full packaging run too (delivery's Round B check had run the typecheck gates and the server build on a fresh clone and left the packaging out).
+- Delivery checked that API/E2E's fresh-built tree covers the delivery tree: `git diff` of non-ticket, non-markdown files between `3fabaf9827` and the first delivery tree is one spec file, and no build input differs.
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-D01` to `DEL-D05`), under the PM's machine-load rule (every heavy run at load 40 or less, one at a time, `--maxWorkers=2`):
+  - first merge (`origin/personal` `a337db18e7`, `037e097a44`): both typechecks at baseline (969 in 298, 85 in 35), `codegen:check` current, both guards and the literal audit passed, the demo coverage spec 8, the server targeted run (the run-history unit folder, the recent-run projection GraphQL e2e and the architecture tests: 80 files / 457 tests), the whole web suite (836 files / 6518 passed, 2 skipped) and the demo build (`The demo answers all 266 compiled operations`, `exit 0`);
+  - second merge (autobyteus-688 Part A, `fd23fe4326`, `4ae9a04b9f`; one probe file and one doc in common with this round, both sides' additions checked present): both typechecks at baseline, the guards and the audit, the server targeted run again (80 files / 457) and the whole web suite (837 files / 6522 passed, 2 skipped).
+- Not tested here: the rendered background-task notice on an earlier page (it needs a live Claude background task; the specs and API/E2E's feed case cover it); the probes on the merged tree (API/E2E ran them on `3fabaf9827`; the second base adds a probe case of its own, `MSP-688-1`, which delivery did not run); signing and notarization; a physical phone; Round D2.
+
+## Residual Risks For The User
+
+- The server and the web app must be the same release: the web query now asks for a new union member, and an older server would reject the fragment (additive within one release; the desktop app ships both, and a phone is served by its node). Nothing stored is touched. Reverting the merge restores today's earlier pages without notices.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4, FU-B1 and FU-C1 (Round E). Round D1 added none. Round D1 **resolves** 677's FU-001.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round D1's change is a missing row appearing on earlier pages; no `release-notes.md` was written.

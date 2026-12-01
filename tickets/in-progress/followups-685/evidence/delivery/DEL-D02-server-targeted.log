@@ -1,0 +1,9 @@
+# DEL-D02: the server targeted run: the run-history unit folder (the projection's unit tests), the GraphQL e2e of the recent-run projection (the notice visual), and the architecture tests (--maxWorkers=2)
+
+### server-targeted: pnpm -C autobyteus-server-ts exec vitest run tests/unit/run-history tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts tests/architecture --maxWorkers=2 --no-watch
+load at start: 15:20  up 10 days,  1:37, 9 users, load averages: 28.25 42.96 54.73
+waited for the load to fall below 40: 0 s
+ Test Files  80 passed (80)
+      Tests  457 passed (457)
+   Duration  86.03s (transform 7.02s, setup 2.29s, import 35.89s, tests 38.92s, environment 4ms)
+exit 0

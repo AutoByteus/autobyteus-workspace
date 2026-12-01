@@ -1,0 +1,54 @@
+# DEL-D01: install, both typechecks, codegen:check, the web guards and audit, and the demo coverage spec on the merged Round D1 delivery tree
+
+### install: pnpm install --frozen-lockfile --offline
+load at start: 15:09  up 10 days,  1:27, 9 users, load averages: 37.32 61.91 67.94
+waited for the load to fall below 40: 570 s
+Done in 14.3s using pnpm v10.28.2
+exit 0
+
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 15:14  up 10 days,  1:31, 9 users, load averages: 39.67 52.72 62.69
+waited for the load to fall below 40: 240 s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 15:15  up 10 days,  1:32, 9 users, load averages: 34.98 48.42 60.37
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+### codegen-check: pnpm -C autobyteus-web codegen:check
+load at start: 15:19  up 10 days,  1:37, 9 users, load averages: 30.03 44.96 55.89
+waited for the load to fall below 40: 180 s
+autobyteus-web/generated/graphql.ts is current.
+exit 0
+
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+load at start: 15:19  up 10 days,  1:37, 9 users, load averages: 28.80 43.32 54.92
+waited for the load to fall below 40: 0 s
+[guard:web-boundary] Passed.
+exit 0
+
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+load at start: 15:19  up 10 days,  1:37, 9 users, load averages: 28.80 43.32 54.92
+waited for the load to fall below 40: 0 s
+[guard:localization-boundary] Passed.
+exit 0
+
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+load at start: 15:20  up 10 days,  1:37, 9 users, load averages: 28.80 43.32 54.92
+waited for the load to fall below 40: 0 s
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+### demo-coverage: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts --maxWorkers=2
+load at start: 15:20  up 10 days,  1:37, 9 users, load averages: 28.80 43.32 54.92
+waited for the load to fall below 40: 0 s
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit 0
+
+tracked files changed by these checks: only my own uncommitted doc edit (autobyteus-web/docs/agent_execution_architecture.md)
