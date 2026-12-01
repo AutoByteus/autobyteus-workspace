@@ -415,7 +415,10 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
     notice shows as it would without one (for example "Updated to `<version>`." after the
     cell's own update).
 - **Add** (`AddNodePanel.vue`, the band under the Nodes header): Address, Name, the
-  collaboration capsule (on by default), Add node. An address already in the list, whatever its node's state, or another address of a
+  collaboration capsule (on by default), Add node. The band wraps by its own width, not
+  the window's (a CSS size container, `.anp-form`; autobyteus-685): below 48 rem the
+  address and the name each take the whole width and the capsule and Add node share the
+  line beneath; from 48 rem one line, address and name in a 2 : 1 ratio. An address already in the list, whatever its node's state, or another address of a
   listed node (by node ID) is not added again: "This is X, already in your list." Adding
   does not open the node's window. With the switch on and the node reachable, the
   confirmation opens; an unreachable node is added and its row shows the cause.

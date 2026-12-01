@@ -298,7 +298,10 @@ client (`network-only`, queryDeduplication:false), not a cache read or reuse of 
 earlier fetch. The control disables during initial/refresh pending and shows busy
 feedback. Failure retains the last successful rows/counts, including a successful
 empty list, alongside a persistent actionable error/Retry. A successful retry
-replaces the full snapshot. Refresh stays available, but is no longer needed to
+replaces the full snapshot. The error stays until a read of the Task list
+succeeds, whether the person's Try again or a background re-read, and nothing
+dismisses it by time; a read still in flight neither clears it nor hides it
+behind a loading state (autobyteus-685 C-3). Refresh stays available, but is no longer needed to
 see other writers' changes: the pages follow them live (below).
 
 Read/write/deletion generations and page lifetime eligibility reject older
