@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved` for Round A (item 1: REQ-001…REQ-007) and for item 2 (REQ-008). `Ready for Approval` for items 3, 4 and 5 (REQ-009…REQ-011), which wait on Ryan's decisions DEC-005, DEC-006 and DEC-007.
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Package identifier: `application-configuration-follow-ups`
 - Request / ticket: Project Task `autobyteus-39` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), "Follow-ups of the application configuration feature: isolate app pages from the node's Studio APIs (security, first), configuration leftovers, and later extensions"
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), for Ryan (user)
 - Requirements owner: Solution Designer
 - Date: 2026-12-01
 - Approved by and reference: REQ-001…REQ-008: `Solution Designer within the direction (user informed)`. Reference: the Solution Designer's message to Ryan of 2026-12-01 in its conversation (SR-001). REQ-009…REQ-011: pending Ryan.
-- Exact approved requirements baseline / solution revision: SR-001, REQ-001…REQ-008 with AC-001…AC-009
+- Exact approved requirements baseline / solution revision: SR-001, REQ-001…REQ-008 with AC-001…AC-009; REQ-001 refined in SR-002 (same approval basis: Solution Designer within the direction, user informed)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -91,7 +91,7 @@ Approved requirements govern. A reviewer proposal outside them is a recommendati
 
 | Requirement ID | Requirement | Related Behavior IDs | Priority / Criticality | Rationale | Feasibility Evidence | Source / Decision Reference |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | An application page served by the node runs in an opaque origin (sandboxed, scripts allowed, no same-origin, no forms, popups or top navigation). This holds in the Studio iframe and also when the page's URL is opened any other way. | BEH-001 | Must / Critical | Same origin is the exposure (F-02) | Measured: F-04 | Task item 1; DEC-001 |
+| REQ-001 | An application page served by the node runs in an opaque origin (sandboxed: scripts, form submission handlers and dialogs allowed; no same-origin, no popups, no top navigation). This holds in the Studio iframe and also when the page's URL is opened any other way. (SR-002: forms and dialogs added because maintained apps need them, evidence SD-02.) | BEH-001 | Must / Critical | Same origin is the exposure (F-02) | Measured: F-04 | Task item 1; DEC-001 |
 | REQ-002 | From an app page, the node accepts only that page's own sanctioned endpoints: its UI assets, its backend queries, commands, GraphQL and routes, its notifications WebSocket, its backend route WebSockets and its agent-communication WebSocket. Every other node REST, GraphQL or WebSocket endpoint is refused, by the node itself and not only by the browser. | BEH-001 | Must / Critical | The Task's "app traffic only through the bootstrap/backend gateway" | Measured: F-04 (the node refuses `Origin: null` today) | Task item 1 |
 | REQ-003 | An app page cannot reach another application's endpoints. | BEH-001 | Must / Critical | Today any app can drive any other app's backend (F-02) | N/A | DEC-002 |
 | REQ-004 | Content that is not that application's launched page gains no access it does not have today. This covers previewed user or agent HTML files, extension pages, other apps' pages and other sites, even though they also run with `Origin: null` and the desktop attaches the owner credential to their requests. | BEH-003 | Must / Critical | Admitting `Origin: null` by route alone would open app backends to them (F-07) | Read: F-07 | Preserved behavior |
@@ -161,6 +161,7 @@ Approved requirements govern. A reviewer proposal outside them is a recommendati
 | Artifact Path | Purpose | Related Requirement / AC IDs | Status | Approval Applicability / State |
 | --- | --- | --- | --- | --- |
 | `probes/sandbox-origin-probe.mjs`, `evidence/SD-01-sandbox-origin-probe.log` | Premises of item 1 | REQ-001…REQ-004 | Current | Evidence only |
+| `probes/sandbox-flags-probe.mjs`, `probes/sandbox-clipboard-probe.mjs`, `evidence/SD-02-sandbox-flags-probe.log` | Sandbox flags maintained apps need | REQ-001, REQ-005 | Current | Evidence only |
 
 ## Assumptions
 

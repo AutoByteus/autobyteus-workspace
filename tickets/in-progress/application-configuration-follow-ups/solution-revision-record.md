@@ -5,6 +5,7 @@
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-39) | N/A | N/A | Approved (REQ-001…REQ-008); Ready for Approval (REQ-009…REQ-011) | BEH-001…BEH-008; REQ-001…REQ-011 | Round A (item 1) proceeds to design; items 3–5 wait for Ryan |
+| SR-002 | Mixed | Round A architecture design; probe SD-02 | F-17…F-22 | Approved requirements, no design | Approved requirements (REQ-001 refined); design Ready | BEH-001…BEH-004; REQ-001…REQ-007 | Design complete; Medium / High |
 
 ## Revision Entries
 
@@ -26,3 +27,21 @@
 - Downstream impact: Round A design next
 - Remaining gaps: DEC-005, DEC-006, DEC-007
 - Next action: Round A architecture design (item 1). Ask Ryan for DEC-005…DEC-007.
+
+### SR-002 — Round A design: application pages isolated from the node
+
+- Phase and classification: Mixed. Evidence clarification (REQ-001 refined) and the initial Round A design.
+- Trigger: architecture investigation for item 1; probe SD-02 showed that maintained apps need `allow-forms` and `allow-modals`.
+- Scenario changes: none
+- Canonical sections changed:
+  - `requirements-doc.md`: REQ-001 wording, supplemental artifacts.
+  - `investigation-notes.md`: F-17…F-22, supplement inventory.
+  - `design-spec.md`: new.
+- Supplements added: `probes/sandbox-flags-probe.mjs`, `probes/sandbox-clipboard-probe.mjs`, `evidence/SD-02-sandbox-flags-probe.log`
+- Intended behavior changed: slightly. REQ-001 now allows form submission handlers and dialogs inside the sandbox, which keeps existing apps working (REQ-005). The isolation from the node (REQ-002…REQ-004) is unchanged.
+- Approval impact: within the direction. Approved by the Solution Designer, with the user informed in the Round A message.
+- Design: `design-spec.md` (Round A). `task_size: Medium`, `architectural_risk: High` (security boundary, every app's route families, host↔page contract).
+- Applied handoff-rule outcome: see `handoff.md`
+- Downstream impact: architecture review of Round A.
+- Remaining gaps: DEC-005, DEC-006, DEC-007 (Ryan) for Rounds B/C.
+- Next action: hand Round A to architecture review.

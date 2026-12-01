@@ -11,7 +11,8 @@
 - Finalization target remote / branch: `origin` / `personal`
 - Bootstrap result: worktree created 2026-12-01. A first attempt was interrupted by the user and left a half-created folder and branch; both were removed and the worktree was created again cleanly.
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
+- Authorities read (design reading gate): `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, `autobyteus-server-ts/docs/design/node_access_model.md`, `GLOSSARY.md` (2026-12-01)
 - Authorities read (requirements reading gate): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md` (2026-12-01)
 - Investigation status: Item 1 investigated to requirements and premises measured. Items 2–5 investigated enough to state options and decisions.
 
@@ -86,6 +87,16 @@
 | --- | --- | --- | --- | --- | --- |
 | `probes/sandbox-origin-probe.mjs` | Reproduces F-04 in real Chromium: `node probes/sandbox-origin-probe.mjs <none|attrOnly|cspOnly|both>` (needs `/usr/bin/chromium` and `playwright-core` from `autobyteus-web`) | Solution Designer | REQ-001…REQ-004 | Current | Evidence only |
 | `evidence/SD-01-sandbox-origin-probe.log` | Output of the four probe modes | Solution Designer | F-04 | Current | Evidence only |
+| `probes/sandbox-flags-probe.mjs`, `probes/sandbox-clipboard-probe.mjs` → `evidence/SD-02-sandbox-flags-probe.log` | Which sandbox flags maintained apps need (`node probes/sandbox-flags-probe.mjs "<flags>"`, `node probes/sandbox-clipboard-probe.mjs <none|"<flags>">`) | Solution Designer | F-17 | Current | Evidence only |
+
+## Architecture Investigation Findings (Round A)
+
+- **F-17 (Measured, `evidence/SD-02-sandbox-flags-probe.log`).** In a sandbox without `allow-forms`, a form's `submit` event never fires. Without `allow-modals`, `prompt()` silently returns `null`. With `allow-scripts allow-forms allow-modals`, both work. The async clipboard and `execCommand('copy')` work in the sandbox after a user gesture with `allow="clipboard-write"`. Brief Studio and Socratic Math Teacher use forms and `prompt()`; Lead Radar uses a form and the clipboard.
+- **F-18 (Read).** `electron/shell/workspace-shell-window.ts` l.52-59 denies every `window.open` and navigation of the app window, so `allow-popups` would change nothing for users. It is not granted.
+- **F-19 (Read).** `@fastify/cors` answers preflights in its `onRequest` hook, routed to its `*` catch-all, so a preflight's route pattern is `*`. Admission for `OPTIONS` must read the path. `node-access-plugin.ts` l.38-66.
+- **F-20 (Read).** The seven gateway routes (`/rest/applications/:id/backend/{queries,commands,graphql,routes/*}` and three `/ws/applications/:id/...` sockets) have no product caller other than the host transport. The devkit uses `/backend/reload` (availability) and `/graphql`. Tests also call the backend query route (`autobyteus-web/tests/e2e/application-configuration-probe.mjs` l.257, l.283).
+- **F-21 (Read).** Refusal log lines redact only query keys (`redact-sensitive-url.ts`). The host logs the iframe src, and the desktop forwards `[ApplicationIframeHost]` console lines (`rendererConsoleDiagnostics.ts` l.6).
+- **F-22 (Read).** `node_access_model.md` NAS-18 states the current owner authority of apps. Slice 2 (autobyteus-441) planned "application-scoped credentials". This change narrows app pages without a new credential kind and updates NAS-18.
 
 ## Requirement Implications
 

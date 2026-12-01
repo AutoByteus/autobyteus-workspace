@@ -1,0 +1,5 @@
+allow-scripts {"prompt":"null(blocked or dismissed)","execCopy":false,"clipboard":"ERR NotAllowedError"}
+dialog shown: prompt
+allow-scripts allow-forms allow-modals {"submitEvent":"fired","prompt":"returned:typed","execCopy":false,"clipboard":"ERR NotAllowedError"}
+none {"clipboard":"ok","execCopy":true}
+allow-scripts allow-forms allow-modals {"clipboard":"ok","execCopy":true}
