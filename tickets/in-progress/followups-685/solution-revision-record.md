@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-007 | beta.6 out; the PM makes FU-A1…A4 items (beta.6 FU-008) (2026-12-01) | SR-006 | Round E planned for FU-A1…A4 (trace each by cause; two product candidates) | `investigation-notes.md` |
 | SR-006 | The PM adds 684 FU-01 (2026-12-01) | SR-005 | REQ-C4 / AC-C4 / C-4 in Round C (test probe capture); 684 merged, so refresh the base before the next merge | `requirements-doc.md`, `design-spec.md` |
 | SR-005 | Implementation's Round B report: a product defect and a model question (2026-12-01) | SR-004 | REQ-B3 (the Org delete removes its unit runs' ad-hoc Tasks) and REQ-B4 (§5.3 leaves the pre-CM-3 461 model, with a coverage map) approved within the direction; design B-3, B-4; still Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
 | SR-004 | Round D split; D1 designed (2026-12-01) | SR-003 | Round D1 (REQ-D1, AC-D1) approved within the direction; design D1-1…D1-3 with an additive web/server contract; Small–Medium / Low, direct, after Round C. D2 (677 FU-002) needs a stored field and a cross-node field: contract and prototype first | `requirements-doc.md`, `design-spec.md` |
@@ -61,3 +62,7 @@
 
 - The stop and send probes' frame capture records `ROOT_EXECUTION_EVENT` frames, by type and event kind only. It is test code and fits Round C's probes.
 - autobyteus-684 is merged as `d8df477ad6`; the next round refreshes from `origin/personal` before its handoff.
+
+### SR-007 — FU-A1…A4 become Round E
+
+- Beta v1.5.15-beta.6 is out, and the merge hold is lifted. The PM recorded Round A's four follow-ups as items of this ticket (beta.6 FU-008), so they form Round E instead of being filed. They are designed after Round D1. FU-A2 and FU-A4 may be product causes.
