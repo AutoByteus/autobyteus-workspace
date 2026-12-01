@@ -1,0 +1,11 @@
+start 12:41:09 { 18.79 60.45 69.28 }
+end 12:43:36 exit 1
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Fail: (b) the Stop lost: after the rebind Stop is offered again; no toast
+[stop-generation] SGD-08 Pass
+[stop-generation] result Fail; evidence /tmp/api685/c-stop

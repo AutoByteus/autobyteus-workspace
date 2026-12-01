@@ -1,0 +1,11 @@
+start 12:16:00 { 30.35 99.52 118.28 }
+end 12:16:02 exit 0
+> autobyteus@1.5.15-beta.6 guard:web-boundary /private/tmp/api685/clone-c/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+> autobyteus@1.5.15-beta.6 guard:localization-boundary /private/tmp/api685/clone-c/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+> autobyteus@1.5.15-beta.6 audit:localization-literals /private/tmp/api685/clone-c/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+[audit:localization-literals] Passed with zero unresolved findings.

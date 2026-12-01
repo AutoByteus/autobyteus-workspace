@@ -158,3 +158,70 @@
   - B-3's Team-unit case (an `agent_team` unit's Tasks) is proven by the unit spec with the real task service; no E2E
     journey deletes an Org whose Team unit delegated.
   - The live suites ran once on haiku.
+
+---
+
+# API/E2E Execution Coverage Report — Round C
+
+## Round
+
+- Trigger: IR-C1, head `700ed967d8` (code `1e65bd1989`), direct. Revision `API-REV-C1`. Prior rounds A and B are unaffected.
+- Evidence decision: DEC-C2 (Solution Designer, `dcc2d33854`).
+  - AC-C1: the deterministic specs plus MSP-105 at load ≤ 40. The "about 100" clause is not run, under the PM's load rule.
+  - AC-C3: the implementer's IMP-C3-05 (load 166–335, before the rule) plus my quiet run.
+- Where I ran: my own clone of `700ed967d8` (`/tmp/api685/clone-c`). Frozen install, server `build`, `build:mobile-web`.
+- How I ran: under `env -i` with an allowlist. Every heavy run started at 1-minute load ≤ 40 (the start load is in each
+  `.time` file), one at a time, vitest with `--maxWorkers=2`, one browser probe at a time.
+- Durable test changes by me: none.
+- Temporary harness edit: one line in `mobile-shell-probe.mjs`, which dumps the phone wire's log for AC-C4
+  (`temporary-wire-log-dump.diff`). It was reverted and `cmp`-checked.
+
+## Routing
+
+- Small–Medium / Low, direct. Output: Delivery. Test-code review: not required.
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-C01 | AC-C1, AC-C3 (specs), AC-C4 (spec) | the 7 spec files (`teamRunOpenCoordinator`, `workspaceNavigationService`, `delegatedRunsStore`, `runHistorySelectionActions`, `runHistoryStore`, `projectTaskStore`, `stop-generation-wire`) on the branch; then with the 7 product/fixture files at `1e65bd1989^` (the new error module kept) | Pass | `API-C01-specs/` | green `148 passed`; red `13 failed`: C-1's 9 (both race points, desktop, mobile, at start, rejected inspection, Team-only link, delegated runs, the sync), C-3's 3, C-4's 1 |
+| API-C02 | regression | web `vitest run --maxWorkers=2` (NUXT_TEST); `pnpm typecheck`; `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` | Pass | `API-C02-web-suite/` | `836 passed (836)`, `6515 passed / 2 skipped`; typecheck `85 … (baseline 85)`, `PASS`; audit "zero unresolved findings" |
+| API-C03 | AC-C2 | the whole nodes probe (`remote-nodes-page-probe.mjs`) | Pass | `API-C03-add-node-form/` (16 pictures, `NP-C2-facts.json`) | `NP-C2 Pass` and 15/15 cases; **my look at the pictures:** at 800 px with Extra Large, en and zh-CN, the address and name inputs are full width and readable, then the switch and Add node on one line (before, IMP-C2-01: slivers); at 2560 px one line; first one-line width 1420 px (48.25rem, form 1015 px) in both languages, placeholders whole |
+| API-C04 | AC-C3 | the projects probe, `--skip-server-build`, started at load 37 | Pass | `API-C04-projects-probe/` | 17/17; PT-E2E-008 `backgroundTaskReadsInWindow: 0`, prior rows retained |
+| API-C05 | AC-C4 (unchanged counts) | the whole desktop stop probe, twice; SGD-06 alone three times | Pass | `API-C05-stop-probe/` | run 2 `result Pass`, 8/8; run 1 7/8, with SGD-06 (b) failing (see the classification below); SGD-06 alone 3/3 |
+| API-C06 | AC-C1, AC-C4 | the phone probe `--cases=MSP-105,MSP-82`; then MSP-82 again with the temporary wire-log dump | Pass | `API-C06-phone/` | both pass; the MSP-82 log: 338 entries, **160 `ROOT_EXECUTION_EVENT`** on `/ws/agent-org/…`, each only `{at, dir, link, url, type, eventKind}` (`agent_presentation`), no content; MSP-82's Stop and message counts pass |
+
+### SGD-06 in the first desktop run: classified as a probe timing race, not Round C
+
+- **What happened.** In (b), the Stop is lost on the way. The button showed "Stopping…" at 45 ms and "Stop generation"
+  again at 263 ms, after the rebind.
+- **Why it failed.** The probe reads `duringLoss` once, at a fixed 300 ms, and expects "Stopping…". The reconnect simply
+  finished before the sample.
+- **The product was right.** Its sequence was the required one: Stopping, then Stop offered again, then the next Stop
+  `accepted`.
+- **Not C-4.** C-4 changes only what the wire log keeps. The desktop agent and Team sockets carry no
+  `ROOT_EXECUTION_EVENT` (0 in 449 entries), and (b) reads only the button and the `DROPPED` entry.
+- **Reruns.** SGD-06 passed 3/3 alone, and the whole probe passed 8/8 on the next run.
+- This is a follow-up candidate (OBS-C1): sample `duringLoss` from the button history.
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result | Notes |
+| --- | --- | --- | --- |
+| AC-C1 | API-C01 (9 red/green), API-C06 MSP-105 | Proven per DEC-C2 | **"about 100" load clause: Not run** (the PM's machine-load rule; DEC-C2). Load only made the race likely; the specs drive the same path at both race points. Remaining risk: low |
+| AC-C2 | API-C03 | Proven | smallest window and largest Display size, en and zh-CN, before and after; wide one line |
+| AC-C3 | API-C01 (3 red/green), API-C04; IMP-C3-05 (accepted) | Proven | the original under-load trigger: not reproduced (the implementer's record; 0 background reads here too) |
+| AC-C4 | API-C06 (the log), API-C01 (spec), API-C05 and MSP-82 (counts) | Proven | |
+
+## Observations
+
+- **OBS-C1 (follow-up candidate):** the desktop stop probe's SGD-05/06 (b) samples the button once at 300 ms. A reconnect
+  faster than that fails the case even though the product's sequence was right. Sample from the recorded button history
+  instead.
+
+## Confidence
+
+- **Pass, 95%.**
+- What lowers it:
+  - the AC-C1 load clause was not run (DEC-C2);
+  - the SGD-06 flake.

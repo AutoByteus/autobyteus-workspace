@@ -1,0 +1,4 @@
+start 13:21:18 { 34.89 34.50 36.71 }
+end 13:21:51 exit 0
+[stop-generation] SGD-06 Pass
+[stop-generation] result Pass; evidence /tmp/api685/c-stop-sgd06-r3

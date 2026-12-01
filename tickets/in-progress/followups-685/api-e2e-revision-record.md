@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-A1 | Implementation Engineer, `implementation-handoff.md` IR-A1 (direct), Round A round 1 | SR-001, SR-002, IR-A1 | N/A | Pass / 95% |
 | API-REV-B1 | Implementation Engineer, `implementation-handoff.md` IR-B1 (direct), Round B round 1 | SR-002, SR-005, IR-B1 | N/A (new round) | Pass / 95% |
+| API-REV-C1 | Implementation Engineer, `implementation-handoff.md` IR-C1 (direct), Round C round 1 | SR-003, SR-006, SR-008, DEC-C2, IR-C1 | N/A (new round) | Pass / 95% |
 
 ## Revision Entries
 
@@ -62,3 +63,21 @@ None.
   the vault lacks the Anthropic key.
 - Recommended owner: `/delivery_engineer`.
 - Remaining risks: B-3's Team-unit case is proven at unit level only; the live suites ran once.
+
+### API-REV-C1 — Round C: the Team open race, the add-node form, the Refresh error, root events in the wire log
+
+- Trigger: IR-C1, head `700ed967d8`. Related: SR-003, SR-006, SR-008, DEC-C2.
+- Durable test paths changed: none.
+- Temporary edits, all reverted: the product files at `1e65bd1989^` for red; a one-line wire-log dump in
+  `mobile-shell-probe.mjs` for AC-C4.
+- Cases: API-C01…C06, every heavy run at load ≤ 40, `--maxWorkers=2`, one at a time.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%.
+- AC-C1's "about 100" clause is recorded as not run (DEC-C2).
+- Follow-up candidate OBS-C1: the stop probe's SGD-05/06 (b) samples at a fixed 300 ms. Its one failure here was that
+  race, 3/3 alone and 8/8 on the next full run.
+- Recommended owner: `/delivery_engineer`.
