@@ -31,11 +31,19 @@ import { getWorkspaceManager } from "../../../src/workspaces/workspace-manager.j
 import { getClaudeSdkClient } from "../../../src/runtime-management/claude/client/claude-sdk-client.js";
 import { getClaudeWorkspaceSkillMaterializer } from "../../../src/agent-execution/backends/claude/claude-workspace-skill-materializer.js";
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
+import { liveClaudeTestVault, startLiveClaudeHome, type LiveClaudeHome } from "../../helpers/live-claude-home.js";
+import { NativeCommandShutdown } from "../../../src/compositions/native-command-shutdown.js";
+import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 
 const claudeBinaryReady = spawnSync("claude", ["--version"], {
   stdio: "ignore",
 }).status === 0;
-const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
+// Live: RUN_CLAUDE_E2E=1 with the test vault (AUTOBYTEUS_TEST_VAULT, its `provider.anthropic.api-key`); the CLI runs on a
+// throwaway HOME and CLAUDE_CONFIG_DIR with the vault's key, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
+const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1" && liveClaudeTestVault() !== "";
+let claudeHome: LiveClaudeHome | null = null;
+/** The native command scope the provider builder requires (inert here: no native run starts). */
+const nativeShutdown = new NativeCommandShutdown();
 
 // Every run has an Agent Tools MCP session, so a live Claude run needs a live endpoint.
 let agentToolsTestHost: Awaited<ReturnType<typeof startAgentToolsMcpTestHost>> | null = null;
@@ -44,11 +52,16 @@ const requireAgentToolsTestHost = () => {
   return agentToolsTestHost;
 };
 beforeAll(async () => {
-  if (liveClaudeTestsEnabled) agentToolsTestHost = await startAgentToolsMcpTestHost();
+  if (!liveClaudeTestsEnabled) return;
+  claudeHome = await startLiveClaudeHome("claude-backend-factory-live");
+  agentToolsTestHost = await startAgentToolsMcpTestHost();
 });
 afterAll(async () => {
   await agentToolsTestHost?.close();
   agentToolsTestHost = null;
+  await claudeHome?.stop();
+  claudeHome = null;
+  await nativeShutdown.scope.close();
 });
 const describeClaudeBackendIntegration =
   claudeBinaryReady && liveClaudeTestsEnabled ? describe : describe.skip;
@@ -202,6 +215,8 @@ const createFactory = (input: {
         lifecycle: inert,
       },
       waitForIdle: inert,
+      // As every production composition supplies it (`build-studio-server.ts`: `new NativeCommandShutdown().scope`).
+      nativeCommandProcessScope: nativeShutdown.scope,
     },
     codex: {
       workspaceSkillMaterializer: inert,
@@ -229,6 +244,11 @@ const createFactory = (input: {
     } as never,
     agentToolMcpRunSessions: requireAgentToolsTestHost().runSessions,
     applicationAgentTools: null,
+    // As a host without a credential proxy, on a node that is not relayed, with remote collaboration off (the production
+    // standalone host's and application runs' dispositions; autobyteus-685 B-2).
+    integrationRunAccess: null,
+    providerRelayAccess: null,
+    peerDiscovery: OFF_DISCOVERY,
   }).claude;
   const sessionManager = (factory as unknown as {
     sessionManager: ClaudeSessionManager;

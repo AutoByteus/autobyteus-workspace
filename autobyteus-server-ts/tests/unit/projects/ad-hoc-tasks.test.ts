@@ -16,6 +16,8 @@ import { createRootExecutionIdentity } from "../../../src/agent-collaboration/ex
 import type { NewTaskExecutionLinkInput, TaskExecutionReleaseRequest } from "../../../src/agent-collaboration/execution/task/task-execution-resource-port.js";
 import { taskRunResources } from "../../helpers/task-run-resources.js";
 import { NO_RUN_SIDE_TASK_PORTS } from "../../helpers/explicit-host-collaborators.js";
+import { noEpisodicCatalog, noWorkGuard } from "../../helpers/no-delegations.js";
+import { AgentOrgRunService } from "../../../src/agent-org-execution/services/agent-org-run-service.js";
 
 const hostRoot = createRootExecutionIdentity({ rootSubjectKind: "agent", rootRunId: "host-root" });
 const otherRoot = createRootExecutionIdentity({ rootSubjectKind: "agent_team", rootRunId: "team-root" });
@@ -198,5 +200,41 @@ describe("ad-hoc Tasks (no Project)", () => {
     expect(warn).toHaveBeenCalledWith("AD_HOC_TASK_DELETE_FAILED", expect.objectContaining({ taskId }));
     // Nothing was forgotten while its files remain.
     expect(currentTaskOf(tasks, { agentRunId: "copy-1" })?.taskId).toBe(taskId);
+  });
+
+  describe("an Org delete removes its unit runs' ad-hoc Tasks (autobyteus-685 B-3)", () => {
+    // An Org's units are runs of their own and delegate as such (Collaboration Model CM-3): an agent unit and a Team unit.
+    const agentUnit = createRootExecutionIdentity({ rootSubjectKind: "agent", rootRunId: "org-manager-unit" });
+    const teamUnit = createRootExecutionIdentity({ rootSubjectKind: "agent_team", rootRunId: "org-squad-unit" });
+    const orgService = () => new AgentOrgRunService({ workGuard: noWorkGuard(), episodicCatalog: noEpisodicCatalog(),
+      manager: { restore: vi.fn(), create: vi.fn(), terminate: vi.fn(), unitRunsOf: vi.fn(async () => []) },
+      // The history owner deleted the container and its unit runs (org-teams-follow-definition).
+      history: { deleteStored: vi.fn(async () => ({ success: true, message: "deleted", unitRuns: [agentUnit, teamUnit] })) },
+      adHocTasks: tasks,
+    } as never);
+
+    it("the units' ad-hoc Tasks go with the Org; a Task another run assigned stays", async () => {
+      const managers = await delegate("copy-manager", { root: agentUnit });
+      const squads = await delegate("copy-squad", { root: teamUnit });
+      const outside = await delegate("copy-outside", { root: otherRoot });
+      await expect(orgService().deleteStoredRun("org-run")).resolves.toMatchObject({ success: true });
+      expect(await exists(adHocLayout.taskDir(managers.taskId))).toBe(false);
+      expect(await exists(adHocLayout.taskDir(squads.taskId))).toBe(false);
+      expect(currentTaskOf(tasks, { agentRunId: "copy-manager" })).toBeNull();
+      expect(currentTaskOf(tasks, { agentRunId: "copy-squad" })).toBeNull();
+      expect(await exists(adHocLayout.taskFile(outside.taskId))).toBe(true);
+      expect(currentTaskOf(tasks, { agentRunId: "copy-outside" })?.taskId).toBe(outside.taskId);
+    });
+
+    it("a unit's cleanup failure is logged and never fails the Org delete", async () => {
+      const managers = await delegate("copy-manager", { root: agentUnit });
+      const squads = await delegate("copy-squad", { root: teamUnit });
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      vi.spyOn(AdHocTaskStore.prototype, "delete").mockRejectedValueOnce(new Error("EBUSY"));
+      await expect(orgService().deleteStoredRun("org-run")).resolves.toMatchObject({ success: true });
+      expect(warn).toHaveBeenCalledWith("AD_HOC_TASK_DELETE_FAILED", expect.objectContaining({ taskId: managers.taskId }));
+      // The other unit's Task still went.
+      expect(await exists(adHocLayout.taskDir(squads.taskId))).toBe(false);
+    });
   });
 });
