@@ -13,7 +13,7 @@
       :agent-name="agentName"
       :agent-avatar-url="agentAvatarUrl"
       :user-avatar-url="userAvatarUrl"
-      :peer-run="peerRun"
+      :peer-run-node="peerRunNode"
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :compaction-activities="compactionActivities"
       :presentation-revision="presentationRevision"
@@ -93,12 +93,14 @@ const props = defineProps<{
 
 const activityStore = useAgentActivityStore();
 const effectiveRunId = computed(() => props.runId || props.conversation.id);
-// The person's picture beside their messages (autobyteus-674 W-3): this node's person only, so a run of another node
-// shows the default icon (REQ-004). Read once per page.
+// The person's picture beside their messages (autobyteus-674 W-3), read once per page. `UserMessage` shows it only on a
+// message this node's person wrote: in a run another node runs, the message that node marks as this node's owner's
+// (autobyteus-685 D2); every other message shows the default icon.
 const personProfileStore = usePersonProfileStore();
 void personProfileStore.ensureLoaded();
-const peerRun = computed(() => remoteRunFileNode(effectiveRunId.value) !== null);
-const userAvatarUrl = computed(() => (peerRun.value ? null : personProfileStore.avatarUrl));
+/** The node that runs this run, as this node labels it, when another node runs it. */
+const peerRunNode = computed(() => remoteRunFileNode(effectiveRunId.value));
+const userAvatarUrl = computed(() => personProfileStore.avatarUrl);
 const compactionActivities = computed(() => activityStore.getCompactionActivities(effectiveRunId.value));
 const filePreviewStatus = ref('');
 // The monitor is reused across runs: a status line about one run's file does not stay on another (autobyteus-647 D-6).

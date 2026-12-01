@@ -11,7 +11,7 @@
         <template v-if="showBrowsePresentation">
           <div v-for="item in browseItems" :key="item.key" class="conv-row break-words px-2 py-3" :data-speaker="item.kind === 'user' ? 'user' : item.kind === 'assistant' ? 'agent' : 'system'">
             <div v-if="item.kind === 'user'" :data-event-monitor-visual-key="item.visualId">
-              <UserMessage :message="item.message" user-display-name="You" :user-avatar-url="userAvatarUrl" :peer-run="peerRun" />
+              <UserMessage :message="item.message" user-display-name="You" :user-avatar-url="userAvatarUrl" :peer-run-node="peerRunNode" />
             </div>
             <EventMonitorBrowseAssistantRow v-else-if="item.kind === 'assistant'" :visuals="item.visuals"
               :agent-name="agentName"
@@ -31,7 +31,7 @@
               :agent-name="agentName"
               :agent-avatar-url="agentAvatarUrl"
               :user-avatar-url="userAvatarUrl"
-              :peer-run="peerRun"
+              :peer-run-node="peerRunNode"
               :inter-agent-sender-name-by-id="interAgentSenderNameById"
               :show-token-costs="showTokenCosts"
               :enable-event-monitor-file-actions="enableEventMonitorFileActions"
@@ -101,10 +101,10 @@ const props = withDefaults(defineProps<{
   runId?: string;
   agentName?: string;
   agentAvatarUrl?: string | null;
-  /** The person's picture, or null: null for a run of another node (autobyteus-674 REQ-004). */
+  /** This node's person's picture, or null (autobyteus-674); shown only on the person's own messages. */
   userAvatarUrl?: string | null;
-  /** A run another node runs (autobyteus-677): its messages' sender marks are that node's, not this one's. */
-  peerRun?: boolean;
+  /** The node that runs this run, when another node runs it (autobyteus-685 D2): who wrote each person message. */
+  peerRunNode?: string | null;
   interAgentSenderNameById?: Record<string, string>;
   compactionActivities?: readonly CompactionActivity[];
   showTokenCosts?: boolean;
