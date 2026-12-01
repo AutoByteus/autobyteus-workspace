@@ -1,0 +1,10 @@
+# Merged state, phone bundle and server dist rebuilt from it. HOME is a real path. Machine load average ~65.
+# Command (autobyteus-web): env -i PATH HOME=<real path> TMPDIR USER node tests/e2e/mobile-shell-probe.mjs --cases=MSP-82,MSP-87,MSP-684-1 --output-dir=<dir>
+[mobile-shell] MSP-82 …
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-87 …
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-684-1 …
+[mobile-shell] MSP-684-1 Pass
+mobile-shell probe: Pass
+exit=0
