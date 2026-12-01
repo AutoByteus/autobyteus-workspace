@@ -79,6 +79,15 @@ class CompactionVisualObject {
   @Field(() => Int, { nullable: true }) semanticFactCount?: number | null;
   @Field(() => String, { nullable: true }) provider?: string | null;
 }
+@ObjectType("EventMonitorNoticeVisual")
+class NoticeVisualObject {
+  @Field(() => ID) visualId!: string; @Field(() => ID) eventId!: string;
+  @Field(() => Int) kindOrdinal!: number; @Field(() => String) kind!: string;
+  // A system notice from its stored trace (autobyteus-685 D1): its sender feeds the label rule; its one id (autobyteus-526).
+  @Field(() => String, { nullable: true }) senderId?: string | null;
+  @Field(() => String) content!: string;
+  @Field(() => String, { nullable: true }) messageId?: string | null;
+}
 
 const visualTypes = {
   user: UserVisualObject,
@@ -88,13 +97,14 @@ const visualTypes = {
   tool_card: ToolCardVisualObject,
   media: MediaVisualObject,
   compaction: CompactionVisualObject,
+  notice: NoticeVisualObject,
 } as const;
 
 export const EventMonitorActiveTracePageVisualUnion = createUnionType({
   name: "EventMonitorActiveTracePageVisual",
   types: () => Object.values(visualTypes) as [
     typeof UserVisualObject, typeof InterAgentVisualObject, typeof AssistantTextVisualObject, typeof ThinkingVisualObject,
-    typeof ToolCardVisualObject, typeof MediaVisualObject, typeof CompactionVisualObject,
+    typeof ToolCardVisualObject, typeof MediaVisualObject, typeof CompactionVisualObject, typeof NoticeVisualObject,
   ],
   resolveType: (value) => visualTypes[(value as { kind: keyof typeof visualTypes }).kind],
 });

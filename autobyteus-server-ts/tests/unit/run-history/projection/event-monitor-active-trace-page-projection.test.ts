@@ -8,6 +8,7 @@ import {
   buildEventMonitorActiveTracePageEvents,
   resolveActiveTracePageSenderAddresses,
 } from "../../../../src/run-history/projection/event-monitor-active-trace-page-projection.js";
+import { BACKGROUND_TASK_NOTICE_SENDER_ID, TASK_DELEGATION_NOTICE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
 
 const tool = (toolResult: unknown): HistoricalReplayToolEvent => ({
   kind: "tool",
@@ -84,6 +85,23 @@ describe("event monitor active trace page projection", () => {
     const resolved = resolveActiveTracePageSenderAddresses(page, (runId) => runId === "lead-run" ? "/eng/lead" : null);
     expect(resolved.events[0]!.visuals[0]).toMatchObject({ kind: "inter_agent", senderAddress: "/eng/lead" });
     expect(resolved.events[1]!.visuals[0]).toEqual(user!.visuals[0]);
+  });
+
+  it("projects a stored system notice as a notice visual with its sender, text and one id (autobyteus-685 D1, 677 FU-001)", () => {
+    const [delegation, background, older] = buildEventMonitorActiveTracePageEvents([
+      { kind: "system_task_notification", eventId: "notice-1", turnGroupId: "turn-1", senderId: TASK_DELEGATION_NOTICE_SENDER_ID,
+        content: "Synthetic work packet: draft the release notes.", messageId: "msg-notice-1", ts: 3 },
+      { kind: "system_task_notification", eventId: "notice-2", turnGroupId: "turn-2", senderId: BACKGROUND_TASK_NOTICE_SENDER_ID,
+        content: "Background task synthetic-1 finished.", messageId: "msg-notice-2", ts: 4 },
+      { kind: "system_task_notification", eventId: "notice-3", turnGroupId: "turn-3", senderId: null, content: "An older notice.", messageId: null, ts: 5 },
+    ]);
+    expect(delegation!.visuals).toEqual([{ kind: "notice", visualId: expect.any(String), eventId: "notice-1", kindOrdinal: 0,
+      senderId: TASK_DELEGATION_NOTICE_SENDER_ID, content: "Synthetic work packet: draft the release notes.", messageId: "msg-notice-1" }]);
+    expect(background!.visuals).toEqual([expect.objectContaining({ kind: "notice", senderId: BACKGROUND_TASK_NOTICE_SENDER_ID,
+      content: "Background task synthetic-1 finished.", messageId: "msg-notice-2" })]);
+    // A notice stored before autobyteus-526 has no id and no recorded sender.
+    expect(older!.visuals).toEqual([expect.objectContaining({ kind: "notice", senderId: null, messageId: null })]);
+    expect(new Set([delegation, background, older].map((event) => event!.visuals[0]!.visualId)).size).toBe(3);
   });
 
   it("emits deterministic distinct visual identities for every central subvisual", () => {

@@ -19,7 +19,9 @@
               :enable-event-monitor-file-actions="enableEventMonitorFileActions"
               @file-path-action="emit('file-path-action', $event)" />
             <div v-else :data-event-monitor-visual-key="item.visualId">
-              <CompactionStatusRow :activity="item.activity" />
+              <!-- A platform notice: the latest feed's own component, so its label rule has one owner (autobyteus-685 D1). -->
+              <SystemTaskNotificationSegment v-if="item.kind === 'notice'" :segment="item.segment" :enable-event-monitor-file-actions="enableEventMonitorFileActions" @file-path-action="emit('file-path-action', $event)" />
+              <CompactionStatusRow v-else :activity="item.activity" />
             </div>
           </div>
         </template>
@@ -84,6 +86,7 @@ import type { Conversation } from '~/types/conversation';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import UserMessage from '~/components/conversation/UserMessage.vue';
 import CompactionStatusRow from '~/components/workspace/agent/CompactionStatusRow.vue';
+import SystemTaskNotificationSegment from '~/components/conversation/segments/SystemTaskNotificationSegment.vue';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
 import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/recentEventMonitorUsagePresentation';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
