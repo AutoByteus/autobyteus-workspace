@@ -3,9 +3,12 @@
 ## Round
 
 - Coverage investigation: `api-e2e-coverage-investigation.md`
-- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-001`
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-002`
 - Test progress log: `api-e2e-test-progress.md`
-- Round and trigger: round 1, code review pass CRR-002 on IR-002 / SR-003
+- Round and trigger: round 1, code review pass CRR-002 on IR-002 / SR-003. Round 2: test-code review CRR-003 (`api-e2e-test-review-report.md`), TR-001 and TR-002 (Low, API/E2E-owned).
+- Round 2 changes:
+  - **TR-001**, option (b): the header and the helper comment no longer claim N-1. The group check runs after the recovery and does not isolate N-1's immediate close, which stays unit-proven (AE-01). Option (a) was not taken: a process-group check before the recovery cannot pass on the base code (base spawns the app-server inside the server's own group), so AE-06's base run would stop there and no longer show the incident symptom.
+  - **TR-002:** `busyCommands(folder)` matches only `sleep 127` processes whose cwd is the suite's own workspace folder. The teardown kills only that set plus its own server's descendants.
 - Prior round reviewed: None
 - Deviations from the investigation's plan, and why:
   - **LP-02:** the second half was rewritten. Real Codex 0.171.0's native app-server ends itself about 150 ms after its codex.js wrapper dies (AE-04 probe). So "kill the wrapper alone" is one more lost process, not an orphan that keeps serving. The first iteration's expectation was the test's own error.
@@ -39,6 +42,8 @@
 | AE-04 | AC-007, AC-008, REQ-002; Codex CLI contract (wrapper form) | Same, real codex.js wrapper form | LP-02: the native child dies behind codex.js (crash/OOM); codex.js mirrors SIGKILL; the same recovery as LP-01. Then `kill -9` of the wrapper alone: the orphaned native process ends itself; the exit is logged; both runs answer on a third app-server; stopping both runs closes it | ENV-2 | Pass | `AE-03-05-live-suite-final-run.log`, `AE-04-LP-02-wrapper-summary.json`, `AE-04-wrapper-orphan-probe.log` | two `generation-exited-unexpectedly … signal=SIGKILL holders=2` lines (old wrapper, then new wrapper); all answers `OK`; probe: `kill -9 wrapper` → `close null SIGKILL` → `native … gone` within ~0.5 s | Iteration 1 assumed the orphan keeps serving (test error); the probe shows Codex's native process exits when orphaned |
 | AE-05 | REQ-005, AC-007, AC-008 | Same, input in flight | LP-03: runs A and B share one app-server. B's message carries a marker; the launch command SIGKILLs Codex and itself when that `turn/start` arrives, so B's input outcome is unknown. A answers; B, stopped and resumed (`startThread` retries the leftover cleanup), answers; logged; group empty; last holder closes | ENV-2 | Pass | `AE-03-05-live-suite-final-run.log`, `AE-05-LP-03-input-in-flight-summary.json` | `lostOutcome`: `AGENT_COMMAND_ACK accepted`, then `ERROR CODEX_APP_SERVER_CLOSED`; `answerA`/`answerB` `OK`; `exitLine … signal=SIGKILL holders=2` | The fault-injecting command runs the real Codex unchanged; it only makes the crash land on a pending input |
 | AE-06 | Regression proof of AE-03..AE-05 | Same suite on the base code | `dist` copy with the 7 base modules; LP-03 and LP-01 run against it; `dist` restored | ENV-3 | Pass (the suite catches the incident) | `AE-06-base-regression-check.log`, `AE-06-transpile-base.mjs` | LP-03 on base: `LP-03 A after the loss: errors … has unresolved cleanup.`; LP-01 on base: fails only at `Timed out: LP-01: the exit is logged` | Two harness attempts (CommonJS output; a group-leader lookup that only the new code satisfies) are recorded in the progress log |
+| AE-03..05 (round 2) | as above | as above | Full file rerun after the TR-001/TR-002 edits | ENV-2 | Pass | `AE-03-05-live-suite-round2-run.log` | `Tests  3 passed (3)`; the narrowed matcher found each case's own `sleep 127` (`commandsBefore`) | — |
+| AE-08 | TR-002 | Suite teardown | A foreign `sleep 127` started in `/tmp`, then LP-03 run; is it alive afterwards? | ENV-2 | Pass | `AE-08-tr002-foreign-sleep-check.log` | `foreign sleep (cwd /tmp) alive after the suite's teardown: yes` | I ended the foreign sleep myself afterwards |
 | AE-07 | — | Server typecheck gate (new test file included) | `pnpm -C autobyteus-server-ts typecheck` | ENV-1 | Pass | `AE-07-server-typecheck.log` | `production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)`; `PASS` | Ran alone. Running it concurrently with the live suite rebuilt the shared packages under the running servers (my harness error; that run was discarded and repeated) |
 
 ## Acceptance-Criteria Proof
@@ -104,7 +109,8 @@ Overall: (95 × 6) / 6 = **95%**. No category is below 90%.
 | Built servers, their data roots and databases | Yes | Suite `tearDown` (`server.stop`, `removeOwnedTestRuntime`; kills any surviving descendant of its own server) | `tests/.tmp` and `db` hold no `codex-lost-process-*` entries |
 | Codex processes (app-servers, `sleep 127`, wrappers, forwarders) | Yes | Ended by the server/suite | `ps` shows none (the host's own Codex daemon and the :8000 server are untouched) |
 | `autobyteus-server-ts/dist` swap (AE-06) | Yes | Restored in a trap | `generation-exited-unexpectedly` present in the restored `dist` |
-| `/root/.autobyteus-e2e/ae43/` (probe, base `dist` copy, logs) | Yes | Removed after the handoff | Kept until test review (rerun inputs) |
+| `/root/.autobyteus-e2e/ae43/` (probe, base `dist` copy, logs) | Yes | Removed after the test review passes | Kept until then (rerun inputs) |
+| Foreign `sleep 127` of AE-08 | Yes | `kill` | Done |
 
 ## Latest Authoritative Result
 

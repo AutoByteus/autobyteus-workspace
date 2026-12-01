@@ -20,9 +20,11 @@ import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 // AC-007, AC-008, REQ-002, REQ-005; AC-006 with the real codex.js wrapper). Test-owned data root and CODEX_HOME (a link
 // to the host auth.json); every process the cases signal is a child of this suite's own server.
 //   LP-01 (execve form, the default on Node >= 22.15): runs A and B share the folder's app-server; B is busy in a shell
-//         command; `kill -9` of the app-server leader. The log names the exit; nothing of the old process group is left
-//         without any new message; A answers; B, stopped and resumed (restore with the crash-time leftover), answers; one
-//         new app-server serves the folder; no "unresolved cleanup", no "still owns preparation". Stopping both runs
+//         command; `kill -9` of the app-server leader. A answers; B, stopped and resumed (restore with the crash-time
+//         leftover), answers; one new app-server serves the folder; no "unresolved cleanup", no "still owns preparation";
+//         the log names the exit, and nothing of the old process group is left. (Real Codex runs its commands in their own
+//         groups, so the old group held only the leader: the immediate close of a surviving group, N-1, is proven by the
+//         manager unit tests, not here.) Stopping both runs
 //         closes the new app-server (one generation per folder, closed by its last holder).
 //   LP-02 (wrapper form: the real codex.js under a Node without `process.execve`, the path codex.js takes on older Node
 //         and on Windows): the native app-server dies (crash, OOM killer) and codex.js mirrors it; the same recovery.
@@ -86,7 +88,9 @@ const descendantsOf = (pid: number): Proc[] => {
   }
   return found;
 };
-const busyCommands = (): Proc[] => processTable().filter((proc) => new RegExp(`(^|\\s|/)sleep ${BUSY_SECONDS}(\\s|$)`).test(proc.args));
+/** This suite's busy commands only: Codex runs them in the run's workspace folder, which belongs to this suite. */
+const busyCommands = (folder: string): Proc[] => processTable()
+  .filter((proc) => new RegExp(`(^|\\s|/)sleep ${BUSY_SECONDS}(\\s|$)`).test(proc.args) && cwdOf(proc.pid) === folder);
 const kill9 = (pid: number) => { process.kill(pid, "SIGKILL"); };
 
 /** The wrapper form: the real codex.js with `process.execve` removed, so it spawns the native binary and forwards signals. */
@@ -213,7 +217,7 @@ const liveServer = (label: string, extraEnvironment: (root: string) => Promise<R
       try { if (server) await server.stop(); } finally {
         server = null;
         // Anything this suite's server started that outlived it (none expected) is ended here, never anything else.
-        for (const proc of [...owned, ...busyCommands()]) { try { process.kill(proc.pid, "SIGKILL"); } catch { /* gone */ } }
+        for (const proc of [...owned, ...(existsSync(folder) ? busyCommands(realpathSync(folder)) : [])]) { try { process.kill(proc.pid, "SIGKILL"); } catch { /* gone */ } }
         await removeOwnedTestRuntime(runtimeRoot, database);
       }
     },
@@ -232,9 +236,9 @@ const twoRunsOneBusy = async (live: Live, model: string, label: string) => {
   expect(others, "one app-server serves the folder's runs").toEqual([]);
   expect(leader, "the folder's app-server").toBeTruthy();
   const busy = await live.open(runB, `Run the shell command \`sleep ${BUSY_SECONDS}\` in the foreground with your shell tool, then reply DONE.`,
-    `${label} B busy`, () => busyCommands().length > 0);
-  await until(() => busyCommands().length > 0, `${label}: B's command runs`, 60_000);
-  return { runA, runB, leader: leader!, busy, groupBefore: groupOf(leader!.pgid), commandsBefore: busyCommands() };
+    `${label} B busy`, () => busyCommands(live.folder()).length > 0);
+  await until(() => busyCommands(live.folder()).length > 0, `${label}: B's command runs`, 60_000);
+  return { runA, runB, leader: leader!, busy, groupBefore: groupOf(leader!.pgid), commandsBefore: busyCommands(live.folder()) };
 };
 
 /** After the folder's app-server died, the busy run's turn ends (it stays failed: Non-Goal). */
@@ -243,12 +247,13 @@ const expectBusyTurnEnds = async (busy: { messages: Wire[] }, label: string) => 
     `${label}: B's busy turn ends`, 60_000);
 };
 
-/** The lost process is logged; the app-server led its own group, and nothing of that group is left (no new message needed). */
+/** The lost process is logged; the app-server led its own group, and nothing of that group is left. */
 const expectLostProcessLogged = async (live: Live, leader: Proc, label: string) => {
   const exitLine = new RegExp(`generation-exited-unexpectedly runtime=codex_app_server cwd=${JSON.stringify(live.folder()).replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")} pid=${leader.pid} `);
   await until(() => live.managerLines().some((line) => exitLine.test(line)), `${label}: the exit is logged`, 30_000);
   expect(leader.pgid, `${label}: the app-server leads its own process group`).toBe(leader.pid);
-  // N-1: what is left of the old group is stopped at once, without any new message (5 s client bound + margin).
+  // Nothing of the old group is left (checked after the recovery in LP-01/LP-03, so it does not isolate N-1's immediate
+  // close; with real Codex the group held only the leader). 5 s client bound + margin.
   await until(() => groupOf(leader.pgid).length === 0, `${label}: the old process group is empty`, 15_000);
   return live.managerLines().find((line) => exitLine.test(line))!;
 };
@@ -293,7 +298,7 @@ describe.runIf(ENABLED)("a Codex app-server that dies under two runs in one fold
       expectNoIncidentRefusal(live, "LP-01");
       const exitLine = await expectLostProcessLogged(live, leader, "LP-01");
       expect(exitLine).toMatch(/ signal=SIGKILL /);
-      await live.keep("LP-01-execve.json", { model, leader, groupBefore, commandsBefore, commandsAfter: busyCommands(),
+      await live.keep("LP-01-execve.json", { model, leader, groupBefore, commandsBefore, commandsAfter: busyCommands(live.folder()),
         busyTurn: busy.messages.filter((m) => ["ERROR", "TURN_INTERRUPTED", "TURN_COMPLETED", "TOOL_EXECUTION_STARTED"].includes(m.type)),
         answerA, answerB, newLeader, managerLines: live.managerLines() });
       await expectLastHolderCloses(live, [runA, runB], newLeader, "LP-01");
@@ -331,7 +336,7 @@ describe.runIf(ENABLED)("a Codex app-server that dies under two runs in one fold
       const [thirdLeader, ...others] = live.leaders();
       expect(others).toEqual([]);
       expect(thirdLeader!.pid, "a third app-server").not.toBe(newLeader.pid);
-      await live.keep("LP-02-wrapper.json", { model, leader, native, groupBefore, commandsBefore, commandsAfter: busyCommands(),
+      await live.keep("LP-02-wrapper.json", { model, leader, native, groupBefore, commandsBefore, commandsAfter: busyCommands(live.folder()),
         busyTurn: busy.messages.filter((m) => ["ERROR", "TURN_INTERRUPTED", "TURN_COMPLETED", "TOOL_EXECUTION_STARTED"].includes(m.type)),
         answerA, answerB, newLeader, newNative, wrapperExitLine, answerA2, answerB2, thirdLeader, managerLines: live.managerLines() });
       await expectLastHolderCloses(live, [runA, runB], thirdLeader!, "LP-02");

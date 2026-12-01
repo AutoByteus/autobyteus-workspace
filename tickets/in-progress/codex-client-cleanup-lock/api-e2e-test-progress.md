@@ -30,3 +30,5 @@ Own progress log; read it first when picking the run back up. Rows are only adde
 | 2026-12-01T09:02 | AE-03..05 | Completed | Pass | final full-file run alone: 3/3 (LP-01 18.6 s, LP-02 36.5 s, LP-03 24.4 s); evidence/api-e2e/AE-03-05-* and summaries |
 | 2026-12-01T09:02 | AE-07 | Completed | Pass | server typecheck PASS (971 = baseline); evidence/api-e2e/AE-07-server-typecheck.log |
 | 2026-12-01T09:02 | cleanup | Completed | | no codex-lost-process-* in tests/.tmp or db; no owned Codex processes; dist restored |
+| 2026-12-01T09:08 | round 2 | Started | | CRR-003: TR-001 option (b) comments; TR-002 busyCommands limited to the suite's workspace folder; typecheck then full live run (serial) |
+| 2026-12-01T09:20 | round 2 | Completed | Pass | typecheck PASS; full file 3/3; AE-08 foreign sleep 127 survives; evidence AE-03-05-live-suite-round2-run.log, AE-08-* |

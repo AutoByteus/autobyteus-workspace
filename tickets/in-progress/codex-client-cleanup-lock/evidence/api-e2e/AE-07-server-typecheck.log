@@ -4,3 +4,7 @@ $ pnpm -C autobyteus-server-ts typecheck
 [typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 71.7s
 [typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
 [typecheck] PASS
+
+## round 2 (after the TR-001/TR-002 edits), 2026-12-01T09:20:25Z
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
