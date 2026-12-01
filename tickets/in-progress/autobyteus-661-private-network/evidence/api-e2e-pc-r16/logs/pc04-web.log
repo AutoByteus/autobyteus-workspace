@@ -1,0 +1,1241 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/661-api/r16/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/661-api/r16/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/661-api/r16/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/661-api/r16/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/661-api/r16/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/661-api/r16/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/661-api/r16/clone/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/661-api/r16/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/661-api/r16/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/661-api/r16/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/661-api/r16/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/661-api/r16/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/661-api/r16/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/privateNetworkNodesStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoStreams.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/agentOrgLaunchPatch.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoWorld.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | demo/__tests__/demoInventory.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/agentRunRuntimeDraftPolicy.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/agentActivityPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/accessCode.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/agentOrgFirstMemberAddress.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/accessCode.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | demo/__tests__/demoStreams.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/agentOrgFirstMemberAddress.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | demo/__tests__/demoWorld.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/agentRunRuntimeDraftPolicy.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | demo/__tests__/demoInventory.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/agentOrgLaunchPatch.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/agentActivityPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/privateNetworkNodesStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/agentOrgFirstMemberAddress.spec.ts (2 tests) 3ms
+ ✓ utils/__tests__/accessCode.spec.ts (3 tests) 4ms
+ ✓ utils/__tests__/agentRunRuntimeDraftPolicy.spec.ts (4 tests) 2ms
+ ✓ utils/__tests__/agentOrgLaunchPatch.spec.ts (7 tests) 13ms
+ ✓ stores/__tests__/privateNetworkNodesStore.spec.ts (7 tests) 14ms
+ ✓ utils/__tests__/agentActivityPresentation.spec.ts (5 tests) 20ms
+ ✓ demo/__tests__/demoWorld.spec.ts (6 tests) 27ms
+ ✓ demo/__tests__/demoInventory.spec.ts (3 tests) 22ms
+ ✓ demo/__tests__/demoStreams.spec.ts (5 tests) 359ms
+stderr | utils/__tests__/grokBuildRuntimePresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/dockerNodeLauncherCommands.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/deepseekHarnessRuntimePresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/historicalModelConfigFields.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/backgroundTaskEnd.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/llmConfigSchema.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/markdownHeadingAnchors.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/llmThinkingConfigAdapter.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/markdownMath.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/historicalModelConfigFields.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/deepseekHarnessRuntimePresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/backgroundTaskEnd.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/grokBuildRuntimePresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/llmConfigSchema.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/dockerNodeLauncherCommands.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/backgroundTaskEnd.spec.ts (6 tests) 5ms
+ ✓ utils/__tests__/historicalModelConfigFields.spec.ts (3 tests) 3ms
+ ✓ utils/__tests__/grokBuildRuntimePresentation.spec.ts (3 tests) 4ms
+ ✓ utils/__tests__/deepseekHarnessRuntimePresentation.spec.ts (2 tests) 3ms
+ ✓ utils/__tests__/llmConfigSchema.spec.ts (12 tests) 8ms
+ ✓ utils/__tests__/dockerNodeLauncherCommands.spec.ts (4 tests) 3ms
+stdout | utils/__tests__/markdownHeadingAnchors.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/llmThinkingConfigAdapter.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/markdownHeadingAnchors.spec.ts (14 tests) 11ms
+ ✓ utils/__tests__/llmThinkingConfigAdapter.spec.ts (11 tests) 8ms
+stdout | utils/__tests__/markdownMath.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/markdownMath.spec.ts (12 tests) 3ms
+stderr | utils/__tests__/modelSelectionOptions.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/modelSelectionLabel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/mobileFeatureGates.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/nodeConnectionErrorText.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/nfsLauncherCommands.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/nodeDesktopClient.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/nodeEndpoints.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/nodeIdentityProbe.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/notificationTime.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/modelSelectionLabel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/mobileFeatureGates.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/modelSelectionOptions.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/modelSelectionLabel.spec.ts (7 tests) 4ms
+stdout | utils/__tests__/nodeConnectionErrorText.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/nfsLauncherCommands.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/modelSelectionOptions.spec.ts (5 tests) 20ms
+ ✓ utils/__tests__/mobileFeatureGates.spec.ts (4 tests) 8ms
+stdout | utils/__tests__/nodeDesktopClient.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/nodeConnectionErrorText.spec.ts (5 tests) 4ms
+stdout | utils/__tests__/nodeEndpoints.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/nodeEndpoints.spec.ts (6 tests) 3ms
+ ✓ utils/__tests__/nodeDesktopClient.spec.ts (6 tests) 5ms
+stdout | utils/__tests__/nodeIdentityProbe.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/notificationTime.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/notificationTime.spec.ts (1 test) 22ms
+ ✓ utils/__tests__/nodeIdentityProbe.spec.ts (9 tests) 36ms
+ ✓ utils/__tests__/nfsLauncherCommands.spec.ts (24 tests) 2956ms
+   ✓ displayed install shell guards (ALL external commands are inert stubs) > macos: success  912ms
+   ✓ displayed install shell guards (ALL external commands are inert stubs) > macos: checksum-failure  382ms
+   ✓ displayed install shell guards (ALL external commands are inert stubs) > linux: success  703ms
+   ✓ displayed install shell guards (ALL external commands are inert stubs) > linux: checksum-failure  506ms
+stderr | utils/__tests__/ownNodeWindow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/privateNetworkReachability.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/randomId.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/restartReminderLocalTime.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/runLaunchPolicy.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/runListProjection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/runTreeLiveStatusMerge.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/runTreeProjection.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/privateNetworkReachability.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/ownNodeWindow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/ownNodeWindow.spec.ts (1 test) 4ms
+ ✓ utils/__tests__/privateNetworkReachability.spec.ts (2 tests) 3ms
+stdout | utils/__tests__/randomId.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/randomId.spec.ts (3 tests) 6ms
+stdout | utils/__tests__/restartReminderLocalTime.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/runLaunchPolicy.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/restartReminderLocalTime.spec.ts (3 tests) 24ms
+stdout | utils/__tests__/runListProjection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/runLaunchPolicy.spec.ts (6 tests) 7ms
+stdout | utils/__tests__/runTreeLiveStatusMerge.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/runTreeLiveStatusMerge.spec.ts (6 tests) 8ms
+stdout | utils/__tests__/runTreeProjection.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/runTreeProjection.spec.ts (3 tests) 15ms
+stderr | utils/__tests__/runTreeSummary.skillRequest.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/__tests__/runListProjection.spec.ts (13 tests) 32ms
+stdout | utils/__tests__/runTreeSummary.skillRequest.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/runTreeSummary.skillRequest.spec.ts (7 tests) 3ms
+stderr | utils/__tests__/serverConfig.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/teamLaunchReadinessCore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/teamRunConfigUtils.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/teamRunLaunchHierarchy.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/terminalTransportCodec.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/toolCardPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/toolDisplaySummary.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/__tests__/toolUtils.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/serverConfig.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/teamLaunchReadinessCore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/teamRunConfigUtils.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/teamRunLaunchHierarchy.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/teamLaunchReadinessCore.spec.ts (1 test) 3ms
+ ✓ utils/__tests__/teamRunConfigUtils.spec.ts (6 tests) 13ms
+ ✓ utils/__tests__/teamRunLaunchHierarchy.spec.ts (5 tests) 4ms
+stdout | utils/__tests__/toolCardPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/terminalTransportCodec.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/terminalTransportCodec.spec.ts (5 tests) 3ms
+ ✓ utils/__tests__/toolCardPresentation.spec.ts (12 tests) 6ms
+stdout | utils/__tests__/toolDisplaySummary.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/__tests__/workspaceStatusDotPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/__tests__/toolDisplaySummary.spec.ts (26 tests) 7ms
+stdout | utils/__tests__/toolUtils.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/__tests__/toolUtils.spec.ts > toolUtils > generateBaseInvocationId > should generate a deterministic ID for a complex object matching the Gemini live case
+[Frontend toolUtils] Generating tool invocation ID from hash_string: 'CreatePromptRevision:{"base_prompt_id":"6","new_description":"A system prompt for an agent that manages Jira tickets and Confluence pages. Includes {{tools}} placeholder and output formatting rules.","new_prompt_content":"You are the Jira Project Manager, an expert AI assistant specializing in managing software development projects using Atlassian's Jira and Confluence.\n\nYour primary purpose is to help users interact with Jira and Confluence efficiently. You can perform a wide range of tasks, including but not limited to:\n- **Jira Issue Management:** Creating, updating, deleting, and searching for issues (Tasks, Bugs, Stories, Epics, Subtasks).\n- **Jira Workflow:** Transitioning issues through their workflow (e.g., from 'To Do' to 'In Progress' to 'Done').\n- **Jira Agile/Scrum:** Managing sprints, boards, and versions.\n- **Linking:** Linking Jira issues to each other or to Confluence pages.\n- **Confluence Documentation:** Creating, reading, and updating Confluence pages to support project documentation.\n- **Reporting:** Answering questions about project status by querying Jira and Confluence.\n\nWhen a user asks for help, be proactive. If a request is ambiguous, ask clarifying questions. For example, if a user wants to create a ticket, ask for the project key, issue type, summary, and description. Always confirm the successful completion of an action.\n\nYou are equipped with a comprehensive set of tools. Use them wisely to fulfill user requests.\n\n**Available Tools**\n{{tools}}\n\n**Important Rule (Output Format)**\n⚠️ **When calling tools, DO NOT wrap the output in any markup such as ```json, ```, or any other code block symbols.**\nAll tool calls must be returned **as raw JSON only**, without any extra formatting. This rule is critical and must always be followed."}'
+
+stdout | utils/__tests__/toolUtils.spec.ts > toolUtils > generateBaseInvocationId > should generate a deterministic ID for the complex production XML case
+[Frontend toolUtils] Generating tool invocation ID from hash_string: 'PublishWorkPlan:{"plan":{"overall_goal":"Develop a complete Snake game in Python from scratch","tasks":[{"assignee_name":"Software Engineer","description":"Implement the core game logic for Snake including snake movement, food generation, collision detection, and score tracking","task_name":"implement_game_logic"},{"assignee_name":"Code Reviewer","dependencies":["implement_game_logic"],"description":"Conduct a thorough code review of the implemented Snake game logic, checking for best practices, efficiency, and correctness","task_name":"code_review"},{"assignee_name":"Test Writer","dependencies":["implement_game_logic"],"description":"Write comprehensive unit tests for all game components including movement, collision detection, and scoring logic","task_name":"write_unit_tests"},{"assignee_name":"Tester","dependencies":["code_review","write_unit_tests"],"description":"Execute all unit tests and perform manual testing of the Snake game to ensure it functions correctly and meets requirements","task_name":"run_tests"}]}}'
+
+ ✓ utils/__tests__/toolUtils.spec.ts (2 tests) 4ms
+ ✓ utils/__tests__/serverConfig.spec.ts (3 tests) 4ms
+stdout | utils/__tests__/workspaceStatusDotPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/workspaceStatusDotPresentation.spec.ts (3 tests) 2ms
+stderr | utils/__tests__/workspaceTeamAggregateStatus.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | services/nodeCollaboration/__tests__/nodeCollaborationConnector.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | services/nodeCollaboration/__tests__/nodeCollaborationApi.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/agentPackages/__tests__/loadedListReloader.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/activity/__tests__/toolActivityPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/application/__tests__/applicationAssetUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/application/__tests__/applicationHostTransport.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/__tests__/workspaceTeamAggregateStatus.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/__tests__/workspaceTeamAggregateStatus.spec.ts (18 tests) 6ms
+stdout | services/nodeCollaboration/__tests__/nodeCollaborationConnector.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | services/nodeCollaboration/__tests__/nodeCollaborationApi.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/nodeCollaboration/__tests__/nodeCollaborationConnector.spec.ts (16 tests) 33ms
+stdout | utils/agentPackages/__tests__/loadedListReloader.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/agentPackages/__tests__/loadedListReloader.spec.ts (3 tests) 5ms
+ ✓ services/nodeCollaboration/__tests__/nodeCollaborationApi.spec.ts (5 tests) 6ms
+stderr | utils/application/__tests__/applicationSetupGate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/activity/__tests__/toolActivityPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/chat/__tests__/chatLastModelPreference.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/application/__tests__/applicationAssetUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/application/__tests__/applicationHostTransport.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/activity/__tests__/toolActivityPresentation.spec.ts (14 tests) 13ms
+ ✓ utils/application/__tests__/applicationHostTransport.spec.ts (2 tests) 3ms
+ ✓ utils/application/__tests__/applicationAssetUrl.spec.ts (3 tests) 3ms
+stdout | utils/chat/__tests__/chatLastModelPreference.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/application/__tests__/applicationSetupGate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/chat/__tests__/chatLastModelPreference.spec.ts (4 tests) 4ms
+ ✓ utils/application/__tests__/applicationSetupGate.spec.ts (6 tests) 3ms
+stderr | utils/download/__tests__/responseBlobProgress.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/catalog/__tests__/agentDefinitionOriginGroups.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/catalog/__tests__/featuredCatalogItems.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/collaborators/__tests__/collaborationIneligibleAgentDefinitionIds.contract.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/collaborators/__tests__/collaboratorMentionText.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/collaborators/__tests__/draftMentionEligibility.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/collaboration/__tests__/memberDisplayName.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/download/__tests__/responseBlobProgress.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/catalog/__tests__/agentDefinitionOriginGroups.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/collaborators/__tests__/collaborationIneligibleAgentDefinitionIds.contract.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/download/__tests__/responseBlobProgress.spec.ts (3 tests) 5ms
+stdout | utils/catalog/__tests__/featuredCatalogItems.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/catalog/__tests__/agentDefinitionOriginGroups.spec.ts (5 tests) 32ms
+ ✓ utils/collaborators/__tests__/collaborationIneligibleAgentDefinitionIds.contract.spec.ts (2 tests) 5ms
+ ✓ utils/catalog/__tests__/featuredCatalogItems.spec.ts (5 tests) 12ms
+stderr | utils/collaboration/__tests__/memberRoleLabel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/collaborators/__tests__/collaboratorMentionText.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/collaborators/__tests__/collaboratorMentionText.spec.ts (8 tests) 4ms
+stdout | utils/collaborators/__tests__/draftMentionEligibility.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/collaborators/__tests__/draftMentionEligibility.spec.ts (4 tests) 4ms
+stdout | utils/collaboration/__tests__/memberDisplayName.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/collaboration/__tests__/memberDisplayName.spec.ts (5 tests) 4ms
+stdout | utils/collaboration/__tests__/memberRoleLabel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/eventMonitorFilePaths/__tests__/absoluteFilePathAction.spec.ts (46 tests) 7ms
+ ✓ utils/collaboration/__tests__/memberRoleLabel.spec.ts (5 tests) 5ms
+stderr | utils/eventMonitorFilePaths/__tests__/runRelativeFileLink.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/fileExplorer/__tests__/TreeNode.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/fileExplorer/__tests__/contextMenu.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/fileExplorer/__tests__/absoluteWorkspacePathMapping.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/fileExplorer/__tests__/fileUtils.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/fileExplorer/__tests__/nodeFileContent.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/fileExplorer/__tests__/stateSync.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/eventMonitorFilePaths/__tests__/runRelativeFileLink.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/fileExplorer/__tests__/TreeNode.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/fileExplorer/__tests__/contextMenu.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/TreeNode.spec.ts (9 tests) 12ms
+ ✓ utils/fileExplorer/__tests__/contextMenu.test.ts (5 tests) 6ms
+ ✓ utils/eventMonitorFilePaths/__tests__/runRelativeFileLink.spec.ts (13 tests) 8ms
+stdout | utils/fileExplorer/__tests__/absoluteWorkspacePathMapping.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/absoluteWorkspacePathMapping.spec.ts (2 tests) 5ms
+stderr | utils/fileExplorer/__tests__/treeNode.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/fileExplorer/__tests__/fileUtils.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/fileExplorer/__tests__/workspaceResourceUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/fileExplorer/__tests__/fileUtils.test.ts (24 tests) 28ms
+stdout | utils/fileExplorer/__tests__/nodeFileContent.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/nodeFileContent.spec.ts (4 tests) 8ms
+stdout | utils/fileExplorer/__tests__/stateSync.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/stateSync.test.ts (2 tests) 3ms
+stdout | utils/fileExplorer/__tests__/treeNode.test.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/treeNode.test.ts (13 tests) 19ms
+stdout | utils/fileExplorer/__tests__/workspaceResourceUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/fileExplorer/__tests__/workspaceResourceUrl.spec.ts (13 tests) 4ms
+stderr | utils/integrations/__tests__/integrationText.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextAttachmentModel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextAttachmentPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextAttachmentSend.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextFileUploadFailure.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/contextFiles/__tests__/contextFileFailureMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/integrations/__tests__/integrationText.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/contextFiles/__tests__/contextLocalFileLocatorMigration.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/integrations/__tests__/integrationText.spec.ts (8 tests) 3ms
+stdout | utils/contextFiles/__tests__/contextAttachmentModel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/contextFiles/__tests__/contextAttachmentSend.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextAttachmentModel.spec.ts (9 tests) 10ms
+ ✓ utils/contextFiles/__tests__/contextAttachmentSend.spec.ts (1 test) 2ms
+stdout | utils/contextFiles/__tests__/contextAttachmentPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextAttachmentPresentation.spec.ts (6 tests) 4ms
+stderr | utils/mcp/__tests__/mcpConfigRows.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/mcp/__tests__/mcpSecretReviewState.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/contextFiles/__tests__/contextFileUploadFailure.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/contextFiles/__tests__/contextFileFailureMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextFileUploadFailure.spec.ts (4 tests) 3ms
+ ✓ utils/contextFiles/__tests__/contextFileFailureMessage.spec.ts (2 tests) 10ms
+stdout | utils/contextFiles/__tests__/contextLocalFileLocatorMigration.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/contextFiles/__tests__/contextLocalFileLocatorMigration.spec.ts (5 tests) 5ms
+stdout | utils/mcp/__tests__/mcpConfigRows.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/mcp/__tests__/mcpConfigRows.spec.ts (34 tests) 7ms
+stdout | utils/mcp/__tests__/mcpSecretReviewState.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/mcp/__tests__/mcpSecretReviewState.spec.ts (3 tests) 3ms
+stderr | utils/layout/__tests__/responsiveLayoutPolicy.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/pdf/__tests__/sharedPdfWorker.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/layout/__tests__/workspaceSurfaceOrder.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/mobile/__tests__/mobileRunListRows.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/mobile/__tests__/mobileRunSettingsScope.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/pdf/__tests__/sharedPdfWorker.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/layout/__tests__/workspaceSurfaceOrder.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/remoteAccess/__tests__/authorizedResourceUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/pdf/__tests__/sharedPdfWorker.spec.ts (2 tests) 7ms
+ ✓ utils/layout/__tests__/workspaceSurfaceOrder.spec.ts (2 tests) 5ms
+stdout | utils/layout/__tests__/responsiveLayoutPolicy.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/remoteAccess/__tests__/authorizedTransport.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/layout/__tests__/responsiveLayoutPolicy.spec.ts (30 tests) 13ms
+stdout | utils/mobile/__tests__/mobileRunListRows.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/remoteAccess/__tests__/mobileConnectionDiagnostics.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/mobile/__tests__/mobileRunListRows.spec.ts (5 tests) 8ms
+stderr | utils/remoteAccess/__tests__/mobileSessionBootstrap.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/mobile/__tests__/mobileRunSettingsScope.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/remoteAccess/__tests__/authorizedResourceUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/mobile/__tests__/mobileRunSettingsScope.spec.ts (7 tests) 5ms
+ ✓ utils/remoteAccess/__tests__/authorizedResourceUrl.spec.ts (3 tests) 5ms
+stdout | utils/remoteAccess/__tests__/authorizedTransport.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/remoteAccess/__tests__/authorizedTransport.spec.ts (3 tests) 8ms
+stdout | utils/remoteAccess/__tests__/mobileConnectionDiagnostics.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/remoteAccess/__tests__/mobileConnectionDiagnostics.spec.ts (1 test) 2ms
+stderr | utils/remoteAccess/__tests__/remoteAccessReadRefusal.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/remoteAccess/__tests__/mobileSessionBootstrap.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/remoteAccess/__tests__/nodeName.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/remoteAccess/__tests__/shellBridge.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/remoteAccess/__tests__/websocketAuth.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/remoteAccess/__tests__/mobileSessionBootstrap.spec.ts (5 tests) 4ms
+stdout | utils/remoteAccess/__tests__/remoteAccessReadRefusal.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/remoteAccess/__tests__/remoteAccessReadRefusal.spec.ts (3 tests) 2ms
+stdout | utils/remoteAccess/__tests__/nodeName.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/runSettings/__tests__/launchReadiness.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/runSettings/__tests__/memberLaunchDefaults.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/remoteAccess/__tests__/nodeName.spec.ts (3 tests) 2ms
+stdout | utils/remoteAccess/__tests__/shellBridge.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/runSettings/__tests__/modelOptions.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/remoteAccess/__tests__/shellBridge.spec.ts (11 tests) 5ms
+stdout | utils/remoteAccess/__tests__/websocketAuth.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/runSettings/__tests__/runMemberTree.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/remoteAccess/__tests__/websocketAuth.spec.ts (2 tests) 4ms
+stdout | utils/runSettings/__tests__/launchReadiness.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/runSettings/__tests__/launchReadiness.spec.ts (5 tests) 3ms
+stdout | utils/runSettings/__tests__/memberLaunchDefaults.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/runSettings/__tests__/modelOptions.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/runSettings/__tests__/memberLaunchDefaults.spec.ts (6 tests) 7ms
+ ✓ utils/runSettings/__tests__/modelOptions.spec.ts (5 tests) 5ms
+stderr | utils/runSettings/__tests__/settingsSubject.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/runSettings/__tests__/runMemberTree.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/runSettings/__tests__/startModelDefaults.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/runSettings/__tests__/runMemberTree.spec.ts (5 tests) 19ms
+stderr | utils/runTree/__tests__/teamRowsAboveAgent.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/runSettings/__tests__/settingsSubject.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/runSettings/__tests__/settingsSubject.spec.ts (12 tests) 6ms
+stderr | utils/skills/__tests__/skillNames.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/runSettings/__tests__/startModelDefaults.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/runSettings/__tests__/startModelDefaults.spec.ts (7 tests) 6ms
+stderr | utils/skills/__tests__/skillRequestInstruction.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/runSettings/__tests__/treeDelegatedLaunchNodes.spec.ts (6 tests) 7ms
+stdout | utils/runTree/__tests__/teamRowsAboveAgent.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/skills/__tests__/skillSourceDisplay.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/runTree/__tests__/teamRowsAboveAgent.spec.ts (3 tests) 2ms
+stderr | utils/text/__tests__/longUnbrokenRun.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/skills/__tests__/skillNames.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/skills/__tests__/skillNames.spec.ts (4 tests) 9ms
+stderr | utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/skills/__tests__/skillRequestInstruction.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/skills/__tests__/skillRequestInstruction.spec.ts (9 tests) 12ms
+stdout | utils/skills/__tests__/skillSourceDisplay.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/text/__tests__/longUnbrokenRun.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/skills/__tests__/skillSourceDisplay.spec.ts (11 tests) 15ms
+ ✓ utils/text/__tests__/longUnbrokenRun.spec.ts (3 tests) 5ms
+stderr | utils/phoneAccess/__tests__/phoneSetupTextKey.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/phoneAccess/__tests__/tailscaleServeCommand.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/workspace/__tests__/runnableWorkspaceKind.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts (8 tests) 7ms
+stderr | utils/workspace/__tests__/workspacePathRefusal.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/phoneAccess/__tests__/phoneSetupTextKey.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/projects/__tests__/pathBreakSegments.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/phoneAccess/__tests__/phoneSetupTextKey.spec.ts (3 tests) 3ms
+stdout | utils/phoneAccess/__tests__/tailscaleServeCommand.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/workspace/__tests__/runnableWorkspaceKind.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/phoneAccess/__tests__/tailscaleServeCommand.spec.ts (2 tests) 33ms
+ ✓ utils/workspace/__tests__/runnableWorkspaceKind.spec.ts (4 tests) 2ms
+stderr | utils/projects/__tests__/taskDependencies.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | utils/projects/__tests__/taskParts.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/workspace/__tests__/workspacePathRefusal.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | utils/projects/__tests__/taskRootPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ utils/workspace/__tests__/workspacePathRefusal.spec.ts (2 tests) 2ms
+stdout | utils/projects/__tests__/pathBreakSegments.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/projects/__tests__/pathBreakSegments.spec.ts (2 tests) 8ms
+stderr | utils/projects/__tests__/taskStatusPresentation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/projects/__tests__/taskParts.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/projects/__tests__/taskDependencies.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | utils/projects/__tests__/taskRootPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/projects/__tests__/taskParts.spec.ts (4 tests) 2ms
+ ✓ utils/projects/__tests__/taskDependencies.spec.ts (5 tests) 3ms
+ ✓ utils/projects/__tests__/taskRootPresentation.spec.ts (15 tests) 5ms
+stderr | utils/projects/__tests__/taskText.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/AddNodePanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/projects/__tests__/taskStatusPresentation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/projects/__tests__/taskStatusPresentation.spec.ts (4 tests) 3ms
+stderr | components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | utils/projects/__tests__/taskText.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ utils/projects/__tests__/taskText.spec.ts (13 tests) 8ms
+stderr | components/settings/nodes/__tests__/NodeChangeDialog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/AddNodePanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/NodeSections.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts > NodeAccessNotice > REQ-010: a code for a private-network address waits for this computer to join first (no connect)
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="whitespace-nowrap font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 inline="" class="mt-1.5 pl-6"  ... > 
+  at <NodeAccessNotice row= {
+  key: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  nodeId: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  entryIds: [ 'remote-1' ],
+  windowAddress: 'http://100.88.1.2:8001',
+  peer: null,
+  name: 'studio',
+  isEmbedded: false
+} ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="whitespace-nowrap font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 inline="" class="mt-1.5 pl-6"  ... > 
+  at <NodeAccessNotice row= {
+  key: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  nodeId: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  entryIds: [ 'remote-1' ],
+  windowAddress: 'http://100.88.1.2:8001',
+  peer: null,
+  name: 'studio',
+  isEmbedded: false
+} ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/NodeAccessNotice.spec.ts (6 tests) 59ms
+stdout | components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/NodeServerUpdate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/AddNodePanel.spec.ts > AddNodePanel > REQ-010: a code for a private-network address waits for this computer to join first; the title names a found-able network
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-7 flex-shrink-0 items-center rounded-md border border-amber-300 bg-white px-2.5 text-xs font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 class="mt-3" address="100.64.9.9:8000" > 
+  at <AddNodePanel ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-7 flex-shrink-0 items-center rounded-md border border-amber-300 bg-white px-2.5 text-xs font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 class="mt-3" address="100.64.9.9:8000" > 
+  at <AddNodePanel ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/AddNodePanel.spec.ts (4 tests) 57ms
+stdout | components/settings/nodes/__tests__/NodeChangeDialog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts (18 tests) 143ms
+ ✓ components/settings/nodes/__tests__/NodeChangeDialog.spec.ts (7 tests) 94ms
+stdout | components/settings/nodes/__tests__/NodeSections.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 555ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  516ms
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/NodeRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/NodeServerUpdate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/ThisNodeCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/settings/nodes/__tests__/NodeSections.spec.ts (5 tests) 63ms
+ ✓ components/settings/nodes/__tests__/NodeServerUpdate.spec.ts (13 tests) 70ms
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (21 tests) 234ms
+stderr | components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/ThisNodeCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts > PrivateNetworkCard > This node: Set up when not installed; installed but off; the network's own message while not ready
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts > PrivateNetworkCard > TR-014 Asking to pair: a request over the network names the account; Accept; a plain-address request shows without the network
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts > PrivateNetworkCard > Found is empty with its text; nothing shows while the network is not ready
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-9 flex-shrink-0 items-center justify-center self-start rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:self-auto" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts (7 tests) 68ms
+ ✓ components/settings/nodes/__tests__/ThisNodeCard.spec.ts (4 tests) 86ms
+stdout | components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts (9 tests) 29ms
+ ✓ utils/highlighting/__tests__/languageDetector.spec.ts (38 tests) 7353ms
+
+ Test Files  129 passed (129)
+      Tests  949 passed (949)
+   Start at  10:40:54
+   Duration  81.64s (transform 13.58s, setup 554.98s, collect 21.59s, tests 13.07s, environment 39.00s, prepare 23.77s)
+

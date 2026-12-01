@@ -105,3 +105,26 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-11-30 | API-MERGE-IR010 remote-delegation | Completed | Pass | remote-delegation-two-server.e2e.test.ts 61/61 passed (817.66 s, clean HOME, scripted AGY) |
 | 2026-11-30 | API-MERGE-IR010 server-targeted | Completed | Pass | 50 files / 360 passed \| 1 skipped (52.00 s): os-file-event-probe 4/4, private-network/node-access/remote-collaboration units, node-access e2e, PN ungated 7+1 |
 | 2026-11-30 | API-MERGE-IR010 web-checks | Completed | Pass | codegen:check pass; demoInventory, app-font-size-fixed-px-audit, components/settings/nodes: 12 files / 99 passed (13.72 s) |
+| 2026-12-01 10:28 | Round 16 setup | Started | — | clone 426d1b06e8 + base v1.5.15-beta.4 (env -i, safety rule) |
+| 2026-12-01 10:29 | API-PC-01 | Started | — | network cd8421a vet/gofmt/go test on this Mac |
+| 2026-12-01 10:31 | API-PC-01 | Completed | Pass | 6 packages ok; listener step + peer-API guard pass; mutation (no ts_omit_peerapiserver, guard off) → FAIL "listens on 0.0.0.0:58436, beyond loopback" |
+| 2026-12-01 10:33 | API-PC-02 | Completed | Pass | CI 46578636079 on cd8421afd7: success (ubuntu-24.04, macos-15, windows-2022, Build every platform) |
+| 2026-12-01 10:35 | Round 16 setup | Completed | — | clone 426d1b06e8 install/prepare/build/integration prerequisites; base v1.5.15-beta.4 server build; program cd8421a built with the release tags |
+| 2026-12-01 10:38 | API-PC-03/04/05 | Started | — | first attempt invalid (env -i PATH lacked pnpm; no nuxi prepare): environment, not product; rerun |
+| 2026-12-01 10:43 | API-PC-03 | Completed | Pass | server 142 files / 1099 passed, 1 skipped |
+| 2026-12-01 10:43 | API-PC-04 | Completed | Pass | web 129 files / 949 passed; codegen current |
+| 2026-12-01 10:43 | API-PC-05 | Completed | Pass | one-click E2E 1/1; old connector → FAIL "expected [] to include 100.64.0.2:8000"; restored clean |
+| 2026-12-01 10:44 | API-PC-07, API-PC-06 | Started | — | upgrade (base beta.4), PN gated, pairing + ported, remote delegation |
+| 2026-12-01 10:44 | API-PC-07 | Completed | Pass | upgrade UP-001/UP-002 2/2 on base v1.5.15-beta.4; ledgers: 20261130_message_sender_marks then 20261201_peers_to_node_keys SUCCEEDED on alpha and beta; peers.json without peerSecret, address; .env without ENABLE_REMOTE_COLLABORATION |
+| 2026-12-01 10:44 | API-PC-06 (PN gated) | Completed | Pass | 8/8 |
+| 2026-12-01 10:46 | API-PC-08 | Completed | Pass | MN-01…08, MN-P (as written) |
+| 2026-12-01 10:47 | API-PC-06 (pairing + ported) | Completed | Pass | 6 files / 16 tests |
+| 2026-12-01 10:48 | API-PC-09 | Completed | Pass | message-sender probe D-001…D-004, O-001, O-002, P-001 |
+| 2026-12-01 10:52 | API-PC-08 (MN-P + squeezed-text check) | Completed | **Fail** | F-PC-01: This node → Private network line squeezed beside "Set up Private Network" at 800 px: en default 145 px/9 lines, large 107/14, extra-large 69/20; zh-CN extra-large 149/7 |
+| 2026-12-01 11:04 | API-PC-06 (remote delegation) | Completed | Unclear | 59/61: RC-10 ("previous session was still shutting down"), RC-57 (EPIPE on a forged piece) during another agent's load test (load ~300); rerun |
+| 2026-12-01 10:59 | API-PC-10 setup | Completed | — | test network, stack (B joined 100.64.0.1), packaged D1 joined (abx-desk-a), PAC through the relay; app restart (v1.5.15-beta.6) interrupted the tool call after the bring-up finished |
+| 2026-12-01 11:20 | API-PC-10 | Completed | Pass | row Pair 6 s; both records keep the other machine (TESTCTRL…01/…02) and private address; available both ways; no direct connection; program listeners loopback only |
+| 2026-12-01 11:21 | API-PC-10 cleanup | Completed | — | D1 stopped, stack stopped, test network stopped; 0 processes left |
+| 2026-12-01 11:21 | API-PC-06 (remote delegation rerun) | Started | — | whole file, env -i |
+| 2026-12-01 11:35 | API-PC-06 (remote delegation rerun) | Completed | Pass | 61/61 (RC-10, RC-57 pass); first run's 2 failures were load timing |
+| 2026-12-01 11:36 | Round 16 | Completed | **Fail** | F-PC-01 (MN-P); everything else Pass |

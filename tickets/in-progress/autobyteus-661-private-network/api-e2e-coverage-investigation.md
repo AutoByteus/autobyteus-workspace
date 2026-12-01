@@ -339,3 +339,51 @@ One pairing model with node keys (REQ-006…REQ-009, AC-004…AC-008): own nodes
 - Follow root TESTING.md and server/web AGENTS.md; isolate test HOME and process/data. Implementation's full-server run timed out and is not a pass; its isolated rerun alone does not establish cause. Its other checks may be reused only with inspectable evidence.
 - CRR-041 requests restore and peer-run specifically. Also run scripted `own-stream-turns-read-once.e2e.test.ts` (stopped delegated run restore/reconnect) and `work-journal-restore-transport.e2e.test.ts` (journal regeneration), alongside gated PN-08. These deterministic cases do not prove a live-provider restore or performance timing.
 - Executed independently at `2ef65ec167`: gated `remote-delegation-two-server.e2e.test.ts` (61/61, covering `/ws/peer-run` snapshot and peer-run restore), `os-file-event-probe.test.ts` (4/4; confirmed timeouts in implementation's full run were OS `fs.watch` contention, unrelated to 661) plus private-network/node-access/remote-collaboration server suites (50 files / 360 passed | 1 skipped), and web `codegen:check` + demo inventory / font-size audit / Nodes specs (12 files / 99 passed). No durable test changes needed.
+
+---
+
+# Round 16 — PoC phase C findings PC-F1, PC-F2 and merge 2 (IR-011, IR-012; CRR-043)
+
+- Trigger: `/code_reviewer` CRR-043 (`code-review-report-pc.md`, Pass, no findings). Revision `API-REV-018`. Large / High.
+- Commits under test: workspace **426d1b06e8** (merge of origin/personal to b835c56f5c, v1.5.15-beta.5, on top of PC-F2 7e06a756f2); `AutoByteus/autobyteus-network` **cd8421a** (PC-F1).
+- Basis: `poc-report.md` Phase C (PC-F1, PC-F2); `implementation-handoff-pc.md`; `merge-semantic-check.md` → Merge 2; REQ-014; `pairing-contract.md` §3 case 1, §4; DS-3, DS-6/DS-7.
+- Guidelines: root `TESTING.md` (server test isolation, "Clean environment elsewhere", gates, node credentials), `autobyteus-server-ts/AGENTS.md`, `autobyteus-web/AGENTS.md`; network program `.github/workflows/ci.yml` (`go vet`, `go test ./... -count=1`).
+- **Safety rule (PM, 2026-12-01, until autobyteus-623):** every server of this round starts under `env -i` with an explicit allowlist (PATH incl. `/usr/sbin:/sbin`, HOME = a fresh temp folder, TMPDIR, USER, LANG and the run's own gates); no inherited `DATABASE_URL`, `ENABLE_*` or `*_API_KEY`; no database or data root under `~/.autobyteus`. Probes are launched under `env -i` too, so what they spawn inherits nothing. Build steps run under `env -i` with this agent's HOME (tool caches), start no server.
+
+## What changed and the boundaries
+
+| Change | Boundary | Existing durable coverage | Decision |
+| --- | --- | --- | --- |
+| PC-F1: program built with `ts_omit_peerapiserver`; guard refuses a build with the peer API server; listener step in `TestTheProcessAgainstTheTestNetwork` | network program process / OS sockets | `listeners_test.go`, `TestABuildWithThePeerAPIServerRefusesToStart` (new); CI 46578636079 | Still Valid; run on this Mac and mutation-check that the listener step sees the peer API listener |
+| PC-F2 web: connector `pair` step reads both machines fresh and passes `forMachine` / `machine` | window → this node's GraphQL, window → other node's GraphQL, grant | `nodeCollaborationConnector.spec.ts`, `nodeCollaborationApi.spec.ts` (mocks) | Still Valid (unit); the gated integration test is the boundary proof |
+| PC-F2 server: `PeerPairing.pair` asks first at the other's private address (`machineAddress`) through the relay | node ↔ node pairing over the relay | `peer-pairing.test.ts` PC-F2 case | Still Valid |
+| PC-F2 end to end | window connector + two built servers + stand-in relays | `private-network-one-click-pair.integration.test.ts` (new, gated) | Still Valid; run, and mutation-check with the old connector |
+| PC-F2 in the real product | packaged desktop's row Pair → embedded node → real program cd8421a on Tailscale's test network → B | none (phase C found it on real hardware) | Temporary probe (packaged app + test network; durable automation of a packaged app on testcontrol is not in this codebase's scope) |
+| Test-network helper moved to `tests/e2e/helpers/private-network-test-network.ts` | PN two-server suite | PN suite (8 cases) | Still Valid; run gated |
+| Merge: migration re-dated `20261201_peers_to_node_keys`, appended after 677's | released data at startup | `tests/app-data-migrations`, registry-order unit tests; `message-sender-upgrade.e2e.test.ts` (gated, 677) | Still Valid; run the upgrade suite on a **v1.5.15-beta.4** base (the last release before both 677 and 661), keep the data roots and check 661's ledger row and the converted peers too |
+| Merge: `NodeRow.vue` 654 grid with 661's paired line | rendered Manage Nodes | `remote-nodes-page-probe.mjs` MN-01…08, **MN-P** | Still Valid; run all (MN-P never run) |
+| Merge: ported suites pairing by grant | built servers | `message-sender-probe.mjs` (web), `message-sender-built-server`, `peer-runtime-switch-two-server`, `usage-limit-switch-peer-run`, `remote-delegation-two-server`, `pairing-requests-real-servers` | Still Valid; run |
+| Merge: demo coverage (`GetPrivateNetworkMachines` listed), codegen | web build checks | `mobileBuildChecks.spec.ts`, `codegen:check` | Still Valid; run |
+
+## Planned cases
+
+| Case ID | What | Kind | Command / steps |
+| --- | --- | --- | --- |
+| API-PC-01 | PC-F1 on this Mac: vet, gofmt, `go test ./...` at cd8421a; mutation (release tags without `ts_omit_peerapiserver`, guard off) → the listener step fails | Existing + mutation | `env -i … go test ./... -count=1` in a clone of cd8421a |
+| API-PC-02 | PC-F1 CI on three OSs | Reused (CI) | `gh run view 46578636079` |
+| API-PC-03 | Server targeted suites: peer-pairing, private-network, node-access, remote-collaboration (unit + integration), app-data-migrations, architecture | Existing | `env -i … vitest run …` |
+| API-PC-04 | Web targeted: nodeCollaboration, utils, settings/nodes specs, `mobileBuildChecks`, `codegen:check` | Existing | `vitest run …` |
+| API-PC-05 | One-click Pair E2E (gated) + mutation with the old connector | Existing + mutation | `RUN_PRIVATE_NETWORK_E2E=1 … vitest run tests/integration/private-network-one-click-pair.integration.test.ts` |
+| API-PC-06 | Built-server E2E: PN two-server (gated, 8), pairing requests, peer-host-refused, peer-runtime-switch, message-sender built server, usage-limit peer run, remote delegation (61) | Existing | `RUN_AGY_FAILURE_E2E=1 RUN_USAGE_LIMIT_PEER_E2E=1 …` |
+| API-PC-07 | Upgrade of released data with both migrations: base v1.5.15-beta.4 | Existing (gated) + ledger read | `MESSAGE_SENDER_UPGRADE_BASE_APP=<beta.4 dist/app.js> MESSAGE_SENDER_UPGRADE_KEEP=1 …` |
+| API-PC-08 | `remote-nodes-page-probe.mjs` MN-01…08 and MN-P | Existing probe | `node autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs --output-dir=…` |
+| API-PC-09 | `message-sender-probe.mjs` (ported to grant pairing) | Existing probe | `node autobyteus-web/tests/e2e/message-sender-probe.mjs --output-dir …` |
+| API-PC-10 | The real product: packaged desktop (426d1b06e8) whose embedded node runs the real program cd8421a (release tags) on Tailscale's test network; it controls B (joined at a private address); the row's **Pair**; both records keep the other's machine (never null, never another machine), the pair and signed requests go through the relays; the program's TCP listeners are loopback only (`lsof`) | Temporary probe | T-6 stack (`probes/api-e2e-t6/t6-stack.probe.e2e.test.ts`) + `isolated-app` under `env -i` |
+
+Not tested here (phase C round 2 on real hardware, next): a real Tailscale sign-in and tailnet; the receiver-side caller between two real machines; the streamed provider relay and the run view between them.
+
+## Round 16 — what the run changed in the plan
+
+- MN-P's screenshots showed a defect its assertions did not cover: This node's Private network sentence squeezed into a narrow column beside **Set up Private Network** at 800 px (F-PC-01). Decision: **Add Durable Coverage**. MN-P now also fails on any text of 40+ characters that uses under 40% of its card's width, at every size it visits; it flags only that element today. The fix is proven by MN-P going green.
+- API-PC-10 needed no new mechanism: the T-6 stack probe and `isolated-app` ran unchanged under `env -i`; the row Pair probe is `probes/api-e2e-pc/pc10-pair.mjs`.
+- Remote delegation's first run had 2 failures (RC-10, RC-57) during another agent's load test (load average up to 300); rerun of the whole file decides them.

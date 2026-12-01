@@ -23,6 +23,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-015 | Code reviewer, CRR-037 (F-T6-05 is stale test code, owned by API/E2E) | CRR-037 | Fail (F-T6-05, API-REV-014) | **Pass** (T-6 complete) |
 | API-REV-016 | Code reviewer, CRR-039 (CR-661-01, 8faf971b83, no behavior change) | CRR-039 | Pass (API-REV-015) | **Pass** |
 | API-REV-017 | Solution Designer (via IR-010) + Code reviewer, CRR-041 (post-personal merge semantic check at 2ef65ec167) | IR-010, CRR-041 | Pass / 93% (API-REV-016) | **Pass / 93%** (no change) |
+| API-REV-018 | Code reviewer, CRR-043 (PoC phase C findings PC-F1, PC-F2; merge 2 to b835c56f5c) | IR-011, IR-012, CRR-043 | Pass / 93% (API-REV-017) | **Fail / 89%** (F-PC-01) |
 
 ## Revision Entries
 
@@ -273,3 +274,13 @@ None (prior rounds passed).
   - web `codegen:check` + `demoInventory.spec.ts` + `app-font-size-fixed-px-audit.integration.test.ts` + `components/settings/nodes`: 12 files / 99 passed.
 - Upstream limitations assessed: implementation's full server unit run was not a pass (two OS `fs.watch` 5 s timeouts in `os-file-event-probe.test.ts`, unrelated to 661; passes 4/4 independently); Electron has 3 known `FU-661-08` failures; live-provider restore and timing gates remain skipped; Phase C on founder devices remains outstanding.
 - No coverage changes. Current result: **Pass**, 93% (no semantic regression).
+
+### API-REV-018 — PC-F1 (cd8421a), PC-F2 and merge 2 (426d1b06e8): Fail (F-PC-01)
+
+- Trigger: `/code_reviewer` CRR-043, Large / High. Prior unresolved failures: none.
+- Executed in fresh clones under the PM's safety rule (env -i allowlist, fresh HOME, no `DATABASE_URL` / `ENABLE_*` / `*_API_KEY`, data under `/private/tmp`); evidence `evidence/api-e2e-pc-r16/`.
+- Pass: PC-F1 on this Mac (Go tests; mutation red), CI on three OSs; server 1,099 and web 949 tests; codegen; one-click pairing E2E (mutation red with the old connector); PN 8/8; pairing + ported suites 16/16; upgrade from v1.5.15-beta.4 with both migrations SUCCEEDED; message-sender probe; MN-01…08; the packaged desktop's row Pair over the test network with both records' machines and loopback-only program listeners.
+- Fail: **F-PC-01**, This node's Private network line squeezed beside its button at an 800 px window (viewport `sm:` breakpoint in `PrivateNetworkCard.vue`), found in MN-P's screenshots; MN-P now asserts it (durable change in `remote-nodes-page-probe.mjs`).
+- Observations: O-PC-01 (two Pair buttons on an unpaired controlled row). Follow-up added: FU-661-11 (`processLive` hides a missing `lsof`).
+- Current result: **Fail**, 89%. Next: failure-origin review.
+
