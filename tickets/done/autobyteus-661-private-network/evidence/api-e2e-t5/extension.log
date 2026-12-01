@@ -1,0 +1,23 @@
+2026-11-30T12:37:09.884Z install: private-network 1.0.0 from http://127.0.0.1:61994/private-network-1.0.0.tar.gz
+2026-11-30T12:37:09.951Z package verified: its SHA-256 matches the signed list of extensions
+2026-11-30T12:37:09.953Z install failed: The network program 0.1.0 is not released yet, so Private Network cannot be installed. Nothing was downloaded.
+2026-11-30T12:38:06.039Z install: private-network 1.0.0 from http://127.0.0.1:61994/private-network-1.0.0.tar.gz
+2026-11-30T12:38:06.089Z package verified: its SHA-256 matches the signed list of extensions
+2026-11-30T12:38:06.095Z install: network program 0.1.0-test for darwin-arm64 (autobyteus-network-0.1.0-test-darwin-arm64.tar.gz)
+2026-11-30T12:38:06.096Z install failed: The network program download does not match its checksum (autobyteus-network-0.1.0-test-darwin-arm64.tar.gz). Nothing was installed.
+2026-11-30T12:38:33.842Z install: private-network 1.0.0 from http://127.0.0.1:61994/private-network-1.0.0.tar.gz
+2026-11-30T12:38:34.134Z package verified: its SHA-256 matches the signed list of extensions
+2026-11-30T12:38:34.149Z install: network program 0.1.0-test for darwin-arm64 (autobyteus-network-0.1.0-test-darwin-arm64.tar.gz)
+2026-11-30T12:38:34.163Z install: network program 0.1.0-test ready
+2026-11-30T12:38:34.181Z install: private-network 1.0.0 installed and turned on
+2026-11-30T12:38:34.184Z start: starting
+2026-11-30T12:38:34.589Z program dev started
+2026-11-30T12:38:34.589Z start: started
+2026-11-30T12:40:09.532Z join: sign-in link made for the owner (the link itself is never logged)
+2026-11-30T12:40:15.633Z join: sign-in link made for the owner (the link itself is never logged)
+2026-11-30T12:40:56.165Z leave: this machine left the private network
+2026-11-30T12:41:03.221Z useAuthKey failed: Tailscale did not accept that auth key: it may be mistyped, used or expired. Make a new one in the admin console under Settings → Keys.
+2026-11-30T12:41:52.317Z signIn failed: The network gave no sign-in link in time. Try again.
+2026-11-30T12:43:33.461Z signIn failed: The network gave no sign-in link in time. Try again.
+2026-11-30T12:43:39.212Z signIn failed: The network gave no sign-in link in time. Try again.
+2026-11-30T12:45:16.155Z signIn failed: The network gave no sign-in link in time. Try again.

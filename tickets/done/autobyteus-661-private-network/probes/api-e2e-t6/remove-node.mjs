@@ -1,0 +1,15 @@
+import { uiEntry } from "./ui.mjs";
+const [port, base] = [Number(process.argv[2]), process.argv[3]];
+const main = await uiEntry(port);
+await main.nav("#/chat"); await main.nav("#/nodes");
+const rows = await main.js(`[...document.querySelectorAll('[data-testid^="node-row-"]')].map((e) => ({ key: e.dataset.testid.slice(9), text: e.textContent.replace(/\\s+/g, ' ').trim() }))`);
+const row = rows.find((r) => r.text.includes(base.replace("http://", "")));
+await main.click(`node-remove-${row.key}`);
+await new Promise((r) => setTimeout(r, 1000));
+const dialog = await main.js(`document.querySelector('[data-testid^="node-change-dialog-"]')?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 400) ?? null`);
+await main.shot("shots/remove-dialog.png");
+await main.click("node-change-confirm");
+await new Promise((r) => setTimeout(r, 8000));
+const after = await main.js(`[...document.querySelectorAll('[data-testid^="node-row-"]')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim().slice(0, 60))`);
+const partial = await main.text("node-change-partial");
+console.log(JSON.stringify({ removed: row.text.slice(0, 80), dialog, partial, rowsAfter: after }, null, 1));

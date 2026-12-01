@@ -1,0 +1,292 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/661-api/r18/clone/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/661-api/r18/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/661-api/r18/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/nodes/__tests__/NodeRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/NodeRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/nodes/__tests__/NodeAutoUpdate.spec.ts (18 tests) 68ms
+ ✓ components/settings/nodes/__tests__/NodeRow.spec.ts (23 tests) 151ms
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeServerUpdate.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/NodeServerUpdate.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts > PrivateNetworkCard > This node: Set up when not installed; installed but off; the network's own message while not ready
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts > PrivateNetworkCard > TR-014 Asking to pair: a request over the network names the account; Accept; a plain-address request shows without the network
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts > PrivateNetworkCard > Found is empty with its text; nothing shows while the network is not ready
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="pn-setup-action inline-flex h-9 flex-shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="private-network-setup-link" > 
+  at <PrivateNetworkCard part="thisNode" ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/PrivateNetworkCard.spec.ts (7 tests) 66ms
+ ✓ components/settings/nodes/__tests__/NodeServerUpdate.spec.ts (13 tests) 50ms
+stderr | components/settings/nodes/__tests__/NodeSections.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/NodeSections.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/nodes/__tests__/nodeServerUpdateStore.spec.ts (9 tests) 27ms
+ ✓ components/settings/nodes/__tests__/NodeSections.spec.ts (5 tests) 45ms
+stderr | components/settings/nodes/__tests__/NodeChangeDialog.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/ThisNodeCard.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/NodeChangeDialog.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/settings/nodes/__tests__/ThisNodeCard.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/nodes/__tests__/NodeChangeDialog.spec.ts (7 tests) 35ms
+ ✓ components/settings/nodes/__tests__/ThisNodeCard.spec.ts (4 tests) 58ms
+stderr | components/settings/nodes/__tests__/AddNodePanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/nodes/__tests__/AddNodePanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/AddNodePanel.spec.ts > AddNodePanel > REQ-010: a code for a private-network address waits for this computer to join first; the title names a found-able network
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-7 flex-shrink-0 items-center rounded-md border border-amber-300 bg-white px-2.5 text-xs font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 class="mt-3" address="100.64.9.9:8000" > 
+  at <AddNodePanel ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="inline-flex h-7 flex-shrink-0 items-center rounded-md border border-amber-300 bg-white px-2.5 text-xs font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 class="mt-3" address="100.64.9.9:8000" > 
+  at <AddNodePanel ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/AddNodePanel.spec.ts (4 tests) 40ms
+stdout | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/settings/nodes/__tests__/NodeAccessNotice.spec.ts > NodeAccessNotice > REQ-010: a code for a private-network address waits for this computer to join first (no connect)
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="whitespace-nowrap font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 inline="" class="mt-1.5 pl-6"  ... > 
+  at <NodeAccessNotice row= {
+  key: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  nodeId: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  entryIds: [ 'remote-1' ],
+  windowAddress: 'http://100.88.1.2:8001',
+  peer: null,
+  name: 'studio',
+  isEmbedded: false
+} ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink to="/settings?section=extensions" class="whitespace-nowrap font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="node-join-first-link" > 
+  at <NodeJoinFirstNotice key=0 inline="" class="mt-1.5 pl-6"  ... > 
+  at <NodeAccessNotice row= {
+  key: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  nodeId: 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+  entryIds: [ 'remote-1' ],
+  windowAddress: 'http://100.88.1.2:8001',
+  peer: null,
+  name: 'studio',
+  isEmbedded: false
+} ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/settings/nodes/__tests__/NodeAccessNotice.spec.ts (6 tests) 41ms
+
+ Test Files  10 passed (10)
+      Tests  96 passed (96)
+   Start at  21:02:16
+   Duration  15.20s (transform 4.35s, setup 24.48s, collect 1.36s, tests 582ms, environment 1.44s, prepare 926ms)
+

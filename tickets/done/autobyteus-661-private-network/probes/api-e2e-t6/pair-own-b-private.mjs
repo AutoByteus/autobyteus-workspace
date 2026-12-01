@@ -1,0 +1,14 @@
+import fs from "node:fs";
+import { uiEntry } from "./ui.mjs";
+const [port, srv] = [Number(process.argv[2]), process.argv[3]];
+const s = JSON.parse(fs.readFileSync("/tmp/661-api/t6c/s/stack.json", "utf8"));
+const h = { authorization: `Bearer ${s.owner}`, "content-type": "application/json" };
+const bgql = async (q, v) => (await (await fetch(`${s.b.baseUrl}/graphql`, { method: "POST", headers: h, body: JSON.stringify({ query: q, variables: v }) })).json());
+const m = await uiEntry(port);
+const d1 = await m.js(`(async () => ({ nodeId: (await fetch('http://127.0.0.1:${srv}/rest/remote-access/status').then((r) => r.json())).nodeId, machine: (await fetch('http://127.0.0.1:${srv}/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: '{ privateNetwork { machine { id } } }' }) }).then((r) => r.json())).data.privateNetwork.machine.id }))()`);
+const grant = (await bgql(`mutation($n:String!,$m:String){ createPairingGrant(relation:"own", forNodeId:$n, forMachine:$m){ grant } }`, { n: d1.nodeId, m: d1.machine })).data.createPairingGrant.grant;
+const paired = await m.js(`fetch('http://127.0.0.1:${srv}/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: 'mutation($a:String!,$g:String,$n:String,$m:String){ pairWithNode(address:$a, grant:$g, nodeId:$n, machine:$m){ state peer{ name address relation account paired } } }', variables: { a: 'http://${s.b.ip}:8000', g: ${JSON.stringify(grant)}, n: ${JSON.stringify(s.b.nodeId)}, m: ${JSON.stringify(s.b.machine)} } }) }).then((r) => r.json())`);
+await m.nav("#/chat"); await m.nav("#/nodes"); await new Promise((r) => setTimeout(r, 8000));
+const row = await m.js(`[...document.querySelectorAll('[data-testid^="node-row-"]')].map((e) => ({ inPaired: !!e.closest('[data-testid="paired-list"]'), text: e.textContent.replace(/\\s+/g, ' ').trim() })).find((r) => r.text.includes('100.64.0.1:8000')) ?? null`);
+await m.js(`document.querySelector('[data-testid="paired-list-card"]')?.scrollIntoView({ block: 'start' })`); await m.shot("shots/own-node-label-private.png");
+console.log(JSON.stringify({ d1Record: paired.data?.pairWithNode ?? paired.errors, bRow: row && { inPaired: row.inPaired, text: row.text.slice(0, 220) } }, null, 1));

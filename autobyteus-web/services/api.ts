@@ -4,7 +4,9 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios';
+import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { credentialRefusalError, isCredentialRefusal, isNeedsConnectingAnswer } from '~/utils/nodeCredentialRefusal';
 import { getBrowserServerUrls } from '~/utils/browserServerConfig';
 import { addRemoteAccessAxiosAuth } from '~/utils/remoteAccess/authorizedTransport';
 
@@ -43,7 +45,17 @@ class ApiService {
 
     nextClient.interceptors.response.use(
       (response: AxiosResponse) => response,
-      (error) => Promise.reject(error),
+      (error) => {
+        // autobyteus-661 CR-T6-004/005: this desktop needs connecting to the node; never the raw 401. Only a refused
+        // credential (INVALID) is reported for the main process to check; a missing one (REQUIRED) is not.
+        const status = error?.response?.status;
+        const data = error?.response?.data;
+        if (isNeedsConnectingAnswer(status, data) && useNodeAccessStore().windowUsesOwnerCredential()) {
+          if (isCredentialRefusal(status, data)) void useNodeAccessStore().reportWindowNodeRefused();
+          return Promise.reject(Object.assign(credentialRefusalError({ statusCode: 401, result: error.response.data }), { response: error.response }));
+        }
+        return Promise.reject(error);
+      },
     );
 
     this.clientsByBaseUrl.set(baseURL, nextClient);

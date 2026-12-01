@@ -1,30 +1,29 @@
 import gql from 'graphql-tag'
-import { PeerNodeFields, RemoteCollaborationCapabilityFields } from '~/graphql/queries/remoteCollaborationQueries'
+import { PeerNodeFields } from '~/graphql/queries/remoteCollaborationQueries'
 
-export const SetRemoteCollaborationEnabled = gql`
-  mutation SetRemoteCollaborationEnabled($enabled: Boolean!) {
-    setRemoteCollaborationEnabled(enabled: $enabled) {
-      ...RemoteCollaborationCapabilityFields
-    }
-  }
-  ${RemoteCollaborationCapabilityFields}
-`
-
-/** autobyteus-437: on node A, an invite for one other node (10 minutes, single use). */
-export const CreatePeerInvite = gql`
-  mutation CreatePeerInvite {
-    createPeerInvite {
-      inviteText
+/** autobyteus-661 contract §3: on node B, a one-time grant for one pair from a node the same app controls. */
+export const CreatePairingGrant = gql`
+  mutation CreatePairingGrant($relation: String!, $forNodeId: String!, $forMachine: String, $nameForAsker: String) {
+    createPairingGrant(relation: $relation, forNodeId: $forNodeId, forMachine: $forMachine, nameForAsker: $nameForAsker) {
+      grant
       expiresAt
+      addresses
     }
   }
 `
 
-/** autobyteus-437: on node B, pairs with the node that created the invite; both then hold the peer secret. */
-export const AcceptPeerInvite = gql`
-  mutation AcceptPeerInvite($inviteText: String!, $name: String!, $nameOnInviter: String) {
-    acceptPeerInvite(inviteText: $inviteText, name: $name, nameOnInviter: $nameOnInviter) {
-      ...PeerNodeFields
+/**
+ * autobyteus-661 contract §3: on node A, Pair with the node at `address` (with B's grant: at once). `machine`: a node
+ * found on the private network, paired over it.
+ */
+export const PairWithNode = gql`
+  mutation PairWithNode($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String, $machine: String) {
+    pairWithNode(address: $address, addresses: $addresses, grant: $grant, nodeId: $nodeId, name: $name, machine: $machine) {
+      state
+      requestId
+      peer {
+        ...PeerNodeFields
+      }
     }
   }
   ${PeerNodeFields}
@@ -41,16 +40,17 @@ export const RenamePeerNode = gql`
 
 /** one-nodes-tab TR-711: the address this node uses for a peer; the pinned node must answer there. */
 export const ChangePeerAddress = gql`
-  mutation ChangePeerAddress($nodeId: String!, $baseUrl: String!) {
-    changePeerAddress(nodeId: $nodeId, baseUrl: $baseUrl) {
+  mutation ChangePeerAddress($nodeId: String!, $address: String!) {
+    changePeerAddress(nodeId: $nodeId, address: $address) {
       ...PeerNodeFields
     }
   }
   ${PeerNodeFields}
 `
 
-export const RemovePeerNode = gql`
-  mutation RemovePeerNode($nodeId: String!) {
-    removePeerNode(nodeId: $nodeId)
+/** autobyteus-661 contract §2: Unpair; the other node is told when it can be reached. */
+export const UnpairPeerNode = gql`
+  mutation UnpairPeerNode($nodeId: String!) {
+    unpairPeerNode(nodeId: $nodeId)
   }
 `

@@ -23,6 +23,19 @@ afterEach(async () => {
 });
 
 describe("NodeIdentityService", () => {
+  it("autobyteus-661 REQ-022: getCreatedAt gives the stored creation time, null without one or while held back", async () => {
+    const dir = await makeTempDir();
+    const service = new NodeIdentityService({ getAppDataDir: () => dir });
+    await expect(service.getCreatedAt()).resolves.toBeNull();
+    await service.getNodeId();
+    const stored = JSON.parse(await fs.readFile(service.getFilePath(), "utf8")) as { createdAt: string };
+    await expect(service.getCreatedAt()).resolves.toBe(stored.createdAt);
+    await fs.writeFile(service.getFilePath(), JSON.stringify({ nodeId: `srv_${"a".repeat(32)}` }));
+    await expect(service.getCreatedAt()).resolves.toBeNull();
+    configureNodeIdentityCapability(false);
+    await expect(service.getCreatedAt()).resolves.toBeNull();
+  });
+
   it("creates the node ID once in remote-access/node-identity.json and keeps it", async () => {
     const appDataDir = await makeTempDir();
     const service = new NodeIdentityService({ getAppDataDir: () => appDataDir });

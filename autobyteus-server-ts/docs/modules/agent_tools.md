@@ -251,9 +251,10 @@ a sender whose member context can list (a run that can delegate).
   process's `RunningAgentsListing` answers (bound by the collaboration composition); with `node`, the peer's
   listing through `PeerDiscoveryChannel.listRunningAgents` (`/rest/remote/running-agents`), read strictly and
   filtered here by the same rule.
-- With `node`, the tools need this node's remote collaboration switch on: with it off the agent gets
-  "Remote collaboration is turned off on this node, so nothing was sent to another
-  node." A refusal from or about a peer has the same text as for `delegate_task`
+- With `node`, the tools need remote collaboration composed on the host (autobyteus-661 removed
+  the switch: a node collaborates exactly with the nodes it is paired with). A host that composes
+  none, the standalone application host, answers "Remote collaboration is turned off on this
+  node, so nothing was sent to another node." A refusal from or about a peer has the same text as for `delegate_task`
   (REQ-109 of 191). On AutoByteus a refusal is the tool's error; over Agent Tools MCP it
   is an error result with that text. Nothing is stored or cached; nothing is written.
 

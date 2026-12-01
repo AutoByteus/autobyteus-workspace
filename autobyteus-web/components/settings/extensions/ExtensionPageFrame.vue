@@ -41,9 +41,15 @@ const sized = ref(false);
 const src = computed(() => `${deriveNodeEndpoints(windowNode.nodeBaseUrl).rest}/extensions/${encodeURIComponent(props.extensionId)}/ui/index.html`);
 
 const bridge = connectExtensionPage({
+  extensionId: props.extensionId,
   frame: () => frame.value,
   call: (action, input) => store.callAction(props.extensionId, action, input),
   resize: (next) => { height.value = next; sized.value = true; },
+  // Contract §5 `openUrl` (autobyteus-661): the desktop's main process opens it; a browser window opens a new tab.
+  openUrl: (url) => {
+    if (window.electronAPI?.openExtensionPageUrl) void window.electronAPI.openExtensionPageUrl(props.extensionId, url);
+    else window.open(url, '_blank', 'noopener');
+  },
 });
 const onLoad = () => bridge.pageLoaded(String(resolvedLocale.value ?? 'en'));
 onBeforeUnmount(() => bridge.dispose());

@@ -60,11 +60,20 @@ describe('nodeUpdateClient (C1)', () => {
     server = http.createServer(() => { /* never answers */ });
     await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', () => resolve()));
     const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const client = createNodeUpdateClient({ timeoutMs: 200, credentialFor: noCredential });
+    const client = createNodeUpdateClient({ fetch: (url, init) => fetch(url, init), timeoutMs: 200, credentialFor: noCredential });
     const started = Date.now();
     expect(await client.getStatus(baseUrl, '1.6.0')).toBeNull();
     expect((await client.requestUpdate(baseUrl, '1.6.0')).kind).toBe('not-delivered');
     expect(Date.now() - started).toBeLessThan(5_000);
     server.closeAllConnections();
+  });
+
+  it('autobyteus-661 CR-T6-004: a 401 NODE_CREDENTIAL_INVALID to the status read is reported to node access; nothing else is', async () => {
+    const onCredentialRefused = vi.fn();
+    const answers: Array<[number, unknown]> = [[401, { code: 'NODE_CREDENTIAL_INVALID', message: 'x' }], [401, { code: 'NODE_CREDENTIAL_REQUIRED' }], [503, { code: 'NODE_CREDENTIAL_INVALID' }], [200, STATUS]];
+    for (const [status, body] of answers) {
+      await createNodeUpdateClient({ fetch: () => respond(status, body), credentialFor: () => 'own_x', onCredentialRefused }).getStatus('http://node.test', '1.6.0');
+    }
+    expect(onCredentialRefused.mock.calls).toEqual([['http://node.test']]);
   });
 });

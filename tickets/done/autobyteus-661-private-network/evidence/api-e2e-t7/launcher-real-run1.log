@@ -1,0 +1,38 @@
+env: LAN 192.168.2.158; Tailscale 100.127.30.107; founders before:
+autobyteus-server-0 1854bd0dec80 Up 7 days
+autobyteus-server-1 984071a435df Up 7 days
+autobyteus-server-2 2df6e6dbfe61 Up 7 days
+PASS L-01 new-container (none Tailscale ): exit 0, prints an access code carrying 127.0.0.1:<port>
+     rc=0 13s address=127.0.0.1:8004; stdout: Next step: paste an access code (autobyteus-docker access-code) in AutoByteus: Manage Nodes > Add node > Access code.|Access code for autobyteus-server-3: abps_…|Valid once, until 2026-11-30T09:28:42.852Z. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to 127.0.0.1:8004.|Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.|
+PASS L-01 the code's address reaches the node: exchange over 127.0.0.1:8004 → 201
+     http 201
+PASS L-01 the 'this computer only' note
+     Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.
+PASS L-02 access-code --name: a new code, same address
+     rc=0 address=127.0.0.1:8004 stdout lines: 4 :: |Access code for autobyteus-server-3: abps_…|Valid once, until 2026-11-30T09:28:43.661Z. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to 127.0.0.1:8004.|Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.|
+PASS L-02 used code refused by the node (401); the new one 201 once, then 401
+     401 201 401
+PASS L-03 setup-code: fails, pointing to access-code
+     rc=1: error: setup-code is now access-code: autobyteus-docker access-code --name <node>|
+PASS L-04 the PowerShell launcher's client JS in the real node: a valid code; exchange 201
+     rc=0 address=127.0.0.1:8004 exchange=201
+PASS L-05 new-container (none Tailscale --allow-local-network): exit 0, prints an access code carrying 192.168.2.158:<port>
+     rc=0 13s address=192.168.2.158:8004; stdout: Next step: paste an access code (autobyteus-docker access-code) in AutoByteus: Manage Nodes > Add node > Access code.|Access code for autobyteus-server-3: abps_…|Valid once, until 2026-11-30T09:28:58.110Z. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to 192.168.2.158:8004.|
+PASS L-05 the code's address reaches the node: exchange over 192.168.2.158:8004 → 201
+     http 201
+PASS L-05 no 'this computer only' note
+PASS L-06 new-container (real Tailscale ): exit 0, prints an access code carrying 100.127.30.107:<port>
+     rc=0 15s address=100.127.30.107:8004; stdout: Next step: paste an access code (autobyteus-docker access-code) in AutoByteus: Manage Nodes > Add node > Access code.|Access code for autobyteus-server-3: abps_…|Valid once, until 2026-11-30T09:29:14.485Z. Paste it in AutoByteus: Manage Nodes > Add node > Access code. It connects to 100.127.30.107:8004.|
+PASS L-06 the code's address reaches the node: exchange over 100.127.30.107:8004 → 201
+     http 201
+PASS L-07 an older node: fails with 'update it'
+     rc=1 16s: [AutoByteus Docker] Waiting for autobyteus-server-3 to start (up to 90 seconds)...|[AutoByteus Docker] Still waiting for autobyteus-server-3 to start (11 s)...|error: autobyteus-server-3 runs a server older than access codes: update it (autobyteus-docker update --name autobyteus-server-3), then try again.|
+FAIL L-07 no 90 s wait (no 'Still waiting' line)
+     total 16s including the container start
+PASS L-07 the PowerShell client against the older node: exit 3
+     rc=3 'the node does not know access codes'; the older node answers access-code with: {"error":"UNKNOWN_REQUEST"}
+PASS L-08 the founder's nodes untouched (same containers, still up)
+     autobyteus-server-0 1854bd0dec80 Up 7 days|autobyteus-server-1 984071a435df Up 7 days|autobyteus-server-2 2df6e6dbfe61 Up 7 days|
+PASS L-08 nothing of autobyteus-server-3 left
+PASS L-08 the shim refused nothing the launcher asked
+SUMMARY 17/18 pass

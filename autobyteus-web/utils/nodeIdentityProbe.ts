@@ -11,7 +11,8 @@ import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints'
  * something that answers but refuses this window's request, which the window cannot read, so it cannot say why (a
  * browser window, autobyteus-435 REQ-003, DEC-019).
  */
-export type NodeTransportReason = 'refused' | 'timeout' | 'not_found' | 'unreachable'
+/** `possiblyBlocked` and `offline`: a peer on the private network (autobyteus-661 REQ-017), as the node classified it. */
+export type NodeTransportReason = 'refused' | 'timeout' | 'not_found' | 'unreachable' | 'possiblyBlocked' | 'offline'
 export type NodeProbeCause = NodeTransportReason | 'not_autobyteus' | 'identity_pending' | 'network_refused' | 'host_refused' | 'window_refused'
 
 export type NodeIdentityProbeResult =

@@ -1,6 +1,8 @@
 import { computed, readonly, ref, shallowRef } from 'vue';
 import RFB from '@novnc/novnc';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
+import { useNodeAccessStore } from '~/stores/nodeAccessStore';
+import { isCredentialRefusalClose } from '~/utils/nodeCredentialRefusal';
 import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { redactRemoteAccessWebSocketUrl } from '~/utils/remoteAccess/websocketAuth';
 import {
@@ -123,7 +125,11 @@ export function useVncSession() {
       rfb.value = null;
       remoteClipboardText.value = null;
       connectionStatus.value = 'disconnected';
-      streamEnd.value = viewerStateForClose(lastClose ?? { code: 0, reason: '' });
+      streamEnd.value = viewerStateForClose(lastClose ?? { code: 0, reason: '' },
+        { desktopOwnerWindow: useNodeAccessStore().windowUsesOwnerCredential() });
+      // autobyteus-661 CR-T6-004: this desktop's credential was revoked: the main process checks it and forgets it,
+      // the same rule as a refused HTTP request (a phone has its own; nothing is reported there).
+      if (lastClose && isCredentialRefusalClose(lastClose)) void useNodeAccessStore().reportWindowNodeRefused();
       console.info('[vncSession] stream ended', { code: lastClose?.code ?? null, state: streamEnd.value.state });
     });
   };

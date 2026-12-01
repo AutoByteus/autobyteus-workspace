@@ -1,0 +1,11 @@
+VET-OK
+GOFMT-DONE
+?   	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	[no test files]
+?   	github.com/AutoByteus/autobyteus-network/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-network/internal/control	0.439s
+ok  	github.com/AutoByteus/autobyteus-network/internal/handover	0.769s
+ok  	github.com/AutoByteus/autobyteus-network/internal/membership	0.505s
+ok  	github.com/AutoByteus/autobyteus-network/internal/program	21.773s
+ok  	github.com/AutoByteus/autobyteus-network/internal/relay	1.437s
+?   	github.com/AutoByteus/autobyteus-network/tools/notices	[no test files]
+TEST-EXIT 0

@@ -294,9 +294,9 @@ describe.runIf(ENABLED)("who wrote each message, on built nodes (autobyteus-677)
 
   it("MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading", async () => {
     await beta.start();
-    for (const node of [alpha, beta]) await node.gql("mutation { setRemoteCollaborationEnabled(enabled: true) { enabled } }");
-    const paired = await pairNodes({ inviter: (query, variables) => beta.gql(query, variables), accepter: (query, variables) => alpha.gql(query, variables),
-      inviterName: "beta", accepterName: "alpha" });
+    // autobyteus-661: own nodes pair with one grant (beta grants, alpha pairs); no collaboration switch, no invite.
+    const paired = await pairNodes({ granter: { gql: (query, variables) => beta.gql(query, variables), address: beta.url },
+      asker: { gql: (query, variables) => alpha.gql(query, variables), address: alpha.url }, granterName: "beta", askerName: "alpha" });
     const betaNodeId = paired.nodeId as string;
     const suffix = randomUUID().slice(0, 6);
     const agentName = `MS Beta Agent ${suffix}`;

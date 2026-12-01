@@ -49,6 +49,7 @@ import { DelegatedCopyOwnFileCompleteV1AppDataMigration } from "./migrations/del
 import { RemoveSkillImprovementDataMigration } from "./migrations/remove-skill-improvement-data/remove-skill-improvement-data-migration.js";
 import { NodeIdentityFileNameMigration } from "./migrations/node-identity-file-name/node-identity-file-name-migration.js";
 import { MemorySyncSourceIdNamesMigration } from "./migrations/memory-sync-source-id-names/memory-sync-source-id-names-migration.js";
+import { PeersToNodeKeysMigration } from "./migrations/peers-to-node-keys/peers-to-node-keys-migration.js";
 import { MessageSenderMarksMigration } from "./migrations/message-sender-marks/message-sender-marks-app-data-migration.js";
 
 /**
@@ -192,6 +193,10 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // messages name their node, once; appended after every released migration, after the four that read a run's first
     // user trace (its prerequisites; every other predecessor is classified in its predecessors file).
     new MessageSenderMarksMigration(appDataDir, memoryDir),
+    // autobyteus-661 (D-2…D-4): pairings move to node keys: peers.json drops its shared secrets (baseUrl → address,
+    // role → sandbox) and .env loses ENABLE_REMOTE_COLLABORATION. Reads only its own files; no other migration touches
+    // them (677's reads only run traces under memory/), so it is appended after 677's, released in v1.5.15-beta.5.
+    new PeersToNodeKeysMigration(appDataDir),
   ];
 };
 

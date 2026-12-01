@@ -1,0 +1,30 @@
+ M internal/program/program_test.go
+?? cmd/autobyteus-network/main_test.go
+?? internal/e2enet/
+VET-OK
+gofmt: []
+ok  	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	14.228s
+?   	github.com/AutoByteus/autobyteus-network/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-network/internal/control	1.575s
+ok  	github.com/AutoByteus/autobyteus-network/internal/e2enet	1.890s
+ok  	github.com/AutoByteus/autobyteus-network/internal/handover	0.898s
+ok  	github.com/AutoByteus/autobyteus-network/internal/membership	1.307s
+ok  	github.com/AutoByteus/autobyteus-network/internal/program	22.735s
+ok  	github.com/AutoByteus/autobyteus-network/internal/relay	2.437s
+?   	github.com/AutoByteus/autobyteus-network/tools/notices	[no test files]
+TEST-EXIT 0
+ok  	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	14.853s
+?   	github.com/AutoByteus/autobyteus-network/internal/callersocket	[no test files]
+ok  	github.com/AutoByteus/autobyteus-network/internal/control	1.797s
+ok  	github.com/AutoByteus/autobyteus-network/internal/e2enet	3.061s
+ok  	github.com/AutoByteus/autobyteus-network/internal/handover	2.149s
+ok  	github.com/AutoByteus/autobyteus-network/internal/membership	2.604s
+ok  	github.com/AutoByteus/autobyteus-network/internal/program	22.753s
+ok  	github.com/AutoByteus/autobyteus-network/internal/relay	2.368s
+RACE-EXIT 0
+darwin/arm64 tagged:1 logtail-host-matches:0
+darwin/amd64 tagged:1 logtail-host-matches:1
+linux/amd64 tagged:1 logtail-host-matches:1
+linux/arm64 tagged:1 logtail-host-matches:0
+windows/amd64 tagged:1 logtail-host-matches:1
+notices exit 0 lines     2395 tailscale 9

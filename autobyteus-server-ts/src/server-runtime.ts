@@ -197,7 +197,7 @@ async function initializeConfiguredServer(options: ServerOptions, shutdown: Serv
   let extensions!: Awaited<ReturnType<typeof buildStudioServer>>["extensions"];
   try {
     shutdown.checkpoint();
-    const studioServer = await buildStudioServer({ appConfig: config, loggingConfig,
+    const studioServer = await buildStudioServer({ appConfig: config, loggingConfig, listen: { host: options.host, port: options.port },
       onCleanupOwnershipTransferred: close => {
         shutdown.setCleanup(close);
         prismaInitializationStarted = false;

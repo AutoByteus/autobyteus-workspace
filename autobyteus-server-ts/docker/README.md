@@ -47,14 +47,21 @@ Then use direct local commands. `new-container` checks/pulls the image and creat
 autobyteus-docker new-container
 ```
 
-`new-container` prints the new node's **setup code** when the node is ready. Every request to a node needs a key
-([Node Access Model](../docs/design/node_access_model.md)): in the desktop app, open **Nodes**, add the node by its
-Backend URL and enter the code to connect it. The code works once, for 30 minutes; it is never written to a file or a
-log. For another code later (a second desktop, a reinstalled app), run on the node's computer:
+`new-container` prints the new node's **access code** when the node is ready. Every request to a node needs a key
+([Node Access Model](../docs/design/node_access_model.md)): in the desktop app, open **Manage Nodes → Add node**
+and paste the code in **Access code**; it carries the node and its address, so the one paste adds and connects it. The code works once,
+for 30 minutes; it is never written to a file or a log. For another code later (a second desktop, a reinstalled app),
+run on the node's computer:
 
 ```bash
-autobyteus-docker setup-code --name autobyteus-server-0
+autobyteus-docker access-code --name autobyteus-server-0
 ```
+
+The address in the code is where another computer reaches the node: this computer's Tailscale address when Tailscale
+runs here, else its local-network address with `--allow-local-network`, else `127.0.0.1` (the launcher then says only
+AutoByteus on this computer can use it). A node that joined a private network itself puts its own private address in.
+`access-code` replaces `setup-code`; an older launcher asking a newer node for a `setup-code` gets "unknown
+command", and a newer launcher asks an older node to update first (`autobyteus-docker update --name <node>`).
 
 The first node uses `autobyteus-server-0` as its friendly name and prefers Backend port `8001` when available. If the port is busy, the launcher retries with fresh ports. Repeated `new-container` calls create `autobyteus-server-1`, `autobyteus-server-2`, and so on.
 
@@ -70,12 +77,11 @@ or a cloud VM; View only is the default and the node enforces it. The node's
 VNC (container port 5900), websockify (6080) and Chrome DevTools (9223) ports
 are not published, so a VNC app or `chrome://inspect` does not reach a node
 from outside it. Nodes created by an earlier launcher keep their old port
-publishing until you run `autobyteus-docker setup-code`, `upgrade --all` (or
+publishing until you run `autobyteus-docker access-code`, `upgrade --all` (or
 `autobyteus-docker workspace apply`); the launcher then recreates each node
 once, keeping its Backend port and its named volumes.
 
-Use the printed Backend URL in **Nodes -> Manage Nodes -> Add Remote Node** and
-connect it with the setup code. From another device, reach the node over
+Paste the printed access code in **Manage Nodes → Add node → Access code**. From another device, reach the node over
 Tailscale (its Tailscale address), or create it with `--allow-local-network`;
 do not expose the backend directly to the public internet. Phone pairing issues
 separate `mra_...` phone credentials,
@@ -301,7 +307,7 @@ docker run -d \
   autobyteus/autobyteus-server:latest
 ```
 
-This direct command is intentionally not the primary no-clone path because it has fixed ports and no multi-node state management. It publishes the port on every address; use `-p 127.0.0.1:8001:8000` to keep the node on this computer. Get a setup code with `docker exec autobyteus-server node /opt/autobyteus/server-package/dist/node-access-cli.js setup-code --data-dir /home/autobyteus/data`.
+This direct command is intentionally not the primary no-clone path because it has fixed ports and no multi-node state management. It publishes the port on every address; use `-p 127.0.0.1:8001:8000` to keep the node on this computer. Get an access code with `docker exec autobyteus-server node /opt/autobyteus/server-package/dist/node-access-cli.js access-code --data-dir /home/autobyteus/data --address <host>:<port>`, where `<host>:<port>` is the address another computer reaches the published port at (`127.0.0.1:8001` for this computer only): inside a container the node has no address of its own.
 
 ## Compaction Runtime Settings
 
@@ -424,8 +430,8 @@ survive container recreation.
 Public launcher commands for no-clone users:
 
 - `autobyteus-docker install`: Install or replace the local launcher without touching Docker containers, volumes, or state.
-- `autobyteus-docker new-container [--allow-local-network]`: Check/pull the configured image, create the next indexed managed Docker node (`autobyteus-server-0`, `autobyteus-server-1`, ...) published on this computer and its Tailscale address (every address with `--allow-local-network`), and print its setup code.
-- `autobyteus-docker setup-code [--name <node>]`: Print a one-time setup code (30 minutes) for the desktop app to connect to a node. It first checks the node's image (Docker shows the download progress when a newer image is pulled) and brings the container up to date: it starts a stopped node, and it recreates the container, keeping its volumes and port, when the image or the launcher configuration changed (a node made by an older launcher included). Each step is announced on standard error, and while the node is still starting it says so, then repeats with the elapsed time every 10 seconds, for up to 90 seconds. Standard output holds only the code lines. One request to the node's control socket gives up after 5 seconds, and the wait goes on with the next one. `new-container` shows the same waiting message before its code.
+- `autobyteus-docker new-container [--allow-local-network]`: Check/pull the configured image, create the next indexed managed Docker node (`autobyteus-server-0`, `autobyteus-server-1`, ...) published on this computer and its Tailscale address (every address with `--allow-local-network`), and print its access code.
+- `autobyteus-docker access-code [--name <node>]`: Print a one-time access code (30 minutes) for the desktop app to add and connect a node (formerly `setup-code`). It first checks the node's image (Docker shows the download progress when a newer image is pulled) and brings the container up to date: it starts a stopped node, and it recreates the container, keeping its volumes and port, when the image or the launcher configuration changed (a node made by an older launcher included). Each step is announced on standard error, and while the node is still starting it says so, then repeats with the elapsed time every 10 seconds, for up to 90 seconds. Standard output holds only the code lines. A node whose server predates access codes is not waited for: update it first. One request to the node's control socket gives up after 5 seconds, and the wait goes on with the next one. `new-container` shows the same waiting message before its code.
 - `autobyteus-docker upgrade --all`: Recreate all managed containers with each node's saved image ref while keeping named volumes; pass `--tag` or `--image` only when intentionally retargeting every node.
 - `autobyteus-docker destroy --all`: Remove all managed containers and unused old images while keeping named volumes.
 - `autobyteus-docker destroy --name <node>`: Remove one uniquely proven managed server container and its launcher state while keeping named volumes and host workspaces; stale state is explicitly forgotten.

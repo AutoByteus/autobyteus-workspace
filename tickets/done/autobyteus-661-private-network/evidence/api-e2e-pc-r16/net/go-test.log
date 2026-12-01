@@ -1,0 +1,72 @@
+=== RUN   TestABuildWithLogUploadRefusesToStart
+--- PASS: TestABuildWithLogUploadRefusesToStart (5.04s)
+=== RUN   TestABuildWithThePeerAPIServerRefusesToStart
+--- PASS: TestABuildWithThePeerAPIServerRefusesToStart (10.08s)
+=== RUN   TestFlagsAndExitCodes
+--- PASS: TestFlagsAndExitCodes (5.60s)
+=== RUN   TestReleaseBuildHasNoLogUpload
+--- PASS: TestReleaseBuildHasNoLogUpload (0.32s)
+=== RUN   TestTheProcessAgainstTheTestNetwork
+    main_test.go:289: DERP httpsrv listener: 127.0.0.1:53077
+--- PASS: TestTheProcessAgainstTheTestNetwork (16.93s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-network/cmd/autobyteus-network	38.531s
+=== RUN   TestRepliesRefusalsAndBadLines
+--- PASS: TestRepliesRefusalsAndBadLines (0.00s)
+=== RUN   TestASlowActionDoesNotHoldUpOthers
+--- PASS: TestASlowActionDoesNotHoldUpOthers (0.00s)
+=== RUN   TestEventsAreWholeLines
+--- PASS: TestEventsAreWholeLines (0.00s)
+=== RUN   TestAFaultInOneActionIsItsFailureOnly
+--- PASS: TestAFaultInOneActionIsItsFailureOnly (0.00s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-network/internal/control	1.178s
+=== RUN   TestPreamble
+--- PASS: TestPreamble (0.00s)
+=== RUN   TestAConnectionReachesTheNodeWithItsCaller
+--- PASS: TestAConnectionReachesTheNodeWithItsCaller (0.00s)
+=== RUN   TestAnUnknownCallerNeverReachesTheNode
+--- PASS: TestAnUnknownCallerNeverReachesTheNode (0.00s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-network/internal/handover	0.886s
+=== RUN   TestMachinesFrom
+--- PASS: TestMachinesFrom (0.00s)
+=== RUN   TestSharedInNeedsAnotherTailnetsName
+--- PASS: TestSharedInNeedsAnotherTailnetsName (0.00s)
+=== RUN   TestStateOf
+--- PASS: TestStateOf (0.00s)
+=== RUN   TestMemory
+--- PASS: TestMemory (0.00s)
+=== RUN   TestValidAuthKey
+--- PASS: TestValidAuthKey (0.00s)
+=== RUN   TestIsMember
+--- PASS: TestIsMember (0.00s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-network/internal/membership	1.621s
+=== RUN   TestSignInMachinesRelayAndHandOver
+    program_test.go:304: DERP httpsrv listener: 127.0.0.1:52957
+--- PASS: TestSignInMachinesRelayAndHandOver (14.17s)
+=== RUN   TestJoinActionsRefusedWhileReconnecting
+    program_test.go:453: DERP httpsrv listener: 127.0.0.1:53049
+--- PASS: TestJoinActionsRefusedWhileReconnecting (25.22s)
+=== RUN   TestAuthKeyApprovalAndExpiry
+    program_test.go:516: DERP httpsrv listener: 127.0.0.1:53141
+--- PASS: TestAuthKeyApprovalAndExpiry (7.80s)
+=== RUN   TestSignInByLinkAfterARefusedKey
+    program_test.go:555: DERP httpsrv listener: 127.0.0.1:53163
+--- PASS: TestSignInByLinkAfterARefusedKey (36.64s)
+=== RUN   TestAuthKeyAfterLeave
+    program_test.go:581: DERP httpsrv listener: 127.0.0.1:53232
+--- PASS: TestAuthKeyAfterLeave (9.18s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-network/internal/program	94.893s
+=== RUN   TestCredentialAndTargets
+--- PASS: TestCredentialAndTargets (0.02s)
+=== RUN   TestConnectTunnelsBothWays
+--- PASS: TestConnectTunnelsBothWays (0.01s)
+=== RUN   TestAbsoluteFormForwardsWithoutTheCredential
+--- PASS: TestAbsoluteFormForwardsWithoutTheCredential (0.01s)
+=== RUN   TestEachStartHasItsOwnCredentialAndCloseEndsTunnels
+--- PASS: TestEachStartHasItsOwnCredentialAndCloseEndsTunnels (0.00s)
+PASS
+ok  	github.com/AutoByteus/autobyteus-network/internal/relay	2.306s

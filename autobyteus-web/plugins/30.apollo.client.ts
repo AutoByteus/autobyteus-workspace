@@ -1,9 +1,11 @@
-import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, type NormalizedCacheObject } from '@apollo/client/core';
+import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, Observable, type NormalizedCacheObject } from '@apollo/client/core';
 import { onError } from '@apollo/client/link/error';
+import { useNodeAccessStore } from '~/stores/nodeAccessStore';
 import { useUiErrorStore } from '~/stores/uiErrorStore';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import { getRemoteAccessAuthHeaders } from '~/utils/remoteAccess/authorizedTransport';
 import { resolveCurrentGraphqlHttpEndpoint } from '~/utils/remoteAccess/mobileSessionBootstrap';
+import { credentialRefusalError, isNetworkCredentialRefusal, isNetworkNeedsConnecting } from '~/utils/nodeCredentialRefusal';
 
 export const BOUND_APOLLO_CLIENT_KEY = '__boundApolloClient';
 
@@ -41,10 +43,26 @@ export function buildBoundApolloClient(
       });
     }
 
+    if (networkError && isNetworkNeedsConnecting(networkError) && useNodeAccessStore().windowUsesOwnerCredential()) {
+      // autobyteus-661 CR-T6-004/005: this desktop needs connecting to the node; never the raw 401. A refused credential
+      // is reported (the main process checks it); a missing one (REQUIRED) has nothing to check.
+      if (isNetworkCredentialRefusal(networkError)) void useNodeAccessStore().reportWindowNodeRefused();
+      return;
+    }
     if (networkError) {
       uiErrorStore.push(networkError, 'apollo');
     }
   });
+  /** A refused credential reaches the callers with the approved Needs-connecting text, never "…status code 401". */
+  const credentialRefusalLink = new ApolloLink((operation, forward) => new Observable((observer) => {
+    const subscription = forward(operation).subscribe({
+      next: (value) => observer.next(value),
+      error: (error) => observer.error(isNetworkNeedsConnecting(error) && useNodeAccessStore().windowUsesOwnerCredential()
+        ? credentialRefusalError(error) : error),
+      complete: () => observer.complete(),
+    });
+    return () => subscription.unsubscribe();
+  }));
 
   const httpLink = new HttpLink({
     uri: () => resolveGraphqlHttpEndpoint(),
@@ -62,7 +80,7 @@ export function buildBoundApolloClient(
   });
 
   return new ApolloClient({
-    link: ApolloLink.from([errorLink, authLink, httpLink]),
+    link: ApolloLink.from([credentialRefusalLink, errorLink, authLink, httpLink]),
     cache: new InMemoryCache(),
     devtools: {
       enabled: process.env.NODE_ENV !== 'production',

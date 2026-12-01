@@ -1,10 +1,11 @@
 import * as os from 'os'
 import type { NodeEntry } from '../nodeRegistryTypes'
-import type { NodeAccessActionResult, NodeAccessStates } from '../../shared/nodeAccessTypes'
+import type { NodeAccessActionResult, NodeAccessStates, NodeUnreachableReason } from '../../shared/nodeAccessTypes'
 import type { NodeCredentialAttacher } from './nodeCredentialAttacher'
 import type { NodeCredentialStore } from './nodeCredentialStore'
 
-const REQUEST_TIMEOUT_MS = 15_000
+/** As long as a window waits for a node (`cause.timeout` says "within 20 seconds"). */
+const REQUEST_TIMEOUT_MS = 20_000
 
 export type NodeAccessFetch = (url: string, init: {
   method: string
@@ -26,6 +27,19 @@ const loopbackAliases = (baseUrl: string): string[] => {
   }
 }
 
+/** The plain-words cause of a request that reached no node (Chromium's `net::ERR_…`, or the request's own timeout). */
+export const unreachableReasonOf = (error: unknown): NodeUnreachableReason => {
+  const text = `${(error as { name?: unknown } | null)?.name ?? ''} ${error instanceof Error ? error.message : String(error)}`
+  if (/TimeoutError|TIMED_OUT/.test(text)) return 'timeout'
+  if (/CONNECTION_REFUSED|ECONNREFUSED/.test(text)) return 'refused'
+  if (/NAME_NOT_RESOLVED|ENOTFOUND/.test(text)) return 'not_found'
+  return 'unreachable'
+}
+
+const unreachable = (error: unknown): NodeAccessActionResult => ({
+  ok: false, code: 'NODE_UNREACHABLE', message: error instanceof Error ? error.message : String(error), reason: unreachableReasonOf(error),
+})
+
 const refusalOf = (answer: unknown, status: number): { code: string; message: string } => {
   const body = answer as { code?: unknown; message?: unknown } | null
   return {
@@ -41,14 +55,21 @@ const refusalOf = (answer: unknown, status: number): { code: string; message: st
  * which credential, revokes this desktop's credential on Disconnect and when a node is removed, and answers the
  * windows' states. No credential crosses to a window.
  */
+/** The node's answer to a credential it does not accept (401): the credential was revoked there, or never was its. */
+export const CREDENTIAL_INVALID_CODE = 'NODE_CREDENTIAL_INVALID'
+
 export class NodeConnectService {
+  /** One owner check per entry at a time (CR-T6-004). */
+  private readonly checking = new Map<string, Promise<void>>()
+
   constructor(private readonly dependencies: Readonly<{
     store: NodeCredentialStore
     attacher: NodeCredentialAttacher
     nodes(): readonly NodeEntry[]
     /** The embedded node's base URL and this run's launch credential (null until the node is started). */
     embedded(): Readonly<{ baseUrl: string; credential: string | null }>
-    fetch?: NodeAccessFetch
+    /** The main process's node requests (`nodeRequestFetch`): the private-network route, like the windows (CR-T6-002). */
+    fetch: NodeAccessFetch
     desktopName?: string
     onChange?(states: NodeAccessStates): void
   }>) {}
@@ -85,6 +106,53 @@ export class NodeConnectService {
     this.dependencies.onChange?.(this.states())
   }
 
+  /**
+   * autobyteus-661 CR-T6-004: a window (or the node update client) saw this desktop's credential refused by the node.
+   * The service checks it itself with an owner request (`GET /rest/node-access/owner-credentials`) and forgets the
+   * credential only when the node answers 401 `NODE_CREDENTIAL_INVALID` (revoked there, for example by another
+   * desktop in Controlled by). A timeout, a refused connection, a 5xx or any other answer keeps it. The entry then
+   * needs connecting, and every window follows (`onChange`).
+   */
+  async checkCredential(entryId: string): Promise<NodeAccessStates> {
+    const node = this.remoteNode(entryId)
+    const stored = this.dependencies.store.get(entryId)
+    if (!node || !stored) return this.states()
+    let check = this.checking.get(entryId)
+    if (!check) {
+      check = this.refusedByNode(node.baseUrl, stored.credential).then((refused) => {
+        // A credential connected again meanwhile is a different one: only the credential that was checked is forgotten.
+        if (!refused || this.dependencies.store.get(entryId)?.credentialId !== stored.credentialId) return
+        this.dependencies.store.delete(entryId)
+        this.refresh()
+      }).finally(() => this.checking.delete(entryId))
+      this.checking.set(entryId, check)
+    }
+    await check
+    return this.states()
+  }
+
+  /** The same check for the remote entry at a base URL (the node update client knows the URL). */
+  async checkCredentialAt(baseUrl: string): Promise<void> {
+    const trimmed = trimBaseUrl(baseUrl)
+    const entry = this.dependencies.nodes().find((node) => node.nodeType === 'remote' && trimBaseUrl(node.baseUrl) === trimmed)
+    if (entry) await this.checkCredential(entry.id)
+  }
+
+  private async refusedByNode(baseUrl: string, credential: string): Promise<boolean> {
+    try {
+      const response = await this.fetch(`${trimBaseUrl(baseUrl)}/rest/node-access/owner-credentials`, {
+        method: 'GET',
+        headers: { authorization: `Bearer ${credential}` },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      })
+      if (response.status !== 401) return false
+      const answer = await response.json().catch(() => null) as { code?: unknown } | null
+      return answer?.code === CREDENTIAL_INVALID_CODE
+    } catch {
+      return false
+    }
+  }
+
   /** Exchanges a setup code read on the node's computer for this desktop's owner credential (DS-003). */
   async connect(entryId: string, setupCode: string): Promise<NodeAccessActionResult> {
     const node = this.remoteNode(entryId)
@@ -102,7 +170,7 @@ export class NodeConnectService {
       }
       this.dependencies.store.set(entryId, { credentialId: answer.credentialId, credential: answer.credential })
     } catch (error) {
-      return { ok: false, code: 'NODE_UNREACHABLE', message: error instanceof Error ? error.message : String(error) }
+      return unreachable(error)
     }
     this.refresh()
     return { ok: true, states: this.states() }
@@ -141,7 +209,7 @@ export class NodeConnectService {
       if (response.status === 204 || response.status === 404 || response.status === 401) return null
       return { ok: false, ...refusalOf(await response.json().catch(() => null), response.status) }
     } catch (error) {
-      return { ok: false, code: 'NODE_UNREACHABLE', message: error instanceof Error ? error.message : String(error) }
+      return unreachable(error)
     }
   }
 
@@ -150,6 +218,6 @@ export class NodeConnectService {
   }
 
   private fetch(url: string, init: Parameters<NodeAccessFetch>[1]) {
-    return (this.dependencies.fetch ?? ((target, options) => fetch(target, options)))(url, init)
+    return this.dependencies.fetch(url, init)
   }
 }

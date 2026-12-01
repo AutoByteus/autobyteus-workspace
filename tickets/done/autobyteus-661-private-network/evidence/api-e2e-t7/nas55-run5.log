@@ -1,0 +1,22 @@
+env: LAN 192.168.2.158; this computer's Tailscale 100.127.30.107
+PASS N-01 --host 127.0.0.1: GET address → {address: null}
+PASS N-02 --host 127.0.0.1: POST → 409 NODE_NO_REACHABLE_ADDRESS :: {"status":409,"body":{"code":"NODE_NO_REACHABLE_ADDRESS","message":"This node has no address another computer can reach: join the private network, or allow this local network."}}
+PASS N-03 no credential → 401 (GET and POST); a credential the node never issued → 401 :: [401,401,401]
+PASS N-04 a phone credential → 403 (GET and POST) :: [201,201,403,403]
+PASS N-05 socket: setup-code (an older launcher) → {"error":"UNKNOWN_REQUEST"} :: {"error":"UNKNOWN_REQUEST"}
+PASS N-06 socket: access-code → {nodeId, address: null, setupCode, expiresAt} :: {"nodeId":"srv_g01I9aEuz3TSoJ7RAF3MYt68Vk1Cebxo","address":null,"setupCode":"<masked>","expiresAt":"2026-11-30T09:23:58.108Z"}
+PASS N-07 CLI on a loopback node without --address: exit 1, 'Pass --address' :: {"status":1,"out":"This node has no address another computer can reach. Pass --address <host:port> (where the other computer reaches it)."}
+PASS N-08 CLI --address 127.0.0.1:<port>: exit 0, 'Access code: abps_…' carrying nodeId and that address :: {"status":0,"out":"Access code: abps_…\nValid once, until 2026-11-30T09:23:58.198Z. Paste it in AutoByteus: Nodes → Add a node.","decoded":{"nodeId":"srv_g01I9aEuz3TSoJ7RAF3MYt68Vk1Cebxo","address":"127.0.0.1:50238","setupCode":"<masked>","expiresAt":"2026-11-30T09:23:58.198Z"}}
+PASS N-09 the code's setup code exchanges once at its address (201 owner credential), then 401 NODE_SETUP_CODE_INVALID :: [201,401,{"error":"NODE_SETUP_CODE_INVALID","code":"NODE_SETUP_CODE_INVALID","message":"This setup code is not valid. Create a new one on the node's computer."}]
+PASS N-10 CLI malformed --address → exit 2; setup-code → exit 2 'setup-code is now access-code' :: [2,"--address must be <host>:<port>, not \"not an address\". Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]",2,"setup-code is now access-code. Usage: node dist/node-access-cli.js access-code --data-dir <dir> [--address <host:port>]"]
+PASS N-11 CLI against a stopped node → exit 1 :: {"status":1,"out":"The node is not reachable at /private/tmp/661-api/t7/n-9ojt6d/loopback/node-access/local-control.sock: connect ENOENT /private/tmp/661-api/t7/n-9ojt6d/loopback/node-access/local-control.sock"}
+PASS N-12 --host 0.0.0.0, local network NOT allowed: GET address → this computer's Tailscale address and the listen port :: {"anyAddr":{"address":"100.127.30.107:50293"},"tsIp":"100.127.30.107"}
+PASS N-13 POST → 201 {accessCode, expiresAt, address}; the code decodes to {nodeId, address, setupCode, expiresAt} with the same address and expiry :: {"status":201,"decoded":{"nodeId":"srv_8EZajgepVNXPVWYKizrAa7Y1z0KwwaKX","address":"100.127.30.107:50293","setupCode":"<masked>","expiresAt":"2026-11-30T09:24:01.874Z"}}
+PASS N-14 the code's address really reaches the node (exchange over the Tailscale address: 201) :: {"status":201,"at":"100.127.30.107:50293"}
+PASS N-15 CLI without --address uses the node's own reachable address :: {"status":0,"address":"100.127.30.107:50293"}
+PASS N-16 --host 0.0.0.0, local network allowed: the Tailscale address still comes first :: {"allow":200,"both":{"address":"100.127.30.107:50293"},"local":{"networkId":"gw_510ab652d63d0882","addresses":["192.168.2.158"]}}
+PASS N-17 the same node on --host <LAN IP> (its local network allowed): address → <LAN IP>:<port> (Tailscale not listened on) :: {"address":"192.168.2.158:50356"}
+PASS N-18 POST 201 with the LAN address; the exchange over it works (201) :: {"status":201,"address":"192.168.2.158:50356","exchange":201}
+PASS N-19 (observation, NA-3, not T-7) a fresh node on --host <LAN IP> refuses this computer's own LAN-source requests until its local network is allowed :: {"status":403,"body":{"error":"NODE_NETWORK_REFUSED","code":"NODE_NETWORK_REFUSED","message":"This node does not accept connections from your network."}}
+
+SUMMARY 19/19 pass

@@ -1,0 +1,27 @@
+## running-runs 10:01:23
+running-runs exit 0 10:04:29
+ ✓ tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts (1 test) 181885ms
+     ✓ RUN-D-01: docker stop/start, then docker kill/start: the idle run is running again, with its session, and answers  180418ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+## github-private 10:04:29
+github-private exit 1 10:04:32
+     × BS-D1 AC-006 (AC-001, AC-002, AC-005 on the Docker node) 259ms
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+## sandbox-live 10:04:32
+sandbox-live exit 1 10:08:32
+     × SBX-01: create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host 39842ms
+     ✓ SBX-02 (QR-002): the relay adds at most 1 s to the time to the first streamed content  10484ms
+     ✓ SBX-03: delegation into the sandbox; the answer and its file arrive; folders, transcript; nothing leaked  27123ms
+     ✓ SBX-04: another run is refused; the creator's destroy leaves nothing but the folders  1901ms
+     × SBX-05 (AC-003): the host unpairs a running sandbox; its next call is refused before any provider call 18047ms
+     ✓ SBX-06 (AC-013): a sandbox is removed at its expiry; its folders stay  61597ms
+     ✓ SBX-07 (AC-013, R-A): after a host crash with two sandboxes alive and one record lost, the next start removes both  26428ms
+     × SBX-08 (AC-014, R-B): five at once give four sandboxes and one limit refusal; a home folder is refused 43257ms
+ Test Files  1 failed (1)
+      Tests  3 failed | 5 passed (8)
+## after: sandbox containers left: 0
+autobyteus-server-2 2df6e6dbfe61 Up 7 days
+autobyteus-server-1 984071a435df Up 7 days
+autobyteus-server-0 1854bd0dec80 Up 7 days

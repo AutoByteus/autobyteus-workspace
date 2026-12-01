@@ -1,0 +1,15 @@
+
+> autobyteus@1.5.15-beta.4 test:e2e:nodes-docker-address /private/tmp/661-api/t6/clone/autobyteus-web
+> node tests/e2e/nodes-docker-address-probe.mjs --output-dir=/tmp/661-api/t6/nd --server-package=/tmp/661-api/t6/pkg
+
+[probe] ND-01 started
+[probe] ND-01 Pass
+[probe] ND-04 started
+[probe] ND-04 Pass
+[probe] ND-05 started
+[probe] ND-05 Pass
+[probe] ND-02 started
+[probe] ND-02 Pass
+[probe] ND-03 started
+[probe] ND-03 Pass
+nodes-docker-address probe: Pass

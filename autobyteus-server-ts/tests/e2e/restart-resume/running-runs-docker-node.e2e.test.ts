@@ -33,6 +33,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { attachOwnerCredential } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
+import { readAccessCode } from "../../../src/node-access/domain/access-code.js";
 
 type Json = Record<string, any>;
 type Wire = { type: string; payload: Json };
@@ -76,8 +77,10 @@ describe.skipIf(!READY)("A restart keeps a person's runs running on a Docker nod
       "-v", `${FIXTURE}:/opt/test/agy-failure-cli.mjs:ro`, "-v", `${path.resolve(PACKAGE_DIR)}:/opt/autobyteus/server-package:ro`, IMAGE);
     const healthy = () => until(async () => (await fetch(`${url}/rest/health`)).ok, "the node's health", 300_000);
     await healthy();
-    const setup = await docker("exec", container, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "setup-code", "--data-dir", "/home/autobyteus/data");
-    const setupCode = /Setup code: (\S+)/.exec(setup)?.[1];
+    const setup = await docker("exec", container, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "access-code", "--data-dir", "/home/autobyteus/data",
+      "--address", new URL(url).host);
+    // autobyteus-661: the CLI prints an access code; the setup code travels inside it.
+    const setupCode = readAccessCode(/Access code: (\S+)/.exec(setup)?.[1] ?? "")?.setupCode;
     expect(setupCode, "the node printed a setup code").toBeTruthy();
     const exchange = await fetch(`${url}/rest/node-access/setup-exchanges`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ setupCode, desktopName: "api638 test" }) });
     expect(exchange.status).toBe(201);

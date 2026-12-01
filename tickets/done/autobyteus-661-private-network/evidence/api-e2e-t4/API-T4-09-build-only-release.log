@@ -1,0 +1,14 @@
+# API-T4-09 build-only desktop release run on the pushed head 1bd18104ff (new runtime dependencies undici, bonjour-service bundled for every desktop target)
+# pnpm release:test --ref codex/autobyteus-661-private-network (nothing pushed by API/E2E; the branch was pushed by implementation); 2026-11-27
+run https://github.com/AutoByteus/autobyteus-workspace/actions/runs/45990822513
+headSha 1bd18104ffc924a066a3bd676372701ac8f67c94
+created 2026-11-27T11:28:58Z updated 2026-11-27T11:56:06Z
+status completed conclusion success
+  Resolve Release Metadata: success
+  Build macOS ARM64: success
+  Build Windows x64: success
+  Build Linux x64: success
+  Build Linux ARM64: success
+  Build macOS Intel x64: success
+  Sign authenticated Linux desktop releases: skipped
+  Publish GitHub Release: skipped

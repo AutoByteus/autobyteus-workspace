@@ -1,0 +1,12 @@
+[AutoByteus Docker] Checking image abx661-old:local
+docker-shim: abx661-old:local is a local test image (not pulled)
+[AutoByteus Docker] Started autobyteus-server-3.
+AutoByteus Docker node: autobyteus-server-3
+Container: autobyteus-server-3
+Image: abx661-old:local
+Backend: http://localhost:8004
+GraphQL: http://localhost:8004/graphql
+Workspace: /home/autobyteus/workspace -> /tmp/661-api/t7/lh-L-07/shared/nodes/autobyteus-server-3
+Shared folder: /home/autobyteus/shared -> /tmp/661-api/t7/lh-L-07/shared/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-3-data (Docker named volume)
+Next step: paste an access code (autobyteus-docker access-code) in AutoByteus: Manage Nodes > Add node > Access code.

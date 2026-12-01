@@ -1,0 +1,10 @@
+import { uiEntry } from "./ui.mjs";
+const [port, entry, key] = [Number(process.argv[2]), process.argv[3], process.argv[4]];
+const w = await uiEntry(port, entry);
+await w.nav("#/nodes");
+await w.click(`node-pair-again-${key}`);
+await new Promise((r) => setTimeout(r, 1500));
+const dlg = await w.js(`document.querySelector('[data-testid^="node-change-dialog-"]')?.textContent.replace(/\\s+/g, ' ').trim().slice(0, 300) ?? null`);
+if (await w.exists("node-change-confirm")) await w.click("node-change-confirm");
+await new Promise((r) => setTimeout(r, 6000));
+console.log(JSON.stringify({ dialog: dlg, row: await w.js(`document.querySelector('[data-testid="node-row-${key}"]')?.textContent.replace(/\\s+/g, ' ').trim() ?? null`), paired: (await w.text("paired-list-card"))?.slice(-250) }, null, 1));

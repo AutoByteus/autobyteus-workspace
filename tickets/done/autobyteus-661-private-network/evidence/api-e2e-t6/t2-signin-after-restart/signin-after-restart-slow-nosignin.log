@@ -1,0 +1,7 @@
+PASS R-0 joined, A reaches B through its relay
+old program still running when the new one started: true
+states each second (control slow for the first ~10 s): joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined,joined
+PASS R-1 signIn right after the restart of a joined machine: ALREADY_JOINED expected :: {"reply":{"code":"ALREADY_JOINED","message":"(not asked)"},"stateRightAfter":"joined"}
+PASS R-2 then the machine reaches B (it reports joined) :: {"state":"joined","relayToB":200}
+
+SUMMARY 3/3 pass

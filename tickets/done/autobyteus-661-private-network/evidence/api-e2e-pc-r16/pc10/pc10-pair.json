@@ -1,0 +1,79 @@
+{
+ "b": {
+  "private": "100.64.0.1:8000",
+  "machine": "TESTCTRL00000001"
+ },
+ "d1": {
+  "state": "joined",
+  "machine": "TESTCTRL00000002",
+  "machineName": "abx-desk-a"
+ },
+ "d1NodeId": "srv_9F1F881wmzTzXIx05MJL183bxbPGkISW",
+ "foundBefore": "normy’s MacBook Pro100.64.0.1 · added by youAdded by your account; this AutoByteus does not control itControlYou did not add this node to AutoByteus. Check that the machine is really yours before you paste its access code.",
+ "controlButton": "private-network-control-normy’s MacBook Pro",
+ "controlSubmit": "private-network-control-add-normy’s MacBook Pro",
+ "bRowControlled": {
+  "rowId": "srv_xnTgFYRgDPW3uqgISKVF9EwRBtrcmHbR",
+  "text": "normy’s MacBook Pro100.64.0.1:8000PairChecking normy’s MacBook Pro… up to 20 seconds.",
+  "inControlled": true,
+  "inPaired": false,
+  "pair": true
+ },
+ "pairMs": 6031,
+ "bRowAfter": {
+  "rowId": "srv_xnTgFYRgDPW3uqgISKVF9EwRBtrcmHbR",
+  "text": "normy-s MacBook Pro100.64.0.1:8000PairedPrivate networkUnpairAgents on both nodes can work together.Server version unknown1 Agent",
+  "inControlled": true,
+  "inPaired": false,
+  "pair": false
+ },
+ "notice": [
+  "PairedPrivate networkUnpairAgents on both nodes can work together.",
+  "Paired",
+  "Unpair",
+  "Paired nodesOther people’s nodes that this node works with. Agents on both nodes can work together; you don’t control them.Pair with someone else’s node PairIts owner accepts on that node. Pairing never gives control of either node.No paired nodes of other people yet."
+ ],
+ "d1RecordOfB": {
+  "nodeId": "srv_xnTgFYRgDPW3uqgISKVF9EwRBtrcmHbR",
+  "name": "normy-s MacBook Pro",
+  "address": "http://100.64.0.1:8000",
+  "machine": "TESTCTRL00000001",
+  "account": "user-123@fake-control.example.net",
+  "relation": "own",
+  "paired": true
+ },
+ "bRecordOfD1": {
+  "nodeId": "srv_9F1F881wmzTzXIx05MJL183bxbPGkISW",
+  "name": "Embedded Node",
+  "address": "http://100.64.0.2:8000",
+  "machine": "TESTCTRL00000002",
+  "account": "user-123@fake-control.example.net",
+  "relation": "own",
+  "paired": true
+ },
+ "bPeersBefore": 0,
+ "bPeersAfter": 1,
+ "d1ToB": {
+  "available": true,
+  "refusalCode": null,
+  "unreachableReason": null
+ },
+ "bToD1": {
+  "available": true,
+  "refusalCode": null,
+  "unreachableReason": null
+ },
+ "d1ServerPids": [
+  "29419"
+ ],
+ "d1DirectToB": [],
+ "programListeners": {
+  "14567": [
+   "127.0.0.1:62992"
+  ],
+  "33874": [
+   "127.0.0.1:63521"
+  ]
+ },
+ "programListenersAllLoopback": true
+}

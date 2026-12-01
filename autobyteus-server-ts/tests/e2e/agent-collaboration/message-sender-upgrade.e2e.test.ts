@@ -12,7 +12,6 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
-import { pairNodes } from "../helpers/pair-nodes.js";
 
 // The upgrade of real data (autobyteus-677 REQ-004, AC-004; API/E2E). A RELEASED build writes the runs: two paired nodes,
 // each `dist/app.js` of the released build as a child process on its own data root, the model scripted (a test-owned LM
@@ -309,9 +308,12 @@ describe.runIf(ENABLED)("an upgrade of runs a released build stored (autobyteus-
     orgStream.close();
 
     // A peer: alpha's agent delegates to an agent and a Team on beta; alpha's owner writes into both.
+    // The RELEASED build pairs as releases up to v1.5.15-beta.5 do: the collaboration switch on, an invite accepted
+    // (autobyteus-661 replaced both; this build's first start then marks such a pairing "Pair again").
     for (const node of [alpha, beta]) await node.gql("mutation { setRemoteCollaborationEnabled(enabled: true) { enabled } }");
-    const paired = await pairNodes({ inviter: (query, variables) => beta.gql(query, variables), accepter: (query, variables) => alpha.gql(query, variables),
-      inviterName: "beta", accepterName: "alpha" });
+    const invite = await beta.gql("mutation { createPeerInvite { inviteText } }");
+    const paired = (await alpha.gql("mutation($inviteText: String!, $name: String!, $nameOnInviter: String) { acceptPeerInvite(inviteText: $inviteText, name: $name, nameOnInviter: $nameOnInviter) { nodeId name baseUrl paired } }",
+      { inviteText: invite.createPeerInvite.inviteText, name: "beta", nameOnInviter: "alpha" })).acceptPeerInvite;
     await agentDefinition(beta, "Upg Analyst", []);
     const reviewLead = await agentDefinition(beta, "Upg Review Lead", []);
     await teamDefinition(beta, "Upg Review Crew", "lead", [["lead", reviewLead]]);
