@@ -42,3 +42,17 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 13:26 | API-C06 | Checkpoint | phone bundle built; MSP-105 and MSP-82 pass |
 | 13:28 | API-C06 | Completed: Pass | MSP-82 with a temporary wire-log dump: 160 root events, type and kind only; dump reverted |
 | 13:30 | API-C05 | Completed: Pass | desktop stop probe 8/8 |
+
+## Round D1 (head `3fabaf9827`, fresh clone `/tmp/api685/fresh-d1`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 13:33 | API-D01 | Checkpoint | D1 changes `generated/graphql.ts` → fresh-start build; Round B's `typecheck-baseline.json` also qualifies (missed then) |
+| 13:44 | API-D01 | Completed: Pass | fresh-start build and the verify steps |
+| 13:47 | API-D02 | Checkpoint | D1 tests green (23 + 26); red with the product undone (8 + 2) |
+| 13:51 | API-D03 | Checkpoint | MSP-102 and MSP-685-1 pass; pictures looked at |
+| 13:57 | API-D03 | Completed: Pass | MSP-685-1 red with only the web change undone; restored and phone bundle rebuilt |
+| 14:00 | API-D02 | Completed: Pass | my feed case for the background-task notice: green, red without the feed change |
+| 14:10 | API-D04 | Checkpoint | both typechecks at baseline; codegen current; guards pass |
+| 14:31 | API-D04 | Checkpoint | server unit 9406 passed |
+| 14:54 | API-D04 | Completed: Pass | web 6520 passed |

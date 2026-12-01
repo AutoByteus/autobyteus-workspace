@@ -1,0 +1,3 @@
+start 13:53:42 { 26.14 40.43 39.23 }
+end 13:57:09 exit 1
+[mobile-shell] MSP-685-1 Fail: D1 the desktop's first page shows the "New task" row, its own row before the agent's answer (en); D1 the same in Chinese ("新任务"); D1 the phone's first page shows the "New task" row
