@@ -1,0 +1,53 @@
+# Merge semantic check — autobyteus-661
+
+Workspace: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-661-private-network`. At `2ef65ec167` (merge parent `5b4e3d5c56`, incoming `918f75425c`); local commits not pushed. The conflicting generated `autobyteus-web/generated/graphql.ts` was regenerated. Demo coverage conflict followed by inventory correction; font audit correction has equivalent rem values.
+
+Checks recorded by implementation (not independent API/E2E sign-off):
+- Server typecheck: pass, 0 production errors; 972 test errors/299 files baseline. Web typecheck: pass, 0 production errors; 85/35 baseline.
+- Web full suite: 836 files, 6467 tests pass. `pnpm codegen:check` passes. Electron suite: 561 pass, 3 fail in existing `appUpdateErrorClassifier` (FU-661-08).
+- Server unit: 1130 files pass, 5 skipped, one fails; 9392 tests pass, 9 skipped, 2 time out in OS file-event probe. Its isolated rerun passes 4/4. The full run is **not a pass**.
+- Server build and integration preparation passed. Restore-helper and private-network selection: 35 pass / 160 skipped; scripted-AGY clean environment selection: 117 pass / 2 skipped, including remote delegation 61/61, delegated-copy 8/8, own-stream 2/2, live-refresh 10/10 and work-journal restore transport 1/1. Skips include gated live-provider and additional timing cases. No provider keys used.
+- Full raw logs at `/tmp/web-all.log`, `/tmp/el-all.log`, `/tmp/srv-unit.log`, `/tmp/osfe.log`, `/tmp/srv-e2e.json`, `/tmp/srv-agy.json` (temporary, not durable). Reviewers should independently assess semantic integration and remaining gated cases; these results do not replace their sign-off.
+
+## Merge 2 — origin/personal to b835c56f5c (v1.5.15-beta.5), 2026-12-01
+
+Workspace head **426d1b06e8** (merge; parents 7e06a756f2, our PC-F2 round, and **b835c56f5c**, origin/personal fetched 05:40Z, unchanged since the Solution Designer's 05:25Z fetch). 161 incoming commits; 27 files changed on both sides; 10 textual conflicts. Local, not pushed. Every command ran under `env -i` with an allowlist (PATH, HOME = a fresh temp folder or this agent's own home for tools, TMPDIR); no `DATABASE_URL`, `ENABLE_*` or `*_API_KEY` from the shell, no test vault, nothing under `~/.autobyteus`.
+
+### Conflicts and overlaps, and how each was resolved
+
+| Area | Resolution |
+| --- | --- |
+| `app-data-migration-registry.ts` + the three registry-order lists in the migration tests | 677's `20261130_message_sender_marks` is **released** (last entry of `released-migration-order.json`), so ours is appended **after** it, and its ID is re-dated **`20261201_peers_to_node_keys`** (data_migration_guideline.md §4: "a new migration goes at the end of the registry, and its ID's date is later than the last released entry's"). Ours is unreleased (no installation has run it), idempotent ("a second run skips both items and changes no byte"), and reads only `peers.json` and `.env`; 677's reads only run traces under `memory/`. Either order gives the same data; each runs once under its own ID. 677's own test said it "is registered last"; it now checks that it runs after its prerequisites with every earlier entry classified (the guideline makes "last" stale once anything is appended after a release). Docs that name the ID updated (`node_access_model.md`, `remote_collaboration.md`). **Ticket documents (design-spec, earlier handoffs, API/E2E reports) still name `20261127_…` as history; the Solution Designer decides whether the design spec changes.** |
+| autobyteus-675 (usage-limit switch removed) | 675's side everywhere: `server-settings-service.ts`, `settings.md`, `model-routing-decisions-probe.mjs`, the GraphQL schema. None of the removed names (`USAGE_LIMIT_SWITCH_ENABLED_SETTING_KEY`, `setUsageLimitSwitchEnabled`, `usageLimitSwitchEnabled`, `SetUsageLimitSwitchEnabled*`, `readUsageLimitSwitchEnabled`, …) is left except in 675's own docs and assertions that say they are gone. `usage-limit-switch-peer-run.e2e.test.ts`: 675's Model Routing step kept; pairing by grant (661). |
+| `generated/graphql.ts` | Regenerated with `codegen:local` from the merged server, never hand-merged; `codegen:check`: current. Has both sides' operations (`GetPrivateNetworkMachines`, `SetPersonAvatar`, …), none of 675's removed ones. |
+| `NodeRow.vue` | 654 P (the founder's DEC-002) changed only the row layout: one 48rem breakpoint, a two-line compact grid, instead of 661's 38/64rem layouts. Kept the founder's grid and placed 661's paired line in it (`'name name collab actions' 'paired paired paired paired' 'server offer offer offer'`; stacked below 48rem with the paired line under the name); an empty collaboration cell (paired: no Pair) stays hidden. |
+| `docs/settings.md` | 654's layout text described the pre-661 page (two cards, the collaboration switch capsule). Kept 661's sections and controls and described the row with 654's compact grid and the paired line. |
+| `remote-nodes-page-probe.mjs` | 661's rewrite (MN-01…08) kept; 654's old NP-case edits dropped with the NP cases. Carried over from 654: the `probe-locale` setting, the `text` reader that does not wait 30 s for a line that just ended, and **NP-P as MN-P** (two window widths × three Display sizes × en/zh-CN; expected grid areas now include the paired line). |
+| `nuxt.config.ts`, `tsconfig.cross-package-tests.json` | Both sides' cross-package tests listed (661's one-click pairing test, 654's server-setting descriptions test). |
+| Suites from personal written against the removed collaboration switch and invites | `peer-runtime-switch-two-server.e2e.test.ts` (autobyteus-18), `message-sender-built-server.e2e.test.ts` (677), `message-sender-probe.mjs` (677, web): pair by grant like every 661 suite. `message-sender-upgrade.e2e.test.ts` (677): the **released** build writes the data, so it keeps the released build's own pairing (switch + invite, inline); the helper it imported is 661's now. It compares only `memory/` and 677's ledger, so 661's migration (peers.json, .env) does not touch its assertions. |
+| 654 K2 server setting descriptions (en, zh-CN) | `ENABLE_REMOTE_COLLABORATION` removed (661 removed the setting); `PRIVATE_NETWORK_VISIBLE` and `LOCAL_NETWORK_VISIBLE` added: the server's English text, the zh-CN in the Nodes page's approved wording. The catalog test (exact match with the server) passes, 2/2. |
+| Additive, merged without conflict | `owner-credential-service.ts` / `node-access-composition.ts` (654 I3: `settled()`, the node waits for last-seen writes at stop), `rest/index.ts` (application configuration routes), `peer-run-nodes.ts` (comment), ExtensionCard, messages, GLOSSARY, mobile probes, `remote_collaboration.md`, `standalone-remote-delegation.test.ts`. |
+| Peer runs (autobyteus-18 runtime switch, 681 response blocks, 677 peer owner messages) | No textual overlap with 661's signing or the peer-run observation. Exercised by the e2e selection below (remote delegation, peer runtime switch, message sender, usage-limit peer run) on this merge, all pairing by grant with signed requests. |
+
+### Checks (results)
+
+| Check | Result |
+| --- | --- |
+| Conflicts | 10 textual, all resolved as above; `git diff --diff-filter=U` empty before the commit |
+| Secret Gate (`scripts/check_secrets.sh HEAD^1..HEAD`, 162 commits) | PASS |
+| Server typecheck | PASS, 0 production errors; test-file errors 971 in 298 files (the baseline that came with personal) |
+| Web typecheck (incl. cross-package tests) | PASS, 0 production errors; 85 in 35 (baseline) |
+| `codegen:check` | `generated/graphql.ts is current` |
+| Migrations: `tests/app-data-migrations`, `tests/unit/app-data-migrations` (incl. the registry-order rule), `peer-directory.test.ts` | 82 files, 706 tests pass |
+| Server unit (`tests/unit`, `tests/app-data-migrations`, `tests/architecture`, `tests/agent-work-journal`, `--testTimeout=60000`) | 2,779 files; 9,477 tests: **9,468 passed, 0 failed**, 9 skipped |
+| Server build | PASS |
+| E2E (built servers, scripted AGY CLI, no provider key; `RUN_AGY_FAILURE_E2E=1`, `RUN_USAGE_LIMIT_PEER_E2E=1`) | private-network two-server **8/8** (PN-08 included); pairing requests **5/5**; peer-host-refused 1/1; list-running-agents 2/2; **peer-runtime-switch (autobyteus-18, ported to grant pairing) 2/2**; **usage-limit peer run (675) 2/2**; **remote delegation 61/61**; **message sender (677, ported) 4/4**; peer-background-task-status 1 skipped (its own gate) |
+| One-click pairing E2E (661 PC-F2, `RUN_PRIVATE_NETWORK_E2E=1`) on the merged head | 1/1 |
+| Server-setting descriptions catalog (654 K2, cross-package) | 2/2 |
+| Demo operation coverage (`mobileBuildChecks.spec.ts`) | 8/8 |
+| Web full suite (clean rerun: no stale build outputs, nothing else running) | 1,980 files; 6,565 tests: **6,562 passed, 0 failed**, 3 skipped. (The first run, beside the stale outputs, had the coverage failure above and two specs that timed out under load, `languageDetector` and `CollaborationMessagesOrgRoot`; alone 42/42, and in the clean rerun.) |
+| Electron suite (`electron/vitest.config.ts`) | 158 files; 564 tests: 561 passed, 3 failed: `appUpdateErrorClassifier.spec.ts` only, the known FU-661-08 (fails in a checkout whose path contains "network") |
+
+**Two false alarms on the way, both from this agent's environment, not the merge:**
+- Remote delegation first gave 54/61 (also alone). The `env -i` allowlist PATH lacked `/usr/sbin`, where macOS keeps `lsof`; the suite's `processLive` (pgrep + `lsof` for the AGY processes' working directories) swallows the failure, so every "the run is live" check read false. With `/usr/sbin:/sbin` added: 61/61. (Suggestion for API/E2E, not done here: that helper should fail when `lsof` cannot run instead of answering "no process".) Message sender's MS-E2E-003 failed once on a race in the test's own file walk (`stat` of a temp file the server had just renamed, ENOENT); rerun: 4/4.
+- The demo coverage check first reported `SetUsageLimitSwitchEnabled` unanswered: stale build outputs from this agent's phase C desktop build (`dist/renderer`, `dist-mobile`, `resources/server`, `electron-dist`, gitignored) still held 675's removed operation. Deleted (rebuilt for phase C round 2); 8/8.
