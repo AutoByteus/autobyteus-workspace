@@ -122,12 +122,8 @@ export class SyntheticNode {
   /** Records one step as the node does: the memory recorder sees every event before any stream (it subscribes first). */
   record(step: HistoryStep): void {
     if (step.kind === 'event') { this.accumulator.recordRunEvent(step.event); return; }
-    if (step.kind === 'input') {
-      this.accumulator.recordForwardedUserMessage({ runId: this.runId, runtimeKind: RUNTIME_KIND, config: {} as never,
-        platformAgentRunId: null, message: step.message, result: { accepted: true, turnId: step.turnId } as never,
-        acceptedAt: new Date(step.at) });
-      return;
-    }
+    // The input's forwarded fact: its user trace comes from its row event, which follows its turn's start (C-3).
+    if (step.kind === 'input') return;
     const side = (llmModelIdentifier: string, runtimeKind: RuntimeKind) => ({ runtimeKind, llmModelIdentifier }) as never;
     const runtimeSwitch = { key: step.key, markerTraceId: step.markerTraceId, runId: this.runId, markerText: step.markerText,
       from: side('claude-opus', RuntimeKind.CLAUDE_AGENT_SDK), to: side('gpt-5.5', RuntimeKind.CODEX_APP_SERVER) };

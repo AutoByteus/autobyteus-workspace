@@ -16,7 +16,7 @@ import {
 } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { buildSkillUpdateNoticeMessage } from "../../../src/skill-update-notices/services/skill-update-notice-builder.js";
-import type { AgentRunUserMessageForwardedPayload } from "../../../src/agent-execution/domain/agent-run-command-observer.js";
+import { inputRowEvents, type AgentRunInputRow } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 
 const tempDirs = new Set<string>();
 afterEach(async () => {
@@ -81,11 +81,11 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
     const { accumulator, readTraces } = await setup();
     const notice = "[Platform notice — skill updated]\n\nYour skill package `code-review` has been updated (/s/code-review).\n\nChanged files:\n- SKILL.md (changed)";
     accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-3" }));
-    // The observer reports the input as admitted (the combined provider message is never recorded).
-    accumulator.recordForwardedUserMessage(forwarded(new AgentInputUserMessage("Please review PR 12."), "turn-3"));
-    accumulator.recordRunEvent(event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
-      sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, content: notice, turn_id: "turn-3",
-    }));
+    // The input's row, then the notice it carried (the combined provider message is never recorded).
+    for (const row of rowEvents({ message: new AgentInputUserMessage("Please review PR 12."), turnId: "turn-3",
+      preface: { id: "notice-3", text: notice, presentation: { senderId: SKILL_UPDATE_NOTICE_SENDER_ID, content: notice } } })) {
+      accumulator.recordRunEvent(row);
+    }
 
     const traces = readTraces();
     expect(traces.map((trace) => [trace.traceType, trace.content, trace.turnId])).toEqual([
@@ -103,10 +103,10 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
     const { accumulator, readTraces } = await setup();
     const notice = "[Platform notice — skill updated]\n\nYour skill package `deep-research` is no longer available.\n\nDo not rely on a skill that is no longer available.";
     accumulator.recordRunEvent(event(AgentRunEventType.TURN_STARTED, { turn_id: "turn-4" }));
-    accumulator.recordForwardedUserMessage(forwarded(buildSkillUpdateNoticeMessage(notice, "notice-4"), "turn-4"));
-    accumulator.recordRunEvent(event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, {
-      sender_id: SKILL_UPDATE_NOTICE_SENDER_ID, content: notice, turn_id: "turn-4", message_id: "notice-4",
-    }));
+    // A notice-only input: its row events are its notice only.
+    for (const row of rowEvents({ message: buildSkillUpdateNoticeMessage(notice, "notice-4"), turnId: "turn-4", preface: null })) {
+      accumulator.recordRunEvent(row);
+    }
 
     // autobyteus-526: the recorded notice keeps the published notice's one id.
     expect(readTraces().map((trace) => [trace.traceType, trace.senderId, trace.messageId])).toEqual([
@@ -115,12 +115,5 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
   });
 });
 
-const forwarded = (message: AgentInputUserMessage, turnId: string): AgentRunUserMessageForwardedPayload => ({
-  runId: "run-1",
-  runtimeKind: "codex_app_server" as never,
-  config: {} as never,
-  platformAgentRunId: null,
-  message,
-  result: { accepted: true, turnId },
-  acceptedAt: new Date(),
-});
+/** The input entering its turn: its row events (autobyteus-688 C-3), recorded as the run delivers them. */
+const rowEvents = (row: AgentRunInputRow): AgentRunEvent[] => inputRowEvents("run-1", row).map((event) => ({ ...event, occurredAt: Date.now() }));

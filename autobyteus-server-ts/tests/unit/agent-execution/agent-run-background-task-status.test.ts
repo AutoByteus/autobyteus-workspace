@@ -38,7 +38,7 @@ const contextOf = (runId: string, runtimeKind: RuntimeKind, runtimeContext: unkn
 });
 const runOver = (context: AgentRunContext<unknown>, backend: unknown) => {
   const run = new AgentRun({ providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
-    context, backend: backend as never, commandObservers: [] });
+    context, backend: backend as never });
   const published: AgentRunEvent[] = [];
   run.subscribeToEvents((event) => { published.push(event); });
   /** Each published status as [status, count], repeats collapsed (what a screen shows, in order). */

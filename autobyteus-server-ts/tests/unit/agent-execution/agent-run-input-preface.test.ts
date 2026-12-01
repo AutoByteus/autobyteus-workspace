@@ -43,7 +43,6 @@ const createHarness = (options: {
   dispatchUserInput?: ReturnType<typeof vi.fn>;
   inputPreface?: AgentRunInputPreface;
   compactionRecovery?: unknown;
-  onUserMessageForwarded?: ReturnType<typeof vi.fn>;
 } = {}) => {
   const runId = "agent-run-preface";
   const context = new AgentRunContext({
@@ -79,7 +78,6 @@ const createHarness = (options: {
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,
-    commandObservers: options.onUserMessageForwarded ? [{ onUserMessageForwarded: options.onUserMessageForwarded }] : [],
     inputPreface: options.inputPreface ?? null,
   });
   const published: AgentRunEvent[] = [];
@@ -99,8 +97,7 @@ const dispatchedMessage = (harness: ReturnType<typeof createHarness>, call = 0):
 describe("AgentRun input preface (DS-003)", () => {
   it("combines the notice into one start_turn dispatch of an idle run's next input, delivered with the turn id", async () => {
     const port = createPrefacePort();
-    const onUserMessageForwarded = vi.fn();
-    const harness = createHarness({ inputPreface: port, onUserMessageForwarded });
+    const harness = createHarness({ inputPreface: port });
     const input = new AgentInputUserMessage("Please review PR 12.", SenderType.AGENT, null, { input_origin: "inter_agent_delivery" });
 
     await harness.run.postUserMessage(input);
@@ -118,13 +115,16 @@ describe("AgentRun input preface (DS-003)", () => {
     });
     expect(port.prefaceDelivered).toHaveBeenCalledWith(harness.run, expect.objectContaining({ id: "preface-1" }), "turn-1");
     expect(port.prefaceReturned).not.toHaveBeenCalled();
-    // The admitted input itself is unchanged for its observers (history records it as sent).
-    await vi.waitFor(() => expect(onUserMessageForwarded).toHaveBeenCalledOnce());
-    expect(onUserMessageForwarded.mock.calls[0]![0].message).toBe(input);
-    // The notice is published as the run's system notice in that turn.
+    // The turn starts: the input's row (the admitted input, unchanged), then the notice it carried (autobyteus-688 C-3).
+    await harness.emit([{ eventType: AgentRunEventType.TURN_STARTED, runId: harness.run.runId, statusHint: null, payload: { turnId: "turn-1", turn_id: "turn-1" } }]);
     await vi.waitFor(() => expect(harness.published.some((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)).toBe(true));
-    expect(harness.published.find((value) => value.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)!.payload)
-      .toEqual({ sender_id: SENDER, content: NOTICE, message_id: "preface-1", turn_id: "turn-1" });
+    // The run's status (no row, not the turn's output) may come between; the order is of the turn's own events.
+    const turn = harness.published.slice(harness.published.findIndex((value) => value.eventType === AgentRunEventType.TURN_STARTED))
+      .filter((value) => value.eventType !== AgentRunEventType.AGENT_STATUS);
+    expect(turn.slice(0, 3).map((value) => value.eventType)).toEqual([AgentRunEventType.TURN_STARTED,
+      AgentRunEventType.INTER_AGENT_MESSAGE, AgentRunEventType.SYSTEM_TASK_NOTIFICATION]);
+    expect(turn[1]!.payload).toMatchObject({ turn_id: "turn-1", content: "Please review PR 12." });
+    expect(turn[2]!.payload).toEqual({ sender_id: SENDER, content: NOTICE, message_id: "preface-1", turn_id: "turn-1" });
   });
 
   it("combines the notice into an append when the next input arrives mid-turn on an append-capable runtime", async () => {

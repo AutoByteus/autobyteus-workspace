@@ -37,7 +37,6 @@ const createHarness = (options: {
   append?: "supported" | "unsupported";
   dispatchUserInput?: ReturnType<typeof vi.fn>;
   providerInputNormalizer?: { normalizeForProvider(dispatch: AgentRunBackendInputDispatch): AgentRunBackendInputDispatch };
-  commandObserver?: { onUserMessageForwarded: ReturnType<typeof vi.fn> };
   interrupt?: ReturnType<typeof vi.fn>;
   terminate?: ReturnType<typeof vi.fn>;
   runningBackgroundTasks?: boolean;
@@ -97,7 +96,6 @@ const createHarness = (options: {
     providerInputNormalizer,
     context,
     backend: backend as never,
-    commandObservers: options.commandObserver ? [options.commandObserver] : [],
   });
   return {
     backend,
@@ -147,18 +145,16 @@ describe("AgentRun input admission", () => {
     expect(notice).toMatchObject({ accepted: false, code: "AGENT_RUN_INPUT_NOT_FIRST" });
   });
 
-  it("normalizes only the private provider dispatch while observers retain the admitted message", async () => {
+  it("normalizes only the private provider dispatch while the input's row keeps the admitted message (C-3)", async () => {
     const admittedMessage = new AgentInputUserMessage("logical input");
     const normalizedMessage = new AgentInputUserMessage("provider input");
     const normalizeForProvider = vi.fn((dispatch: AgentRunBackendInputDispatch) => ({
       ...dispatch,
       message: normalizedMessage,
     }));
-    const onUserMessageForwarded = vi.fn();
-    const harness = createHarness({
-      providerInputNormalizer: { normalizeForProvider },
-      commandObserver: { onUserMessageForwarded },
-    });
+    const harness = createHarness({ providerInputNormalizer: { normalizeForProvider } });
+    const rows: AgentRunEvent[] = [];
+    harness.run.subscribeToEvents((item) => { if (item.eventType === AgentRunEventType.USER_MESSAGE) rows.push(item); });
 
     await harness.run.postUserMessage(admittedMessage);
 
@@ -171,10 +167,10 @@ describe("AgentRun input admission", () => {
       kind: "start_turn",
       message: normalizedMessage,
     });
-    await vi.waitFor(() => expect(onUserMessageForwarded).toHaveBeenCalledOnce());
-    expect(onUserMessageForwarded.mock.calls[0]?.[0]).toMatchObject({
-      message: admittedMessage,
-    });
+    await harness.getSourceListener()?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: harness.run.runId, statusHint: null,
+      payload: { turnId: "turn-1", turn_id: "turn-1" } }]);
+    await vi.waitFor(() => expect(rows).toHaveLength(1));
+    expect(rows[0]!.payload).toMatchObject({ turn_id: "turn-1", content: "logical input" });
   });
 
   it("returns admission before an idle start dispatch settles and records forwarding once", async () => {
@@ -209,16 +205,15 @@ describe("AgentRun input admission", () => {
     ]);
   });
 
-  // autobyteus-628 SR-006: the message is recorded at the node's admission time, the time the input state shows, not at
-  // the later time the provider took it (a notice published in between must not sort before it).
-  it("tells the forwarding observers the input's admission time, not the time it was forwarded", async () => {
+  // autobyteus-628 SR-006: the input's admission time is the one the input state shows, not the later time the provider
+  // took it.
+  it("tells the input's forwarded fact and its input state the admission time, not the time it was forwarded", async () => {
     const admittedAt = Date.parse("2026-11-23T16:55:09.000Z");
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       vi.setSystemTime(admittedAt);
       const deferred = createDeferred<AgentRunBackendInputDispatchResult>();
-      const onUserMessageForwarded = vi.fn();
-      const harness = createHarness({ dispatchUserInput: vi.fn().mockReturnValue(deferred.promise), commandObserver: { onUserMessageForwarded } });
+      const harness = createHarness({ dispatchUserInput: vi.fn().mockReturnValue(deferred.promise) });
       const lifecycle: AgentRunInputLifecycle[] = [];
       const inputStates: AgentRunEvent[] = [];
       harness.run.subscribeToEvents((item) => { if (item.eventType === AgentRunEventType.AGENT_INPUT_STATE) inputStates.push(item); });
@@ -226,10 +221,8 @@ describe("AgentRun input admission", () => {
       await harness.run.postUserMessage(new AgentInputUserMessage("start"), { lifecycleObserver: (fact) => lifecycle.push(fact) });
       vi.setSystemTime(admittedAt + 5_000);
       deferred.resolve({ forwarded: true, turnId: "turn-1" });
-      await vi.waitFor(() => expect(onUserMessageForwarded).toHaveBeenCalledOnce());
-
       const iso = new Date(admittedAt).toISOString();
-      expect(onUserMessageForwarded.mock.calls[0]?.[0].acceptedAt).toEqual(new Date(admittedAt));
+      await vi.waitFor(() => expect(lifecycle.some((fact) => fact.kind === "forwarded")).toBe(true));
       expect(lifecycle).toContainEqual({ kind: "forwarded", dispatchKind: "start_turn", turnId: "turn-1", acceptedAt: iso });
       const entries = (inputStates.at(-1)?.payload as { entries: Array<{ accepted_at: string }> }).entries;
       expect(entries.map((entry) => entry.accepted_at)).toEqual([iso]);

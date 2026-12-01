@@ -1,0 +1,27 @@
+# IMP-11 Step 1 wide checks: server and web typechecks; the server tests the change touches; the web stream, hydration, store and conversation specs
+# commit: 642e79df6c + the uncommitted Step 1 tree (committed as Step 1 right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; one run at a time
+# date: 2026-12-01T20:02:49Z
+# earlier, before the notice-publisher fix: server tests/unit + tests/agent-work-journal + 5 integration folders: 8800 passed, 6 failed (the 6 preface/notice integration cases fixed below)
+
+## pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.4s
+[typecheck] server tests (tsconfig.tests.json): 967 errors, exit 2, 34.9s
+[typecheck] production errors: 0; test-file errors: 967 in 298 files (baseline 967 in 298 files)
+[typecheck] PASS
+
+## pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## server: the tests the change touches (order gates, envelope, journal, notices, model routing, Team, router, notice and memory integration)
+ Test Files  92 passed | 1 skipped (93)
+      Tests  727 passed | 2 skipped (729)
+
+## web: pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2 services/agentStreaming services/runHydration stores components/conversation
+ Test Files  181 passed (181)
+      Tests  1773 passed (1773)

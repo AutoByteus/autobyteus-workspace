@@ -114,11 +114,13 @@ describe("REQ-W2 nothing lost silently (AC-W2)", () => {
     ]);
   });
 
-  it("a teammate's message names its sender (address, else run id, else name) and lists reference files", () => {
+  it("a teammate's message names its sender (address, else run id, else name) and lists reference files; a peer node's too", () => {
     const builder = new RecordBuilder();
     const records = [
       builder.user("You received a message from the agent with sender address \"/code_reviewer\" and sender run id \"run_9\".\nmessage:\nPlease fix F-001.\n\nReference files:\n- /w/review.md\n- /w/log.txt"),
       builder.user("You received a message from the agent with sender run id \"run_7\".\nmessage:\nDone"),
+      // A sender on a peer node (autobyteus-688 DEC-013): read as from its run id, not as the person's message.
+      builder.user("You received a message from the agent with sender run id \"remote_3\" on node \"node-b\".\nmessage:\nFrom afar\n\nReference files:\n- /in/a.md"),
       builder.user("You received a message from sender name: Reviewer, sender id: abc\nmessage:\nOlder\nform"),
       builder.user("You received a message from sender name: Reviewer, sender address: /team/rev, sender id: abc\nmessage:\nWith address"),
     ];
@@ -126,6 +128,8 @@ describe("REQ-W2 nothing lost silently (AC-W2)", () => {
       "Message from /code_reviewer: Please fix F-001.",
       "           Files: /w/review.md, /w/log.txt",
       "Message from run_7: Done",
+      "Message from remote_3: From afar",
+      "           Files: /in/a.md",
       "Message from Reviewer:",
       "           Older",
       "           form",

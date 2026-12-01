@@ -88,8 +88,9 @@ const createToolEvent = (
     media: terminal?.media ?? anchor.media ?? null,
     ts: terminal?.ts ?? anchor.ts ?? null,
     activityType: inferActivityType(toolName, toolArgs),
-    status: asRecord(interaction.result)?.status === "denied" &&
-      ["ERROR", "DONE"].includes(String(asRecord(interaction.result)?.provider_state))
+    // A denied call reads back "denied" for every runtime (autobyteus-688 V-4): the recorder stores `status: "denied"` only
+    // for a TOOL_DENIED. The provider_state condition was added with Antigravity's denial (d0ec1fc07c), not to exclude others.
+    status: asRecord(interaction.result)?.status === "denied"
       ? "denied"
       // A stored result of a call the user stopped (autobyteus-609 D-D2): "Stopped" read back, as it reads live.
       : terminal && isInterruptedToolResult({ sourceEvent: terminal.sourceEvent, error: interaction.error })

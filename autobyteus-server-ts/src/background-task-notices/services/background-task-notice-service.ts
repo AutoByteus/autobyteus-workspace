@@ -11,7 +11,6 @@ import type { AgentRunActivationKind, AgentRunLifecycleObserver } from "../../ag
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import { BACKGROUND_TASK_NOTICE_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import {
-  buildBackgroundTaskNoticeEvent,
   buildBackgroundTaskNoticeMessage,
   buildBackgroundTaskNoticeText,
 } from "./background-task-notice-builder.js";
@@ -138,11 +137,10 @@ export class BackgroundTaskNoticeService implements AgentRunInputPreface, AgentR
     }
     const text = buildBackgroundTaskNoticeText(ends, run.listRunningBackgroundTasks());
     const id = this.goInFlight(tracked, ends);
-    const settle = (fact: "forwarded" | "returned" | "cancelled", turnId: string | null = null): void => {
+    const settle = (fact: "forwarded" | "returned" | "cancelled"): void => {
       if (!this.isCurrent(tracked) || tracked.inFlightId !== id) return;
       if (fact === "forwarded") {
-        void run.publishEvent(buildBackgroundTaskNoticeEvent(run.runId, text, turnId, id))
-          .catch((error) => logger.warn(`BACKGROUND_TASK_NOTICE_EVENT_FAILED:${run.runId}: ${String(error)}`));
+        // The run shows the notice in the turn it enters (its row step, autobyteus-688 C-3).
         this.delivered(tracked);
       } else if (fact === "returned") {
         this.returned(tracked);
@@ -154,7 +152,7 @@ export class BackgroundTaskNoticeService implements AgentRunInputPreface, AgentR
     try {
       const result = await run.postUserMessage(buildBackgroundTaskNoticeMessage(text, id), {
         lifecycleObserver: (fact: AgentRunInputLifecycle) => {
-          if (fact.kind === "forwarded") settle("forwarded", fact.turnId);
+          if (fact.kind === "forwarded") settle("forwarded");
           else if (fact.kind === "failed") settle("returned");
           else if (fact.kind === "cancelled") settle("cancelled");
         },

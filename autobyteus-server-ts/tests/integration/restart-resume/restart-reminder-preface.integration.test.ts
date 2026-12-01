@@ -33,7 +33,13 @@ const createRun = (reminders: RestartReminderService, background: { running: boo
     runtimeContext: null,
   });
   let turns = 0;
-  const dispatchUserInput = vi.fn(async (_dispatch: AgentRunBackendInputDispatch) => ({ forwarded: true as const, turnId: `turn-${++turns}` }));
+  let listener: ((events: readonly AgentRunEvent[]) => void | Promise<void>) | null = null;
+  const dispatchUserInput = vi.fn(async (_dispatch: AgentRunBackendInputDispatch) => {
+    const turnId = `turn-${++turns}`;
+    // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
+    await listener?.([{ eventType: AgentRunEventType.TURN_STARTED, runId: "run-1", statusHint: null, payload: { turnId, turn_id: turnId } }]);
+    return { forwarded: true as const, turnId };
+  });
   const backend = {
     runId: "run-1", runtimeKind: context.config.runtimeKind,
     compactionRecovery: { kind: "unsupported" } as const,
@@ -43,13 +49,13 @@ const createRun = (reminders: RestartReminderService, background: { running: boo
     inputCapabilities: { activeTurnAppend: "unsupported" },
     getContext: () => context, getPlatformAgentRunId: () => "run-1", isActive: () => true,
     getLifecycleSnapshot: () => ({ availability: "active", phase: "idle", currentTurn: { kind: "NONE" } }),
-    subscribeToSourceEventBatches: () => () => undefined,
+    subscribeToSourceEventBatches: (next: typeof listener) => { listener = next; return () => { listener = null; }; },
     dispatchUserInput, approveToolInvocation: vi.fn(), interrupt: vi.fn(), terminate: vi.fn(),
     applyDefinitionTools: vi.fn(), getToolNames: () => [],
   };
   const run = new AgentRun({
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
-    context, backend: backend as never, commandObservers: [], inputPreface: new AgentRunPlatformNotices([reminders]),
+    context, backend: backend as never, inputPreface: new AgentRunPlatformNotices([reminders]),
   });
   const published: AgentRunEvent[] = [];
   run.subscribeToEvents((event) => { published.push(event); });

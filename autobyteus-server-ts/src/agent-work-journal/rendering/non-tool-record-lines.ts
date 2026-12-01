@@ -1,6 +1,6 @@
 import type { MemoryTraceEvent } from "../../agent-memory/domain/models.js";
 import type { RuntimeTranslation } from "./runtimes/runtime-translation.js";
-import { parseTeammateMessage } from "./teammate-message-envelope.js";
+import { parseTeammateMessage } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
 
 /**
  * Contract §8: the journal line of every record that is not a tool call or result. A record is

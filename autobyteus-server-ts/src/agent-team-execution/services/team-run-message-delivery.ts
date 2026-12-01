@@ -42,14 +42,13 @@ import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-in
 import type { RemoteMessageSend } from "../../agent-collaboration/execution/remote/remote-message-send.js";
 import type { AgentRunInputOptions } from "../../agent-execution/input/agent-run-input-contract.js";
 import { postAsNotice } from "../../agent-execution/input/post-as-notice.js";
-import { runNoticePublisher } from "../../agent-execution/services/run-notice-publication.js";
 
 /** A member's input path, the root's `post_message` command with its post options (autobyteus-677 S-2). */
 export type TeamMemberPost = (message: AgentInputUserMessage, agentRunId: string, postOptions: AgentRunInputOptions) => Promise<AgentOperationResult>;
 
 /** A work packet is the member's input, shown as its "New task" notice once forwarded (autobyteus-677 S-2). */
 const postWorkPacket = (post: TeamMemberPost, agentRunId: string, packet: AgentInputUserMessage): Promise<AgentOperationResult> =>
-  postAsNotice((message, postOptions) => post(message, agentRunId, postOptions), packet, runNoticePublisher(agentRunId));
+  postAsNotice((message, postOptions) => post(message, agentRunId, postOptions), packet);
 
 const notLinked: AgentOperationResult = Object.freeze({ accepted: false, code: REMOTE_REFUSAL.TARGET_NOT_PERMITTED, message: "That run is not linked with the sender." });
 

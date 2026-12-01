@@ -12,7 +12,6 @@ import { TOOL_LIST_UPDATE_NOTICE_SENDER_ID } from "../../agent-execution/domain/
 import type { SeenToolNamesStore } from "../providers/seen-tool-names-store.js";
 import { diffToolNames } from "./tool-list-diff.js";
 import {
-  buildToolListUpdateNoticeEvent,
   buildToolListUpdateNoticeMessage,
   buildToolListUpdateNoticeText,
 } from "./tool-list-update-notice-builder.js";
@@ -219,12 +218,11 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     const id = randomUUID();
     const toolNames = tracked.current;
     tracked.inFlight = { id, toolNames };
-    const settle = (delivered: boolean, turnId: string | null): void => {
+    const settle = (delivered: boolean): void => {
       if (tracked.inFlight?.id !== id) return;
       tracked.inFlight = null;
       if (!delivered || !this.isCurrent(tracked)) return;
-      void run.publishEvent(buildToolListUpdateNoticeEvent(run.runId, text, turnId, id))
-        .catch((error) => logger.warn(`TOOL_LIST_UPDATE_NOTICE_EVENT_FAILED:${run.runId}: ${String(error)}`));
+      // The run shows the notice in the turn it enters (its row step, autobyteus-688 C-3).
       this.recordSeen(tracked, toolNames);
       // A change that arrived while this notice was on its way.
       void this.deliverIfBusy(tracked);
@@ -232,14 +230,14 @@ export class ToolListUpdateService implements AgentRunInputPreface, AgentRunLife
     try {
       const result = await run.postUserMessage(buildToolListUpdateNoticeMessage(text, id), {
         lifecycleObserver: (fact: AgentRunInputLifecycle) => {
-          if (fact.kind === "forwarded") settle(true, fact.turnId);
-          else if (fact.kind === "failed" || fact.kind === "cancelled") settle(false, null);
+          if (fact.kind === "forwarded") settle(true);
+          else if (fact.kind === "failed" || fact.kind === "cancelled") settle(false);
         },
       });
-      if (!result.accepted) settle(false, null);
+      if (!result.accepted) settle(false);
     } catch (error) {
       logger.warn(`TOOL_LIST_UPDATE_NOTICE_POST_FAILED:${run.runId}: ${String(error)}`);
-      settle(false, null);
+      settle(false);
     }
   }
 

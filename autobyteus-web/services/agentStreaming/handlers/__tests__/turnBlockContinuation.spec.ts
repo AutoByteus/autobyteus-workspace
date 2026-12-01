@@ -46,7 +46,8 @@ describe('a response stays one block across a load (autobyteus-681)', () => {
     handleSystemTaskNotification({ sender_id: 'system.background_task_notifier', content: 'Background tasks finished.', message_id: 'n-1', occurred_at: at(20) } as any, context);
     segmentStart('call-u', 'turn-U', 21);
     expect(blocks(context)).toHaveLength(2);
-    expect(blocks(context)[1].segments.map((segment: any) => segment.type)).toEqual(['system_task_notification', 'tool_call']);
+    // A run_bash call draws the terminal card, whichever segment opened it (autobyteus-688 DEC-011).
+    expect(blocks(context)[1].segments.map((segment: any) => segment.type)).toEqual(['system_task_notification', 'terminal_command']);
     expect(blocks(context)[1].turnId).toBe('turn-U');
     const other = loaded(STORED);
     context = other;

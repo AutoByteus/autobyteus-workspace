@@ -147,7 +147,6 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       receivedFilesFor: async (receiver, senderAgentRunId, files) => options.receivedFiles.planFor({
         agentFolder: receivingAgentFolder(options.agentHandle.getActiveRun(), receiver.agentRunId), senderAgentRunId, files }),
       messageFeed: options.messageFeed,
-      presentCommittedMessage: (message) => this.delivery.presentCommittedCommunication(message),
     }));
   }
 

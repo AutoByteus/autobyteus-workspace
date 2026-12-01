@@ -6,7 +6,8 @@ import {
   SKILL_UPDATE_NOTICE_SENDER_ID,
   TEAM_CHANGE_NOTICE_SENDER_ID,
 } from '../../autobyteus-server-ts/src/agent-execution/domain/system-task-notification-senders';
-import { buildDirectAgentRunInputMessage, buildDirectAgentRunInterAgentEvent } from '../../autobyteus-server-ts/src/agent-communication/services/global-agent-run-message-runtime-builders';
+import { buildDirectAgentRunInputMessage } from '../../autobyteus-server-ts/src/agent-communication/services/global-agent-run-message-runtime-builders';
+import { inputRowEvents } from '../../autobyteus-server-ts/src/agent-execution/input/agent-run-input-rows';
 import { buildAgentRunMessageSenderContext } from '../../autobyteus-server-ts/src/agent-communication/domain/agent-run-message-sender';
 import { RuntimeKind } from '../../autobyteus-server-ts/src/runtime-management/runtime-kind-enum';
 import { runtimeSwitchMarkerTraceId } from '../../autobyteus-server-ts/src/agent-execution/domain/runtime-switch';
@@ -99,7 +100,7 @@ class HistoryBuilder {
     this.turnBoundaries.push(this.steps.length);
     const messageId = `message-${++this.inputs}`;
     const sequence = this.inputs;
-    // An agent's message, as the router delivers it between runs (`send_message_to`): its input and its event.
+    // An agent's message, as the router delivers it between runs (`send_message_to`): its input only (DEC-012).
     const delivery = input.sender ? { targetAgentRunId: this.runId, content: input.text, messageId, messageType: 'agent_message',
       sender: buildAgentRunMessageSenderContext({ senderRunId: input.sender.runId, senderName: input.sender.name,
         runtimeKind: RuntimeKind.CODEX_APP_SERVER, memberExecutionContext: null }) } : null;
@@ -107,24 +108,17 @@ class HistoryBuilder {
       ? buildDirectAgentRunInputMessage(delivery)
       : new AgentInputUserMessage(input.text, SenderType.USER, null, { message_id: messageId, dedupe_key: `input:${messageId}` });
     const acceptedAt = this.tick();
-    // Queued, then forwarded into its turn: the live user row (input state) and the stored user trace (forwarded fact).
+    // Queued (the pending tray), then forwarded into its turn: its row is the run's row event right after the turn's start.
     this.steps.push({ kind: 'event', at: acceptedAt, event: { eventType: AgentRunEventType.AGENT_INPUT_STATE, runId: this.runId,
       statusHint: null, occurredAt: acceptedAt, payload: { run_instance_id: `${this.runId}-instance`, revision: ++this.inputRevision,
         entries: [this.entry(sequence, message, null, 'queued', acceptedAt)], recoverableBlock: null } } });
-    if (delivery) {
-      // The router posts the input and publishes the delivery's event (global-agent-run-message-router.ts).
-      const event = buildDirectAgentRunInterAgentEvent({ ...delivery, createdAt: new Date(this.tick()).toISOString() });
-      this.steps.push({ kind: 'event', at: this.clock, event: { ...event, occurredAt: this.clock } });
-    }
     this.steps.push({ kind: 'input', at: this.tick(), turnId, message, sequence });
     this.event(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId });
-    this.inputState([this.entry(sequence, message, turnId, 'forwarded', acceptedAt)]);
     this.status('running');
-    if (input.preface) {
-      // AgentRunInputPrefaceDispatch.settle: the notice is published after the input was forwarded into its turn.
-      this.event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: input.preface.senderId, content: input.preface.content,
-        message_id: `notice-${messageId}`, turn_id: turnId });
-    }
+    // The run's row step (autobyteus-688 C-3): the input's row, then the notice it carried, before the turn's output.
+    const preface = input.preface ? { id: `notice-${messageId}`, text: input.preface.content, presentation: input.preface } : null;
+    for (const row of inputRowEvents(this.runId, { message, turnId, preface })) this.event(row.eventType, row.payload);
+    this.inputState([this.entry(sequence, message, turnId, 'forwarded', acceptedAt)]);
     input.parts.forEach((part, index) => {
       if ('tool' in part) {
         const invocationId = `${turnId}-call-${index + 1}`;

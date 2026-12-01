@@ -7,6 +7,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, [handoff-part-a.md](handoff-part-a.md), Part A (direct) | N/A | `Initial Baseline` | SR-002, SR-004, SR-005, SR-011 | Part A implemented: A-1 harness and MSP-688-1, A-2, A-3, F-1 (REQ-A5); F-2..F-4 recorded as `it.fails` |
+| IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 
 ## Revision Entries
 
@@ -29,3 +30,20 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 - Local validation and result: IMP-01…IMP-06 (the handoff's Checks Run).
 - Next recipient or routing: `get_handoff_rules` for Part A (Medium / Low).
 - Remaining limitations or risks: F-2, F-3 and F-4 stay until Part B steps 1–4; the phone does not prove the eleven-call turn or the switch (DEC-010).
+
+### IR-002 — Part B, Step 1: history frames, the input row step, the recorder from the row, the gates
+
+- Triggering role, report path, and round: Solution Designer, `handoff-part-b.md` (Large / High, ARCH-REV-003 Pass); Step 1 of four, on `codex/conversation-order-688`, not pushed (beta.7 hold).
+- Triggering finding IDs: N/A. Step 1's gates raised three differences, each decided before going on: Claude's tool card kind (DEC-011, SR-014), the delivery event's false premise (DEC-012, SR-015), the peer-node envelope (DEC-013, SR-016).
+- Classification: `Part B step`.
+- Prior authoritative result: IR-001 (Part A, merged into `personal`).
+- Current authoritative result: the Step 1 commit on the branch.
+- Related solution revision IDs: SR-012, SR-013, SR-014, SR-015, SR-016. Architecture review: ARCH-REV-003 (N-1 applied: the native INTER_AGENT_MESSAGE conversion removed; N-2: the Org/collaboration case in the gate).
+- Related code-review, API/E2E and delivery revision IDs: N/A.
+- Why recorded: Step 1 of Part B is complete with its gates.
+- Behavior affected: C-2, C-3 (kinds, publish point, once, lists), the recorder, DEC-011, DEC-012, DEC-013, V-4.
+- Implementation delta: the handoff's Part B Step 1 trace.
+- Changed files or areas: the handoff's Part B Step 1 Key Files.
+- Local validation and result: IMP-07…IMP-11.
+- Next recipient or routing: Step 2 on the same branch; the Part B handoff goes by `get_handoff_rules` (Large / High) after step 4.
+- Remaining limitations or risks: F-4 until step 2, F-2 until step 3, F-3 until step 4; DeepSeek history not gated; FU-001.

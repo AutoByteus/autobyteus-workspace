@@ -82,7 +82,7 @@ const TIMED_MESSAGE_TYPES: ReadonlySet<ServerMessageType> = new Set([
   ServerMessageType.TOOL_APPROVAL_REQUESTED, ServerMessageType.TOOL_APPROVED, ServerMessageType.TOOL_DENIED,
   ServerMessageType.TOOL_EXECUTION_STARTED, ServerMessageType.TOOL_EXECUTION_SUCCEEDED,
   ServerMessageType.TOOL_EXECUTION_FAILED, ServerMessageType.TOOL_EXECUTION_INTERRUPTED, ServerMessageType.TOOL_LOG,
-  ServerMessageType.SYSTEM_TASK_NOTIFICATION, ServerMessageType.INTER_AGENT_MESSAGE,
+  ServerMessageType.SYSTEM_TASK_NOTIFICATION, ServerMessageType.INTER_AGENT_MESSAGE, ServerMessageType.USER_MESSAGE,
   ServerMessageType.ERROR, ServerMessageType.COMPACTION_STATUS,
 ]);
 
@@ -153,10 +153,13 @@ export class AgentRunEventMessageMapper {
         return new ServerMessage(ServerMessageType.TOOL_LOG, payload);
       case AgentRunEventType.BACKGROUND_TASK_UPDATED:
         return new ServerMessage(ServerMessageType.BACKGROUND_TASK_UPDATED, payload);
-      case AgentRunEventType.INTER_AGENT_MESSAGE:
-        return new ServerMessage(ServerMessageType.INTER_AGENT_MESSAGE, payload);
-      case AgentRunEventType.TEAM_COMMUNICATION_MESSAGE:
-        return new ServerMessage(ServerMessageType.TEAM_COMMUNICATION_MESSAGE, payload);
+      case AgentRunEventType.USER_MESSAGE:
+        return new ServerMessage(ServerMessageType.USER_MESSAGE, payload);
+      case AgentRunEventType.INTER_AGENT_MESSAGE: {
+        // `recorded_content` (what the runtime read) is the memory recorder's; the row shows `content` (C-3, V-3).
+        const { recorded_content: _recorded, ...row } = payload;
+        return new ServerMessage(ServerMessageType.INTER_AGENT_MESSAGE, row);
+      }
       case AgentRunEventType.SYSTEM_TASK_NOTIFICATION:
         // The notice's one id on every copy (autobyteus-526); null for a notice that has none.
         return new ServerMessage(ServerMessageType.SYSTEM_TASK_NOTIFICATION, {

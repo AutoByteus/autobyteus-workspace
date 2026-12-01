@@ -1,8 +1,121 @@
-# Implementation Handoff — autobyteus-688 Part A (the invariant test, the run list's clock, the doc, one inter-agent origin)
+# Implementation Handoff — autobyteus-688
 
-Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this, as the Solution Designer decided (SR-011).
+- **Part B, Step 1** (this round, IR-002): history frames, the input row step, the recorder from the row, the order gate.
+- **Part A** (IR-001): delivered; its handoff follows unchanged.
 
-## Upstream Artifact Package
+## Part B, Step 1 (IR-002)
+
+Step 1 only (design-spec.md Part B, the step table's row 1). Steps 2–4 follow on the same branch. Nothing is pushed or merged (the beta.7 hold).
+
+### Upstream Artifact Package
+
+- Upstream: [handoff-part-b.md](handoff-part-b.md); architecture review ARCH-REV-003 Pass ([design-review-report.md](design-review-report.md), notes N-1, N-2).
+- Requirements: [requirements-doc.md](requirements-doc.md). Design: [design-spec.md](design-spec.md) Part B (C-1…C-5, Step 1). Investigation: [investigation-notes.md](investigation-notes.md).
+- Decisions taken during Step 1: SR-013 (the writer gate, reading (b)), SR-014 / DEC-011 (one card rule by the tool), SR-015 / DEC-012 (no delivery run event), SR-016 / DEC-013 (the envelope's one module) in [solution-revision-record.md](solution-revision-record.md).
+- Follow-ups: [follow-ups.md](follow-ups.md) (FU-001: `test:native-input-history`).
+
+### Current Implementation Summary
+
+- **C-2, history frames.** `run-history/projection/history-run-events.ts` turns a run's stored replay into the run's own events (each turn opened and closed, rows via the same payload builders as live). `services/agent-streaming/history-frames.ts` maps them with the one live mapper. Not yet served (step 2 sends them).
+- **C-3, the input row step.**
+  - `AgentRunInputRowEventTransformer` in the default pipeline, after the segment lifecycle: after each `TURN_STARTED(T)` it publishes the row of the input that starts T, then its preface notice (`inputRowEvents`, by input kind).
+  - `AgentRunInputRowLedger` answers "which input starts this turn" from the admission state (`inputStartingTurn`), publishes each input's row once, and holds a dispatch's preface until its row. An appended input publishes its row at its forward.
+  - New run event and frame `USER_MESSAGE`; `INTER_AGENT_MESSAGE` gains `turn_id` and carries `recorded_content` for the recorder only (the mapper drops it).
+- **Recorder.** The external memory recorder writes the user trace from the row events. The forwarded-fact path, the command observers and the native INTER_AGENT_MESSAGE conversion (N-1) are removed.
+- **One owner per notice.** A notice-only input's notice and a presented-as-notice input's notice are the row step's (C-3 table). Their old publishers are removed: the `present_as_notice` observer, the restart notice's observer, and the forward-time publications of the background-task, skill-update, tool-list-update and Model Router notices (with their three `build*NoticeEvent` builders). Real runtimes start a turn, so each would otherwise have shown, and been stored, twice; the preface integration tests found it once their scripted backends emitted the turn start. `publishRunNotice` stays for the one notice with no input (usage limit, no fallback).
+- **DEC-012.** No delivery run event: the router and the standalone root publish none; `TeamCommunicationMessageProcessor` and the run event `TEAM_COMMUNICATION_MESSAGE` are removed. The lists keep coming from `RunMessagesFeed`.
+- **DEC-011.** The web's segment handler chooses a tool card by the tool's name and arguments, also for a runtime's generic `tool_call` segment.
+- **DEC-013.** `agent-collaboration/execution/communication/received-message-envelope.ts` writes a received message's envelope (the three builders use it) and reads it back (`parseTeammateMessage`, now also the peer-node form). The journal and the row payload read it from there.
+- **V-4.** A stored denial reads back denied for every runtime. An interrupted call's history event carries its `reason`.
+- **Web.** `USER_MESSAGE` frame type, parser and `handleUserMessageRow` (upsert by identity, drops the pending entry); the agent row joins its turn by `turn_id`.
+- Implementation revision: `IR-002`. Related: SR-012…SR-016, ARCH-REV-003, DEC-011…DEC-013. Triggering finding IDs: N/A.
+
+### Routing Classification (Mandatory)
+
+- Task size `Large`, architectural risk `High` (design-spec.md, Part B). Confirmed by Step 1: run event contracts, the recorder's source, the pipeline.
+- Route after all of Part B: `get_handoff_rules` for Large / High (code review). Step 1 is a commit on the branch, not a handoff.
+- New design impact: none open. DEC-011, DEC-012 and DEC-013 were routed and decided.
+
+### Reviewed Behavior Implementation Trace
+
+| Behavior ID | Approved Change | Production Path | Result |
+| --- | --- | --- | --- |
+| C-2 | Stored history as the run's own events, through the one live mapper | `history-run-events.ts`, `history-frames.ts`, `raw-trace-to-historical-replay-events.ts` (V-4) | Writer gate 11/11 (IMP-08): Codex, Claude (with denial and interruption), Grok/ACP ×2, AGY ×6 captures, native; rows, card kind and arguments equal. DeepSeek not covered (no converter fixture) |
+| C-3 kinds | Every input kind's events in its turn | `agent-run-input-rows.ts`, `agent-run-input-row-payloads.ts` | IMP-07: person, preface, restart notice, presented-as-notice, agent via router, Team, standalone/Org root, peer node; each × three turn-start timings |
+| C-3 publish point | Right after `TURN_STARTED(T)`, before T's output; append at its forward | `agent-run-input-row-event-transformer.ts`, `agent-run-input-row-ledger.ts`, `agent-run.ts`, `agent-run-input-admission-state.ts` (`inputStartingTurn`) | IMP-07, IMP-10: native, AGY, Claude (with an append), Codex before and after its result (with a steer) |
+| C-3 once | One row per input; a recovery dispatch publishes none | the ledger's `published` set | IMP-07; `agent-run-compaction-recovery.test.ts` (`rows` of A once) |
+| C-3 lists | Lists get an agent's message once at commit (`RunMessagesFeed`); one row in its turn | DEC-012 removals; the root ports | IMP-10 collaboration: Team port and Agent root port through the real engine |
+| Recorder | The user trace from the row event | `runtime-memory-event-accumulator.ts` `recordInputRow` | unit set (IMP-11); the writer gate stores from the pipeline |
+| DEC-011 | One card rule by tool | web `segmentHandler.ts` | `segmentHandler.spec.ts` DEC-011 cases; writer gate compares card kind |
+| DEC-013 | One envelope module; every form round-trips | `received-message-envelope.ts`; three builders; journal; row payload | `received-message-envelope.test.ts`; the journal renderer spec's peer-node line; IMP-07 peer-node cases |
+| V-4 | Denied reads back denied | `raw-trace-to-historical-replay-events.ts` | writer gate (Claude denial) |
+| Preserved | Team member rows via `MEMBER_INPUT_MESSAGE` until step 3; the Team stream's own `TEAM_COMMUNICATION_MESSAGE` | collaboration adapter: run rows `not_presented` | IMP-10 Team case; A-1 E4/E5 |
+
+- Scope Guardrail: `Yes`. The journal's peer-node rendering change is accepted by DEC-013.
+
+### Key Files Or Areas
+
+- Server, new: `agent-execution/input/agent-run-input-rows.ts`, `agent-run-input-row-payloads.ts`, `agent-run-input-row-ledger.ts`; `agent-execution/events/processors/input-rows/`; `run-history/projection/history-run-events.ts`; `services/agent-streaming/history-frames.ts`; `agent-collaboration/execution/communication/received-message-envelope.ts` (was `received-message-header.ts`).
+- Server, removed: `agent-run-command-observer*.ts`, `events/processors/team-communication/`, `agent-work-journal/rendering/teammate-message-envelope.ts`.
+- Server, changed: `agent-run.ts`, the pipeline files, the admission state, the recorder and accumulator, the mapper and `models.ts`, the router and its builders, the standalone root, the Team and root builders, the notice paths (`post-as-notice.ts`, `restart-notice.ts`, `run-notice-publication.ts`, restart resumer, usage-limit listener), the native stream converter.
+- Web: `protocol/messageParser.ts`, `messageTypes.ts`, `handlers/userMessageProjection.ts`, `segmentHandler.ts`, `teamHandler.ts`, `agentStreamMessageProjector.ts`, with specs.
+- Tests, new: `agent-run-input-row-order.test.ts`, `-runtimes.test.ts`, `-collaboration.test.ts`; `received-message-envelope.test.ts`; `tests/fixtures/codex-turn-order-cli.mjs`; `test-support/conversation-order/history-frames-writers.integration.test.ts`.
+- Typecheck baseline: 969 → 967 test-file errors.
+
+### Important Assumptions
+
+- `AGENT_STATUS` may come between `TURN_STARTED` and the row (accepted (b)); the order checks leave status and the input tray out.
+- An appended input's row follows any of the running turn's output that arrived before its forward ("published at its claim's forward").
+- The scripted Codex app-server (`codex-turn-order-cli.mjs`) answers `turn/steer` with the steered turn, as the backend requires.
+- Live `INTER_AGENT_MESSAGE` has `created_at: null` and Team/Org/peer rows `sender_runtime_kind: null`; the web reads neither.
+
+### Known Risks
+
+- F-4 stays red until step 2 (the snapshot sends frames); F-2 until step 3; F-3 until step 4.
+- `pnpm test:native-input-history` is broken by a deleted fixture (FU-001, before this ticket).
+- DeepSeek's stored history is not gated (no converter fixture; its session is ACP's, which is covered).
+
+### Legacy / Compatibility Removal Check
+
+- No compatibility path: the forwarded-fact recorder, command observers, notice observers, the delivery run event and the dead Team communication processor are removed, not kept beside the new path.
+- `ForwardedNotice` moved to `publishRunNotice` as `RunNotice` (its one user).
+- Size guardrail: the admission state 465 → 476; `agent-run.ts` 498 (no growth over 500).
+
+### Persisted Data Transition Check
+
+- `Directly Usable — No Migration`. New user traces are written from the row event in the same shape; old traces read as before (the converter's preface rule still covers them).
+
+### Environment Or Dependency Notes
+
+- Every run under `env -i` (HOME, PATH, TMPDIR, USER); synthesized data only; the load rule (one heavy run, `--maxWorkers=2`, `uptime` < 40).
+- The temporary contract checks moved to `evidence/contract-prototype/` with their Step 1 results (`run-2026-12-01-step1.log`); not a committed test.
+
+### Checks Run
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-07 | `vitest run tests/unit/agent-execution/agent-run-input-row-order.test.ts` | Step 1 tree | env -i | row step, ledger, admission, builders | C-3 | Pass 42/42 | IMP-07-order-gate.log; IMP-07-order-gate-first-run.log | first run `6 failed | 36 passed` (the peer-node envelope, DEC-013); rerun `42 passed` |
+| IMP-08 | `pnpm test:conversation-order --maxWorkers=2` | Step 1 tree | env -i, jsdom | A-1 on the real run-list store, the writer gate | C-2, A-1, AR-002 | Pass 44/44 | IMP-08-conversation-order-harness.log; contract-prototype/run-2026-12-01-step1.log | `Tests 44 passed`; the contract checks (run once, 69/69 with them) are evidence only: EQUAL but H-edge V-6 |
+| IMP-09 | `pnpm -C autobyteus-server-ts typecheck:update-baseline` | Step 1 tree | env -i | server src and tests | all | Pass | IMP-09-server-typecheck.log | `production errors: 0`; baseline `969` → `967 in 298 files` |
+| IMP-10 | `vitest run agent-run-input-row-order-runtimes.test.ts agent-run-input-row-order-collaboration.test.ts` | Step 1 tree | env -i; a scripted Codex app-server child | native, AGY, Claude, Codex backends; the Team and Agent root engines | C-3, DEC-012 | Pass 7/7 | IMP-10-order-gate-runtimes.log | `Tests 7 passed` |
+| IMP-11 | both typechecks; the server tests the change touches (93 files); web `services/agentStreaming services/runHydration stores components/conversation` | Step 1 tree | env -i | everything touched | all | Pass | IMP-11-step1-wide.log | server and web typecheck `PASS` at baseline; `727 passed`; web `1773 passed`. Before the notice fix, the whole server unit suite plus five integration folders: `8800 passed`, 6 failed (the preface cases, fixed) |
+
+- **Not run:** the whole server unit suite after the notice fix (its last full run had only the 6 cases since fixed; the load rule keeps the rerun to what the fix touches); the phone probe and desktop journeys (step 1 changes no rendered surface beyond the row frame the specs fold; step 2 changes the snapshot); provider-backed runs.
+
+### Frontend Rendered-Result Check
+
+- Step 1's rendered change is the agent's and person's row frames folded by the existing handlers, and the tool card rule (DEC-011). Verified by the handler specs and the harness's real view (A-1, the writer gate). No desktop or phone render in this step; step 2's snapshot change is where the rendered journey is checked.
+
+### Downstream Coverage Hints
+
+- Every C-3 kind on a real node: a person's message, a restart, a delegation packet, an agent's message from the router, a Team, an Org unit and a peer node; reload each and compare.
+
+---
+
+## Part A (IR-001, delivered)
+Delivered: merged into `personal` by delivery (`4b36098b6c`, `fd23fe4326`) for beta.7. Kept as it was handed off.
+
+### Upstream Artifact Package
 
 - Upstream review applicability and handoff-rule result: Part A is Medium / Low, direct implementation ([handoff-part-a.md](handoff-part-a.md)); no architecture review of Part A.
 - Requirements doc: [requirements-doc.md](requirements-doc.md) (REQ-A1…REQ-A5; DEC-005, DEC-007, DEC-008, DEC-010)
@@ -14,7 +127,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - Architecture review revision record: `N/A — not applicable` for Part A
 - Triggering rework report, revision record, or evidence: N/A
 
-## Current Implementation Summary
+### Current Implementation Summary
 
 - **A-1 (REQ-A1):** `test-support/conversation-order/` (`pnpm test:conversation-order`), the TESTING.md layer row, and the phone case MSP-688-1. One synthetic history is played through every way a conversation is opened:
   - the node is real: recorder, memory files, runtime switch, stored window, stream sequence and snapshot, and the Team and Org presentation adapters;
@@ -33,7 +146,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - Related delivery revision IDs: N/A
 - Triggering finding IDs: N/A
 
-## Routing Classification (Mandatory)
+### Routing Classification (Mandatory)
 
 - Task size: `Medium` (Part A)
 - Architecture risk: `Low` (Part A)
@@ -48,7 +161,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - Lightweight implementation self-review completed for the direct route: `Yes` (below).
 - New design impact or escalation trigger: `None`. The four findings were routed to the Solution Designer and decided (REQ-A5, DEC-008, F-4 in SR-005).
 
-## Reviewed Behavior Implementation Trace
+### Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
@@ -61,7 +174,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`. F-1 was added to the scope by the Solution Designer (REQ-A5).
 
-## Key Files Or Areas
+### Key Files Or Areas
 
 - `test-support/conversation-order/`, the new harness.
   - `syntheticRunHistory.ts`: the four histories, built with production builders where the product builds the same value (`buildDirectAgentRunInputMessage`, `buildDirectAgentRunInterAgentEvent`, `runtimeSwitchMarkerTraceId`).
@@ -71,7 +184,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - `autobyteus-web/tests/e2e/mobile-conversation-order-688-cases.mjs`, registered in `mobile-shell-probe.mjs`.
 - `autobyteus-web/docs/agent_execution_architecture.md`, `TESTING.md`, root `package.json`.
 
-## Important Assumptions
+### Important Assumptions
 
 - **Two GraphQL layers are restated in the harness**, because it has no GraphQL server:
   - the earlier page visuals' `__typename`, the union's `resolveType` map;
@@ -84,7 +197,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - **The scripted runtime's `CALL_TOOLS` makes no tool calls the run sees** (IMP-04). MSP-688-1 therefore uses `AGENT_TOOL_STEPS` (DEC-010).
 - **The stored window counts a call and its result as one event:** about 6 events per `AGENT_TOOL_STEPS` turn, so 18 later turns push the reading turn out.
 
-## Known Risks
+### Known Risks
 
 - **Findings recorded as `it.fails`, Part B evidence (DEC-008):**
   - F-2: a member opened while its text streams loses that text. Fixed by B step 3.
@@ -93,7 +206,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - **Untested on the phone (DEC-010):** an eleven-call reading turn and a runtime switch. Both are proven at the integration layer (IMP-03, H-handover).
 - **Old traces** stored with `direct_inter_agent_delivery` keep showing their message as the person's own. REQ-A5 leaves them unchanged.
 
-## Task Design Health Assessment Implementation Check
+### Task Design Health Assessment Implementation Check
 
 - Reviewed change posture: a new workspace harness plus two small product fixes in their owners.
 - Reviewed root-cause classification:
@@ -103,7 +216,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - Implementation matched the reviewed assessment: `Yes`
 - If challenged, routed as `Design Impact`: `N/A`. The findings were routed and decided.
 
-## Legacy / Compatibility Removal Check
+### Legacy / Compatibility Removal Check
 
 - Backward-compatibility mechanisms introduced: `None`. The autobyteus-ts resolver was not widened to read both names (REQ-A5).
 - Legacy old-behavior retained in scope: `No`. The `conversationMutationEffects` default `new Date()` is removed.
@@ -114,19 +227,19 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - Deviations from a design principle: `None`
 - Changed source files within size guardrails: `Yes`. `agentStreamMessageProjector.ts` grew by 4 lines. The harness files are test code.
 
-## Persisted Data Transition Check (When Applicable)
+### Persisted Data Transition Check (When Applicable)
 
 - Approved decision: `Not Affected`. Stored traces are unchanged; new traces carry the canonical origin.
 - Implementation follows the approved decision: `Yes`
 
-## Environment Or Dependency Notes
+### Environment Or Dependency Notes
 
 - Every run used `env -i` with HOME, PATH, TMPDIR and USER only, and synthetic data in temp folders.
 - The load rule applied throughout: one heavy run at a time, `--maxWorkers=2`, and `uptime` checked below 40 before each run.
 - The beta.5 worktree (`tmp-688-beta5`) was temporary and has been removed.
 - The base was rebased onto `origin/personal` `373d9e42cd` (beta.6 records). That changed only release documents, so nothing needed re-running.
 
-## Checks Run
+### Checks Run
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -144,7 +257,7 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
   - the x64, Windows and Linux builds, signing and notarization (they need the runner);
   - Android: it reads no changed input.
 
-## Frontend Rendered-Result Check (When Applicable)
+### Frontend Rendered-Result Check (When Applicable)
 
 - Affected surfaces / journeys:
   - A-2 changes no rendered surface, only the run list's time source.
@@ -154,11 +267,11 @@ Part A only. Part B (design-spec.md Part B, ARCH-REV-003 Pass) starts after this
 - Visual or interaction issues found and corrected: none.
 - Remaining unverified: the run list's order on a live desktop, which follows from the unit cases (IMP-01).
 
-## Downstream Coverage Hints / Suggested Scenarios
+### Downstream Coverage Hints / Suggested Scenarios
 
 - `pnpm test:conversation-order` is Part B's acceptance test for every step (AR-002: with the run-list store real). Each B step turns its `it.fails` cases red, and they then become ordinary cases.
 - REQ-A5 on a real node: two standalone runs, one `send_message_to` the other, then a reload of the receiver should show "From <Sender>".
 
-## API / E2E / Executable Coverage Investigation And Execution Still Required
+### API / E2E / Executable Coverage Investigation And Execution Still Required
 
 - Per the route: Part A's executable validation, and the run list's order by the node's time on a real stack (REQ-A2).

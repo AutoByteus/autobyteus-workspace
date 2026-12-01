@@ -1,5 +1,3 @@
-import type { AgentRunUserMessageForwardedPayload } from "../../agent-execution/domain/agent-run-command-observer.js";
-import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-trace-attachments.js";
 
 export const asRecord = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === "object" && !Array.isArray(value)
@@ -74,6 +72,3 @@ export const asBoolean = (value: unknown): boolean | null =>
 export const asNumber = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 
-export const extractForwardedMessageAttachments = (
-  message: AgentRunUserMessageForwardedPayload["message"],
-) => partitionRawTraceAttachments(message.contextFiles ?? []);

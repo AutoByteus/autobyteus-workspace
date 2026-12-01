@@ -56,6 +56,7 @@ export type ServerMessageType =
   | 'ASSISTANT_COMPLETE'
   | 'BACKGROUND_TASK_UPDATED'
   | 'INTER_AGENT_MESSAGE'
+  | 'USER_MESSAGE'
   | 'SYSTEM_TASK_NOTIFICATION'
   | 'ARTIFACT_PERSISTED'
   | 'FILE_CHANGE'
@@ -216,6 +217,8 @@ export interface BackgroundTaskUpdatedPayload {
 
 export interface InterAgentMessagePayload extends ServerTimed {
   message_id?: string;
+  /** The turn the agent's message entered (autobyteus-688 C-3); absent on a delivery shown outside a turn. */
+  turn_id?: string | null;
   team_run_id?: string;
   sender_agent_id: string;
   sender_agent_name?: string | null;
@@ -227,6 +230,20 @@ export interface InterAgentMessagePayload extends ServerTimed {
   reference_files?: string[];
   created_at?: string;
   updated_at?: string;
+}
+
+/**
+ * autobyteus-688 C-3: a person's input as its row, in the turn it entered (the node publishes it right after the turn's
+ * start). `context_file_paths` holds every context file with its type; `image_urls` the images, for display.
+ */
+export interface UserMessageRowPayload extends ServerTimed {
+  turn_id: string | null;
+  message_id: string | null;
+  dedupe_key: string | null;
+  content: string;
+  context_file_paths: Array<{ uri: string; file_type: string; file_name: string | null }>;
+  image_urls: string[];
+  sender_peer_node: string | null;
 }
 
 export interface SystemTaskNotificationPayload extends ServerTimed {
@@ -306,6 +323,7 @@ export type ServerMessage =
   | { type: 'ASSISTANT_COMPLETE'; payload: AssistantCompletePayload }
   | { type: 'BACKGROUND_TASK_UPDATED'; payload: BackgroundTaskUpdatedPayload }
   | { type: 'INTER_AGENT_MESSAGE'; payload: InterAgentMessagePayload }
+  | { type: 'USER_MESSAGE'; payload: UserMessageRowPayload }
   | { type: 'SYSTEM_TASK_NOTIFICATION'; payload: SystemTaskNotificationPayload }
   | { type: 'ARTIFACT_PERSISTED'; payload: ArtifactPersistedPayload }
   | { type: 'FILE_CHANGE'; payload: FileChangePayload }

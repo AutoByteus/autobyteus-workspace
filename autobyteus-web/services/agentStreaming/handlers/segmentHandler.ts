@@ -17,7 +17,7 @@ import {
   setStreamSegmentIdentity,
 } from './segmentIdentity';
 import { isPlaceholderToolName } from '~/utils/toolNamePlaceholders';
-import { isProjectableToolSegment, upsertActivityFromToolSegment } from './toolActivityProjection';
+import { inferSegmentTypeFromTool, isProjectableToolSegment, upsertActivityFromToolSegment } from './toolActivityProjection';
 import type { RecentEventMonitorEffect } from '../agentStreamMutationEffects';
 
 function extractToolCallArgumentsFromMetadata(metadata?: Record<string, any> | null): Record<string, any> {
@@ -76,9 +76,11 @@ export function handleSegmentStart(
     return changed ? 'PRESENTATION' : 'NONE';
   }
   const aiMessage = findOrCreateAIMessage(context, payload.occurred_at, payload.turn_id);
-  const segment = createSegmentFromPayload(payload);
+  const cardKind = toolCardKind(payload);
+  const segment = createSegmentFromPayload({ ...payload, segment_type: cardKind });
 
   setStreamSegmentIdentity(segment, payload.turn_id, payload.id, payload.segment_type);
+  if (cardKind !== payload.segment_type) applyInferredToolCard(segment, payload);
   mergeSegmentStartMetadata(segment, payload);
 
   aiMessage.segments.push(segment);
@@ -87,6 +89,35 @@ export function handleSegmentStart(
   }
   return 'STRUCTURAL';
 }
+
+/**
+ * autobyteus-688 DEC-011: a tool row's card kind has one owner, the rule that infers it from the tool's name and arguments
+ * (`inferSegmentTypeFromTool`). A runtime that opens its own generic `tool_call` segment naming its tool gets the card a
+ * tool with no segment of its own gets, so a call looks the same on every runtime, live and read back.
+ */
+const toolCardKind = (payload: SegmentStartPayload): SegmentStartPayload['segment_type'] => {
+  if (payload.segment_type !== 'tool_call') return payload.segment_type;
+  const metadata = toSegmentMetadataRecord(payload.metadata);
+  const toolName = typeof metadata?.tool_name === 'string' ? metadata.tool_name : null;
+  if (!toolName) return payload.segment_type;
+  const args = metadata?.arguments && typeof metadata.arguments === 'object' && !Array.isArray(metadata.arguments)
+    ? metadata.arguments as Record<string, unknown> : {};
+  return inferSegmentTypeFromTool(toolName, args);
+};
+
+/** The tool's own name and arguments on a card whose kind was inferred, as a tool with no segment of its own gets them. */
+const applyInferredToolCard = (segment: AIResponseSegment, payload: SegmentStartPayload): void => {
+  if (!isProjectableToolSegment(segment)) return;
+  const metadata = toSegmentMetadataRecord(payload.metadata);
+  const args = metadata?.arguments && typeof metadata.arguments === 'object' && !Array.isArray(metadata.arguments)
+    ? metadata.arguments as Record<string, any> : {};
+  segment.toolName = String(metadata?.tool_name);
+  segment.arguments = { ...segment.arguments, ...args };
+  if (segment.type === 'terminal_command' && typeof args.command === 'string') segment.command = args.command;
+  if ((segment.type === 'write_file' || segment.type === 'edit_file') && typeof args.path === 'string' && !segment.path) segment.path = args.path;
+  if (segment.type === 'write_file' && typeof args.content === 'string' && !segment.originalContent) segment.originalContent = args.content;
+  if (segment.type === 'edit_file' && typeof args.patch === 'string' && !segment.originalContent) segment.originalContent = args.patch;
+};
 
 function mergeSegmentStartMetadata(
   segment: AIResponseSegment,

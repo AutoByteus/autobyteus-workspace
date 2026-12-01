@@ -13,7 +13,8 @@ opening a conversation fitting partial copies of the history together differentl
 ## What runs
 
 - **The histories** (`syntheticRunHistory.ts`, invented content only): the run's timeline as its `AgentRun` delivers
-  it, each step at its node time.
+  it, each step at its node time. Each input's row events follow its turn's start, as the run's row step publishes them
+  (`inputRowEvents`, autobyteus-688 C-3).
   - **H-long:** 45 ordinary turns, more than three stored windows.
   - **H-handover:** the founder's shape: a runtime switch (its marker, its hand-over notice as the next input's preface),
     one turn of eleven `run_bash` journal reads, then later turns that push it out of the stored window.
@@ -25,10 +26,20 @@ opening a conversation fitting partial copies of the history together differentl
   `activeRunSnapshot`, `storedRunSnapshot`), the earlier pages, and the Team and Org presentation adapters read it.
 - **The view** is real: the frames are sent as JSON and parsed by the web's own parsers, then applied by the stream
   handlers, the snapshot application, the member loader and the feed builder (`buildRecentEventMonitorPresentation`,
-  as `AgentConversationFeed` shows it; earlier pages through the browse presentation).
+  as `AgentConversationFeed` shows it; earlier pages through the browse presentation). The run-list store is the web's
+  own (AR-002); only the GraphQL client is replaced, answering empty results.
 - **Between them** there is no HTTP and no socket. Two GraphQL layers are restated in the harness because there is no
   GraphQL server: the page visuals' `__typename` (the union's `resolveType`), and the member projection, which is the
   provider's projection passed through as the query returns it.
+
+## The Step 1 writer gate
+
+`history-frames-writers.integration.test.ts` (autobyteus-688 Part B, Step 1, SR-013): for each runtime with a recorded
+converter fixture (Codex, Claude, Grok/ACP, Antigravity) and for native, the runtime's real event converter output goes
+through the run's row-shaping pipeline (file changes, segment lifecycle, the input row step, status) into its memory
+writer, and the same events through the node's live mapper. The stored history as history frames (`historyFrames`),
+folded by the web's stream handlers, must give the rows the live frames give, each tool row with its card kind and
+arguments. DeepSeek has no converter fixture and is not covered.
 
 ## Entry points
 

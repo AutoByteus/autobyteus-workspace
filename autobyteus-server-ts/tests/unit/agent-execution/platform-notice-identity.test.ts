@@ -8,9 +8,10 @@ import { describe, expect, it } from "vitest";
 import { agentPresentationMessageSchema } from "@autobyteus/agent-presentation-contracts";
 import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
-import { buildToolListUpdateNoticeEvent, buildToolListUpdateNoticeMessage } from "../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
-import { buildSkillUpdateNoticeEvent, buildSkillUpdateNoticeMessage } from "../../../src/skill-update-notices/services/skill-update-notice-builder.js";
-import { buildBackgroundTaskNoticeEvent, buildBackgroundTaskNoticeMessage } from "../../../src/background-task-notices/services/background-task-notice-builder.js";
+import { buildToolListUpdateNoticeMessage } from "../../../src/tool-list-updates/services/tool-list-update-notice-builder.js";
+import { buildSkillUpdateNoticeMessage } from "../../../src/skill-update-notices/services/skill-update-notice-builder.js";
+import { buildBackgroundTaskNoticeMessage } from "../../../src/background-task-notices/services/background-task-notice-builder.js";
+import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { getAgentRunEventMessageMapper } from "../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
 import { toMemoryTraceEvent } from "../../../src/agent-memory/services/raw-trace-record-normalizer.js";
 import { buildHistoricalReplayEvents } from "../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
@@ -19,12 +20,15 @@ import { projectAgentPresentationMessage } from "../../../src/agent-collaboratio
 
 describe("a notice's one id on every copy (autobyteus-526 SR-002)", () => {
   it.each([
-    ["tool list", buildToolListUpdateNoticeMessage, buildToolListUpdateNoticeEvent],
-    ["skill", buildSkillUpdateNoticeMessage, buildSkillUpdateNoticeEvent],
-    ["background task", buildBackgroundTaskNoticeMessage, buildBackgroundTaskNoticeEvent],
-  ] as const)("the %s notice: its message and its published notice carry the same id", (_name, message, event) => {
-    expect(readPlatformInputPreface(message("notice text", "notice-1").metadata)?.noticeId).toBe("notice-1");
-    expect(event("run-1", "notice text", "turn-1", "notice-1").payload).toMatchObject({ content: "notice text", message_id: "notice-1", turn_id: "turn-1" });
+    ["tool list", buildToolListUpdateNoticeMessage],
+    ["skill", buildSkillUpdateNoticeMessage],
+    ["background task", buildBackgroundTaskNoticeMessage],
+  ] as const)("the %s notice: its message and the notice the run publishes for it (its one event, autobyteus-688 C-3) carry the same id", (_name, build) => {
+    const message = build("notice text", "notice-1");
+    expect(readPlatformInputPreface(message.metadata)?.noticeId).toBe("notice-1");
+    const events = inputRowEvents("run-1", { message, turnId: "turn-1", preface: null });
+    expect(events.map((event) => event.eventType)).toEqual([AgentRunEventType.SYSTEM_TASK_NOTIFICATION]);
+    expect(events[0]!.payload).toMatchObject({ content: "notice text", message_id: "notice-1", turn_id: "turn-1" });
   });
 
   it("the agent stream carries the id, and null for a notice that has none", () => {

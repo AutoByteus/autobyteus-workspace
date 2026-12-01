@@ -115,6 +115,9 @@ const createAgentRun = (input: {
     }
     if (dispatch.kind === "append_to_active_turn") return { forwarded: true, turnId: dispatch.turnId };
     activeTurn = `turn-${++turns}`;
+    // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
+    for (const listener of sourceListeners) await listener([{ eventType: AgentRunEventType.TURN_STARTED, runId: input.runId, statusHint: null,
+      payload: { turnId: activeTurn, turn_id: activeTurn } }]);
     return { forwarded: true, turnId: activeTurn };
   });
   const backend = {
@@ -145,7 +148,6 @@ const createAgentRun = (input: {
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,
-    commandObservers: [],
     inputPreface: input.inputPreface,
   });
   const published: AgentRunEvent[] = [];

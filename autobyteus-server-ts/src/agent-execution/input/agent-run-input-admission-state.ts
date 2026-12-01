@@ -289,6 +289,18 @@ export class AgentRunInputAdmissionState {
     this.clearClaim(entry);
   }
 
+  /**
+   * autobyteus-688 C-3: the input that starts turn `turnId`, asked as the turn's start passes, before it is observed here:
+   * the active `start_turn` claim, or a forwarded `start_turn` entry still awaiting its turn start.
+   */
+  inputStartingTurn(turnId: string): Readonly<{ sequence: number; message: AgentInputUserMessage }> | null {
+    const claim = this.activeClaim;
+    const entry = claim?.dispatchKind === "start_turn" && (claim.observedTurnId === null || claim.observedTurnId === turnId) ? claim
+      : this.entries.find((candidate) => candidate.state === "forwarded" && candidate.dispatchKind === "start_turn"
+        && (candidate.associatedTurnId === null || candidate.associatedTurnId === turnId));
+    return entry ? { sequence: entry.sequence, message: entry.message } : null;
+  }
+
   observeTurnStarted(turnId: string | null): void {
     if (this.activeClaim?.dispatchKind === "start_turn") {
       if (turnId && this.activeClaim.observedTurnId && this.activeClaim.observedTurnId !== turnId) {

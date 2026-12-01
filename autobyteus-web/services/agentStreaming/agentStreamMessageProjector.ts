@@ -1,4 +1,5 @@
 import { handleAgentInputState } from './handlers/agentInputStateHandler';
+import { handleUserMessageRow } from './handlers/userMessageProjection';
 import { refreshConversationUpdatedAt } from '~/utils/conversation/conversationRowTimes';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { ServerMessage } from './protocol';
@@ -199,6 +200,8 @@ const dispatchToHandler = (
       const effect = handleError(message.payload, context);
       return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
     }
+    case 'USER_MESSAGE':
+      return conversationResult(handleUserMessageRow(message.payload, context), 'STRUCTURAL', message.payload.occurred_at);
     case 'INTER_AGENT_MESSAGE':
       return conversationResult(handleInterAgentMessage(message.payload, context), 'STRUCTURAL', message.payload.occurred_at);
     case 'SYSTEM_TASK_NOTIFICATION':

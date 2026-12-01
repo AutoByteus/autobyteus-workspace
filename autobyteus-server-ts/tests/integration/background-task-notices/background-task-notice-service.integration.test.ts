@@ -48,6 +48,8 @@ const createWorld = (input: { native?: boolean } = {}) => {
       return { forwarded: false, delivery: "not_delivered", code: "REFUSED", message: "refused", turnId: null };
     }
     activeTurn = `turn-${++turns}`;
+    // The runtime starts the turn as it takes the input: the run then shows the input's row and its notice (autobyteus-688 C-3).
+    await emit({ eventType: AgentRunEventType.TURN_STARTED, payload: { turnId: activeTurn, turn_id: activeTurn } });
     return { forwarded: true, turnId: activeTurn };
   });
   const backend = {
@@ -83,7 +85,6 @@ const createWorld = (input: { native?: boolean } = {}) => {
     providerInputNormalizer: { normalizeForProvider: (dispatch: AgentRunBackendInputDispatch) => dispatch },
     context,
     backend: backend as never,
-    commandObservers: [],
     inputPreface: new AgentRunPlatformNotices([notices.service]),
   });
   const published: AgentRunEvent[] = [];

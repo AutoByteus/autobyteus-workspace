@@ -28,10 +28,10 @@ import { createAgentRunInputReservation } from "../input/agent-run-input-reserva
 import type { AgentRunProviderInputNormalizer } from "../input/agent-run-provider-input-normalizer.js";
 import type { AgentRunContext } from "./agent-run-context.js";
 import { AgentRunEventType, stampForDelivery, type AgentRunEvent } from "./agent-run-event.js";
-import type { AgentRunCommandObserver } from "./agent-run-command-observer.js";
 import type { AgentRunInputPreface, AgentRunPreface } from "./agent-run-input-preface.js";
 import { AgentRunInputPrefaceDispatch, canCarryPreface, combinePreface } from "./agent-run-input-preface-dispatch.js";
-import { composeAgentRunInputObserver } from "./agent-run-command-observer-dispatch.js";
+import { AgentRunInputRowLedger } from "../input/agent-run-input-row-ledger.js";
+import { inputRowEvents } from "../input/agent-run-input-rows.js";
 import type { AgentOperationResult } from "./agent-operation-result.js";
 import { AgentRunInterruptState } from "./agent-run-interrupt-state.js";
 import { AgentRunTermination } from "./agent-run-termination.js";
@@ -48,7 +48,6 @@ type ClaimedInputDispatch = { claim: AgentRunInputDispatchClaim; commandToken: n
 
 type AgentRunOptions = {
   context: AgentRunContext<unknown | null>; backend: AgentRunBackend;
-  commandObservers?: AgentRunCommandObserver[];
   providerInputNormalizer: Pick<AgentRunProviderInputNormalizer, "normalizeForProvider">;
   /** Supplies a pending platform notice to combine into the next external input (none by default). */
   inputPreface?: AgentRunInputPreface | null;
@@ -59,7 +58,6 @@ const logger = console;
 export class AgentRun {
   readonly context: AgentRunContext<unknown | null>;
   private readonly backend: AgentRunBackend;
-  private readonly commandObservers: AgentRunCommandObserver[];
   private readonly providerInputNormalizer: Pick<AgentRunProviderInputNormalizer, "normalizeForProvider">;
   private readonly prefaces: AgentRunInputPrefaceDispatch;
   private readonly listeners = new Set<AgentRunEventListener>();
@@ -67,6 +65,8 @@ export class AgentRun {
   private readonly lifecycleState = new AgentTurnLifecycleState();
   private readonly segmentLifecycleState = new AgentSegmentLifecycleState();
   private readonly inputAdmissionState = new AgentRunInputAdmissionState();
+  /** autobyteus-688 C-3: each input's row event, published once in its turn. */
+  private readonly inputRows = new AgentRunInputRowLedger(this.inputAdmissionState);
   private readonly unsubscribeFromBackendSource: () => void;
   private readonly runInstanceId = randomUUID();
   private inputRevision = 0;
@@ -88,9 +88,7 @@ export class AgentRun {
     if (!options.providerInputNormalizer || typeof options.providerInputNormalizer.normalizeForProvider !== "function")
       throw new Error("AgentRun provider input normalizer is required.");
     this.providerInputNormalizer = options.providerInputNormalizer;
-    this.commandObservers = [...(options.commandObservers ?? [])];
-    this.prefaces = new AgentRunInputPrefaceDispatch({
-      run: this, port: options.inputPreface ?? null, publishEvent: (event) => this.publishEvent(event) });
+    this.prefaces = new AgentRunInputPrefaceDispatch({ run: this, port: options.inputPreface ?? null });
     this.compactionRecovery = new AgentRunCompactionRecovery({ runInstanceId: this.runInstanceId, backend: this.backend,
       highWaterMark: () => this.inputAdmissionState.highWaterMark,
       serialize: action => this.dispatchQueue.enqueue(this.runId, action),
@@ -243,9 +241,7 @@ export class AgentRun {
     message: AgentInputUserMessage,
     options: AgentRunInputOptions = {},
   ): Promise<AgentOperationResult> {
-    const observer = composeAgentRunInputObserver({ observers: this.commandObservers, runId: this.runId,
-      runtimeKind: this.runtimeKind, config: this.config, platformAgentRunId: () => this.getPlatformAgentRunId(),
-      message, lifecycleObserver: options.lifecycleObserver });
+    const observer = options.lifecycleObserver ?? null;
     const decision = await this.dispatchQueue.enqueue(this.runId, () => {
       this.executionAdmissionFence.assertOpen();
       this.reconcileRecovery();
@@ -277,9 +273,7 @@ export class AgentRun {
     message: AgentInputUserMessage,
     options: AgentRunInputOptions = {},
   ): Promise<AgentRunInputReservationResult> {
-    const observer = composeAgentRunInputObserver({ observers: this.commandObservers, runId: this.runId,
-      runtimeKind: this.runtimeKind, config: this.config, platformAgentRunId: () => this.getPlatformAgentRunId(),
-      message, lifecycleObserver: options.lifecycleObserver });
+    const observer = options.lifecycleObserver ?? null;
     const admission = await this.dispatchQueue.enqueue(this.runId, () => {
       this.executionAdmissionFence.assertOpen();
       this.lifecycleState.reconcileRuntimeSnapshot(this.backend.getLifecycleSnapshot());
@@ -343,6 +337,7 @@ export class AgentRun {
       lifecycleState: this.lifecycleState,
       segmentLifecycleState: this.segmentLifecycleState,
       getRuntimeLifecycleSnapshot: () => this.backend.getLifecycleSnapshot(),
+      inputRows: this.inputRows,
       getBackgroundTasksRunning: () => this.runningBackgroundTaskCount(),
       onCanonicalEventsDispatched: (canonicalEvents) => {
         observeAgentRunInputEvents(canonicalEvents, this.inputAdmissionState, this.interruptState);
@@ -401,7 +396,7 @@ export class AgentRun {
       normalized = true;
       if (canCarryPreface(input.recovery !== null, dispatch.message)) {
         input.preface = await this.prefaces.take(dispatch.kind);
-        if (input.preface) dispatch = combinePreface(dispatch, input.preface);
+        if (input.preface) { dispatch = combinePreface(dispatch, input.preface); this.inputRows.holdPreface(input.claim, input.preface); }
       }
       result = await this.backend.dispatchUserInput(dispatch);
     } catch (error) {
@@ -424,6 +419,9 @@ export class AgentRun {
       }
       if (result) {
         const application = this.inputAdmissionState.applyDispatchResult(input.claim, result);
+        // C-3: an input appended to the running turn shows its row at its forward (not awaited: this is the queue).
+        const appended = application.forwarded ? this.inputRows.appendedRow(input.claim) : null;
+        if (appended) for (const event of inputRowEvents(this.runId, appended)) void this.publishEvent(event).catch(() => undefined);
         if (input.commandToken !== null) {
           if (application.forwarded) {
             this.lifecycleState.acceptCommand(input.commandToken, application.turnId);
@@ -464,6 +462,8 @@ export class AgentRun {
   private settlePreface(input: ClaimedInputDispatch, forwardedTurnId: string | null | undefined): void {
     const preface = input.preface;
     input.preface = null;
+    // A forwarded notice is published with its input's row (C-3); one that was not returns to pending.
+    if (forwardedTurnId === undefined) this.inputRows.dropPreface(input.claim);
     this.prefaces.settle(preface, forwardedTurnId);
   }
 

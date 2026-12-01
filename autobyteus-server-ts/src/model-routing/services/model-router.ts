@@ -4,7 +4,6 @@ import { platformInputPrefaceMetadata } from "autobyteus-ts/agent/message/platfo
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
-import { AgentRunEventType } from "../../agent-execution/domain/agent-run-event.js";
 import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
@@ -235,13 +234,8 @@ export class ModelRouter implements ModelRouterPort {
       ...platformInputPrefaceMetadata({ content: text, senderId: MODEL_ROUTER_REQUEST_SENDER_ID, originalContent: null, noticeId }),
     }), {
       lifecycleObserver: (fact) => {
-        if (fact.kind === "forwarded") {
-          void run.publishEvent({
-            eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: run.runId, statusHint: null,
-            payload: { sender_id: MODEL_ROUTER_REQUEST_SENDER_ID, content: text, message_id: noticeId, ...(fact.turnId ? { turn_id: fact.turnId } : {}) },
-          }).catch(() => undefined);
-          return;
-        }
+        // The run shows the request's notice in the turn it enters (its row step, autobyteus-688 C-3).
+        if (fact.kind === "forwarded") return;
         const reason = turnEndedReason(fact);
         if (!reason) return;
         // The session is already settled when the router answered in this turn; then this changes nothing.

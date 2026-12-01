@@ -6,9 +6,6 @@ import { RUNTIME_HANDOVER_NOTICE_SENDER_ID } from '../../autobyteus-server-ts/sr
 import { followAgentStream, openRootMember, openStoppedRun, withoutTurn, type Row, type SetClock } from './conversationEntryPoints';
 
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: async () => ({ data: { getRunFileChanges: [] } }) }) }));
-vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({
-  applyRunNavigationEffect: () => true, refreshRunNavigationTopology: () => undefined, refreshTreeQuietly: () => undefined,
-}) }));
 
 /**
  * autobyteus-688 A-1 (REQ-A1): one synthetic history, every way a conversation is opened, the same rows in the same order.

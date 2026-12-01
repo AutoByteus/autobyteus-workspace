@@ -1,7 +1,7 @@
 import { acceptedInputIdentityKey, normalizeAcceptedInputIdentity, type AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { Conversation, UserMessage } from '~/types/conversation';
-import type { UserMessageProjectionPayload } from '../protocol/messageTypes';
+import type { UserMessageProjectionPayload, UserMessageRowPayload } from '../protocol/messageTypes';
 import { hydrateContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
 import { isExecutableContextAttachment } from '~/utils/contextFiles/contextAttachmentSend';
 
@@ -105,6 +105,26 @@ const mergeMemberEchoContextFiles = (
     seen.add(identity);
     return true;
   });
+};
+
+/**
+ * autobyteus-688 C-3: the input's row event. It upserts the row by the input's identity, so a row the input state already
+ * showed keeps its place, and the row is no longer pending: the input has entered its turn.
+ */
+export const handleUserMessageRow = (payload: UserMessageRowPayload, context: AgentContext): boolean => {
+  const message = buildUserMessageFromProjectionPayload({
+    content: payload.content, message_id: payload.message_id, dedupe_key: payload.dedupe_key,
+    received_at: payload.occurred_at, sender_peer_node: payload.sender_peer_node,
+  });
+  message.contextFilePaths = payload.context_file_paths.map((file) => hydrateContextAttachment({
+    locator: file.uri, type: file.file_type, displayName: file.file_name,
+  }));
+  const changed = upsertUserMessageByIdentity({ context, userMessage: message });
+  const key = acceptedInputIdentityKey(message);
+  const row = context.conversation.messages.find((entry) => entry.type === 'user' && acceptedInputIdentityKey(entry) === key);
+  if (row?.type !== 'user' || !row.pendingInput) return changed;
+  delete row.pendingInput;
+  return true;
 };
 
 /** Live pending state overlays saved presentation, not an accepted-echo attachment replacement. */

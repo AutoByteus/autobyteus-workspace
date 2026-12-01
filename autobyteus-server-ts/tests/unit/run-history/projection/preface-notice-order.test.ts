@@ -59,11 +59,10 @@ const externalWriter = (memoryDir: string) => {
       eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId: "run-1", statusHint: null,
       payload: { sender_id: senderId, content, message_id: `notice-${ts}`, turn_id: turnId, ts },
     }),
-    input: (turnId: string, content: string, acceptedAtSeconds: number) => accumulator.recordForwardedUserMessage({
-      runId: "run-1", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, config: {} as never, platformAgentRunId: null,
-      message: new AgentInputUserMessage(content, SenderType.USER, null, { message_id: `msg-${acceptedAtSeconds}` }),
-      result: { accepted: true, turnId } as never, acceptedAt: new Date(acceptedAtSeconds * 1000),
-    }),
+    // A user trace as the external recorder stored it before autobyteus-688 (at the input's admission time): these cases
+    // read existing stored shapes back. New data is written from the input's row event (C-3).
+    input: (turnId: string, content: string, acceptedAtSeconds: number) => writer.appendRawTrace({ traceType: "user", turnId, content,
+      sourceEvent: "AgentRun.postUserMessage", ts: acceptedAtSeconds, messageId: `msg-${acceptedAtSeconds}` }),
     reply: (turnId: string, content: string, ts: number) =>
       writer.appendRawTrace({ traceType: "assistant", turnId, content, sourceEvent: "SEGMENT_END", ts }),
   };
