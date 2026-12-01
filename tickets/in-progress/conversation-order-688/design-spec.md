@@ -99,7 +99,7 @@ In `agent_execution_architecture.md` "Bounded Recent Event Monitor Window", "rea
 
 ## Part B — one owner per fact: every agent conversation is its own run's events, folded once
 
-Status: **approved by the founder, 2026-12-01; data contract validated by execution (SR-007, SR-008); sent for independent architecture review.** He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved". Then, on the completed design: "Did you do refactoring or no", which is taken as his go. Routed to independent architecture review (Large, High), then implementation in four steps.
+Status: **approved by the founder, 2026-12-01; data contract validated by execution (SR-007, SR-008); architecture review Pass, ARCH-REV-003 (about 9).** Building waits for the founder's go: he paused implementation. He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved". Then, on the completed design: "Did you do refactoring or no", which is taken as his go. Routed to independent architecture review (Large, High), then implementation in four steps.
 
 ### The rule
 
@@ -173,7 +173,7 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 - **The delivery fact** becomes the run event `AGENT_MESSAGE_DELIVERED`, with today's `INTER_AGENT_MESSAGE` payload. It is published at delivery by the delivering side and is **not** a client frame: the agent-stream mapper does not map it, so it is never a row.
   - The router stops publishing `INTER_AGENT_MESSAGE` and publishes `AGENT_MESSAGE_DELIVERED` instead (`global-agent-run-message-router.ts:177`, built by `buildDirectAgentRunInterAgentEvent`).
   - The standalone root delivery does the same (`standalone-root-message-delivery.ts:213`).
-  - The native converter's mapping of the runtime's own `INTER_AGENT_MESSAGE` stops (`autobyteus-stream-event-converter.ts:90`); the step's row replaces it. Where that native event carries `team_run_id` today, the Team's delivery path publishes `AGENT_MESSAGE_DELIVERED` with it. Step 1 names that path, and the gate checks it.
+  - The native converter's mapping of the runtime's own `INTER_AGENT_MESSAGE` stops (`autobyteus-stream-event-converter.ts:90`). ARCH-REV-003 N-1: that native event comes only from `Agent.postInterAgentMessage` (`autobyteus-ts` `agent.ts:93`), which has no caller, and its payload has no `team_run_id` (`agent-input-pipeline.ts:140-146`). The `team_run_id` case is empty, and the dead path is FU-002.
 - **`TEAM_COMMUNICATION_MESSAGE`** is derived by `TeamCommunicationMessageProcessor` from `AGENT_MESSAGE_DELIVERED` (`team-communication-message-event-processor.ts:25-60`, its input type changed). So the Team tab lists a message at its delivery, including one that never enters a turn. The Org's and the standalone root's message lists read the same delivery fact wherever they read `INTER_AGENT_MESSAGE` today.
 - **The row fact** is the step's `INTER_AGENT_MESSAGE` with its turn. The two events share `message_id`. Each has one producer and one meaning (Principle 15).
 
@@ -200,7 +200,7 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 - **Codex.** It returns the turn id at dispatch. Its `TURN_STARTED` passes either before the result is applied (the claim is active) or after it (the forwarded entry awaits its turn start). `inputStartingTurn` covers both.
 - **Antigravity.** As Claude.
 
-**Gate.** Step 1 records, for each runtime with a scripted test runtime (native with a scripted model; Antigravity with its scripted CLI) and through the recorded event streams of the Claude and Codex backend tests, that the order is: `TURN_STARTED(T)`, the input's row, its preface, then T's output. It covers **every input kind of the table**: for an agent's message also the `AGENT_MESSAGE_DELIVERED` at delivery, one `TEAM_COMMUNICATION_MESSAGE` for a Team delivery (also when the message never enters a turn), and no duplicate row.
+**Gate.** Step 1 records, for each runtime with a scripted test runtime (native with a scripted model; Antigravity with its scripted CLI) and through the recorded event streams of the Claude and Codex backend tests, that the order is: `TURN_STARTED(T)`, the input's row, its preface, then T's output. It covers **every input kind of the table**, including an Org or collaboration case (ARCH-REV-003 N-2: `collaboration-agent-presentation-adapter.ts:268` moves to the delivery fact; `:395` stays on the row): for an agent's message also the `AGENT_MESSAGE_DELIVERED` at delivery, one `TEAM_COMMUNICATION_MESSAGE` for a Team delivery (also when the message never enters a turn), and no duplicate row.
 
 **Readers.**
 - the stream handlers (the row);

@@ -67,3 +67,4 @@
   - AR-006: C-3 gets an input-kind table (person, person with preface, notice-only, present-as-notice, an agent's message). The two facts of `INTER_AGENT_MESSAGE` are split: delivery becomes `AGENT_MESSAGE_DELIVERED` (router and standalone root delivery switch; the native converter's mapping stops), and `TEAM_COMMUNICATION_MESSAGE` is derived from it at delivery. The row is the step's `INTER_AGENT_MESSAGE`. The order gate covers every kind.
   - AR-007: every handler is assigned to fold or live-only.
   - Route: back to architecture review.
+- 2026-12-01, ARCH-REV-003: **Pass** (about 9). N-1 (the native `team_run_id` case is empty; dead path FU-002) and N-2 (an Org or collaboration case in the order gate) are folded into design-spec.md C-3. The reviewer sent the implementation handoff to the implementation engineer, which is paused until the founder's go.
