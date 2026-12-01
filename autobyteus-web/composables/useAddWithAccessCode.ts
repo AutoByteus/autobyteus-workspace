@@ -1,0 +1,80 @@
+import { useLocalization } from '~/composables/useLocalization'
+import { useNodeAccessStore } from '~/stores/nodeAccessStore'
+import { useNodeListStore } from '~/stores/nodeListStore'
+import { useNodeStore } from '~/stores/nodeStore'
+import { checkAccessCode } from '~/utils/accessCode'
+import { probeNodeIdentity } from '~/utils/nodeIdentityProbe'
+import { connectRefusalText } from '~/utils/nodeConnectionErrorText'
+
+export type AddWithCodeResult =
+  | { ok: true; nodeId: string; name: string }
+  | { ok: false; field: 'code' | 'address'; message: string }
+  | { ok: false; field: 'duplicate'; existing: string }
+
+const hostOf = (address: string): string => address.replace(/^\[/, '').replace(/\]?:\d+$/, '')
+const typedAddressOf = (text: string): string => text.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').toLowerCase()
+
+/**
+ * Adding a node with its access code (autobyteus-661 REQ-021, pairing-contract §6; extensions-ui-516 TR-012, TR-016),
+ * shared by Add node and by Control on a node found on the private network:
+ * 1. the code is read and checked here (not a code, expired, another node, already listed, another address typed);
+ * 2. the node at the code's address must answer as the code's node ("Reaching the node at …");
+ * 3. the node is listed, and the setup code inside is exchanged for this AutoByteus's owner credential
+ *    ("Connecting to … as its owner…"); a refused exchange (used) removes the entry again.
+ * The name is the one typed, else the found node's, else the host the code carries (renamed later at will).
+ */
+export function useAddWithAccessCode() {
+  const { t } = useLocalization()
+  const nodeStore = useNodeStore()
+  const access = useNodeAccessStore()
+  const list = useNodeListStore()
+
+  async function add(text: string, options: {
+    name?: string
+    expectNodeId?: string
+    expectName?: string
+    typedAddress?: string
+    onStep: (step: string) => void
+  }): Promise<AddWithCodeResult> {
+    const listedNodeIds = nodeStore.nodes.map((entry) => entry.nodeId).filter((id): id is string => Boolean(id))
+    const reading = checkAccessCode(text, { forNodeId: options.expectNodeId ?? null })
+    if (!reading.ok) {
+      const message = reading.reason === 'expired' ? t('nodes.nodeCode.errorExpired')
+        : reading.reason === 'anotherNode' ? t('nodes.nodeCode.errorOtherNode', { name: options.expectName ?? '' })
+          : t('nodes.nodeCode.errorNotCode')
+      return { ok: false, field: 'code', message }
+    }
+    const code = reading.fields
+    const typed = typedAddressOf(options.typedAddress ?? '')
+    if (typed && typed !== code.address.toLowerCase()) {
+      return { ok: false, field: 'address', message: t('nodes.nodeCode.errorAddress', { address: code.address }) }
+    }
+    if (listedNodeIds.includes(code.nodeId)) {
+      const existing = nodeStore.nodes.find((entry) => entry.nodeId === code.nodeId)!
+      return { ok: false, field: 'duplicate', existing: existing.name }
+    }
+    const name = options.name?.trim() || options.expectName || hostOf(code.address)
+    const baseUrl = `http://${code.address}`
+
+    options.onStep(t('nodes.nodeCode.stepReach', { address: hostOf(code.address) }))
+    const probe = await probeNodeIdentity(baseUrl)
+    if (probe.ok && probe.nodeId !== code.nodeId) {
+      return { ok: false, field: 'code', message: t('nodes.nodeCode.errorOtherNode', { name }) }
+    }
+
+    options.onStep(t('nodes.nodeCode.stepOwner', { name }))
+    const entry = await nodeStore.addRemoteNode({ name, baseUrl, nodeId: code.nodeId })
+    const connected = await access.connect(entry.id, code.setupCode)
+    if (!connected.ok) {
+      await nodeStore.removeRemoteNode(entry.id).catch(() => undefined)
+      return { ok: false, field: 'code', message: connected.code === 'NODE_SETUP_CODE_INVALID' ? t('nodes.nodeCode.errorUsed')
+        : connectRefusalText(t, connected, baseUrl) }
+    }
+    list.askAgain(code.nodeId)
+    list.flashKey = code.nodeId
+    setTimeout(() => { if (list.flashKey === code.nodeId) list.flashKey = null }, 2500)
+    return { ok: true, nodeId: code.nodeId, name }
+  }
+
+  return { add }
+}

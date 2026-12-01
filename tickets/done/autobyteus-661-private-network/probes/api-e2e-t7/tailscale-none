@@ -1,0 +1,3 @@
+#!/bin/bash
+# API/E2E shim: this computer has no Tailscale (prints nothing).
+exit 1

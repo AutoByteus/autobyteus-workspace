@@ -42,6 +42,27 @@ describe('UserMessage', () => {
     windowOpenMock.mockReset();
   });
 
+  // autobyteus-677 W-2 and autobyteus-685 D2: who wrote the message, from its peer-owner mark and the run's node. On a run
+  // another node runs, only this node can have posted (`admitsOwner`, RC-35), so the mark means this node's person.
+  it.each([
+    ['a run of this node, unmarked', undefined, undefined, 'You', '/me.png', null],
+    ['a run of this node, marked', 'studio', undefined, 'Owner of node studio', null, 'studio'],
+    ['a peer run, marked (this node\'s owner wrote it)', 'alpha-as-studio-names-it', 'studio', 'You', '/me.png', null],
+    ['a peer run, unmarked (the run\'s node\'s owner wrote it)', undefined, 'studio', 'Owner of node studio', null, 'studio'],
+    ['a peer run, a blank mark (unmarked)', '  ', 'studio', 'Owner of node studio', null, 'studio'],
+  ] as const)('%s', (_case, peerOwnerNode, peerRunNode, name, avatarUrl, ownerAttr) => {
+    const wrapper = mount(UserMessage, {
+      props: { message: { type: 'user', text: 'status?', timestamp: new Date(), ...(peerOwnerNode !== undefined ? { peerOwnerNode } : {}) } as any,
+        userDisplayName: 'You', userAvatarUrl: '/me.png', peerRunNode },
+      global: { stubs: { PersonAvatar: true } },
+    });
+    const avatar = wrapper.findComponent({ name: 'PersonAvatar' });
+    expect(avatar.props('label')).toBe(name);
+    expect(avatar.props('avatarUrl')).toBe(avatarUrl);
+    expect(avatar.attributes('data-peer-owner-node')).toBe(ownerAttr ?? undefined);
+    expect(wrapper.get('.conv-speaker').text()).toBe(name);
+  });
+
   it('projects held and queued status without replacing content or retaining a stale badge', async () => {
     const message: any = { type:'user', text:'Original request', timestamp:new Date(),
       pendingInput:{ state:'held', sequence:1, turnId:'A' } };

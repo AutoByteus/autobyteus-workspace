@@ -1,0 +1,32 @@
+2026-11-30T13:18:42.858Z install: private-network 1.0.0 from http://127.0.0.1:58790/private-network-1.0.0.tar.gz
+2026-11-30T13:18:42.984Z package verified: its SHA-256 matches the signed list of extensions
+2026-11-30T13:18:42.987Z install failed: The network program 0.1.0 is not released yet, so Private Network cannot be installed. Nothing was downloaded.
+2026-11-30T13:19:22.864Z install: private-network 1.0.0 from http://127.0.0.1:58790/private-network-1.0.0.tar.gz
+2026-11-30T13:19:23.047Z package verified: its SHA-256 matches the signed list of extensions
+2026-11-30T13:19:23.054Z install: network program 0.1.0-test2 for darwin-arm64 (autobyteus-network-0.1.0-test2-darwin-arm64.tar.gz)
+2026-11-30T13:19:23.123Z install: network program 0.1.0-test2 ready
+2026-11-30T13:19:23.131Z install: private-network 1.0.0 installed and turned on
+2026-11-30T13:19:23.134Z start: starting
+2026-11-30T13:19:23.562Z program dev started
+2026-11-30T13:19:23.562Z start: started
+2026-11-30T13:19:57.463Z join: sign-in link made for the owner (the link itself is never logged)
+2026-11-30T13:20:01.448Z join: sign-in link made for the owner (the link itself is never logged)
+2026-11-30T13:20:01.924Z join: auth key used (the key itself is never logged)
+2026-11-30T13:20:38.467Z program stopped unexpectedly (exit null): autobyteus-network: 2026/11/30 14:20:24 netcheck: [v1] report: udp=true v6=false v6os=true mapvarydest= portmap= v4a=127.0.0.1:57190 derp=1 derpdist=1v4:1ms
+2026-11-30T13:20:39.552Z program stopped unexpectedly (exit 1): api-e2e crash: see <link> with key <auth key>
+2026-11-30T13:20:41.560Z program stopped unexpectedly (exit 1): api-e2e crash: see <link> with key <auth key>
+2026-11-30T13:20:43.053Z program stopped unexpectedly (exit 1): api-e2e crash: see <link> with key <auth key>
+2026-11-30T13:20:43.053Z status failed: The network program stopped (exit 1).
+2026-11-30T13:20:46.610Z program dev started
+2026-11-30T13:21:10.868Z turned off
+2026-11-30T13:21:10.868Z program stopped
+2026-11-30T13:21:19.085Z turned on
+2026-11-30T13:21:19.085Z start: starting
+2026-11-30T13:21:22.155Z program dev started
+2026-11-30T13:21:22.155Z start: started
+2026-11-30T13:21:22.649Z turned off
+2026-11-30T13:21:22.649Z program stopped
+2026-11-30T13:21:52.696Z turned on
+2026-11-30T13:21:52.696Z start: starting
+2026-11-30T13:21:52.738Z program dev started
+2026-11-30T13:21:52.738Z start: started

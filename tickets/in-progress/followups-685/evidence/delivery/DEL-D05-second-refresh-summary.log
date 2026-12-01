@@ -1,0 +1,55 @@
+# DEL-D05: the second base refresh: origin/personal fd23fe4326 (autobyteus-688 Part A) merged as 4ae9a04b9f; rerun by impact
+
+### install: pnpm install --frozen-lockfile --offline
+load at start: 15:39  up 10 days,  1:57, 9 users, load averages: 26.27 32.27 38.67
+waited for the load to fall below 40: 0 s
+Done in 1.6s using pnpm v10.28.2
+exit 0
+
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 15:39  up 10 days,  1:57, 9 users, load averages: 26.27 32.27 38.67
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 15:40  up 10 days,  1:58, 9 users, load averages: 18.99 29.12 37.06
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+load at start: 15:42  up 10 days, 2 hrs, 9 users, load averages: 22.46 28.23 35.93
+waited for the load to fall below 40: 0 s
+[guard:web-boundary] Passed.
+exit 0
+
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+load at start: 15:42  up 10 days, 2 hrs, 9 users, load averages: 22.46 28.23 35.93
+waited for the load to fall below 40: 0 s
+[guard:localization-boundary] Passed.
+exit 0
+
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+load at start: 15:42  up 10 days, 2 hrs, 9 users, load averages: 22.46 28.23 35.93
+waited for the load to fall below 40: 0 s
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0
+
+### server-targeted: pnpm -C autobyteus-server-ts exec vitest run tests/unit/run-history tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts tests/architecture --maxWorkers=2 --no-watch
+load at start: 15:42  up 10 days, 2 hrs, 9 users, load averages: 21.54 27.95 35.78
+waited for the load to fall below 40: 0 s
+ Test Files  80 passed (80)
+      Tests  457 passed (457)
+   Duration  92.90s (transform 8.59s, setup 2.45s, import 40.26s, tests 41.18s, environment 5ms)
+exit 0
+
+### web-whole: pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+load at start: 15:44  up 10 days,  2:01, 9 users, load averages: 34.00 29.11 35.35
+waited for the load to fall below 40: 0 s
+ Test Files  837 passed (837)
+      Tests  6522 passed | 2 skipped (6524)
+   Duration  918.11s (transform 24.10s, setup 1308.03s, collect 105.24s, tests 93.34s, environment 126.57s, prepare 81.57s)
+exit 0

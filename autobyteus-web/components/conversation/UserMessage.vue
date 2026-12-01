@@ -1,13 +1,13 @@
 <template>
   <div>
     <div class="conv-turn conv-turn-user flex items-start gap-3 pr-8">
-      <!-- The person's picture (autobyteus-674): given for a run of this node; a run of another node shows the icon. A
-           message another node's owner wrote shows that owner with the icon, never this node's picture (autobyteus-677). -->
+      <!-- The person's picture (autobyteus-674) only on a message this node's person wrote; a message another node's
+           owner wrote shows that owner with the icon, never this node's picture (autobyteus-677, autobyteus-685 D2). -->
       <PersonAvatar
         class="conv-avatar h-9 w-9 shrink-0 rounded-full bg-white border border-sky-200"
-        :avatar-url="peerOwnerNode ? null : userAvatarUrl"
+        :avatar-url="otherOwnerNode ? null : userAvatarUrl"
         :label="displayUserName"
-        :data-peer-owner-node="peerOwnerNode || undefined"
+        :data-peer-owner-node="otherOwnerNode || undefined"
       />
 
       <!-- The phone's speaker line (autobyteus-506); hidden on the desktop. -->
@@ -92,10 +92,10 @@ import { useRunViewFiles } from '~/composables/remoteRuns/remoteRunFile';
 const props = defineProps<{
   message: UserMessage;
   userDisplayName?: string;
-  /** The person's picture address, or null (the default icon): null for a run of another node (autobyteus-674 REQ-004). */
+  /** This node's person's picture address, or null (the default icon) (autobyteus-674). */
   userAvatarUrl?: string | null;
-  /** A run another node runs: its messages' peer-owner marks are not this node's (autobyteus-677). */
-  peerRun?: boolean;
+  /** The node that runs this run, as this node labels it, when another node runs it; absent for a run of this node. */
+  peerRunNode?: string | null;
 }>();
 
 const { t } = useLocalization();
@@ -116,13 +116,22 @@ const displayText = computed(() => presentation.value.text);
 const displayParts = computed(() => splitMentionText(displayText.value, presentation.value.mentionNames));
 
 /**
- * autobyteus-677 W-2: the node whose owner wrote this message into a run of this node; "You" only for this node's
- * person. In a run another node runs the mark is that node's view of its own peers, so it names nobody here (the run
- * shows as it did, 674's rule for its pictures).
+ * Who wrote this message: "You" for this node's person (with their picture), or "Owner of node <name>" (with the icon).
+ * - A run of this node (autobyteus-677 W-2): a message marked with a peer owner node was written by that node's owner;
+ *   an unmarked one by this node's person.
+ * - A run another node runs (autobyteus-685 D2): only the node whose delegation started a run can post an owner message
+ *   into it or read it (`admitsOwner`, autobyteus-server-ts `remote-run-links.ts:151`; proven on every route by RC-35).
+ *   So the viewer here is that node: a message the run's node marks with a peer owner was written by this node's person,
+ *   and an unmarked one by the run's node's owner. If the access model ever admits another poster, this rule changes too.
  */
-const peerOwnerNode = computed(() => (props.peerRun ? null : props.message.peerOwnerNode?.trim() || null));
-const displayUserName = computed(() => peerOwnerNode.value
-  ? t('workspace.components.conversation.UserMessage.peerOwner', { name: peerOwnerNode.value })
+const otherOwnerNode = computed<string | null>(() => {
+  const marked = props.message.peerOwnerNode?.trim() || null;
+  const runNode = props.peerRunNode?.trim() || null;
+  if (runNode) return marked ? null : runNode;
+  return marked;
+});
+const displayUserName = computed(() => otherOwnerNode.value
+  ? t('workspace.components.conversation.UserMessage.peerOwner', { name: otherOwnerNode.value })
   : props.userDisplayName?.trim() || 'You');
 const workspaceId = computed(() => workspaceStore.activeWorkspace?.workspaceId ?? null);
 const isEmbeddedElectronRuntime = computed(

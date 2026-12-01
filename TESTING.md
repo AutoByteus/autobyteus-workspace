@@ -36,10 +36,12 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Web guards | Web boundary and localization rules | `pnpm -C autobyteus-web guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` |
 | Web typecheck | Nuxt app, Electron main, build scripts and the tests that import server code under their own configs; those tests compile the server's `src` and the server test fixtures they import, so a server change can fail this typecheck; production files must have no errors, test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-web typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared types it reads (`@autobyteus/application-sdk-contracts`) first, so it runs right after `pnpm install`. The desktop build runs it | `pnpm -C autobyteus-web typecheck` |
 | Workspace native-to-web integration | Native producer/FIFO and web hydration at a workspace-owned boundary (`test-support/`) | `pnpm test:native-input-history` |
+| Conversation order invariant | One synthetic run history played through every way a conversation is opened (live, stopped, opened mid-turn, Team and Org member, earlier pages) shows the same rows in the same order; real node recorder, stored window, stream sequence and adapters, real web handlers and feed builder (`test-support/conversation-order/`). Run it under `env -i` (it imports server code). Known defects are `it.fails` cases named with their finding | `pnpm test:conversation-order` |
 | Server unit / integration | Backend logic and in-process integration | `pnpm -C autobyteus-server-ts test:unit`; `test:integration:prepare` once, then `test:integration`; one file: `pnpm -C autobyteus-server-ts exec vitest run <path> --no-watch` |
 | Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
 | Docker starter | The starter in the server image (`autobyteus-server-ts/docker/starter/`): package selection, supervision, its socket and command, with fake server packages | `pnpm -C autobyteus-server-ts test:starter` |
-| Docker launcher (offline) | `scripts/public/docker/` bash/PowerShell launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
+| Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
+| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`; no daemon | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` and `codex/autobyteus-661-**` touching the launcher); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
 | Server Docker Release workflow steps | The workflow's job graph and the `run:` blocks of its steps (publish metadata, disk guard, multi-arch index check, package extraction by digest, wait, upload, `Move beta tag`), run with bash against a fake `docker`, `gh` and `df`; no daemon, network or registry. Timing, native arm64 and the registry are proven only by the build-only run (RELEASE.md) | `python3 -m unittest scripts/tests/test_server_package_release.py scripts/tests/test_release_channel_workflow_steps.py scripts/tests/test_server_docker_cli_latest_defaults.py scripts/tests/test_docker_build_context_sources.py` |
 | Server E2E | Real HTTP/GraphQL/WebSocket boundaries on a test-owned server and database (`tests/e2e/`). A suite that needs a prepared build output names it when it is missing | `pnpm test:e2e`, or one file with `vitest run` as above |
 | Gated runtime suites | Real or scripted runtimes and providers (gates, usually `RUN_*`, in `autobyteus-server-ts/tests/e2e/`) | The gate and command are in the test file |
@@ -265,9 +267,9 @@ or because Gradle's cache already holds a dependency the runner must download.
   - the MCP gateway needs its own token, not the owner credential: `connectMcpGatewayClient`.
 
   `tests/architecture/e2e-node-credential-paths.test.ts` fails a node composed with
-  `buildStudioServer` or a gateway client opened outside these helpers. Nodes are paired by
-  invite (`tests/e2e/helpers/pair-nodes.ts`). Never print or store a credential, gateway token,
-  setup code, invite or peer secret in evidence.
+  `buildStudioServer` or a gateway client opened outside these helpers. Nodes are paired
+  with a grant, as the app pairs your own nodes (`tests/e2e/helpers/pair-nodes.ts`). Never print
+  or store a credential, gateway token, setup code, pairing grant or node key in evidence.
 - **Gates.** Live and costly tests stay skipped unless their gate is set. A skip is not a
   pass. Real-provider runs spend the user's credits: run them only when the change needs
   real-provider proof. A skipped file never fails, so when a change alters what test clients
@@ -564,6 +566,11 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     returns to a runtime it already used. Cover each member kind that has its own start path
     (standalone run, Team member, Org member, delegated copy) with at least one return, and a
     restart between the save and the message of the return.
+11. **Prove a PowerShell launcher change on the Windows runner.** A change to
+    `scripts/public/docker/autobyteus-docker.ps1` or its modules is run by the Windows
+    workflow (Docker launcher on Windows), and the report names the passing run. Parsing and
+    text checks are not enough: a PowerShell function that returns a collection arrives
+    unrolled (`$null`, a bare value or an array, by its size), and only a run shows it.
 
 11. **Assert what the product defines, and wait for what the assertion reads.** A case that
     checks an order asserts the order the product defines (for a message list, newest

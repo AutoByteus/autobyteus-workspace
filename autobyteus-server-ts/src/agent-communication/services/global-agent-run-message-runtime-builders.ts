@@ -76,7 +76,8 @@ export const buildDirectAgentRunInputMessage = (
     null,
     {
       message_id: messageId,
-      input_origin: "direct_inter_agent_delivery",
+      // The one name of an agent's delivered message (autobyteus-688 REQ-A5): the recorder keeps its sender from it.
+      input_origin: "inter_agent_delivery",
       sender_agent_id: input.sender.senderRunId,
       sender_agent_name: input.sender.senderName,
       sender_runtime_kind: input.sender.runtimeKind ?? null,

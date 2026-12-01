@@ -44,4 +44,15 @@ describe('nodeDesktopClient', () => {
       expect(viewerStateForClose(close).messageKey, close.reason).toBe('workspace.components.workspace.tools.NodeDesktopTile.not_allowed');
     }
   });
+
+  it('autobyteus-661 CR-T6-005: in a desktop window on a remote node, 4401 INVALID or REQUIRED also reads as needing connecting', () => {
+    const tile = 'workspace.components.workspace.tools.NodeDesktopTile';
+    for (const close of [{ code: 4401, reason: 'NODE_CREDENTIAL_INVALID' }, { code: 4401, reason: 'NODE_CREDENTIAL_REQUIRED' }, { code: 4403, reason: 'NODE_CREDENTIAL_REVOKED' }]) {
+      expect(viewerStateForClose(close, { desktopOwnerWindow: true }).messageKey, close.reason).toBe(`${tile}.needs_connecting`);
+    }
+    for (const close of [{ code: 4401, reason: 'NODE_CREDENTIAL_REQUIRED' }, { code: 4401, reason: 'REMOTE_ACCESS_AUTH_INVALID' }]) {
+      expect(viewerStateForClose(close).messageKey, close.reason).toBe(`${tile}.not_allowed`);
+    }
+    expect(viewerStateForClose({ code: 4403, reason: 'REMOTE_ACCESS_DEVICE_REVOKED' }, { desktopOwnerWindow: true }).messageKey).toBe(`${tile}.not_allowed`);
+  });
 });

@@ -30,6 +30,7 @@ import { promisify } from "node:util";
 import { afterAll, describe, expect, it } from "vitest";
 import { readLiveTestSecret } from "../../../../test-support/test-vault/live-test-secret.js";
 import { attachOwnerCredential } from "../../../../test-support/node-access/owner-credential-attachment.mjs";
+import { readAccessCode } from "../../../src/node-access/domain/access-code.js";
 
 const execFileAsync = promisify(execFile);
 const GATE = process.env["RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E"] === "1";
@@ -93,8 +94,10 @@ describe.skipIf(!READY)("A Docker node's own GitHub connection reads a private r
     expect(mounted, "the container runs this worktree's GitHub client").toBe(local);
 
     // As the desktop app connects: a setup code from the node, exchanged for an owner credential.
-    const setup = (await execFileAsync("docker", ["exec", container, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "setup-code", "--data-dir", "/home/autobyteus/data"])).stdout;
-    const setupCode = /Setup code: (\S+)/.exec(setup)?.[1];
+    const setup = (await execFileAsync("docker", ["exec", container, "node", "/opt/autobyteus/server-package/dist/node-access-cli.js", "access-code", "--data-dir", "/home/autobyteus/data",
+      "--address", new URL(url).host])).stdout;
+    // autobyteus-661: the CLI prints an access code; the setup code travels inside it.
+    const setupCode = readAccessCode(/Access code: (\S+)/.exec(setup)?.[1] ?? "")?.setupCode;
     expect(setupCode, "the node printed a setup code").toBeTruthy();
     const exchange = await fetch(`${url}/rest/node-access/setup-exchanges`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ setupCode, desktopName: "api627 test" }) });
     expect(exchange.status).toBe(201);

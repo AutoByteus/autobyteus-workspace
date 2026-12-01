@@ -182,7 +182,6 @@ GraphQL: http://localhost:$($State.backendPort)/graphql
 Workspace: $Script:WorkspaceContainerPath -> $(Get-NodeWorkspaceHostPath $nodeName)
 Shared folder: $Script:SharedContainerPath -> $(Get-SharedWorkspaceHostPath)
 Private app data: /home/autobyteus/data -> $(Normalize-NodeName $nodeName)-data (Docker named volume)
-Next step: paste Backend into Add Remote Node in AutoByteus and connect it with a setup code (autobyteus-docker setup-code).
 "@ | Write-Host
 }
 
@@ -471,7 +470,7 @@ function New-Container([string]$ImageRef) {
   $nodeName = Get-NextNodeName
   $preferDefaults = $nodeName -eq $Script:DefaultNodeName
   Start-Node $nodeName $ImageRef $preferDefaults
-  Show-SetupCodeOfRunningNode $nodeName
+  Show-AccessCodeOfRunningNode $nodeName
 }
 
 function Reset-Nodes([string]$ImageRef) {

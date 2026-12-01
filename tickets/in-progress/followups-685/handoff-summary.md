@@ -156,3 +156,102 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round C's changes are small presentation and race fixes; no `release-notes.md` was written.
+
+---
+
+# Handoff Summary — Round D1
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round D1**: notices on the event monitor's earlier trace pages (677 FU-001). Round D2 (a web label rule; its design is on the ticket branch, its code uncommitted in the shared worktree) and Round E are later; the ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Small–Medium`, `architectural_risk: Low` (an additive contract between the web and the server of one release, no stored data change); route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-D1` `Pass`, confidence 95 %.
+- Current Status: `Round D1 verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round D1 is the ticket branch's `da270178b0` (code) and `3fabaf9827` (handoff), on top of Rounds A to C, plus API/E2E's commit `9703e726de` (applied to the delivery branch as `e7b8eb6800`). The Solution Designer's Round D2 design commits (`c6ade71900`, `ead949c2bc`, `95fa3c5a49`, `0c2eef3293`, the last with design case 36) are **not** in this delivery. `origin/personal` was `fd23fe4326` at delivery, merged into the delivery branch in two steps without conflict.
+- Delivery rounds: `DR-004` (Round D1) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (server projection, GraphQL, the web feed and presentation; no stored data, wire-breaking or migration change):
+  - **A platform notice is a visual of the earlier trace pages** (REQ-D1; 677 FU-001): the server's event-monitor projection turns a stored `system_task_notification` event into one `notice` visual `{ senderId, content, messageId }`, and `EventMonitorNoticeVisual` joins the GraphQL union. It used to leave every notice out, so a delegated run whose first turn was on an earlier page showed no "New task" there (and, before 677, a "You" row).
+  - **The browse feed draws it as the latest feed does**: the query fragment carries the notice's fields (generated types regenerated), the browse presentation makes a notice its own item and ends the agent's run of visuals at it (the turn's next visual starts a new row with its own key), and the feed renders it with `SystemTaskNotificationSegment`, labelled by the same sender rule ("New task" for `system.task_delegation`, "Background tasks finished" for a background-task notice, en and zh-CN). A notice stored without a sender is labelled as the conversation replay labels it.
+  - **API/E2E's durable case** in `AgentConversationFeed.spec.ts`: a browse page's background-task notice and its "New task" notice render through the real notice component with those two labels; green on the change, red without the feed change.
+  - The new probe case `MSP-685-1` (`earlier-page-notice-cases.mjs`, run by the mobile-shell probe).
+- Docs synced (`docs-sync-report.md`): delivery added one paragraph to `agent_execution_architecture.md` (the browse projection carries a notice); no project rule file was changed (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round D1 acceptance criterion (AC-D1) is directly proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk. AC-D1's own verification column names "Specs; a rendered probe with screenshots", and API/E2E's evidence is exactly that, so the one part not seen in a rendered run (a real background-task notice, which needs a live Claude background task) is covered by the specs the criterion itself names.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - AC-D1 specs (`API-D02-specs/`): the server unit and GraphQL e2e files 23 passed and the web presentation and feed specs 26 passed; with the seven D1 product files reverted 8 server and 2 web tests fail; API/E2E's new feed case is green on the change and red without it (`TypeError … 'phase'`: the old feed draws the notice as a compaction row);
+  - AC-D1 rendered (`API-D03-probe/`): `MSP-685-1` and `MSP-102` pass; I looked at the first page of a synthetic delegated run past 100 events: "新任务" (and "New task") is its own row first on the desktop in zh-CN and in English, then the packet body, then the agent's "OK", and the phone shows the same at 390 px; **red** (only the four web files reverted, the server notice kept, the phone bundle rebuilt): `MSP-685-1` fails on the desktop en, zh-CN and phone checks while the API check holds, and the first page starts at the filler messages with no notice and no first "OK";
+  - the fresh-start build (`API-D01-fresh-start/`): `git clone --no-local` of `3fabaf9827`, `pnpm install --frozen-lockfile`, `build:electron:mac -- --arm64` `exit 0`, "Verify bundled Prisma ARM64" (`schema-engine-darwin-arm64 ok`, `libquery_engine-darwin-arm64 ok`) and "Verify packaged terminal runtime ARM64" (`resources ok`, `app ok`, the node-pty spawn probe ok), started at load 39. It was required because Round D1 changes `autobyteus-web/generated/graphql.ts`, a build input; signing and notarization need the runner;
+  - API/E2E's correction to its own Round B check: `autobyteus-server-ts/typecheck-baseline.json` (Round B) is also a build input; this fresh-start build of `3fabaf9827` contains it, so Round B is now covered by a full packaging run too (delivery's Round B check had run the typecheck gates and the server build on a fresh clone and left the packaging out).
+- Delivery checked that API/E2E's fresh-built tree covers the delivery tree: `git diff` of non-ticket, non-markdown files between `3fabaf9827` and the first delivery tree is one spec file, and no build input differs.
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-D01` to `DEL-D05`), under the PM's machine-load rule (every heavy run at load 40 or less, one at a time, `--maxWorkers=2`):
+  - first merge (`origin/personal` `a337db18e7`, `037e097a44`): both typechecks at baseline (969 in 298, 85 in 35), `codegen:check` current, both guards and the literal audit passed, the demo coverage spec 8, the server targeted run (the run-history unit folder, the recent-run projection GraphQL e2e and the architecture tests: 80 files / 457 tests), the whole web suite (836 files / 6518 passed, 2 skipped) and the demo build (`The demo answers all 266 compiled operations`, `exit 0`);
+  - second merge (autobyteus-688 Part A, `fd23fe4326`, `4ae9a04b9f`; one probe file and one doc in common with this round, both sides' additions checked present): both typechecks at baseline, the guards and the audit, the server targeted run again (80 files / 457) and the whole web suite (837 files / 6522 passed, 2 skipped).
+- Not tested here: the rendered background-task notice on an earlier page (it needs a live Claude background task; the specs and API/E2E's feed case cover it); the probes on the merged tree (API/E2E ran them on `3fabaf9827`; the second base adds a probe case of its own, `MSP-688-1`, which delivery did not run); signing and notarization; a physical phone; Round D2.
+
+## Residual Risks For The User
+
+- The server and the web app must be the same release: the web query now asks for a new union member, and an older server would reject the fragment (additive within one release; the desktop app ships both, and a phone is served by its node). Nothing stored is touched. Reverting the merge restores today's earlier pages without notices.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4, FU-B1 and FU-C1 (Round E). Round D1 added none. Round D1 **resolves** 677's FU-001.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round D1's change is a missing row appearing on earlier pages; no `release-notes.md` was written.
+
+---
+
+# Handoff Summary — Round D2
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round D2**: who wrote each person message when a window views a run that another node holds (677 FU-002). Round E (the Solution Designer's design `0dbe78f161`; the implementer's work uncommitted in the shared worktree) is later; the ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-01`
+- Classification: `task_size: Small`, `architectural_risk: Low`; route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-D2` `Pass`, confidence 95 %.
+- Current Status: `Round D2 verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round D2 is the ticket branch's `863bc94abd` (code, handoff and the implementer's doc edit) with the Solution Designer's design commits before it (`c6ade71900`, `ead949c2bc`, `95fa3c5a49`, `0c2eef3293`), plus API/E2E's commit `b35ca9c69b` (applied to the delivery branch as `c51e505802`). Round E's design commit `0dbe78f161` is **not** in this delivery. `origin/personal` was `ac389c4c3a` at delivery, merged into the delivery branch with one conflict (the header comment of `mobile-shell-probe.mjs`, resolved keeping every side's lines).
+- Delivery rounds: `DR-005` (Round D2) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (web app only; no server, contract, GraphQL, build-input or stored-data change):
+  - **A run another node holds labels each person message by who wrote it** (REQ-D2; 677 FU-002). The web had one boolean, `peerRun`, which made every person message in such a run show the default icon and ignored 677's peer-owner marks there. It is now `peerRunNode`, and `UserMessage.vue` applies one rule: in a run another node runs, only the node whose delegation started the run can post an owner message into it or read it (`admitsOwner`, proven on every route by RC-35), so a message the run's node marks with a peer owner was written by **this** node's person ("You", with the picture), and an unmarked one by the run's node's owner ("Owner of node <name>", with the icon). Live and after a reload, desktop and phone; the live pending entries and the Team-member rows follow it too.
+  - **The rule depends on the access model.** The code and `agent_management.md` say so: if the server ever admits another poster into a peer's run, the rule changes with it.
+  - **The design changed on the way** (SR-009 to SR-010): a stored `user` trace field with cross-node marking (a Large / High change) was withdrawn when the access model showed the case it guards cannot occur; the Solution Designer recorded the lesson as design case 36 in `docs/design-cases.md`.
+  - **API/E2E's durable probe case MSP-685-3** (`mobile-person-avatar-cases.mjs`): a peer Team member run (beta's Studio Team at `/lead`), and queued messages while beta's run is held, each keeping its writer.
+- Docs synced (`docs-sync-report.md`): the ticket's own `agent_management.md` edit checked against the code and kept; delivery changed no doc and no project rule file (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. AC-D2 is directly proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk.
+- Final confidence 95 % (the 95 % default target met).
+- What I opened myself, and what it showed:
+  - the specs (`API-E01-specs/`): the three spec files `35 passed`; with `UserMessage.vue` and the three components at `9703e726de` (D2 undone) `6 failed` (the three D2 cases of the event monitor's message-sender spec and the three peer-run `UserMessage` cases);
+  - the rendered two-node probe (`API-E02-probe/`): `MSP-124`, `MSP-685-2` and `MSP-685-3` pass; **red** with D2 undone and the phone bundle rebuilt: `MSP-685-2` fails on phone and desktop, live and after a reload, and `MSP-685-3` fails on the Team member and the queued rows. I looked at the queued picture: alpha's second-window message shows "You" with alpha's picture and "Queued", and beta's owner's shows "Owner of node beta-node" with the default icon and "Queued";
+  - RC-35 (`API-E03-rc35/`): the whole `remote-delegation-two-server` file `62 passed (62)` with RC-35 among them; no server file changed in D2. Run alone RC-35 fails with the clear message "Remote collaboration is turned off on this node" (an earlier case turns it on), the named dependence that Round A's REQ-A3 allowed;
+  - the observation OBS-D2-1 (below), from the recorded snapshot frames and the after-reload picture.
+- Delivery's own checks on the merged delivery tree (`evidence/delivery/`, `DEL-E01`, `DEL-E02`), under the PM's machine-load rule (every heavy run at load 40 or less, one at a time, `--maxWorkers=2`): both typechecks at baseline (969 in 298, 85 in 35, production 0), the three guards passed (zero unresolved audit findings), and the whole web suite `Test Files 837 passed (837)`, `Tests 6529 passed | 2 skipped (6531)`, with the three D2 spec files and `mobile-shell-case-ids.spec.ts` (which checks the merged probe file's case IDs) among them.
+- Not tested here: the probes on the merged tree (API/E2E ran them on `863bc94abd`); the Team-member and queued steps on the desktop (rendered on the phone only; the desktop uses the same `AgentEventMonitor` rule as `MSP-685-2`); the queued step **after a reload** (OBS-D2-1); no fresh-start build was needed (no build input among D2's files).
+
+## Residual Risks For The User
+
+- **A peer run's queued messages disappear from the delegating node's window on a reload or reopen** until they are forwarded (OBS-D2-1, FU-D2-1, a server-side gap outside D2): live the rows show correctly. D2's rule labels whatever rows are shown; here the rows themselves are missing.
+- Alpha's own rows on a peer run show beta's stored prefix "From the owner of node "alpha-node": …" under "You" (existing 677 content, visible in the pictures, unchanged by D2).
+- Web only: reverting the merge restores the old labels (the default icon for every person message in a peer run).
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-A1 to FU-A4, FU-B1 and FU-C1 (your Round E), and
+- **FU-D2-1 (product, not urgent, API/E2E's OBS-D2-1):** alpha's `/ws/peer-run` snapshot of beta's run carries no `input_state`, while beta's own `/ws/agent` snapshot of the same run lists the held and queued entries (alpha's with `sender_peer_node`); a window that reloads a peer run while messages are queued shows none of them until they are forwarded.
+- Round D2 **resolves** 677's FU-002.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round D2 corrects labels on a peer's run; no `release-notes.md` was written.

@@ -1,7 +1,7 @@
 /**
  * A run another node delegated here switches runtime on its own node when it reaches a usage limit (autobyteus-646 R-11,
  * DEC-003, CM-10). Two built servers (`dist/app.js`), "alpha" and "beta", each with its own data root, ports and HOME,
- * turn remote collaboration on and pair with one invite. Alpha's agent (the scripted AGY CLI, `linked_skills`) calls the
+ * pair in one click (a grant from beta; autobyteus-661: no collaboration switch, node keys). Alpha's agent (the scripted AGY CLI, `linked_skills`) calls the
  * real `delegate_task` to beta's shared worker, whose default is Codex. Beta's Codex is the scripted app-server
  * (`tests/fixtures/codex-usage-limit-app-server.mjs`), its limit used up; the worker's history on beta is AutoByteus (an
  * LM Studio-compatible scripted model). The copy fails on Codex on beta, switches on beta to AutoByteus (C-2 `switched`,
@@ -155,11 +155,10 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
       startNode("beta", betaRoot, { CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: path.join(betaRoot, "codex-state.json"),
         CODEX_FAKE_LOG: path.join(betaRoot, "codex-turns.jsonl"), CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: resetAt }, model.origin),
     ]);
-    for (const node of [alpha, beta]) await node.gql("mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}");
     // autobyteus-675: switching at a usage limit is Model Routing's job; no router is set, so history and the node choose.
     expect((await beta.gql("mutation{setModelRoutingEnabled(enabled:true)}")).setModelRoutingEnabled).toMatchObject({ enabled: true, active: false, reasonCode: "ROUTER_NOT_SET" });
-    expect(await pairNodes({ inviter: (q, v) => beta!.gql(q, v), accepter: (q, v) => alpha!.gql(q, v), inviterName: "beta", accepterName: "alpha" }))
-      .toMatchObject({ name: "beta", paired: true });
+    expect(await pairNodes({ granter: { gql: (q, v) => beta!.gql(q, v), address: beta.url }, asker: { gql: (q, v) => alpha!.gql(q, v), address: alpha.url },
+      granterName: "beta", askerName: "alpha" })).toMatchObject({ name: "beta", paired: true });
 
     // Beta: the shared worker (default Codex) and its history there (one AutoByteus run, answered).
     const autobyteusModel = ((await beta.gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`))

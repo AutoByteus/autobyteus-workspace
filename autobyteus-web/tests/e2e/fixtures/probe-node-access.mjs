@@ -53,20 +53,23 @@ export const attachToBrowserContext = async (context) => {
 export const redactCredentials = (text) => String(text)
   .split(credential).join('own_…')
   .replace(/\b(own|mra|mhub|mcpg)_[A-Za-z0-9_-]{20,}/g, '$1_…')
-  .replace(/\babpi_[A-Za-z0-9_-]+/g, 'abpi_…')
   .replace(/access_token=[^&\s"']+/g, 'access_token=…')
-  .replace(/("peerSecret"\s*:\s*")[^"]*"/g, '$1…"');
+  .replace(/("grant"\s*:\s*")[^"]*"/g, '$1…"');
 
 /**
- * Pairs two nodes by invite (`createPeerInvite` on the inviter, `acceptPeerInvite` on the accepter): both then hold the
- * peer secret. `inviter` and `accepter` are owner GraphQL calls returning `data`. Returns the accepter's new peer row.
+ * Pairs two nodes the probe controls in one click (autobyteus-661 contract §3): the granting node makes a grant for the
+ * asking node (its node ID, CR-001) that it names `askerName`, and answers its own addresses; the asking node pairs at the
+ * first of `granter.address` and those that answers as the granting node (CR-002) and names it `granterName`. `gql` are
+ * owner GraphQL calls returning `data`; `address` is where the probe reaches each node. Returns the asking node's new peer row.
  */
-export const pairNodes = async ({ inviter, accepter, inviterName, accepterName }) => {
-  const invite = await inviter('mutation { createPeerInvite { inviteText } }');
-  const accepted = await accepter(
-    'mutation($inviteText: String!, $name: String!, $nameOnInviter: String) { acceptPeerInvite(inviteText: $inviteText, name: $name, nameOnInviter: $nameOnInviter) { nodeId name baseUrl paired } }',
-    { inviteText: invite.createPeerInvite.inviteText, name: inviterName, nameOnInviter: accepterName },
+export const pairNodes = async ({ granter, asker, granterName, askerName }) => {
+  const nodeIdAt = async (address) => (await (await fetch(`${address}/rest/remote-access/status`)).json()).nodeId;
+  const granted = await granter.gql('mutation($f: String!, $n: String) { createPairingGrant(relation: "own", forNodeId: $f, nameForAsker: $n) { grant addresses } }',
+    { f: await nodeIdAt(asker.address), n: askerName });
+  const paired = await asker.gql(
+    'mutation($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String) { pairWithNode(address: $address, addresses: $addresses, grant: $grant, nodeId: $nodeId, name: $name) { state peer { nodeId name address paired } } }',
+    { address: granter.address, addresses: granted.createPairingGrant.addresses, grant: granted.createPairingGrant.grant, nodeId: await nodeIdAt(granter.address), name: granterName },
   );
-  if (!accepted.acceptPeerInvite?.paired) throw new Error(`pairing ${inviterName} and ${accepterName} did not pair`);
-  return accepted.acceptPeerInvite;
+  if (paired.pairWithNode?.state !== 'paired') throw new Error(`pairing ${granterName} and ${askerName} did not pair`);
+  return paired.pairWithNode.peer;
 };

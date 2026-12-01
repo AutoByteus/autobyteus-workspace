@@ -59,9 +59,17 @@ export interface EventMonitorCompactionVisual extends VisualBase {
   semanticFactCount: number | null;
   provider: string | null;
 }
+/**
+ * A system notice (a delegation's "New task", a Claude background-task notice), from its stored trace, as the latest feed
+ * shows it (autobyteus-685 D1, 677 FU-001). `senderId` feeds the label rule; `messageId` is its one id (autobyteus-526),
+ * null for a notice stored before it.
+ */
+export interface EventMonitorNoticeVisual extends VisualBase {
+  kind: "notice"; senderId: string | null; content: string; messageId: string | null;
+}
 export type EventMonitorActiveTracePageVisual =
   | EventMonitorUserVisual | EventMonitorInterAgentVisual | EventMonitorAssistantTextVisual | EventMonitorThinkingVisual
-  | EventMonitorToolCardVisual | EventMonitorMediaVisual | EventMonitorCompactionVisual;
+  | EventMonitorToolCardVisual | EventMonitorMediaVisual | EventMonitorCompactionVisual | EventMonitorNoticeVisual;
 
 export interface EventMonitorActiveTracePageEvent {
   eventId: string;

@@ -11,6 +11,8 @@ import { buildTaskAssigneeWorkPacket } from "../../../src/agent-collaboration/ex
 import { remoteOwnerUserMessage } from "../../../src/agent-collaboration/execution/remote/run-agent-access.js";
 import { LocalMemoryRunViewProjectionProvider } from "../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
+import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
+import { buildDirectAgentRunInputMessage } from "../../../src/agent-communication/services/global-agent-run-message-runtime-builders.js";
 
 /**
  * autobyteus-677 S-3, S-5 on an external runtime (Claude Agent SDK; Codex and AGY record through the same accumulator):
@@ -75,5 +77,19 @@ describe("who wrote a message, as an external runtime records it and a reload re
     forward(new Message("my own words", undefined, null, { message_id: "m-1", dedupe_key: "d-1" }), "turn-1", 1_000);
     expect(records().every((record) => !("peer_owner_node" in record))).toBe(true);
     expect((await conversation()).filter((entry) => entry.role === "user").map((entry) => "peerOwnerNode" in entry)).toEqual([false]);
+  });
+
+  it("autobyteus-688 REQ-A5: an agent's direct message carries the one inter-agent origin, and its user trace keeps the sender's run", async () => {
+    const message = buildDirectAgentRunInputMessage({
+      sender: buildAgentRunMessageSenderContext({ senderRunId: "reviewer_run_7", senderName: "reviewer", runtimeKind: RuntimeKind.CODEX_APP_SERVER,
+        memberExecutionContext: null }),
+      targetAgentRunId: "run-1", content: "Please review section 2.", messageId: "m-direct",
+    });
+    expect(message.metadata.input_origin).toBe("inter_agent_delivery");
+    forward(message, "turn-1", 1_000);
+    expect(records()).toEqual([expect.objectContaining({ trace_type: "user", sender_id: "reviewer_run_7", message_id: "m-direct" })]);
+    // Read back, it is the sender's delivery ("From <Sender>:"), not the person's own message (RD-004).
+    expect((await conversation()).map((entry) => [entry.kind, entry.messageId, entry.senderAgentRunId ?? null]))
+      .toEqual([["inter_agent_message", "m-direct", "reviewer_run_7"]]);
   });
 });

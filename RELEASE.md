@@ -692,6 +692,32 @@ released without the founder's word.
 - The extension contract and the node's side are documented in
   `autobyteus-server-ts/docs/modules/extensions.md`.
 
+### AutoByteus Network program
+
+The program the Private Network extension runs (a Tailscale `tsnet` build that
+joins the owner's private network in userspace) is maintained in the
+independent `AutoByteus/autobyteus-network` repository, with its own workflows
+(`ci.yml` on every push; `release.yml`, run by hand, builds the five platforms
+from one commit and publishes only with `publish`) and its own versions. The
+app does not ship it: the extension downloads the release its package pins.
+Nothing in that repository is released without the founder's word.
+
+- **Order, each step on the founder's word:** release the program
+  (`v<version>`) → fill each platform's archive SHA-256 (`PROGRAM_SHA256`, from
+  that release's `SHA256SUMS`) into the extension package → release the package
+  (`private-network-v<version>`) → its catalog entry and the catalog → the
+  AutoByteus app that uses it. A package whose `PROGRAM_SHA256` still holds
+  placeholders is never released, and until the catalog lists
+  `private-network` the app's Private Network card has nothing to install.
+- **Before the program release:** its CI is green on the release commit on all
+  three operating systems; the binary is built with
+  `-tags ts_omit_logtail,ts_omit_peerapiserver` (`go version -m` shows both)
+  and refuses to start without them, so it uploads no logs and opens no port on
+  the computer's interfaces; every archive holds `THIRD_PARTY_NOTICES.txt`.
+- **No licence file.** The founder keeps the repository's rights reserved for
+  now: add no `LICENSE`. `scripts/check_licensing.py` covers this repository
+  only.
+
 ### AutoByteus NFS assets
 
 AutoByteus NFS source, installer and distribution are maintained in the independent

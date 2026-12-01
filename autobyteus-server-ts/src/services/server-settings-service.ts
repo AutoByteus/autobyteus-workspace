@@ -7,7 +7,7 @@ import {
 import { SANDBOX_IMAGE_SETTING } from "../sandboxes/sandbox-settings.js";
 import { appConfigProvider } from "../config/app-config-provider.js";
 import { APPLICATIONS_CAPABILITY_SETTING_KEY } from "../application-capability/domain/models.js";
-import { REMOTE_COLLABORATION_CAPABILITY_SETTING_KEY } from "../remote-collaboration/settings/remote-collaboration-capability.js";
+import { LOCAL_NETWORK_VISIBLE_SETTING, PRIVATE_NETWORK_VISIBLE_SETTING } from "../private-network/node-visibility.js";
 import {
   AUTO_UPDATE_SETTING_KEYS,
   UPDATE_CHECK_INTERVAL_SETTING_KEYS,
@@ -166,8 +166,13 @@ export class ServerSettingsService {
     );
 
     this.registerPredefinedSetting(
-      REMOTE_COLLABORATION_CAPABILITY_SETTING_KEY,
-      "Controls whether this node collaborates with registered peer nodes (trusted private network only). Defaults to disabled.",
+      PRIVATE_NETWORK_VISIBLE_SETTING,
+      "Visible on my private network: other AutoByteus nodes there may find this node's name and ask to pair. Defaults to off.",
+    );
+
+    this.registerPredefinedSetting(
+      LOCAL_NETWORK_VISIBLE_SETTING,
+      "Visible on my local network: this node announces its name and address on its local network. Needs local-network connections allowed. Defaults to off.",
     );
 
     this.registerPredefinedSetting(

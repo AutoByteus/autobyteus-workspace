@@ -1,0 +1,6 @@
+PASS a made-up key is refused :: {"code":"AUTH_KEY_REFUSED","message":"The network did not take this key: it may be used, expired or for another network."}
+PASS then the network's key joins :: {"reply":"joined","state":"joined"}
+PASS guard: no attempt to reach Tailscale's service :: []
+PASS no key in the output
+
+SUMMARY 4/4 pass

@@ -1,0 +1,4 @@
+[AutoByteus Docker] Checking image abx661-old:local
+docker-shim: abx661-old:local is a local test image (not pulled)
+[AutoByteus Docker] autobyteus-server-3 is already running with the current image and launcher config.
+error: autobyteus-server-3 runs a server older than access codes: update it (autobyteus-docker update --name autobyteus-server-3), then try again.

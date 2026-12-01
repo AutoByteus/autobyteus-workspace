@@ -1,5 +1,5 @@
 import type { ContextAttachment, UserMessage } from '~/types/conversation';
-import type { InterAgentMessageSegment, MediaSegment, ToolApprovalTarget } from '~/types/segments';
+import type { InterAgentMessageSegment, MediaSegment, SystemTaskNotificationSegment, ToolApprovalTarget } from '~/types/segments';
 import { parseInterAgentDelivery } from '~/utils/collaboration/interAgentDelivery';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import { isCompactionPhase, type CompactionStatusPhase } from '~/types/activity/compactionPhase';
@@ -21,7 +21,9 @@ export type EventMonitorBrowseAssistantVisual =
 export type EventMonitorActiveTraceBrowsePresentationItem =
   | { kind: 'user'; key: string; visualId: string; message: UserMessage }
   | { kind: 'assistant'; key: string; turnGroupId: string; visuals: EventMonitorBrowseAssistantVisual[] }
-  | { kind: 'compaction'; key: string; visualId: string; activity: CompactionActivity };
+  | { kind: 'compaction'; key: string; visualId: string; activity: CompactionActivity }
+  /** A platform notice ("New task", a background-task notice): its own row, as in the latest feed (autobyteus-685 D1). */
+  | { kind: 'notice'; key: string; visualId: string; segment: SystemTaskNotificationSegment };
 
 const toAttachment = (
   attachment: Extract<EventMonitorActiveTracePageVisualDto, { __typename?: 'EventMonitorUserVisual' }>['attachments'][number],
@@ -139,6 +141,15 @@ export const buildEventMonitorActiveTraceBrowsePresentation = (
         });
         continue;
       }
+      if (visual.__typename === 'EventMonitorNoticeVisual') {
+        // A notice ends the agent's run of visuals, as in the latest feed; the turn's next visual starts a new row. A notice
+        // stored without a sender is labelled as the conversation replay labels it.
+        items.push({
+          kind: 'notice', key: visual.visualId, visualId: visual.visualId,
+          segment: { type: 'system_task_notification', senderId: visual.senderId ?? 'system', content: visual.content, messageId: visual.messageId ?? null },
+        });
+        continue;
+      }
       if (visual.__typename === 'EventMonitorCompactionVisual') {
         items.push({
           kind: 'compaction', key: visual.visualId, visualId: visual.visualId,
@@ -152,8 +163,10 @@ export const buildEventMonitorActiveTraceBrowsePresentation = (
       if (previous?.kind === 'assistant' && previous.turnGroupId === event.turnGroupId) {
         previous.visuals.push(assistantVisual);
       } else {
+        // The same turn's row again after a notice (or another interruption) gets its own key.
+        const key = `browse-assistant-group:${event.turnGroupId}`;
         items.push({
-          kind: 'assistant', key: `browse-assistant-group:${event.turnGroupId}`,
+          kind: 'assistant', key: items.some((item) => item.key === key) ? `${key}:${assistantVisual.visualId}` : key,
           turnGroupId: event.turnGroupId, visuals: [assistantVisual],
         });
       }

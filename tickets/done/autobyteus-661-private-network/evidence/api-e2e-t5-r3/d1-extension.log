@@ -1,0 +1,22 @@
+2026-11-30T14:08:54.070Z install: private-network 1.0.0 from http://127.0.0.1:57973/private-network-1.0.0.tar.gz
+2026-11-30T14:08:54.131Z package verified: its SHA-256 matches the signed list of extensions
+2026-11-30T14:08:54.136Z install: network program 0.1.0-test3 for darwin-arm64 (autobyteus-network-0.1.0-test3-darwin-arm64.tar.gz)
+2026-11-30T14:08:54.287Z install: network program 0.1.0-test3 ready
+2026-11-30T14:08:54.290Z install: private-network 1.0.0 installed and turned on
+2026-11-30T14:08:54.293Z start: starting
+2026-11-30T14:08:54.722Z program dev started
+2026-11-30T14:08:54.722Z start: started
+2026-11-30T14:09:15.408Z turned off
+2026-11-30T14:09:15.408Z program stopped
+2026-11-30T14:09:23.584Z turned on
+2026-11-30T14:09:23.584Z start: starting
+2026-11-30T14:09:26.612Z program dev started
+2026-11-30T14:09:26.612Z start: started
+2026-11-30T14:09:26.970Z turned off
+2026-11-30T14:09:26.970Z program stopped
+2026-11-30T14:10:01.078Z turned on
+2026-11-30T14:10:01.078Z start: starting
+2026-11-30T14:10:01.182Z program dev started
+2026-11-30T14:10:01.182Z start: started
+2026-11-30T14:10:17.283Z join: sign-in link made for the owner (the link itself is never logged)
+2026-11-30T14:10:20.237Z join: sign-in link made for the owner (the link itself is never logged)

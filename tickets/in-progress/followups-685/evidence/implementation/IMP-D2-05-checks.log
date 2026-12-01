@@ -1,0 +1,22 @@
+# IMP-D2-05 checks (autobyteus-685 Round D2), each started at load below 40, --maxWorkers=2
+
+## web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 51.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 30.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## guards
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+mobile-shell case-id duplicates: [] (MSP-685-2 new)
+
+## phone bundle
+pnpm build:mobile-web: exit 0 (15:10), before the probe
+
+## probe (mobile-shell --cases=MSP-124,MSP-685-2)
+run 1: MSP-124 Pass; MSP-685-2 Fail: the probe's desktop check expected a blob: picture address; the desktop window draws alpha's picture by its address (product rows were right: 'You'/picture and 'Owner of node beta-node'/icon). Check corrected.
+run 2: MSP-124 Pass; MSP-685-2 Pass (IMP-D2-04)

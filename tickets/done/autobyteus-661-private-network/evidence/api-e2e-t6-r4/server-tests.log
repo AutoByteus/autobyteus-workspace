@@ -1,0 +1,226 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/private/tmp/661-api/t6d/clone/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 5278ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  923ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2400ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  990ms
+     ✓ guards the revised root-neutral Agent and flat-Team execution boundary  332ms
+(node:35644) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/node-access/node-access-model.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2279ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1516ms
+ ✓ tests/architecture/agent-provider-composition-boundaries.test.ts (13 tests) 8850ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  985ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2732ms
+     ✓ selects one host validator and propagates it to the two exact lifecycle roots  2166ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  2236ms
+stdout | tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+ ✓ tests/unit/private-network/found-nodes.test.ts (4 tests) 112ms
+stdout | tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/private-network/relay from 127.0.0.1
+
+ ✓ tests/unit/private-network/node-info.test.ts (6 tests) 83ms
+ ✓ tests/unit/private-network/local-network.test.ts (6 tests) 67ms
+ ✓ tests/architecture/app-data-migration-boundaries.test.ts (3 tests) 982ms
+     ✓ allows no import between production code and migration code, nor between migration folders  511ms
+     ✓ reaches every frozen file from a migration folder  462ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 12ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 82ms
+ ✓ tests/architecture/application-agent-addressing-boundaries.test.ts (6 tests) 26ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (6 tests) 154ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts (7 tests) 46ms
+stdout | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Platform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not
+Node request refused NODE_NETWORK_REFUSED /rest/remote/availability from 127.0.0.1
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/availability from unknown
+
+ ✓ tests/unit/private-network/private-network-gate.test.ts (3 tests) 71ms
+ ✓ tests/architecture/node-access-boundaries.test.ts (4 tests) 1152ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  903ms
+ ✓ tests/unit/node-access/network-admission.test.ts (8 tests) 9ms
+ ✓ tests/architecture/e2e-node-credential-paths.test.ts (4 tests) 84ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (6 tests) 6ms
+stdout | tests/unit/private-network/private-network-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:45619) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+Initialized server settings service with 40 predefined settings
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts (3 tests | 1 failed) 26ms
+     ✓ NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 11ms
+     ✓ NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 5ms
+     × NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 9ms
+ ✓ tests/architecture/agent-tool-result-boundaries.test.ts (5 tests) 32ms
+ ✓ tests/architecture/user-file-replies.test.ts (3 tests) 85ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 21ms
+ ✓ tests/unit/private-network/private-network-role.test.ts (4 tests) 6ms
+ ✓ tests/architecture/projects-boundaries.test.ts (4 tests) 68ms
+ ✓ tests/architecture/server-package-contents.test.ts (5 tests) 8691ms
+ ✓ tests/architecture/tracked-imports.test.ts (2 tests) 3380ms
+     ✓ finds no tracked code importing an untracked file in this repository  3100ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (4 tests) 6ms
+stdout | tests/architecture/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:50764) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/web-generated-graphql-current.test.ts (1 test) 5465ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  5311ms
+ ✓ tests/architecture/runtime-labels-source-check.test.ts (1 test) 870ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  869ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+AssertionError: expected { state: 'notSetUp', …(4) } to deeply equal { state: 'notSetUp', …(3) }
+
+- Expected
++ Received
+
+  {
+    "machine": null,
+    "machines": [],
+    "message": "Private Network is not set up on this node.",
++   "possiblyBlocked": [],
+    "state": "notSetUp",
+  }
+
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:64:59
+     62|     const resolver = new PrivateNetworkResolver();
+     63|     await expect(resolver.privateNetwork(context("phone"))).rejects.to…
+     64|     await expect(resolver.privateNetwork(context("owner"))).resolves.t…
+       |                                                           ^
+     65|       machine: null, machines: [] });
+     66|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 28 passed (29)
+      Tests  1 failed | 170 passed (171)
+   Start at  16:15:45
+   Duration  65.18s (transform 12.38s, setup 904ms, import 22.61s, tests 37.95s, environment 2ms)
+

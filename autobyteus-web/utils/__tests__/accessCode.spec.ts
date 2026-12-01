@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { checkAccessCode, looksLikeAccessCode, readAccessCode } from '~/utils/accessCode'
+
+/** autobyteus-661 pairing-contract §6, REQ-021: the app reads an access code strictly and checks it before connecting. */
+const NODE = 'srv_F0mCFWqMNmwB5f9W3917w5cqCt0Hq9FA'
+const fields = { nodeId: NODE, address: '100.88.1.2:8001', setupCode: 'made-up-setup-code', expiresAt: '2026-11-30T10:30:00.000Z' }
+const encode = (value: unknown): string => `abps_${Buffer.from(JSON.stringify(value), 'utf8').toString('base64url')}`
+const NOW = new Date('2026-11-30T10:00:00.000Z')
+
+describe('accessCode', () => {
+  it('reads the fields of a code the node printed, with whitespace around it', () => {
+    expect(readAccessCode(`  ${encode(fields)}\n`)).toEqual({ ok: true, fields })
+    expect(readAccessCode(encode({ ...fields, address: '[fd7a:115c:a1e0::1]:8000' }))).toMatchObject({ ok: true })
+    expect(looksLikeAccessCode(encode(fields))).toBe(true)
+    expect(looksLikeAccessCode('a-bare-setup-code')).toBe(false)
+  })
+
+  it('malformed: not a code, cut short, not JSON, or a field missing or wrong', () => {
+    const code = encode(fields)
+    for (const text of ['', 'abps_', 'a-bare-setup-code', code.slice(0, 30), `${code}!`, `abps_${Buffer.from('not json').toString('base64url')}`,
+      encode({ ...fields, nodeId: 'node-1' }), encode({ ...fields, address: 'http://100.88.1.2:8001' }), encode({ ...fields, address: '100.88.1.2' }),
+      encode({ ...fields, setupCode: '' }), encode({ ...fields, expiresAt: 'soon' }), encode([fields])]) {
+      expect(readAccessCode(text), text).toEqual({ ok: false, reason: 'malformed' })
+    }
+  })
+
+  it('expired before connecting; another node; a node already listed', () => {
+    const code = encode(fields)
+    expect(checkAccessCode(code, { now: NOW })).toEqual({ ok: true, fields })
+    expect(checkAccessCode(code, { now: new Date('2026-11-30T10:30:00.000Z') })).toEqual({ ok: false, reason: 'expired' })
+    expect(checkAccessCode(code, { now: NOW, forNodeId: 'srv_anotherNodeXXXXXXXX' })).toEqual({ ok: false, reason: 'anotherNode' })
+    expect(checkAccessCode(code, { now: NOW, forNodeId: NODE })).toMatchObject({ ok: true })
+    expect(checkAccessCode(code, { now: NOW, forNodeId: null })).toMatchObject({ ok: true })
+    expect(checkAccessCode(code, { now: NOW, listedNodeIds: [NODE] })).toEqual({ ok: false, reason: 'alreadyListed' })
+  })
+})

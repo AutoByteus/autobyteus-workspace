@@ -53,12 +53,19 @@ const MEMORY_SYNC_SOURCE = clients("memory_sync_source");
 const EXEMPT_EXCHANGES = new Set([
   "/rest/remote-access/pairing-exchanges",
   "/rest/node-access/setup-exchanges",
-  "/rest/remote/peer-pairing-exchanges",
+  // autobyteus-661 contract §2: the asking node is not a peer yet; a grant or an outstanding request decides. Listed
+  // before the `/rest/remote` PEER rule; `pair-confirm` and `unpaired` stay signed peer requests.
+  "/rest/remote/pair",
+  "/rest/remote/pair-accepted",
+  "/rest/remote/pair-rejected",
+  // autobyteus-661 contract §2, §4: who this node is, answered only while it is visible on that network.
+  "/rest/remote/info",
 ]);
 
 /**
- * Owner actions (NA-7): settings, phone pairing and devices, node update, owner credentials, the MCP gateway token, and
- * the extensions' actions and pages (autobyteus-516).
+ * Owner actions (NA-7): settings, phone pairing and devices, node update, owner credentials, the MCP gateway token, the
+ * extensions' actions and pages (autobyteus-516), and the private network's own routes, such as its relay's credential
+ * (autobyteus-661).
  */
 const isOwnerAction = (path: string): boolean =>
   path === "/rest/remote-access/network"
@@ -74,7 +81,9 @@ const isOwnerAction = (path: string): boolean =>
   || path === "/rest/mcp-gateway"
   || path.startsWith("/rest/mcp-gateway/")
   || path === "/rest/extensions"
-  || path.startsWith("/rest/extensions/");
+  || path.startsWith("/rest/extensions/")
+  || path === "/rest/private-network"
+  || path.startsWith("/rest/private-network/");
 
 const isPath = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`);
 

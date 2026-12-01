@@ -1,0 +1,68 @@
+PASS B-01a --version prints and exits 0 :: {"status":0,"out":"dev"}
+PASS B-01b no flags: exit 2 with the reason on stderr, stdout empty :: {"status":2,"err":"autobyteus-network: 2026/11/27 15:19:06 --state-dir, --hostname and --caller-socket are needed"}
+PASS B-01c --listen-port 0: exit 2 :: {"status":2}
+PASS B-01d a state folder that cannot be made: exit 1 (could not start) :: {"status":1,"err":"autobyteus-network: 2026/11/27 15:19:06 mkdir /dev/null: not a directory"}
+PASS B-02a first stdout line is the ready event with the version :: {"event":"ready","result":{"version":"dev"}}
+PASS B-02b status notJoined, no machine :: {"state":"notJoined","message":"Not on a private network. Sign in to join."}
+PASS B-02c machines while not joined: [] :: {"id":"2","ok":true,"result":[]}
+PASS B-02d relay {port, credential} from the start (credential 32 random bytes encoded) :: {"port":57229,"credLen":43}
+PASS B-02e the only TCP listener on the computer is the relay on 127.0.0.1 :: ["127.0.0.1:57229"]
+PASS B-02f state folder 0700 :: 700
+PASS B-03a signIn gives the network's link :: {"id":"4","ok":true,"result":{"loginUrl":"http://127.0.0.1:56953/auth/ebf42168f2e024fcc800"}}
+PASS B-03b the link never goes to stderr (the log) :: 
+PASS B-03c the link is in exactly one stdout line (the reply)
+PASS B-03d the network takes both sign-ins
+PASS B-03e joined: machine {name, ip 100.64/10, stable id, account} :: {"state":"joined","machine":{"name":"abx-e2e-a","ip":"100.64.0.4","id":"TESTCTRL00000004","account":"user-4@fake-control.example.net"},"message":"Connected to your private network."}
+PASS B-03f signIn while joined: ALREADY_JOINED :: {"id":"7","ok":false,"error":{"code":"ALREADY_JOINED","message":"This machine is already on the private network."}}
+PASS B-03g status events were sent :: ["ready","status","status","machines","status","status","machines","status","machines","status","machines","status","machines","status","status","machines","status","machines","status","machines","status","machines","status","machines"]
+PASS B-03h membership.json 0600 :: 600
+PASS B-04a A's list: B with the id, ip, name and account B's status gives; online; no sharedBy :: {"name":"abx-e2e-b","ip":"100.64.0.5","id":"TESTCTRL00000005","account":"user-5@fake-control.example.net","online":true}
+PASS B-04b A's list leaves A out :: ["abx-e2e-a","abx-e2e-a","abx-e2e-b","abx-e2e-b"]
+PASS B-04c machines events were sent
+PASS B-04d the ids are the network's stable node ids :: ["TESTCTRL00000001","TESTCTRL00000002","TESTCTRL00000003","TESTCTRL00000004","TESTCTRL00000005"]
+PASS B-05a B's node gets exactly one caller line naming A's machine, account and ip :: {"got":"AUTOBYTEUS-CALLER {\"machine\":\"TESTCTRL00000004\",\"account\":\"user-4@fake-control.example.net\",\"ip\":\"100.64.0.4\"}\n","want":"AUTOBYTEUS-CALLER {\"machine\":\"TESTCTRL00000004\",\"account\":\"user-4@fake-control.example.net\",\"ip\":\"100.64.0.4\"}\n"}
+PASS B-05b the caller's machine is the id B's own machines list gives for A, and the account agrees :: {"name":"abx-e2e-a","ip":"100.64.0.4","id":"TESTCTRL00000004","account":"user-4@fake-control.example.net","online":true}
+PASS B-05c the node gets the request bytes after the line unchanged :: GET /rest/x HTTP/1.1
+Host: 100.64.0.5:8000
+Connection: close
+PASS B-06a absolute-form GET http://<B ip>:8000/… is forwarded and answered :: HTTP/1.1 200 OK
+PASS B-06b the node gets origin-form with the caller line; no proxy credential, no Proxy-Connection, no X-Forwarded-* :: GET /rest/remote/info?x=1 HTTP/1.1
+Host: 100.64.0.5:8000
+X-Test: 1
+Accept-Encoding: gzip
+PASS B-07a no credential: 407 with Proxy-Authenticate: Basic realm="AutoByteus Network" :: HTTP/1.1 407 Proxy Authentication Required
+Content-Type: text/plain; charset=utf-8
+Proxy-Authenticate: Basic realm="AutoByteus Network"
+X-Content-Type-Options: nosniff
+Date: Fri, 27 Nov 2026 14:19
+PASS B-07b wrong password, other user, Bearer, absolute form without credential: all 407 :: [407,407,407,407]
+PASS B-07c CONNECT with the credential to loopback, LAN, public, names, MagicDNS names, outside 100.64/10, other IPv6: all 403 :: [["127.0.0.1:57248",403],["localhost:57248",403],["192.168.1.1:80",403],["10.0.0.1:80",403],["172.16.0.1:80",403],["8.8.8.8:443",403],["example.com:443",403],["abx-e2e-b:8000",403],["abx-e2e-b.tail-scale.ts.net:8000",403],["100.128.0.1:8000",403],["100.63.255.255:8000",403],["[::1]:80",403],["[fd7a:115c:a1e1::1]:80",403],["[::ffff:127.0.0.1]:57248",403],["0.0.0.0:80",403]]
+PASS B-07d absolute form with the credential to loopback, names: all 403 :: [["http://127.0.0.1:57248/",403],["http://localhost:57248/",403],["http://example.com/",403],["http://abx-e2e-b:8000/",403],["http://[::ffff:127.0.0.1]:57248/",403]]
+PASS B-07e nothing reached the loopback sink :: 0
+PASS B-07f CONNECT to B's fd7a:115c:a1e0::/48 address is handed over too :: {"v6":"fd7a:115c:a1e0:ab12:4843:cd96:6240:5","line":"AUTOBYTEUS-CALLER {\"machine\":\"TESTCTRL00000004\",\"account\":\"user-4@fake-control.example.net\",\"ip\":\"fd7a:115c:a1e0:ab12:4843:cd96:6240:4\"}"}
+PASS B-07g CONNECT to a port nothing listens on at B: not 200 :: HTTP/1.1 502 Bad Gateway
+PASS B-08a no node behind B's caller socket: the tunnel is closed with no reply bytes :: {"status":200,"rest":"","why":"end"}
+PASS B-08b B logged it on stderr :: autobyteus-network: 2026/11/27 15:19:09 handover: the node's caller socket could not be reached: dial unix /tmp/661-api/t2/b-UYlj9t/b/caller.sock: connect: no such file or directory
+PASS B-08c the node back: handed over again (no program restart) :: {"preamble":"AUTOBYTEUS-CALLER {\"machine\":\"TESTCTRL00000004\",\"account\":\"user-4@fake-control.example.net\",\"ip\":\"100.64.0.4\"}\n","head":"GET /back HTTP/1.1\r\nHost: x\r\nConnection: close"}
+PASS B-09a a line that is not a request: BAD_REQUEST reply, the program keeps running :: [{"id":"","ok":false,"error":{"code":"BAD_REQUEST","message":"a request is one JSON object with an action"}}]
+PASS B-09b unknown action UNKNOWN_ACTION; useAuthKey without input or empty: AUTH_KEY_INVALID (or ALREADY_JOINED while joined) :: [{"code":"UNKNOWN_ACTION","message":"\"dance\" is not an action of this program"},{"code":"AUTH_KEY_INVALID","message":"That is not an auth key."},{"code":"AUTH_KEY_INVALID","message":"That is not an auth key."}]
+PASS B-09c version action :: {"id":"12","ok":true,"result":{"version":"dev"}}
+PASS B-09d 20 concurrent requests all answered with their ids
+PASS B-10a stdin closed: exit 0 :: {"code":0,"signal":null}
+PASS B-10b stdout carried only JSON lines in A's whole run :: []
+PASS B-10c a restart rejoins by itself with the same machine id :: {"state":"joined","machine":{"name":"abx-e2e-a","ip":"100.64.0.4","id":"TESTCTRL00000004","account":"user-4@fake-control.example.net"},"message":"Connected to your private network."}
+PASS B-10d a new relay credential at every start :: {"old":"MO9I","new":"SpEQ"}
+PASS B-10e the old credential is refused by the new relay (407) :: 407
+PASS B-10f the hand-over through the restarted program :: AUTOBYTEUS-CALLER {"machine":"TESTCTRL00000004","account":"user-4@fake-control.example.net","ip":"100.64.0.4"}
+
+PASS B-11a SIGTERM: exit 0 :: {"code":0,"signal":null}
+PASS B-11b SIGINT: exit 0 :: {"code":0,"signal":null}
+PASS B-12a the network expires the machine: expired :: {"state":"expired","message":"This machine's sign-in has expired. Sign in again."}
+PASS B-13a leave: the status is notJoined :: {"id":"36","ok":true,"result":{"state":"notJoined","message":"Not on a private network. Sign in to join."}}
+PASS B-13b machines after leave: [] :: 0
+PASS B-13c signIn after leaving gives a new link :: true
+PASS B-13d a restart after leave stays notJoined (forgotten) :: ["notJoined","notJoined"]
+PASS B-14 both stop with exit 0; stdout only JSON lines in every run :: {"finalA":{"code":0,"signal":null},"finalB":{"code":0,"signal":null}}
+root /tmp/661-api/t2/b-UYlj9t
+
+SUMMARY 55/55 pass

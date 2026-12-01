@@ -1,0 +1,354 @@
+PowerShell launcher access code	Set up job	﻿2026-11-30T09:25:39.2394650Z Current runner version: '2.338.2'
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2435154Z ##[group]Runner Image Provisioner
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2435887Z Hosted Compute Agent
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2436361Z Version: 20261111.635
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2436866Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2437494Z Build Date: 2026-11-11T01:49:01Z
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2437999Z Worker ID: {3dadf341-66e5-4bde-95a9-f643d67613be}
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2438562Z Region: westus2
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2439024Z Cloud: Azure
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2439423Z ##[endgroup]
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2440449Z ##[group]Operating System
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2440913Z Microsoft Windows Server 2025
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2441387Z 10.0.26100
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2441775Z Datacenter
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2442153Z ##[endgroup]
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2442942Z ##[group]Runner Image
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2443569Z Image: windows-2025-vs2026
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2444064Z Version: 20261123.321.1
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2444925Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2446592Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2447335Z ##[endgroup]
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2448241Z ##[group]GITHUB_TOKEN Permissions
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2449781Z Contents: read
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2450246Z Metadata: read
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2450653Z ##[endgroup]
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2452355Z Secret source: Actions
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2453161Z Cache mode: write
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2453744Z Prepare workflow directory
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2730551Z Prepare all required actions
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.2785819Z Getting action download info
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.6315315Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.7343968Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+PowerShell launcher access code	Set up job	2026-11-30T09:25:39.9688503Z Complete job name: PowerShell launcher access code
+PowerShell launcher access code	Checkout	﻿2026-11-30T09:25:40.1547824Z ##[group]Run actions/checkout@v4
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1548719Z with:
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1549071Z   repository: AutoByteus/autobyteus-workspace
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1552292Z   token: ***
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1552640Z   ssh-strict: true
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1552946Z   ssh-user: git
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1553257Z   persist-credentials: true
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1553604Z   clean: true
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1554054Z   sparse-checkout-cone-mode: true
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1554489Z   fetch-depth: 1
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1554977Z   fetch-tags: false
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1555289Z   show-progress: true
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1555596Z   lfs: false
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1555881Z   submodules: false
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1556194Z   set-safe-directory: true
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1556557Z   allow-unsafe-pr-checkout: false
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.1557122Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.2865499Z Syncing repository: AutoByteus/autobyteus-workspace
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.2867088Z ##[group]Getting Git version info
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.2867714Z Working directory is 'D:\a\autobyteus-workspace\autobyteus-workspace'
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.3600992Z [command]"C:\Program Files\Git\bin\git.exe" version
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.6521039Z git version 2.56.1.windows.1
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.6562581Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.6578974Z Temporarily overriding HOME='D:\a\_temp\de855dd0-6602-4ae2-a294-d808540dbd20' before making global git config changes
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.6580009Z Adding repository directory to the temporary git global config as a safe directory
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.6587668Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.7182224Z Deleting the contents of 'D:\a\autobyteus-workspace\autobyteus-workspace'
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.7187394Z ##[group]Initializing the repository
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.7195319Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\autobyteus-workspace\autobyteus-workspace
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.7986827Z Initialized empty Git repository in D:/a/autobyteus-workspace/autobyteus-workspace/.git/
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8037569Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/AutoByteus/autobyteus-workspace
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8651148Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8651836Z ##[group]Disabling automatic garbage collection
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8659198Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8969716Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8970358Z ##[group]Setting up auth
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.8980027Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+PowerShell launcher access code	Checkout	2026-11-30T09:25:40.9303437Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+PowerShell launcher access code	Checkout	2026-11-30T09:25:42.2732090Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+PowerShell launcher access code	Checkout	2026-11-30T09:25:42.3059614Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+PowerShell launcher access code	Checkout	2026-11-30T09:25:42.7939757Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+PowerShell launcher access code	Checkout	2026-11-30T09:25:42.8265793Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+PowerShell launcher access code	Checkout	2026-11-30T09:25:43.2980846Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+PowerShell launcher access code	Checkout	2026-11-30T09:25:43.3311071Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:25:43.3311874Z ##[group]Fetching the repository
+PowerShell launcher access code	Checkout	2026-11-30T09:25:43.3321384Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +28bd56dae25a008190b9c7c2cf451b9512e33ed1:refs/remotes/origin/codex/autobyteus-661-private-network
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8382108Z From https://github.com/AutoByteus/autobyteus-workspace
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8383127Z  * [new ref]             28bd56dae25a008190b9c7c2cf451b9512e33ed1 -> origin/codex/autobyteus-661-private-network
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8419647Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8420239Z ##[group]Determining the checkout info
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8421281Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8431430Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.8941518Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.9263095Z ##[group]Checking out the ref
+PowerShell launcher access code	Checkout	2026-11-30T09:26:51.9272378Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B codex/autobyteus-661-private-network refs/remotes/origin/codex/autobyteus-661-private-network
+PowerShell launcher access code	Checkout	2026-11-30T09:26:53.1458255Z Updating files:   3% (3994/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:53.3831360Z Updating files:   4% (4280/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:53.6049619Z Updating files:   5% (5350/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:53.9152353Z Updating files:   6% (6420/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:54.2142670Z Updating files:   7% (7490/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:54.3812340Z Updating files:   7% (7923/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:54.7333122Z Updating files:   8% (8560/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:55.0860228Z Updating files:   9% (9629/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:55.3089598Z Updating files:   9% (10322/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:56.0948708Z Updating files:  10% (10699/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:56.7196454Z Updating files:  10% (11021/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:57.0961840Z Updating files:  11% (11769/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:57.1720195Z Updating files:  11% (12604/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:57.5235388Z Updating files:  12% (12839/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:57.8956121Z Updating files:  13% (13909/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:58.0983635Z Updating files:  14% (14979/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:58.4675102Z Updating files:  14% (15332/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:58.8106890Z Updating files:  15% (16049/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:59.0980824Z Updating files:  16% (17119/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:59.2773567Z Updating files:  16% (17807/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:26:59.7714089Z Updating files:  17% (18188/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:00.1002532Z Updating files:  18% (19258/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:00.2895098Z Updating files:  18% (20077/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:00.8354043Z Updating files:  19% (20328/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:01.1051547Z Updating files:  20% (21398/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:01.4301173Z Updating files:  20% (21719/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:01.8898439Z Updating files:  21% (22468/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:02.1182142Z Updating files:  22% (23538/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:02.6965047Z Updating files:  22% (23859/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:03.1101544Z Updating files:  23% (24608/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:03.1184766Z Updating files:  23% (25646/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:03.9581306Z Updating files:  24% (25678/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:04.1219416Z Updating files:  25% (26747/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:04.7064961Z Updating files:  25% (26925/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:05.2299641Z Updating files:  26% (27817/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:05.8106717Z Updating files:  26% (28218/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:06.1361589Z Updating files:  27% (28887/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:06.1801162Z Updating files:  27% (29688/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:06.4277410Z Updating files:  28% (29957/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:07.1440832Z Updating files:  29% (31027/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:07.2220126Z Updating files:  29% (31905/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:07.7479568Z Updating files:  30% (32097/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:08.1823875Z Updating files:  31% (33167/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:08.6487462Z Updating files:  31% (33428/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:09.1708261Z Updating files:  32% (34237/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:09.5478943Z Updating files:  32% (35043/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:10.1473587Z Updating files:  33% (35307/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:10.1832191Z Updating files:  34% (36376/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:10.6566883Z Updating files:  34% (36510/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:11.1855720Z Updating files:  35% (37446/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:11.7896287Z Updating files:  35% (37650/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:12.3479810Z Updating files:  36% (38516/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:12.8233909Z Updating files:  36% (38824/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:13.2011241Z Updating files:  37% (39586/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:13.4051807Z Updating files:  37% (40347/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:14.1289965Z Updating files:  38% (40656/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:14.2017417Z Updating files:  39% (41726/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:14.4961032Z Updating files:  39% (41945/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:15.2734229Z Updating files:  40% (42796/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:15.3420805Z Updating files:  40% (43620/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:15.8244048Z Updating files:  41% (43866/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:17.0573461Z Updating files:  42% (44935/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:17.5673862Z Updating files:  42% (45789/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:18.5939207Z Updating files:  42% (45813/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:18.6626683Z Updating files:  42% (45844/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:19.0571125Z Updating files:  43% (46005/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:19.2312258Z Updating files:  44% (47075/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:19.5419590Z Updating files:  44% (47228/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:20.4929743Z Updating files:  45% (48145/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:21.3612965Z Updating files:  45% (48265/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:21.3987683Z Updating files:  45% (49121/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:22.0753567Z Updating files:  46% (49215/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:22.2624716Z Updating files:  47% (50285/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:22.7888420Z Updating files:  47% (50816/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:23.2482965Z Updating files:  48% (51355/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:23.2623955Z Updating files:  49% (52425/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:23.6738442Z Updating files:  49% (52444/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:24.2704988Z Updating files:  50% (53494/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:24.3700415Z Updating files:  50% (54274/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:25.0407271Z Updating files:  51% (54564/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:25.6000821Z Updating files:  52% (55634/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:25.9507251Z Updating files:  52% (55958/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:26.2954621Z Updating files:  53% (56704/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:26.7602377Z Updating files:  53% (57317/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:27.2668316Z Updating files:  54% (57774/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:27.2957105Z Updating files:  55% (58844/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:27.7410400Z Updating files:  55% (58919/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:28.3064463Z Updating files:  56% (59914/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:28.4325710Z Updating files:  56% (60580/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:28.9679222Z Updating files:  57% (60984/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:29.3078237Z Updating files:  58% (62054/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:29.7714091Z Updating files:  58% (62833/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:30.3172960Z Updating files:  59% (63123/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:30.4764581Z Updating files:  59% (63928/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:31.3294249Z Updating files:  60% (64193/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:31.4532566Z Updating files:  60% (65040/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:32.3889150Z Updating files:  61% (65263/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:32.5206395Z Updating files:  61% (66085/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:33.3634604Z Updating files:  62% (66333/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:33.3820798Z Updating files:  62% (67397/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:34.3733648Z Updating files:  63% (67403/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:34.5064212Z Updating files:  63% (68294/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:35.3818656Z Updating files:  64% (68473/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:35.4619155Z Updating files:  64% (69390/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:35.8473209Z Updating files:  65% (69543/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:36.4584790Z Updating files:  66% (70613/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:36.6554985Z Updating files:  66% (71143/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:37.0572710Z Updating files:  67% (71682/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:37.4088544Z Updating files:  68% (72752/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:37.4221771Z Updating files:  68% (73768/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:38.2780324Z Updating files:  69% (73822/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:38.4088816Z Updating files:  70% (74892/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:38.7549380Z Updating files:  70% (75297/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:39.4099543Z Updating files:  71% (75962/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:39.6224416Z Updating files:  71% (76699/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:40.1268798Z Updating files:  72% (77032/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:40.5626344Z Updating files:  73% (78102/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:40.8881918Z Updating files:  73% (78499/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:41.4123734Z Updating files:  74% (79172/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:42.0878794Z Updating files:  74% (80011/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:42.4140950Z Updating files:  75% (80241/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:42.6150656Z Updating files:  75% (80741/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:43.0208611Z Updating files:  76% (81311/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:43.4137865Z Updating files:  77% (82381/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:43.8144801Z Updating files:  77% (82707/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:44.3709492Z Updating files:  78% (83451/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:44.4173143Z Updating files:  79% (84521/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:45.1302856Z Updating files:  79% (84623/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:45.4252202Z Updating files:  80% (85591/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:45.7058675Z Updating files:  80% (86067/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:46.4208949Z Updating files:  81% (86661/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:46.6666962Z Updating files:  81% (87226/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:47.0030295Z Updating files:  82% (87731/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:47.6476145Z Updating files:  83% (88801/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:47.7546169Z Updating files:  83% (89525/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:48.1101057Z Updating files:  84% (89870/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:48.4396418Z Updating files:  85% (90940/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:49.1557939Z Updating files:  85% (91390/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:49.4446445Z Updating files:  86% (92010/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:49.9255028Z Updating files:  86% (92440/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:50.4404143Z Updating files:  87% (93080/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:50.6252073Z Updating files:  87% (93599/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:51.2045751Z Updating files:  88% (94150/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:51.7802877Z Updating files:  89% (95220/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:52.3098012Z Updating files:  89% (95445/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:52.4600142Z Updating files:  90% (96290/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:53.3312829Z Updating files:  90% (96643/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:53.5082911Z Updating files:  91% (97360/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:53.8189818Z Updating files:  91% (97795/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:54.1867480Z Updating files:  92% (98429/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:54.7035285Z Updating files:  93% (99499/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:55.0314212Z Updating files:  93% (99877/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:55.4463856Z Updating files:  94% (100569/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:55.4775961Z Updating files:  95% (101639/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:56.7787891Z Updating files:  95% (101716/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:57.0008137Z Updating files:  95% (102331/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:57.4907579Z Updating files:  96% (102709/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:57.7522783Z Updating files:  96% (103192/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:58.2828385Z Updating files:  97% (103779/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:58.4999340Z Updating files:  98% (104849/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.0895685Z Updating files:  98% (105247/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.4755926Z Updating files:  99% (105919/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.4757239Z Updating files: 100% (106988/106988)
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.4757662Z Updating files: 100% (106988/106988), done.
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.6116497Z Switched to a new branch 'codex/autobyteus-661-private-network'
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.6130253Z branch 'codex/autobyteus-661-private-network' set up to track 'origin/codex/autobyteus-661-private-network'.
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.8517091Z ##[endgroup]
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.8868510Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+PowerShell launcher access code	Checkout	2026-11-30T09:27:59.9155245Z 28bd56dae25a008190b9c7c2cf451b9512e33ed1
+PowerShell launcher access code	Setup Python	﻿2026-11-30T09:27:59.9579437Z ##[group]Run actions/setup-python@v5
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9579777Z with:
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9580023Z   python-version: 3.12
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9580265Z   check-latest: false
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9582384Z   token: ***
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9582674Z   update-environment: true
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9582908Z   allow-prereleases: false
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9583107Z   freethreaded: false
+PowerShell launcher access code	Setup Python	2026-11-30T09:27:59.9583317Z ##[endgroup]
+PowerShell launcher access code	Setup Python	2026-11-30T09:28:00.1168125Z ##[group]Installed versions
+PowerShell launcher access code	Setup Python	2026-11-30T09:28:00.6452047Z (node:9508) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PowerShell launcher access code	Setup Python	2026-11-30T09:28:00.6453020Z (Use `node --trace-deprecation ...` to show where the warning was created)
+PowerShell launcher access code	Setup Python	2026-11-30T09:28:00.6453525Z Successfully set up CPython (3.12.10)
+PowerShell launcher access code	Setup Python	2026-11-30T09:28:00.6454675Z ##[endgroup]
+PowerShell launcher access code	Tool versions	﻿2026-11-30T09:28:00.6738452Z ##[group]Run $PSVersionTable.PSVersion.ToString()
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.6739047Z [36;1m$PSVersionTable.PSVersion.ToString()[0m
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.6739366Z [36;1mpython --version[0m
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7441298Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7441687Z env:
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7441978Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7442481Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7442895Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7443259Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7443610Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:00.7443900Z ##[endgroup]
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:01.0513904Z 7.6.10
+PowerShell launcher access code	Tool versions	2026-11-30T09:28:01.2185761Z Python 3.12.10
+PowerShell launcher access code	The PowerShell launcher sources parse	﻿2026-11-30T09:28:01.3458697Z ##[group]Run $out = python -m unittest -v scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available 2>&1 | Out-String
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3460485Z [36;1m$out = python -m unittest -v scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available 2>&1 | Out-String[0m
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3461120Z [36;1mWrite-Host $out[0m
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3461321Z [36;1mif ($LASTEXITCODE -ne 0) { exit 1 }[0m
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3461692Z [36;1mif ($out -match 'skipped') { Write-Host 'The parse test was skipped: pwsh not found.'; exit 1 }[0m
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3518927Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3519204Z env:
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3519423Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3519768Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3520174Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3520493Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3520786Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:01.3521022Z ##[endgroup]
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6397073Z test_powershell_launcher_parses_when_pwsh_is_available (scripts.tests.test_public_docker_launcher_access_code.PublicDockerLauncherAccessCodeTest.test_powershell_launcher_parses_when_pwsh_is_available) ... ok
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6397781Z 
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6397908Z ----------------------------------------------------------------------
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6398177Z Ran 1 test in 0.360s
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6398277Z 
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6398341Z OK
+PowerShell launcher access code	The PowerShell launcher sources parse	2026-11-30T09:28:03.6398415Z 
+PowerShell launcher access code	The launcher's access code against a fake Docker	﻿2026-11-30T09:28:03.7154073Z ##[group]Run pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code-smoke.ps1
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7154855Z [36;1mpwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code-smoke.ps1[0m
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7211731Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7212063Z env:
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7212328Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7212760Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.12.10\x64/lib/pkgconfig
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7213161Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7213527Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7213901Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.12.10\x64
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:03.7214198Z ##[endgroup]
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:04.2867001Z PASS  docker resolves to the fake (D:\a\autobyteus-workspace\autobyteus-workspace\scripts\tests\windows\docker.ps1)
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:04.4331581Z Tailscale CLI on this runner: none
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:05.6644215Z PASS  new-container exits 0
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:05.6665801Z PASS  new-container prints the access code
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:05.6691063Z PASS  the code carries 127.0.0.1:<backend port>
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:05.6696318Z PASS  the "this computer only" note
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:06.8219098Z PASS  new-container with 1 existing node(s) creates autobyteus-server-1
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:07.9758566Z PASS  new-container with 2 existing node(s) creates autobyteus-server-2
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:07.9815531Z PASS  three nodes, three different backend ports (58026, 58027, 58028)
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:08.9493269Z PASS  access-code prints a new code
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:08.9499197Z PASS  access-code prints its validity
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:09.4290778Z PASS  setup-code points to access-code
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:10.4591958Z PASS  an older node is asked to update it
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:10.4616943Z PASS  no wait for an older node (1 s)
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:13.9439743Z Get-NetIPConfiguration default-route IPv4: 10.1.0.218
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:17.2726512Z PASS  new-container --allow-local-network exits 0
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:17.2731305Z PASS  the runner has a default-route IPv4 address
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:17.2757548Z PASS  the code carries the local-network address 10.1.0.218
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:17.2762173Z PASS  no "this computer only" note
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:17.2823468Z 
+PowerShell launcher access code	The launcher's access code against a fake Docker	2026-11-30T09:28:17.2823859Z All launcher access-code checks passed.
+PowerShell launcher access code	Post Setup Python	﻿2026-11-30T09:28:17.4058010Z Post job cleanup.
+PowerShell launcher access code	Post Setup Python	2026-11-30T09:28:17.5262810Z (node:6992) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PowerShell launcher access code	Post Setup Python	2026-11-30T09:28:17.5263423Z (Use `node --trace-deprecation ...` to show where the warning was created)
+PowerShell launcher access code	Post Checkout	﻿2026-11-30T09:28:17.5554868Z Post job cleanup.
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.6917795Z [command]"C:\Program Files\Git\bin\git.exe" version
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.7290037Z git version 2.56.1.windows.1
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.7354534Z Temporarily overriding HOME='D:\a\_temp\d07973e9-4728-45a7-91aa-c56d1de650e9' before making global git config changes
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.7355442Z Adding repository directory to the temporary git global config as a safe directory
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.7364647Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\autobyteus-workspace\autobyteus-workspace
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.7702821Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:17.8123090Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:18.4105396Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:18.4400518Z http.https://github.com/.extraheader
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:18.4447557Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:18.4807887Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:18.9642535Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+PowerShell launcher access code	Post Checkout	2026-11-30T09:28:18.9974130Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+PowerShell launcher access code	Complete job	﻿2026-11-30T09:28:19.5058687Z Cleaning up orphan processes
+PowerShell launcher access code	Complete job	2026-11-30T09:28:19.5801497Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,17 @@
+# IMP-02 autobyteus-688 REQ-A5 (F-1): a direct inter-agent message carries the one origin name, and its sender is stored
+# command: env -i HOME=<home> PATH=... pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 tests/unit/agent-memory/message-sender-recording.test.ts tests/unit/agent-communication
+# commit: 9e4b5f0bcf + the F-1 change (global-agent-run-message-runtime-builders.ts:79, the router test, the new recording case)
+# environment: macOS 26.5.2, node v22.23.1; load checked below 40 before each run
+# date: 2026-12-01T10:41:47Z
+## with the change
+    ✓ tests/unit/agent-memory/message-sender-recording.test.ts (4 tests) 13ms
+    ✓ tests/unit/agent-communication/global-agent-run-message-router.test.ts (17 tests) 14ms
+    ✓ tests/unit/agent-communication/global-agent-run-message-runtime-builders.test.ts (2 tests) 3ms
+    ✓ tests/unit/agent-communication/send-message-target-selector.test.ts (3 tests) 3ms
+    Test Files  4 passed (4)
+         Tests  26 passed (26)
+## the new case against the base writer (src change stashed): -t REQ-A5
+   × autobyteus-688 REQ-A5: an agent's direct message carries the one inter-agent origin, and its user trace keeps the sender's run
+   AssertionError: expected 'direct_inter_agent_delivery' to be 'inter_agent_delivery' // Object.is equality
+   Tests  1 failed | 3 skipped (4)
+## grep: no 'direct_inter_agent_delivery' remains in autobyteus-server-ts/src, autobyteus-ts/src or autobyteus-web (archived ticket evidence keeps its copies)

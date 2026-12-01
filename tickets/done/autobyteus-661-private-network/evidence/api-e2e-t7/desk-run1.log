@@ -1,0 +1,14 @@
+add new: add-node-panel,add-node-address,add-node-name,add-node-collaborate,add-node-submit,node-access-srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b,node-access-code-srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b,node-access-connect-srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b
+add old: add-node-panel,add-node-address,add-node-name,add-node-collaborate,add-node-submit,node-access-srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b,node-access-code-srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b,node-access-connect-srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b,node-access-srv_-mWyLwtIL7ceH3ZK7bJrjp_pv0_-Dn3V,node-access-code-srv_-mWyLwtIL7ceH3ZK7bJrjp_pv0_-Dn3V,node-access-connect-srv_-mWyLwtIL7ceH3ZK7bJrjp_pv0_-Dn3V
+PASS D-00 both nodes added by address show 'Needs connecting' with the code box :: {"newKey":"srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b","oldKey":"srv_-mWyLwtIL7ceH3ZK7bJrjp_pv0_-Dn3V","newRowKnowsNodeId":true}
+PASS D-01 malformed codes (broken text; a field that is not a node ID): the malformed message, still needs connecting :: {"m1":{"error":"This is not a whole access code. Copy it again, from “abps_” to its end.","stillNeedsConnecting":true},"m2":{"error":"This is not a whole access code. Copy it again, from “abps_” to its end.","stillNeedsConnecting":true}}
+PASS D-02 an expired code: the expired message; its real setup code was never sent (a direct exchange afterwards: 201) :: {"ex":{"error":"This access code has expired. Create a new one on the node’s computer.","stillNeedsConnecting":true},"directExchangeAfter":201}
+PASS D-03 a code for another node: the 'another node' message; its setup code was never sent (direct exchange afterwards: 201) :: {"an":{"error":"This access code is for another node, not T7 New Node.","stillNeedsConnecting":true},"directExchangeAfter":201,"rowKey":"srv_4CnLqC15dwxeWt4Fy9GUWRBD8lDKEE3b"}
+PASS D-04 a code already used: the node refuses it ('used or has expired'); still needs connecting :: {"usedFirst":201,"us":{"error":"The access code was used or has expired. Create a new one on the node’s computer.","stillNeedsConnecting":true}}
+PASS D-05 a valid access code connects: the Needs-connecting box is gone :: {"error":null,"stillNeedsConnecting":false}
+PASS D-06a the released node's CLI prints a bare setup code (it has no access-code) :: Setup code: <masked>
+Valid once, until 2026-11-30T09:56:26.993Z. Enter it on the Nodes page of the AutoByteus desktop app.
+PASS D-06b the bare setup code connects the older node :: {"error":null,"stillNeedsConnecting":false}
+PASS D-07 no row needs connecting any more :: []
+
+SUMMARY 9/9 pass

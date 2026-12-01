@@ -2,6 +2,89 @@
 
 The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
 
+# Round D2 (IR-D2)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Small / Low, direct. Next: `/api_e2e_engineer`.
+- **Requirements:** REQ-D2 and AC-D2 (677 FU-002).
+- **Design spec:** `design-spec.md`, Round D2 (D2-1…D2-3), SR-010 (`0c2eef3293`). SR-009's stored node ID is withdrawn (ARCH-REV-001).
+
+## Current Implementation Summary
+
+- Implementation cycle: `Initial` (Round D2). Revision `IR-D2`.
+- Web only: the person-message label rule on a peer run, its node binding, specs, one product doc and the rendered check. No server, contract, stored-data or access-rule change.
+
+## Routing Classification
+
+- Task size: `Small`. Architecture risk: `Low`. Confirmed: the rule rests on the existing `admitsOwner` invariant; nothing on the wire changes.
+- Selected route: `Direct`.
+- New design impact: `None`.
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| D2-1 the label rule | `UserMessage.vue` takes `peerRunNode` (the run's node as this node labels it, when another node runs it) in place of `peerRun`. On a peer run a marked message (`peerOwnerNode`: stored, live, or the pending entry's `sender_peer_node`) is this node's person's: "You" with the picture; an unmarked one is "Owner of node <peerRunNode>" with the icon (existing `UserMessage.peerOwner` text, en and zh-CN). A blank mark counts as unmarked. This node's runs keep 677 W-2. The comment cites `admitsOwner` (`remote-run-links.ts:151`) and RC-35, and says the rule changes if the access model admits another poster. `AgentEventMonitor.vue` passes `peerRunNode = remoteRunFileNode(runId)` and always gives this node's picture; `UserMessage` decides where it shows. The feed and its latest row pass the prop through | `components/conversation/UserMessage.vue`, `components/workspace/agent/AgentEventMonitor.vue`, `AgentConversationFeed.vue`, `EventMonitorLatestRow.vue` (prop pass-through only) | Red on HEAD: 6 of 19 cases fail (`IMP-D2-01`). Green: 25 files, 151 tests (`IMP-D2-02`) |
+| D2-1 specs | `AgentEventMonitor.messageSender.spec.ts`: 677's peer-run case ("rows show as before") is replaced by D2's: a marked message is "You" with the picture and an unmarked one "Owner of node studio" with the icon; pending entries built by the production `upsertPendingUserMessage` with and without `sender_peer_node`; the Chinese label. `UserMessage.spec.ts`: a table of the five cases (this node unmarked or marked; peer run marked, unmarked or blank). 674's `personAvatar` spec passes unchanged: its peer-run message is unmarked, so it keeps the icon and no picture is read | the two spec files | As above |
+| D2-2 rendered | New `MSP-685-2` in `tests/e2e/mobile-person-avatar-cases.mjs` (mobile-shell probe; alpha's window, beta holds the run). Beta's owner writes into the run on beta. Alpha's phone (production bundle, 390×844) and desktop (Nuxt dev, 1440×1000) each send a message live; each then reloads. Synthetic pictures: alpha amber, beta teal. **MSP-124** (674) keeps its control and "beta's picture never requested", and now expects the peer run's rows alpha's owner wrote to be "You" with alpha's picture | `tests/e2e/mobile-person-avatar-cases.mjs`, `tests/e2e/mobile-shell-probe.mjs` (header, arguments) | Both Pass (`IMP-D2-04`: six pictures and the facts). On every view, live and after a reload, alpha's three messages are "You" with alpha's picture and beta's three are "Owner of node beta-node" with the icon. Only alpha's picture is requested. Run 1 failed on the probe's own desktop check (it expected a `blob:` address; the desktop draws the picture by its address); corrected (`IMP-D2-05`) |
+| D2-3 doc | `autobyteus-web/docs/agent_management.md`: the peer-run rule, the invariant it rests on, and that it must change with the access model. `node_access_model.md` does not describe the back-link check, so it is unchanged (per D2-3) | `autobyteus-web/docs/agent_management.md` | — |
+
+RC-35 is unchanged.
+
+## Checks Run
+
+See `IMP-D2-05` and `IMP-D2-03`:
+- web typecheck: PASS at baseline (85);
+- the guards and the literal audit: pass;
+- the case-ID check: no duplicates;
+- web `test:nuxt --maxWorkers=2`: 836 files, 6524 passed;
+- the phone bundle was rebuilt before the probe;
+- the probe: MSP-124 and MSP-685-2 Pass.
+
+**Machine-load rule, one slip:** I started the whole web suite at 14:44 at load 53, straight after the typecheck, without checking `uptime` again. Every other run started below 40.
+
+## Observation for the designer (not changed; outside D2)
+
+Alpha's own rows on beta's run show the text beta stores for its agent: "From the owner of node "alpha-node": …" under "You". This is 677's stored content, and this node's runs show the same prefix for a peer owner's message. It may be worth a follow-up: hide the prefix where the label already names the writer.
+
+## API / E2E Still Required
+
+- Alpha viewing a peer **Team member** run (D2-2 names standalone and Team member). The rule is the same component; MSP-685-2 covers the standalone peer run.
+- The queued or held step while beta's run is busy (D2-2 step 1). By the specs, the pending entry comes from beta's admission state carrying `sender_peer_node`.
+
+# Round D1 (IR-D1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Small–Medium / Low, direct. Next: `/api_e2e_engineer`.
+- **Requirements:** REQ-D1 and AC-D1 (677 FU-001).
+- **Design spec:** `design-spec.md`, Round D1 (D1-1…D1-3), SR-004.
+
+## Routing Classification
+
+- Task size: `Small–Medium`. Architecture risk: `Low`. Confirmed: an additive contract between the web and server of one release, and no stored data change.
+- Selected route: `Direct`.
+- New design impact: `None`.
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| D1-1 server | `event-monitor-active-trace-page-projection.ts` turns the stored notice (the replay's `system_task_notification` event) into one `notice` visual `{ senderId, content, messageId }`. The visual type and `EventMonitorNoticeVisual` join the GraphQL union | `event-monitor-active-trace-page-projection.ts`, `event-monitor-active-trace-page-types.ts`, `api/graphql/types/event-monitor-active-trace-page.ts` | Unit spec: a delegation notice, a background-task notice and an older notice with no id or sender. GraphQL e2e (`recent-run-projection-graphql`): a stored notice comes back as `EventMonitorNoticeVisual` before the agent's answer. Red on HEAD (`IMP-D1-01`) |
+| D1-2 web | The fragment gains the notice's fields (codegen run). The browse presentation makes a notice its own item `{ kind: 'notice', segment: SystemTaskNotificationSegment }` (a missing sender becomes `'system'`, as in the replay), and it ends the agent's run of visuals: the same turn continues in a new row with its own key. The feed renders it with the latest feed's `SystemTaskNotificationSegment` component | `graphql/queries/runHistoryQueries.ts`, `generated/graphql.ts`, `services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts`, `components/workspace/agent/AgentConversationFeed.vue` (511 → 514 lines; it was already over 500 at HEAD) | Browse presentation spec and feed spec: red on HEAD, then green |
+| D1-3 probe | New case `MSP-685-1` (`tests/e2e/earlier-page-notice-cases.mjs`, run by the mobile-shell probe). The Project Task Manager delegates with its real `delegate_task`; echo turns take the run past 100 events; the node's earlier page holds the notice visual; the desktop (en and zh-CN) and the phone browse to the first page, where the "New task" row is on screen before the agent's answer | `tests/e2e/earlier-page-notice-cases.mjs`, `tests/e2e/mobile-shell-probe.mjs` (registration) | Pass (`IMP-D1-03`: three pictures and the facts). MSP-102, the earlier-page tool cards, also passes with the change |
+
+## Checks Run
+
+Each run started at load below 40, with `--maxWorkers=2` (`IMP-D1-02`):
+- server and web typecheck: PASS at baseline (969 / 85);
+- guards, the literal audit and `codegen:check`: current;
+- the mobile-shell case-id guard: 4/4;
+- server `test:unit`: 9406 passed;
+- web `test:nuxt`: 836 files, 6517 passed;
+- probes `MSP-685-1` and `MSP-102`: Pass.
+
 # Round C (IR-C1)
 
 ## Upstream Artifact Package

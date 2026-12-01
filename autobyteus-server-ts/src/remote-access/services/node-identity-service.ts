@@ -82,6 +82,17 @@ export class NodeIdentityService {
     this.cachedId = nextId;
     return nextId;
   }
+
+  /**
+   * When this node's identity was created (its stored `createdAt`), or `null` when the node has no such record (an
+   * identity written before the field, or none yet). autobyteus-661: "since" of the desktop that started this node.
+   */
+  async getCreatedAt(): Promise<string | null> {
+    if (!nodeIdentityReady) return null;
+    const existing = await readJsonFile<NodeIdentityFile>(this.getFilePath(), {});
+    return isValidNodeId(existing.nodeId) && typeof existing.createdAt === "string" && !Number.isNaN(Date.parse(existing.createdAt))
+      ? existing.createdAt : null;
+  }
 }
 
 let singleton: NodeIdentityService | null = null;

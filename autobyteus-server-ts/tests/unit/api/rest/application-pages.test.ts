@@ -4,12 +4,12 @@
  * a few Studio routes. Every `Origin: null` case is checked through both the origin hook (status, handler not run) and
  * the CORS grant (`access-control-allow-origin`).
  *
- * - NAS-47 a page reaches its own routes with `Origin: null`: assets (with the sandbox policy), backend REST, CORS
+ * - NAS-56 a page reaches its own routes with `Origin: null`: assets (with the sandbox policy), backend REST, CORS
  *   preflights, and its three WebSockets;
- * - NAS-48 `Origin: null` is refused on `/graphql`, a Studio REST route, an owner action, a Studio WebSocket and an
+ * - NAS-57 `Origin: null` is refused on `/graphql`, a Studio REST route, an owner action, a Studio WebSocket and an
  *   unmatched path under the page prefix;
- * - NAS-49 a page token works only for its own application;
- * - NAS-50 other `null`-origin content without the token gets 404 and no upgrade;
+ * - NAS-58 a page token works only for its own application;
+ * - NAS-59 other `null`-origin content without the token gets 404 and no upgrade;
  * - NAS-18 Studio gets the page descriptor; the owner credential is still required on page routes.
  * Command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/application-pages.test.ts --no-watch
  */
@@ -143,7 +143,7 @@ describe("application pages: the node admits Origin null only on an application'
     expect(fromPage.headers["access-control-allow-origin"]).toBeUndefined();
   });
 
-  it("NAS-47 admits Origin null on the page's own REST routes: assets with the sandbox policy, backend calls and preflights", async () => {
+  it("NAS-56 admits Origin null on the page's own REST routes: assets with the sandbox policy, backend calls and preflights", async () => {
     const entry = await app.inject({ method: "GET", url: `/rest${pagePath(APP_A)}/assets/ui/index.html?autobyteusContractVersion=4`, headers: { ...owner } });
     expect(entry.statusCode).toBe(200);
     expect(entry.headers["content-security-policy"]).toBe("sandbox allow-scripts allow-forms allow-modals");
@@ -182,14 +182,14 @@ describe("application pages: the node admits Origin null only on an application'
     expect(gateway.routeApplicationRequest).toHaveBeenCalledTimes(1);
   });
 
-  it("NAS-47 admits Origin null on the page's three WebSockets", async () => {
+  it("NAS-56 admits Origin null on the page's three WebSockets", async () => {
     const headers = { ...owner, ...NULL_ORIGIN };
     expect(await upgrade(`/ws${pagePath(APP_A)}/backend/notifications`, headers)).toEqual({ opened: true, first: "notifications-open" });
     expect(await upgrade(`/ws${pagePath(APP_A)}/backend/routes/rooms/1`, headers)).toEqual({ opened: true, first: "routes-open" });
     expect(await upgrade(`/ws${pagePath(APP_A)}/agent-communication${AGENT_TARGET}`, headers)).toEqual({ opened: true, first: "agents-open" });
   });
 
-  it("NAS-48 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler", async () => {
+  it("NAS-57 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler", async () => {
     const requests = [
       { method: "POST" as const, url: "/graphql", payload: { query: "{ __typename }" } },
       { method: "GET" as const, url: `/rest/applications/${encodeURIComponent(APP_A)}/configuration` },
@@ -213,7 +213,7 @@ describe("application pages: the node admits Origin null only on an application'
     expect(preflight.headers["access-control-allow-origin"]).toBeUndefined();
   });
 
-  it("NAS-49 refuses app A's token on app B's page path: 404, no handler, no WebSocket upgrade", async () => {
+  it("NAS-58 refuses app A's token on app B's page path: 404, no handler, no WebSocket upgrade", async () => {
     const crossed = pagePath(APP_B, tokens.tokenFor(APP_A));
     const response = await app.inject({
       method: "POST", url: `/rest${crossed}/backend/graphql`, headers: { ...owner, ...NULL_ORIGIN, "content-type": "application/json" },
@@ -229,7 +229,7 @@ describe("application pages: the node admits Origin null only on an application'
     expect(realtime.agentCommunication.connect).not.toHaveBeenCalled();
   });
 
-  it("NAS-50 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade", async () => {
+  it("NAS-59 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade", async () => {
     const guessed = pagePath(APP_A, GUESSED_TOKEN);
     for (const url of [`/rest${guessed}/backend/graphql`, `/rest${guessed}/backend/commands/briefs.delete`]) {
       const response = await app.inject({ method: "POST", url, headers: { ...owner, ...NULL_ORIGIN, "content-type": "application/json" }, payload: {} });

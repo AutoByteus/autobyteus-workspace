@@ -164,10 +164,12 @@ describe("20261130_message_sender_marks", () => {
     expect(read(PLACES.orgMember)).toBe(CONTENT.orgMember);
   });
 
-  it("is registered last, after the four that read a run's first user trace (its prerequisites); every earlier migration is classified", () => {
+  it("is registered after the four that read a run's first user trace (its prerequisites); every earlier migration is classified", () => {
     const ids = new AppDataMigrationRegistry().listDefinitions().map((definition) => definition.id);
-    expect(ids.at(-1)).toBe(MESSAGE_SENDER_MARKS_MIGRATION_ID);
-    const earlier = ids.slice(0, -1);
+    // Released in v1.5.15-beta.5; later migrations are appended after it (guideline §4) and are not its predecessors.
+    const at = ids.indexOf(MESSAGE_SENDER_MARKS_MIGRATION_ID);
+    expect(at).toBeGreaterThan(0);
+    const earlier = ids.slice(0, at);
     expect(Object.keys(MESSAGE_SENDER_MARKS_PREDECESSORS).sort()).toEqual([...earlier].sort());
     expect(Object.entries(MESSAGE_SENDER_MARKS_PREDECESSORS).filter(([, kind]) => kind === "reader").map(([id]) => id).sort())
       .toEqual([...MESSAGE_SENDER_MARKS_PREREQUISITES].sort());

@@ -3,7 +3,7 @@ import type { NodeEntry } from '../nodeRegistryTypes'
 import { NODE_ACCESS_CHANGED_CHANNEL, type NodeAccessStates } from '../../shared/nodeAccessTypes'
 import { registerNodeAccessIpc } from './nodeAccessIpc'
 import { NodeCredentialAttacher } from './nodeCredentialAttacher'
-import { NodeConnectService } from './nodeConnectService'
+import { NodeConnectService, type NodeAccessFetch } from './nodeConnectService'
 import { NodeCredentialStore } from './nodeCredentialStore'
 
 /**
@@ -17,6 +17,8 @@ export function startDesktopNodeAccess(input: Readonly<{
   embedded(): Readonly<{ baseUrl: string; credential: string | null }>
   onLaunchCredentialChanged(listener: () => void): void
   broadcast(channel: string, states: NodeAccessStates): void
+  /** The main process's node requests, on the private-network route (CR-T6-002). */
+  fetch: NodeAccessFetch
 }>): NodeConnectService {
   const store = NodeCredentialStore.inUserData(input.userDataPath, safeStorage)
   store.load()
@@ -27,6 +29,7 @@ export function startDesktopNodeAccess(input: Readonly<{
     attacher,
     nodes: input.nodes,
     embedded: input.embedded,
+    fetch: input.fetch,
     onChange: (states) => input.broadcast(NODE_ACCESS_CHANGED_CHANNEL, states),
   })
   input.onLaunchCredentialChanged(() => service.refresh())

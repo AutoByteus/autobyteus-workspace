@@ -1,0 +1,18 @@
+{
+  "atLimit": {
+    "calls": 5,
+    "ready": 4,
+    "refusals": [
+      "SANDBOX_LIMIT_REACHED"
+    ],
+    "containers": 4,
+    "records": 4,
+    "creators": 4
+  },
+  "homeFolderShared": "SANDBOX_SHARED_FOLDER_INVALID",
+  "left": {
+    "containers": 0,
+    "records": 0,
+    "sandboxPeers": 0
+  }
+}

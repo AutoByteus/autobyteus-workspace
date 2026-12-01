@@ -1,0 +1,4 @@
+start 14:08:19 { 28.90 46.13 47.32 }
+end 14:09:58 exit 0
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

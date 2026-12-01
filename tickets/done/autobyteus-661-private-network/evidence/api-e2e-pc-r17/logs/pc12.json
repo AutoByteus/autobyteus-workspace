@@ -1,0 +1,43 @@
+{
+ "addSubmit": true,
+ "needsConnecting": {
+  "800": {
+   "row": {
+    "inControlled": true,
+    "needsConnecting": true,
+    "rowPair": false,
+    "lineFixButton": false,
+    "line": "Agents here can't work with carol-c yet.",
+    "connect": true,
+    "buttons": [
+     "Click to rename: carol-c",
+     "Open carol-c in its own window",
+     "Remove carol-c from this AutoByteus",
+     "Connect"
+    ],
+    "pairButtons": 0,
+    "text": "carol-c127.0.0.1:51526Needs connecting. This AutoByteus does not control carol-c yet. Run the access-code command on carol-c’s computer: “autobyteus-docker access-code carol-c” (Docker node) or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an "
+   },
+   "squeezed": []
+  },
+  "1440": {
+   "row": {
+    "inControlled": true,
+    "needsConnecting": true,
+    "rowPair": false,
+    "lineFixButton": false,
+    "line": "Agents here can't work with carol-c yet.",
+    "connect": true,
+    "buttons": [
+     "Click to rename: carol-c",
+     "Open carol-c in its own window",
+     "Remove carol-c from this AutoByteus",
+     "Connect"
+    ],
+    "pairButtons": 0,
+    "text": "carol-c127.0.0.1:51526Needs connecting. This AutoByteus does not control carol-c yet. Run the access-code command on carol-c’s computer: “autobyteus-docker access-code carol-c” (Docker node) or “node dist/node-access-cli.js access-code --data-dir <data folder>” (server install). Or create one in an "
+   },
+   "squeezed": []
+  }
+ }
+}

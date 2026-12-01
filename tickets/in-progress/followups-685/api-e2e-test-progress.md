@@ -42,3 +42,31 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 13:26 | API-C06 | Checkpoint | phone bundle built; MSP-105 and MSP-82 pass |
 | 13:28 | API-C06 | Completed: Pass | MSP-82 with a temporary wire-log dump: 160 root events, type and kind only; dump reverted |
 | 13:30 | API-C05 | Completed: Pass | desktop stop probe 8/8 |
+
+## Round D1 (head `3fabaf9827`, fresh clone `/tmp/api685/fresh-d1`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 13:33 | API-D01 | Checkpoint | D1 changes `generated/graphql.ts` → fresh-start build; Round B's `typecheck-baseline.json` also qualifies (missed then) |
+| 13:44 | API-D01 | Completed: Pass | fresh-start build and the verify steps |
+| 13:47 | API-D02 | Checkpoint | D1 tests green (23 + 26); red with the product undone (8 + 2) |
+| 13:51 | API-D03 | Checkpoint | MSP-102 and MSP-685-1 pass; pictures looked at |
+| 13:57 | API-D03 | Completed: Pass | MSP-685-1 red with only the web change undone; restored and phone bundle rebuilt |
+| 14:00 | API-D02 | Completed: Pass | my feed case for the background-task notice: green, red without the feed change |
+| 14:10 | API-D04 | Checkpoint | both typechecks at baseline; codegen current; guards pass |
+| 14:31 | API-D04 | Checkpoint | server unit 9406 passed |
+| 14:54 | API-D04 | Completed: Pass | web 6520 passed |
+
+## Round D2 (head `863bc94abd`, my clone `/tmp/api685/clone-d2`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 15:30 | — | Checkpoint | clone built (server, phone bundle); MSP-685-3 written for the two "Still Required" items |
+| 15:37 | API-E02 | Checkpoint | run 1: MSP-124, MSP-685-2 pass; MSP-685-3 fails after the Stop (the Stop ends the scripted run and cancels the queue: wrong expectation) |
+| 15:41 | API-E02 | Checkpoint | run 2: queued rows missing after a reload while still held |
+| 15:47 | API-E02 | Checkpoint | diagnostic: alpha's peer-run snapshot has no `input_state` (OBS-D2-1); diagnostic removed |
+| 15:54 | API-E02 | Checkpoint | run 3: all three pass (reload recorded, not asserted) |
+| 15:58 | API-E01 | Completed: Pass | specs 35 green; 6 red with D2 undone |
+| 16:04 | API-E02 | Completed: Pass | MSP-685-2 and MSP-685-3 red with D2 undone; restored, phone bundle rebuilt |
+| 16:18 | API-E03 | Completed: Pass | RC file 62/62 with RC-35 |
+| 16:32 | API-E04 | Completed: Pass | web typecheck, guards, `test:nuxt` 6525 |

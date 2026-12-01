@@ -206,6 +206,7 @@ const activeTracePageFields = gql`
         ... on EventMonitorCompactionVisual {
           kind visualId eventId kindOrdinal activityId phase message turnId rawTraceCount semanticFactCount provider
         }
+        ... on EventMonitorNoticeVisual { kind visualId eventId kindOrdinal senderId content messageId }
       }
     }
   }

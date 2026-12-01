@@ -1,0 +1,17 @@
+import fs from "node:fs";
+import { ui } from "./ui.mjs";
+const code = fs.readFileSync(process.argv[3], "utf8").trim(); fs.rmSync(process.argv[3]);
+const d = await ui(Number(process.argv[2]));
+await d.nav("#/nodes");
+const found = await d.text("private-network-found");
+const ctl = (await d.ids("private-network-control-"))[0];
+await d.click(ctl);
+await new Promise((r) => setTimeout(r, 1000));
+const inputs = await d.js(`[...document.querySelectorAll('[data-testid="private-network-found-card"] input, [data-testid="private-network-found-card"] button')].map((e) => (e.dataset.testid || e.tagName) + ':' + (e.textContent || e.placeholder || '').trim().slice(0, 40))`);
+const input = await d.js(`[...document.querySelectorAll('[data-testid="private-network-found-card"] input')].map((e) => e.dataset.testid)`);
+await d.set(input[0], code);
+await new Promise((r) => setTimeout(r, 500));
+const submit = await d.js(`(() => { const f = document.querySelector('[data-testid="private-network-found-card"] form'); const b = f?.querySelector('button[type="submit"]'); if (b) { b.click(); return b.dataset.testid || b.textContent.trim(); } return null; })()`);
+await new Promise((r) => setTimeout(r, 8000));
+console.log(JSON.stringify({ found: found?.slice(0, 200), controlButton: ctl, inputs, submit, after: (await d.text("private-network-found-card"))?.slice(0, 500), controlled: (await d.text("node-list-card"))?.slice(-200) }, null, 1));
+await d.shot("shots/d1-found-control.png");

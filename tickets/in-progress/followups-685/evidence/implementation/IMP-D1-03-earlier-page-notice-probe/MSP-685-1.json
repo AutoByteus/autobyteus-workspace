@@ -1,0 +1,72 @@
+{
+ "probe": "node tests/e2e/mobile-shell-probe.mjs --output-dir=<tmp> --cases=MSP-685-1 (env -i; started at load < 40; test-owned nodes, scripted AGY)",
+ "final": {
+  "result": "Pass",
+  "seconds": 110.7,
+  "run": "release_notes_writer_7ed03aeec1ae46d0b494a9a54b59e6d3",
+  "fillers": 75,
+  "api": {
+   "latestNotices": 0,
+   "earlierNotices": [
+    {
+     "__typename": "EventMonitorNoticeVisual",
+     "kind": "notice",
+     "senderId": "system.task_delegation",
+     "content": "You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_manager_67d6b0cdea8a4a4b82ac6d02f7ba1164\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with recipient_address set to that sender address or target_agent_run_id set to that sender run id (one of them, not both).\n\nDescription:\nSynthetic work packet: list the release notes of the demo. Marker D1-PACKET.",
+     "messageId": "2d6bf6da-36a1-47f2-a35f-a46bb67976e4"
+    }
+   ]
+  },
+  "desktop": {
+   "en": {
+    "at": 0,
+    "notice": {
+     "speaker": "system",
+     "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+     "onScreen": true
+    },
+    "next": {
+     "speaker": "agent",
+     "text": "RNrelease notes writerrelease notes writerOK",
+     "onScreen": true
+    },
+    "rows": 152
+   },
+   "zh-CN": {
+    "at": 0,
+    "notice": {
+     "speaker": "system",
+     "text": "\u65b0\u4efb\u52a1\u65b0\u4efb\u52a1You have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"project_task_man",
+     "onScreen": true
+    },
+    "next": {
+     "speaker": "agent",
+     "text": "RNrelease notes writerrelease notes writerOK",
+     "onScreen": true
+    },
+    "rows": 152
+   }
+  },
+  "phone": {
+   "at": 0,
+   "notice": {
+    "speaker": "system",
+    "text": "New taskNew taskYou have a new task from the agent with sender address \"/project_task_manager\" and sender run id \"projec",
+    "onScreen": true
+   },
+   "next": {
+    "speaker": "agent",
+    "text": "RNrelease notes writerrelease notes writerOK",
+    "onScreen": true
+   },
+   "rows": 152
+  }
+ },
+ "firstRun": {
+  "note": "MSP-102 and MSP-685-1 together: both Pass; the case then found the row in the page but did not scroll it on screen before its screenshot, so it now brings the feed to its top and asserts the row is on screen",
+  "results": {
+   "MSP-102": "Pass",
+   "MSP-685-1": "Pass"
+  }
+ }
+}

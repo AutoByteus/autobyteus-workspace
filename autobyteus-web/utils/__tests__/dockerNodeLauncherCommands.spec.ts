@@ -25,6 +25,7 @@ describe('dockerNodeLauncherCommands', () => {
       'macos-linux-install',
       'windows-powershell-install',
       'direct-new-container',
+      'direct-access-code',
       'direct-upgrade-all',
       'direct-update-all',
       'direct-destroy-all',
@@ -46,6 +47,7 @@ describe('dockerNodeLauncherCommands', () => {
     );
     expect(commands.filter((command) => command.phase === 'direct').map((command) => command.command)).toEqual([
       'autobyteus-docker new-container',
+      'autobyteus-docker access-code <node-name>',
       'autobyteus-docker upgrade --all',
       'autobyteus-docker update --all',
       'autobyteus-docker destroy --all',

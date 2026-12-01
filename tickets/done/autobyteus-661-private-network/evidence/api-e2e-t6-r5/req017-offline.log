@@ -1,0 +1,9 @@
+{
+ "step": "offline",
+ "availability": {
+  "available": false,
+  "refusalCode": "PEER_UNREACHABLE",
+  "unreachableReason": "offline"
+ },
+ "possiblyBlocked": []
+}

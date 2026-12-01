@@ -1,0 +1,10 @@
+import { uiEntry } from "./ui.mjs";
+const [port, entry, shot] = [Number(process.argv[2]), process.argv[3], process.argv[4]];
+const w = await uiEntry(port, entry);
+await w.js(`(location.reload(), true)`);
+await new Promise((r) => setTimeout(r, 8000));
+const w2 = await uiEntry(port, entry);
+await w2.nav("#/nodes"); await new Promise((r) => setTimeout(r, 5000));
+const text = await w2.js(`document.body.innerText.replace(/\\s+/g, ' ')`);
+await w2.shot(shot);
+console.log(JSON.stringify({ raw401: /Received status code 40\d|status code 40\d/.test(text), approved: text.includes('This desktop is not connected to this node. Connect it on the Nodes page.'), needsConnectingText: (text.match(/[^.]*[Nn]eeds connecting[^.]*\./) || [null])[0], start: text.slice(0, 400) }, null, 1));

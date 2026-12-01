@@ -1,0 +1,48 @@
+# Handoff — autobyteus-688 Part B: Architecture Design Complete (independent review)
+
+- Package: autobyteus-688; SR-006.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688`, branch `codex/conversation-order-688`. Base: `origin/personal` `373d9e42cd` (the branch is rebased; beta.6 is out). Finalization target `personal`; **no release**.
+- Classification: **Architecture Design Complete**, Part B. `task_size` **Large**, `architectural_risk` **High**: changed stream contracts, members' conversations moving from root streams to their own streams, and an access path for member streams.
+- History: an earlier review request was stopped by the founder so the contract could be validated first. This is the new request.
+- Approval: the founder, 2026-12-01 (design-spec.md Part B, Status). He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved ... the ownership is extremely important", and later "Did you do refactoring or no".
+
+## Original request and goals
+
+- The founder asked why conversation order bugs keep coming back, and whether the model is too complicated (`assessment.md`).
+- His direction: "the UI highly reflects what the data is"; "a much cleaner design and much simpler design".
+- **The rule B implements:** a conversation is its run's own events, in the run's order, folded by one builder; one owner per fact (design-spec.md, "Ownership map").
+
+## What to review
+
+design-spec.md **Part B**:
+- the ownership map;
+- data contract C-1 to C-7 (refined: SR-003; F-4 in SR-005);
+- the contract walks;
+- the spines;
+- the removal plan;
+- steps 1 to 4 with sizes and risks;
+- decisions (DEC-003, DEC-004, DEC-006);
+- what stays unsolved;
+- the **executed data contract validation** (design-spec.md "Data Contract Validation", two rounds, 32 checks; prototype and log in `evidence/contract-prototype/`; SR-007, SR-008): V-1 to V-6 and F-5.
+
+## Evidence
+
+- investigation-notes.md: the assembly paths, the audit, and A-1 findings F-1 to F-4. F-2, F-3 and F-4 are B's evidence and are written as named `it.fails` cases in `test-support/conversation-order/`.
+- Part A, the invariant test, is B's acceptance test. Its implementation is **paused** at the founder's word (three commits on the branch; the harness `test-support/conversation-order/` is uncommitted in the worktree). Do not change it.
+
+## Constraints
+
+- **Data and servers:** synthesized data only; test servers under `env -i` with an allowlist.
+- **Machine load:** one heavy run at a time with capped workers; check `uptime` first and wait while the load is above 40 (the PM's rule, 2026-12-01).
+- **Merging:** Part A merges first, after its own validation. Part B's steps build on it.
+
+## Documents
+
+- `requirements-doc.md`
+- `investigation-notes.md`
+- `design-spec.md`
+- `solution-revision-record.md`
+- `assessment.md`
+- `handoff-part-a.md`
+
+All are in `tickets/in-progress/conversation-order-688/`.

@@ -1,0 +1,15 @@
+[2026-12-01T09:47:23.082Z] D-001 start: Desktop (1440×900) delegated agent run
+[2026-12-01T09:47:28.810Z] D-001 Pass
+[2026-12-01T09:47:28.812Z] D-002 start: Desktop (1440×900) delegated Team's coordinator
+[2026-12-01T09:47:35.075Z] D-002 Pass
+[2026-12-01T09:47:35.077Z] D-003 start: Desktop (1440×900) a peer's delegated run with its owner's message
+[2026-12-01T09:47:40.469Z] D-003 Pass
+[2026-12-01T09:47:40.470Z] O-001 start: Desktop (1440×900) an Org task agent (delegated by the Org's manager)
+[2026-12-01T09:47:45.509Z] O-001 Pass
+[2026-12-01T09:47:45.510Z] O-002 start: Desktop (1440×900) the Org manager: the person's own message shows "You" and the picture
+[2026-12-01T09:47:47.419Z] O-002 Pass
+[2026-12-01T09:47:47.422Z] D-004 start: Desktop (1440×900) a peer owner's message while the run is busy: pending ("queued") as "Owner of node alpha" with the icon, then forwarded
+[2026-12-01T09:48:09.993Z] D-004 Pass
+[2026-12-01T09:48:09.999Z] P-001 start: Phone (390×844): the delegated agent run, the Team's coordinator and the peer's run
+[2026-12-01T09:48:13.044Z] P-001 Pass
+message-sender probe: 7 passed, 0 failed
