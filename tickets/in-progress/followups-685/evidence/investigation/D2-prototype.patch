@@ -1,0 +1,280 @@
+diff --git a/autobyteus-server-ts/src/agent-collaboration/execution/remote/run-agent-access.ts b/autobyteus-server-ts/src/agent-collaboration/execution/remote/run-agent-access.ts
+index a71274040c..01ed8cba71 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/execution/remote/run-agent-access.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/execution/remote/run-agent-access.ts
+@@ -8,7 +8,7 @@ import type { RemoteOwnerCommand } from "./remote-run-channel.js";
+ export type RunAgentPresentationListener = (agentRunId: string, message: AgentPresentationMessage) => void;
+ export type RunAgentObservation = Readonly<{ close(): void }>;
+ /** The node whose owner sends a command, by this node's name for it (the peer's registered name). */
+-export type RemoteOwner = Readonly<{ nodeName: string }>;
++export type RemoteOwner = Readonly<{ nodeName: string; nodeId?: string }>;
+ /** A live run agent's status and how many background tasks it has running (autobyteus-448). */
+ export type RunAgentStatusEntry = Readonly<{ agentRunId: string; status: RemoteAgentStatus; backgroundTasksRunning: number }>;
+ /**
+@@ -50,7 +50,7 @@ export const remoteOwnerUserMessage = (
+   content: `From the owner of node "${owner.nodeName}":\n\n${command.content}`,
+   context_files: null,
+   // The owner is a person of another node (autobyteus-677 S-5): rows show "Owner of node <name>", never "You".
+-  metadata: { input_origin: "user_message", message_id: command.messageId, dedupe_key: command.dedupeKey, ...peerOwnerMetadata({ nodeName: owner.nodeName }) },
++  metadata: { input_origin: "user_message", message_id: command.messageId, dedupe_key: command.dedupeKey, ...peerOwnerMetadata({ nodeName: owner.nodeName, nodeId: owner.nodeId }) },
+ });
+ 
+ const pathRefusal = (code: string, message: string): AgentOperationResult => Object.freeze({ accepted: false, code, message });
+diff --git a/autobyteus-server-ts/src/agent-memory/domain/memory-recording-models.ts b/autobyteus-server-ts/src/agent-memory/domain/memory-recording-models.ts
+index 66b97e599f..ab8a1137e0 100644
+--- a/autobyteus-server-ts/src/agent-memory/domain/memory-recording-models.ts
++++ b/autobyteus-server-ts/src/agent-memory/domain/memory-recording-models.ts
+@@ -72,6 +72,7 @@ type RuntimeMemoryUserTraceInput = Omit<RuntimeMemoryNonToolTraceInput, "traceTy
+   dedupeKey?: string;
+   /** The peer node whose owner wrote the input (autobyteus-677 S-5); absent for this node's person. */
+   peerOwnerNode?: string | null;
++  peerOwnerNodeId?: string | null;
+ };
+ 
+ /**
+diff --git a/autobyteus-server-ts/src/agent-memory/domain/models.ts b/autobyteus-server-ts/src/agent-memory/domain/models.ts
+index 1b45aa494b..cab6a9ad5d 100644
+--- a/autobyteus-server-ts/src/agent-memory/domain/models.ts
++++ b/autobyteus-server-ts/src/agent-memory/domain/models.ts
+@@ -18,6 +18,7 @@ type MemoryTraceEventBase = {
+   senderId?: string | null;
+   /** A `user` trace's peer owner node (autobyteus-677 S-5): another node's owner wrote it. */
+   peerOwnerNode?: string;
++  peerOwnerNodeId?: string;
+   ts: number;
+ };
+ 
+diff --git a/autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts b/autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts
+index 2478709453..a6eafef360 100644
+--- a/autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts
++++ b/autobyteus-server-ts/src/agent-memory/services/raw-trace-record-normalizer.ts
+@@ -78,6 +78,8 @@ export const toMemoryTraceEvent = (trace: RawTraceRecord): MemoryTurnTraceEvent
+   }));
+   const peerOwnerNode = event.traceType === 'user' ? asString(trace["peer_owner_node"]) : null;
+   if (peerOwnerNode) event.peerOwnerNode = peerOwnerNode;
++  const peerOwnerNodeId = event.traceType === 'user' ? asString(trace["peer_owner_node_id"]) : null;
++  if (peerOwnerNodeId) event.peerOwnerNodeId = peerOwnerNodeId;
+   // A notice's one id (autobyteus-526): the conversation shows it once beside its live copy.
+   const noticeId = event.traceType === "system_task_notification" ? asString(trace.message_id) : null;
+   if (noticeId) event.messageId = noticeId;
+diff --git a/autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts b/autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts
+index b9faf11c85..acc2ef6c3d 100644
+--- a/autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts
++++ b/autobyteus-server-ts/src/agent-memory/services/runtime-memory-event-accumulator.ts
+@@ -28,7 +28,7 @@ import {
+ } from "../../agent-execution/domain/system-task-notification-senders.js";
+ import { readPlatformInputPreface } from "autobyteus-ts/agent/message/platform-input-preface-metadata.js";
+ import { readPresentAsNotice } from "autobyteus-ts/agent/message/present-as-notice-metadata.js";
+-import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
++import { readPeerOwnerNode, readPeerOwnerNodeId } from "autobyteus-ts/agent/message/peer-owner-metadata.js";
+ 
+ /** Producers whose system notices are recorded (other producers keep their history behavior). */
+ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
+@@ -100,6 +100,7 @@ export class RuntimeMemoryEventAccumulator {
+       senderId: resolveInterAgentSenderId(payload.message.metadata),
+       // autobyteus-677 S-5: another node's owner wrote it; the user trace keeps whose message it is.
+       peerOwnerNode: readPeerOwnerNode(payload.message.metadata),
++      peerOwnerNodeId: readPeerOwnerNodeId(payload.message.metadata),
+       ...normalizeAcceptedInputIdentity({
+         messageId: payload.message.metadata?.message_id,
+         dedupeKey: payload.message.metadata?.dedupe_key,
+diff --git a/autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts b/autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts
+index 51679725f4..642b6d1a8b 100644
+--- a/autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts
++++ b/autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts
+@@ -72,6 +72,7 @@ export class ExternalRuntimeMemoryWriter {
+         options.messageId = input.messageId;
+         options.dedupeKey = input.dedupeKey;
+         options.peerOwnerNode = input.peerOwnerNode;
++        options.peerOwnerNodeId = input.peerOwnerNodeId;
+       }
+       options.correlationId = input.correlationId;
+     }
+diff --git a/autobyteus-server-ts/src/remote-collaboration/inbound/remote-run-view-provider.ts b/autobyteus-server-ts/src/remote-collaboration/inbound/remote-run-view-provider.ts
+index 731aecd97b..377e5b7ff1 100644
+--- a/autobyteus-server-ts/src/remote-collaboration/inbound/remote-run-view-provider.ts
++++ b/autobyteus-server-ts/src/remote-collaboration/inbound/remote-run-view-provider.ts
+@@ -59,6 +59,16 @@ const startedRunOf = (root: RemoteTargetRoot): RemoteStartedRunRef | null =>
+  * (an Agent run's own agent, a Team's members). Every request is checked against the run's stored back-link first (the
+  * calling node started it), and then served by the root kind's own API behind `RemoteRootDirectory` (N-304).
+  */
++/** PROTOTYPE 685 D2: marks the requesting peer's own owner's messages; the node ID itself never travels. */
++const forViewer = async <P extends { conversation?: readonly unknown[] | null }>(read: Promise<P>, from: PeerNode): Promise<P> => {
++  const projection = await read;
++  const conversation = (projection.conversation ?? []).map((entry) => {
++    const { peerOwnerNodeId, ...rest } = entry as Record<string, unknown> & { peerOwnerNodeId?: string };
++    return peerOwnerNodeId && peerOwnerNodeId === from.nodeId ? { ...rest, postedByViewer: true } : rest;
++  });
++  return { ...projection, conversation } as P;
++};
++
+ export class RemoteRunViewProvider {
+   constructor(
+     private readonly roots: RemoteRootDirectory,
+@@ -94,7 +104,7 @@ export class RemoteRunViewProvider {
+     const refused = await this.check(run, from, request.agentRunId);
+     if (refused) return refused;
+     try {
+-      return Object.freeze({ accepted: true as const, projection: await this.views.agentProjection(run, request.agentRunId) });
++      return Object.freeze({ accepted: true as const, projection: await forViewer(this.views.agentProjection(run, request.agentRunId), from) });
+     } catch (error) {
+       return refusal(REMOTE_REFUSAL.TARGET_NOT_FOUND, error instanceof Error ? error.message : String(error));
+     }
+@@ -106,7 +116,7 @@ export class RemoteRunViewProvider {
+     const refused = await this.check(run, from, request.agentRunId);
+     if (refused) return refused;
+     const result = await this.roots.runAgents(run.kind)
+-      .executeOwnerCommand(run.runId, request.agentRunId, request.command, { nodeName: from.name })
++      .executeOwnerCommand(run.runId, request.agentRunId, request.command, { nodeName: from.name, nodeId: from.nodeId })
+       .catch((error: unknown): AgentOperationResult => ({ accepted: false, code: "REMOTE_OWNER_COMMAND_FAILED",
+         message: error instanceof Error ? error.message : String(error) }));
+     return answerOf(result);
+@@ -144,7 +154,7 @@ export class RemoteRunViewProvider {
+     if (refused) return refused;
+     try {
+       const snapshot: AgentStreamSnapshotPayload = await peerAgentStreamSnapshot(this.sequences, request.agentRunId,
+-        () => this.views.agentProjection(run, request.agentRunId));
++        () => forViewer(this.views.agentProjection(run, request.agentRunId), from));
+       const live = this.roots.runAgents(run.kind).runAgentStatuses(run.runId).find((agent) => agent.agentRunId === request.agentRunId);
+       return Object.freeze({ accepted: true as const, snapshot, status: runAgentStatusFrame(live?.status ?? "offline", live?.backgroundTasksRunning ?? 0) });
+     } catch (error) {
+diff --git a/autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts b/autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts
+index 92148d9722..388588c0df 100644
+--- a/autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts
++++ b/autobyteus-server-ts/src/run-history/projection/historical-replay-event-types.ts
+@@ -27,8 +27,9 @@ export type HistoricalReplayMessageEvent = HistoricalReplayMessageEventBase & (
+       senderId?: string | null;
+       /** The peer node whose owner wrote it (autobyteus-677 S-5); absent for this node's person. */
+       peerOwnerNode?: string;
++      peerOwnerNodeId?: string;
+     }
+-  | { role: string | null; fileAttachments?: never; senderId?: never; messageId?: never; dedupeKey?: never; peerOwnerNode?: never }
++  | { role: string | null; fileAttachments?: never; senderId?: never; messageId?: never; dedupeKey?: never; peerOwnerNode?: never; peerOwnerNodeId?: never }
+ );
+ 
+ export interface HistoricalReplayReasoningEvent {
+diff --git a/autobyteus-server-ts/src/run-history/projection/run-projection-types.ts b/autobyteus-server-ts/src/run-history/projection/run-projection-types.ts
+index dea8d37c84..b5dbf54a4a 100644
+--- a/autobyteus-server-ts/src/run-history/projection/run-projection-types.ts
++++ b/autobyteus-server-ts/src/run-history/projection/run-projection-types.ts
+@@ -45,6 +45,8 @@ export interface RunProjectionConversationEntry {
+   senderId?: string | null;
+   /** A user message's peer owner node (autobyteus-677 REQ-003): another node's owner wrote it. */
+   peerOwnerNode?: string;
++  peerOwnerNodeId?: string;
++  postedByViewer?: boolean;
+   /** `inter_agent_message` only: the sender AgentRun and, when its root can resolve it, its address. */
+   senderAgentRunId?: string | null;
+   senderAddress?: string | null;
+diff --git a/autobyteus-server-ts/src/run-history/projection/transformers/historical-replay-events-to-conversation.ts b/autobyteus-server-ts/src/run-history/projection/transformers/historical-replay-events-to-conversation.ts
+index 4b4e8cfd9e..113a0bfe5b 100644
+--- a/autobyteus-server-ts/src/run-history/projection/transformers/historical-replay-events-to-conversation.ts
++++ b/autobyteus-server-ts/src/run-history/projection/transformers/historical-replay-events-to-conversation.ts
+@@ -40,6 +40,7 @@ export const buildRunProjectionConversation = (
+         ...(event.role === "user" && event.dedupeKey ? { dedupeKey: event.dedupeKey } : {}),
+         ...(event.role === "user" && event.fileAttachments?.length ? { fileAttachments: event.fileAttachments } : {}),
+         ...(event.role === "user" && event.peerOwnerNode ? { peerOwnerNode: event.peerOwnerNode } : {}),
++        ...(event.role === "user" && event.peerOwnerNodeId ? { peerOwnerNodeId: event.peerOwnerNodeId } : {}),
+         ...(event.role === "user" ? {} : turnOf(event)),
+         content: event.content,
+         media: event.media,
+diff --git a/autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts b/autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts
+index 6a5d360ad6..727c6b3b9d 100644
+--- a/autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts
++++ b/autobyteus-server-ts/src/run-history/projection/transformers/raw-trace-to-historical-replay-events.ts
+@@ -222,6 +222,7 @@ export const buildHistoricalReplayEvents = (
+           ...(trace.messageId ? { messageId: trace.messageId } : {}),
+           ...(trace.dedupeKey ? { dedupeKey: trace.dedupeKey } : {}),
+           ...(trace.peerOwnerNode ? { peerOwnerNode: trace.peerOwnerNode } : {}),
++          ...(trace.peerOwnerNodeId ? { peerOwnerNodeId: trace.peerOwnerNodeId } : {}),
+         } : { role: "assistant" as const }),
+         content: trace.content ?? null,
+         media: trace.media ?? null,
+diff --git a/autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts b/autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+index 8805b7f719..b445e3502e 100644
+--- a/autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+@@ -2914,6 +2914,12 @@ suite("Remote collaboration slice 1 between two real server processes (scripted
+     const ownerEntry = ownerEntries[0];
+     await until(() => opened.liveSince(beforeOwner, "RC31-OWNER-ANSWER"), "the owner's answer live on alpha's /ws/peer-run", 15_000);
+     const reread = await storedThroughAlpha(r9);
++    { // PROTOTYPE 685 D2
++      const entries = JSON.parse(reread) as Rec[];
++      const pick = (marker: string) => entries.filter((e) => String(e.content ?? "").includes(marker)).map((e) => ({ role: e.role, peerOwnerNode: e.peerOwnerNode ?? null, postedByViewer: e.postedByViewer ?? null, peerOwnerNodeId: e.peerOwnerNodeId ?? null }));
++      const betaTrace = (await walkFiles(beta.memory)).filter((f) => /raw_traces/.test(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n").split("\n").filter((l) => l.includes("OWNER-FROM-ALPHA")).map((l) => { const t = JSON.parse(l); return { trace_type: t.trace_type, peer_owner_node: t.peer_owner_node ?? null, peer_owner_node_id: t.peer_owner_node_id ?? null }; });
++      fs.writeFileSync("/tmp/sd685/proto-result.json", JSON.stringify({ alphaOwner: pick("OWNER-FROM-ALPHA"), betaOwner: pick("LIVE-FROM-BETA-OWNER"), betaTrace }, null, 1));
++    }
+     expect(reread.split("OWNER-FROM-ALPHA").length - 1, "N-405: one user message in alpha's view of it").toBe(1);
+     const logsAfter = await Promise.all([alpha, beta].map(async (node) => (await walkFiles(node.memory)).filter((file) => /communication_messages.*\.jsonl$/.test(file)).map((file) => fs.readFileSync(file, "utf8")).join("\n")));
+     expect(logsAfter.map((text, index) => text.split("OWNER-FROM-ALPHA").length - logsBefore[index]!.split("OWNER-FROM-ALPHA").length), "not a message-log line on either node (REQ-803)").toEqual([0, 0]);
+diff --git a/autobyteus-ts/src/agent/message/peer-owner-metadata.ts b/autobyteus-ts/src/agent/message/peer-owner-metadata.ts
+index 9560fcd883..956f633d16 100644
+--- a/autobyteus-ts/src/agent/message/peer-owner-metadata.ts
++++ b/autobyteus-ts/src/agent/message/peer-owner-metadata.ts
+@@ -6,10 +6,18 @@
+ export const PEER_OWNER_METADATA_KEY = 'peer_owner';
+ 
+ /** Metadata entries that mark a message as written by the owner of `nodeName`. */
+-export const peerOwnerMetadata = (owner: Readonly<{ nodeName: string }>): Record<string, unknown> => ({
+-  [PEER_OWNER_METADATA_KEY]: { node_name: owner.nodeName },
++export const peerOwnerMetadata = (owner: Readonly<{ nodeName: string; nodeId?: string }>): Record<string, unknown> => ({
++  [PEER_OWNER_METADATA_KEY]: { node_name: owner.nodeName, ...(owner.nodeId ? { node_id: owner.nodeId } : {}) },
+ });
+ 
++/** PROTOTYPE 685 D2: the posting peer's node ID. */
++export const readPeerOwnerNodeId = (metadata: Readonly<Record<string, unknown>> | null | undefined): string | null => {
++  const value = metadata?.[PEER_OWNER_METADATA_KEY];
++  if (!value || typeof value !== 'object') return null;
++  const id = (value as Record<string, unknown>).node_id;
++  return typeof id === 'string' && id.trim() ? id.trim() : null;
++};
++
+ /** The node whose owner wrote the message, or null (this node's person, an agent, or a malformed tag). */
+ export const readPeerOwnerNode = (metadata: Readonly<Record<string, unknown>> | null | undefined): string | null => {
+   const value = metadata?.[PEER_OWNER_METADATA_KEY];
+diff --git a/autobyteus-ts/src/memory/models/raw-trace-item.ts b/autobyteus-ts/src/memory/models/raw-trace-item.ts
+index a58472e44b..c54b10968d 100644
+--- a/autobyteus-ts/src/memory/models/raw-trace-item.ts
++++ b/autobyteus-ts/src/memory/models/raw-trace-item.ts
+@@ -30,6 +30,7 @@ export type RawTraceItemOptions = {
+   dedupeKey?: string;
+   /** On a `user` trace: the peer node whose owner wrote it (autobyteus-677 REQ-003); absent for this node's person. */
+   peerOwnerNode?: string | null;
++  peerOwnerNodeId?: string | null;
+ };
+ 
+ export class RawTraceItem {
+@@ -53,6 +54,7 @@ export class RawTraceItem {
+   readonly messageId?: string;
+   readonly dedupeKey?: string;
+   readonly peerOwnerNode?: string;
++  readonly peerOwnerNodeId?: string;
+ 
+   constructor(options: RawTraceItemOptions) {
+     this.id = options.id;
+@@ -79,6 +81,7 @@ export class RawTraceItem {
+       this.messageId = normalizeInputKey(options.messageId);
+       this.dedupeKey = normalizeInputKey(options.dedupeKey);
+       this.peerOwnerNode = normalizeInputKey(options.peerOwnerNode);
++      this.peerOwnerNodeId = normalizeInputKey(options.peerOwnerNodeId);
+     } else if (this.traceType === 'system_task_notification') {
+       // A notice's one id (autobyteus-526), the same as on its published notice.
+       this.messageId = normalizeInputKey(options.messageId);
+@@ -110,6 +113,7 @@ export class RawTraceItem {
+       if (this.messageId) data.message_id = this.messageId;
+       if (this.dedupeKey) data.dedupe_key = this.dedupeKey;
+       if (this.peerOwnerNode) data.peer_owner_node = this.peerOwnerNode;
++      if (this.peerOwnerNodeId) data.peer_owner_node_id = this.peerOwnerNodeId;
+     } else if (this.traceType === 'system_task_notification' && this.messageId) {
+       data.message_id = this.messageId;
+     }
+@@ -140,7 +144,8 @@ export class RawTraceItem {
+       senderId: typeof data.sender_id === 'string' ? data.sender_id : null,
+       messageId: normalizeInputKey(data.message_id),
+       dedupeKey: normalizeInputKey(data.dedupe_key),
+-      peerOwnerNode: normalizeInputKey(data.peer_owner_node)
++      peerOwnerNode: normalizeInputKey(data.peer_owner_node),
++      peerOwnerNodeId: normalizeInputKey(data.peer_owner_node_id)
+     });
+   }
+ }

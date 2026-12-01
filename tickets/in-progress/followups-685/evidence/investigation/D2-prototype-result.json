@@ -1,0 +1,25 @@
+{
+ "alphaOwner": [
+  {
+   "role": "user",
+   "peerOwnerNode": "alpha-node",
+   "postedByViewer": true,
+   "peerOwnerNodeId": null
+  }
+ ],
+ "betaOwner": [
+  {
+   "role": "user",
+   "peerOwnerNode": null,
+   "postedByViewer": null,
+   "peerOwnerNodeId": null
+  }
+ ],
+ "betaTrace": [
+  {
+   "trace_type": "user",
+   "peer_owner_node": "alpha-node",
+   "peer_owner_node_id": "srv_thuSCO6npfv1PwTdYQXLebYTPIHEZQfI"
+  }
+ ]
+}

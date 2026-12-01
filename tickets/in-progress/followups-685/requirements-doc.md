@@ -94,3 +94,15 @@
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-D1 | D1 | A synthetic delegated run with more than 100 events: scrolling to its first page shows the "New task" notice row, not a "You" row and not nothing, on desktop and phone. A background-task notice on an earlier page shows too. Server projection specs and a web browse presentation spec cover it | Specs; a rendered probe with screenshots |
+
+## Requirements: Round D2 (SR-009, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-D2 | Viewing a run that another node holds, a person message shows "You" (with this node's person picture) **only** when this node's own owner posted it. That node's own owner's messages show "Owner of node <that node>", and a third node's owner's messages show "Owner of node <name>", with the default icon, live and after a reload, desktop and phone. Recognition uses the posting node's pinned node ID, never a label, and the ID never travels between nodes. Older messages stored without an ID are never shown as "You" | 677 FU-002 |
+
+## Acceptance Criteria: Round D2
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-D2 | D2 | The two-server E2E and the rendered screenshots of design-spec D2 "Tests". Specs for every item. No peer payload contains a node ID | E2E; specs; screenshots |

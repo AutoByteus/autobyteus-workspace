@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-009 | Round D2 contract proven by a two-node prototype (2026-12-02) | SR-008 | REQ-D2 / AC-D2 approved within the direction; design D2 items 1–6; Large / High, architecture review | `requirements-doc.md`, `design-spec.md`, `evidence/investigation/D2-*` |
 | SR-008 | Implementation's C-3 report: no background read observed; `read()` clears the error at its start (2026-12-01) | SR-007 | REQ-C3 and AC-C3 refined: the error stays until a read succeeds, not until one starts; one store line changes; the original trigger is recorded as not reproduced. Round C stays Small–Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
 | SR-007 | beta.6 out; the PM makes FU-A1…A4 items (beta.6 FU-008) (2026-12-01) | SR-006 | Round E planned for FU-A1…A4 (trace each by cause; two product candidates) | `investigation-notes.md` |
 | SR-006 | The PM adds 684 FU-01 (2026-12-01) | SR-005 | REQ-C4 / AC-C4 / C-4 in Round C (test probe capture); 684 merged, so refresh the base before the next merge | `requirements-doc.md`, `design-spec.md` |
@@ -74,3 +75,11 @@
 - **Decision:** option (b). The store keeps the error until a read succeeds; a failing read keeps or replaces it. It is a one-line product change in the existing owner, within the direction. Option (a) would leave a known mechanism in place; option (c) adds load runs without a hypothesis worth their cost.
 - The original under-load trigger is recorded as not reproduced.
 - **Machine load rule** (the PM, 2026-12-01: the founder's Mac at load ~320): no more induced-load runs (burners) in this ticket. Run one heavy suite at a time with capped workers (`--maxWorkers=2`) and one browser probe at a time, and wait while `uptime` shows a load above 40. AC-C3's "under heavy load" part is met by the runs already recorded (load 166–335).
+
+### SR-009 — Round D2: the poster's node ID, proven by a prototype
+
+- **Contract:** the stored `user` trace keeps the posting peer's pinned node ID (`peer_owner_node_id`). The node that holds the run marks `postedByViewer` per requesting peer, and the ID never travels.
+- **Prototype:** the whole two-server file passed 62/62 with the patch. Alpha read its own owner's message as `postedByViewer: true` with no ID; beta's owner's message was unmarked. Native ingest, the live observation and a third node are designed but not prototyped.
+- "Match the label" was rejected: labels are unique per node but can be renamed or reused, and the Task asked for robust recognition. "Migrate older marks" was rejected: older marks simply never show "You".
+- **Classification:** Large / High, so the package goes to `/architecture_reviewer`.
+- Process note: the prototype's install and build ran at load 58. My load wait had passed at under 40, but I did not check again before starting; the two-server run started at load 30. From now on I check `vm.loadavg` right before each heavy step.
