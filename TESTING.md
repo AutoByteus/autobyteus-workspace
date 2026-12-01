@@ -458,6 +458,17 @@ test-layer, evidence, isolation and safety rules above still apply.
   --no-sandbox or change host security settings to force a pass.
 - When Xvfb is needed, keep it alive for **start → automation → stop**. Wrap the
   complete owning probe/session in xvfb-run, not just the short-lived start command.
+- Without Xvfb, an X server such as `Xvnc` (TigerVNC) is an equivalent owned
+  display: start your own as the test identity on an unused display number
+  (`Xvnc :<n> -SecurityTypes None -interface 127.0.0.1 -rfbport <free> -nolisten tcp`),
+  keep it alive for the whole session, and never use the display another user
+  or agent already owns.
+- Drive the packaged Electron window with Chromium remote debugging
+  (`playwright-core` `chromium.connectOverCDP` to the instance's `controlEndpoint`).
+  Attach before the page under test creates its frames: a sandboxed iframe that
+  exists before the attach is not listed in `page.frames()`. The desktop's
+  credential is readable from the window's own requests
+  (`request.allHeaders()`); use it for direct node calls and never write it down.
 - Verify the reported instance/ports, packaged identity, renderer assertions and
   cleanup. A launch, skipped case, or screenshot alone is not a journey pass.
   If safe setup cannot work, report the precise missing dependency and attempted

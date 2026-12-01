@@ -1,0 +1,498 @@
+# command: /root/.autobyteus-e2e/a39/as-user.sh node probes/API-desktop-probe.mjs --output-dir=<owned> --data-root=<owned> (unprivileged uid 20391, own Xvnc :187, Chromium sandbox on, the instance started and stopped by the canonical launcher)
+# commit: 578523e59c (product code 8bc8a19c1f) + the ticket's probes; Electron 42.11.16 / Chrome 148 (linux-arm64-unpacked built from this commit)
+# env: Linux aarch64 container, Node v22.23.5; date: 2026-12-01T23:14:39Z; cases API-20, API-21, API-21-top-level, API-22, API-23, API-23-extension, API-24, API-24-failload, API-25 (devkit)
+# the owner credential is never written (the probe learns it from the Authorization header the desktop attaches); page tokens are replaced by <token>
+
+{
+  "startedAt": "2026-12-01T23:13:07.206Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "cases": {
+    "API-20": {
+      "result": "Pass",
+      "observations": {
+        "iframe": {
+          "sandbox": "allow-scripts allow-forms allow-modals",
+          "allow": "clipboard-write",
+          "srcIsPagePath": true
+        },
+        "pageOrigin": "null",
+        "requestsFromTheSandboxedFrame": [
+          {
+            "kind": "document",
+            "method": "GET",
+            "url": "http://127.0.0.1:45525/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/<token>/assets/ui/index.html?autobyteusContractVersion=4&autobyteusApplicationId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265&autobyteusIframeLaunchId=bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265%3A%3Aiframe-launch-1&autobyteusHostOrigin=file%3A%2F%2F",
+            "origin": null,
+            "authorizationAttached": true,
+            "authorizationIsTheDesktopsOwnerCredential": true
+          },
+          {
+            "kind": "script",
+            "method": "GET",
+            "url": "http://127.0.0.1:45525/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/<token>/assets/ui/app.js",
+            "origin": "null",
+            "authorizationAttached": true,
+            "authorizationIsTheDesktopsOwnerCredential": true
+          },
+          {
+            "kind": "fetch",
+            "method": "POST",
+            "url": "http://127.0.0.1:45525/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/<token>/backend/queries/readConfiguration",
+            "origin": "null",
+            "authorizationAttached": true,
+            "authorizationIsTheDesktopsOwnerCredential": true
+          },
+          {
+            "kind": "fetch",
+            "method": "POST",
+            "url": "http://127.0.0.1:45525/rest/application-pages/x/<token>/backend/queries/readConfiguration",
+            "origin": "null",
+            "authorizationAttached": true,
+            "authorizationIsTheDesktopsOwnerCredential": true
+          },
+          {
+            "kind": "fetch",
+            "method": "POST",
+            "url": "http://127.0.0.1:45525/rest/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/<token>/backend/queries/readConfiguration",
+            "origin": "null",
+            "authorizationAttached": true,
+            "authorizationIsTheDesktopsOwnerCredential": true
+          }
+        ],
+        "trigger1_originNull": true,
+        "trigger2_credentialAttached": true,
+        "query": {
+          "label": "query",
+          "ok": true,
+          "value": {
+            "values": {
+              "greeting": "hello",
+              "draftTone": "friendly",
+              "platforms": [
+                "reddit"
+              ],
+              "maxLeads": 10,
+              "verbose": false
+            },
+            "secrets": {
+              "apiKey": "NOT_SET"
+            }
+          }
+        },
+        "notifications": "opened",
+        "refusedToThePage": {
+          "graphql": {
+            "label": "graphql",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "studioRest": {
+            "label": "studioRest",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "studioRestWrite": {
+            "label": "studioRestWrite",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "ownerAction": {
+            "label": "ownerAction",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "oldBackendRoute": {
+            "label": "oldBackendRoute",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "studioSocket": "refused",
+          "localStorage": {
+            "label": "localStorage",
+            "ok": false,
+            "error": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+          },
+          "cookie": {
+            "label": "cookie",
+            "ok": false,
+            "error": "Failed to set the 'cookie' property on 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+          },
+          "parentDom": {
+            "label": "parentDom",
+            "ok": false,
+            "error": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+          },
+          "electronBridge": {
+            "label": "electronBridge",
+            "ok": true,
+            "value": "undefined"
+          }
+        },
+        "cookie": {
+          "label": "cookie",
+          "ok": false,
+          "error": "Failed to set the 'cookie' property on 'Document': The document is sandboxed and lacks the 'allow-same-origin' flag."
+        },
+        "nodeRefusalLines": [
+          "[2026-12-01T23:13:33.256Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null",
+          "[2026-12-01T23:13:33.258Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/configuration from 127.0.0.1 origin null",
+          "[2026-12-01T23:13:33.260Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/configuration from 127.0.0.1 origin null",
+          "[2026-12-01T23:13:33.262Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/node-access/owner-credentials from 127.0.0.1 origin null",
+          "[2026-12-01T23:13:33.265Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /ws/projects from 127.0.0.1 origin null",
+          "Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null",
+          "Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/configuration from 127.0.0.1 origin null",
+          "Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d702532466133392d6f776e25324664617461253246776f726b2d61706925324661747461636b2d61__636f6e66696775726174696f6e2d70726f6265/configuration from 127.0.0.1 origin null"
+        ]
+      }
+    },
+    "API-21": {
+      "result": "Pass",
+      "observations": {
+        "directToTheNode": {
+          "graphql": {
+            "status": 403,
+            "code": "REMOTE_ACCESS_ORIGIN_REFUSED"
+          },
+          "studioRestRead": {
+            "status": 403,
+            "code": "REMOTE_ACCESS_ORIGIN_REFUSED"
+          },
+          "studioRestWrite": {
+            "status": 403,
+            "code": "REMOTE_ACCESS_ORIGIN_REFUSED"
+          },
+          "ownerAction": {
+            "status": 403,
+            "code": "REMOTE_ACCESS_ORIGIN_REFUSED"
+          },
+          "descriptor": {
+            "status": 403,
+            "code": "REMOTE_ACCESS_ORIGIN_REFUSED"
+          },
+          "oldBackendRoute": {
+            "status": 403,
+            "code": "REMOTE_ACCESS_ORIGIN_REFUSED"
+          },
+          "studioSockets": {
+            "/ws/projects": 403,
+            "/ws/agent-package-definitions": 403
+          }
+        },
+        "directWithoutOrigin": {
+          "configuration": 200,
+          "descriptor": 200
+        },
+        "fromThePage": {
+          "appAtoB": {
+            "label": "otherApplicationPage",
+            "ok": true,
+            "value": 404
+          },
+          "guessedToken": {
+            "label": "guessedToken",
+            "ok": true,
+            "value": 404
+          }
+        },
+        "directCrossed": {
+          "status": 404,
+          "code": "APPLICATION_PAGE_NOT_FOUND",
+          "acaoNull": true
+        },
+        "directOwnPageWithOwnToken": {
+          "status": 200,
+          "acao": "null"
+        }
+      }
+    },
+    "API-21-top-level": {
+      "result": "Pass",
+      "observations": {
+        "navigation": "the Studio window loaded the application entry URL as its top-level document",
+        "topLevel": {
+          "href": "/rest/application-pages/<id>/<token>/assets/ui/index.html",
+          "origin": "null",
+          "storage": "SecurityError",
+          "graphql": "blocked: Failed to fetch",
+          "studioRest": "blocked: Failed to fetch",
+          "electronBridge": "object"
+        },
+        "note": "the window was navigated through the debugging protocol (the shell blocks user navigation); its preload bridge is a property of the window, not of the page"
+      }
+    },
+    "API-23": {
+      "result": "Pass",
+      "observations": {
+        "workspaceSetup": {
+          "created": true,
+          "errors": null
+        },
+        "workspaceId": "created",
+        "previewedFile": {
+          "origin": "null",
+          "graphql": {
+            "label": "graphql",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "studioRest": {
+            "label": "studioRest",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "ownerAction": {
+            "label": "ownerAction",
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "appRouteWithoutToken": {
+            "label": "appRouteWithoutToken",
+            "ok": true,
+            "value": 404
+          },
+          "appRoutePreflight": {
+            "label": "appRoutePreflight",
+            "ok": true,
+            "value": 404
+          },
+          "appSocketWithoutToken": "refused",
+          "studioSocket": "refused"
+        },
+        "extensionPage": "not installed in a test-owned instance (signed catalog only); same request shape as the previewed file, proven at the node by crafted Origin null requests (API-21, API-10)"
+      }
+    },
+    "API-23-extension": {
+      "result": "Pass",
+      "observations": {
+        "extensionPage": {
+          "origin": "null",
+          "graphql": {
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "appRoute": {
+            "ok": false,
+            "error": "Failed to fetch"
+          },
+          "studioSocket": "refused",
+          "appSocket": "refused",
+          "cspViolations": 4
+        },
+        "servedPageSecurityPolicy": "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' http://127.0.0.1:45525/rest/extensions/api-probe/ui/; style-src 'unsafe-inline' http://127.0.0.1:45525/rest/extensions/api-probe/ui/; img-src http://127.0.0.1:45525/rest/extensions/api-probe/ui/ data:; font-src data:; connect-src 'none'; form-action 'none'",
+        "noRequestReachedTheNode": true
+      }
+    },
+    "API-22-brief": {
+      "result": "Pass",
+      "observations": {
+        "briefCreatedThroughTheBackendGraphql": true,
+        "notification": "[BriefStudio] notification received topic=brief.created",
+        "runShownInBrief": false,
+        "modelCalls": 1
+      }
+    },
+    "API-22-socratic": {
+      "result": "Pass",
+      "observations": {
+        "liveTutor": "Tutor response complete · saving transcript…",
+        "tutorReplyShown": true,
+        "modelCalls": 2,
+        "notificationsListed": true
+      }
+    },
+    "API-22-fixture": {
+      "result": "Pass",
+      "observations": {
+        "backendRouteSocket": {
+          "result": "message",
+          "frames": [
+            "{\"protocol\":\"autobyteus.application-backend.websocket.v1\",\"t"
+          ]
+        }
+      }
+    },
+    "API-24": {
+      "result": "Pass",
+      "observations": {
+        "afterInAppReload": {
+          "origin": "null",
+          "query": true,
+          "notifications": "opened"
+        },
+        "afterReload": {
+          "origin": "null",
+          "query": true,
+          "notifications": "opened"
+        },
+        "afterRemoval": {
+          "pageQueryOk": false,
+          "descriptorStatus": 404
+        },
+        "afterReimport": {
+          "origin": "null",
+          "query": true
+        },
+        "restartStatus": "running",
+        "openFrameAfterRestart": {
+          "stillThere": false,
+          "why": "Error: frame.evaluate: Target page, context or browser has been closed"
+        },
+        "oldPagePathAfterRestart": {
+          "status": 404,
+          "code": "APPLICATION_PAGE_NOT_FOUND"
+        },
+        "tokenRotated": true,
+        "afterRestartReentry": {
+          "origin": "null",
+          "query": true,
+          "notifications": "opened"
+        }
+      }
+    },
+    "API-24-failload": {
+      "result": "Pass",
+      "observations": {
+        "desktopLogEntry": [
+          "Page failed to load: {",
+          "entryId: 'embedded-local',",
+          "errorCode: -102,",
+          "errorDescription: 'ERR_CONNECTION_REFUSED',",
+          "validatedURL: 'http://127.0.0.1:41469/rest/application-pages/some-app/<token>/assets/ui/index.html',",
+          "startUrl: 'file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/app.asar/dist/renderer/index.html'",
+          "}"
+        ]
+      }
+    }
+  },
+  "notes": [],
+  "error": null,
+  "launcherStart": {
+    "schemaVersion": 1,
+    "ok": true,
+    "command": "start",
+    "result": {
+      "instanceId": "iso-34895-3599",
+      "pid": 25764,
+      "executablePath": "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electron-dist/linux-arm64-unpacked/autobyteus",
+      "backendUrl": "http://127.0.0.1:45525",
+      "graphqlUrl": "http://127.0.0.1:45525/graphql",
+      "controlEndpoint": "http://127.0.0.1:34895",
+      "controlPort": 34895,
+      "serverPort": 45525,
+      "dataRoot": "/tmp/a39-own/data/run1",
+      "ownsDataRoot": false,
+      "keepDataRoot": false,
+      "testUpdateFeedUrl": null,
+      "databaseUrl": "file:/tmp/a39-own/data/run1/server-data/db/production.db",
+      "logPath": "/tmp/a39-own/tmp/autobyteus-isolated-app/iso-34895-3599.log"
+    }
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) autobyteus/1.5.15-beta.6 Chrome/148.0.7778.280 Electron/42.11.16 Safari/537.36",
+    "origin": "file://",
+    "hasElectronApi": true
+  },
+  "instance": {
+    "instanceId": "iso-34895-3599",
+    "executable": "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electron-dist/linux-arm64-unpacked/autobyteus",
+    "controlPort": 34895,
+    "serverPort": 45525,
+    "uid": 20391
+  },
+  "devkit": {
+    "withoutCredential": {
+      "app": "brief-studio",
+      "exitCode": 1,
+      "output": [
+        "AgentFactory (Singleton) initialized.",
+        "(node:26024) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "Studio GraphQL request failed with HTTP 401."
+      ]
+    },
+    "brief-studio": {
+      "rewrittenTeamDefaults": [
+        "agent-teams/brief-studio-team/agents/researcher/agent-config.json",
+        "agent-teams/brief-studio-team/agents/writer/agent-config.json",
+        "agent-teams/brief-studio-team/team-config.json"
+      ],
+      "output": [
+        "AgentFactory (Singleton) initialized.",
+        "(node:26093) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "Studio package ready: application-local:%2Ftmp%2Fa39-own%2Fdata%2Fprojects-api%2Fbrief-studio%2Fdist%2Fimportable-package",
+        "Use Studio's “Reload application” action to remount the current application view."
+      ],
+      "uiFiles": 7,
+      "backendFiles": 7,
+      "uiIdenticalToTheMaintainedBuild": true,
+      "backendIdenticalToTheMaintainedBuild": true
+    },
+    "socratic-math-teacher": {
+      "rewrittenTeamDefaults": [
+        "agent-teams/socratic-math-team/agents/socratic-math-tutor/agent-config.json",
+        "agent-teams/socratic-math-team/team-config.json"
+      ],
+      "output": [
+        "AgentFactory (Singleton) initialized.",
+        "(node:26135) ExperimentalWarning: SQLite is an experimental feature and might change at any time",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "Studio package ready: application-local:%2Ftmp%2Fa39-own%2Fdata%2Fprojects-api%2Fsocratic-math-teacher%2Fdist%2Fimportable-package",
+        "Use Studio's “Reload application” action to remount the current application view."
+      ],
+      "uiFiles": 8,
+      "backendFiles": 5,
+      "uiIdenticalToTheMaintainedBuild": true,
+      "backendIdenticalToTheMaintainedBuild": true
+    }
+  },
+  "fixtures": {
+    "modelId": "fixture-tutor:lmstudio@127.0.0.1:43551",
+    "maintained": {
+      "briefSlot": "RUNNABLE",
+      "socraticSlot": "RUNNABLE"
+    },
+    "applications": {
+      "attack": "configuration-probe",
+      "other": "second-probe"
+    }
+  },
+  "tokensSeen": 5,
+  "launcherStop": {
+    "schemaVersion": 1,
+    "ok": true,
+    "command": "stop",
+    "result": {
+      "instanceId": "iso-34895-3599",
+      "wasRunning": true,
+      "forced": false,
+      "dataRoot": "/tmp/a39-own/data/run1",
+      "dataRootRemoved": false,
+      "controlPortReleased": true,
+      "serverPortReleased": true,
+      "logPath": "/tmp/a39-own/tmp/autobyteus-isolated-app/iso-34895-3599.log"
+    }
+  },
+  "afterStop": {
+    "listedHere": false
+  },
+  "logSearch": {
+    "tokensSearched": 5,
+    "filesSearched": 116,
+    "filesHoldingAToken": [],
+    "filesHoldingTheInducedMarker": [
+      "../../tmp/autobyteus-isolated-app/iso-34895-3599.log"
+    ],
+    "tokenShapedPageSegmentsOutsideRedaction": 0,
+    "electronStderrCaptureTokenShapedSegments": 1,
+    "persistedBriefStudioLinesWithSource": 14,
+    "ofWhichRedacted": 14,
+    "sample": [
+      "[2026-12-01T23:13:37.110Z] [INFO] [electron.renderer.console] [BriefStudio] refresh start applicationId=<app>",
+      "[2026-12-01T23:13:37.511Z] [INFO] [electron.renderer.console] [BriefStudio] notification received topic=brief.created (entryId=embedded-local, source=http://127.0.0.1:45525/rest/application-pages/<app>",
+      "[2026-12-01T23:13:37.512Z] [INFO] [electron.renderer.console] [BriefStudio] refresh start applicationId=<app>"
+    ]
+  },
+  "finishedAt": "2026-12-01T23:14:29.559Z"
+}

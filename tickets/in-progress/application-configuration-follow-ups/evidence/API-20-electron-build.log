@@ -1,0 +1,914 @@
+# /root/.autobyteus-e2e/a39/build-electron.sh (job steps: build-only trust, Go 1.27.4 on PATH, GITHUB_REPOSITORY, pnpm -C autobyteus-web build:electron:linux)
+# commit: 578523e59c; Linux aarch64, Node v22.23.5, root; 2026-12-01T22:12:39Z; case API-20 (build)
+
+# commit: 578523e59c; go: go version go1.27.4 linux/arm64; date: 2026-12-01T22:04:36Z
+
+> autobyteus@1.5.15-beta.6 build:electron:linux /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> cross-env NODE_ENV=production pnpm guard:web-boundary && pnpm guard:localization-boundary && pnpm audit:localization-literals && pnpm typecheck && pnpm prepare-server && pnpm generate:electron && pnpm transpile-electron && tsc -p build/tsconfig.json && node build/dist/build.js --linux
+
+
+> autobyteus@1.5.15-beta.6 guard:web-boundary /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.15-beta.6 guard:localization-boundary /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+
+> autobyteus@1.5.15-beta.6 audit:localization-literals /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:87897) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> autobyteus@1.5.15-beta.6 typecheck /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.15-beta.6 prepare:shared-types /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 187ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/s
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stor
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/sem
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 68.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 39.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+> autobyteus@1.5.15-beta.6 prepare-server /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> node ./scripts/prepare-server-dispatch.mjs
+
+=======================================
+   Preparing AutoByteus Server Files   
+=======================================
+✓ Linux server preparation target architecture: arm64
+✓ Created target directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/resources/server
+
+Building server and dependencies...
+Scope: all 13 workspace projects
+
+../autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+../autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+../autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 2.9s using pnpm v10.28.1
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 190ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+
+> autobyteus-server-ts@0.1.1 prebuild /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 213ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+
+> autobyteus-server-ts@0.1.1 build /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:88873) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+Building mobile web assets...
+
+> autobyteus@1.5.15-beta.6 build:mobile-web /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> node ./scripts/build-mobile-web.mjs
+
+
+> autobyteus@1.5.15-beta.6 generate /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> nuxt generate
+
+┌  Building Nuxt for production...
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+│
+●  Nitro preset: static
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/s
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stor
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/sem
+
+ℹ Building client...
+ℹ vite v7.3.7 building client environment for production...
+ℹ transforming...
+ℹ ✓ 4820 modules transformed.
+ℹ rendering chunks...
+ℹ computing gzip size...
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size3-Regular.CTq5MqoE.woff                    4.42 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.Dl5lxZxV.woff2                   4.93 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.Dy4dx90m.woff2                   5.21 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.mCD8mA8B.woff2                   5.47 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.BF-4gkZK.woff                    5.98 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.oD1tc_U0.woff                    6.19 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.C195tn64.woff                    6.50 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.Di6jR-x-.woff2             6.91 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.Dq_IR9rO.woff2                6.91 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size3-Regular.DgpXs0kz.ttf                     7.59 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.CTRA-rTL.woff              7.66 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.BEiXGLvX.woff                 7.72 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.D3wIWfF6.woff2                  9.64 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.DDBCnlJ7.woff2              10.34 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.DWFBv043.ttf                    10.36 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.D5yQViql.woff                  10.59 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.CTYiF6lA.woff2                11.32 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.CL6g_b3V.woff2                   11.35 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.B7gKUWhC.ttf                    11.51 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.C3H0VqGB.woff2               12.03 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.D1sUS0GD.woff2                 12.22 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.Dbsnue_I.ttf                    12.23 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.CS6fqUqJ.woff               12.32 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.wX97UBjC.ttf              12.34 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.ATXxdsX0.ttf                 12.37 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.Dxdc4cR9.woff                 13.21 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.BsDP51OF.woff                    13.30 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.CO6r4hn1.woff2             13.57 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.DN2j7dab.woff                14.11 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.DbIhKOiC.woff                  14.41 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.C0xS9mPB.woff              16.03 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.CZnvNsCZ.woff2                16.40 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.t53AETM-.woff2                    16.44 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.C5JkGWo-.ttf                   16.65 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.DxDJ3AOS.woff2                16.78 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.NWA7e6Wa.woff2                    16.99 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.iY-2wyZ7.woff                 18.67 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.DA0__PXp.woff                     18.75 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.SpSLRI95.woff                 19.41 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.BNo7hRIc.ttf                19.44 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.CB_wures.ttf                  19.57 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.BdnERNNW.ttf                     19.58 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.BMLOBm91.woff                     19.68 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.YYjJ1zSn.ttf                 22.36 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.CFMepnvq.ttf                   24.50 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.Cx986IdX.woff2                      25.32 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.B22Nviop.woff2                   26.27 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.D3Ib7_Hf.ttf               27.56 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.BQhdFMY1.woff2                    28.08 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.Jm3AIy58.woff                       29.91 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.Dr94JaBh.woff                    30.77 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.B3XSjfu4.ttf                  31.20 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.flOr_0UB.ttf                      31.31 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.DzxPMmG6.ttf                  32.97 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.DMm9YOAa.woff                     33.52 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.3WenGoN9.ttf                      33.58 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.waoOVXN0.ttf                        51.34 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.ypZvNtVU.ttf                     53.58 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.DRggAlZN.ttf                      63.63 kB
+ℹ .nuxt/dist/client/manifest.json                                             95.15 kB │ gzip:     8.76 kB
+ℹ .nuxt/dist/client/_nuxt/media.yjOJmL4q.css                                   0.23 kB │ gzip:     0.13 kB
+ℹ .nuxt/dist/client/_nuxt/DefinitionLaunchPreferencesSection.B4uhkLvJ.css      0.28 kB │ gzip:     0.15 kB
+ℹ .nuxt/dist/client/_nuxt/MobileRemoteAccessShell.OqAg_XjH.css                 0.34 kB │ gzip:     0.24 kB
+ℹ .nuxt/dist/client/_nuxt/FullScreenImageModal.aod6xn15.css                    0.35 kB │ gzip:     0.17 kB
+ℹ .nuxt/dist/client/_nuxt/TempTaskBoard.BicCIJ-Q.css                           0.65 kB │ gzip:     0.28 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskBoard.SVv-V06G.css                        0.74 kB │ gzip:     0.29 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskRow.BVBxR9uy.css                          0.95 kB │ gzip:     0.30 kB
+ℹ .nuxt/dist/client/_nuxt/nodes.CSeU_Lbq.css                                   1.83 kB │ gzip:     0.53 kB
+ℹ .nuxt/dist/client/_nuxt/memory.N5TvZETU.css                                  2.51 kB │ gzip:     0.65 kB
+ℹ .nuxt/dist/client/_nuxt/FileExplorerTabs.B9slUt0t.css                        3.30 kB │ gzip:     1.04 kB
+ℹ .nuxt/dist/client/_nuxt/settings.3tySL6Su.css                                6.58 kB │ gzip:     1.82 kB
+ℹ .nuxt/dist/client/_nuxt/default.D2H_vEI9.css                                 7.34 kB │ gzip:     1.35 kB
+ℹ .nuxt/dist/client/_nuxt/SystemInstructionActivityItem.DGy_e0YR.css           9.20 kB │ gzip:     2.29 kB
+ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileContentVisible.-63m2nZ9.css         10.27 kB │ gzip:     2.58 kB
+ℹ .nuxt/dist/client/_nuxt/skills.MJsGu0Fe.css                                 13.94 kB │ gzip:     3.02 kB
+ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileExplorer.t8PGzb7B.css               53.25 kB │ gzip:    13.51 kB
+ℹ .nuxt/dist/client/_nuxt/entry.CfciGs9r.css                                 145.33 kB │ gzip:    23.00 kB
+ℹ .nuxt/dist/client/_nuxt/DVcHqt0d.js                                          0.10 kB │ gzip:     0.11 kB
+ℹ .nuxt/dist/client/_nuxt/Dcj4trc4.js                                          0.12 kB │ gzip:     0.11 kB
+ℹ .nuxt/dist/client/_nuxt/Gi6I4Gst.js                                          0.15 kB │ gzip:     0.13 kB
+ℹ .nuxt/dist/client/_nuxt/02MZop0x.js                                          0.16 kB │ gzip:     0.14 kB
+ℹ .nuxt/dist/client/_nuxt/D6w_YVvq.js                                          0.18 kB │ gzip:     0.15 kB
+ℹ .nuxt/dist/client/_nuxt/BxzjTwd5.js                                          0.21 kB │ gzip:     0.16 kB
+ℹ .nuxt/dist/client/_nuxt/BTKMwqLR.js                                          0.22 kB │ gzip:     0.20 kB
+ℹ .nuxt/dist/client/_nuxt/Do4AIaDs.js                                          0.23 kB │ gzip:     0.20 kB
+ℹ .nuxt/dist/client/_nuxt/CA4TcXpB.js                                          0.26 kB │ gzip:     0.21 kB
+ℹ .nuxt/dist/client/_nuxt/C2ltrUTR.js                                          0.27 kB │ gzip:     0.19 kB
+ℹ .nuxt/dist/client/_nuxt/B0_zhCUD.js                                          0.32 kB │ gzip:     0.25 kB
+ℹ .nuxt/dist/client/_nuxt/wU4j5yV1.js                                          0.35 kB │ gzip:     0.25 kB
+ℹ .nuxt/dist/client/_nuxt/o8F2vrv3.js                                          0.35 kB │ gzip:     0.26 kB
+ℹ .nuxt/dist/client/_nuxt/x1Uzobm1.js                                          0.38 kB │ gzip:     0.25 kB
+ℹ .nuxt/dist/client/_nuxt/D5ShzLov.js                                          0.39 kB │ gzip:     0.26 kB
+ℹ .nuxt/dist/client/_nuxt/D2gD1hzI.js                                          0.40 kB │ gzip:     0.23 kB
+ℹ .nuxt/dist/client/_nuxt/D3DXh5hS.js                                          0.41 kB │ gzip:     0.27 kB
+ℹ .nuxt/dist/client/_nuxt/LFWG8PYT.js                                          0.41 kB │ gzip:     0.27 kB
+ℹ .nuxt/dist/client/_nuxt/BwXXVOOk.js                                          0.43 kB │ gzip:     0.28 kB
+ℹ .nuxt/dist/client/_nuxt/CLBd0Gk-.js                                          0.44 kB │ gzip:     0.31 kB
+ℹ .nuxt/dist/client/_nuxt/Cn7L6HaX.js                                          0.48 kB │ gzip:     0.23 kB
+ℹ .nuxt/dist/client/_nuxt/Cl9LpE9O.js                                          0.48 kB │ gzip:     0.31 kB
+ℹ .nuxt/dist/client/_nuxt/C0j2iAyl.js                                          0.49 kB │ gzip:     0.33 kB
+ℹ .nuxt/dist/client/_nuxt/ChEJcFMu.js                                          0.49 kB │ gzip:     0.35 kB
+ℹ .nuxt/dist/client/_nuxt/340_FkbX.js                                          0.52 kB │ gzip:     0.33 kB
+ℹ .nuxt/dist/client/_nuxt/Bj-OIIWz.js                                          0.57 kB │ gzip:     0.36 kB
+ℹ .nuxt/dist/client/_nuxt/4GJqaww8.js                                          0.58 kB │ gzip:     0.39 kB
+ℹ .nuxt/dist/client/_nuxt/Cp6JK_K0.js                                          0.63 kB │ gzip:     0.41 kB
+ℹ .nuxt/dist/client/_nuxt/Qu4jEtks.js                                          0.63 kB │ gzip:     0.32 kB
+ℹ .nuxt/dist/client/_nuxt/CzLJU_R3.js                                          0.66 kB │ gzip:     0.40 kB
+ℹ .nuxt/dist/client/_nuxt/B1TwOAh5.js                                          0.69 kB │ gzip:     0.38 kB
+ℹ .nuxt/dist/client/_nuxt/8MvfgUfG.js                                          0.92 kB │ gzip:     0.52 kB
+ℹ .nuxt/dist/client/_nuxt/QyXW6pRo.js                                          0.94 kB │ gzip:     0.58 kB
+ℹ .nuxt/dist/client/_nuxt/BHyT_USR.js                                          0.95 kB │ gzip:     0.54 kB
+ℹ .nuxt/dist/client/_nuxt/D8nRH8Dt.js                                          0.95 kB │ gzip:     0.54 kB
+ℹ .nuxt/dist/client/_nuxt/B4cXKXWR.js                                          1.00 kB │ gzip:     0.57 kB
+ℹ .nuxt/dist/client/_nuxt/CYiOUoHL.js                                          1.10 kB │ gzip:     0.62 kB
+ℹ .nuxt/dist/client/_nuxt/DEsDyAEN.js                                          1.13 kB │ gzip:     0.63 kB
+ℹ .nuxt/dist/client/_nuxt/CmKTTxBW.js                                          1.18 kB │ gzip:     0.57 kB
+ℹ .nuxt/dist/client/_nuxt/CPTh3LMF.js                                          1.29 kB │ gzip:     0.66 kB
+ℹ .nuxt/dist/client/_nuxt/Bkojq3Dz.js                                          1.42 kB │ gzip:     0.63 kB
+ℹ .nuxt/dist/client/_nuxt/D_w8Pgtf.js                                          1.50 kB │ gzip:     0.77 kB
+ℹ .nuxt/dist/client/_nuxt/tc2-nTxM.js                                          1.58 kB │ gzip:     0.72 kB
+ℹ .nuxt/dist/client/_nuxt/DYXXFxBW.js                                          1.68 kB │ gzip:     0.91 kB
+ℹ .nuxt/dist/client/_nuxt/CygTmEte.js                                          1.78 kB │ gzip:     0.85 kB
+ℹ .nuxt/dist/client/_nuxt/DGKi9sW4.js                                          1.79 kB │ gzip:     0.82 kB
+ℹ .nuxt/dist/client/_nuxt/C9smbmoF.js                                          1.83 kB │ gzip:     0.89 kB
+ℹ .nuxt/dist/client/_nuxt/DGH1NSxi.js                                          1.87 kB │ gzip:     0.82 kB
+ℹ .nuxt/dist/client/_nuxt/C-jJpG8b.js                                          1.93 kB │ gzip:     0.88 kB
+ℹ .nuxt/dist/client/_nuxt/DNjLKrCj.js                                          1.98 kB │ gzip:     0.84 kB
+ℹ .nuxt/dist/client/_nuxt/DXEfpY8n.js                                          1.99 kB │ gzip:     0.98 kB
+ℹ .nuxt/dist/client/_nuxt/LrOPLY30.js                                          2.04 kB │ gzip:     0.95 kB
+ℹ .nuxt/dist/client/_nuxt/ClOrI0nE.js                                          2.25 kB │ gzip:     1.03 kB
+ℹ .nuxt/dist/client/_nuxt/BsjgIDnp.js                                          2.29 kB │ gzip:     0.92 kB
+ℹ .nuxt/dist/client/_nuxt/Bv4L8bhO.js                                          2.39 kB │ gzip:     1.01 kB
+ℹ .nuxt/dist/client/_nuxt/M4lQk0ur.js                                          2.52 kB │ gzip:     1.22 kB
+ℹ .nuxt/dist/client/_nuxt/htMl_cnx.js                                          2.60 kB │ gzip:     1.26 kB
+ℹ .nuxt/dist/client/_nuxt/DGSvdnYX.js                                          3.08 kB │ gzip:     1.31 kB
+ℹ .nuxt/dist/client/_nuxt/FMxcsBf3.js                                          3.23 kB │ gzip:     1.24 kB
+ℹ .nuxt/dist/client/_nuxt/CCqNiEvV.js                                          3.24 kB │ gzip:     1.69 kB
+ℹ .nuxt/dist/client/_nuxt/8lbqumYh.js                                          3.41 kB │ gzip:     1.46 kB
+ℹ .nuxt/dist/client/_nuxt/CdP6L4pr.js                                          4.13 kB │ gzip:     1.53 kB
+ℹ .nuxt/dist/client/_nuxt/nyqx7eoF.js                                          4.19 kB │ gzip:     1.81 kB
+ℹ .nuxt/dist/client/_nuxt/Dq9aGoK-.js                                          4.26 kB │ gzip:     1.65 kB
+ℹ .nuxt/dist/client/_nuxt/Tk1t8ZOB.js                                          4.39 kB │ gzip:     1.79 kB
+ℹ .nuxt/dist/client/_nuxt/Ba4bYkoi.js                                          4.44 kB │ gzip:     1.84 kB
+ℹ .nuxt/dist/client/_nuxt/DX6XiGOO.js                                          4.69 kB │ gzip:     2.18 kB
+ℹ .nuxt/dist/client/_nuxt/BXS9f0zE.js                                          4.71 kB │ gzip:     1.87 kB
+ℹ .nuxt/dist/client/_nuxt/CWVCZ6nF.js                                          4.93 kB │ gzip:     2.01 kB
+ℹ .nuxt/dist/client/_nuxt/0E6cMp4i.js                                          5.20 kB │ gzip:     1.96 kB
+ℹ .nuxt/dist/client/_nuxt/DPjce6Ru.js                                          5.35 kB │ gzip:     1.93 kB
+ℹ .nuxt/dist/client/_nuxt/V73cGZKS.js                                          5.61 kB │ gzip:     2.32 kB
+ℹ .nuxt/dist/client/_nuxt/CkHAHQ_K.js                                          5.63 kB │ gzip:     2.29 kB
+ℹ .nuxt/dist/client/_nuxt/DFq9VOMw.js                                          5.84 kB │ gzip:     2.14 kB
+ℹ .nuxt/dist/client/_nuxt/CeTB9Euh.js                                          5.92 kB │ gzip:     2.58 kB
+ℹ .nuxt/dist/client/_nuxt/CUn4H3jl.js                                          6.07 kB │ gzip:     2.60 kB
+ℹ .nuxt/dist/client/_nuxt/Cks6aKRm.js                                          6.26 kB │ gzip:     2.59 kB
+ℹ .nuxt/dist/client/_nuxt/HdYrCpct.js                                          7.22 kB │ gzip:     1.96 kB
+ℹ .nuxt/dist/client/_nuxt/_SOUq-1F.js                                          7.64 kB │ gzip:     2.96 kB
+ℹ .nuxt/dist/client/_nuxt/DsdnW572.js                                          7.64 kB │ gzip:     2.94 kB
+ℹ .nuxt/dist/client/_nuxt/BaVidemm.js                                          7.89 kB │ gzip:     2.81 kB
+ℹ .nuxt/dist/client/_nuxt/CkaNRt88.js                                          7.91 kB │ gzip:     3.37 kB
+ℹ .nuxt/dist/client/_nuxt/BNnFpn6_.js                                          8.11 kB │ gzip:     2.70 kB
+ℹ .nuxt/dist/client/_nuxt/Dw-LfaT6.js                                          8.19 kB │ gzip:     3.64 kB
+ℹ .nuxt/dist/client/_nuxt/BG0xWRCz.js                                          8.29 kB │ gzip:     3.04 kB
+ℹ .nuxt/dist/client/_nuxt/BVCP4gtd.js                                          8.91 kB │ gzip:     2.99 kB
+ℹ .nuxt/dist/client/_nuxt/BurUzN8s.js                                          9.52 kB │ gzip:     3.79 kB
+ℹ .nuxt/dist/client/_nuxt/CH-AHNT6.js                                         10.08 kB │ gzip:     3.61 kB
+ℹ .nuxt/dist/client/_nuxt/BX8xpZzj.js                                         10.32 kB │ gzip:     3.58 kB
+ℹ .nuxt/dist/client/_nuxt/DfX2I5pC.js                                         10.69 kB │ gzip:     4.03 kB
+ℹ .nuxt/dist/client/_nuxt/CKVjvTiP.js                                         10.70 kB │ gzip:     4.11 kB
+ℹ .nuxt/dist/client/_nuxt/sSASKpcw.js                                         10.79 kB │ gzip:     3.99 kB
+ℹ .nuxt/dist/client/_nuxt/C6hZrgto.js                                         10.91 kB │ gzip:     3.39 kB
+ℹ .nuxt/dist/client/_nuxt/DufOfs2C.js                                         12.47 kB │ gzip:     4.65 kB
+ℹ .nuxt/dist/client/_nuxt/C-0sh0Pl.js                                         12.48 kB │ gzip:     2.46 kB
+ℹ .nuxt/dist/client/_nuxt/CIDOvbXC.js                                         13.23 kB │ gzip:     4.40 kB
+ℹ .nuxt/dist/client/_nuxt/4wpoEV3y.js                                         14.16 kB │ gzip:     4.47 kB
+ℹ .nuxt/dist/client/_nuxt/CHa2uA-j.js                                         14.48 kB │ gzip:     4.62 kB
+ℹ .nuxt/dist/client/_nuxt/D3SwdvtU.js                                         15.72 kB │ gzip:     4.39 kB
+ℹ .nuxt/dist/client/_nuxt/CXc-KW0K.js                                         15.74 kB │ gzip:     4.75 kB
+ℹ .nuxt/dist/client/_nuxt/C5JmHMtM.js                                         15.90 kB │ gzip:     5.64 kB
+ℹ .nuxt/dist/client/_nuxt/WQoNPY72.js                                         16.78 kB │ gzip:     4.59 kB
+ℹ .nuxt/dist/client/_nuxt/BAEFcUBD.js                                         17.04 kB │ gzip:     5.29 kB
+ℹ .nuxt/dist/client/_nuxt/BBp9K4wV.js                                         17.49 kB │ gzip:     6.65 kB
+ℹ .nuxt/dist/client/_nuxt/D53DhoLB.js                                         18.44 kB │ gzip:     6.48 kB
+ℹ .nuxt/dist/client/_nuxt/C7eVYNpr.js                                         20.30 kB │ gzip:     7.20 kB
+ℹ .nuxt/dist/client/_nuxt/2BdE6VkM.js                                         23.21 kB │ gzip:     8.54 kB
+ℹ .nuxt/dist/client/_nuxt/OQk4p_33.js                                         23.28 kB │ gzip:     8.36 kB
+ℹ .nuxt/dist/client/_nuxt/VXcnYLYz.js                                         23.46 kB │ gzip:     7.91 kB
+ℹ .nuxt/dist/client/_nuxt/uvqBPZ57.js                                         23.56 kB │ gzip:     8.33 kB
+ℹ .nuxt/dist/client/_nuxt/PtfegcSB.js                                         25.49 kB │ gzip:     6.77 kB
+ℹ .nuxt/dist/client/_nuxt/DfxVxnJR.js                                         27.31 kB │ gzip:     7.79 kB
+ℹ .nuxt/dist/client/_nuxt/Lx8WxWuS.js                                         29.39 kB │ gzip:     8.67 kB
+ℹ .nuxt/dist/client/_nuxt/c4gAPf5-.js                                         30.77 kB │ gzip:    10.56 kB
+ℹ .nuxt/dist/client/_nuxt/CIPH3WWI.js                                         30.85 kB │ gzip:    10.15 kB
+ℹ .nuxt/dist/client/_nuxt/BB2cU3GY.js                                         30.98 kB │ gzip:     9.71 kB
+ℹ .nuxt/dist/client/_nuxt/DTeOFfne.js                                         31.27 kB │ gzip:     8.47 kB
+ℹ .nuxt/dist/client/_nuxt/CTecq9se.js                                         33.78 kB │ gzip:    10.20 kB
+ℹ .nuxt/dist/client/_nuxt/Ctn5fSaU.js                                         34.00 kB │ gzip:     9.95 kB
+ℹ .nuxt/dist/client/_nuxt/Akcx1QYy.js                                         34.09 kB │ gzip:    10.50 kB
+ℹ .nuxt/dist/client/_nuxt/B93r7kNR.js                                         35.42 kB │ gzip:    12.74 kB
+ℹ .nuxt/dist/client/_nuxt/BVZHjaQ7.js                                         38.03 kB │ gzip:    12.44 kB
+ℹ .nuxt/dist/client/_nuxt/D0TITjc5.js                                         39.05 kB │ gzip:    12.01 kB
+ℹ .nuxt/dist/client/_nuxt/YBE2WRKV.js                                         40.34 kB │ gzip:    10.20 kB
+ℹ .nuxt/dist/client/_nuxt/j5drH2CG.js                                         41.75 kB │ gzip:    13.57 kB
+ℹ .nuxt/dist/client/_nuxt/Dw5j7t8D.js                                         41.98 kB │ gzip:    15.70 kB
+ℹ .nuxt/dist/client/_nuxt/C5rYeFJF.js                                         42.27 kB │ gzip:    10.41 kB
+ℹ .nuxt/dist/client/_nuxt/BpTeBI_n.js                                         44.47 kB │ gzip:    12.48 kB
+ℹ .nuxt/dist/client/_nuxt/MZ_4s9EH.js                                         49.11 kB │ gzip:    15.69 kB
+ℹ .nuxt/dist/client/_nuxt/TeW4D9KZ.js                                         51.77 kB │ gzip:    13.44 kB
+ℹ .nuxt/dist/client/_nuxt/mDdUQSHz.js                                         58.91 kB │ gzip:    15.13 kB
+ℹ .nuxt/dist/client/_nuxt/Bg8pk-28.js                                         61.76 kB │ gzip:    19.81 kB
+ℹ .nuxt/dist/client/_nuxt/CtKxX_o4.js                                         65.47 kB │ gzip:    18.78 kB
+ℹ .nuxt/dist/client/_nuxt/DdO807bZ.js                                         69.69 kB │ gzip:    23.54 kB
+ℹ .nuxt/dist/client/_nuxt/Bp-uGYOC.js                                         70.01 kB │ gzip:    19.28 kB
+ℹ .nuxt/dist/client/_nuxt/BoPPmMum.js                                         81.71 kB │ gzip:    22.47 kB
+ℹ .nuxt/dist/client/_nuxt/Bm_7ZuVE.js                                        114.92 kB │ gzip:    26.57 kB
+ℹ .nuxt/dist/client/_nuxt/BZDjvW-h.js                                        115.11 kB │ gzip:    30.25 kB
+ℹ .nuxt/dist/client/_nuxt/Bhy_Zlz8.js                                        115.81 kB │ gzip:    42.52 kB
+ℹ .nuxt/dist/client/_nuxt/WPQX7czM.js                                        116.95 kB │ gzip:    31.09 kB
+ℹ .nuxt/dist/client/_nuxt/-X-vGSQb.js                                        127.40 kB │ gzip:    36.21 kB
+ℹ .nuxt/dist/client/_nuxt/BJf89vp7.js                                        138.69 kB │ gzip:    33.29 kB
+ℹ .nuxt/dist/client/_nuxt/DcHZNQRA.js                                        151.80 kB │ gzip:    43.09 kB
+ℹ .nuxt/dist/client/_nuxt/BBiNmMjX.js                                        197.74 kB │ gzip:    54.72 kB
+ℹ .nuxt/dist/client/_nuxt/B37M3JaX.js                                        346.46 kB │ gzip:   102.56 kB
+ℹ .nuxt/dist/client/_nuxt/CRwbEPLT.js                                        415.31 kB │ gzip:    94.98 kB
+ℹ .nuxt/dist/client/_nuxt/BDkkwuE4.js                                        443.17 kB │ gzip:   141.98 kB
+ℹ .nuxt/dist/client/_nuxt/Bclo6hIC.js                                        525.76 kB │ gzip:   134.44 kB
+ℹ .nuxt/dist/client/_nuxt/ase9w8U6.js                                        687.72 kB │ gzip:   151.77 kB
+ℹ .nuxt/dist/client/_nuxt/C4dFRVU_.js                                      2,089.69 kB │ gzip:   567.26 kB
+ℹ .nuxt/dist/client/_nuxt/CAb9H__t.js                                      3,449.91 kB │ gzip: 1,038.34 kB
+
+ WARN 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+ℹ ✓ built in 34.61s
+✔ Client built in 34626ms
+ℹ Building server...
+ℹ vite v7.3.7 building ssr environment for production...
+ℹ transforming...
+ℹ ✓ 1 modules transformed.
+ℹ rendering chunks...
+ℹ ✓ built in 19ms
+✔ Server built in 64ms
+[nitro] ℹ Initializing prerenderer
+[nitro] ℹ Prerendering 21 initial routes with crawler
+[nitro]   ├─ /chat (62ms)
+[nitro]   ├─ /media (63ms)
+[nitro]   ├─ /tools (64ms)
+[nitro]   ├─ /nodes (63ms)
+[nitro]   ├─ /agents (63ms)
+[nitro]   ├─ /workspace (65ms)
+[nitro]   ├─ /skills (64ms)
+[nitro]   ├─ /settings (64ms)
+[nitro]   ├─ /memory (63ms)
+[nitro]   ├─ /agent-orgs (65ms)
+[nitro]   ├─ /integrations (65ms)
+[nitro]   ├─ /agent-teams (65ms)
+[nitro]   ├─ /projects/temp-tasks (66ms)
+[nitro]   ├─ /projects (66ms)
+[nitro]   ├─ /applications (66ms)
+[nitro]   ├─ / (62ms)
+[nitro]   ├─ /mobile (63ms)
+[nitro]   ├─ /200.html (66ms)
+[nitro]   ├─ /index.html (67ms)
+[nitro]   ├─ /404.html (66ms)
+[nitro]   ├─ /projects/new (65ms)
+[nitro] ℹ Prerendered 21 routes in 1.16 seconds
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/dist-mobile/public
+
+Deploying server package into Electron resources...
+ WARN  Shared workspace lockfile detected but configuration forces legacy deploy implementation.
+Packages are copied from the content-addressable store to the virtual store.
+  Content-addressable store is at: /home/autobyteus/workspace/.pnpm-store/v10
+  Virtual store is at:             autobyteus-web/resources/server/node_modules/.pnpm
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 37, reused 0, downloaded 0, added 0
+autobyteus-web                           |  WARN  deprecated crypto-js@4.2.0
+Progress: resolved 70, reused 0, downloaded 0, added 0
+Progress: resolved 100, reused 0, downloaded 0, added 0
+Progress: resolved 124, reused 0, downloaded 0, added 0
+Progress: resolved 129, reused 0, downloaded 0, added 0
+Progress: resolved 366, reused 0, downloaded 0, added 0
+Progress: resolved 640, reused 0, downloaded 0, added 0
+Progress: resolved 934, reused 0, downloaded 0, added 0
+Progress: resolved 1255, reused 0, downloaded 0, added 0
+Progress: resolved 1758, reused 0, downloaded 0, added 0
+ WARN  24 deprecated subdependencies found: @babel/plugin-proposal-class-properties@7.18.6, @babel/plugin-proposal-object-rest-spread@7.20.7, @graphql-tools/prisma-loader@8.0.17, @npmcli/move-file@2.0.1, are-we-there-yet@3.0.1, gauge@4.0.4, glob@10.5.0, glob@7.2.3, glob@8.1.0, har-validator@5.1.
+Progress: resolved 1848, reused 0, downloaded 0, added 0, done
+ WARN  Issues with peer dependencies found
+applications/brief-studio
+└─┬ @autobyteus/application-devkit 0.1.0
+  └─┬ autobyteus-server-ts 0.1.1
+    ├─┬ autobyteus-ts 1.0.0
+    │ └─┬ @google/genai 2.24.0
+    │   └── ✕ missing peer @modelcontextprotocol/sdk@^1.25.2
+    └─┬ @anthropic-ai/claude-agent-sdk 0.3.280
+      └── ✕ missing peer @modelcontextprotocol/sdk@^1.29.0
+Peer dependencies that should be installed:
+  @modelcontextprotocol/sdk@">=1.29.0 <2.0.0-0"
+
+applications/socratic-math-teacher
+└─┬ @autobyteus/application-devkit 0.1.0
+  └── ✕ missing peer @modelcontextprotocol/sdk@^1.29.0
+Peer dependencies that should be installed:
+  @modelcontextprotocol/sdk@^1.29.0
+
+autobyteus-web
+├─┬ nuxt 3.21.11
+│ └─┬ @nuxt/cli 3.37.0
+│   └── ✕ unmet peer @nuxt/schema@^4.4.6: found 3.21.11
+└─┬ @nuxt/test-utils 3.23.0
+  └─┬ h3 2.0.7
+    └── ✕ unmet peer crossws@^0.4.12: found 0.3.5
+.                                        | +346 ++++++++++++++++++++++++++++++++
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0,                               │
+│   autobyteus-ts@file:autobyteus-ts.                                          │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Cleaning workspace symlinks in deployment...
+Removed 1 external symlinks from /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/resources/server/node_modules/.pnpm/node_modules
+
+Removing non-runtime test fixtures from deployed dependencies...
+
+Generating Prisma client (ensures engines are bundled)...
+✓ Using PRISMA_CLI_BINARY_TARGETS=linux-arm64-openssl-3.0.x
+Environment variables loaded from .env
+Prisma schema loaded from resources/server/prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 261ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+Validating bundled Prisma Linux engine targets...
+✓ Prisma Linux arm64 engine targets verified in /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+✓ Prisma client Linux arm64 runtime engines verified in /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+
+Pruning native prebuilds for host platform...
+
+Pruning onnxruntime-web to its Node build and checking the embedding runtime...
+Removed 127 MB of onnxruntime-web browser builds
+Embedding runtime validation passed
+
+Removing the Claude Agent SDK's platform binaries (Claude runs use the installed claude)...
+Removed 459 MB of Claude Agent SDK platform binaries
+
+Rebuilding native modules for Electron...
+Searching dependency tree
+Building modules: node-pty, node-pty
+✔ Rebuild Complete
+
+Normalizing node-pty spawn-helper execute bits...
+✓ Normalized execute bits on 2 node-pty spawn-helper file(s)
+
+Removing symlinks that point outside the bundle...
+Removed 0 external symlinks from /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/resources/server
+
+=======================================
+   Server files prepared successfully!   
+=======================================
+Target directory: /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/resources/server
+You can now build the Electron app with the server included
+
+> autobyteus@1.5.15-beta.6 generate:electron /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> cross-env NODE_ENV=production BUILD_TARGET=electron nuxt generate
+
+┌  Building Nuxt for production...
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+isElectronBuild true
+[Electron Module] Initializing electron module
+[Electron Module] Applying default Electron configurations
+[Electron Module] Configuring for Electron build target
+[Electron Module] Configuring production settings
+[Electron Module] Electron module initialization completed
+│
+●  Nitro preset: static
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/s
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stor
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/stores/sem
+
+[Electron Module] Extending Vite config
+ℹ Building client...
+[Electron Module] Vite config resolved: { mode: 'production', base: './', buildTarget: 'electron' }
+ℹ vite v7.3.7 building client environment for production...
+ℹ transforming...
+ℹ ✓ 4820 modules transformed.
+ℹ rendering chunks...
+ℹ computing gzip size...
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size3-Regular.CTq5MqoE.woff                       4.42 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.Dl5lxZxV.woff2                      4.93 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.Dy4dx90m.woff2                      5.21 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.mCD8mA8B.woff2                      5.47 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.BF-4gkZK.woff                       5.98 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.oD1tc_U0.woff                       6.19 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.C195tn64.woff                       6.50 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.Di6jR-x-.woff2                6.91 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.Dq_IR9rO.woff2                   6.91 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size3-Regular.DgpXs0kz.ttf                        7.59 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.CTRA-rTL.woff                 7.66 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.BEiXGLvX.woff                    7.72 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.D3wIWfF6.woff2                     9.64 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.DDBCnlJ7.woff2                 10.34 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.DWFBv043.ttf                       10.36 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.D5yQViql.woff                     10.59 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.CTYiF6lA.woff2                   11.32 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.CL6g_b3V.woff2                      11.35 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.B7gKUWhC.ttf                       11.51 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.C3H0VqGB.woff2                  12.03 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.D1sUS0GD.woff2                    12.22 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.Dbsnue_I.ttf                       12.23 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.CS6fqUqJ.woff                  12.32 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.wX97UBjC.ttf                 12.34 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.ATXxdsX0.ttf                    12.37 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.Dxdc4cR9.woff                    13.21 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.BsDP51OF.woff                       13.30 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.CO6r4hn1.woff2                13.57 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.DN2j7dab.woff                   14.11 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.DbIhKOiC.woff                     14.41 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.C0xS9mPB.woff                 16.03 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.CZnvNsCZ.woff2                   16.40 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.t53AETM-.woff2                       16.44 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.C5JkGWo-.ttf                      16.65 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.DxDJ3AOS.woff2                   16.78 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.NWA7e6Wa.woff2                       16.99 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.iY-2wyZ7.woff                    18.67 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.DA0__PXp.woff                        18.75 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.SpSLRI95.woff                    19.41 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.BNo7hRIc.ttf                   19.44 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.CB_wures.ttf                     19.57 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.BdnERNNW.ttf                        19.58 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.BMLOBm91.woff                        19.68 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.YYjJ1zSn.ttf                    22.36 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.CFMepnvq.ttf                      24.50 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.Cx986IdX.woff2                         25.32 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.B22Nviop.woff2                      26.27 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.D3Ib7_Hf.ttf                  27.56 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.BQhdFMY1.woff2                       28.08 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.Jm3AIy58.woff                          29.91 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.Dr94JaBh.woff                       30.77 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.B3XSjfu4.ttf                     31.20 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.flOr_0UB.ttf                         31.31 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.DzxPMmG6.ttf                     32.97 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.DMm9YOAa.woff                        33.52 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.3WenGoN9.ttf                         33.58 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.waoOVXN0.ttf                           51.34 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.ypZvNtVU.ttf                        53.58 kB
+ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.DRggAlZN.ttf                         63.63 kB
+ℹ .nuxt/dist/client/manifest.json                                               112.82 kB │ gzip:     9.68 kB
+ℹ .nuxt/dist/client/_nuxt/media.yjOJmL4q.css                                      0.23 kB │ gzip:     0.13 kB
+ℹ .nuxt/dist/client/_nuxt/DefinitionLaunchPreferencesSection.B4uhkLvJ.css         0.28 kB │ gzip:     0.15 kB
+ℹ .nuxt/dist/client/_nuxt/MobileRemoteAccessShell.OqAg_XjH.css                    0.34 kB │ gzip:     0.24 kB
+ℹ .nuxt/dist/client/_nuxt/FullScreenImageModal.aod6xn15.css                       0.35 kB │ gzip:     0.17 kB
+ℹ .nuxt/dist/client/_nuxt/TempTaskBoard.BicCIJ-Q.css                              0.65 kB │ gzip:     0.28 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskBoard.SVv-V06G.css                           0.74 kB │ gzip:     0.29 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskRow.BVBxR9uy.css                             0.95 kB │ gzip:     0.30 kB
+ℹ .nuxt/dist/client/_nuxt/nodes.CSeU_Lbq.css                                      1.83 kB │ gzip:     0.53 kB
+ℹ .nuxt/dist/client/_nuxt/memory.N5TvZETU.css                                     2.51 kB │ gzip:     0.65 kB
+ℹ .nuxt/dist/client/_nuxt/FileExplorerTabs.B9slUt0t.css                           3.30 kB │ gzip:     1.04 kB
+ℹ .nuxt/dist/client/_nuxt/settings.3tySL6Su.css                                   6.58 kB │ gzip:     1.82 kB
+ℹ .nuxt/dist/client/_nuxt/default.D2H_vEI9.css                                    7.34 kB │ gzip:     1.35 kB
+ℹ .nuxt/dist/client/_nuxt/SystemInstructionActivityItem.DGy_e0YR.css              9.20 kB │ gzip:     2.29 kB
+ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileContentVisible.-63m2nZ9.css            10.27 kB │ gzip:     2.58 kB
+ℹ .nuxt/dist/client/_nuxt/skills.MJsGu0Fe.css                                    13.94 kB │ gzip:     3.02 kB
+ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileExplorer.t8PGzb7B.css                  53.25 kB │ gzip:    13.51 kB
+ℹ .nuxt/dist/client/_nuxt/entry.CfciGs9r.css                                    145.33 kB │ gzip:    23.00 kB
+ℹ .nuxt/dist/client/_nuxt/embeddingMutations.Dcj4trc4.js                          0.12 kB │ gzip:     0.11 kB
+ℹ .nuxt/dist/client/_nuxt/channel.D5hwxDw-.js                                     0.13 kB │ gzip:     0.14 kB
+ℹ .nuxt/dist/client/_nuxt/init.Gi6I4Gst.js                                        0.15 kB │ gzip:     0.13 kB
+ℹ .nuxt/dist/client/_nuxt/useProjectChangeFeed.DoodKgYN.js                        0.17 kB │ gzip:     0.16 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-2Q5K7J3B.DUBqZWnx.js                              0.21 kB │ gzip:     0.17 kB
+ℹ .nuxt/dist/client/_nuxt/settings.Do4AIaDs.js                                    0.23 kB │ gzip:     0.20 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-JWPE2WC7.C--S5Ikb.js                              0.24 kB │ gzip:     0.18 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-XXDRQBXY.DcH0hJbY.js                              0.24 kB │ gzip:     0.22 kB
+ℹ .nuxt/dist/client/_nuxt/externalLink.C2ltrUTR.js                                0.27 kB │ gzip:     0.19 kB
+ℹ .nuxt/dist/client/_nuxt/tools.DW5YnNNV.js                                       0.31 kB │ gzip:     0.24 kB
+ℹ .nuxt/dist/client/_nuxt/useNativeFolderDialog.wU4j5yV1.js                       0.35 kB │ gzip:     0.25 kB
+ℹ .nuxt/dist/client/_nuxt/useDraftRunPromotionRouteSync.x1Uzobm1.js               0.38 kB │ gzip:     0.25 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-5VM5RSS4.vbFAH0nM.js                              0.38 kB │ gzip:     0.28 kB
+ℹ .nuxt/dist/client/_nuxt/contextFileFailureMessage.D2gD1hzI.js                   0.40 kB │ gzip:     0.23 kB
+ℹ .nuxt/dist/client/_nuxt/new.tDnNzGT1.js                                         0.41 kB │ gzip:     0.31 kB
+ℹ .nuxt/dist/client/_nuxt/useProjectNotice.BwXXVOOk.js                            0.43 kB │ gzip:     0.28 kB
+ℹ .nuxt/dist/client/_nuxt/appLayoutStore.Cn7L6HaX.js                              0.48 kB │ gzip:     0.23 kB
+ℹ .nuxt/dist/client/_nuxt/fileUploadStore.C0j2iAyl.js                             0.49 kB │ gzip:     0.33 kB
+ℹ .nuxt/dist/client/_nuxt/stateDiagram-v2-MP3YSRHH.DPikaNDJ.js                    0.51 kB │ gzip:     0.35 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-POPQ4Y6H.BscZX9zS.js                              0.52 kB │ gzip:     0.37 kB
+ℹ .nuxt/dist/client/_nuxt/edit.CuxwhEln.js                                        0.53 kB │ gzip:     0.36 kB
+ℹ .nuxt/dist/client/_nuxt/classDiagram-ZZMXUADV.cU-KxjrJ.js                       0.55 kB │ gzip:     0.36 kB
+ℹ .nuxt/dist/client/_nuxt/classDiagram-v2-VYDZK3BY.cU-KxjrJ.js                    0.55 kB │ gzip:     0.36 kB
+ℹ .nuxt/dist/client/_nuxt/swimlanesDiagram-VR7AAH4N.BaEqNOM5.js                   0.63 kB │ gzip:     0.41 kB
+ℹ .nuxt/dist/client/_nuxt/taskText.Cp6JK_K0.js                                    0.63 kB │ gzip:     0.41 kB
+ℹ .nuxt/dist/client/_nuxt/projectErrorMessageKey.Qu4jEtks.js                      0.63 kB │ gzip:     0.32 kB
+ℹ .nuxt/dist/client/_nuxt/infoDiagram-27XIBGKW.Ce0nlaa2.js                        0.66 kB │ gzip:     0.45 kB
+ℹ .nuxt/dist/client/_nuxt/nodeAccessStore.B1TwOAh5.js                             0.69 kB │ gzip:     0.38 kB
+ℹ .nuxt/dist/client/_nuxt/index.CHJT2m8y.js                                       0.74 kB │ gzip:     0.45 kB
+ℹ .nuxt/dist/client/_nuxt/new.DmAeX7Tx.js                                         0.77 kB │ gzip:     0.46 kB
+ℹ .nuxt/dist/client/_nuxt/edit.MH5gUx_m.js                                        0.86 kB │ gzip:     0.50 kB
+ℹ .nuxt/dist/client/_nuxt/StatusDot.vue.BytqvWc9.js                               0.93 kB │ gzip:     0.53 kB
+ℹ .nuxt/dist/client/_nuxt/authorizedResourceUrl.BHyT_USR.js                       0.95 kB │ gzip:     0.54 kB
+ℹ .nuxt/dist/client/_nuxt/useProjectTaskPage.DToELQfZ.js                          0.98 kB │ gzip:     0.60 kB
+ℹ .nuxt/dist/client/_nuxt/sizeCapture-INFHLROL.BvUm3sq2.js                        1.01 kB │ gzip:     0.58 kB
+ℹ .nuxt/dist/client/_nuxt/TaskRootSection.vue.kRvpmRCt.js                         1.02 kB │ gzip:     0.59 kB
+ℹ .nuxt/dist/client/_nuxt/TaskKey.vue.CYiOUoHL.js                                 1.10 kB │ gzip:     0.62 kB
+ℹ .nuxt/dist/client/_nuxt/ordinal.BYWQX77i.js                                     1.19 kB │ gzip:     0.57 kB
+ℹ .nuxt/dist/client/_nuxt/taskPagePath.Bkojq3Dz.js                                1.42 kB │ gzip:     0.63 kB
+ℹ .nuxt/dist/client/_nuxt/explicitModelConfig.D_w8Pgtf.js                         1.50 kB │ gzip:     0.77 kB
+ℹ .nuxt/dist/client/_nuxt/index.jLbhbY0K.js                                       1.65 kB │ gzip:     0.94 kB
+ℹ .nuxt/dist/client/_nuxt/existingRunModelOptionsState.DYXXFxBW.js                1.68 kB │ gzip:     0.91 kB
+ℹ .nuxt/dist/client/_nuxt/railroadDiagram-O6MQD6OU.CKKUKDwZ.js                    1.68 kB │ gzip:     0.80 kB
+ℹ .nuxt/dist/client/_nuxt/applicationAssetUrl.DGKi9sW4.js                         1.79 kB │ gzip:     0.82 kB
+ℹ .nuxt/dist/client/_nuxt/mobile.DzAhp06c.js                                      1.81 kB │ gzip:     0.96 kB
+ℹ .nuxt/dist/client/_nuxt/useAvatarObjectUrl.C6nRO4Zu.js                          1.85 kB │ gzip:     0.90 kB
+ℹ .nuxt/dist/client/_nuxt/abnfDiagram-VCTEODGH.cOt6yJFF.js                        1.89 kB │ gzip:     0.93 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-F27PBJKO.BEhKNat_.js                              1.89 kB │ gzip:     0.84 kB
+ℹ .nuxt/dist/client/_nuxt/VoiceInputButton.vue.DXEfpY8n.js                        1.99 kB │ gzip:     0.98 kB
+ℹ .nuxt/dist/client/_nuxt/pegDiagram-XKGWAZYB.CcwHnZWP.js                         2.03 kB │ gzip:     0.97 kB
+ℹ .nuxt/dist/client/_nuxt/taskLocatorStore.CSgSWAfO.js                            2.07 kB │ gzip:     0.97 kB
+ℹ .nuxt/dist/client/_nuxt/ebnfDiagram-PWID7BFC.DTOxjLlB.js                        2.08 kB │ gzip:     0.92 kB
+ℹ .nuxt/dist/client/_nuxt/VoiceTargetStatus.vue.ClOrI0nE.js                       2.25 kB │ gzip:     1.03 kB
+ℹ .nuxt/dist/client/_nuxt/workspaceNavigationService.BsjgIDnp.js                  2.29 kB │ gzip:     0.92 kB
+ℹ .nuxt/dist/client/_nuxt/featuredCatalogItems.Bv4L8bhO.js                        2.39 kB │ gzip:     1.01 kB
+ℹ .nuxt/dist/client/_nuxt/modelSelectionOptions.M4lQk0ur.js                       2.52 kB │ gzip:     1.22 kB
+ℹ .nuxt/dist/client/_nuxt/DefinitionAvatar.vue.C_w4P0vv.js                        2.62 kB │ gzip:     1.27 kB
+ℹ .nuxt/dist/client/_nuxt/runtimeAvailabilityStore.FMxcsBf3.js                    3.23 kB │ gzip:     1.24 kB
+ℹ .nuxt/dist/client/_nuxt/personProfileStore.CU2_tnKi.js                          3.26 kB │ gzip:     1.71 kB
+ℹ .nuxt/dist/client/_nuxt/useEventMonitorFilePreview.C18ynAEr.js                  3.34 kB │ gzip:     1.48 kB
+ℹ .nuxt/dist/client/_nuxt/arc.CuHjIQeK.js                                         3.44 kB │ gzip:     1.48 kB
+ℹ .nuxt/dist/client/_nuxt/integrationsStore.CdP6L4pr.js                           4.13 kB │ gzip:     1.53 kB
+ℹ .nuxt/dist/client/_nuxt/useRunOpening.Dq9aGoK-.js                               4.26 kB │ gzip:     1.65 kB
+ℹ .nuxt/dist/client/_nuxt/diagram-Z3DM3KII.-ECujgsN.js                            4.29 kB │ gzip:     1.88 kB
+ℹ .nuxt/dist/client/_nuxt/useRuntimeScopedModelSelection.BMYwr4J9.js              4.48 kB │ gzip:     1.85 kB
+ℹ .nuxt/dist/client/_nuxt/index.Yc6TQLBQ.js                                       4.56 kB │ gzip:     1.87 kB
+ℹ .nuxt/dist/client/_nuxt/defaultLocale.DX6XiGOO.js                               4.69 kB │ gzip:     2.18 kB
+ℹ .nuxt/dist/client/_nuxt/index.B9mpUTDg.js                                       4.73 kB │ gzip:     1.88 kB
+ℹ .nuxt/dist/client/_nuxt/FullScreenImageModal.CWVCZ6nF.js                        4.93 kB │ gzip:     2.01 kB
+ℹ .nuxt/dist/client/_nuxt/usePersonalSettingReset.0E6cMp4i.js                     5.20 kB │ gzip:     1.96 kB
+ℹ .nuxt/dist/client/_nuxt/projectStore.DPjce6Ru.js                                5.35 kB │ gzip:     1.93 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskWorkers.vue.BCB2v3ke.js                      5.67 kB │ gzip:     2.36 kB
+ℹ .nuxt/dist/client/_nuxt/linear.BmBkACMe.js                                      5.67 kB │ gzip:     2.32 kB
+ℹ .nuxt/dist/client/_nuxt/GitHubConnectionLine.vue.TyDEuMGb.js                    5.85 kB │ gzip:     2.14 kB
+ℹ .nuxt/dist/client/_nuxt/projectTaskContextClient.CeTB9Euh.js                    5.92 kB │ gzip:     2.58 kB
+ℹ .nuxt/dist/client/_nuxt/diagram-UQ7AKVKN.q_rAc9Av.js                            6.16 kB │ gzip:     2.67 kB
+ℹ .nuxt/dist/client/_nuxt/pieDiagram-E7YTZNPT.krvdP-NP.js                         6.37 kB │ gzip:     2.68 kB
+ℹ .nuxt/dist/client/_nuxt/serverSettings.HdYrCpct.js                              7.22 kB │ gzip:     1.96 kB
+ℹ .nuxt/dist/client/_nuxt/projectTaskStore.B8ADRG3A.js                            7.65 kB │ gzip:     2.94 kB
+ℹ .nuxt/dist/client/_nuxt/SearchableGroupedSelect.vue.DJSziKXa.js                 7.66 kB │ gzip:     2.97 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskRow.DSHI1PEJ.js                              7.98 kB │ gzip:     2.86 kB
+ℹ .nuxt/dist/client/_nuxt/index.Btm9QFAN.js                                       8.18 kB │ gzip:     2.73 kB
+ℹ .nuxt/dist/client/_nuxt/diagram-S7CK7UJ4.CTLQ3WyU.js                            8.30 kB │ gzip:     3.72 kB
+ℹ .nuxt/dist/client/_nuxt/TempTaskBoard.CwxFLCuS.js                               8.36 kB │ gzip:     3.08 kB
+ℹ .nuxt/dist/client/_nuxt/workspace.BZU_064J.js                                   8.70 kB │ gzip:     3.77 kB
+ℹ .nuxt/dist/client/_nuxt/index.BNMhhT9z.js                                       9.18 kB │ gzip:     3.12 kB
+ℹ .nuxt/dist/client/_nuxt/projectChangeFeed.VyIJ1OnZ.js                           9.55 kB │ gzip:     3.80 kB
+ℹ .nuxt/dist/client/_nuxt/cynefinDiagram-5FMLGOSQ.T7M2qHhQ.js                    10.18 kB │ gzip:     3.68 kB
+ℹ .nuxt/dist/client/_nuxt/stateDiagram-D77RDMKH.CwCZ3una.js                      10.44 kB │ gzip:     3.68 kB
+ℹ .nuxt/dist/client/_nuxt/dagre-GXQ25YYZ.CW16PtAW.js                             10.76 kB │ gzip:     4.08 kB
+ℹ .nuxt/dist/client/_nuxt/diagram-VSXAHHWV.UrDv3ZZ3.js                           10.79 kB │ gzip:     4.18 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskBoard.BM4bOZ8U.js                           10.87 kB │ gzip:     4.03 kB
+ℹ .nuxt/dist/client/_nuxt/TaskKeyChip.vue.C076XB7v.js                            10.96 kB │ gzip:     3.43 kB
+ℹ .nuxt/dist/client/_nuxt/toolManagementStore.C-0sh0Pl.js                        12.48 kB │ gzip:     2.46 kB
+ℹ .nuxt/dist/client/_nuxt/useRunHistorySectionLoad.BFmuDcQ0.js                   12.51 kB │ gzip:     4.67 kB
+ℹ .nuxt/dist/client/_nuxt/media.C1gZ3eKc.js                                      13.25 kB │ gzip:     4.41 kB
+ℹ .nuxt/dist/client/_nuxt/DefinitionLaunchPreferencesSection.vue.Dm7KX4Fb.js     14.26 kB │ gzip:     4.52 kB
+ℹ .nuxt/dist/client/_nuxt/ModelConfigSection.vue.CHa2uA-j.js                     14.48 kB │ gzip:     4.62 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-SVP7TREG.Wp1NlOR0.js                             15.75 kB │ gzip:     4.41 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectEditor.vue.DDNw1XJp.js                          15.82 kB │ gzip:     4.79 kB
+ℹ .nuxt/dist/client/_nuxt/diagram-VX7I27RA.BryFRnF8.js                           16.03 kB │ gzip:     5.74 kB
+ℹ .nuxt/dist/client/_nuxt/handoffs.WQoNPY72.js                                   16.78 kB │ gzip:     4.59 kB
+ℹ .nuxt/dist/client/_nuxt/index.DVrI0heg.js                                      17.33 kB │ gzip:     5.44 kB
+ℹ .nuxt/dist/client/_nuxt/ishikawaDiagram-5VMMS53U.anZaZlEf.js                   17.55 kB │ gzip:     6.70 kB
+ℹ .nuxt/dist/client/_nuxt/useShellPrimaryNavigation.DmnFlaoV.js                  18.50 kB │ gzip:     6.51 kB
+ℹ .nuxt/dist/client/_nuxt/kanban-definition-UXKFOSKX.0xbi90LN.js                 20.37 kB │ gzip:     7.26 kB
+ℹ .nuxt/dist/client/_nuxt/sankeyDiagram-P5KCCOFB.nURDkBfJ.js                     23.29 kB │ gzip:     8.60 kB
+ℹ .nuxt/dist/client/_nuxt/mindmap-definition-YA3MSWOX.DiSio8ou.js                23.55 kB │ gzip:     7.98 kB
+ℹ .nuxt/dist/client/_nuxt/journeyDiagram-3NMN7TZE.BxNWORBo.js                    23.65 kB │ gzip:     8.40 kB
+ℹ .nuxt/dist/client/_nuxt/chat.C1tGp3qX.js                                       24.09 kB │ gzip:     8.75 kB
+ℹ .nuxt/dist/client/_nuxt/wardleyDiagram-VM6X3IG4.9z49y7m9.js                    25.58 kB │ gzip:     6.84 kB
+ℹ .nuxt/dist/client/_nuxt/ProjectTaskEditor.vue.8Bj82FJ9.js                      27.47 kB │ gzip:     7.86 kB
+ℹ .nuxt/dist/client/_nuxt/gitGraphDiagram-WWUBYQGX.Ba1tU_vS.js                   29.50 kB │ gzip:     8.75 kB
+ℹ .nuxt/dist/client/_nuxt/erDiagram-RLTQ6QDP.3b1AWmBN.js                         30.86 kB │ gzip:    10.64 kB
+ℹ .nuxt/dist/client/_nuxt/timeline-definition-24CTP7MA.Dms7SwDu.js               30.91 kB │ gzip:    10.20 kB
+ℹ .nuxt/dist/client/_nuxt/requirementDiagram-BXWQKSXE.BRaV2_zY.js                31.07 kB │ gzip:     9.79 kB
+ℹ .nuxt/dist/client/_nuxt/ChatModelOptionControl.vue.jCnlbcfe.js                 31.34 kB │ gzip:     8.51 kB
+ℹ .nuxt/dist/client/_nuxt/skills.YAr8tpY4.js                                     33.92 kB │ gzip:    10.28 kB
+ℹ .nuxt/dist/client/_nuxt/quadrantDiagram-AXDQQJYC.BFlyQME5.js                   34.09 kB │ gzip:    10.02 kB
+ℹ .nuxt/dist/client/_nuxt/FileExplorerTabs.vue.CbRpaFCY.js                       34.11 kB │ gzip:    10.51 kB
+ℹ .nuxt/dist/client/_nuxt/layout.CPOsY01O.js                                     35.45 kB │ gzip:    12.76 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-IMKFNOWR.CaNFvZz4.js                             38.10 kB │ gzip:    12.50 kB
+ℹ .nuxt/dist/client/_nuxt/useRunStart.CO7bDOnV.js                                39.16 kB │ gzip:    12.06 kB
+ℹ .nuxt/dist/client/_nuxt/agent-orgs.DJERArwB.js                                 40.55 kB │ gzip:    10.31 kB
+ℹ .nuxt/dist/client/_nuxt/blockDiagram-I7D4REHJ.HOiXCiHy.js                      41.84 kB │ gzip:    13.63 kB
+ℹ .nuxt/dist/client/_nuxt/vennDiagram-4TSXK5OY.BcS6EH65.js                       42.04 kB │ gzip:    15.75 kB
+ℹ .nuxt/dist/client/_nuxt/integrations.BwFZW7PJ.js                               42.32 kB │ gzip:    10.44 kB
+ℹ .nuxt/dist/client/_nuxt/xychartDiagram-S5SC5T6Z.B6yYjaQm.js                    44.56 kB │ gzip:    12.55 kB
+ℹ .nuxt/dist/client/_nuxt/chunk-TICWLB2K.CkZiAqHv.js                             49.19 kB │ gzip:    15.75 kB
+ℹ .nuxt/dist/client/_nuxt/agent-teams.CUmn_aXJ.js                                52.16 kB │ gzip:    13.63 kB
+ℹ .nuxt/dist/client/_nuxt/agents.CgC9JHln.js                                     59.31 kB │ gzip:    15.33 kB
+ℹ .nuxt/dist/client/_nuxt/flowDiagram-HODETNUW.CzeF6gW2.js                       61.85 kB │ gzip:    19.89 kB
+ℹ .nuxt/dist/client/_nuxt/c4Diagram-7LVT6UL2.CYCPBNo4.js                         65.55 kB │ gzip:    18.84 kB
+ℹ .nuxt/dist/client/_nuxt/ganttDiagram-EL5Y4UJY.Cc_k5B1z.js                      69.77 kB │ gzip:    23.60 kB
+ℹ .nuxt/dist/client/_nuxt/ToolsManagementWorkspace.vue.DJa74XfK.js               70.03 kB │ gzip:    19.29 kB
+ℹ .nuxt/dist/client/_nuxt/cose-bilkent-JH36ORCC.pK5XrxpJ.js                      81.78 kB │ gzip:    22.53 kB
+ℹ .nuxt/dist/client/_nuxt/_id_.T2iFvOj4.js                                      115.08 kB │ gzip:    26.66 kB
+ℹ .nuxt/dist/client/_nuxt/memory.DyDkNksn.js                                    115.24 kB │ gzip:    30.30 kB
+ℹ .nuxt/dist/client/_nuxt/swimlanes-42K2YHIH.1x3myqdi.js                        115.87 kB │ gzip:    42.56 kB
+ℹ .nuxt/dist/client/_nuxt/sequenceDiagram-WJ2MYXX4.BFnQePMx.js                  117.04 kB │ gzip:    31.17 kB
+ℹ .nuxt/dist/client/_nuxt/MobileRemoteAccessShell.vue.DHt_hpCH.js               127.69 kB │ gzip:    36.37 kB
+ℹ .nuxt/dist/client/_nuxt/default.BoQ4mfso.js                                   139.03 kB │ gzip:    33.49 kB
+ℹ .nuxt/dist/client/_nuxt/architectureDiagram-5GKGNRK7.DNXTjsRB.js              151.91 kB │ gzip:    43.18 kB
+ℹ .nuxt/dist/client/_nuxt/nodes.BGeoJHut.js                                     197.75 kB │ gzip:    54.73 kB
+ℹ .nuxt/dist/client/_nuxt/SystemInstructionActivityItem.vue.C3Wck4yA.js         346.92 kB │ gzip:   102.70 kB
+ℹ .nuxt/dist/client/_nuxt/settings.Bakvm-lI.js                                  415.70 kB │ gzip:    95.20 kB
+ℹ .nuxt/dist/client/_nuxt/cytoscape.esm.BDkkwuE4.js                             443.17 kB │ gzip:   141.98 kB
+ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileContentVisible.oLbr09YY.js            526.24 kB │ gzip:   134.69 kB
+ℹ .nuxt/dist/client/_nuxt/cynefin-OW5HDTMX.ase9w8U6.js                          687.72 kB │ gzip:   151.77 kB
+ℹ .nuxt/dist/client/_nuxt/entry.DELMdb4Z.js                                   2,091.38 kB │ gzip:   568.02 kB
+ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileExplorer.lUK_1fay.js                3,452.04 kB │ gzip: 1,039.62 kB
+
+ WARN 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+ℹ ✓ built in 37.47s
+✔ Client built in 37492ms
+[Electron Module] Extending Vite config
+ℹ Building server...
+[Electron Module] Vite config resolved: { mode: 'production', base: '/', buildTarget: 'electron' }
+ℹ vite v7.3.7 building ssr environment for production...
+ℹ transforming...
+ℹ ✓ 1 modules transformed.
+ℹ rendering chunks...
+ℹ ✓ built in 13ms
+[Electron Module] Processing build manifest
+✔ Server built in 83ms
+[Electron Module] Build process completed
+[Electron Module] Running production build steps
+[Electron Module] Building entry: electron/main.ts
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 479 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/electron/main.js                            0.06 kB │ gzip:   0.08 kB
+dist/electron/main-BeNfxZTL.js                  14.49 kB │ gzip:   5.51 kB
+dist/electron/electronApplication-B2UeUayR.js  811.02 kB │ gzip: 214.10 kB
+✓ built in 2.50s
+[Electron Module] Building entry: electron/preload.ts
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 1 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/electron/preload.js  3.85 kB │ gzip: 1.04 kB
+✓ built in 11ms
+[Electron Module] Production build completed successfully
+[nitro] ℹ Initializing prerenderer
+[nitro] ℹ Prerendering 3 initial routes with crawler
+[nitro]   ├─ /200.html (30ms)
+[nitro]   ├─ /404.html (29ms)
+[nitro]   ├─ /index.html (30ms)
+[nitro] ℹ Prerendered 3 routes in 1.16 seconds
+[nitro] ✔ Generated public dist/renderer
+[nitro] ✔ You can preview this build using npx serve dist/renderer
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/renderer to any static hosting!
+
+> autobyteus@1.5.15-beta.6 transpile-electron /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> tsc -p electron/tsconfig.json
+
+Building with environment: production
+Using environment file: .env.production
+Resolved build flavor: personal
+Artifact base name: AutoByteus_personal
+Requested architecture: AUTO
+Updater publish config: [{"provider":"github","owner":"AutoByteus","repo":"autobyteus-workspace"}]
+Generating application icons...
+Generating 16x16 PNG icon...
+Generating 32x32 PNG icon...
+Generating 48x48 PNG icon...
+Generating 64x64 PNG icon...
+Generating 128x128 PNG icon...
+Generating 256x256 PNG icon...
+Generating 512x512 PNG icon...
+Generating 1024x1024 PNG icon...
+Generating Windows ICO icon...
+Generating macOS ICNS icon...
+Icon generation completed successfully
+Starting electron-builder...
+  • electron-builder  version=25.1.8 os=6.12.54-linuxkit
+  • @electron/rebuild already used by electron-builder, please consider to remove excess dependency from devDependencies
+
+To ensure your native dependencies are always matched electron version, simply add script `"postinstall": "electron-builder install-app-deps" to your `package.json`
+  • executing @electron/rebuild  electronVersion=42.11.16 arch=arm64 buildFromSource=false appDir=./
+  • installing native dependencies  arch=arm64
+  • completed installing native dependencies
+  • packaging       platform=linux arch=arm64 electron=42.11.16 appOutDir=electron-dist/linux-arm64-unpacked
+  • building        target=AppImage arch=arm64 file=electron-dist/AutoByteus_personal_linux-arm64-1.5.15-beta.6.AppImage
+  • application Linux category is set to default "Utility"  reason=linux.category is not set and cannot map from macOS docs=https://www.electron.build/linux
+Build completed: [
+  '/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.15-beta.6.AppImage'
+]
+BUILD_EXIT=0
+done rc=0

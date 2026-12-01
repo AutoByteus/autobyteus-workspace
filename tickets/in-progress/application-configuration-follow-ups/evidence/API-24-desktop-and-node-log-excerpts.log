@@ -1,0 +1,45 @@
+# excerpts of the Electron instance logs (desktop log logs/app.log, embedded node log)
+# commit: 578523e59c; Linux aarch64; Electron 42.11.16; 2026-12-01T23:14:39Z; cases API-20, API-24, API-24-failload (NA-8, CR-001)
+# page tokens in the files were searched for: 0 files hold one (see API-20-24-desktop-result.log logSearch). App ids are shortened to <app>.
+
+## 1. desktop log: Brief Studio's persisted console lines (the source= is the app frame's script URL)
+[2026-12-01T23:13:37.110Z] [INFO] [electron.renderer.console] [BriefStudio] refresh start applicationId=<app> (entryId=embedded-local, source=http://127.0.0.1:45525/rest/application-pages/<app>/[REDACTED]/assets/ui/app.js, line=2063)
+[2026-12-01T23:13:37.511Z] [INFO] [electron.renderer.console] [BriefStudio] notification received topic=brief.created (entryId=embedded-local, source=http://127.0.0.1:45525/rest/application-pages/<app>/[REDACTED]/assets/ui/app.js, line=2063)
+[2026-12-01T23:13:37.512Z] [INFO] [electron.renderer.console] [BriefStudio] refresh start applicationId=<app> (entryId=embedded-local, source=http://127.0.0.1:45525/rest/application-pages/<app>/[REDACTED]/assets/ui/app.js, line=2063)
+[2026-12-01T23:13:37.513Z] [INFO] [electron.renderer.console] [BriefStudio] refresh start applicationId=<app> (entryId=embedded-local, source=http://127.0.0.1:45525/rest/application-pages/<app>/[REDACTED]/assets/ui/app.js, line=2063)
+
+## 2. desktop log: the Studio host's own lines for a launch (ids only; origin=null is the page's origin as the host saw it)
+[2026-12-01T23:13:33.190Z] [INFO] [electron.renderer.console] [ApplicationSurface] committed launch descriptor applicationId=<app> iframeLaunchId=<app>::iframe-launch-1 (entryId=embedded-local, source=file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-
+[2026-12-01T23:13:33.234Z] [INFO] [electron.renderer.console] [ApplicationIframeHost] received ready event applicationId=<app> iframeLaunchId=<app>::iframe-launch-1 origin=null (entryId=embedded-local, source=file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/aut
+[2026-12-01T23:13:33.234Z] [INFO] [electron.renderer.console] [ApplicationSurface] accepted ready event applicationId=<app> iframeLaunchId=<app>::iframe-launch-1 origin=null (entryId=embedded-local, source=file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autoby
+[2026-12-01T23:13:33.234Z] [INFO] [electron.renderer.console] [ApplicationIframeHost] posted bootstrap payload applicationId=<app> iframeLaunchId=<app>::iframe-launch-1 (entryId=embedded-local, source=file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-
+[2026-12-01T23:13:33.239Z] [INFO] [electron.renderer.console] [ApplicationIframeHost] iframe loaded applicationId=<app> iframeLaunchId=<app>::iframe-launch-1 (entryId=embedded-local, source=file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electro
+
+## 3. node log (embedded server stderr in the desktop log): the node's own refusals of the page's Studio calls, with origin null
+[2026-12-01T23:13:33.256Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null
+[2026-12-01T23:13:33.258Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/<app>/configuration from 127.0.0.1 origin null
+[2026-12-01T23:13:33.260Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/<app>/configuration from 127.0.0.1 origin null
+[2026-12-01T23:13:33.262Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/node-access/owner-credentials from 127.0.0.1 origin null
+[2026-12-01T23:13:33.264Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/<app>/backend/queries/readConfiguration from 127.0.0.1 origin null
+[2026-12-01T23:13:33.265Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /ws/projects from 127.0.0.1 origin null
+[2026-12-01T23:13:34.130Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null
+[2026-12-01T23:13:34.133Z] [ERROR] [electron.embedded-server.stderr] Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/<app>/configuration from 127.0.0.1 origin null
+
+## 4. node log: refusals under an application page path name the page path with the token redacted
+[2026-12-01T23:13:33.269Z] [ERROR] [electron.embedded-server.stderr] Node request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/x/[REDACTED]/backend/queries/readConfiguration from 127.0.0.1
+[2026-12-01T23:13:33.274Z] [ERROR] [electron.embedded-server.stderr] Node request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/<app>/[REDACTED]/backend/queries/readConfiguration from 127.0.0.1
+[2026-12-01T23:13:34.151Z] [ERROR] [electron.embedded-server.stderr] Node request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/<app>/[REDACTED]/backend/queries/readConfiguration from 127.0.0.1
+[2026-12-01T23:13:34.157Z] [ERROR] [electron.embedded-server.stderr] Node request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/<app>/[REDACTED]/backend/queries/readConfiguration from 127.0.0.1
+
+## 5. desktop log: a failed load of a frame on an application page path (CR-001 second site; the made-up token is not in the line)
+  errorDescription: 'ERR_CONNECTION_REFUSED',
+  validatedURL: 'http://127.0.0.1:41469/rest/application-pages/some-app/[REDACTED]/assets/ui/index.html',
+  startUrl: 'file:///home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/app.asar/dist/renderer/index.html'
+}
+[2026-12-01T23:13:58.819Z] [INFO] [electron] ServerStatusManager: Checking server health
+
+## 6. any 43-character segment after /application-pages/<app>/ that is not [REDACTED], in the *.log files of the data root (count)
+0
+
+## 7. Electron's own stderr, captured by the launcher (not a file the app keeps): the induced failed load names its URL
+905:(node:25764) electron: Failed to load URL: http://127.0.0.1:41469/rest/application-pages/some-app/<made-up token>/assets/ui/index.html with error: ERR_CONNECTION_REFUSED
