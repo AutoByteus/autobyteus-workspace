@@ -1,0 +1,5 @@
+ ✓ utils/highlighting/__tests__/languageDetector.spec.ts (38 tests) 2865ms
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Start at  08:15:01
+   Duration  3.71s (transform 1.97s, setup 97ms, collect 84ms, tests 2.86s, environment 392ms, prepare 73ms)

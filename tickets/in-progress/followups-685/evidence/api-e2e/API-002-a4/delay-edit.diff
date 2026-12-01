@@ -1,0 +1,3 @@
+325a326,327
+>     // API/E2E 685 (677's reproduction, a copy outside the worktree): the CALL_TOOL answer 600 ms after the call returns.
+>     if (call && /PRS-01-REPLY-ON-ANTIGRAVITY|PRS-02-REPLY-AFTER-USER-SWITCH/.test(content)) await new Promise((resolve) => setTimeout(resolve, 600));

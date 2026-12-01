@@ -34,11 +34,17 @@ const UNCHANGED: ReadonlyArray<[path: string, monaco: string]> = [
 type MonacoApi = typeof import('monaco-editor/esm/vs/editor/editor.api.js');
 let monaco: MonacoApi;
 
+/**
+ * The cold import of Monaco's editor API is load-bound, not a hang: 654 measured about 10 s at load ~100, past the
+ * default 10 s hook timeout (654 FU-008, autobyteus-685 A-1). This hook alone gets room for it; no global change.
+ */
+const MONACO_COLD_IMPORT_TIMEOUT_MS = 120_000;
+
 beforeAll(async () => {
   // Monaco's theme service reads the OS colour scheme; jsdom has no matchMedia.
   window.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as never;
   monaco = await import('monaco-editor/esm/vs/editor/editor.api.js');
-});
+}, MONACO_COLD_IMPORT_TIMEOUT_MS);
 
 /** The distinct token kinds Monaco's own grammar for `language` gives `sample`, whitespace left out. */
 const monacoTokenKinds = async (language: string, sample: string): Promise<Set<string>> => {

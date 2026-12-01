@@ -1,0 +1,14 @@
+# IMP-A1-02 A-1 green: the changed spec (MONACO_COLD_IMPORT_TIMEOUT_MS = 120 s on the one beforeAll), under the same induced load
+
+## load before: { 290.26 190.11 103.10 }
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Duration  55.48s (transform 27.39s, setup 1.44s, collect 1.22s, tests 45.64s, environment 4.57s, prepare 581ms)
+## load after: { 378.38 242.72 131.48 }
+
+# without burners (the machine was still busy with other sessions: load ~128)
+## load before: { 137.66 197.76 125.32 }
+ Test Files  1 passed (1)
+      Tests  38 passed (38)
+   Duration  4.16s (transform 2.19s, setup 102ms, collect 78ms, tests 3.33s, environment 324ms, prepare 89ms)
+## load after: { 128.32 194.82 124.71 }
