@@ -8,6 +8,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, Round A) | N/A | Fail (Local Fix, implementation) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002 Local Fix) | Fail | Pass | CR-001, CR-002 (resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 1 (API-REV-001) | N/A (first test review) | Pass | None |
 
 ## Revision Entries
 
@@ -65,3 +66,28 @@ None.
 - Material score or classification changes: decision Fail → Pass; average 9.33 → 9.50; Medium / High unchanged.
 - Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: the Electron escalation triggers and AC-001…AC-007 with the maintained apps as built, the AC-006 devkit run, and the whole `test:integration` suite are API/E2E's.
+
+### CRR-003 — Proportional test-code review after API/E2E: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Post-API/E2E Test-Code Review, round 1
+- Review scope: `N/A` (test review of `application-page-isolation.e2e.test.ts`, `application-page-isolation-probe.mjs`, the `autobyteus-web/package.json` script and the `TESTING.md` rules, added in `5246d7c53a`)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-001), cases API-10a…h, API-10m1/m2, API-11
+- Relevant solution revision IDs: SR-001, SR-002
+- Relevant architecture-review revision IDs: ARCH-REV-001
+- Relevant implementation revision IDs: IR-001, IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A for test review (source review CRR-002 Pass remains authoritative for product code `8bc8a19c1f`)
+- Current authoritative result: Pass
+- What changed in the review result and why: all nine proportional checks pass. The tests reproduce the request shape that the real desktop run confirmed, assert status, code, CORS grant and unchanged state, and are mutation-proven. Four non-blocking notes: loose removal assertions, a 1.5 s frame window, a plan narrowing not recorded as a deviation, and an Xvnc recipe placed in TESTING.md.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None (Medium / High unchanged).
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: FU-001…FU-003 for the Solution Designer. Only Linux arm64 Electron was run. AC-006 as literally worded depends on FU-002.
