@@ -1,0 +1,129 @@
+# pnpm -C autobyteus-web test:e2e:application-page-isolation -- --output-dir=<new folder>  (case API-11)
+# commit: 578523e59c + the new probe; Linux aarch64, Node v22.23.5, Chromium /usr/bin/chromium (headless, --no-sandbox as the repository probes do), root; 2026-12-01T23:05:33Z
+# result.json of the probe (page token redacted by shape; the owner credential is not in it)
+
+{
+  "startedAt": "2026-12-01T22:58:10.903Z",
+  "result": "Pass",
+  "platform": "linux-arm64",
+  "node": "v22.23.5",
+  "browserExecutable": "/usr/bin/chromium",
+  "cases": {
+    "descriptor": {
+      "pagePathShape": "/application-pages/<app>/<token>",
+      "tokenLength": 43
+    },
+    "a": {
+      "sandbox": "allow-scripts allow-forms allow-modals",
+      "allow": "clipboard-write",
+      "srcIsPagePath": true,
+      "origin": "null"
+    },
+    "b": {
+      "query": {
+        "label": "query",
+        "ok": true,
+        "value": {
+          "values": {
+            "greeting": "hello",
+            "draftTone": "friendly",
+            "platforms": [
+              "reddit"
+            ],
+            "maxLeads": 10,
+            "verbose": false
+          },
+          "secrets": {
+            "apiKey": "NOT_SET"
+          }
+        }
+      },
+      "notifications": "opened"
+    },
+    "c": {
+      "graphql": {
+        "label": "graphql",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "studioRest": {
+        "label": "studioRest",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "ownerAction": {
+        "label": "ownerAction",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "otherPage": {
+        "label": "otherPage",
+        "ok": true,
+        "value": 404
+      },
+      "studioSocket": "refused",
+      "localStorage": {
+        "label": "localStorage",
+        "ok": false,
+        "error": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+      },
+      "parentDom": {
+        "label": "parentDom",
+        "ok": false,
+        "error": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+      },
+      "directToNode": {
+        "graphql": 403,
+        "studioRest": 403,
+        "ownerAction": 403,
+        "descriptor": 403
+      }
+    },
+    "e": {
+      "origin": "null",
+      "storage": "SecurityError",
+      "graphql": "Failed to fetch"
+    },
+    "f": {
+      "afterReload": {
+        "origin": "null",
+        "query": true,
+        "notifications": "opened"
+      },
+      "afterRemoval": {
+        "pageQueryOk": false,
+        "descriptorStatus": 404
+      }
+    },
+    "d": {
+      "consoleLines": 39,
+      "consoleLinesWithToken": 0,
+      "backendLogLinesWithToken": 0
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "Access to fetch at 'http://127.0.0.1:40235/graphql' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'http://127.0.0.1:40235/rest/applications/<app>/configuration' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'http://127.0.0.1:40235/rest/node-access' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "WebSocket connection to 'ws://127.0.0.1:40235/ws/projects' failed: Error during WebSocket handshake: Unexpected response code: 403",
+    "Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:33949/_nuxt/stores/runtimeAvailabilityStore.ts:94:30",
+    "Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:33949/_nuxt/stores/runtimeAvailabilityStore.ts:94:30",
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "Access to fetch at 'http://127.0.0.1:40235/graphql' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'http://127.0.0.1:40235/rest/applications/<app>/configuration' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'http://127.0.0.1:40235/rest/node-access' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "WebSocket connection to 'ws://127.0.0.1:40235/ws/projects' failed: Error during WebSocket handshake: Unexpected response code: 403",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "error": null,
+  "finishedAt": "2026-12-01T22:58:39.587Z"
+}

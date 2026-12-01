@@ -382,7 +382,6 @@ export class FileApplicationBundleProvider {
       name: record.bundle.name,
       description: record.bundle.description,
       iconAssetPath: null,
-      entryHtmlAssetPath: "",
       bundleResources: [
         ...record.bundle.localAgentIds.map((localId) => ({
           kind: "AGENT" as const,

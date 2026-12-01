@@ -17,7 +17,6 @@ const createBundle = (applicationRootPath: string, migrationsDirPath: string | n
   name: "Ticketing App",
   description: "Ticketing application",
   iconAssetPath: null,
-  entryHtmlAssetPath: "/application-bundles/ticketing-app/assets/ui/index.html",
   runtimeTarget: {
     kind: "AGENT_TEAM",
     localId: "ticket-team",

@@ -80,7 +80,8 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
     const ensured = await rest("POST", `/applications/${id}/backend/ensure-ready`);
     expect(ensured.status, `${label}: ensure-ready ${brief(ensured.body)}`).toBe(200);
     expect(ensured.body.state).toBe("ready");
-    const created = await rest("POST", `/applications/${id}/backend/graphql`, { requestContext: { applicationId },
+    const { pagePath } = (await rest("GET", `/applications/${id}/page`)).body as { pagePath: string };
+    const created = await rest("POST", `${pagePath}/backend/graphql`, { requestContext: { applicationId },
       request: { query: `mutation($input: CreateBriefInput!) { createBrief(input: $input) { briefId } }`, variables: { input: { title: `Brief ${label}` } } } });
     expect(created.status, `${label}: createBrief ${brief(created.body)}`).toBe(200);
     expect(created.body.result.errors, `${label}: createBrief ${brief(created.body)}`).toBeUndefined();
@@ -89,8 +90,10 @@ describe("Application reload and repair (real studio server, Brief Studio, scrip
 
   const status = async (applicationId: string) =>
     (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/backend/status`)).body as { state: string; lastFailure: string | null };
-  const appGraphql = (applicationId: string, query: string, variables: Record<string, unknown>) =>
-    rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/graphql`, { requestContext: { applicationId }, request: { query, variables } });
+  const appGraphql = async (applicationId: string, query: string, variables: Record<string, unknown>) => {
+    const { pagePath } = (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`)).body as { pagePath: string };
+    return rest("POST", `${pagePath}/backend/graphql`, { requestContext: { applicationId }, request: { query, variables } });
+  };
   /** Processes this test's server spawned (it runs in this process), optionally only those whose command has `needle`. */
   const childPids = (needle = ""): number[] => execFileSync("ps", ["-A", "-o", "pid=,ppid=,command="], { encoding: "utf8" }).split("\n")
     .map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter((m): m is RegExpMatchArray => Boolean(m))

@@ -328,6 +328,29 @@ Limits, so that you can rely on them correctly:
   application's other platform state. After a re-import the secrets read `Not set`.
 - Standalone hosts have no setup page yet: there the backend sees the declared defaults and every secret `Not set`.
 
+## Application page isolation
+
+Since autobyteus-39 an application's page runs isolated from the node it is installed on:
+
+- **Opaque origin.** Studio loads the page in an iframe with `sandbox="allow-scripts allow-forms allow-modals"`
+  (and `allow="clipboard-write"`), and the node serves every page file, every response of the application's own backend
+  routes, and the icon with `Content-Security-Policy: sandbox allow-scripts allow-forms allow-modals`. So the page runs
+  with origin `null` also when its URL is opened any other way. Scripts, form submit handlers, `alert`/`confirm`/`prompt`
+  and copying to the clipboard on a user action work; popups, top-level navigation and `allow-same-origin` are not granted.
+- **No browser storage or cookies.** `localStorage`, `sessionStorage`, IndexedDB and `document.cookie` are unavailable in
+  an opaque origin (they throw). Keep state in the application backend (its storage) and read it through the transport.
+- **No access to node APIs.** The node refuses the page's requests (`Origin: null`) everywhere except the page's own
+  sanctioned endpoints, and those check an unguessable token in the page path. A page cannot call node GraphQL, Studio
+  REST or WebSocket routes, owner actions, or another application's backend.
+- **Traffic only through the SDK's transport.** The bootstrap `transport` URLs (`backendBaseUrl` and the three WebSocket
+  bases) are the page's only node endpoints. They live under the application's page path
+  `/application-pages/<applicationId>/<pageToken>`, which changes when the node restarts; never build or store them
+  yourself. Relative URLs of the page's own files (`./app.js`, `./styles.css`) keep working.
+- **HTML the application renders itself acts as its page.** HTML your backend routes return and `srcdoc` frames your page
+  creates inherit the page's URL, and with it its access. Treat untrusted HTML you show as you would in any web page.
+
+Already-built applications need no change: the wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged.
+
 ## Runtime skill access
 
 Application-authored run launches use the same configured-skill boundary as the

@@ -58,7 +58,7 @@ request before any handler runs.
 | Order | Check | Question | Refusal |
 | --- | --- | --- | --- |
 | 1 | Host rule | Is the request addressed to one of this node's names? | 403 `REMOTE_ACCESS_HOST_REFUSED` |
-| 2 | Origin rule | If a browser sent it, is the page's origin allowed? | 403 `REMOTE_ACCESS_ORIGIN_REFUSED` |
+| 2 | Origin rule | If a browser sent it, is the page's origin allowed? `Origin: null` is allowed only on an application page route ([Application pages](#application-pages)) | 403 `REMOTE_ACCESS_ORIGIN_REFUSED` |
 | 3 | Network admission | Did the connection arrive from an accepted network? | 403 `NODE_NETWORK_REFUSED` |
 | 4 | Credential | Does it carry a valid credential, and of which client? | 401 `NODE_CREDENTIAL_REQUIRED` / `NODE_CREDENTIAL_INVALID`; phone-specific 403 codes as before |
 | 5 | Route permission | May this kind of client use this endpoint? | 403 `NODE_ROUTE_NOT_PERMITTED`; a phone on another WebSocket: `PHONE_ACCESS_ROUTE_REFUSED` |
@@ -66,6 +66,31 @@ request before any handler runs.
 The gate decides every request, WebSocket upgrades included. A refused upgrade is answered with its HTTP status and never upgraded, except on the node's gated `/ws/*` routes, where it is accepted and closed with 4401 (credential) or 4403 (the others) before any handler runs, so the client can tell the reason. The
 MCP gateway (`/mcp/gateway`) is a tool endpoint with its own token; it applies
 checks 1–3 the same way and its token as check 4 (NA-12).
+
+### Application pages
+
+An installed application's page runs in an opaque origin (autobyteus-39): Studio loads it in an iframe with
+`sandbox="allow-scripts allow-forms allow-modals"`, and the node sends `Content-Security-Policy: sandbox allow-scripts
+allow-forms allow-modals` with everything it serves for a page (its assets, its backend route responses, and the icon
+route). So its requests carry `Origin: null`, and the desktop still attaches the owner credential to them.
+
+- **Application page path:** `/application-pages/<applicationId>/<pageToken>`. The page's assets
+  (`/rest/application-pages/…/assets/*`), its backend gateway routes (`…/backend/{queries,commands,graphql,routes/*}`) and
+  its three WebSockets (`/ws/application-pages/…/backend/notifications`, `…/backend/routes/*`, `…/agent-communication/*`)
+  live only there. Studio gets the path from `GET /rest/applications/:applicationId/page` (`{ pagePath, entryAssetPath }`)
+  and builds the iframe src and the bootstrap transport from it.
+- **Application page token:** `base64url(HMAC-SHA256(processSecret, applicationId))`, 43 characters; the secret is made at
+  process start and never stored or logged, so a restart makes new tokens (`ApplicationPageTokens`). It is not a credential:
+  the owner credential is still required (NA-1). It tells the application's own page from every other `null`-origin
+  content (previewed HTML files, extension pages, another application's page), which cannot know it.
+- **The rule:** the origin hook and the CORS grant make one decision (`node-access-plugin.ts` with
+  `application-page-origin.ts`): `Origin: null` is admitted only when the request matched an application page route pattern,
+  or, for `OPTIONS`, when its path is under `/rest/application-pages/` or `/ws/application-pages/` (a preflight is answered
+  before a specific route runs, and never runs a handler). Every page route then checks the token in its own hook: a wrong
+  token is 404 `APPLICATION_PAGE_NOT_FOUND` before any handler runs, and a WebSocket is not upgraded. An upgrade the gate
+  already refused keeps the gate's close code.
+- **Left as accepted:** the page can still cause no-cors GET loads or navigations to node URLs, which carry the owner
+  credential and no Origin. It cannot read the answers, as with a previewed HTML file (NAS-17).
 
 ## 3. Rules
 
@@ -111,7 +136,7 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-15 | A web page in a browser on this computer | Whatever the browser sends | Any | 403 `REMOTE_ACCESS_ORIGIN_REFUSED` (Origin rule) |
 | NAS-16 | A page in the in-app browser or an agent's browser | None (no credential is attached there) | A node URL | 401 |
 | NAS-17 | HTML file previewed in the app window | Its scripts run in an opaque origin (`sendUserFile`) | A request to the node | 403 `REMOTE_ACCESS_ORIGIN_REFUSED` |
-| NAS-18 | Installed application in the app window | Owner (attached by the app) | Its backend and node APIs | Works, with owner authority (narrowed in slice 2) |
+| NAS-18 | Installed application's page in the app window (opaque origin, `Origin: null`) | Owner (attached by the app) | Its own page path: assets, backend routes, its three WebSockets | Works; Studio gets the page path from `GET /rest/applications/:id/page` (autobyteus-39) |
 | NAS-19 | Two nodes the desktop owns | Owner credentials on both | "Pair" | One action pairs both; each holds the other's public node key |
 | NAS-20 | Paired peer | Signature with its node key | Delegation, messages, run observation | Works in both directions |
 | NAS-21 | Anyone claiming a peer's node ID | No or wrong signature | `/rest/remote/*` | 401 |
@@ -149,6 +174,10 @@ name the scenario ID. "Owner" is the user on his desktop app.
 | NAS-53 | Anyone claiming a paired peer's node ID with another node key | Its own node key, with or without a grant | `POST /rest/remote/pair` | 409 `PEER_KEY_CONFLICT` ("Unpair it first"); no pending request, the peer's key unchanged; a grant also works only for the node it names (`forNodeId`), otherwise 403 `PAIRING_GRANT_INVALID` (CR-001) |
 | NAS-54 | The node's owner (the desktop's proxy), a phone, or no credential (autobyteus-661) | Owner credential | `GET /rest/private-network/relay` | The owner gets the network relay's port and its per-start credential (`no-store`); a phone 403, no credential 401; without Private Network 409 `PRIVATE_NETWORK_NOT_SET_UP`; an extension that cannot answer 502 with its reason |
 | NAS-55 | The node's owner, a phone, or no credential (autobyteus-661) | Owner credential | `GET /rest/node-access/access-codes/address`, `POST /rest/node-access/access-codes` | The owner gets where a code would point (`null` hides Create access code) and a new access code; 409 `NODE_NO_REACHABLE_ADDRESS` when no other computer could reach this node; a phone 403, no credential 401 |
+| NAS-56 | Installed application's page | Owner (attached), `Origin: null`, its own page token | Its assets, `…/backend/{queries,commands,graphql,routes/*}`, CORS preflights, its notifications, backend-route and agent-communication WebSockets | Works; CORS grants `null` on page paths only |
+| NAS-57 | Installed application's page | Owner (attached), `Origin: null` | `/graphql`, any other REST route (Studio, owner actions), any other WebSocket, an unmatched path under `/rest/application-pages/` | 403 `REMOTE_ACCESS_ORIGIN_REFUSED`, no handler runs, no CORS grant |
+| NAS-58 | Application A's page | Owner (attached), `Origin: null`, A's token | Application B's page path | 404 `APPLICATION_PAGE_NOT_FOUND` (the token is not B's), no handler runs, no WebSocket upgrade |
+| NAS-59 | HTML file previewed in the app window, or an extension page | Owner (attached), `Origin: null`, no page token | An application's page path with a guessed token | 404 `APPLICATION_PAGE_NOT_FOUND`, no handler, no upgrade; elsewhere 403 as NAS-17 |
 
 Out of the model: protection against software already running as the user on
 the same computer (it can read the user's files directly), and what each
@@ -164,12 +193,13 @@ Status as of autobyteus-437 slice 1 (implementation). Update this table when a c
 | NA-3 | **Holds** (slice 1) | Network admission on the client address (`src/node-access/services/network-admission.ts`), with `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS`. |
 | NA-4 | **Holds** for Docker nodes made or recreated by the launcher (slice 1) | The launcher publishes on `127.0.0.1` and the host's Tailscale address, or every address with `--allow-local-network` (config hash `v10`). A node created by an older launcher keeps its publishing until `access-code`, `start` or `upgrade` recreates it (NAS-34). |
 | NA-5 | **Holds** (slice 1; access codes autobyteus-661) | Launch credential (`AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL`, taken by `src/node-access/launch-credential-intake.ts`); access codes (`src/node-access/domain/access-code.ts`, `AccessCodeService`) from the local control socket (`dist/node-access-cli.js access-code`, `autobyteus-docker access-code`) and from an owner desktop (`POST /rest/node-access/access-codes`). |
-| NA-8 | **Holds** (slice 1) | Phone, owner and memory sync credentials are kept hashed; refusal lines carry codes only; an application backend never receives the node credential. The phone apps' media player gets the phone credential per playback, in memory, as a header to the node's origin only (autobyteus-574, autobyteus-642: Android `media/NativeMediaPlayback.kt`, `NodeMediaHttp.kt`; iOS `NodeMediaPlayRequest.swift`, `NodeMediaHTTP.swift`; their tests). |
+| NA-8 | **Holds** (slice 1) | Phone, owner and memory sync credentials are kept hashed; refusal lines carry codes only; an application backend never receives the node credential. An application page token (NAS-56) is not a credential, but it is kept out of logs the same way: refusal and access log lines redact it, Studio logs an application page's application and launch IDs, never its URL, and the desktop log redacts it from the console lines and load failures it records (`electron/rendererConsoleDiagnostics.ts`) (autobyteus-39). The phone apps' media player gets the phone credential per playback, in memory, as a header to the node's origin only (autobyteus-574, autobyteus-642: Android `media/NativeMediaPlayback.kt`, `NodeMediaHttp.kt`; iOS `NodeMediaPlayRequest.swift`, `NodeMediaHTTP.swift`; their tests). |
 | NA-9 | **Holds** (autobyteus-661) | Peers pair with a grant or by Accept (`src/remote-collaboration/pairing/peer-pairing.ts`); requests are signed with the node key (`channel/peer-request-signer.ts`) and checked by `channel/node-key-peer-verifier.ts`. Pairs from before node keys show "Pair again" (migration `20261201_peers_to_node_keys`). The private-network machine check takes the caller from the private-network listener (its own build slice). |
 | NA-10 | **Holds** (slice 1) | Setup codes 30 min, pairing grants 10 min, phone pairing codes as before; all single use; a wrong, expired or used code is refused 401 (a grant 403). |
 | NA-11 | **Holds** (slice 1) | Owner credential, phone, peer and memory sync revocations close open sockets at once (`open-socket-registry.ts`). |
 | NA-12 | **Holds** (slice 1) | The MCP gateway needs admission and its token (`src/mcp-gateway/mcp-gateway-token-service.ts`). |
 | NA-15 | **Holds** (slice 1) | The node takes the launch credential out of its environment before anything spawns. |
+| Application pages (NAS-18, NAS-56…NAS-59) | **Holds** (autobyteus-39) | `src/api/security/application-page-origin.ts` (the rule), `src/api/rest/application-pages.ts` and `src/api/websocket/application-pages.ts` (the page routes and their token hook), `src/application-platform/page-access/application-page-tokens.ts`. Page tokens are redacted from refusal and access log lines (`redact-sensitive-url.ts`). Verified by `tests/unit/api/rest/application-pages.test.ts`. |
 | Node files (NAS-39, NAS-40) | **Holds** (autobyteus-436) | `GET /rest/node-files/content?path=<absolute>`: an explicit owner-and-phone row; `src/node-files/node-file-reader.ts` serves one regular file by its real path, read-only, through `sendUserFile`, and never logs the path. Verified by `tests/e2e/node-files/node-files.e2e.test.ts`. |
 | Phone limits inside reachable endpoints (folders, `createWorkspace`, settings, terminal), credential expiry, application-scoped credentials | **Later** (slice 2, autobyteus-441) | autobyteus-436 chose no folder limit: a phone reads any node file read-only (NAS-39). "Any file" includes the node's own data folder (peer secrets, the MCP gateway token; owner and phone credentials are stored only as hashes), as it already did through workspaces. 441 decides whether a phone credential gets folder limits, and at least whether the node's data folder is excluded. |
 

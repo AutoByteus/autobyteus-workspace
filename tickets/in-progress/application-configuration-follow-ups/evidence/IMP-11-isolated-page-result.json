@@ -1,0 +1,89 @@
+{
+  "startedAt": "2026-12-01T20:29:00.283Z",
+  "result": "Pass",
+  "cases": {
+    "descriptor": {
+      "pagePathShape": "/application-pages/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d70253246696d702d31312d69736f6c617465642d706167652d6d61704d55422532467061636b616765__636f6e66696775726174696f6e2d70726f6265/<token>",
+      "tokenLength": 43
+    },
+    "a": {
+      "sandbox": "allow-scripts allow-forms allow-modals",
+      "allow": "clipboard-write",
+      "srcIsPagePath": true,
+      "origin": "null"
+    },
+    "b": {
+      "query": {
+        "label": "query",
+        "ok": true,
+        "value": {
+          "values": {
+            "greeting": "hello",
+            "draftTone": "friendly",
+            "platforms": [
+              "reddit"
+            ],
+            "maxLeads": 10,
+            "verbose": false
+          },
+          "secrets": {
+            "apiKey": "NOT_SET"
+          }
+        }
+      },
+      "notifications": "opened"
+    },
+    "c": {
+      "graphql": {
+        "label": "graphql",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "studioRest": {
+        "label": "studioRest",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "ownerAction": {
+        "label": "ownerAction",
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "otherPage": {
+        "label": "otherPage",
+        "ok": true,
+        "value": 404
+      },
+      "studioSocket": "refused",
+      "localStorage": {
+        "label": "localStorage",
+        "ok": false,
+        "error": "Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag."
+      },
+      "parentDom": {
+        "label": "parentDom",
+        "ok": false,
+        "error": "Failed to read a named property 'document' from 'Window': Blocked a frame with origin \"null\" from accessing a cross-origin frame."
+      },
+      "directGraphqlStatus": 403
+    },
+    "d": {
+      "consoleLines": 18,
+      "consoleLinesWithToken": 0,
+      "backendLogLinesWithToken": 0
+    }
+  },
+  "browserErrors": [
+    "pageerror: Failed to read the 'localStorage' property from 'Window': The document is sandboxed and lacks the 'allow-same-origin' flag.",
+    "Access to fetch at 'http://127.0.0.1:33421/graphql' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'http://127.0.0.1:33421/rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d70253246696d702d31312d69736f6c617465642d706167652d6d61704d55422532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Access to fetch at 'http://127.0.0.1:33421/rest/node-access' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "WebSocket connection to 'ws://127.0.0.1:33421/ws/projects' failed: Error during WebSocket handshake: Unexpected response code: 403"
+  ],
+  "error": null,
+  "finishedAt": "2026-12-01T20:29:42.161Z"
+}

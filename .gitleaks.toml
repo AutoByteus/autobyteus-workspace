@@ -124,6 +124,18 @@ regexes = [
   '''^ENABLE_SKILL_IMPROVEMENT=true$''',
 ]
 
+# application-configuration-follow-ups (autobyteus-39): the sample nonce of RFC 6455 (section 1.3) as the
+# `'sec-websocket-key'` header of a hand-built WebSocket upgrade request in a ticket-owned probe. It is the public example
+# value of the WebSocket specification, sent in the clear in every handshake, not a credential; checked by value and
+# context (the request's credential is a variable). Only that exact value, and only for the generic rule.
+[[allowlists]]
+description = "RFC 6455 sample handshake nonce (generic rule only)"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = [
+  '''^dGhlIHNhbXBsZSBub25jZQ={0,2}$''',
+]
+
 # --- Allowlists for every rule ------------------------------------------------
 
 # Obvious test values used by fixtures and canary scans.

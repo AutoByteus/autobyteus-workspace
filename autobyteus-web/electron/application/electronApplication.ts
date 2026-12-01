@@ -18,7 +18,7 @@ import type {
 } from '../nodeRegistryTypes'
 import { EMBEDDED_ENTRY_ID, isNodeId } from '../nodeRegistryTypes'
 import { logger } from '../logger'
-import { attachRendererConsoleDiagnostics } from '../rendererConsoleDiagnostics'
+import { attachRendererConsoleDiagnostics, attachRendererLoadFailureDiagnostics } from '../rendererConsoleDiagnostics'
 import {
   ensureEmbeddedNode,
   getEntryById,
@@ -174,18 +174,7 @@ export class ElectronApplication {
       window.send('server-status', this.serverStatusManager.getStatus())
       window.send('node-registry-updated', this.nodeRegistrySnapshot)
     })
-    window.browserWindow.webContents.on(
-      'did-fail-load',
-      (_event, errorCode, errorDescription, validatedURL) => {
-        logger.error('Page failed to load:', {
-          entryId,
-          errorCode,
-          errorDescription,
-          validatedURL,
-          startUrl,
-        })
-      },
-    )
+    attachRendererLoadFailureDiagnostics(window.browserWindow.webContents, { logger, entryId, startUrl })
     window.browserWindow.on('closed', () => {
       this.browserRuntime?.unregisterShell(window.shellId)
       this.shellWindowRegistry.unregister(window.shellId)

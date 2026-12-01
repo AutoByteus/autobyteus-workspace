@@ -60,7 +60,6 @@ const buildCatalogQueryRecord = (
   name,
   description: `${name} description`,
   iconAssetPath: null,
-  entryHtmlAssetPath: `/application-bundles/${id}/assets/ui/index.html`,
   executionResourceSlots: [
     {
       slotKey: `${id}-team`,
@@ -143,7 +142,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: 'App 1 description',
         iconAssetPath: null,
-        entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
         executionResourceSlots: [],
       },
     ]
@@ -179,7 +177,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: 'App 1 description',
         iconAssetPath: null,
-        entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
         executionResourceSlots: [],
       },
     ]
@@ -215,7 +212,6 @@ describe('applicationStore', () => {
       name: 'App 1',
       description: null,
       iconAssetPath: null,
-      entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
       executionResourceSlots: [],
     }]
     store.applicationDetails = {
@@ -224,7 +220,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: null,
         iconAssetPath: null,
-        entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
         executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',
@@ -256,7 +251,6 @@ describe('applicationStore', () => {
       name: 'App 1',
       description: null,
       iconAssetPath: null,
-      entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
       executionResourceSlots: [],
     }]
     store.applicationDetails = {
@@ -265,7 +259,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: null,
         iconAssetPath: null,
-        entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
         executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',
@@ -297,7 +290,6 @@ describe('applicationStore', () => {
       name: 'App 1',
       description: null,
       iconAssetPath: null,
-      entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
       executionResourceSlots: [],
     }]
     store.applicationDetails = {
@@ -306,7 +298,6 @@ describe('applicationStore', () => {
         name: 'App 1',
         description: null,
         iconAssetPath: null,
-        entryHtmlAssetPath: '/application-bundles/app-1/assets/ui/index.html',
         executionResourceSlots: [],
         technicalDetails: {
           localApplicationId: 'app-1',

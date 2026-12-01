@@ -1,0 +1,16 @@
+# env -i PATH=$PATH HOME=<temp> TMPDIR pnpm exec vitest run tests/e2e/applications/application-page-isolation.e2e.test.ts --no-watch (autobyteus-server-ts)
+# commit: 578523e59c + the new test file; Linux aarch64, Node v22.23.5, root, clean env; 2026-12-01T22:52:10Z; case API-10
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+ ✓ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests) 13767ms
+     ✓ API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side)  3156ms
+     ✓ API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007)  4765ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  22:50:59
+   Duration  14.65s (transform 124ms, setup 103ms, import 89ms, tests 13.77s, environment 0ms)

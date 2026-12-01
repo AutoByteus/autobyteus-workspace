@@ -57,8 +57,10 @@ describe("Agent Runtimes running-agent count and Application launch readiness (r
     return { status: response.status, body: text ? JSON.parse(text) : null };
   };
   /** Brief Studio's own GraphQL, through the host's application backend route (as its UI calls it). */
-  const appGraphql = (query: string, variables: Record<string, unknown>) =>
-    rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/graphql`, { requestContext: { applicationId }, request: { query, variables } });
+  const appGraphql = async (query: string, variables: Record<string, unknown>) => {
+    const { pagePath } = (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`)).body as { pagePath: string };
+    return rest("POST", `${pagePath}/backend/graphql`, { requestContext: { applicationId }, request: { query, variables } });
+  };
   const row = async (kind: string): Promise<AgentRuntimeRow> => (await client.rows())[kind]!;
 
   beforeAll(async () => {

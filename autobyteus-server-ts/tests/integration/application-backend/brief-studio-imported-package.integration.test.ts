@@ -44,9 +44,10 @@ import { ApplicationExecutionEventJournalStore } from "../../../src/application-
 import { ApplicationRunBindingStore } from "../../../src/application-orchestration/stores/application-run-binding-store.js";
 import { ApplicationRunLookupStore } from "../../../src/application-orchestration/stores/application-run-lookup-store.js";
 import { SERVER_ROUTE_PARAM_MAX_LENGTH } from "../../../src/api/fastify-runtime-config.js";
-import { registerApplicationBackendRoutes } from "../../../src/api/rest/application-backends.js";
+import { registerApplicationPageRestRoutes } from "../../../src/api/rest/application-pages.js";
+import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 import { registerApplicationAvailabilityRoutes } from "../../../src/api/rest/application-availability.js";
-import { registerApplicationBackendNotificationWebsocket } from "../../../src/api/websocket/application-backend-notifications.js";
+import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
 import { AgentRunMetadataStore } from "../../../src/run-history/store/agent-run-metadata-store.js";
 import { AgentRunMetadataService } from "../../../src/run-history/services/agent-run-metadata-service.js";
 import { PublishedArtifactProjectionService } from "../../../src/run-history/services/published-artifact-projection-service.js";
@@ -106,11 +107,16 @@ const buildBaseUrl = (address: string | { port: number; address: string }): stri
   return `http://127.0.0.1:${address.port}`;
 };
 
+const pageTokens = new ApplicationPageTokens();
+/** An application's page path: its backend routes and WebSockets live under it. */
+const pagePathOf = (applicationId: string): string =>
+  `/application-pages/${encodeURIComponent(applicationId)}/${pageTokens.tokenFor(applicationId)}`;
+
 const buildHostedBackendBaseUrl = (applicationId: string, baseUrl: string): string =>
-  `${baseUrl}/rest/applications/${encodeURIComponent(applicationId)}/backend`;
+  `${baseUrl}/rest${pagePathOf(applicationId)}/backend`;
 
 const buildHostedBackendNotificationsUrl = (applicationId: string, baseUrl: string): string =>
-  `${baseUrl.replace("http://", "ws://")}/ws/applications/${encodeURIComponent(applicationId)}/backend/notifications`;
+  `${baseUrl.replace("http://", "ws://")}/ws${pagePathOf(applicationId)}/backend/notifications`;
 
 const createHostedBriefStudioClient = async (
   applicationId: string,
@@ -234,7 +240,7 @@ const postGraphql = async (
     variables?: Record<string, unknown> | null;
   },
 ): Promise<Response> =>
-  fetch(`${baseUrl}/rest/applications/${encodeURIComponent(applicationId)}/backend/graphql`, {
+  fetch(`${baseUrl}/rest${pagePathOf(applicationId)}/backend/graphql`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -852,13 +858,20 @@ describe("Brief Studio imported package integration", () => {
         availabilityService,
         lifecycle,
       });
-      await registerApplicationBackendRoutes(restApp, {
+      await registerApplicationPageRestRoutes(restApp, {
+        pageTokens,
+        assets: {} as never,
         gateway: applicationBackendState.apiGatewayService!,
         lifecycle,
       });
     }, { prefix: "/rest" });
-    await registerApplicationBackendNotificationWebsocket(app, {
-      notificationHub: applicationBackendState.notificationHub!,
+    await registerApplicationPageWebsocketRoutes(app, {
+      pageTokens,
+      application: {
+        notifications: applicationBackendState.notificationHub!,
+        backend: applicationBackendState.apiGatewayService!,
+        agentCommunication: {} as never,
+      },
       lifecycle: { awaitReady: async () => undefined } as never,
     });
     await app.listen({ host: "127.0.0.1", port: 0 });
@@ -930,7 +943,7 @@ describe("Brief Studio imported package integration", () => {
     expect(emptyList).toEqual([]);
 
     notificationSocket = new WebSocket(
-      `${baseUrl.replace("http://", "ws://")}/ws/applications/${encodeURIComponent(applicationId)}/backend/notifications`,
+      `${baseUrl.replace("http://", "ws://")}/ws${pagePathOf(applicationId)}/backend/notifications`,
     );
     notificationSocket.on("message", (raw) => {
       notificationMessages.push(JSON.parse(String(raw)) as ApplicationBackendNotificationStreamMessage);

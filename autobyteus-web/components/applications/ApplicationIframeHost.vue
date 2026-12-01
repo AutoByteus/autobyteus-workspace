@@ -2,6 +2,8 @@
   <iframe
     ref="iframeRef"
     :src="iframeSrc"
+    sandbox="allow-scripts allow-forms allow-modals"
+    allow="clipboard-write"
     class="h-full min-h-[28rem] w-full bg-white"
     :title="$t('applications.components.applications.ApplicationIframeHost.iframeTitle')"
     @load="handleIframeLoad"
@@ -31,11 +33,13 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  iframeLoad: [{ applicationId: string; iframeLaunchId: string; src: string }]
   ready: [signal: ApplicationIframeReadySignal]
   bootstrapDelivered: [{ applicationId: string; iframeLaunchId: string }]
   bridgeError: [message: string]
 }>()
+
+/** A sandboxed page has an opaque origin: its messages come from `"null"`, and the host posts to it with `"*"`. */
+const OPAQUE_PAGE_ORIGIN = 'null'
 
 const { t: $t } = useLocalization()
 const iframeRef = ref<HTMLIFrameElement | null>(null)
@@ -67,10 +71,8 @@ const postBootstrapEnvelope = (envelope: ApplicationHostBootstrapEnvelope): void
   }
 
   try {
-    contentWindow.postMessage(
-      envelope,
-      props.descriptor.expectedIframeOrigin,
-    )
+    // The bootstrap carries no secret beyond the page's own URLs, and only this iframe's window receives it.
+    contentWindow.postMessage(envelope, '*')
   } catch (error) {
     emitBridgeError(error instanceof Error ? error.message : String(error))
     return
@@ -91,7 +93,7 @@ const handleIframeMessage = (event: MessageEvent): void => {
   if (!contentWindow || event.source !== contentWindow) {
     return
   }
-  if (event.origin !== props.descriptor.expectedIframeOrigin) {
+  if (event.origin !== OPAQUE_PAGE_ORIGIN) {
     return
   }
 
@@ -134,15 +136,11 @@ const handleIframeMessage = (event: MessageEvent): void => {
   })
 }
 
+// The src holds the page token: log the application and the launch only (the desktop keeps console lines in its log).
 const handleIframeLoad = (): void => {
   logIframeHost(
-    `iframe loaded applicationId=${props.descriptor.applicationId} iframeLaunchId=${props.descriptor.iframeLaunchId} src=${iframeSrc.value}`,
+    `iframe loaded applicationId=${props.descriptor.applicationId} iframeLaunchId=${props.descriptor.iframeLaunchId}`,
   )
-  emit('iframeLoad', {
-    applicationId: props.descriptor.applicationId,
-    iframeLaunchId: props.descriptor.iframeLaunchId,
-    src: iframeSrc.value,
-  })
 }
 
 watch(

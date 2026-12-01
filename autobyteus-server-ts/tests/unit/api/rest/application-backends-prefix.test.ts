@@ -10,7 +10,8 @@ const applicationLifecycleMock = {
   awaitReady: vi.fn(),
 };
 
-import { registerApplicationBackendRoutes } from "../../../../src/api/rest/application-backends.js";
+import { registerApplicationPageRestRoutes } from "../../../../src/api/rest/application-pages.js";
+import { ApplicationPageTokens } from "../../../../src/application-platform/page-access/application-page-tokens.js";
 import { registerApplicationAvailabilityRoutes } from "../../../../src/api/rest/application-availability.js";
 
 const LONG_APPLICATION_ID =
@@ -53,14 +54,17 @@ describe("application backend REST routes under /rest prefix", () => {
     expect(applicationLifecycleMock.awaitReady).toHaveBeenCalledTimes(1);
   });
 
-  it("serves query calls for long imported application ids through the parent /rest prefix", async () => {
+  it("serves query calls for long imported application ids under their page path through the parent /rest prefix", async () => {
+    const pageTokens = new ApplicationPageTokens();
     applicationBackendApiGatewayMock.invokeApplicationQuery.mockResolvedValue({
       briefs: [{ briefId: "brief::session-1" }],
     });
 
     const app = fastify({ routerOptions: { maxParamLength: SERVER_ROUTE_PARAM_MAX_LENGTH } });
     await app.register(async (restApp) => {
-      await registerApplicationBackendRoutes(restApp, {
+      await registerApplicationPageRestRoutes(restApp, {
+        pageTokens,
+        assets: {} as never,
         gateway: applicationBackendApiGatewayMock as never,
         lifecycle: applicationLifecycleMock as never,
       });
@@ -68,7 +72,7 @@ describe("application backend REST routes under /rest prefix", () => {
 
     const response = await app.inject({
       method: "POST",
-      url: `/rest/applications/${LONG_APPLICATION_ID}/backend/queries/briefs.list`,
+      url: `/rest/application-pages/${LONG_APPLICATION_ID}/${pageTokens.tokenFor(LONG_APPLICATION_ID)}/backend/queries/briefs.list`,
       payload: {
         requestContext: {
           applicationId: LONG_APPLICATION_ID,

@@ -1,0 +1,39 @@
+# IMP-09
+# command: pnpm test:e2e (whole server E2E suite)
+# commit: cd18cbb897
+# environment: Linux aarch64 (a Docker container: /.dockerenv exists), Node v22.23.5, root
+# date: 2026-12-01T21:37:28Z
+
+ FAIL  tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts > an upgrade of runs a released build stored (autobyteus-677, API/E2E)
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+ FAIL  tests/e2e/memory/memory-collaboration-graphql.e2e.test.ts > Memory collaboration (team + org) GraphQL e2e > lists admitted team roots only, grouped by definition, with the catalog name (AC-005, AC-003)
+ FAIL  tests/e2e/memory/memory-collaboration-graphql.e2e.test.ts > Memory collaboration (team + org) GraphQL e2e > lists org definitions with member memory, using the history index name (AC-007)
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+ FAIL  tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > GET /rest/node-desktop reports a node desktop exactly on a Docker node
+ Test Files  6 failed | 128 passed | 182 skipped (316)
+      Tests  7 failed | 584 passed | 869 skipped (1460)
+
+## Rerun of the six failing files with a clean environment (env -i PATH HOME TMPDIR)
+ FAIL  tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts > an upgrade of runs a released build stored (autobyteus-677, API/E2E)
+ FAIL  tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts > autobyteus-290 stored names: a node upgraded over its released data
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued
+AssertionError: expected { …(9) } to match object { status: 'FAILED', attempts: 1, …(3) }
+ FAIL  tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts > retired built-in Project Task Manager at the actual startup entrypoints > E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record
+AssertionError: expected false to be true // Object.is equality
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-07 NAS-11 from a network the node does not admit, every request is refused 403 NODE_NETWORK_REFUSED before any credential is checked, exempt endpoints included
+AssertionError: expected { statusCode: 200, body: { …(1) } } to match object { statusCode: 403, …(1) }
+ FAIL  tests/e2e/node-access/node-access-model.e2e.test.ts > Node access model (NA-1…NA-15): every request needs a key > NAS-29 every refusal was logged as one line with its code, redacted route and client address, and no credential, code or secret is in any output line
+AssertionError: expected false to be true // Object.is equality
+ Test Files  4 failed | 2 passed (6)
+      Tests  4 failed | 40 passed | 5 skipped (49)
+
+## Why
+- node-access-model NAS-07/NAS-29: src/node-access/services/network-admission.ts matches() ends with `return snapshot.runsInContainer;` (every network is admitted in a container), so the cafe-network refusal and its log line cannot happen here.
+- node-desktop-routes "exactly on a Docker node" and memory-collaboration: pass in the clean rerun (they read this shell's Docker node settings).
+- message-sender-upgrade and node-vocabulary-stored-names: their setup fails (released-build fixtures), all their cases are skipped.
+- remove-built-in-project-task-manager E-002/E-004 (blocked removal via file permissions; root ignores them), node-vocabulary-stored-names, message-sender-upgrade (released-build upgrades): none touches the application page routes, the origin rule for requests without Origin: null, or the changed files.

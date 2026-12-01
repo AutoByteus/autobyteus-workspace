@@ -36,7 +36,6 @@ describe('ApplicationCard', () => {
           name: 'Brief Studio',
           description: 'Create and review briefs.',
           iconAssetPath: null,
-          entryHtmlAssetPath: '/application-bundles/brief-studio/ui/index.html',
           executionResourceSlots: [
             {
               slotKey: 'draftingTeam',

@@ -1,0 +1,31 @@
+# IMP-05
+# command: pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/application-pages.test.ts tests/unit/api/security tests/unit/remote-access/redact-sensitive-url.test.ts tests/unit/api/rest/application-backends-prefix.test.ts tests/architecture/node-access-boundaries.test.ts --no-watch --testTimeout=60000
+# commit: cd18cbb897
+# environment: Linux aarch64, Node v22.23.5, root
+# date: 2026-12-01T20:54:23Z
+
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > registers every node WebSocket route behind the gate, except /graphql and /rest/remote/run-observations 29ms
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > lists only registered WebSocket routes as phone routes, and every registered one has a permission (owner, phones only when listed) 5ms
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > leaves access decisions to the gate: handlers read the established identity and never import the gate or the permissions 528ms
+ ✓ tests/architecture/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test 824ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > derives one 43-character token per application and process, verified only for its own application 2ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > NAS-18 gives Studio the page descriptor of an application, and 404 for an unknown one 21ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > NAS-47 admits Origin null on the page's own REST routes: assets with the sandbox policy, backend calls and preflights 12ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > NAS-47 admits Origin null on the page's three WebSockets 11ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > NAS-48 refuses Origin null on /graphql, a Studio REST route, an owner action and a Studio WebSocket, and runs no handler 5ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > NAS-49 refuses app A's token on app B's page path: 404, no handler, no WebSocket upgrade 3ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > NAS-50 refuses other null-origin content without the page token (a previewed file or an extension page): 404, no handler, no upgrade 2ms
+ ✓ tests/unit/api/rest/application-pages.test.ts > application pages: the node admits Origin null only on an application's own page routes > still requires the owner credential on a page route with its own token (NA-1), and keeps the token out of refusal logs 4ms
+ ✓ tests/unit/api/rest/application-backends-prefix.test.ts > application backend REST routes under /rest prefix > serves status for long imported application ids through the parent /rest prefix 153ms
+ ✓ tests/unit/api/rest/application-backends-prefix.test.ts > application backend REST routes under /rest prefix > serves query calls for long imported application ids under their page path through the parent /rest prefix 7ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts > redactSensitiveUrl > redacts websocket access tokens while preserving useful path and non-sensitive query 1ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts > redactSensitiveUrl > redacts mixed-case sensitive keys 0ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts > redactSensitiveUrl > redacts mobile pairing payload query while preserving non-sensitive diagnostics 0ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts > redactSensitiveUrl > redacts pairing code query variants 0ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts > redactSensitiveUrl > redacts generic credential query variants if they appear in diagnostics 0ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts > redactSensitiveUrl > redacts the page token of an application page path, with or without a query 0ms
+ ✓ tests/unit/api/security/application-page-origin.test.ts > application page origin rule > admits a request by the page route pattern it matched, never by its path alone 1ms
+ ✓ tests/unit/api/security/application-page-origin.test.ts > application page origin rule > decides an OPTIONS request (a preflight) by its path 0ms
+ ✓ tests/unit/api/security/application-page-origin.test.ts > application page origin rule > knows the REST and WebSocket page path prefixes only 0ms
+ Test Files  5 passed (5)
+      Tests  23 passed (23)

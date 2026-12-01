@@ -344,6 +344,18 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   pre-locked it). The move banner leaves it out; the per-row hint still offers
   the move. Kept per device and node (`mcpSecretReviewState`).
 
+## Applications
+
+- **Application page:** an application's UI as the node serves it to a host (Studio's iframe). It runs in an opaque
+  origin: Studio sandboxes the iframe and the node sends a `sandbox` Content-Security-Policy with it. It is not the
+  application's backend and not the Applications page of Studio.
+- **Application page path:** `/application-pages/<applicationId>/<pageToken>`, under `/rest` for the page's files and
+  backend routes and under `/ws` for its WebSockets. The page's only node endpoints live there; Studio gets it from
+  `GET /rest/applications/:applicationId/page`.
+- **Application page token:** the unguessable path segment of an application page path,
+  `base64url(HMAC-SHA256(processSecret, applicationId))`, new at each node start. It tells the application's own page from
+  other `Origin: null` content. It is not a credential: the owner credential is still required.
+
 ## Application Configuration
 
 - **Configuration field:** one declared setting of an application

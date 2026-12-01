@@ -85,7 +85,6 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
   name: "Context Capability App",
   description: "Exercises every application backend context capability",
   iconAssetPath: null,
-  entryHtmlAssetPath: "/application-bundles/context-capability-app/assets/ui/index.html",
   runtimeTarget: {
     kind: "AGENT",
     localId: "sample-agent",
