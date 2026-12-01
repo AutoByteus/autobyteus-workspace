@@ -1,0 +1,31 @@
+start 09:38:05
+end 10:03:47 exit 0
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 2 skipped) 222975ms
+     ✓ EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views  24540ms
+     ✓ EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner  27292ms
+     ✓ EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner  26630ms
+     ✓ EXC-E2E-004 QR-001: DONE of the copy's Task and its next assignment as parallel tool calls in one Manager turn, both orders  133917ms
+     ✓ EXC-E2E-005 cross-root sender: a team run ID message names the coordinator; another root's copy is not assignable  1725ms
+     ✓ EXC-E2E-007 AC-009: a copy whose saved conversation is gone is refused before any change  2303ms
+     ✓ TKD-AGY-001 Agent root: delegate_task by key in any case (recipient_address and target_agent_run_id) and by long ID, blocked Tasks delegated, 'a deleted Task', Temp tasks (task-keys AC-019, 022, 023, 027; REQ-019, 020)  5589ms
+ ✓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests) 1254915ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  869295ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  374409ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  11126ms
+ ✓ tests/e2e/projects/project-change-feed.e2e.test.ts (7 tests) 11342ms
+     ✓ feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets  964ms
+     ✓ Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot  2272ms
+     ✓ Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members  1750ms
+     ✓ Org root: an Org-hosted root reports its worker's status and goes Offline at DONE  1054ms
+     ✓ Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks  1855ms
+     ✓ QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded  2959ms
+ ✓ tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests) 14208ms
+     ✓ standalone Agent root: @ resolves, described delegation creates a text-only ad-hoc Task, DONE by task_id closes and fences, stored, migration pending, delete  4977ms
+     ✓ Agent Team root: same journey through the Team stream (TASK_EXECUTIONS_CLOSED)  4276ms
+     ✓ Agent Org root: same journey through the Org stream  4179ms
+ ✓ tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts (2 tests) 7186ms
+     ✓ Team root: configured member, team task agent and a pending file, read through the team run; running, then stopped  2856ms
+     ✓ Org root: direct agents, a member-team member, an org-root and a member-team task agent, read through the org run; running, then stopped  3588ms
+ Test Files  5 passed (5)
+      Tests  22 passed | 2 skipped (24)
+   Duration  1539.75s (transform 9.03s, setup 179ms, import 27.08s, tests 1510.63s, environment 0ms)

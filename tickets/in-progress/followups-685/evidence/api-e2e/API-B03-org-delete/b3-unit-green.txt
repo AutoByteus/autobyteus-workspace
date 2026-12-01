@@ -1,0 +1,4 @@
+start 10:08:56
+end 10:09:21 exit 0
+ ✓ tests/unit/projects/ad-hoc-tasks.test.ts (13 tests) 1927ms
+      Tests  13 passed (13)

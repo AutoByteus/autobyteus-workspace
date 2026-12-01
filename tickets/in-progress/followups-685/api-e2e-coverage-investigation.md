@@ -29,3 +29,39 @@ Ticket autobyteus-685, Round A (test code only), head `5b0a723b0d`, base `b835c5
 
 No durable test changes are needed from me: the round's change is the tests. All server runs under `env -i` with an
 allowlist and a fresh HOME.
+
+# API/E2E Coverage Investigation — Round B
+
+Round B head `5ea653f641` (code `e470f42603`), Medium / Low, direct route. Requirements REQ-B1…B4, AC-B1…B5; design
+SR-002 and SR-005; the implementer's trace notes `evidence/implementation/IMP-B1-00-trace-notes.md`.
+
+## What Round B changes
+
+| Item | Requirement | Where | Change |
+| --- | --- | --- | --- |
+| B-1 | REQ-B1 | the five Org-root journeys in `autobyteus-server-ts/tests/e2e/projects/` | expectations follow CM-3 (the delegating run is the unit run; direct agents are runs of their own; `/helper` is another unit run) |
+| B-3 | REQ-B3 | `src/agent-org-execution/services/agent-org-run-service.ts` (the one product change) | deleting an Org also calls `deleteAdHocTasksDelegatedFrom` for each unit run, best effort |
+| B-4 | REQ-B4 | `collaboration-contract-stories` §5.3 | `compareModel: false`; each O step asserts its result, refusal, receiver header and (O5, O8) the Task's delegating run |
+| B-2 | REQ-B2 | the three live Claude suites, `tests/helpers/live-claude-home.ts` | throwaway HOME and `CLAUDE_CONFIG_DIR`, `api-key` mode, the vault; gate = `RUN_CLAUDE_E2E=1` plus a vault; the factory gets `nativeCommandProcessScope` and the dispositions |
+
+## Existing coverage and gaps
+
+- The Org journeys and §5.3 are themselves the durable coverage. The B-3 unit spec uses the real task service.
+- Gap found by reading §5.3: the receiver-header check (`sees`) searched **every** agent's conversation. O1 and O2 send the
+  same header ("from `/ceo_agent`, run id CEO") to different receivers, and so do O6 and O7 (from the copy's lead's run
+  id). So O2's and O7's header checks passed on the earlier step's message, and the trace notes' claim "O2: the receiver
+  header" was not proven. **My durable change:** `sees(ctx, receiver, header)` reads the named receiver's own conversation.
+- Gap in the live-suite proof: "the user's `~/.claude` is never read" is not shown by names and mtimes alone (reads change
+  neither, and the team's own Claude agents change `~/.claude` all the time). I add: where the suites' CLIs wrote
+  (their throwaway config, sampled during the run), and controls that change only the vault (fake key, no Anthropic key).
+
+## Plan
+
+| Case | Proves | How |
+| --- | --- | --- |
+| API-B01 | AC-B1, AC-B3 (journey), AC-B4 (passes) | the five files in my own clone of `5ea653f641`, `env -i` |
+| API-B02 | AC-B4 | §5.3 with my receiver-specific check; controls: wrong receiver, O2 sending nothing (old check and new check), O5 expecting the Org as delegating run |
+| API-B03 | AC-B3 | the fix reverted in my clone: the "Agent Org root" journey and the unit spec red; restored: green |
+| API-B04 | AC-B2 | the three live suites with the vault; no vault; no gate; a fake-key vault; a vault without the Anthropic key; `~/.claude/projects` and the throwaway config listing |
+| API-B05 | regression | the whole server unit suite and the typecheck |
+| API-B06 | AC-B5 | the diff from the base |

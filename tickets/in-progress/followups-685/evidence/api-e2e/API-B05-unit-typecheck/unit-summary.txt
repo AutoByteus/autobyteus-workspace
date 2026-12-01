@@ -1,0 +1,5 @@
+start 10:09:26
+end 10:32:54 exit 0
+ Test Files  1126 passed | 5 skipped (1131)
+      Tests  9382 passed | 9 skipped (9391)
+   Duration  1402.17s (transform 56.35s, setup 39.84s, import 725.58s, tests 502.37s, environment 2.20s)

@@ -1,0 +1,7 @@
+start 10:04:59
+end 10:05:39 exit 1
+     × §5.3 O0 … O9: an org the user starts delegates 25273ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/projects/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates
+AssertionError: qa_8e9f sees: You received a message from the agent with sender address "/ceo_agent" and sender run id "ceo_agent_00390c9a3a5b413e9f555183ca0d44fa".: expected false to be true // Object.is equality
+      Tests  1 failed | 2 skipped (3)

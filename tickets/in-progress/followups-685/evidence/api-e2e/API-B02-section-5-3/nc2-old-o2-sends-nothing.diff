@@ -1,0 +1,4 @@
+893c893
+<         expect(await ctx.call(CEO, "send_message_to", { recipient_address: "/dev_team", content: "Ship the fix …" })).toMatchObject(delivered(ctx, "/dev_team", DL));
+---
+>         // api685 control: O2 sends nothing.

@@ -1,0 +1,22 @@
+~/.claude/projects folders added during the live run:
+(nothing listed above = none)
+~/.claude/projects folders added during the fake-key and no-key runs:
+(nothing listed above = none)
+
+Changed ~/.claude entries during the live run (all owned by the team's long-running Claude agents, cwd = the superrepo, started before the run):
+4c4
+< 1796117454 /Users/normy/.claude/.last-cleanup
+---
+> 1796117758 /Users/normy/.claude/.last-cleanup
+1344c1344
+< 1796117667 /Users/normy/.claude/sessions/14717.json
+---
+> 1796117747 /Users/normy/.claude/sessions/14717.json
+1350c1350
+< 1796117555 /Users/normy/.claude/sessions/49740.json
+---
+> 1796117827 /Users/normy/.claude/sessions/49740.json
+1360c1360
+< 1796117668 /Users/normy/.claude/sessions/85559.json
+---
+> 1796117832 /Users/normy/.claude/sessions/85559.json

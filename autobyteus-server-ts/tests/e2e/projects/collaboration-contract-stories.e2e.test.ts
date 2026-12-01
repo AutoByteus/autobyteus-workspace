@@ -851,7 +851,21 @@ suite("The collaboration contract's stories, run against the built server (autob
     const story = FIXTURE.stories.find((s) => s.section === "5.3")!;
     const O = "company_org_9d00", CEO = "ceo_agent_1f2e", DL = "dev_lead_4c3d", COPY = "dev_team_9a9a", COPY_DL = "dev_lead_9a01";
     const delivered = (ctx: Ctx, address: string, receiver: string) => ({ accepted: true, code: "DELIVERED", message: `Delivered message to ${address}.`, target_agent_run_id: ctx.real(receiver) });
-    const sees = async (ctx: Ctx, header: string) => expect(await ctx.receiverSaw(header), `the receiver sees: ${header}`).toBe(true);
+    /**
+     * The named receiver's own conversation holds the header (O1 and O2, and O6 and O7, send the same header to different
+     * receivers, so a search of every agent would pass on the earlier step's message).
+     */
+    const sees = async (ctx: Ctx, receiver: string, header: string) => {
+      const text = JSON.stringify(header).slice(1, -1);
+      const deadline = Date.now() + 20_000;
+      let conversation = "";
+      while (Date.now() < deadline) {
+        conversation = JSON.stringify(await ctx.conversation(receiver).catch(() => null) ?? "");
+        if (conversation.includes(text)) break;
+        await sleep(500);
+      }
+      expect(conversation.includes(text), `${receiver} sees: ${header}`).toBe(true);
+    };
     const fromAddress = (ctx: Ctx, address: string, sender: string) => `You received a message from the agent with sender address "${address}" and sender run id "${ctx.real(sender)}".`;
     const fromRun = (ctx: Ctx, sender: string) => `You received a message from the agent with sender run id "${ctx.real(sender)}".`;
     /** The Task's assignment root (its delegating run, from the Project's Task list). */
@@ -886,18 +900,18 @@ suite("The collaboration contract's stories, run against the built server (autob
       // messages another unit's standing instance by its Org address (CM-3, CM-4).
       O1: async (ctx) => {
         expect(await ctx.call(CEO, "send_message_to", { recipient_address: "/cto", content: "Plan the quarter …" })).toMatchObject(delivered(ctx, "/cto", "cto_2a3b"));
-        await sees(ctx, fromAddress(ctx, "/ceo_agent", CEO));
+        await sees(ctx, "cto_2a3b", fromAddress(ctx, "/ceo_agent", CEO));
       },
       // IN-5, A-2. Not covered elsewhere: a message to a mounted Team's address enters through its coordinator (§ 1 Entry agent).
       O2: async (ctx) => {
         expect(await ctx.call(CEO, "send_message_to", { recipient_address: "/dev_team", content: "Ship the fix …" })).toMatchObject(delivered(ctx, "/dev_team", DL));
-        await sees(ctx, fromAddress(ctx, "/ceo_agent", CEO));
+        await sees(ctx, DL, fromAddress(ctx, "/ceo_agent", CEO));
       },
       // IN-6, A-3. Not covered elsewhere: inside one mounted Team its members message each other (CM-3: "Inside one mounted Team,
       // CM-1 applies"; CM-4), the sender named by its Org address.
       O3: async (ctx) => {
         expect(await ctx.call(DL, "send_message_to", { recipient_address: "/dev_team/qa", content: "Please test …" })).toMatchObject(delivered(ctx, "/dev_team/qa", "qa_8e9f"));
-        await sees(ctx, fromAddress(ctx, "/dev_team/dev_lead", DL));
+        await sees(ctx, "qa_8e9f", fromAddress(ctx, "/dev_team/dev_lead", DL));
       },
       // IN-6, C-4. Not covered elsewhere: an address that is no standing instance is not found (CM-4).
       O4: async (ctx) => {
@@ -920,12 +934,12 @@ suite("The collaboration contract's stories, run against the built server (autob
         const rules = await ctx.call(COPY_DL, "get_handoff_rules", {}, false);
         expect(rules, "the copy's handoff names the org's CEO agent, an external target").toMatchObject({ handoffs: [{ when: "When the release is ready …", recipient_address: "/ceo_agent" }] });
         expect(await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/ceo_agent", content: "The release is ready …" })).toMatchObject(delivered(ctx, "/ceo_agent", CEO));
-        await sees(ctx, fromRun(ctx, COPY_DL));
+        await sees(ctx, CEO, fromRun(ctx, COPY_DL));
       },
       // B-4. Covered by OF-06 (a run a unit delegated reaches another unit's member by its Org address). Here: another direct agent.
       O7: async (ctx) => {
         expect(await ctx.call(COPY_DL, "send_message_to", { recipient_address: "/Teacher", content: "Need a review …" })).toMatchObject(delivered(ctx, "/Teacher", "Teacher_5c6d"));
-        await sees(ctx, fromRun(ctx, COPY_DL));
+        await sees(ctx, "Teacher_5c6d", fromRun(ctx, COPY_DL));
       },
       // DL-4. Partly covered by OC-07 (a Team unit member's delegation). Here: the Task's delegating run is the Team unit run
       // the dev lead is a part of (CM-3; § 2.1: a Team's members are parts of one run).

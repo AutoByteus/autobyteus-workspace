@@ -1,0 +1,4 @@
+Direct CLI check (10:58), claude 2.1.332, under env -i with a throwaway HOME and CLAUDE_CONFIG_DIR, `claude -p "Say OK" --model haiku`:
+- ANTHROPIC_API_KEY=<fake control key> -> "Invalid API key · Fix external API key", exit 1
+- no key                               -> "Not logged in · Please run /login"
+So a throwaway Claude home never falls back to the user's own sign-in.
