@@ -1,0 +1,17 @@
+# IMP-05 autobyteus-688 Part A: web and server typechecks
+# commit: 05b293333f (+ the uncommitted MSP-688-1 case, a .mjs file outside both typechecks)
+# environment: macOS 26.5.2, node v22.23.1; env -i; one run at a time, load below 40
+# date: 2026-12-01T12:21:30Z
+## web: pnpm -C autobyteus-web typecheck: exit 0
+   [typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 40.6s
+   [typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 1.9s
+   [typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+   [typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.4s
+   [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+   [typecheck] PASS
+## server: pnpm -C autobyteus-server-ts typecheck: exit 0
+   [typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.9s
+   [typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 31.8s
+   [typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+   [typecheck] PASS
+## done 2026-12-01T12:24:38Z
