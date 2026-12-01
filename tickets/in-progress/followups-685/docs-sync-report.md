@@ -45,3 +45,60 @@
 - Result: `Pass`
 - Next delivery action: handoff summary, the release/deployment report and finalization of Round A.
 - Notes: Round B (and C, D) will extend this ticket; its delivery appends `DR-002` and updates these documents.
+
+---
+
+# Docs Sync Report — Round B
+
+## Scope
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This section covers **Round B** (test code and test infrastructure, plus one product fix, REQ-B3, the founder's confirmed addition). Rounds C and D are later rounds of the same ticket.
+- Trigger: API/E2E's handoff, `API-REV-B1` `Pass` (95 %), Round B, direct route (`task_size` `Medium`, `architectural_risk` `Low`; the review documents are `N/A — not applicable`). Implementation `IR-B1` (code `e470f42603`, handoff `5ea653f641`), API/E2E's commit `fc1295007e`.
+- Bootstrap base reference: `origin/personal` `b835c56f5c` (the ticket's base; Round A was finalized on top of it).
+- Integrated base reference used for docs sync: `origin/personal` `373d9e42cd` (40 commits past the ticket commit: Round A's own merge and delivery documents, autobyteus-684, autobyteus-43, and the v1.5.15-beta.6 release records and version bump, autobyteus-689); merged into the delivery branch as `f5806d302b`, no conflict, no file in common with Round B.
+- Post-integration verification reference: `evidence/delivery/` (`DEL-B01` to `DEL-B04`).
+
+## Why Docs Were Updated
+
+- Summary: Round B changes product behavior in one place: an Org run's permanent delete now also removes the ad-hoc Tasks its **unit runs** delegated (REQ-B3). The long-lived docs described it either too narrowly or not at all, so delivery updated them. It also changes how three gated live Claude suites run (the test vault, a throwaway Claude home, api-key mode), which one doc named without the vault.
+- Why this should live in long-lived project docs: a later change to run deletion must keep the one rule that every permanently deleted run removes the ad-hoc Tasks that name it as their delegating run, and under CM-3 an Org's delegating runs are its unit runs. A later reader of the live Claude suites must know they need the vault and never touch `~/.claude`.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-server-ts/docs/modules/projects.md` (§ Tasks With No Project (Ad-Hoc), item 5 "Retention") | It states what the run delete owners remove, and names `AgentOrgRunService.deleteStoredRun` | `Updated` | The item said the delete calls `deleteAdHocTasksDelegatedFrom(run)` for the run; an Org's delete now does it for the Org run and each unit run, because a unit delegates as its own run (CM-3) |
+| `autobyteus-server-ts/docs/modules/agent_orgs.md` (§ Stopped History Archive And Delete) | It describes `deleteStoredAgentOrgRun` and says it removes "only" the package and its index row | `Updated` | Now says its unit runs go with it and that, after the committed delete, the Org run's and each unit run's ad-hoc Tasks are removed as for every deleted run, best effort, never failing the delete |
+| `autobyteus-server-ts/docs/modules/agent_execution.md` (the `cancelQueued` re-verification sentence) | It names the gated live check in `claude-sdk-client.integration.test.ts` as `RUN_CLAUDE_E2E=1`, PATH and bundled CLIs | `Updated` | The suite now also needs the test vault's Anthropic key and runs on a throwaway `HOME` and `CLAUDE_CONFIG_DIR` in api-key mode, never on `~/.claude` (REQ-B2) |
+| `autobyteus-server-ts/docs/design/collaboration_model.md` | The authority the five Org-root journeys were judged against (CM-3, § 3) | `No change` | The model was right and the tests were written for the one-run Org that preceded it; the 461 model and its fixture are deliberately not revised (SR-005) |
+| `autobyteus-server-ts/docs/modules/restart_resume.md`, `codex_integration.md`, `agent_runtimes.md`, `mcp_server_management.md` | They mention `RUN_CLAUDE_E2E=1` | `No change` | They describe other suites (restart, Codex, runtime availability, MCP), not the three that changed; `restart_resume.md` already says "the real Claude CLI with `RUN_CLAUDE_E2E=1` and the test vault" |
+| `TESTING.md`, `DESIGN.md`, `RELEASE.md`, `AGENTS.md` (project rule files) | The skill's list of project documents | `No change` (PM rule: not changed without the founder, the ticket is not about them) | `RELEASE.md`, `DESIGN.md` and `AGENTS.md` are unchanged on the integrated base; `TESTING.md` changed only by Round A's Rule 11, which is with the founder. Delivery's proposals are in the release/deployment report, "Proposed guide fixes", and the terminal message |
+| `docs/design-cases.md` | Delivery checks it for a design miss found during the round | `No change` | None: Round B found stale tests and one product defect (an omission against a rule the docs already stated), not a design fault |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| `autobyteus-server-ts/docs/modules/projects.md` | Behavior | Retention: an Org run's delete removes the ad-hoc Tasks of the Org run and of each unit run (CM-3) | REQ-B3 |
+| `autobyteus-server-ts/docs/modules/agent_orgs.md` | Behavior | `deleteStoredAgentOrgRun` removes its unit runs and, after the committed delete, their ad-hoc Tasks too | REQ-B3 |
+| `autobyteus-server-ts/docs/modules/agent_execution.md` | How a gated suite runs | The live Claude check needs the test vault, runs on a throwaway Claude home in api-key mode | REQ-B2 |
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| An Org's delegating run is a unit run | Under CM-3 an Org is a container of independent unit runs; a delegation's delegating run is the unit run, so run retention, file-change surfaces and Task assignment all key on the unit run, not the Org | `evidence/implementation/IMP-B1-00-trace-notes.md` | `autobyteus-server-ts/docs/design/collaboration_model.md` (already), `projects.md`, `agent_orgs.md` (updated) |
+| How a live Claude suite is isolated | A throwaway `HOME` and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key`, the in-process vault from the test vault; `~/.claude` is never read or written | `evidence/implementation/IMP-B2-03-user-claude-home-unchanged.log`, `evidence/api-e2e/API-B04-live-claude/` | `TESTING.md` § "Claude Code (`claude`)" (already prescribes it), `agent_execution.md` (updated) |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| The five Org-root journeys' expectations of a one-run Org (`delegatingRun: agent_org`, an empty file list for `/manager`, `rootOrg.members`, a state comparison against the 461 model's fixture) | Expectations by CM-3, each citing its Collaboration Model section; §5.3 O0 to O9 asserted directly with a coverage map | `evidence/implementation/IMP-B1-00-trace-notes.md` |
+| The three live Claude suites running on the user's own Claude sign-in (`CLAUDE_AGENT_SDK_AUTH_MODE=cli`) | The test vault's key on a throwaway Claude home (`live-claude-home.ts`) | `agent_execution.md` |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: the Round B sections of the handoff summary, the release/deployment report and the revision record, then finalization.
+- Notes: Rounds C and D will extend this ticket; their delivery appends `DR-003` and later.
