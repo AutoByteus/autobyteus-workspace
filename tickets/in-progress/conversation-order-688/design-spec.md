@@ -215,6 +215,12 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 - It replaces `getRunProjection`'s view use, the member projection queries and the three event-monitor page queries.
 - The cursor keeps today's binding (subject and active-trace generation; it expires on rewrite or compaction) and counts whole turns.
 
+**C-4 revised (DEC-015, SR-018).** The read is `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`.
+- `before` is the cursor. It keeps only the binding to the subject and the trace generation, and expires on rewrite or compaction. It is optional: without it, the read returns the window (DEC-014).
+- `beforeTurnId` is the view's first shown turn. The server returns the whole earlier turns before that turn.
+- So a page after the web's own trim (C-5) has no gap.
+- A first row with no turn (its own unit) is named by the next turn, so the page may repeat it. The web drops a row it already shows, by the row's identity.
+
 **C-5. Window:** the newest whole turns holding at least 100 rows; a turn without an id is its own unit. The same rule applies to the snapshot and to the web's trim. DEC-004: payload size on a huge turn is measured on synthetic data in phase 2.
 
 **C-6. Streams:**
