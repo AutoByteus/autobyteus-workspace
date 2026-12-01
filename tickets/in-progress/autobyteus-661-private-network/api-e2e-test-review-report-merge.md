@@ -68,3 +68,17 @@ None.
   - Verified `2ef65ec167` (merge `5b4e3d5c56` of `origin/personal` `918f75425c` + follow-up `2ef65ec167`) passed independent API/E2E semantic validation (`API-REV-017`, `a6392c6d45`): private-network/pairing/restore E2E 4 files / 16 tests, `remote-delegation-two-server` 61/61, targeted server unit & ungated E2E + `os-file-event-probe` (4/4) 50 files / 360 passed | 1 skipped, and web `codegen:check` + demo/font/Nodes specs 12 files / 99 passed.
   - Upstream limitations remain explicitly noted and unchanged: implementation's full server unit run was not a clean pass (`os-file-event-probe.test.ts` 2 timeouts under parallel load, passes 4/4 independently), 3 pre-existing Electron failures (`FU-661-08`), skipped live-provider restore and timing suites, and outstanding real-device Phase C on founder devices.
   - Commits are local only (not pushed). No release, push, or deployment is authorized by this review; integrated "whole ready" coordination stays with `/solution_designer`.
+
+---
+
+# Merge 4 (delivery's base refresh): test review after API/E2E round 18 (CRR-051)
+
+- Trigger: API/E2E round 18 (API-REV-020) **Pass**, 94%, on 143bb50790 (merge 532a917b52 + CR-PC-03); API/E2E commit a9c73e6ec5. Large / High.
+- **Durable test code changed in this round: none.** a9c73e6ec5 holds only ticket reports and `evidence/api-e2e-merge4-r18/`. MN-C2, the durable test change of merge 4, was reviewed as test code in CRR-049.
+- **Scoping judged, and accepted:**
+  - 661's commits touched only `AddNodePanel.vue` of the 25 incoming product files. It was rerun in the real page: MN-01…08, MN-P and MN-C2, screenshots read.
+  - The 685/688 cases that pair nodes now run on 661's grant pairing: `message-sender-built-server` 5/5; MSP-124, MSP-685-2 and MSP-685-3, the last one including the paired-remote Team member open on the phone.
+  - The whole RC file was not rerun. It and the server's peer routes are unchanged since round 16 (61/61). 685 D2's peer-owner changes are covered by message-sender and MSP-685-3.
+  - CR-PC-03 is covered by the guards, the typecheck and the Nodes specs 96/96.
+- **Order dependence seen:** MSP-688-1 leaves the shared phone page in a member view, and three later cases then fail at their first step. Alone, each passes. This is 685/688 probe code → **FU-661-15**. It is not counted as a 661 failure.
+- **Result: `Not Applicable`** (Pass; no durable test code changed). Recommended recipient: `/delivery_engineer` (DR-002).

@@ -52,6 +52,9 @@
 | CRR-046 | `code-review-report-pc.md` § IR-014 | Targeted review of IR-014 (35f360dedb): CR-PC-01 (UI-001 revised), CR-PC-02 | Fail — Design Impact + Local Fix (CRR-045) | Pass | CR-PC-01, CR-PC-02 (resolved) |
 | CRR-047 | `api-e2e-test-review-report-pc.md` | Proportional test-code review after API/E2E round 17 (API-REV-019, 65d81f2890) | Pass (CRR-046) | Pass | None (FU-661-12 added) |
 | CRR-048 | `code-review-report-merge.md` § Merge 3 | Bounded semantic check of merge 3 (481e728729, personal aa6427ed70, v1.5.15-beta.6; IR-015) | Pass (CRR-047) | Pass; API/E2E rerun not needed | None |
+| CRR-049 | `code-review-report-merge.md` § Merge 4 | Delivery base refresh, merge 4 (532a917b52, personal fb362a7e57; IR-016) | Pass (CRR-048) | Resolution Pass; Fail — Local Fix (CR-PC-03, unused message keys) | CR-PC-03 |
+| CRR-050 | `code-review-report-merge.md` § CR-PC-03 | Targeted review of CR-PC-03 (143bb50790; IR-017) | Fail — Local Fix (CRR-049) | Pass | CR-PC-03 (resolved) |
+| CRR-051 | `api-e2e-test-review-report-merge.md` § Merge 4 | Test review after API/E2E round 18 (API-REV-020, a9c73e6ec5) | Pass (CRR-050) | Not Applicable (Pass; no durable test change) | None (FU-661-15 added) |
 
 ## Revision Entries
 
@@ -994,3 +997,20 @@ None open for T-2 (CR-T2-001 resolved in CRR-024).
   - No incoming production change touches 661 code.
 - API/E2E rerun not needed.
 - Recipient: `/implementation_engineer`, the sender, for the Solution Designer.
+
+### CRR-049 — Merge 4 (delivery's base refresh)
+
+- Resolution **Pass**: AddNodePanel (661's form, 685's test ID, the address spanning at 36 rem), MN-C2 (270/270, red before the fix) and settings.md.
+- **CR-PC-03, Local Fix**: 22 message keys (en and zh-CN) left unused by 661's rewrite: 18 in `nodesPage.ts`, 4 in `privateNetworkNodes.ts`. My review gap: CRR-045 did not scan the catalogs.
+- Recipient: `/implementation_engineer`. Then a targeted review, then API/E2E on the merged head.
+
+### CRR-050 — CR-PC-03 targeted review
+
+- Result: **Pass**. The 22 unused keys are removed from en and zh-CN; the commit is deletion only. The localization guards and specs pass (implementation, 153/153).
+- Recipient: `/api_e2e_engineer`, for the merged-head rerun; `/implementation_engineer` informational.
+
+### CRR-051 — Test review after API/E2E round 18 (merge 4)
+
+- Result: **Not Applicable** (Pass). No durable test code changed; the scoping is accepted.
+- FU-661-15: the mobile-shell probe's cases depend on run order (MSP-688-1). That is 685/688 code.
+- Recipient: `/delivery_engineer`.
