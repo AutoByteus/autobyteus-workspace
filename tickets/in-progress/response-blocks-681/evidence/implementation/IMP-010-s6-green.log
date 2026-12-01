@@ -1,0 +1,5 @@
+# IMP-010 S-6 green: the S-6 spec with the input-state handler spec beside it
+
+ ✓ services/agentStreaming/handlers/__tests__/forwardedInputPlacement.spec.ts (8 tests) 6ms
+ ✓ services/agentStreaming/handlers/__tests__/agentInputStateHandler.spec.ts (3 tests) 9ms
+      Tests  11 passed (11)

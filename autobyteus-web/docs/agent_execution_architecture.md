@@ -1059,7 +1059,11 @@ the stored projection's `turnId`; never stored), and `findOrCreateAIMessage`
 continues the last block when it is still open or holds the event's turn. So a
 run opened mid-turn, whose loaded blocks are complete, continues its last block
 with the rest of that turn. Another turn, a notice, a person's message, or an
-event with no turn id after a finished block starts a new block, as before. A
+event with no turn id after a finished block starts a new block, as before. The
+running turn's own input is never placed after its output: an input-state entry
+the rows do not hold is appended as before, except a `forwarded` one whose node
+time is before every shown row's (the window starts mid-turn, or the live window
+evicted it). The stored history keeps it (`applyPendingUserMessage`). A
 live member load never makes a block of one tool call: see
 [Historical Content And Current Tool Decisions](agent_teams.md#historical-content-and-current-tool-decisions).
 

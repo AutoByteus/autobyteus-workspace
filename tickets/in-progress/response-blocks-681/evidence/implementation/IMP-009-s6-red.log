@@ -1,0 +1,13 @@
+# IMP-009 S-6 red: forwardedInputPlacement.spec.ts with userMessageProjection.ts at IR-001 (dc8cfcd886, no S-6)
+# Worktree <worktree>. The two behavior changes fail; the preservation cases (newer, held, queued, no time, found, empty) pass both ways.
+
+   × a running turn's input is not placed after its output (autobyteus-681 S-6) > DI-001: a forwarded input older than the mid-turn window adds no row, and the turn's next output joins its block 5ms
+   ✓ a running turn's input is not placed after its output (autobyteus-681 S-6) > a forwarded input newer than the window's first row is appended, as before 1ms
+   ✓ a running turn's input is not placed after its output (autobyteus-681 S-6) > a held input is appended even when older than the window 0ms
+   ✓ a running turn's input is not placed after its output (autobyteus-681 S-6) > a queued input is appended even when older than the window 0ms
+   ✓ a running turn's input is not placed after its output (autobyteus-681 S-6) > a forwarded input with no node time is appended, as before 1ms
+   ✓ a running turn's input is not placed after its output (autobyteus-681 S-6) > a found input is updated in place, never moved or dropped 1ms
+   × a running turn's input is not placed after its output (autobyteus-681 S-6) > the live window evicts the input; a repeated input state does not add it again after the output 1ms
+   ✓ a running turn's input is not placed after its output (autobyteus-681 S-6) > an empty conversation has no window: a forwarded input is appended 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 6 passed (8)

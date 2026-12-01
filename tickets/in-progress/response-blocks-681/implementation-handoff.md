@@ -4,40 +4,42 @@
 
 Paths are relative to `<worktree>/tickets/in-progress/response-blocks-681`.
 
-- Upstream review applicability and handoff-rule result: Medium / Low, direct implementation (no architecture review). The next stage would be `/api_e2e_engineer`; this round returns to `/solution_designer` with Design Impact DI-001 first.
-- Requirements doc: `requirements-doc.md` (SR-001, approved by the Solution Designer within the Task's direction).
+- Upstream review applicability and handoff-rule result: Medium / Low, direct implementation (no architecture review). Next: `/api_e2e_engineer`. (IR-001 returned DI-001 to `/solution_designer`; SR-002 resolved it in this ticket.)
+- Requirements doc: `requirements-doc.md` (SR-002: REQ-003 extended, AC-005, DEC-005; approved by the Solution Designer within the Task's direction).
 - Investigation notes: `investigation-notes.md`.
-- Solution revision record: `solution-revision-record.md` (SR-001).
-- Design spec: `design-spec.md` (SR-001, commit `6b016798b9`; the server isolation rule in S-5, commit `c7af0f9d5d`).
+- Solution revision record: `solution-revision-record.md` (SR-001, SR-002).
+- Design spec: `design-spec.md` (SR-001 `6b016798b9`; S-5 isolation rule `c7af0f9d5d`; SR-002 S-6 `f71b7ca227`).
 - Supplemental task artifacts: none.
 - Design review report: N/A (direct route).
 - Triggering rework report: N/A (initial).
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`.
+- Implementation cycle: `Rework` (IR-002: S-6 for DI-001, from SR-002; IR-001 is the initial baseline).
 - Implementation revision record: `implementation-revision-record.md`.
-- Current implementation revision ID: `IR-001`.
-- Related solution revision IDs: SR-001.
+- Current implementation revision ID: `IR-002`.
+- Related solution revision IDs: SR-001, SR-002.
 - Related review, API/E2E and delivery revision IDs: N/A.
-- Triggering finding IDs: N/A.
+- Triggering finding IDs: DI-001 (resolved by SR-002 S-6).
 
 Commits on `codex/response-blocks-681` (base `origin/personal` @ `1131b41003`; design `6b016798b9`, `c7af0f9d5d`):
 
 | Commit | What |
 | --- | --- |
 | `dc8cfcd886` | S-1, S-2, S-4: the web change, its specs, the two docs and the server comment |
-| (next) | The rendered probe (`autobyteus-web/tests/e2e/response-blocks-probe.mjs`), this handoff, the revision record and the evidence |
+| `4f7b70abd7` | The rendered probe (`autobyteus-web/tests/e2e/response-blocks-probe.mjs`), the IR-001 handoff, revision record and evidence |
+| (IR-002) | S-6 in `userMessageProjection.ts`, its spec, the doc sentence; the probe's direct-open desktop window; evidence IMP-009 … IMP-012 |
 
 ## Routing Classification (Mandatory)
 
 - Task size: `Medium`. Architecture risk: `Low`. Design classification: `design-spec.md` "Task Size And Architectural Risk".
 - Classification confirmed or changed: `Confirmed`. Seven web source files, one new 16-line module, specs, two docs, one server comment; no stored or wire change.
+- Classification after S-6: unchanged (one more function and its spec).
 - Selected route: `Direct` (API/E2E next).
 - Lightweight implementation self-review completed for the direct route: `Yes` (below).
-- New design impact or escalation trigger: **`Yes`: DI-001** (below). Per the guardrail on `turnId` there is no Design Impact: all three projections carry it (RB-001).
+- New design impact or escalation trigger: `None` open. DI-001 (IR-001) is resolved by SR-002 S-6. Per the guardrail on `turnId` there is no Design Impact: all three projections carry it (RB-001).
 
-## DI-001 — The phone shows a running Team member's turn input after the turn's output
+## DI-001 — The phone shows a running Team member's turn input after the turn's output (IR-001; resolved by SR-002 S-6 in IR-002)
 
 **What the probe shows (AC-003, phone).** RB-002 opens the running worker on the phone. Its stored window starts mid-turn (`hasEarlierActiveTraceEvents`), so it does not hold the person's message that started the turn. The phone shows the loaded agent block, then **"You: CASE:TEAM Read the notes…" after it**. When the turn continues, its output opens a second block after that message.
 - Screenshots:
@@ -70,6 +72,7 @@ The desktop does not show it: the live member load replaces the conversation and
 | S-3 | No stored or wire change | none | RB-001: the standalone, Team member and Org member projections carry `turnId` on every agent-output entry, none on the person's message |
 | S-4 | Docs | `docs/agent_teams.md` § Historical Content And Current Tool Decisions (the older/newer rule); `docs/agent_execution_architecture.md` § Run Reopen Projection Hydration (one response, one block); `run-projection-types.ts` `turnId` comment (the web reads it) | Comment only on the server |
 | S-5 | Tests | below | |
+| S-6 | A running turn's input is not placed after its output (DEC-005, AC-005) | `userMessageProjection.ts` `applyPendingUserMessage`: an entry not found by identity is not added when it is `forwarded`, has a node time, and that time is before the earliest row time (`liesBeforeShownWindow`, `earliestRowTime`); held, queued, found and timeless entries unchanged | Covers the stream snapshot / `AGENT_INPUT_STATE` (`upsertPendingUserMessage`) and the member load (`overlayPendingUserMessages`); doc sentence in `agent_execution_architecture.md` |
 
 - Changes stayed within the Scope Guardrail: `Yes`.
 
@@ -85,6 +88,7 @@ The desktop does not show it: the live member load replaces the conversation and
 - `autobyteus-web/services/agentStreaming/handlers/segmentHandler.ts`, `toolLifecycleHandler.ts`, `agentStatusHandler.ts`
 - `autobyteus-web/services/runHydration/runProjectionConversation.ts`, `teamMemberToolStateReconciliation.ts`, `unstoredToolCallPlacement.ts`, `memberLoader.ts`
 - `autobyteus-web/types/conversation.ts`
+- `autobyteus-web/services/agentStreaming/handlers/userMessageProjection.ts` (S-6)
 
 ## Important Assumptions
 
@@ -92,7 +96,7 @@ The desktop does not show it: the live member load replaces the conversation and
 
 ## Known Risks
 
-- DI-001 (phone, and possibly a desktop open through the stream snapshot) is open.
+- S-6 compares node times only (row times and `accepted_at` are both the node's). A conversation with no timed row has no window: the input is appended.
 - **Standalone mid-turn.** The design's W-2 premise (the loaded block is complete) did not hold in the probe. A standalone run opened mid-turn gets the stream snapshot, which replays the unconfirmed turn's frames, so the block is still open and the base already shows one block (RB-003 passes on base and change).
   - S-1 matters where a complete loaded block meets the same turn's live output: the live member load (RB-002 desktop: base 11 blocks after the release, change 1).
   - S-1 also matters for a projection-only open, which the unit specs cover.
@@ -121,7 +125,12 @@ The desktop does not show it: the live member load replaces the conversation and
 | `pnpm -C autobyteus-server-ts typecheck` | PASS (production 0; tests at baseline 971) | |
 | `pnpm -C autobyteus-server-ts test:unit` | 9376 passed; `tracked-imports` failed only while the new module was untracked, 2/2 once staged | |
 | Rendered probe, base (`1131b41003` web sources, base phone bundle) | RB-001 Pass, RB-003 Pass, RB-002 Fail: desktop opened = **10 blocks, 9 of one call**; after the release 11 | `IMP-007-probe-before-base` |
-| Rendered probe, change | RB-001 Pass, RB-003 Pass, RB-002: desktop 1 block when opened, after the release and after the reload; phone fails only by DI-001 | `IMP-008-probe-after` (also `IMP-004-probe-after`, same result) |
+| Rendered probe, change (IR-001) | RB-001 Pass, RB-003 Pass, RB-002: desktop 1 block when opened, after the release and after the reload; phone fails only by DI-001 | `IMP-008-probe-after` (also `IMP-004-probe-after`, same result) |
+| S-6 spec without S-6 (IR-002) | Red: the DI-001 case and the eviction case fail; the preservation cases pass both ways | `IMP-009-s6-red.log` |
+| S-6 spec with S-6 | Green, 8/8 (with the input-state handler spec, 11/11) | `IMP-010-s6-green.log` |
+| `test:nuxt`, `typecheck`, guards (IR-002) | 835 files, 6498 passed, 2 skipped; typecheck PASS at baseline; guards pass | (electron and server unchanged since IR-001) |
+| **Rendered probe, change with S-6** | **3/3 Pass.** RB-002: 1 block on the desktop live member load, the desktop opened directly on the running member (stream snapshot), and the phone; at open, after the release, and after the reload | `IMP-011-probe-after-s6` |
+| **Rendered probe, base, with the direct window** | RB-002 Fail: desktop live load 10 blocks (9 of one call), 11 after the release; desktop direct open and phone: the turn's input after its output, 2 blocks after the release | `IMP-012-probe-before-base` |
 
 `IMP-003-probe-after-attempt-1` is the first run. Its desktop text check had a probe bug: it read the wrong feed, then a scroll pushed the feed out of view. It is kept for its phone screenshot. Two superseded base runs with the same scroll bug were removed.
 
@@ -132,15 +141,17 @@ The desktop does not show it: the live member load replaces the conversation and
   - `RB-002-desktop-2-turn-finished-live.png`;
   - `RB-002-desktop-3-reloaded.png`;
   - `RB-003-desktop-*`.
-- **Phone 390×844:** `RB-002-phone-*` (DI-001), `RB-003-phone-*` (one block).
+- **Desktop opened directly on the running member:** `RB-002-desktop-direct-1-opened-mid-turn.png`, `RB-002-desktop-direct-2-turn-finished-live.png` (base: "You" after the output, then a second block; change: one block).
+- **Phone 390×844:** `RB-002-phone-*` (base: split; change with S-6: one block), `RB-003-phone-*` (one block).
+- The final before/after pair is `IMP-012-probe-before-base` / `IMP-011-probe-after-s6`.
 - **Data:** synthetic agent pictures and synthetic notes only.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
 - **A pending approval that is not yet stored, at a live member load (W-3):** the unit specs cover it; the probe uses auto-executed tools.
 - **An Org member live load:** covered at the loader level (`agentOrgContextHydration.spec.ts`) and RB-001's turn ids. A rendered Org case is not in the probe.
-- **DI-001's outcome** decides whether the phone's RB-002 assertion is expected to pass.
+- **S-6 at a live window eviction:** a long live turn whose window evicts the input, then an input-state repeat (unit spec; not rendered).
 
 ## API / E2E / Executable Coverage Still Required
 
-- API/E2E validation of AC-001 … AC-004 after DI-001 is decided. The probe can be re-run: `node autobyteus-web/tests/e2e/response-blocks-probe.mjs --output-dir <fresh dir>`.
+- API/E2E validation of AC-001 … AC-005. The probe can be re-run: `node autobyteus-web/tests/e2e/response-blocks-probe.mjs --output-dir <fresh dir>`.

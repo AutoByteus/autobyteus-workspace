@@ -13,12 +13,13 @@
 // Cases:
 //   RB-001 (DEC-004)  The stored projections carry `turnId` on agent output: a standalone run, a Team member and an Org
 //                  member (each read through its own GraphQL query).
-//   RB-002 AC-001, AC-003 (W-1)  A Team whose member /worker reads 130 notes in one turn, 13 batches of ten calls with a
+//   RB-002 AC-001, AC-003, AC-005 (W-1)  A Team whose member /worker reads 130 notes in one turn, 13 batches of ten calls with a
 //                  line of text before each, then the model holds its next answer (the turn is still running). The desktop
 //                  has the Team open (focused on /lead) the whole time, so the worker's live Activity holds its last 100
 //                  calls. The worker is then opened (a live member load): its feed shows one agent block. The phone opens
-//                  the worker too. Released, the turn's last batch and its closing line join that block on both. Reloaded,
-//                  the desktop still shows one block.
+//                  the worker too, and a second desktop window opens the Team directly on the running worker (the stream
+//                  snapshot's path, S-6). Released, the turn's last batch and its closing line join that block on all three.
+//                  Reloaded, the desktop still shows one block.
 //   RB-003 AC-002, AC-003 (W-2)  A standalone run opened mid-turn (three batches done, the model holding): after the release
 //                  the rest of the turn joins the loaded block, desktop and phone.
 //
@@ -445,6 +446,17 @@ const main = async () => {
     await sleep(1_500); await scrollFeedToEnd(phone); await sleep(800);
     await shot(phone, 'RB-002-phone-1-member-opened-mid-turn');
     d.phoneOpened = summary(await feedRows(phone));
+    // A second desktop window opens the running Team directly on the worker: the stream snapshot's path (S-6).
+    const directContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+    await attachToBrowserContext(directContext);
+    const direct = await directContext.newPage(); watchPage(direct, 'desktop-direct');
+    casePages.push(['desktop-direct', direct]);
+    await direct.goto(`${stack.frontendUrl}/workspace?workspaceExecutionKind=team&workspaceExecutionRunId=${team.id}&workspaceExecutionAgentRunId=${team.worker}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await nuxtReady(direct);
+    await waitFor('the directly opened worker\'s feed', async () => feedHas(direct, 'Batch 13 of 13'), 60_000);
+    await sleep(2_000); await scrollFeedToEnd(direct); await sleep(800);
+    await shot(direct, 'RB-002-desktop-direct-1-opened-mid-turn');
+    d.directOpened = { store: await storeConversation(direct, 'team', team.id, team.worker), feed: summary(await feedRows(direct)) };
     // The rest of the turn, live.
     model.release('TEAM');
     await waitFor('the worker\'s closing line on the desktop', async () => feedHas(desk, 'All 132 notes read.'), 60_000);
@@ -454,6 +466,11 @@ const main = async () => {
     await shot(phone, 'RB-002-phone-2-turn-finished-live');
     d.desktopFinished = { store: await storeConversation(desk, 'team', team.id, team.worker), feed: summary(await feedRows(desk)) };
     d.phoneFinished = summary(await feedRows(phone));
+    await waitFor('the worker\'s closing line in the direct window', async () => feedHas(direct, 'All 132 notes read.'), 60_000);
+    await sleep(1_500); await scrollFeedToEnd(direct); await sleep(800);
+    await shot(direct, 'RB-002-desktop-direct-2-turn-finished-live');
+    d.directFinished = { store: await storeConversation(direct, 'team', team.id, team.worker), feed: summary(await feedRows(direct)) };
+    await directContext.close();
     // Reloaded: the Team opens focused on the worker.
     await desk.goto(`${stack.frontendUrl}/workspace?workspaceExecutionKind=team&workspaceExecutionRunId=${team.id}&workspaceExecutionAgentRunId=${team.worker}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
     await nuxtReady(desk);
@@ -463,7 +480,8 @@ const main = async () => {
     d.desktopReloaded = { store: await storeConversation(desk, 'team', team.id, team.worker), feed: summary(await feedRows(desk)) };
     // The checks (autobyteus-681): one agent block, never a block of one call, on every surface and moment.
     for (const [where, feed] of [['desktop opened', d.desktopOpened.feed], ['phone opened', d.phoneOpened], ['desktop finished', d.desktopFinished.feed],
-      ['phone finished', d.phoneFinished], ['desktop reloaded', d.desktopReloaded.feed]]) {
+      ['phone finished', d.phoneFinished], ['desktop opened directly', d.directOpened.feed], ['desktop opened directly, finished', d.directFinished.feed],
+      ['desktop reloaded', d.desktopReloaded.feed]]) {
       assert(feed.agentBlocks === 1, `${where}: the turn shows as ${feed.agentBlocks} agent blocks, not one`, feed);
       assert(feed.oneToolBlocks === 0, `${where}: ${feed.oneToolBlocks} blocks of one tool call`, feed);
     }
