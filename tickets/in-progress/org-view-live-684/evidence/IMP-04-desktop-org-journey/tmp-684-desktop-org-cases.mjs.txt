@@ -1,0 +1,72 @@
+// TEMPORARY (autobyteus-684 AC-003, implementation check; not committed): the desktop journey of MSP-82/87's defect.
+// A fresh Org started from its own view on the desktop: the first message holds a turn; Stop must be offered and enabled
+// while the member runs, and Send must come back once it is idle.
+import { attachToBrowserContext } from './fixtures/probe-node-access.mjs';
+import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
+
+const STOP = 'Stop generation';
+const SEND = 'Send message';
+
+export const runTmp684DesktopCases = async ({ runCase, stack, alpha, browser, shot, waitFor, sleep, assert, selected }) => {
+  if (selected && !selected.has('TMP-684-D')) return;
+  await runCase('TMP-684-D', async () => {
+    const created = (await alpha.gql('mutation($i:CreateAgentOrgRunInput!){createAgentOrgRun(input:$i){success message agentOrgRunId}}',
+      { i: { agentOrgDefinitionId: stack.ids.org, rootConfiguration: stack.runConfig, agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+    assert(created.success, created.message);
+    const orgRunId = created.agentOrgRunId;
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US', timezoneId: 'UTC' });
+    await attachToBrowserContext(context);
+    await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
+    const desk = await context.newPage();
+    const trace = [];
+    const button = () => desk.locator(`button[aria-label="${SEND}"], button[aria-label="${STOP}"], button[aria-label="Stopping…"]`).last();
+    const state = async () => [await button().getAttribute('aria-label').catch(() => null), await button().isEnabled().catch(() => null)];
+    let tracing = true;
+    const started = Date.now();
+    const sample = (async () => { while (tracing) { trace.push([Date.now() - started, ...(await state())]); await sleep(250); } })();
+    try {
+      await waitForDevServerReady(stack.frontendUrl, { timeoutMs: 120_000 });
+      const url = `${stack.frontendUrl}/workspace?rootSubjectKind=agent_org&definitionId=${stack.ids.org}&orgRunId=${orgRunId}&mode=active`;
+      await desk.goto(url, { waitUntil: 'domcontentloaded', timeout: 240_000 });
+      // The Org's own view, then its first member chosen in the sidebar (the view asks for one).
+      await desk.locator('button[aria-label^="planner,"]').first().click({ timeout: 120_000 });
+      const textarea = desk.locator('textarea.composer-text').last();
+      await textarea.waitFor({ timeout: 120_000 });
+      await sleep(1_500);
+      const member = await desk.locator('[data-test="workspace-header-title"], h1, h2').first().innerText().catch(() => null);
+      await textarea.fill('HOLD_TURN 684-desktop-start');
+      try { await waitFor('Send enabled for the first message', async () => (await state()).join() === `${SEND},true`, 60_000); }
+      catch (error) {
+        await shot(desk, 'TMP-684-D-desktop-no-send');
+        const buttons = await desk.evaluate(() => [...document.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') || b.textContent.trim().slice(0, 30)).filter(Boolean));
+        throw Object.assign(error, { details: { url: desk.url(), textareas: await desk.locator('textarea').count(), buttons } });
+      }
+      await shot(desk, 'TMP-684-D-desktop-before-send');
+      const sentAt = Date.now() - started;
+      await button().click();
+      let stopAt = null;
+      try {
+        await waitFor('Stop offered and enabled while the member runs', async () => (await state()).join() === `${STOP},true`, 60_000);
+        stopAt = Date.now() - started;
+      } finally { await shot(desk, 'TMP-684-D-desktop-while-running'); }
+      await button().click();
+      await waitFor('the member idle (Stop gone)', async () => (await state())[0] === SEND, 60_000);
+      await textarea.fill('PLAIN 684-desktop-after');
+      let sendBackAt = null;
+      try {
+        await waitFor('Send enabled after the turn', async () => (await state()).join() === `${SEND},true`, 30_000);
+        sendBackAt = Date.now() - started;
+      } finally { await shot(desk, 'TMP-684-D-desktop-send-back'); }
+      await button().click();
+      await waitFor('the second message sent (the draft cleared)', async () => (await textarea.inputValue()) === '', 30_000);
+      return { orgRunId, member, sentAt, stopAt, sendBackAt };
+    } finally {
+      tracing = false; await sample.catch(() => undefined);
+      // The button's states over the journey, compressed to its changes.
+      const changes = trace.filter((entry, index) => index === 0 || entry.slice(1).join() !== trace[index - 1].slice(1).join());
+      console.log(`[tmp-684] button changes ${JSON.stringify(changes)}`);
+      await context.close().catch(() => undefined);
+      await alpha.gql('mutation($id:String!){terminateAgentOrgRun(agentOrgRunId:$id){success message}}', { id: orgRunId }).catch(() => undefined);
+    }
+  });
+};

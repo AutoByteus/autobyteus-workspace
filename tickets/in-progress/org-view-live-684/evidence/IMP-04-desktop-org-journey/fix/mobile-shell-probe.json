@@ -1,0 +1,82 @@
+{
+  "startedAt": "2026-12-01T07:10:45.784Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "alpha": {
+      "port": 61291,
+      "nodeId": "srv_-_09GhvIGeGkrnJmT7rHqJf9Xnhs3Jkw",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "beta": {
+      "port": 61292,
+      "nodeId": "srv_yOWqXlfFakDZKCD_UTz-zgrsYpjWgvZA",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_89e9ea71842d4ea5bcc0de9894080607",
+    "writerRun": "release_notes_writer_f706a4930dab49229895ce4531e5c277",
+    "squadRun": "docs_review_team_3035de3967074077b93a55cc7e72d720",
+    "reviewer": "release_notes_writer_fc54412b05754c8692643ac9b55fa57c",
+    "memberDelegated": "fact_checker_8223d8f8a719473d88b6ae6b36524002",
+    "remoteAgentRun": "publisher_a3c43fde0e6e4f609cb80df417d238ac",
+    "remoteTeamRun": "studio_team_1390c6887d6845a6a7d13874f07f4361",
+    "plain": [
+      "fact_checker_6e4af184507345bfb28cee1ea30490ea",
+      "fact_checker_6f51a62fe3c74bcfb6a63bcbcea88145",
+      "fact_checker_39e4e409a03e4c659d8bd0e2d4ffbec5"
+    ],
+    "org": "delivery_org_8393c033602046fc9002e424977422ee",
+    "orgPlanner": "release_notes_writer_5aac912d7c0c4525b496b018a841b368",
+    "reviewOrg": "review_org_5f28ee3f19ad46c98e0a57a0ac26ea3a",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_b81f5f98bbba4e47982c5454a2a8e88b",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_8bc5b857d463432ba0afd3a9ed7d0ec9",
+    "deliveryLead": "fact_checker_3215d43040d44f188eb12be8556bc85b",
+    "deliveryMate": "release_notes_writer_4ecb6ce3bbf6450dabf20dd6f7d98c4b",
+    "leadDelegated": "changelog_helper_885b9c95e1e3401aa40ca417e2a1c2f5",
+    "approver": "approver_bdb72f202d9b4726b5cde3840561f0bd",
+    "taskA": "launch-416db3-1",
+    "taskB": "launch-416db3-2"
+  },
+  "cases": {
+    "TMP-684-D": {
+      "result": "Pass",
+      "seconds": 6.2,
+      "orgRunId": "delivery_org_1780d0718b8949b585b17b74b1c16c5a",
+      "member": "Workspaces",
+      "sentAt": 5144,
+      "stopAt": 5332,
+      "sendBackAt": 5580
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "TMP-684-D": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-01T07:11:30.179Z"
+}
