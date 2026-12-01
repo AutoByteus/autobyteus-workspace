@@ -102,3 +102,43 @@ Revert the merge on `personal`. The two switches come back; a node's `.env` stil
 ## Repository Finalization
 
 Recorded after the merge in "Finalization Record" below.
+
+## Finalization Record
+
+- Bootstrap context source: the Solution Designer's `handoff-implementation.md` (branch `codex/one-model-routing-switch`, target `origin/personal`), the API/E2E handoff (base `1131b41003`) and RELEASE.md
+- Ticket branch: `codex/one-model-routing-switch`
+- Ticket branch commit result: archive commit `dd5626e3c2` (the Solution Designer's ticket documents, `follow-ups.md` and the delivery records). Code: `c37f4bc023`, `799bcf62ba`, `ac3008af04`. Implementation docs: `605ea0d6c9`, `e788e74172`. API/E2E: `b95d82451a`, `2182fa6e9b`.
+- Name check before the commit: `check_repository_artifact_hygiene.py` passed. The longest ticket path is 112 characters, with no Windows-hostile names.
+- Ticket branch push result: pushed `origin/codex/one-model-routing-switch` @ `dd5626e3c2`, after the Secret Gate on `origin/personal..codex/one-model-routing-switch` passed (8 commits)
+- Finalization target remote: `origin`
+- Finalization target branch: `personal`
+- Target advanced after verification: `No` (`1131b41003` at verification, at the merge and right before the push)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/one-model-routing-switch` created from `origin/personal` @ `1131b41003` in a clean worktree (`…/one-model-routing-switch-finalize`)
+- Merge into target result: `git merge --no-ff` → `4e56764bba`; its tree equals the ticket branch's. Checks on the merged state:
+  - Secret Gate PASS;
+  - `check_repository_artifact_hygiene.py` passed;
+  - `check_licensing.py`: "Licensing is consistent." (exit 0).
+- Push target branch result: `1131b41003..4e56764bba  HEAD -> personal`
+- User's checkout of the target branch: recorded in the terminal message (it is updated after this record is pushed).
+- Repository finalization status: `Completed`
+
+## Post-Finalization Cleanup
+
+- Dedicated ticket worktree path: `/Users/normy/autobyteus_org/autobyteus-worktrees/one-model-routing-switch`
+- Worktree cleanup result: `Completed`. Only untracked build output (`*/dist/`) remained; no process ran from it. Removed with `git worktree remove --force`; the path no longer exists.
+- Worktree prune result: `Completed`
+- Local ticket branch cleanup result: `Completed`. `codex/one-model-routing-switch` (`dd5626e3c2`) was deleted, contained in `origin/personal`; `finalize/one-model-routing-switch` and its worktree are removed after this record is pushed.
+- Remote branch cleanup result: `Not required` (`origin/codex/one-model-routing-switch` is kept as the pushed ticket history)
+- Other: API/E2E's scratch folder `/tmp/api675` (6.4 MB of logs, nothing open, evidence already in the ticket) was removed. The isolated instance `iso-62641-58dd` is not this ticket's and was left running. The PM's `/tmp/board-backup-pm-675.md` was left.
+
+## Final Status
+
+- Verification complete: `Yes` (from the evidence; no user check required)
+- Repository finalization complete: `Yes` (`4e56764bba` on `personal`)
+- Applicable release/deployment/rollout complete or not required: `Yes` (no release)
+- Applicable safe cleanup complete or not required: `Yes`
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: sent with `send_message_to` to the address from `get_handoff_rules`, right after this record is pushed
