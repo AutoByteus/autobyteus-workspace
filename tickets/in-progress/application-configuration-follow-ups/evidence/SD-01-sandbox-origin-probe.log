@@ -1,0 +1,178 @@
+{
+ "mode": "none",
+ "probe": {
+  "data": {
+   "probe": {
+    "gateway": 200,
+    "graphql": 200,
+    "localStorage": "ok",
+    "origin": "http://127.0.0.1:47811",
+    "ws": "error"
+   }
+  },
+  "origin": "http://127.0.0.1:47811"
+ },
+ "serverLog": [
+  {
+   "url": "/rest/application-bundles/app1/assets/index.html",
+   "method": "GET",
+   "origin": "(none)"
+  },
+  {
+   "url": "/rest/application-bundles/app1/assets/app.js",
+   "method": "GET",
+   "origin": "http://127.0.0.1:47811"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "POST",
+   "origin": "http://127.0.0.1:47811"
+  },
+  {
+   "url": "/graphql",
+   "method": "POST",
+   "origin": "http://127.0.0.1:47811"
+  },
+  {
+   "url": "/ws/app-session/TOKEN/notifications",
+   "upgrade": true,
+   "origin": "http://127.0.0.1:47811"
+  }
+ ]
+}
+{
+ "mode": "attrOnly",
+ "probe": {
+  "data": {
+   "probe": {
+    "gateway": 200,
+    "graphql": 200,
+    "localStorage": "ERR SecurityError",
+    "origin": "null",
+    "ws": "error"
+   }
+  },
+  "origin": "null"
+ },
+ "serverLog": [
+  {
+   "url": "/rest/application-bundles/app1/assets/index.html",
+   "method": "GET",
+   "origin": "(none)"
+  },
+  {
+   "url": "/rest/application-bundles/app1/assets/app.js",
+   "method": "GET",
+   "origin": "null"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "OPTIONS",
+   "origin": "null"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "POST",
+   "origin": "null"
+  },
+  {
+   "url": "/graphql",
+   "method": "OPTIONS",
+   "origin": "null"
+  },
+  {
+   "url": "/graphql",
+   "method": "POST",
+   "origin": "null"
+  },
+  {
+   "url": "/ws/app-session/TOKEN/notifications",
+   "upgrade": true,
+   "origin": "null"
+  }
+ ]
+}
+{
+ "mode": "cspOnly",
+ "probe": {
+  "data": {
+   "probe": {
+    "gateway": 200,
+    "graphql": "ERR Failed to fetch",
+    "localStorage": "ERR SecurityError",
+    "origin": "null",
+    "ws": "error"
+   }
+  },
+  "origin": "null"
+ },
+ "serverLog": [
+  {
+   "url": "/rest/application-bundles/app1/assets/index.html",
+   "method": "GET",
+   "origin": "(none)"
+  },
+  {
+   "url": "/rest/application-bundles/app1/assets/app.js",
+   "method": "GET",
+   "origin": "null"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "OPTIONS",
+   "origin": "null"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "POST",
+   "origin": "null"
+  },
+  {
+   "url": "/ws/app-session/TOKEN/notifications",
+   "upgrade": true,
+   "origin": "null"
+  }
+ ]
+}
+{
+ "mode": "both",
+ "probe": {
+  "data": {
+   "probe": {
+    "gateway": 200,
+    "graphql": "ERR Failed to fetch",
+    "localStorage": "ERR SecurityError",
+    "origin": "null",
+    "ws": "error"
+   }
+  },
+  "origin": "null"
+ },
+ "serverLog": [
+  {
+   "url": "/rest/application-bundles/app1/assets/index.html",
+   "method": "GET",
+   "origin": "(none)"
+  },
+  {
+   "url": "/rest/application-bundles/app1/assets/app.js",
+   "method": "GET",
+   "origin": "null"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "OPTIONS",
+   "origin": "null"
+  },
+  {
+   "url": "/rest/app-session/TOKEN/backend/graphql",
+   "method": "POST",
+   "origin": "null"
+  },
+  {
+   "url": "/ws/app-session/TOKEN/notifications",
+   "upgrade": true,
+   "origin": "null"
+  }
+ ]
+}
