@@ -138,3 +138,8 @@ Read it first whenever the run is picked up again. Only add rows. All runs are i
 | 2026-12-01 13:00 | API-PC-12 (first run) | Stopped | — | Connect stored a credential → macOS Keychain prompt (fresh HOME); D1 main blocked in SecItemAdd; D1 killed at once, no prompt left on screen |
 | 2026-12-01 13:22 | API-PC-12 | Completed | Pass | Needs connecting at 800/1440: only Connect, no row Pair, line without button; no SecurityAgent |
 | 2026-12-01 13:24 | Round 17 | Completed | Pass | 94% |
+| 2026-12-01 20:58 | Round 18 setup | Completed | — | fresh clone 143bb50790 (/tmp was cleared by a reboot): frozen install, server build, integration prerequisites, nuxi prepare, phone bundle |
+| 2026-12-01 21:11 | API-M4-01…06 | Completed | Pass | typecheck+guards+Nodes specs; nodes probe incl. MN-C2; message sender 5/5; conversation order 33/33; phone MSP-105/688-1 Pass, 124/685-2/685-3 failed after MSP-688-1 (selection) |
+| 2026-12-01 21:20 | API-M4-05 | Completed | Pass | MSP-124, MSP-685-2, MSP-685-3 alone |
+| 2026-12-01 21:25 | RC whole file | Stopped | — | not needed: file and peer routes unchanged by merge 4; round 16 61/61 holds |
+| 2026-12-01 21:30 | Round 18 | Completed | Pass | 94% |

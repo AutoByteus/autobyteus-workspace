@@ -1,6 +1,46 @@
 # API/E2E Execution Coverage Report — autobyteus-661
 
-Latest result: **Round 17, F-PC-01 fixed, UI-001 revised and CR-PC-02 (CRR-045, CRR-046) on 35f360dedb: Pass**, 94%. F-PC-01 is resolved and its check is proven red on the old card; an unpaired row has exactly one action in every state, the desktop's Needs connecting included. Phase C round 2 (real hardware) is next. Round 16 and the earlier rounds follow unchanged.
+Latest result: **Round 18, merge 4 (delivery's base refresh; CRR-049, CRR-050) on 143bb50790: Pass**, 94%. The merge's resolution and CR-PC-03 hold; the incoming cases that pair nodes pass on 661's pairing. Round 17 and the earlier rounds follow unchanged.
+
+# Round 18 — merge 4 on 143bb50790: Pass
+
+- Trigger: `/code_reviewer` CRR-049 + CRR-050, from `delivery-base-refresh-request.md`. Revision `API-REV-020`. Large / High.
+- Head **143bb50790**: merge 532a917b52 (origin/personal fb362a7e57: 685 Rounds C, D1, D2; 688 Part A), docs 3e8e1f30ba, CR-PC-03 (22 unused message keys removed, en and zh-CN). Fresh clone `/tmp/661-api/r18/clone` (a reboot had cleared `/tmp`).
+- Rules: one heavy run at a time, `--maxWorkers=2`, `uptime` before each (the start load is in each log line of `checks.sh`'s output: 9–18); env -i allowlist, fresh HOMEs, nothing under `~/.autobyteus`; no desktop this round (so no keychain).
+
+## What this round had to test, and why (from the diff)
+
+- Incoming product files (`481e728729..532a917b52`): 25. Touched by 661's own commits too: **one**, `AddNodePanel.vue` (the resolved conflict). The other 24 are 685/688 code that 661 never changed; their tickets validated them on origin/personal, and the implementation ran the incoming web specs here (263/263).
+- After the implementation's checks: **CR-PC-03** only (message keys deleted): can break text lookups and rendered text.
+- Test files the merge changed: the 685/688 cases that **pair nodes** were written for origin/personal's invites and run here on 661's grant pairing for the first time (`message-sender-built-server` MS-E2E-005; the phone probe's `mobile-person-avatar-cases.mjs`: MSP-124, MSP-685-2, MSP-685-3). The other changed probes and harnesses (`earlier-page-notice-cases` (its "paired" is the phone's Phone Access pairing), `mobile-conversation-order-688-cases`, `projects-feature-probe`, `stop-generation-wire`, `recent-run-projection-graphql`, `test-support/conversation-order`) pair no nodes.
+- Not changed by the merge: `remote-delegation-two-server.e2e.test.ts` and the server's peer routes (`admitsOwner` included). Round 16's 61/61 holds for the RC-35 family.
+
+| Area | Reused (by whom, where) | Run here |
+| --- | --- | --- |
+| Frozen install, server typecheck, `codegen:check` | implementation, 532a917b52 (`merge-semantic-check.md` → Merge 4) | install again only to set up the clone |
+| `AddNodePanel.vue` resolution: Nodes specs, MN-C2 270/270 with screenshots | implementation, 532a917b52 | the rendered page once more, because CR-PC-03 came after (API-M4-02) |
+| Incoming web specs (UserMessage, feed, projector, Team open, navigation, delegated runs, selection, run history) | implementation, 263/263 | — |
+| CR-PC-03 | — | API-M4-01 |
+| Incoming cases that pair nodes | — | API-M4-03, API-M4-05 |
+| RC-35 family | my round 16 (61/61, 426d1b06e8; file and routes unchanged since) | — (a filtered run cannot stand alone; the whole-file run I started was stopped as not needed) |
+
+## Cases
+
+| Case ID | Criteria | Result | Command / environment | Evidence → what to look for |
+| --- | --- | --- | --- | --- |
+| API-M4-01 | CR-PC-03: no lookup of a removed key | **Pass** | web `pnpm typecheck`; `guard:localization-boundary`, `audit:localization-literals`, `guard:web-boundary`; `vitest run components/settings/nodes --maxWorkers=2` | `logs/m4-01-typecheck.log`: production errors 0, test-file errors 85 in 35 (baseline), PASS; `logs/m4-01-guards.log`: three passes; `logs/m4-01-nodes-specs.log`: 10 files, 96/96 |
+| API-M4-02 | The add form in the real page (delivery's request), after CR-PC-03 | **Pass** | `node autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs` | `logs/m4-02-nodes-probe.log`: MN-01…08, MN-P, MN-C2 Pass. Screenshots read: `nodes-probe/MN-C2-add-node-960-default-en-2col.png` (address on its own line, its whole placeholder; name and code beneath), `…-1320-default-en-4col.png` (one line, placeholder whole), `…-800-extra-large-en-1col.png` (one column, readable) |
+| API-M4-03 | 685 D2 / 688 on 661's pairing: two built servers paired by grant | **Pass** | `vitest run tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts --maxWorkers=2` (scripted AGY) | `logs/m4-03-message-sender.log`: 5/5 (MS-E2E-001…005) |
+| API-M4-05 | 685 D2 labels on real paired nodes, phone and desktop, live and reloaded; a peer Team member run of beta opened on the phone (the paired-remote Team open path) | **Pass** | `mobile-shell-probe.mjs --cases=MSP-124,MSP-685-2,MSP-685-3` | `logs/m4-05-phone-685.log`: 3 Pass. `phone-685/MSP-685-3-team-member-reloaded.png`: "You" with alpha's picture, "Owner of node beta-node" with the default icon; `MSP-685-2-desktop-reloaded.png`. Note: in a first run with `--cases=MSP-105,MSP-124,MSP-685-2,MSP-685-3,MSP-688-1` the three failed at their first step (`mobile-run-tree` hidden): MSP-688-1 leaves the shared phone page in a member view (`logs/m4-05-phone.log`). A selection artifact of mine; in the probe's full order and alone they pass |
+| Not needed, run anyway | 688 Part A harness; MSP-105; MSP-688-1 | Pass | `pnpm test:conversation-order`; the first phone run | 33/33; MSP-105 and MSP-688-1 Pass. They touch nothing 661 changed; listed for completeness, not counted as evidence of this round |
+
+- Removed names did not return: `git grep` on the head finds 661's and 675's removed names only in the released-build upgrade suite (its own pairing, by design), 661's migration and tests that assert they are gone.
+- Confidence unchanged from round 17: **94%** (the gap is still the real tailnet, phase C round 2, which has run on merge 3).
+- Cleanup: no process of this round left (the stopped whole-file run's two servers were stopped too); the clone is kept for a possible rerun. Evidence: `evidence/api-e2e-merge4-r18/` (secret-scanned clean).
+- **Result: Pass.** No durable test change by API/E2E. Next: `/code_reviewer` (the round's test-code check).
+
+---
+
 
 # Round 17 — F-PC-01, UI-001, CR-PC-02 on 35f360dedb: Pass
 

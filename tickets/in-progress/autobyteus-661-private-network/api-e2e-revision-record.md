@@ -25,6 +25,7 @@ The latest coverage investigation and execution coverage report are authoritativ
 | API-REV-017 | Solution Designer (via IR-010) + Code reviewer, CRR-041 (post-personal merge semantic check at 2ef65ec167) | IR-010, CRR-041 | Pass / 93% (API-REV-016) | **Pass / 93%** (no change) |
 | API-REV-018 | Code reviewer, CRR-043 (PoC phase C findings PC-F1, PC-F2; merge 2 to b835c56f5c) | IR-011, IR-012, CRR-043 | Pass / 93% (API-REV-017) | **Fail / 89%** (F-PC-01) |
 | API-REV-019 | Code reviewer, CRR-046 (F-PC-01 fix 5922c13e52, UI-001 + CR-PC-01/02 35f360dedb; CRR-045) | IR-013, IR-014, CRR-045, CRR-046 | Fail / 89% (API-REV-018) | **Pass / 94%** |
+| API-REV-020 | Code reviewer, CRR-049 + CRR-050 (merge 4, delivery's base refresh; CR-PC-03) | IR-016, IR-017, CRR-049, CRR-050 | Pass / 94% (API-REV-019) | **Pass / 94%** |
 
 ## Revision Entries
 
@@ -294,3 +295,8 @@ None (prior rounds passed).
 - Environment incident: a fresh-HOME packaged desktop that stores a node credential reaches the macOS Keychain, which has no login keychain there; SecurityAgent prompts on the owner's screen and blocks the app. Seen in round 17's first API-PC-12 run (stopped at once), very likely also in round 16's API-PC-10. The probe no longer connects by default.
 - Current result: **Pass**, 94% (the gap is the real tailnet: phase C round 2).
 
+### API-REV-020 — merge 4 on 143bb50790: Pass
+
+- Scoped from the diff: only `AddNodePanel.vue` was changed by both sides; CR-PC-03 followed the implementation's checks; the 685/688 cases that pair nodes ran on 661's pairing for the first time. Everything else reused (the implementation's Merge 4 checks; my round 16 for the unchanged RC file).
+- Run: web typecheck and guards, Nodes specs 96/96; the nodes probe incl. MN-C2; message-sender built server 5/5; MSP-124, MSP-685-2, MSP-685-3.
+- Current result: **Pass**, 94%.
