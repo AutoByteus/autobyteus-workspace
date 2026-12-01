@@ -19,16 +19,22 @@ class FakeChild extends EventEmitter {
 }
 
 const children = vi.hoisted(() => [] as unknown[]);
+const ps = vi.hoisted(() => ({ spawnSync: vi.fn() }));
 vi.mock("node:child_process", () => ({
   spawn: vi.fn(() => { const child = new FakeChild(); children.push(child); return child; }),
+  spawnSync: ps.spawnSync,
 }));
-const groups = vi.hoisted(() => ({ table: vi.fn((): unknown[] => []), signal: vi.fn(), inactive: vi.fn(() => true) }));
-vi.mock("../../../../../src/utils/process-tree.js", async (importOriginal) => ({
-  ...await importOriginal<typeof import("../../../../../src/utils/process-tree.js")>(),
+const groups = vi.hoisted(() => ({ table: vi.fn((): unknown[] => []), signal: vi.fn(), inactive: vi.fn(() => true), realTable: null as null | (() => unknown[]) }));
+vi.mock("../../../../../src/utils/process-tree.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../../../src/utils/process-tree.js")>();
+  groups.realTable = actual.readProcessTable;
+  return {
+  ...actual,
   readProcessTable: groups.table,
   signalProcessGroups: groups.signal,
   processGroupsInactive: groups.inactive,
-}));
+  };
+});
 /** A process table where AGY (4242, in this server's group) leads nothing and each pgid is led by an AGY child. */
 const tableWithAgyGroups = (pgids: readonly number[]) => [
   { pid: process.pid, ppid: 1, pgid: process.pid },
@@ -167,6 +173,32 @@ describe("AgyStreamProcess stop cleans up AGY background process groups", () => 
       await expect(run.process.stop()).rejects.toThrow("background ownership discovery remains unconfirmed");
       expect(groups.signal).not.toHaveBeenCalled();
     } finally { warn.mockRestore(); }
+  });
+});
+
+// autobyteus-685 E-2 (FU-A2): a Stop that cannot read the process table names why, through the real `readProcessTable`.
+describe("AgyStreamProcess Stop names the process table's cause", () => {
+  beforeEach(() => { vi.useFakeTimers(); children.length = 0; groups.signal.mockReset(); groups.inactive.mockReset().mockReturnValue(true); });
+  afterEach(() => { vi.useRealTimers(); groups.table.mockReset().mockReturnValue([]); ps.spawnSync.mockReset(); });
+
+  it.each([
+    ["ps times out", { pid: 999, stdout: "", status: null, signal: "SIGTERM", error: Object.assign(new Error("spawnSync ps ETIMEDOUT"), { code: "ETIMEDOUT" }) },
+      "AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s."],
+    ["ps exits non-zero", { pid: 999, stdout: "", status: 1, signal: null, error: undefined },
+      "AGY exact background ownership discovery remains unconfirmed: ps exited with 1."],
+    ["ps cannot start", { pid: 0, stdout: "", status: null, signal: null, error: Object.assign(new Error("spawnSync ps EAGAIN"), { code: "EAGAIN" }) },
+      "AGY exact background ownership discovery remains unconfirmed: ps could not start (EAGAIN)."],
+  ])("when %s", async (_case, result, message) => {
+    const run = await startProcess();
+    groups.table.mockImplementation(() => groups.realTable!());
+    ps.spawnSync.mockReturnValue(result);
+    const failed = run.process.stop().then(() => null, (error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(100);
+    const error = await failed as AggregateError;
+    expect(error).toBeInstanceOf(AggregateError);
+    expect(error.message).toBe(message);
+    expect((error.errors[0] as Error).cause).toBe(result.error);
+    expect(run.child.kill).toHaveBeenCalledWith("SIGTERM");
   });
 });
 

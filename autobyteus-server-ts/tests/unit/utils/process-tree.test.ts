@@ -91,6 +91,20 @@ describe("process-table reading", () => {
     spawnSync.mockReturnValue({ pid: 999, stdout: "", status: 1, signal: null, error: undefined });
     expect(() => readProcessTable()).toThrow("ps exited with 1");
   });
+
+  // autobyteus-685 E-2 (FU-A2): each cause is named, and the underlying error is kept as the cause.
+  it.each([
+    ["a timeout", { pid: 999, stdout: "", status: null, signal: "SIGTERM", error: Object.assign(new Error("spawnSync ps ETIMEDOUT"), { code: "ETIMEDOUT" }) }, "ps did not answer within 2 s"],
+    ["a spawn error", { pid: 0, stdout: "", status: null, signal: null, error: Object.assign(new Error("spawnSync ps ENOENT"), { code: "ENOENT" }) }, "ps could not start (ENOENT)"],
+    ["a non-zero exit", { pid: 999, stdout: "", status: 2, signal: null, error: undefined }, "ps exited with 2"],
+    ["a signal", { pid: 999, stdout: "", status: null, signal: "SIGKILL", error: undefined }, "ps exited with SIGKILL"],
+  ])("names %s", (_case, result, message) => {
+    spawnSync.mockReturnValue(result);
+    let thrown: unknown;
+    try { readProcessTable(); } catch (error) { thrown = error; }
+    expect((thrown as Error).message).toBe(message);
+    expect((thrown as Error).cause).toBe(result.error);
+  });
 });
 
 describe("process-group signalling", () => {

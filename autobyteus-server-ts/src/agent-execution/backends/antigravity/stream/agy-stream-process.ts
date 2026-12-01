@@ -22,6 +22,9 @@ const listAgyBackgroundProcessGroups = (agyPid: number): number[] => {
   return selectDescendantProcessGroups(rows, agyPid, excluded);
 };
 
+/** A discovery failure's cause as one line of text. */
+const causeOf = (error: unknown): string => (error instanceof Error ? error.message : String(error)).replace(/\.$/, "");
+
 export class AgyStreamProcess {
   private child: ChildProcessWithoutNullStreams | null = null;
   private readonly capturedGroups = new Set<number>();
@@ -131,7 +134,10 @@ export class AgyStreamProcess {
       let groupsInactive = false;
       try { groupsInactive = processGroupsInactive(groups); } catch (error) { if (errors.length < 10) errors.push(error); }
       if (childInactive && groupsInactive) {
-        if (this.groupDiscoveryFailure) throw new AggregateError([this.groupDiscoveryFailure, ...errors], "AGY exact background ownership discovery remains unconfirmed.");
+        // The discovery's own cause (the process table's: `ps` timed out, exited or could not start) is in the message,
+        // so a failed Stop says why (autobyteus-685 E-2).
+        if (this.groupDiscoveryFailure) throw new AggregateError([this.groupDiscoveryFailure, ...errors],
+          `AGY exact background ownership discovery remains unconfirmed: ${causeOf(this.groupDiscoveryFailure)}.`);
         if (this.child === child) this.child = null;
         this.capturedGroups.clear(); this.listeners.clear(); this.closeListeners.clear();
         this.stdoutBuffer = ""; this.stderrTail = "";

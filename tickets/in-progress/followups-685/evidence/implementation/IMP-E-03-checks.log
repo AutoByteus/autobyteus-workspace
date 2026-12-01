@@ -1,0 +1,15 @@
+# IMP-E-03 checks (autobyteus-685 Round E), each started below load 40, --maxWorkers=2
+## server typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.5s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 32.7s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+## server build: exit 0 (before the e2e runs)
+## server test:unit
+server test:unit --maxWorkers=2: start loadavg 10.0, exit 0, end loadavg 7.7
+ Test Files  1127 passed | 5 skipped (1132)
+      Tests  9413 passed | 9 skipped (9422)
+   Duration  819.90s (transform 21.11s, setup 25.28s, import 352.93s, tests 340.22s, environment 845ms)
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

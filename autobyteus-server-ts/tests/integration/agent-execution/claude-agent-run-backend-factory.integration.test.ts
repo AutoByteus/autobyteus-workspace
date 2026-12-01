@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { AgentRun } from "../../../src/agent-execution/domain/agent-run.js";
 import { AgentRunContext } from "../../../src/agent-execution/domain/agent-run-context.js";
@@ -31,16 +31,17 @@ import { getWorkspaceManager } from "../../../src/workspaces/workspace-manager.j
 import { getClaudeSdkClient } from "../../../src/runtime-management/claude/client/claude-sdk-client.js";
 import { getClaudeWorkspaceSkillMaterializer } from "../../../src/agent-execution/backends/claude/claude-workspace-skill-materializer.js";
 import { startAgentToolsMcpTestHost } from "../../helpers/agent-tools-mcp-test-host.js";
-import { liveClaudeTestVault, startLiveClaudeHome, type LiveClaudeHome } from "../../helpers/live-claude-home.js";
+import { requireLiveClaudeKey, startLiveClaudeHome, type LiveClaudeHome } from "../../helpers/live-claude-home.js";
 import { NativeCommandShutdown } from "../../../src/compositions/native-command-shutdown.js";
 import { OFF_DISCOVERY } from "../../helpers/explicit-host-collaborators.js";
 
 const claudeBinaryReady = spawnSync("claude", ["--version"], {
   stdio: "ignore",
 }).status === 0;
-// Live: RUN_CLAUDE_E2E=1 with the test vault (AUTOBYTEUS_TEST_VAULT, its `provider.anthropic.api-key`); the CLI runs on a
+// Live: RUN_CLAUDE_E2E=1; each test needs the vault's `provider.anthropic.api-key` (the test vault, AUTOBYTEUS_TEST_VAULT)
+// and is skipped with TESTING.md's reason without it (`requireLiveClaudeKey`, autobyteus-685 E-5). The CLI runs on a
 // throwaway HOME and CLAUDE_CONFIG_DIR with the vault's key, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
-const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1" && liveClaudeTestVault() !== "";
+const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
 let claudeHome: LiveClaudeHome | null = null;
 /** The native command scope the provider builder requires (inert here: no native run starts). */
 const nativeShutdown = new NativeCommandShutdown();
@@ -287,6 +288,7 @@ const restoreAgentRun = async (
 ) => wrapAgentRun(await factory.beginPreparation({ kind: "restore", context }).prepare());
 
 describeClaudeBackendIntegration("ClaudeAgentRunBackendFactory integration (live transport)", () => {
+  beforeEach(requireLiveClaudeKey);
   let sessionManager: ClaudeSessionManager | null = null;
   let browserBridgeServer: BrowserBridgeLiveTestServer | null = null;
   const createdRunIds = new Set<string>();

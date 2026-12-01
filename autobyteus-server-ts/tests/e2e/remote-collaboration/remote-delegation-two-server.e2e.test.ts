@@ -2232,6 +2232,32 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     let answer: Rec; try { answer = JSON.parse(text) as Rec; } catch { answer = { raw: text.slice(0, 300) }; }
     return { status: response.status, answer };
   };
+  /**
+   * A piece declared over the route's body limit (autobyteus-685 E-1, FU-A1): the request is signed for all `bytes` and
+   * declares their length, but only their first 64 KiB are written. The route refuses on the declared length before it
+   * reads the body, so the answer is read while the write is still open: no write races the route's early close (which
+   * `fetch` saw as `write ECONNRESET` before the 413 under load).
+   */
+  const putDeclaredPiece = (node: NodeServer, input: { fromNodeId: string; secret: string; bytes: Buffer }) => new Promise<{ status: number; answer: Rec; written: number }>((resolve, reject) => {
+    const sha256 = sha256Of(input.bytes);
+    const route = `${PATHS.receivedFiles}/${sha256}?fromNodeId=${encodeURIComponent(input.fromNodeId)}&toNodeId=${encodeURIComponent(node.nodeId)}&offset=0&size=${input.bytes.byteLength}`;
+    const headers = { "content-type": "application/octet-stream", "content-length": String(input.bytes.byteLength),
+      ...signPeerRequest({ secret: input.secret, method: "PUT", pathWithQuery: route, fromNodeId: input.fromNodeId, toNodeId: node.nodeId, body: input.bytes }) };
+    const head = input.bytes.subarray(0, 64 * 1024);
+    const request = http.request(`${node.baseUrl}${route}`, { method: "PUT", headers }, (response) => {
+      const chunks: Buffer[] = [];
+      response.on("data", (chunk: Buffer) => chunks.push(chunk));
+      response.on("end", () => {
+        const text = Buffer.concat(chunks).toString("utf8");
+        let answer: Rec; try { answer = JSON.parse(text) as Rec; } catch { answer = { raw: text.slice(0, 300) }; }
+        request.destroy();
+        resolve({ status: response.statusCode ?? 0, answer, written: head.byteLength });
+      });
+      response.on("error", reject);
+    });
+    request.on("error", reject);
+    request.write(head);
+  });
   const pieceCount = (size: number) => Math.max(1, Math.ceil(size / (8 * MiB)));
   const filesOf = (entries: Captured[]) => entries.map((entry) => entry.method === "PUT" ? `PUT ${new URL(entry.path, "http://x").pathname.split("/").pop()!.slice(0, 8)} @${new URL(entry.path, "http://x").searchParams.get("offset")}`
     : `${entry.method} ${entry.path}${(entry.body as Rec)?.kind ? ` ${(entry.body as Rec).kind}` : ""}`);
@@ -2347,10 +2373,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(unsigned.status, JSON.stringify(unsigned)).toBe(401);
     expect(wrongSecret, JSON.stringify(wrongSecret)).toMatchObject({ status: 401, answer: { code: "NODE_CREDENTIAL_INVALID" } });
     expect(tampered, JSON.stringify(tampered)).toMatchObject({ status: 401, answer: { code: "NODE_CREDENTIAL_INVALID" } });
-    // The piece route's body limit: more than 8 MiB is refused before it is read into the handler.
+    // The piece route's body limit: more than 8 MiB is refused on its declared length, before it is read into the handler.
     const huge = randomBytes(8 * MiB + 1024);
-    const tooBig = await putPiece(beta, { fromNodeId: alpha.nodeId, sha256: sha256Of(huge), offset: 0, size: huge.byteLength, bytes: huge });
-    expect(tooBig.status, JSON.stringify(tooBig)).toBe(413);
+    const tooBig = await putDeclaredPiece(beta, { fromNodeId: alpha.nodeId, secret: (await beta.peerSecretOf(alpha.nodeId))!, bytes: huge });
+    expect(tooBig, JSON.stringify(tooBig)).toMatchObject({ status: 413, answer: { code: "FST_ERR_CTP_BODY_TOO_LARGE" } });
     // Signed bytes that are not the file the SHA-256 names: refused on the last piece; nothing kept.
     const claimed = sha256Of(randomBytes(64 * 1024));
     const mismatch = await putPiece(beta, { fromNodeId: alpha.nodeId, sha256: claimed, offset: 0, size: piece.byteLength, bytes: piece });
@@ -2984,10 +3010,18 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(memberRows.map((member) => (member.openTarget as Rec).agentRunId).sort()).toEqual([ids.studio.coord, ids.studio.checker].sort());
     // SR-072 F-36, TC-12: the coordinator by its own-team address (SR-030 for peers).
     expect(memberRows.find((member) => (member.openTarget as Rec).agentRunId === ids.studio.coord)?.address, JSON.stringify(memberRows)).toBe("/lead");
+    // The case's premise (autobyteus-685 E-3, FU-A3): the coordinator runs before the live wait. When the cases before take
+    // longer than one grace period it is idle-stopped here, and the live wait below would include its restore; so beta's
+    // owner wakes it first and the wake's own answer is awaited, as RC-12 does (Round A).
+    const coordinatorOnBeta = teamActor(beta, ids.studio.teamRunId, ids.studio.coord, "beta studio coordinator");
+    const coordinatorLiveAtStart = await processLive(ids.studio.coord);
+    await coordinatorOnBeta.send(`RC33-WAKE-COORDINATOR ${await replyWith("rc33-wake", "RC33-WAKE-ANSWER")}`);
+    await receives(coordinatorOnBeta, "RC33-WAKE-ANSWER");
+    expect(await processLive(ids.studio.coord), `the studio coordinator runs before the live wait ${JSON.stringify({ coordinatorLiveAtStart })}`).toBe(true);
     // Live (G-D1): the coordinator's row opened on alpha's /ws/peer-run; beta's owner writes to it; its answer shows live.
     const coordinator = await peerRun("agent_team", ids.studio.teamRunId, ids.studio.coord);
     const beforeLive = coordinator.frames.length;
-    await teamActor(beta, ids.studio.teamRunId, ids.studio.coord, "beta studio coordinator").send(`LIVE-TEAM-COORDINATOR ${await replyWith("rc33-live", "RC33-LIVE-ANSWER")}`);
+    await coordinatorOnBeta.send(`LIVE-TEAM-COORDINATOR ${await replyWith("rc33-live", "RC33-LIVE-ANSWER")}`);
     await until(() => coordinator.liveSince(beforeLive, "RC33-LIVE-ANSWER"), "a peer Team member's live output on alpha's /ws/peer-run", 30_000);
     const liveSeen = coordinator.liveSince(beforeLive, "RC33-LIVE-ANSWER");
     // A member's stored conversation through alpha.
@@ -3003,7 +3037,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       { id: ids.team.teamRunId, a: ids.team.r2 })).getTeamMemberRunProjection?.conversation ?? null);
     expect(agentProjection).toContain("TEAM-PACKET");
     for (const socket of [studioStatus.socket, r2Status.socket, coordinator.socket, checkerRow.socket]) socket.close();
-    record("RC-33", { agentRow, teamRow, memberRows, liveSeen, atChecker: atChecker.slice(0, 300) });
+    record("RC-33", { coordinatorLiveAtStart, agentRow, teamRow, memberRows, liveSeen, atChecker: atChecker.slice(0, 300) });
   }, 180_000);
 
   it("RC-34 278 AC-801/803/806: an Org delegator's tree has its remote Agent with title and status; its projection; the owner messages it from the Org view", async () => {
@@ -4206,7 +4240,32 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     throw new Error(`no context file ${sha256} under project ${projectId}`);
   };
 
+  /**
+   * autobyteus-685 E-4 (FU-A4): beta answers a signed peer request sent the way alpha sends it, through the test proxy
+   * (`toBeta`), retried until it does. After a restart of beta on the same port, the proxy's pooled keep-alive socket to the
+   * old beta process can fail the first forwarded request ("socket hang up"; the proxy then closes alpha's connection, which
+   * alpha reports as "fetch failed"); alpha's own client does not reuse such a socket (the trace, `IMP-E4-trace`). Returns
+   * each attempt's outcome.
+   */
+  const betaAnswersThroughProxy = async (): Promise<string[]> => {
+    const route = PATHS.runSummaries;
+    const text = JSON.stringify({ fromNodeId: alpha.nodeId, toNodeId: beta.nodeId, runs: [{ kind: "agent", runId: ids.r1 }] });
+    const attempts: string[] = [];
+    await until(async () => {
+      const headers = { "content-type": "application/json", ...await beta.peerHeadersFrom(alpha.nodeId, "POST", route, text) };
+      const outcome = await fetch(`${toBeta.url}${route}`, { method: "POST", headers, body: text })
+        .then(async (response) => ({ status: response.status, nodeId: ((await response.json().catch(() => null)) as Rec | null)?.nodeId ?? null }),
+          (error: Error) => ({ status: 0, nodeId: null, error: `${error.message}${(error.cause as Error | undefined)?.message ? ` (${(error.cause as Error).message})` : ""}` }));
+      attempts.push(outcome.status ? `${outcome.status}${outcome.nodeId === beta.nodeId ? " beta" : ""}` : `error: ${(outcome as { error: string }).error}`);
+      return outcome.status === 200 && outcome.nodeId === beta.nodeId;
+    }, "beta answers a peer request on alpha's path", 60_000);
+    return attempts;
+  };
+
   it("RC-60 587 AC-012, DEC-009, RF-3's one exception, RF-14 (SR-011): a saved Project Task with two context files goes to a new Agent copy and to a new Team copy on beta (task_id + node), its files landing in the entry agent's folder (the Team's coordinator); another saved Task with a file goes to the existing copy with node, refused without node or with the wrong node and nothing sent; a context file outside the workspace travels, the same file as a reference file does not", async () => {
+    // The case's premise: RC-52 ended by restarting beta on the same port; the first delegation goes once beta answers on
+    // alpha's path (autobyteus-685 E-4).
+    const answeredAfterRestart = await betaAnswersThroughProxy();
     const pm = await createStandalone(alpha, defs.delegator, "alpha project manager");
     const projectId = (await alpha.gql(`mutation($input:CreateProjectInput!){createProject(input:$input){projectId}}`, { input: { name: "587 AC-012 project" } })).createProject.projectId as string;
     const brief = Buffer.concat([Buffer.from("%PDF-1.4\n"), randomBytes(200 * 1024)]);
@@ -4294,7 +4353,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const givenOrder = filesOf(remoteRequests(givenBefore).filter((entry) => entry.via === "toBeta" && entry.path !== PATHS.runSummaries));
     expect(givenOrder[0], givenOrder.join(" | ")).toBe(`POST ${PATHS.receivedFilesStatus}`);
     expect(givenOrder.indexOf(`POST ${PATHS.messages} message`), givenOrder.join(" | ")).toBeGreaterThan(givenOrder.map((step) => step.startsWith("PUT ")).lastIndexOf(true));
-    record("RC-60", { agentRun, agentFiles, agentOrder, teamRunId, coordinatorRunId, teamFiles, asReference: textOf(asReference), refusals, given, followUpFiles, givenOrder });
+    record("RC-60", { answeredAfterRestart, agentRun, agentFiles, agentOrder, teamRunId, coordinatorRunId, teamFiles, asReference: textOf(asReference), refusals, given, followUpFiles, givenOrder });
   }, 900_000);
 
   it("RC-61 587 SR-010 R1 (CR-587-01), CR-587-02: to a closed peer run its assigner continues, a refused file and a failed upload reopen nothing and tell beta nothing (the failed piece says 'damaged or refused in transit'); a delivery refused after a confirmed reopen says the Task is open again; sent again, it is delivered", async () => {
