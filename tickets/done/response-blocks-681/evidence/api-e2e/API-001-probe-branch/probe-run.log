@@ -1,0 +1,11 @@
+[2026-12-01T01:26:51.565Z] RB-002 start: A live Team member with 130 calls and text between batches, opened mid-turn (desktop live member load, phone), released, reloaded: one agent block throughout
+[2026-12-01T01:27:16.618Z] RB-002 Pass
+[2026-12-01T01:27:16.619Z] RB-003 start: A standalone run opened mid-turn (desktop, phone): the rest of the turn joins the loaded block
+[2026-12-01T01:27:29.267Z] RB-003 Pass
+[2026-12-01T01:27:29.267Z] RB-004 start: A live Org member with 130 calls and text between batches, opened mid-turn (desktop live member load, phone), released, reloaded: one agent block throughout
+[2026-12-01T01:27:53.583Z] RB-004 Pass
+[2026-12-01T01:27:53.584Z] RB-005 start: A live Team member waiting for a tool approval, opened (desktop live member load): the pending call is in the same block with its controls; approved there, the turn stays one block
+[2026-12-01T01:28:02.623Z] RB-005 Pass
+[2026-12-01T01:28:02.624Z] RB-001 start: The standalone, Team member and Org member projections carry turnId on agent output
+[2026-12-01T01:28:03.884Z] RB-001 Pass
+response-blocks probe: 5 passed, 0 failed

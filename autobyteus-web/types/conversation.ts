@@ -94,6 +94,11 @@ export interface AIMessage extends Message {
   text: string;
   segments: AIResponseSegment[];
   isComplete: boolean;
+  /**
+   * The turn of the latest output this block holds (autobyteus-681 S-1), from a live event's turn id or the stored
+   * projection's. Read only to continue the block with more output of the same turn; never stored.
+   */
+  turnId?: string;
   completionTokens?: number;
   completionCost?: number;
   reasoning?: string | null;

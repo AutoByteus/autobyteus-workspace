@@ -5,6 +5,7 @@ import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
 import { useRunFileChangesStore } from '~/stores/runFileChangesStore';
+import { useAgentTeamRunStore } from '~/stores/agentTeamRunStore';
 import { ensureAuthoritativeTeamMemberProjection } from '../teamMemberProjectionHydrationService';
 
 const { fetchProjection, fetchFileChanges } = vi.hoisted(() => ({ fetchProjection: vi.fn(), fetchFileChanges: vi.fn() }));
@@ -136,6 +137,34 @@ describe('teamMemberProjectionHydrationService', () => {
       .rejects.toThrow("AgentRun 'delegated-run' is not a retained member");
     expect(fetchProjection).not.toHaveBeenCalled();
     expect(fetchFileChanges).not.toHaveBeenCalled();
+  });
+
+  it('a live load reads where the stored window starts: an older decided call stays in Activity, a newer one joins the last block (autobyteus-681 S-2)', async () => {
+    const team = mountTaskTeam();
+    team.view.setRootTeamActive(true);
+    vi.spyOn(useAgentTeamRunStore(), 'isTeamStreamReady').mockReturnValue(true);
+    const decided = (invocationId: string, seconds: number) => useAgentActivityStore().addToolActivity(TASK_RUN, {
+      kind: 'tool', activityId: invocationId, invocationId, toolName: 'read_file', type: 'tool_call',
+      status: 'success', arguments: { path: `/synthetic/${invocationId}` }, logs: [], result: 'ok', error: null,
+      approvalTarget: null, timestamp: new Date(seconds * 1000),
+    });
+    decided('older-call', 50);
+    decided('newer-call', 300);
+    // The stored window begins at 100 s and has earlier events; its last entry is the agent's text at 200 s.
+    fetchProjection.mockResolvedValue({ ...projection(), activities: [], conversation: [
+      { kind: 'message', role: 'user', content: 'synthetic question', ts: 100 },
+      { kind: 'message', role: 'assistant', content: 'synthetic answer', ts: 200, turnId: 'turn-1' },
+    ] });
+
+    await expect(ensureAuthoritativeTeamMemberProjection({ team, agentRunId: TASK_RUN }))
+      .resolves.toEqual({ disposition: 'hydrated', agentRunId: TASK_RUN });
+
+    const messages = team.view.getAgentContext(TASK_RUN)!.state.conversation.messages;
+    expect(messages.map((message) => message.type)).toEqual(['user', 'ai']);
+    expect((messages[1] as any).segments.filter((segment: any) => segment.invocationId).map((segment: any) => segment.invocationId))
+      .toEqual(['newer-call']);
+    expect(useAgentActivityStore().getActivities(TASK_RUN).map((activity) => activity.activityId).sort())
+      .toEqual(['newer-call', 'older-call']);
   });
 
   describe('member artifacts (selection of a member not hydrated at Team open)', () => {

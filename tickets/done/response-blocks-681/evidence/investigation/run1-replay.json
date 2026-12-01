@@ -1,0 +1,43 @@
+{
+ "live": {
+  "messages": [
+   "user",
+   "ai[tool,tool,tool,tool,tool,tool,text]:complete",
+   "ai[system_task_notification,tool,tool,text]:complete"
+  ],
+  "presentation": [
+   "user",
+   "ai(7)",
+   "notice",
+   "ai(3)"
+  ]
+ },
+ "reloaded": {
+  "messages": [
+   "user",
+   "ai[tool,tool,tool,tool,tool,tool,text,system_task_notification,tool,tool,text]:complete"
+  ],
+  "presentation": [
+   "user",
+   "ai(7)",
+   "notice",
+   "ai(3)"
+  ]
+ },
+ "timeline": [
+  "AGENT_INPUT_STATE => user",
+  "SEGMENT_START => user | ai[tool]",
+  "SEGMENT_START => user | ai[tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,text]",
+  "TURN_COMPLETED => user | ai[tool,tool,tool,tool,tool,tool,text]:complete",
+  "SYSTEM_TASK_NOTIFICATION => user | ai[tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool,text]",
+  "TURN_COMPLETED => user | ai[tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool,text]:complete"
+ ]
+}

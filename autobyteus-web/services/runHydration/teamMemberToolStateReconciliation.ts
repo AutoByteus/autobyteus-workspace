@@ -6,6 +6,7 @@ import { isTerminalToolInvocationStatus } from '~/utils/toolInvocationStatus';
 import { isPlaceholderToolName } from '~/utils/toolNamePlaceholders';
 import { enforceRecentConversationWindow } from '~/services/eventMonitor/recentEventMonitorWindow';
 import { buildActivitiesFromProjection } from './runProjectionActivityHydration';
+import { placeUnstoredToolCall } from './unstoredToolCallPlacement';
 
 // Model data may be Vue proxies. Copy plain values without invoking handlers or
 // structuredClone on proxies; candidates must never alias mutable live state.
@@ -97,6 +98,10 @@ const decide = (id: string, current: Evidence[], projected: Evidence[]): Evidenc
   return selected;
 };
 
+/** The node time of the stored conversation's first entry, or null when it has none. */
+const earliestTime = (conversation: Conversation): Date | null => conversation.messages
+  .reduce<Date | null>((min, message) => message.timestamp && (!min || message.timestamp < min) ? message.timestamp : min, null);
+
 /** Historical content base + actual same-live-run tool evidence, no publication. */
 export const reconcileTeamMemberToolState = (input: {
   agentRunId: string;
@@ -104,6 +109,8 @@ export const reconcileTeamMemberToolState = (input: {
   currentActivities: readonly RunActivity[];
   projectedConversation: Conversation;
   projectedActivities: readonly RunActivity[];
+  /** The stored window does not start at the run's beginning (`hasEarlierActiveTraceEvents`). */
+  projectedHasEarlier: boolean;
 }): { conversation: Conversation; activities: RunActivity[] } => {
   if (input.currentConversation.id !== input.agentRunId || input.projectedConversation.id !== input.agentRunId) {
     throw new Error('Tool reconciliation conversation run mismatch.');
@@ -134,9 +141,21 @@ export const reconcileTeamMemberToolState = (input: {
     });
     return message.segments.length || message.text ? [message] : [];
   });
-  for (const [id, chosen] of decisions) if (!emitted.has(id)) {
-    conversation.messages.push({ type: 'ai', text: '', isComplete: true,
-      timestamp: copy(chosen.timestamp), segments: [copy(chosen.segment)] });
+  // autobyteus-681 S-2: a decided call the stored window does not hold is never a block of its own. An older one (before
+  // the window) stays in Activity only; newer ones (not yet stored) join the latest agent block, in their own time order.
+  const windowStart = earliestTime(input.projectedConversation);
+  const activityTime = (id: string): Date | null => [...input.currentActivities, ...input.projectedActivities]
+    .find((activity): activity is ToolActivity => activity.kind === 'tool' && activity.invocationId === id)?.timestamp ?? null;
+  const newer = [...decisions].filter(([id]) => !emitted.has(id))
+    .map(([id, chosen]) => ({ id, chosen, time: activityTime(id) }))
+    .filter(({ time }) => placeUnstoredToolCall({ windowHasEarlier: input.projectedHasEarlier, windowStart, activityTime: time }) === 'newer')
+    .sort((a, b) => (a.time ?? a.chosen.timestamp).getTime() - (b.time ?? b.chosen.timestamp).getTime());
+  if (newer.length) {
+    const last = conversation.messages[conversation.messages.length - 1];
+    const block = last?.type === 'ai' ? last : { type: 'ai' as const, text: '', isComplete: true,
+      timestamp: copy(newer[0]!.time ?? newer[0]!.chosen.timestamp), segments: [] as AIResponseSegment[] };
+    block.segments.push(...newer.map(({ chosen }) => copy(chosen.segment)));
+    if (block !== last) conversation.messages.push(block);
   }
   const activities: RunActivity[] = [];
   const activityEmitted = new Set<string>();

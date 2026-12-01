@@ -1,0 +1,10 @@
+# IMP-002 green: the same five spec files with the 681 source changes
+# Worktree <worktree>. Command: npx vitest run <the five spec files>
+
+ ✓ services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts (5 tests) 2ms
+ ✓ services/runHydration/__tests__/teamMemberToolStateReconciliation.spec.ts (23 tests) 20ms
+ ✓ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts (5 tests) 8ms
+ ✓ services/agentOrgExecution/__tests__/agentOrgContextHydration.spec.ts (10 tests) 19ms
+ ✓ services/runHydration/__tests__/teamMemberProjectionHydrationService.spec.ts (9 tests) 20ms
+ Test Files  5 passed (5)
+      Tests  52 passed (52)

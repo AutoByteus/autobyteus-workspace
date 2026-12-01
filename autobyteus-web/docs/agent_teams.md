@@ -497,9 +497,14 @@ approval or regress an approved/executing call. Explicit terminal outcomes canno
 be made pending again; conflicting identities/outcomes fail the candidate without
 partially publishing either conversation or Activity.
 
-The current tool's arguments, type and available routing metadata survive. Missing
-historical tool entries can retain one observed live invocation, not a copy of the
-whole live conversation. Existing selection, identity, readiness and content-revision
+The current tool's arguments, type and available routing metadata survive. A
+decided live call the stored window does not hold is never a response block of its
+own, and never a copy of the whole live conversation (autobyteus-681). When the
+stored window has earlier events (`hasEarlierActiveTraceEvents`) and the call's
+Activity time is before the window's first entry, it is older than the window and
+stays in Activity only. Otherwise it is not yet stored: such calls join the latest
+agent block in time order, or one new block when the window ends with a person's
+message, still pending when pending. Existing selection, identity, readiness and content-revision
 guards still apply. Retired/inactive/disconnected member inspections load history
 without carrying obsolete live permissions forward. Approval remains the normal
 ToolCallIndicator → exact AgentRun/invocation command path, not an Activity control,

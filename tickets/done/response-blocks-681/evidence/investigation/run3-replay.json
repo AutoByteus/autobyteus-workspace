@@ -1,0 +1,74 @@
+{
+ "midTurnLoad": {
+  "messages": [
+   "user",
+   "ai[tool,tool,tool]:complete",
+   "ai[tool,tool,tool,tool,tool,text]:complete",
+   "ai[system_task_notification,tool,tool,tool,text]:complete"
+  ],
+  "presentation": [
+   "user",
+   "ai(3)",
+   "ai(6)",
+   "notice",
+   "ai(4)"
+  ]
+ },
+ "memberLoad": null,
+ "live": {
+  "messages": [
+   "user",
+   "ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete",
+   "ai[system_task_notification,tool,tool,tool,text]:complete"
+  ],
+  "presentation": [
+   "user",
+   "ai(9)",
+   "notice",
+   "ai(4)"
+  ]
+ },
+ "reloaded": {
+  "messages": [
+   "user",
+   "ai[tool,tool,tool,tool,tool,tool,tool,to…(11 tools)"
+  ],
+  "presentation": [
+   "user",
+   "ai(9)",
+   "notice",
+   "ai(4)"
+  ]
+ },
+ "browse": [
+  "user",
+  "assistant(tool,tool,tool,tool,tool,tool,tool,tool,text)",
+  "assistant(tool,tool,tool,text)"
+ ],
+ "pages": [
+  {
+   "events": 15,
+   "hasEarlier": false,
+   "turnGroups": 2
+  }
+ ],
+ "timeline": [
+  "AGENT_INPUT_STATE => user",
+  "SEGMENT_START => user | ai[tool]",
+  "SEGMENT_START => user | ai[tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]",
+  "TURN_COMPLETED => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete",
+  "SYSTEM_TASK_NOTIFICATION => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool,tool]",
+  "SEGMENT_START => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool,tool,text]",
+  "TURN_COMPLETED => user | ai[tool,tool,tool,tool,tool,tool,tool,tool,text]:complete | ai[system_task_notification,tool,tool,tool,text]:complete"
+ ]
+}

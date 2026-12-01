@@ -112,7 +112,7 @@ const createSyntheticToolSegment = (
       rawContent: '',
     };
     if (turnId) setStreamSegmentIdentity(fallback, turnId, invocationId, 'tool_call');
-    const aiMessage = findOrCreateAIMessage(context, occurredAt);
+    const aiMessage = findOrCreateAIMessage(context, occurredAt, turnId);
     aiMessage.segments.push(fallback);
     return fallback;
   }
@@ -142,7 +142,7 @@ const createSyntheticToolSegment = (
     }
   }
 
-  const aiMessage = findOrCreateAIMessage(context, occurredAt);
+  const aiMessage = findOrCreateAIMessage(context, occurredAt, turnId);
   aiMessage.segments.push(segment);
   return segment;
 };

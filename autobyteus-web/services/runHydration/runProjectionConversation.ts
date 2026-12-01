@@ -27,6 +27,8 @@ export interface RunProjectionConversationEntry {
   /** `inter_agent_message`: an agent-to-agent delivery (RD-004). */
   senderAgentRunId?: string | null;
   senderAddress?: string | null;
+  /** The turn of an agent's own output entry (text, thinking, a tool call); a block continues it live (autobyteus-681). */
+  turnId?: string | null;
   ts?: number | null;
 }
 
@@ -395,6 +397,8 @@ export const buildConversationFromProjection = (
       pendingAIMessage = createAIMessage(timestamp);
     }
     pendingAIMessage.segments.push(...segments);
+    // autobyteus-681 S-1: the block's latest turn, so live output of the same turn continues it after the load.
+    if (typeof entry.turnId === 'string' && entry.turnId.trim()) pendingAIMessage.turnId = entry.turnId;
   });
 
   flushPendingAIMessage();

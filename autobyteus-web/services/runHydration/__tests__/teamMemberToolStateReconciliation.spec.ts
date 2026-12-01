@@ -12,7 +12,8 @@ const conversation = (segment?: ToolCallSegment): Conversation => ({ id: 'task',
 ] })
 const activity = (segment: ToolCallSegment): ToolActivity => ({ ...segment, kind: 'tool', activityId: 'inv', timestamp: new Date(2000) })
 const input = (current: ToolCallSegment, projected = tool('parsed', { arguments: { message: 'old' }, logs: [] })) => ({ agentRunId: 'task',
-  currentConversation: conversation(current), currentActivities: [activity(current)], projectedConversation: conversation(projected), projectedActivities: [activity(projected)] })
+  currentConversation: conversation(current), currentActivities: [activity(current)], projectedConversation: conversation(projected), projectedActivities: [activity(projected)],
+  projectedHasEarlier: false })
 const selected = (result: ReturnType<typeof reconcile>) => (result.conversation.messages.find(m => m.type === 'ai') as any).segments[0]
 
 it.each(['awaiting-approval', 'approved', 'executing', 'success', 'error', 'denied', 'interrupted'] as ToolInvocationStatus[])('TASK-03: actual %s survives parsed history in both surfaces', status => {
@@ -85,4 +86,69 @@ it('autobyteus-609 D-D2: a member\'s call stopped live meets the node\'s read-ba
   expect(selected(result)).toMatchObject({ status: 'interrupted', error: 'Tool execution interrupted.' })
   expect(result.activities[0]).toMatchObject({ status: 'interrupted' })
   expect(() => reconcile(input(live, tool('error', { error: 'Tool execution interrupted.' })))).toThrow(/Conflicting terminal tool outcomes/)
+})
+
+// autobyteus-681 S-2 (AC-001, REQ-002): run 6's counts. The stored window (it does not start at the run's beginning)
+// holds one response: 90 tool calls with a text after each 9, from t=10 s. The live Activity holds the 10 calls before
+// the window, the 90 stored, a call awaiting approval and a completed call, the last two not yet stored.
+describe('a live member load never makes a block of one tool call (autobyteus-681)', () => {
+  const at = (ms: number) => new Date(ms)
+  const call = (id: string, status: ToolInvocationStatus): ToolCallSegment => ({ type: 'tool_call', invocationId: id, toolName: 'run_bash',
+    status, arguments: { command: id }, logs: [], result: status === 'success' ? 'ok' : null, error: null })
+  const toolActivity = (id: string, status: ToolInvocationStatus, ms: number): ToolActivity => ({ ...call(id, status), kind: 'tool', activityId: id, timestamp: at(ms) })
+  const storedIds = Array.from({ length: 90 }, (_, index) => `stored-${index}`)
+  const olderIds = Array.from({ length: 10 }, (_, index) => `older-${index}`)
+  const storedResponse = () => ({ type: 'ai' as const, text: '', isComplete: true, timestamp: at(10_000),
+    segments: storedIds.flatMap((id, index) => [call(id, 'success'),
+      ...(index % 9 === 8 ? [{ type: 'text' as const, content: `Batch ${Math.floor(index / 9) + 1} done.` }] : [])]) })
+  const load = (projectedHasEarlier: boolean) => reconcile({
+    agentRunId: 'task',
+    currentConversation: { id: 'task', createdAt: '', updatedAt: '', messages: [] },
+    currentActivities: [
+      ...olderIds.map((id, index) => toolActivity(id, 'success', 1_000 + index)),
+      ...storedIds.map((id, index) => toolActivity(id, 'success', 10_000 + index)),
+      toolActivity('pending', 'awaiting-approval', 20_000),
+      toolActivity('newer-done', 'success', 20_001),
+    ],
+    projectedConversation: { id: 'task', createdAt: '', updatedAt: '', messages: [storedResponse()] },
+    projectedActivities: storedIds.map((id, index) => toolActivity(id, 'success', 10_000 + index)),
+    projectedHasEarlier,
+  })
+  const blocks = (result: ReturnType<typeof reconcile>) => result.conversation.messages.filter((message) => message.type === 'ai') as any[]
+  const toolIds = (block: any) => block.segments.filter((segment: any) => segment.invocationId).map((segment: any) => segment.invocationId)
+
+  it('older calls stay in Activity only; the not-yet-stored ones join the response, the pending one still pending; one block', () => {
+    const result = load(true)
+    const response = blocks(result)
+    expect(response).toHaveLength(1)
+    expect(toolIds(response[0]).slice(-2)).toEqual(['pending', 'newer-done'])
+    expect(response[0].segments.find((segment: any) => segment.invocationId === 'pending').status).toBe('awaiting-approval')
+    expect(response.flatMap(toolIds).filter((id: string) => id.startsWith('older-'))).toEqual([])
+    const activityIds = result.activities.map((activity: any) => activity.invocationId)
+    expect(activityIds).toEqual(expect.arrayContaining([...olderIds, ...storedIds, 'pending', 'newer-done']))
+    expect(activityIds).toHaveLength(102)
+    expect(blocks(result).some((block) => block.segments.length === 1)).toBe(false)
+  })
+
+  it('W-4: a window that starts at the run\'s beginning has nothing older: every missing call joins the response, in time order', () => {
+    const response = blocks(load(false))
+    expect(response).toHaveLength(1)
+    expect(toolIds(response[0]).slice(-12)).toEqual([...olderIds, 'pending', 'newer-done'])
+  })
+
+  it('missing calls after a person\'s message, with no agent block after it, go into one new block (never one per call)', () => {
+    const result = reconcile({
+      agentRunId: 'task',
+      currentConversation: { id: 'task', createdAt: '', updatedAt: '', messages: [] },
+      currentActivities: [toolActivity('b', 'success', 5_002), toolActivity('a', 'executing', 5_001)],
+      projectedConversation: { id: 'task', createdAt: '', updatedAt: '', messages: [
+        { type: 'user', text: 'Go on.', timestamp: at(5_000) }] },
+      projectedActivities: [],
+      projectedHasEarlier: true,
+    })
+    const response = blocks(result)
+    expect(response).toHaveLength(1)
+    expect(toolIds(response[0])).toEqual(['a', 'b'])
+    expect(response[0].timestamp).toEqual(at(5_001))
+  })
 })

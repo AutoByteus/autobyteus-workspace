@@ -1,0 +1,32 @@
+# IMP-001 red on base: the new 681 specs with the source changes stashed
+# Worktree <worktree>, base 6b016798b9 sources (origin/personal 1131b41003 + design docs). Command: npx vitest run <the five spec files>
+# Result: 9 new 681 cases fail; unstoredToolCallPlacement.spec fails to import (the module is new). The one new case that passes on base is the
+# guard 'an event with no turn id after a finished block starts a new block, as before' (unchanged behavior, kept). Pre-existing cases pass.
+
+ ❯ services/runHydration/__tests__/teamMemberToolStateReconciliation.spec.ts (23 tests | 3 failed) 21ms
+   × a live member load never makes a block of one tool call (autobyteus-681) > older calls stay in Activity only; the not-yet-stored ones join the response, the pending one still pending; one block 8ms
+   × a live member load never makes a block of one tool call (autobyteus-681) > W-4: a window that starts at the run's beginning has nothing older: every missing call joins the response, in time order 2ms
+   × a live member load never makes a block of one tool call (autobyteus-681) > missing calls after a person's message, with no agent block after it, go into one new block (never one per call) 1ms
+ ❯ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts (5 tests | 4 failed) 14ms
+   × a response stays one block across a load (autobyteus-681) > a loaded block holds the turn of its latest output 7ms
+   × a response stays one block across a load (autobyteus-681) > live output of the same turn continues the loaded block (a segment and a tool call) 3ms
+   × a response stays one block across a load (autobyteus-681) > another turn starts a new block; a notice opens its own, and its turn's output joins it, as live 1ms
+   × a response stays one block across a load (autobyteus-681) > a block keeps the turn of its last agent-output entry; a notice or a person's message carries none 1ms
+ ❯ services/agentOrgExecution/__tests__/agentOrgContextHydration.spec.ts (10 tests | 1 failed) 20ms
+   × staged AgentOrg context hydration and publication > a live member load reads where the stored window starts: an older decided call stays in Activity, a newer one joins the last block (autobyteus-681 S-2) 6ms
+ ❯ services/runHydration/__tests__/teamMemberProjectionHydrationService.spec.ts (9 tests | 1 failed) 21ms
+   × teamMemberProjectionHydrationService > a live load reads where the stored window starts: an older decided call stays in Activity, a newer one joins the last block (autobyteus-681 S-2) 6ms
+Error: Failed to resolve import "../unstoredToolCallPlacement" from "services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts". Does the file exist?
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ ❯ services/agentOrgExecution/__tests__/agentOrgContextHydration.spec.ts:198:53
+ ❯ services/runHydration/__tests__/teamMemberProjectionHydrationService.spec.ts:163:53
+ ❯ services/runHydration/__tests__/teamMemberToolStateReconciliation.spec.ts:123:22
+ ❯ services/runHydration/__tests__/teamMemberToolStateReconciliation.spec.ts:135:22
+ ❯ services/runHydration/__tests__/teamMemberToolStateReconciliation.spec.ts:150:22
+ ❯ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts:35:32
+ ❯ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts:41:29
+ ❯ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts:50:39
+ ❯ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts:71:63
+ Test Files  5 failed (5)
+      Tests  9 failed | 38 passed (47)
+112:Error: Failed to resolve import "../unstoredToolCallPlacement" from "services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts". Does the file exist?

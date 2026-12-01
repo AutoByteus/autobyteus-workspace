@@ -1052,6 +1052,21 @@ restart. For active team reopen, projected Activity hydration is limited to
 newly materialized member contexts whose projected conversation is also being
 applied.
 
+One agent response is one block, live and after a load (autobyteus-681). A
+block continues while the output is the same turn: an agent block remembers the
+turn of its latest output (`AIMessage.turnId`, from a live event's `turn_id` or
+the stored projection's `turnId`; never stored), and `findOrCreateAIMessage`
+continues the last block when it is still open or holds the event's turn. So a
+run opened mid-turn, whose loaded blocks are complete, continues its last block
+with the rest of that turn. Another turn, a notice, a person's message, or an
+event with no turn id after a finished block starts a new block, as before. The
+running turn's own input is never placed after its output: an input-state entry
+the rows do not hold is appended as before, except a `forwarded` one whose node
+time is before every shown row's (the window starts mid-turn, or the live window
+evicted it). The stored history keeps it (`applyPendingUserMessage`). A
+live member load never makes a block of one tool call: see
+[Historical Content And Current Tool Decisions](agent_teams.md#historical-content-and-current-tool-decisions).
+
 ### Bounded Recent Event Monitor Window
 
 The Event Monitor is a recent operational view rather than a complete run

@@ -1,0 +1,17 @@
+### web-whole: env NUXT_TEST=true pnpm -C autobyteus-web test:nuxt --run
+load at start: 2:45  up 9 days, 13:02, 9 users, load averages: 25.00 58.61 66.34
+ ✓ components/settings/model-routing/__tests__/ModelRoutingManager.spec.ts (11 tests) 160ms
+ ✓ services/agentOrgExecution/__tests__/agentOrgContextHydration.spec.ts (10 tests) 17ms
+stderr | services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts
+stdout | services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts
+ ✓ services/agentStreaming/handlers/__tests__/turnBlockContinuation.spec.ts (5 tests) 7ms
+stderr | services/agentStreaming/handlers/__tests__/forwardedInputPlacement.spec.ts
+stdout | services/agentStreaming/handlers/__tests__/forwardedInputPlacement.spec.ts
+ ✓ services/agentStreaming/handlers/__tests__/forwardedInputPlacement.spec.ts (8 tests) 6ms
+stderr | services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts
+stdout | services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts
+ ✓ services/runHydration/__tests__/unstoredToolCallPlacement.spec.ts (5 tests) 2ms
+ Test Files  835 passed (835)
+      Tests  6498 passed | 2 skipped (6500)
+   Duration  286.84s (transform 31.39s, setup 1903.93s, collect 191.16s, tests 94.16s, environment 147.30s, prepare 91.97s)
+exit 0
