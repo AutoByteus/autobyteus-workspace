@@ -320,3 +320,10 @@
 - Trigger: code review CRR-045; the Solution Designer revised UI-001 (design-spec § UI-001 authoritative): an unpaired node's line never has a button. CR-PC-02: three production members read only by tests or by nothing (DESIGN.md rule 11).
 - Changes: `rowViewOf` without `needsConnecting`; `nodeListStore.needsConnectingOf` and `turnOn` / `line.fixTurnOn` removed; `LocalNetworkAnnouncer.isAnnounced()`, the `PEERS_TO_NODE_KEYS_MIGRATION_ID` export and `thisNodeAccessStore.controllersLoaded` removed, their tests observing real effects.
 - Classification Large / High unchanged. Details: `implementation-handoff-pc.md` → "Local Fix round 2". Next: `/code_reviewer` (targeted); then API/E2E reruns MN-P, the layout probe and a rendered needs-connecting unpaired row.
+- Source review: **Pass**, CRR-046, no open findings, for IR-013 and IR-014; `code-review-report-pc.md`. The reviewer forwards to API/E2E; no duplicate forwarding.
+
+### IR-015 — merge 3: origin/personal to aa6427ed70 (v1.5.15-beta.6)
+
+- Trigger: the founder wants the latest base (Solution Designer, 2026-12-01), after the PC package passed (CRR-043…047, API-REV-019).
+- Merge **481e728729** (local): 59 commits, no conflicts; tests and TESTING.md only on both sides. Checks: `merge-semantic-check.md` → "Merge 3". Classification Large / High unchanged.
+- Phase C round 2 prepared as a delta in `poc-phase-c-steps.md` (not run). Next: `/code_reviewer`, a bounded semantic check of merge 3 (API/E2E only if the reviewer asks).

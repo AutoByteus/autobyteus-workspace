@@ -246,8 +246,9 @@ Vocabulary (GLOSSARY in the same change):
 - Contract §1 has `addedAt`.
 
 
-### UI-001: a row line never repeats the row's own action (O-PC-01, 2026-12-01)
+### UI-001: an unpaired node's line is information only (O-PC-01, revised after CR-PC-01, 2026-12-01)
 
-- An unpaired node's row offers its own **Pair**. Its line ("Agents here can't work with {name} yet.", `agentsOff`, and the `notRegisteredHereInfo` info line) keeps its text, which says why Pair matters. It shows no button while the row shows Pair: one action, one button (the rule of autobyteus-654).
-- The line keeps its button only when the row has no Pair of its own.
-- Owners: `stores/nodeRowStatus.ts` (the line's `fix` is absent when the row offers Pair) and `NodeRow.vue`. No text change is needed. Tests: the unpaired-controlled row has exactly one Pair control, at every width.
+- An unpaired node's line ("Agents here can't work with {name} yet.", `agentsOff`, and the `notRegisteredHereInfo` info line) is **text only, never with a button**. The action is the row's own **Pair**, or, for a row that needs connecting, the Needs-connecting notice's **Connect** (a Pair there cannot succeed: the plan reads the other node with a refused credential). One action, one button (the rule of autobyteus-654).
+- So `rowViewOf` needs no `needsConnecting` input, and `nodeListStore.needsConnectingOf`'s copy of the row's rule goes away: the fact has one owner, `NodeRow.vue`.
+- Owners: `stores/nodeRowStatus.ts` (those two line kinds carry no `fix`; `turnOn` goes if nothing else uses it) and `NodeRow.vue`. No text change. Tests: an unpaired controlled row has exactly one Pair control, compact and wide; a needs-connecting unpaired row shows Connect and no Pair.
+- Docs (delivery's sync): settings.md states this line rule.

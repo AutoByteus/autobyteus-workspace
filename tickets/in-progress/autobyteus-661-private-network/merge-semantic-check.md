@@ -51,3 +51,35 @@ Workspace head **426d1b06e8** (merge; parents 7e06a756f2, our PC-F2 round, and *
 **Two false alarms on the way, both from this agent's environment, not the merge:**
 - Remote delegation first gave 54/61 (also alone). The `env -i` allowlist PATH lacked `/usr/sbin`, where macOS keeps `lsof`; the suite's `processLive` (pgrep + `lsof` for the AGY processes' working directories) swallows the failure, so every "the run is live" check read false. With `/usr/sbin:/sbin` added: 61/61. (Suggestion for API/E2E, not done here: that helper should fail when `lsof` cannot run instead of answering "no process".) Message sender's MS-E2E-003 failed once on a race in the test's own file walk (`stat` of a temp file the server had just renamed, ENOENT); rerun: 4/4.
 - The demo coverage check first reported `SetUsageLimitSwitchEnabled` unanswered: stale build outputs from this agent's phase C desktop build (`dist/renderer`, `dist-mobile`, `resources/server`, `electron-dist`, gitignored) still held 675's removed operation. Deleted (rebuilt for phase C round 2); 8/8.
+
+## Merge 3 — origin/personal to aa6427ed70 (v1.5.15-beta.6), 2026-12-01
+
+Workspace head **481e728729** (merge; parents 26a263f36e, the reviewed PC package, and **aa6427ed70**, origin/personal fetched 12:20Z; it is the tip the Solution Designer named). 59 incoming commits: v1.5.15-beta.6, autobyteus-685 Round A/B, 684, codex-client-cleanup-lock. Local, not pushed. **No conflicts.** Every command ran under `env -i` with an allowlist (PATH with `/usr/bin:/bin:/usr/sbin:/sbin`, plus `/opt/homebrew/bin` for ffmpeg in the mobile rerun; HOME a fresh temp folder; TMPDIR); no `DATABASE_URL`, `ENABLE_*` or `*_API_KEY`, no test vault, nothing under `~/.autobyteus`.
+
+### Files changed on both sides (tests and TESTING.md only; no production source overlap)
+
+| File | Personal's change | Meets 661 how |
+| --- | --- | --- |
+| `remote-delegation-two-server.e2e.test.ts` | 685 Round A: servers refuse data under `~/.autobyteus`; message order read as the product's (createdAt, then ID) instead of send spacing; RC-35 and RC-12 set up their own state; RC-37 names its dependency | 661's grant pairing and node keys untouched; merged cleanly; **61/61** |
+| `peer-runtime-switch-two-server.e2e.test.ts` | the same `~/.autobyteus` refusal; waits for the agent's `CALLED:` trace before reading records | 661's port to grant pairing kept; **2/2** |
+| `collaboration-contract-stories.e2e.test.ts` | 685 Round B validation; Org delete and Org-root journeys | no pairing in it; **3/3** |
+| `mobile-shell-probe.mjs` | 684 MSP-684-1 (a fresh Org keeps a usable composer) | 661's pairing fixture untouched; see below |
+| `TESTING.md` | "assert the product's order and wait for what an assertion reads" | additive |
+
+No removed 661 API came back (`setRemoteCollaborationEnabled`, invites, `inviter:`), and no name 675 removed did either. The remaining `UsageLimitSwitch*` hits are `UsageLimitSwitchListener`, which 675 kept, plus the released build's pairing inside 677's upgrade suite, as in merge 2.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| Secret Gate (`HEAD^1..HEAD`, 60 commits) | PASS |
+| Server typecheck | PASS, 0 production errors; 969 test errors in 298 files (the baseline that came with personal) |
+| Web typecheck (incl. cross-package tests) | PASS, 0 production errors; 85 in 35 (baseline) |
+| `codegen:check` | `generated/graphql.ts is current` |
+| Server build | PASS |
+| Private-network two-server E2E | 7 passed, PN-08 skipped (its AGY gate was not set for this run) |
+| Remote delegation (AGY gate) | **61/61** |
+| Peer runtime switch (AGY gate) | **2/2** |
+| Collaboration contract stories (AGY gate) | **3/3** |
+| One-click pairing E2E (661 PC-F2, `RUN_PRIVATE_NETWORK_E2E=1`) | 1/1 |
+| Mobile web build + `test:e2e:mobile-shell` | Full run (55 min): 114 cases passed, 7 failed. Five (MSP-89…92, MSP-114) were environment: `ffmpeg` (`/opt/homebrew/bin`) was not on the allowlist PATH, `spawnSync ffmpeg ENOENT`. Two (MSP-105, a Team run screen not open in time; MSP-120, a recovery notice) failed on timing in the long run. **Rerun of the seven with ffmpeg on PATH: 7/7 Pass.** MSP-105 and MSP-120 test personal's run screens, not 661 code; recorded as passing on rerun, not as a pass of the full run. |
