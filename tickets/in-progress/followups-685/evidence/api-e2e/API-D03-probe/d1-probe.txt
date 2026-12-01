@@ -1,0 +1,4 @@
+start 13:48:03 { 39.59 35.53 35.79 }
+end 13:51:53 exit 0
+[mobile-shell] MSP-102 Pass
+[mobile-shell] MSP-685-1 Pass

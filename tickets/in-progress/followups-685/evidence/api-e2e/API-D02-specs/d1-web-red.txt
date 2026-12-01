@@ -1,0 +1,8 @@
+start 13:47:45 { 31.66 33.95 35.26 }
+end 13:47:56 exit 1
+   × event monitor active trace browse presentation > a notice is its own row and ends the agent's run of visuals; the same turn continues in a new row (autobyteus-685 D1) 4ms
+   × AgentConversationFeed > renders a browse page's notice as its own row with the latest feed's notice component (autobyteus-685 D1) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'phase')
+ Test Files  2 failed (2)
+      Tests  2 failed | 24 passed (26)

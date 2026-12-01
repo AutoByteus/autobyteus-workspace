@@ -135,7 +135,11 @@ export const buildEventMonitorActiveTracePageEvent = (
     });
     appendMediaVisuals(visuals, event.eventId, event.media);
   } else if (event.kind === "system_task_notification") {
-    // The active-trace page has no system-notice visual; the notice replays in the conversation.
+    // The notice as the latest feed shows it, also on earlier pages (autobyteus-685 D1).
+    visuals.push({
+      kind: "notice", visualId: visualId(event.eventId, "notice", 0), eventId: event.eventId, kindOrdinal: 0,
+      senderId: event.senderId, content: event.content, messageId: event.messageId,
+    });
   } else {
     visuals.push({
       kind: "compaction", visualId: visualId(event.eventId, "compaction", 0), eventId: event.eventId,

@@ -7,6 +7,7 @@
 | API-REV-A1 | Implementation Engineer, `implementation-handoff.md` IR-A1 (direct), Round A round 1 | SR-001, SR-002, IR-A1 | N/A | Pass / 95% |
 | API-REV-B1 | Implementation Engineer, `implementation-handoff.md` IR-B1 (direct), Round B round 1 | SR-002, SR-005, IR-B1 | N/A (new round) | Pass / 95% |
 | API-REV-C1 | Implementation Engineer, `implementation-handoff.md` IR-C1 (direct), Round C round 1 | SR-003, SR-006, SR-008, DEC-C2, IR-C1 | N/A (new round) | Pass / 95% |
+| API-REV-D1 | Implementation Engineer, `implementation-handoff.md` IR-D1 (direct), Round D1 round 1 | SR-004, IR-D1 | N/A (new round) | Pass / 95% |
 
 ## Revision Entries
 
@@ -81,3 +82,18 @@ None.
 - Follow-up candidate OBS-C1: the stop probe's SGD-05/06 (b) samples at a fixed 300 ms. Its one failure here was that
   race, 3/3 alone and 8/8 on the next full run.
 - Recommended owner: `/delivery_engineer`.
+
+### API-REV-D1 — Round D1: notices on earlier trace pages
+
+- Trigger: IR-D1, head `3fabaf9827`. Related: SR-004.
+- Durable test paths changed: `autobyteus-web/components/workspace/agent/__tests__/AgentConversationFeed.spec.ts`. One case
+  renders a browse page's background-task and "New task" notices through the real notice component (AC-D1's background
+  clause). Red/green proven.
+- Broader validation: the fresh-start build (`generated/graphql.ts`). It also covers Round B's `typecheck-baseline.json`,
+  which my Round B check missed.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.

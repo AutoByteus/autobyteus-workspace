@@ -1,0 +1,10 @@
+start 14:12:28 { 33.30 49.07 49.26 }
+end 14:13:07 exit 0
+autobyteus-web/generated/graphql.ts is current.
+> autobyteus@1.5.15-beta.6 guard:web-boundary /private/tmp/api685/fresh-d1/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+[guard:web-boundary] Passed.
+> autobyteus@1.5.15-beta.6 guard:localization-boundary /private/tmp/api685/fresh-d1/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.

@@ -262,6 +262,7 @@ import { runLiveFileRefreshCases } from './mobile-live-file-refresh-cases.mjs';
 import { runBackgroundTaskCases } from './mobile-background-tasks-cases.mjs';
 import { runActivityDetailsCases } from './mobile-activity-details-cases.mjs';
 import { runStoppedCallTraceCases } from './desktop-stopped-call-trace-cases.mjs';
+import { runEarlierPageNoticeCases } from './earlier-page-notice-cases.mjs';
 import { runConversationOrderCases } from './mobile-conversation-order-cases.mjs';
 import { runConversationOrder688Cases } from './mobile-conversation-order-688-cases.mjs';
 import { runConversationOrderLiveCases } from './mobile-conversation-order-live-cases.mjs';
@@ -1886,6 +1887,8 @@ const runCases = async () => {
   await runActivityDetailsCases({ runCase, page, stack, alpha, sel, toList, openRow, menuOpen, shot, waitFor, sleep, assert, serverAt, freePort, chromium, executablePath, selected, root });
   // autobyteus-609: a stopped call and the earlier-trace cards on the desktop and the phone (`desktop-stopped-call-trace-cases.mjs`).
   await runStoppedCallTraceCases({ runCase, page, stack, alpha, browser, toList, openRow, menuOpen, shot, waitFor, sleep, assert, desktopRunsView, outputDir, selected, sendOver, openPhone, paired });
+  // autobyteus-685 D1: a notice on an earlier trace page, desktop and phone (`earlier-page-notice-cases.mjs`).
+  await runEarlierPageNoticeCases({ runCase, page, stack, alpha, browser, toList, openRow, ensureUnfolded, shot, waitFor, sleep, assert, selected });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
   await runConversationOrder688Cases({ runCase, page, stack, alpha, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });

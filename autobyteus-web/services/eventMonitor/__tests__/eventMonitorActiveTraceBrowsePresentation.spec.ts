@@ -92,6 +92,26 @@ describe('event monitor active trace browse presentation', () => {
     ]);
   });
 
+  it('a notice is its own row and ends the agent\'s run of visuals; the same turn continues in a new row (autobyteus-685 D1)', () => {
+    const notice = (eventId: string, visualId: string, senderId: string | null, messageId: string | null): EventMonitorActiveTracePageEventDto => ({
+      __typename: 'EventMonitorActiveTracePageEvent', eventId, turnGroupId: 'turn:v1:1:t', occurredAtMs: 12,
+      visuals: [{ __typename: 'EventMonitorNoticeVisual', kind: 'notice', eventId, visualId, kindOrdinal: 0, senderId,
+        content: 'Synthetic work packet: draft the release notes.', messageId }],
+    });
+    const presentation = buildEventMonitorActiveTraceBrowsePresentation([
+      textEvent('raw:r1', 'visual:r1'),
+      notice('raw:n1', 'visual:n1', 'system.task_delegation', 'msg-n1'),
+      textEvent('raw:r2', 'visual:r2'),
+      notice('raw:n2', 'visual:n2', null, null),
+    ]);
+    expect(presentation.map((item) => item.kind)).toEqual(['assistant', 'notice', 'assistant', 'notice']);
+    expect(presentation[1]).toEqual({ kind: 'notice', key: 'visual:n1', visualId: 'visual:n1', segment: {
+      type: 'system_task_notification', senderId: 'system.task_delegation', content: 'Synthetic work packet: draft the release notes.', messageId: 'msg-n1' } });
+    // The turn's rows have distinct keys; a notice stored without a sender is labelled as the replay labels it.
+    expect(presentation.map((item) => item.key)).toEqual(['browse-assistant-group:turn:v1:1:t', 'visual:n1', 'browse-assistant-group:turn:v1:1:t:visual:r2', 'visual:n2']);
+    expect(presentation[3]).toMatchObject({ kind: 'notice', segment: { senderId: 'system', messageId: null } });
+  });
+
   it('reuses the established attachment classifier while preserving server-carried IDs', () => {
     const event: EventMonitorActiveTracePageEventDto = {
       __typename: 'EventMonitorActiveTracePageEvent', eventId: 'raw:user',

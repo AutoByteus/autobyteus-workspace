@@ -225,3 +225,40 @@
 - What lowers it:
   - the AC-C1 load clause was not run (DEC-C2);
   - the SGD-06 flake.
+
+---
+
+# API/E2E Execution Coverage Report — Round D1
+
+## Round
+
+- Trigger: IR-D1, head `3fabaf9827` (code `da270178b0`), direct. Revision `API-REV-D1`.
+- Where I ran: a fresh clone of `3fabaf9827` (`/tmp/api685/fresh-d1`): the fresh-start build, then the server build,
+  `build:mobile-web` and `test:integration:prepare` in the same clone.
+- How I ran: under `env -i`, with every heavy run started at load ≤ 40, one at a time, `--maxWorkers=2`.
+- **Durable test change by me:** one case in `autobyteus-web/components/workspace/agent/__tests__/AgentConversationFeed.spec.ts`.
+  It renders a browse page's background-task notice and its "New task" notice with the real `SystemTaskNotificationSegment`.
+  - Check: their labels are "New task" and "Background tasks finished".
+  - Red/green: green on D1; red without the feed change (`TypeError … 'phase'`: the old feed draws the notice as a compaction row).
+- **Correction to Round B.** `autobyteus-server-ts/typecheck-baseline.json` (Round B) is a fresh-start build input, and my
+  Round B check missed it. This fresh-start build of `3fabaf9827` contains it and passes.
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-D01 | build (TESTING.md fresh-start) | `git clone --no-local`, checkout `3fabaf9827`, `pnpm install --frozen-lockfile`, then `build:electron:mac -- --arm64` with the job's variables; then "Verify bundled Prisma ARM64" and "Verify packaged terminal runtime ARM64" (with the Electron `--spawn-probe`) | Pass | `API-D01-fresh-start/` | `build exit 0` (13:35–13:44, start load 39); `schema-engine-darwin-arm64 ok`, `libquery_engine-darwin-arm64 ok`; `resources ok`, `app ok`, `ok: node-pty spawn probe`. Signing and notarization: not tested (they need the runner) |
+| API-D02 | AC-D1 specs | the server unit and GraphQL e2e files, and the web presentation and feed specs; then the same with the 7 D1 product files at `700ed967d8`; my new feed case green and red | Pass | `API-D02-specs/` | green: server 23, web 26; red: server 8 failed (the e2e file's query names the new type, so its cases fail), web 2 failed; my case 1 ✓, then `TypeError … 'phase'` without the feed change |
+| API-D03 | AC-D1 rendered | the phone probe `--cases=MSP-102,MSP-685-1`; then MSP-685-1 with only the 4 web files at `700ed967d8` (server kept, phone bundle rebuilt) | Pass | `API-D03-probe/` (pictures green and `red-…`) | green: both pass. **My look:** desktop en "New task" and zh-CN "新任务" as the first row, the packet body, then the agent's "OK"; phone 390 px the same. Red: `MSP-685-1 Fail` on the desktop en, zh-CN and phone checks, while the API check held; the red phone page starts at the first filler message, with no notice and no first "OK" |
+| API-D04 | regression | server `typecheck`; web `typecheck`; `codegen:check`; guards; the whole server unit suite; web `vitest run --maxWorkers=2` | Pass | `API-D04-suites/` | both `PASS` at baseline (969, 85); "generated/graphql.ts is current"; audit zero findings; server `9406 passed / 9 skipped`; web `836 files, 6520 passed` (with my case) |
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result | Notes |
+| --- | --- | --- | --- |
+| AC-D1 | API-D02, API-D03; the background-task notice by the server projection spec and my feed case | Proven | a synthetic delegated run past 100 events shows "New task" as its own row on its first page, on desktop (en, zh-CN) and phone. A real background-task notice was not produced in a run: that needs a live Claude background task |
+
+## Confidence
+
+- **Pass, 95%.**
+- What lowers it: the background-task notice is proven at component level, not in a rendered run.

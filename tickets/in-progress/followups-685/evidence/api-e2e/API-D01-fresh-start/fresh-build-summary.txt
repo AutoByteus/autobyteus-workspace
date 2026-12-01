@@ -1,0 +1,17 @@
+start 13:35:33 { 39.30 41.32 37.66 }
+build exit 0 13:44:17
+verify prisma exit 0
+verify terminal exit 0 13:44:22
+--- install tail
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 41.2s using pnpm v10.28.2
+--- build tail
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg.blockmap
+  • building block map  blockMapFile=electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.zip.blockmap
+Build completed: [
+  '/private/tmp/api685/fresh-d1/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg.blockmap',
+  '/private/tmp/api685/fresh-d1/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.dmg',
+  '/private/tmp/api685/fresh-d1/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.zip.blockmap',
+  '/private/tmp/api685/fresh-d1/autobyteus-web/electron-dist/AutoByteus_personal_macos-arm64-1.5.15-beta.6.zip'
+]
