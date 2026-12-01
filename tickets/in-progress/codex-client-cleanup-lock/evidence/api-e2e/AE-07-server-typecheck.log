@@ -1,0 +1,6 @@
+# AE-07 server typecheck gate (new test file included) — commit 7d4e6d0af1, 2026-12-01T09:01:30Z
+$ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 25.5s
+[typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 71.7s
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS

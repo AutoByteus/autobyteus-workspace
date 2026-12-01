@@ -1,0 +1,16 @@
+# AE-02 client integration (AC-006 (a)-(d), live client), commit 7d4e6d0af1, 2026-12-01T08:41:04Z, codex codex-cli 0.171.0
+$ env -i PATH HOME USER LOGNAME TMPDIR RUN_CODEX_E2E=1 pnpm exec vitest run tests/integration/runtime-management/codex/client
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient integration (live transport) > spawns the app-server process and round-trips JSON-RPC requests 1112ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient integration (live transport) > emits a clean close event when the spawned process is closed intentionally 305ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (a) ends a process that ignores SIGTERM and stdin EOF with the forced stop 2150ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (b) resolves only when a grandchild that holds stdout and ignores SIGTERM is gone too 2615ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (c) reaches the native child behind a forwarding wrapper whose child ignores SIGTERM 3076ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (d) stops the remembered group after its leader exited on its own while a child in it ignores SIGTERM 3024ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts > CodexAppServerClientManager integration (live transport) > reuses one real app-server client per canonical cwd and round-trips requests 676ms
+ ✓ tests/integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts > CodexAppServerClientManager integration (live transport) > releases the last acquired client and starts a fresh process on the next acquire 1295ms
+ ↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A02: positive-control
+ ↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A03: production-default
+ ↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A04: custom-string
+ ↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A05: custom-json
+ Test Files  2 passed | 1 skipped (3)
+      Tests  8 passed | 4 skipped (12)
