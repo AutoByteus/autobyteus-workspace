@@ -1,0 +1,4 @@
+# provider usability pre-flight, 2026-12-01T00:57:05Z: one tiny turn per CLI on its cheapest model, run from /tmp, no config edited
+## claude (haiku)
+OK
+exit=0

@@ -1,0 +1,32 @@
+# pnpm test-vault status under env -i (allowlist: PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT); 2026-12-01T00:58:47Z; names only, never values
+> autobyteus-server-ts@0.1.1 build:full /Users/normy/autobyteus_org/autobyteus-worktrees/release-v1.5.15-beta.5/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agen
+
+AgentFactory (Singleton) initialized.
+(node:39476) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+(node:39477) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TEST_VAULT /Users/normy/.autobyteus-test/vault
+STATE READY
+CONFIGURED provider.anthropic.api-key
+CONFIGURED provider.deepseek.api-key
+CONFIGURED provider.glm.api-key
+CONFIGURED provider.google.ai-studio.api-key
+CONFIGURED provider.google.vertex-express.api-key
+CONFIGURED provider.grok.api-key
+CONFIGURED provider.kimi.api-key
+CONFIGURED provider.openai.api-key
+CONFIGURED search.serpapi.api-key
+CONFIGURED test.github.token
+MISSING provider.anthropic.login-token
+MISSING provider.lmstudio.api-key
+MISSING provider.minimax.api-key
+MISSING provider.mistral.api-key
+MISSING provider.qwen.api-key
+MISSING search.serper.api-key
+MISSING search.vertex-ai.api-key
+SELECTED AUTOBYTEUS_TEST_VAULT is set
+# exit=0

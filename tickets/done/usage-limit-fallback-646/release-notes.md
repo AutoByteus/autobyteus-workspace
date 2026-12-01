@@ -9,7 +9,6 @@
 
 ### Good to know
 
-- The new setting **Switch runtime when a usage limit is reached** (Settings → Model Routing) is on by default. It works whether or not Model Routing is on. Turn it off to keep a run on its runtime and see the error.
+- **Corrected by v1.5.15-beta.5 (autobyteus-675):** the separate setting **Switch runtime when a usage limit is reached** no longer exists; v1.5.15-beta.4 shipped it, on by default. Switching at a usage limit now follows the one Model Routing switch (Settings → Model Routing, off by default): with it on, the Model Router chooses the new runtime; with it off, a run that reaches its usage limit stops with the limit message and the person switches it by hand in the run's Settings.
 - This changes the runtime of a run you picked yourself: the notice says what changed, and you can switch it back in the run's Settings.
 - The run stays on the new runtime after the first one's limit resets; new runs use the default again.
-- With Model Routing on, the Model Router is asked but cannot answer a switch request yet, so the node's history picks the runtime after up to 40 seconds.
