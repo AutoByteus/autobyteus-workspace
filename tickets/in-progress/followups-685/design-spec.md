@@ -232,89 +232,56 @@ Every field has a reader:
   - the label rule;
   - project rule files.
 
-## Round D2: who wrote a person message in a run another node holds (677 FU-002; SR-009)
+## Round D2: who wrote a person message in a run another node holds (677 FU-002; SR-010)
 
-Status: **contract proven by its prototype** (DESIGN.md rule 13). The full design follows.
+SR-009's stored node ID is withdrawn (ARCH-REV-001 AR-001…AR-003). The history is in the revision record, and the prototype evidence stays in `evidence/investigation/D2-*`.
+
+### The invariant that decides it
+
+- **Only the node whose delegation started a run can post an owner message into it or read it.** Every peer outlet (`projection`, `agentStreamSnapshot`, `observe`, the per-agent stream behind `/ws/peer-run`, and `command`) passes `check` → `storedLinkCheck({ kind: "owner" })` → `admitsOwner` (`autobyteus-server-ts/src/agent-collaboration/execution/remote/remote-run-links.ts:151`). That refuses any node but the back-link's `delegatedFrom.nodeId`, and the back-link "never changes for a run" (line 62).
+- RC-35 proves the refusal on every route ("a registered peer that did not start the run is refused on every route").
+- The `peer_owner` mark's only producer is `remoteOwnerUserMessage`, reached only through `command`.
+- **Therefore, on node A viewing a run that node B holds:**
+  - every person message B marks with a peer owner was posted by **A's own owner**;
+  - every unmarked one was written by **B's owner**;
+  - no third node can post or read.
 
 ### Task Size And Architectural Risk
 
-- `task_size`: **Large**. It touches autobyteus-ts (metadata, the trace model, native ingest), the server's two memory writers, the replay and projection read path, the local outlets, three peer outlets plus the live peer observation, and the web labels.
-- `architectural_risk`: **High**. It adds a stored field and a field between nodes, and it decides who a message is shown as. A wrong "You" would show this node's person's picture beside another person's words.
-- Route: **architecture review** (`/architecture_reviewer`) before implementation.
+- `task_size`: **Small**. A web label rule in `UserMessage.vue`, the picture binding in `AgentEventMonitor.vue`, specs, one product-doc line and a rendered check.
+- `architectural_risk`: **Low**. There is no stored, wire, contract or server change, and the rule rests on an existing, tested access invariant.
+- Route: **direct to implementation** (`get_handoff_rules`), after Round D1 is handed to API/E2E.
 
-### The problem, from the code
+### Design
 
-- Node A views a run that node B holds (A's web `peerRun`, `remoteRunFileNode`).
-- B's stored `user` traces distinguish two cases:
-  - unmarked: B's own owner wrote it;
-  - marked `peer_owner_node: <name>`: another node's owner posted it through `executeOwnerCommand`.
-- The mark's name is **B's label** for that peer (`remote-run-view-provider.ts` `command`, `{ nodeName: from.name }`). A label is unique on B but can be renamed or reused, and A cannot know which label B gave it.
-- A's `UserMessage.vue:123` ignores the mark on a peer run, so every person message reads "You".
+**D2-1. The label rule on a peer run** (`components/conversation/UserMessage.vue`; `AgentEventMonitor.vue`'s `peerRun`, `remoteRunFileNode`):
+- **marked** (`peerOwnerNode` present; stored, or the live pending entry's `sender_peer_node`, 677 S-7) → "You", with **this node's person picture**;
+- **unmarked** → "Owner of node <the run's node, as this node labels it>" (`remoteRunFileNode`'s `nodeName`), with the default person icon, using the existing `UserMessage.peerOwner` text (en and zh-CN);
+- **runs of this node:** unchanged (677 W-2).
 
-### Identity
+The picture binding changes from "no picture on a peer run" to "the picture only on a marked message of a peer run, or on an unmarked message of this node's run". The code comment cites the invariant (`admitsOwner`, RC-35).
 
-Each node's ID is pinned by its peers at pairing (`PeerNode.nodeId`). B knows the posting peer's ID at post time (`from.nodeId` in `command`) and the requesting peer's ID at every read (`projection`, `agentStreamSnapshot` and `observe` all receive `from: PeerNode`). The ID, not the label, recognizes "the viewer's own owner".
+**D2-2. Walk** (AR-002's sequence, now with no wire involved): alpha's owner's message in beta's run, standalone and Team member.
+1. **Queued or held:** alpha's own pending row (alpha's window), "You".
+2. **Forwarded:** beta's input state entry with `sender_peer_node` = beta's label for alpha → marked → "You".
+3. **Confirmed or stored:** beta's `user` trace with `peer_owner_node` → marked → "You".
+4. **After a reload:** the same.
 
-### Data Contract
+Beta's owner's message is unmarked at every step, so it shows "Owner of node <beta>". Older marks (677's migration included) follow the same rule, which is correct by the invariant.
 
-1. **Input metadata** (`autobyteus-ts/src/agent/message/peer-owner-metadata.ts`): `peer_owner: { node_name, node_id }`. `peerOwnerMetadata({ nodeName, nodeId })` requires both; its one producer, `remoteOwnerUserMessage`, has both from `PeerNode`. Add a reader, `readPeerOwnerNodeId`.
-   - Readers: both memory writers (item 2) and the live input event builders (item 5).
-2. **Stored `user` trace (B), additive:** `peer_owner_node_id: <the posting peer's node ID>`, beside `peer_owner_node`.
-   - It is written by the native ingest (`autobyteus-ts` `memory-ingest-input-processor.ts` → `RawTraceItem.peerOwnerNodeId`) and the external-runtime accumulator (`runtime-memory-event-accumulator.ts` → `external-runtime-memory-writer.ts`).
-   - Read by `raw-trace-record-normalizer.ts`, then the replay event and the projection conversation entry (`peerOwnerNodeId`, **server-internal**).
-   - Older marks without an ID are not migrated (the Data Migration Guideline prefers tolerant readers). They are never recognized as the viewer's own (item 4).
-3. **No travel of the ID.** `peerOwnerNodeId` never leaves the server that stores it:
-   - every peer outlet replaces it by `postedByViewer` (item 4);
-   - every local outlet (the GraphQL run, Team member and Org member projections and the local stream) drops it.
-
-   Each outlet owner has a spec that the ID is absent.
-4. **Peer wire (B → requesting peer A):** a person message gains **`postedByViewer: true`** exactly when its `peerOwnerNodeId` equals `from.nodeId`. It applies in:
-   - the agent projection (`projection`);
-   - the agent stream snapshot's stored conversation (`agentStreamSnapshot`);
-   - the live observation's input frames (`observe`: the `MEMBER_INPUT_MESSAGE` it sends to the sink gains `posted_by_viewer: true`);
-   - any other peer-served read of a run's person messages that the implementation finds, such as earlier trace pages of a peer run. List each.
-
-   One helper in `remote-run-view-provider.ts` owns the comparison, as in the prototype's `forViewer`.
-   - Reader: A's web (item 6).
-5. **Live input events (B):** `member-input-presentation-event-builder.ts` and `team-member-input-event-builder.ts` carry `senderPeerNodeId` beside `senderPeerNode`, read from the metadata. The local projector (`agent-presentation-message-projector.ts`, `team-execution-view-projector.ts`) does not send it. The peer observation converts it as in item 4.
-6. **A's web, on a peer run** (`UserMessage.vue`, `AgentEventMonitor.vue`; types for the entry `postedByViewer` and the frame `posted_by_viewer`):
-   - `postedByViewer` → "You", with this node's person picture (674's picture rule now allows it, since the person is this node's);
-   - `peerOwnerNode` → "Owner of node <name>", with the default icon;
-   - unmarked → "Owner of node <the run's node, as this node labels it>" (`remoteRunFileNode`'s node label), with the default icon.
-   - Runs of this node are unchanged.
-   - en and zh-CN use the existing `UserMessage.peerOwner` text; no new text unless the run's node label needs one.
-
-### Prototype (done)
-
-- `evidence/investigation/D2-prototype.patch` (13 files) implements items 1, 2 (external writer), 3 and 4 (projection and snapshot).
-- The whole `remote-delegation-two-server` file passed 62/62 (`D2-prototype-run.txt`).
-- `D2-prototype-result.json` shows:
-  - **beta's** stored trace: `peer_owner_node: "alpha-node"`, `peer_owner_node_id: "srv_…"`;
-  - **alpha's** read of the run's snapshot: alpha's owner's message has `postedByViewer: true` and **no** ID field;
-  - beta's owner's message is unmarked.
-- **Not prototyped:** the native ingest, the live observation, and a third node's read. The design covers them by item, and the specs and E2E below prove them.
+**D2-3. Doc.** In `autobyteus-web/docs/` (the conversation or remote-runs doc) state the rule and the invariant it relies on. If the access model ever admits another poster, this rule must change with it. Name that in `docs/design/node_access_model.md`'s owner-access text only if it already describes the back-link check (a product doc, not a project rule file).
 
 ### Tests
 
-- **Unit:**
-  - metadata and `RawTraceItem` round trip;
-  - both writers store the ID;
-  - the normalizer, replay and projection carry it server-internally;
-  - each outlet: peer marks and drops it, local drops it;
-  - the web labels for the three cases on a peer run, and an unchanged run of this node.
-- **Two-server E2E** (in the remote-collaboration file, RC-31's path):
-  - alpha's owner's message is "You" on alpha;
-  - beta's owner's message is "Owner of node <beta>" on alpha;
-  - a third node's owner's message (RC-60's kappa, or a third node) is "Owner of node <name>" on alpha, and a read from that third node marks only its own;
-  - the same live and after a reload;
-  - the ID appears in no peer payload.
-- **Rendered:** desktop and phone screenshots of alpha viewing beta's run with synthetic pictures. Only alpha's own message shows the picture.
+- **Web specs:** a marked message on a peer run gives "You" with the picture; an unmarked one gives "Owner of node <run's node>" with the default icon; a pending entry with `sender_peer_node` on a peer run gives "You"; this node's runs are unchanged (677's specs stay green).
+- **Rendered:** in an existing two-node browser probe if one opens a peer run (find it), otherwise add one step to the nearest. Alpha's view of beta's run shows alpha's owner's message as "You" with a synthetic picture, and beta's owner's message as "Owner of node <beta>", live and after a reload, desktop and phone.
+- RC-35 stays the proof of the invariant; it is not changed.
 
 ### Change Scope
 
-- **Changed:** as listed in items 1–6, and their specs. Docs: `docs/design/collaboration_model.md` or the remote-collaboration module doc on what a peer read tells the viewer. It is a product doc, not a project rule file.
+- **Changed:** `autobyteus-web/components/conversation/UserMessage.vue`, `components/workspace/agent/AgentEventMonitor.vue`, their specs, the probe step, and one web doc.
 - **Not changed:**
-  - node identity and pairing;
-  - stored data of older runs (no migration);
-  - runs of this node;
+  - the server and the contracts packages;
+  - stored data;
+  - the peer access rules;
   - project rule files.

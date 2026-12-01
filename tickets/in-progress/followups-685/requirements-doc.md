@@ -95,14 +95,14 @@
 | --- | --- | --- | --- |
 | AC-D1 | D1 | A synthetic delegated run with more than 100 events: scrolling to its first page shows the "New task" notice row, not a "You" row and not nothing, on desktop and phone. A background-task notice on an earlier page shows too. Server projection specs and a web browse presentation spec cover it | Specs; a rendered probe with screenshots |
 
-## Requirements: Round D2 (SR-009, approved within the direction)
+## Requirements: Round D2 (SR-010, approved within the direction; SR-009's version withdrawn)
 
 | ID | Requirement | Basis |
 | --- | --- | --- |
-| REQ-D2 | Viewing a run that another node holds, a person message shows "You" (with this node's person picture) **only** when this node's own owner posted it. That node's own owner's messages show "Owner of node <that node>", and a third node's owner's messages show "Owner of node <name>", with the default icon, live and after a reload, desktop and phone. Recognition uses the posting node's pinned node ID, never a label, and the ID never travels between nodes. Older messages stored without an ID are never shown as "You" | 677 FU-002 |
+| REQ-D2 | Viewing a run that another node holds, a person message shows "You", with this node's person picture, **only** when this node's own owner posted it. That node's own owner's messages show "Owner of node <that node>" with the default icon, live and after a reload, desktop and phone. Only the delegating node can post into or read a peer run (`admitsOwner`), so a peer-owner-marked message is this node's owner's and an unmarked one is the run's node's owner's. A third node cannot post or read (ARCH-REV-001 AR-001), so no third-node case exists | 677 FU-002 |
 
 ## Acceptance Criteria: Round D2
 
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
-| AC-D2 | D2 | The two-server E2E and the rendered screenshots of design-spec D2 "Tests". Specs for every item. No peer payload contains a node ID | E2E; specs; screenshots |
+| AC-D2 | D2 | The web specs and the rendered two-node check of design-spec D2 "Tests". 677's label specs for this node's runs stay green. RC-35 (the refusal of a non-delegating node on every route) passes unchanged | Specs; rendered screenshots; RC-35 |
