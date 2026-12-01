@@ -2,6 +2,38 @@
 
 The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
 
+# Round D1 (IR-D1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Small–Medium / Low, direct. Next: `/api_e2e_engineer`.
+- **Requirements:** REQ-D1 and AC-D1 (677 FU-001).
+- **Design spec:** `design-spec.md`, Round D1 (D1-1…D1-3), SR-004.
+
+## Routing Classification
+
+- Task size: `Small–Medium`. Architecture risk: `Low`. Confirmed: an additive contract between the web and server of one release, and no stored data change.
+- Selected route: `Direct`.
+- New design impact: `None`.
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| D1-1 server | `event-monitor-active-trace-page-projection.ts` turns the stored notice (the replay's `system_task_notification` event) into one `notice` visual `{ senderId, content, messageId }`. The visual type and `EventMonitorNoticeVisual` join the GraphQL union | `event-monitor-active-trace-page-projection.ts`, `event-monitor-active-trace-page-types.ts`, `api/graphql/types/event-monitor-active-trace-page.ts` | Unit spec: a delegation notice, a background-task notice and an older notice with no id or sender. GraphQL e2e (`recent-run-projection-graphql`): a stored notice comes back as `EventMonitorNoticeVisual` before the agent's answer. Red on HEAD (`IMP-D1-01`) |
+| D1-2 web | The fragment gains the notice's fields (codegen run). The browse presentation makes a notice its own item `{ kind: 'notice', segment: SystemTaskNotificationSegment }` (a missing sender becomes `'system'`, as in the replay), and it ends the agent's run of visuals: the same turn continues in a new row with its own key. The feed renders it with the latest feed's `SystemTaskNotificationSegment` component | `graphql/queries/runHistoryQueries.ts`, `generated/graphql.ts`, `services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts`, `components/workspace/agent/AgentConversationFeed.vue` (511 → 514 lines; it was already over 500 at HEAD) | Browse presentation spec and feed spec: red on HEAD, then green |
+| D1-3 probe | New case `MSP-685-1` (`tests/e2e/earlier-page-notice-cases.mjs`, run by the mobile-shell probe). The Project Task Manager delegates with its real `delegate_task`; echo turns take the run past 100 events; the node's earlier page holds the notice visual; the desktop (en and zh-CN) and the phone browse to the first page, where the "New task" row is on screen before the agent's answer | `tests/e2e/earlier-page-notice-cases.mjs`, `tests/e2e/mobile-shell-probe.mjs` (registration) | Pass (`IMP-D1-03`: three pictures and the facts). MSP-102, the earlier-page tool cards, also passes with the change |
+
+## Checks Run
+
+Each run started at load below 40, with `--maxWorkers=2` (`IMP-D1-02`):
+- server and web typecheck: PASS at baseline (969 / 85);
+- guards, the literal audit and `codegen:check`: current;
+- the mobile-shell case-id guard: 4/4;
+- server `test:unit`: 9406 passed;
+- web `test:nuxt`: 836 files, 6517 passed;
+- probes `MSP-685-1` and `MSP-102`: Pass.
+
 # Round C (IR-C1)
 
 ## Upstream Artifact Package

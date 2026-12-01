@@ -1,0 +1,12 @@
+# IMP-D1-01 D1 red: the new server, browse and feed cases with event-monitor-active-trace-page-projection.ts, eventMonitorActiveTraceBrowsePresentation.ts and AgentConversationFeed.vue at HEAD
+
+## server
+     × projects a stored system notice as a notice visual with its sender, text and one id (autobyteus-685 D1, 677 FU-001) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 12 passed (13)
+
+## web
+   × event monitor active trace browse presentation > a notice is its own row and ends the agent's run of visuals; the same turn continues in a new row (autobyteus-685 D1) 4ms
+   × AgentConversationFeed > renders a browse page's notice as its own row with the latest feed's notice component (autobyteus-685 D1) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 24 passed (26)
