@@ -224,6 +224,17 @@ export const foldAgentFrame = (
   }
 };
 
+/**
+ * A root-sent frame of a Team member's conversation (autobyteus-688 step 3, until the node's last activity, C-8): the
+ * member's own stream folds its conversation, so this frame only moves the run list's row by its node time.
+ */
+export const applyMemberActivityOnly = (message: ServerMessage, target: AgentStreamProjectionTarget): void => {
+  const occurredAt = (message.payload as { occurred_at?: unknown }).occurred_at;
+  if (typeof occurredAt !== 'string' || target.kind !== 'team_member') return;
+  useRunHistoryStore().applyRunNavigationEffect({ kind: 'team_member', teamRunId: target.teamRunId, agentRunId: target.agentRunId,
+    currentStatus: target.context.state.currentStatus }, { kind: 'ACTIVITY', occurredAt });
+};
+
 /** Folds frames in their order into a view (a snapshot's `frames`, an earlier page): the fold alone, no live effect. */
 export const foldAgentFrames = (context: AgentContext, frames: readonly ServerMessage[]): void => {
   let changed = false;

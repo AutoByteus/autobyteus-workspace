@@ -4,31 +4,19 @@ import {
 } from '@autobyteus/team-stream-contracts';
 import { getApolloClient } from '~/utils/apolloClient';
 import {
-  GetTeamMemberRunProjection,
   GetTeamRunExecutionCheckpoint,
   GetTeamRunResumeConfig,
 } from '~/graphql/queries/runHistoryQueries';
-import type { AgentContext } from '~/types/agent/AgentContext';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import type { AgentTeamAddress } from '~/types/agent/AgentTeamAddress';
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
-import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type {
   GetTeamRunExecutionCheckpointQueryData,
-  TeamMemberRunProjectionPayload,
   TeamRunExecutionCheckpointPayload,
   TeamRunResumeConfigPayload,
   RunModelConfigEditability,
 } from '~/stores/runHistoryTypes';
 import { createWorkspaceMetadata } from '~/utils/workspaceMetadata';
-import { buildConversationFromProjection } from './runProjectionConversation';
-import { buildActivitiesFromProjection } from './runProjectionActivityHydration';
-import {
-  fetchMemberRunState,
-  type MemberRunState,
-  type MemberRunStateCommit,
-} from './memberRunStateHydration';
-import { fetchRunFileChanges } from './runFileChangeHydrationService';
 import { createTeamExecutionViewState } from '~/services/teamExecution/teamExecutionViewState';
 import type { RootContextRebuild } from '~/services/collaborationMessages/collaborationParticipantMessages';
 import {
@@ -40,7 +28,6 @@ import {
   collectAgentExecutionLocations,
   findConfiguredAgentByAddress,
 } from '~/services/teamExecution/teamExecutionTreeSelectors';
-import { teamAgentSourceOf } from '~/services/collaborators/agentSourceSelectors';
 
 export interface LoadTeamRunContextHydrationInput {
   teamRunId: string;
@@ -50,19 +37,20 @@ export interface LoadTeamRunContextHydrationInput {
   ensureWorkspaceByRootPath?: (rootPath: string) => Promise<string | null>;
 }
 
+/**
+ * A Team's view built from its read: its tree, its members' contexts (empty: a shown member is folded from its own
+ * stream, autobyteus-688 C-6) and its focus.
+ */
 export interface TeamRunHydrationCandidate {
   teamRunId: string;
   focusedAgentRunId: string;
   resumeConfig: TeamRunResumeConfigPayload;
   hydratedContext: AgentTeamContext;
-  projectionByAgentRunId: Map<string, TeamMemberRunProjectionPayload | null>;
-  memberRunStates: readonly MemberRunStateCommit[];
   /** The running Team's live sequence and the base this read is consistent with; null for a stopped Team (SR-006). */
   rebuild: RootContextRebuild;
 }
 
-export interface TeamRunRecoveryHydrationCandidate extends Omit<TeamRunHydrationCandidate, 'projectionByAgentRunId'> {
-  projectionByAgentRunId: Map<string, TeamMemberRunProjectionPayload>;
+export interface TeamRunRecoveryHydrationCandidate extends TeamRunHydrationCandidate {
   expectedBaseChangeSequence: number;
 }
 
@@ -79,45 +67,8 @@ interface ResumeGraphqlData {
   } | null;
 }
 
-interface ProjectionGraphqlData {
-  getTeamMemberRunProjection: TeamMemberRunProjectionPayload | null;
-}
-
 const graphqlErrors = (errors: readonly { message: string }[] | undefined): string | null =>
   errors?.length ? errors.map((error) => error.message).join(', ') : null;
-
-export const fetchExactTeamMemberProjection = async (
-  teamRunId: string,
-  agentRunId: string,
-): Promise<TeamMemberRunProjectionPayload> => {
-  const response = await getApolloClient().query<ProjectionGraphqlData>({
-    query: GetTeamMemberRunProjection,
-    variables: { teamRunId, agentRunId },
-    fetchPolicy: 'network-only',
-  });
-  const errors = graphqlErrors(response.errors);
-  if (errors) throw new Error(errors);
-  const projection = response.data?.getTeamMemberRunProjection;
-  if (!projection) throw new Error(`Team member projection payload missing for '${agentRunId}'.`);
-  if (projection.agentRunId !== agentRunId) {
-    throw new Error(`Team member projection '${projection.agentRunId}' does not match '${agentRunId}'.`);
-  }
-  return projection;
-};
-
-type TeamMemberRunState = MemberRunState<TeamMemberRunProjectionPayload>;
-
-type TeamMember = Readonly<{ agentRunId: string; memberAddress: string }>;
-
-const fetchExactTeamMemberRunState = (
-  teamRunId: string,
-  member: TeamMember,
-): Promise<TeamMemberRunState> => fetchMemberRunState({
-  fetchProjection: () => fetchExactTeamMemberProjection(teamRunId, member.agentRunId),
-  fetchFileChanges: () => fetchRunFileChanges({
-    kind: 'teamMember', teamRunId, memberAddress: member.memberAddress, agentRunId: member.agentRunId,
-  }),
-});
 
 const fetchCheckpoint = async (teamRunId: string): Promise<TeamRunExecutionCheckpointPayload> => {
   const response = await getApolloClient().query<GetTeamRunExecutionCheckpointQueryData>({
@@ -172,36 +123,6 @@ const resolveWorkspaces = async (input: {
   return result;
 };
 
-const stageProjection = (input: {
-  tree: TeamRunExecutionTreeDto;
-  agentRunId: string;
-  address: AgentTeamAddress;
-  context: AgentContext;
-  state: TeamMemberRunState | null;
-  expectedActivityRevision: number;
-}): MemberRunStateCommit | null => {
-  if (!input.state) return null;
-  const { projection } = input.state;
-  const configured = teamAgentSourceOf(input.tree, input.agentRunId);
-  if (!configured) throw new Error(`AgentRun '${input.agentRunId}' has no configured placement.`);
-  input.context.state.conversation = buildConversationFromProjection(
-    input.agentRunId,
-    projection.conversation ?? [],
-    {
-      agentDefinitionId: configured.agent_definition_id,
-      agentName: input.address.split('/').at(-1) ?? input.address,
-      llmModelIdentifier: configured.launch_configuration.llm_model_identifier,
-    },
-  );
-  input.context.state.hasEarlierActiveTraceEvents = projection.hasEarlierActiveTraceEvents === true;
-  return Object.freeze({
-    runId: input.agentRunId,
-    expectedActivityRevision: input.expectedActivityRevision,
-    activities: buildActivitiesFromProjection(projection.activities ?? []),
-    fileChanges: input.state.fileChanges,
-  });
-};
-
 const selectInitialAgentRunId = (input: {
   tree: TeamRunExecutionTreeDto;
   requestedAgentRunId?: string | null;
@@ -241,8 +162,8 @@ const liveRebuildOf = (teamRunId: string, raw: Readonly<{ liveSequenceId: unknow
 };
 
 /**
- * Builds a Team run's context from its view and stages the focused member only (autobyteus-358, DS-003): every other
- * member is loaded by the member loader when it is opened, and the Team tab loads its messages when it is shown.
+ * Builds a Team run's context from its view. No member's conversation is read here: the shown member is folded from its
+ * own stream when it is shown (autobyteus-688 C-6), and the Team tab loads its messages when it is shown.
  */
 const hydrateCurrentTeamRunContext = async (
   input: LoadTeamRunContextHydrationInput,
@@ -277,15 +198,6 @@ const hydrateCurrentTeamRunContext = async (
     requestedAgentRunId: input.agentRunId,
     requestedMemberAddress: input.memberAddress,
   });
-  // The focused member is staged exactly.
-  const focusedLocation = locations.find((agent) => agent.agentRunId === initialFocusedAgentRunId) ?? null;
-  const expectedFocusedActivityRevision = useAgentActivityStore().getActivityContentRevision(initialFocusedAgentRunId);
-  const focusedState = focusedLocation ? await fetchExactTeamMemberRunState(input.teamRunId, focusedLocation) : null;
-  const stateByAgentRunId = new Map<string, TeamMemberRunState>(focusedState ? [[initialFocusedAgentRunId, focusedState]] : []);
-  const projectionByAgentRunId = new Map<string, TeamMemberRunProjectionPayload | null>(
-    [...stateByAgentRunId].map(([agentRunId, state]) => [agentRunId, state.projection]),
-  );
-  const memberRunStates: MemberRunStateCommit[] = [];
   const contexts = locations.map((agent) => {
     const context = createTeamAgentContext({
       tree,
@@ -294,15 +206,6 @@ const hydrateCurrentTeamRunContext = async (
       workspaceMetadata: workspaces.get(agent.memberAddress) ?? null,
     });
     if (!context) throw new Error(`No exact Agent context could be built for '${agent.agentRunId}'.`);
-    const memberRunState = stageProjection({
-      tree,
-      agentRunId: agent.agentRunId,
-      address: agent.memberAddress,
-      context,
-      state: stateByAgentRunId.get(agent.agentRunId) ?? null,
-      expectedActivityRevision: expectedFocusedActivityRevision,
-    });
-    if (memberRunState) memberRunStates.push(memberRunState);
     return Object.freeze({ agentRunId: agent.agentRunId, memberAddress: agent.memberAddress, agentContext: context });
   });
   const view = createTeamExecutionViewState({
@@ -331,8 +234,6 @@ const hydrateCurrentTeamRunContext = async (
       executionTree: tree,
       modelConfigEditability: raw.modelConfigEditability,
     },
-    projectionByAgentRunId,
-    memberRunStates: Object.freeze(memberRunStates),
     hydratedContext: Object.freeze({ view }),
     rebuild,
   };
@@ -349,15 +250,11 @@ export const hydrateTeamRunContextForStreamRecovery = async (
   if (before.hasOpenExecutionWork) {
     throw new Error('TEAM_STREAM_RECOVERY_WAIT: This Team is still working. Wait for it to finish, then select this Team member again.');
   }
-  // Exact between the two checkpoints, for the focused member: the others load when they are opened (DS-003).
+  // The Team's view between two checkpoints: its tree and statuses are consistent with the base its stream continues.
   const candidate = await hydrateCurrentTeamRunContext(input);
   const after = await fetchCheckpoint(input.teamRunId);
   if (after.hasOpenExecutionWork || after.changeSequence !== before.changeSequence) {
     throw new Error('TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED: Team activity changed while the conversation was being reloaded. Select this Team member again.');
   }
-  return {
-    ...candidate,
-    projectionByAgentRunId: candidate.projectionByAgentRunId as Map<string, TeamMemberRunProjectionPayload>,
-    expectedBaseChangeSequence: before.changeSequence,
-  };
+  return { ...candidate, expectedBaseChangeSequence: before.changeSequence };
 };

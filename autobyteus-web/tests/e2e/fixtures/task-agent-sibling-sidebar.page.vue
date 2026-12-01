@@ -26,7 +26,7 @@ import type { TeamMemberTreeRow } from '~/stores/runHistoryTypes';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
 import { useRunTreeStore } from '~/stores/runTreeStore';
 import type { RunTreeRowDto } from '@autobyteus/collaboration-stream-contracts';
-import { isTeamMemberProjectionAuthoritative } from '~/services/runHydration/teamMemberProjectionHydrationService';
+import { shownTeamMemberOf } from '~/services/teamExecution/teamMemberStreams';
 
 definePageMeta({ layout: false });
 const ROOT = 'sibling-root';
@@ -117,7 +117,8 @@ const probe = {
     ancestors: runHistoryStore.getTeamMemberNavigationAncestorRowKeys(ROOT, NESTED),
     taskAncestors: runHistoryStore.getTeamMemberNavigationAncestorRowKeys(ROOT, TASK_A),
     attempts: Object.fromEntries([TASK_A, TASK_B, WORKER, NESTED].map(id => [id, runHistoryStore.getTeamMemberInspectionAttempt(ROOT, id)])),
-    authoritative: Object.fromEntries([TASK_A, TASK_B, WORKER, NESTED].map(id => [id, isTeamMemberProjectionAuthoritative(context, id)])),
+    // The member the Team's view shows from its own stream (autobyteus-688 C-6).
+    shown: shownTeamMemberOf(ROOT),
   }),
 };
 onMounted(() => { (window as any).__siblingSidebarProbe = probe; });

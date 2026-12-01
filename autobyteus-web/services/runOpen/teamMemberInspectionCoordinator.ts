@@ -1,6 +1,6 @@
 import { useAgentSelectionStore, type WorkspaceSelectionIntent, type SupersededSelection } from '~/stores/agentSelectionStore';
 import { useAgentTeamContextsStore } from '~/stores/agentTeamContextsStore';
-import { ensureAuthoritativeTeamMemberProjection } from '~/services/runHydration/teamMemberProjectionHydrationService';
+import { showTeamMember } from '~/services/teamExecution/teamMemberStreams';
 
 export type TeamMemberInspectionResult =
   | SupersededSelection
@@ -39,12 +39,6 @@ export const inspectMountedTeamMember = async (input: {
     if (!team.view.hasAgentRun(agentRunId)) {
       throw new Error(`AgentRun '${agentRunId}' is not retained in the mounted Team.`);
     }
-    // A member is loaded before it is focused.
-    await ensureAuthoritativeTeamMemberProjection({ team, agentRunId, selectionIntent: intent });
-    if (!intent.isCurrent()) return { disposition: 'superseded' };
-    if (contexts.getTeamContextById(teamRunId) !== team) {
-      throw new Error(`Team context '${teamRunId}' changed before selection commit.`);
-    }
     const memberAddress = team.view.getMemberAddress(agentRunId);
     const focus = team.view.focusAgentForInspection(agentRunId);
     if (!memberAddress || focus.disposition === 'rejected'
@@ -53,6 +47,8 @@ export const inspectMountedTeamMember = async (input: {
         ? focus.message
         : `AgentRun '${agentRunId}' could not be focused.`);
     }
+    // The focused member shows from its own stream (autobyteus-688 C-6).
+    showTeamMember(team, agentRunId);
     const committed = Object.freeze({ teamRunId, agentRunId, memberAddress });
     input.commit(committed);
     return Object.freeze({ disposition: 'committed' as const, ...committed });

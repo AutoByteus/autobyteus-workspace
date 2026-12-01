@@ -17,6 +17,9 @@ const mocks = vi.hoisted(() => ({
   query: vi.fn(), mutate: vi.fn(), routeReplace: vi.fn(), activity: vi.fn(), historyRefresh: vi.fn(), navigation: vi.fn(),
   route: { query: { rootSubjectKind: 'agent_org', orgRunId: 'org-run', mode: 'active' } },
 }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRoute: () => reactive(mocks.route), useRouter: () => ({ replace: mocks.routeReplace, push: mocks.navigation }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }) }),
@@ -75,6 +78,7 @@ const presentation = (message: unknown) => {
     event: { kind: 'agent_presentation', agent_run_id: id, member_address: context.index.requireAgent(id).address, message },
   } })
 }
+import { foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector'
 const echo = () => {
   const command = socket.sent.at(-1)!.payload
   presentation({ type: 'MEMBER_INPUT_MESSAGE', payload: {
@@ -84,6 +88,12 @@ const echo = () => {
     sender_agent_run_id: null,
     parent_communication_message_id: null,
   } })
+  // The agent's row, from its own stream (autobyteus-688 C-6): the node's USER_MESSAGE in its turn.
+  const agent = useAgentOrgContextsStore().contextFor('org-run')!.getAgentContext(command.target_agent_run_id)!
+  foldAgentFrames(agent, [{ type: 'USER_MESSAGE', payload: { turn_id: 'echo-turn', message_id: command.message_id,
+    dedupe_key: command.dedupe_key, content: command.content, image_urls: [], sender_peer_node: null,
+    context_file_paths: command.context_file_paths.map((uri: string) => ({ uri, file_type: 'Text', file_name: null })),
+    occurred_at: '2026-09-11T23:00:00.000Z' } } as never])
 }
 const status = (value: string) => presentation({ type: 'AGENT_STATUS', payload: {
   status: value, trigger: null, tool_name: null, error_message: null, error_details: null, background_tasks_running: 0, recoverableBlock: null,
@@ -344,50 +354,6 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
     expect(mocks.historyRefresh).toHaveBeenCalledOnce() // Accepted recovery snapshot, not an input-frame refresh.
   })
 
-  it('preserves actual textarea edits while a verified same-Agent replacement is held', async () => {
-    const { org, active, context } = await open()
-    const initialSocket = socket
-    let releaseProjection!: () => void
-    let projectionStarted = false
-    const heldProjection = new Promise<void>((resolve) => { releaseProjection = resolve })
-    mocks.query.mockImplementation(async ({ query, variables }: any) => {
-      if (query.definitions[0].name.value === 'GetAgentOrgExecutionCheckpoint') {
-        return { data: { getAgentOrgExecutionCheckpoint: { orgRunId: 'org-run', changeSequence: sequence, hasOpenExecutionWork: false } } }
-      }
-      if (query.definitions[0].name.value === 'GetAgentOrgRunInspection') return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: taskBearingView() } } }
-      projectionStarted = true
-      await heldProjection
-      return { data: { getAgentOrgMemberRunProjection: { agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-        conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } }
-    })
-    socket.close()
-    await vi.waitFor(() => expect(Socket.instances).toHaveLength(2), { timeout: 2_500 }) // the first retry waits 1 s (autobyteus-434)
-    socket = Socket.instances[1]!
-    socket.emit({ type: 'CONNECTED', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', session_id: 'held-recovery' } })
-    socket.emit({ type: 'ROOT_EXECUTION_VIEW_SNAPSHOT', payload: {
-      root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: taskBearingView(),
-    } })
-    await vi.waitFor(() => expect(projectionStarted).toBe(true))
-    expect(active.activeAgentContext).toBe(context)
-    context.contextFilePaths = [attachment('unsent')]
-    await wrapper!.find('textarea').setValue('still composing my next message')
-    releaseProjection()
-    await vi.waitFor(() => expect(useAgentOrgContextsStore().contextFor('org-run')).not.toBe(org))
-    await flushPromises()
-    const current = active.activeAgentContext!
-    expect(current).toBe(context)
-    expect(current.state.runId).toBe('agent-director')
-    expect(current.requirement).toBe('still composing my next message')
-    expect(wrapper!.find('textarea').element.value).toBe('still composing my next message')
-    expect(current.contextFilePaths).toEqual([attachment('unsent')])
-    expect(current.submissionPending).toBe(false)
-    expect(current.conversation.messages).toEqual([])
-    expect(useAgentOrgContextsStore().contextFor('org-run')!.phase).toBe('live')
-    expect(initialSocket.sent).toEqual([])
-    expect(socket.sent).toEqual([])
-    expect(mocks.historyRefresh).toHaveBeenCalledOnce() // Accepted recovery snapshot, not an input-frame refresh.
-    expect(mocks.navigation).not.toHaveBeenCalled()
-  })
 
   it('defers view disposal until the exact pending submission finishes without touching another draft', async () => {
     const { org, active, context } = await open()
@@ -482,16 +448,9 @@ describe('observational Org history, exact deliberate continuation and retained 
     await expect(store.stopAndInspect('org-run')).rejects.toThrow('pending')
     expect(other.requirement).toBe('not consumed')
     store.select('org-run', { kind: 'agent_execution', agentRunId: id })
-    // The server posts the message (its answer), then starts the Org's live view on the same stream: the member's
-    // projection holds the posted message.
-    const command = socket.sent[0].payload
-    mocks.query.mockImplementation(async ({ variables }: any) => {
-      if (!variables.agentRunId) return inspectionResult(true)
-      const result = projectionResult(variables)
-      if (variables.agentRunId === id) result.data.getAgentOrgMemberRunProjection.conversation = [{ kind: 'message', role: 'user',
-        content: 'resume exact', messageId: command.message_id, dedupeKey: command.dedupe_key, ts: 1_789_000_000 }] as never
-      return result
-    })
+    // The server posts the message (its answer), then starts the Org's live view on the same stream; the agent's row
+    // comes from its own stream (autobyteus-688 C-6), with the echo below.
+    mocks.query.mockImplementation(async () => inspectionResult(true))
     ack(); await sent
     await liveInBand()
     expect(workspace.find('[role="alert"]').exists()).toBe(false)
@@ -500,7 +459,6 @@ describe('observational Org history, exact deliberate continuation and retained 
     expect(active.activeAgentContext).toBe(context)
     expect(context.requirement).toBe('next while restoring')
     expect(context.submissionPending).toBe(true)
-    await vi.waitFor(() => expect(context.conversation.messages.filter((m) => m.type === 'user')).toHaveLength(1))
     echo(); status('idle'); await flushPromises()
     expect(context.conversation.messages.filter((m) => m.type === 'user')).toHaveLength(1)
     expect(context.submissionPending).toBe(false)
@@ -597,26 +555,6 @@ describe('observational Org history, exact deliberate continuation and retained 
 })
 
 describe('Org strict candidate and terminal boundaries', () => {
-  it('does not partially mutate retained AgentContexts when the staged projection is invalid', async () => {
-    // Only the selected member is staged (autobyteus-358): select the one whose projection is invalid (a configured agent;
-    // a delegated row is read as its own run, autobyteus-461 rule 2).
-    const { org, context } = await open('agent-director')
-    context.requirement = 'do not lose'; context.contextFilePaths = [attachment('unsent')]
-    const state = context.state; const config = context.config
-    socket.close()
-    mocks.query.mockImplementation(async ({ variables }: any) => {
-      if (!variables.agentRunId) return inspectionResult()
-      const result = projectionResult(variables)
-      if (variables.agentRunId === 'agent-director') result.data.getAgentOrgMemberRunProjection.agentRunId = 'wrong-exact-id'
-      return result
-    })
-    const store = useAgentOrgContextsStore()
-    await expect(store.openForInspection('org-run')).rejects.toThrow('Projection identity mismatch')
-    expect(store.contextFor('org-run')).toBe(org)
-    expect(context.state).toBe(state); expect(context.config).toBe(config)
-    expect(context.requirement).toBe('do not lose'); expect(context.contextFilePaths).toEqual([attachment('unsent')])
-    expect(org.phase).toBe('reopen_required'); expect(socket.sent).toEqual([])
-  })
 
   it('a correlated inactive event stops the Org\'s own agents; its task child keeps its state and the view keeps its stream (SR-045)', async () => {
     const { org, context } = await open('agent-worker-task')

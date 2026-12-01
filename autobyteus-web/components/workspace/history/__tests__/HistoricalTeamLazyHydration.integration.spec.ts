@@ -225,6 +225,9 @@ const {
   addToastMock: vi.fn(),
 }));
 
+// A shown member's own stream (autobyteus-688 C-6): the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({
   getApolloClient: () => ({
     query: queryMock,
@@ -360,7 +363,7 @@ describe('Historical team lazy hydration integration', () => {
     }
   };
 
-  it('opens a historical team through the sidebar and lazily hydrates only the newly selected member', async () => {
+  it('opens a historical team through the sidebar and shows the selected member from its own stream (autobyteus-688 C-6)', async () => {
     const projectionCalls: string[] = [];
     let resumeConfigCalls = 0;
 
@@ -431,10 +434,10 @@ describe('Historical team lazy hydration integration', () => {
     expect(hydratedTeam).toBeTruthy();
     expect(hydratedTeam?.view.getFocusedAgentRunId()).toBe('member-run-sd');
     expect(hydratedTeam?.view.getFocusedMemberAddress()).toBe('/solution_designer');
-    expect(hydratedTeam?.view.getAgentContext('member-run-sd')?.state.conversation.messages.length).toBe(2);
-    // Only the focused member is loaded at open (autobyteus-358, QR-005); another loads when it is opened.
-    expect(hydratedTeam?.view.getAgentContext('member-run-ar')?.state.conversation.messages.length).toBe(0);
-    expect(projectionCalls.sort()).toEqual(['member-run-sd']);
+    // No member is read with the Team: the focused one shows from its own stream.
+    expect(projectionCalls).toEqual([]);
+    expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_team', runId: 'team-1' }, 'member-run-sd',
+      hydratedTeam.view.getAgentContext('member-run-sd'));
     expect(resumeConfigCalls).toBe(1);
     expect(selectionStore.selectedType).toBe('team');
     expect(selectionStore.selectedRunId).toBe('team-1');
@@ -445,9 +448,10 @@ describe('Historical team lazy hydration integration', () => {
 
     const refocusedTeam = teamContextsStore.getTeamContextById('team-1') as any;
     expect(resumeConfigCalls).toBe(1);
-    expect(projectionCalls.sort()).toEqual(['member-run-ar', 'member-run-sd']);
+    expect(projectionCalls).toEqual([]);
     expect(refocusedTeam?.view.getFocusedMemberAddress()).toBe('/architect_reviewer');
-    expect(refocusedTeam?.view.getAgentContext('member-run-ar')?.state.conversation.messages.length).toBe(2);
+    expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_team', runId: 'team-1' }, 'member-run-ar',
+      refocusedTeam.view.getAgentContext('member-run-ar'));
     expect(wrapper.find('h4').text()).toBe('architect_reviewer');
 
     wrapper.unmount();

@@ -10,6 +10,9 @@ import ActivityFeed from '~/components/progress/ActivityFeed.vue'
 
 // IR007: actual Org command, stream retirement, stage/commit/adopt and store. Only external I/O substituted.
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), binding: 1 }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: io.query, mutate: io.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ bindingRevision: io.binding, waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://fixture.invalid/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
@@ -79,8 +82,8 @@ it('Org success reconciles every own Agent and Team member before real empty-nat
     const current=store.contextFor('org-run')!.getAgentContext(e.agentRunId)!
     expect(current).toBe(e.context);expect(current.state).not.toBe(beforeStates[i]);expect(current.state.currentStatus).toBe('offline')
     expect(activities.getCompactionActivities(e.agentRunId)).toEqual([expect.objectContaining({phase:'stopped',message:'Stopped',rawTraceCount:9,compactionModelIdentifier:'native-model'})])
-    // Only the shown member's stored activities are staged (autobyteus-358); the others load when opened.
-    expect(activities.getActivities(e.agentRunId)).toHaveLength(e.agentRunId === 'agent-director' ? 3 : 1)
+    // No agent's stored Activity is read with the Org's view: the shown one's comes from its own stream (autobyteus-688 C-6).
+    expect(activities.getActivities(e.agentRunId)).toHaveLength(1)
   }
   expect(socket.sent).toHaveLength(0);expect(io.mutate).toHaveBeenCalledTimes(1)
   expect(store.contextFor('org-run')!.phase).toBe('historical')

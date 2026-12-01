@@ -13,8 +13,8 @@ import type { ContextFilePath } from '~/types/conversation'
 import type { ActiveAgentWorkspaceTarget, WorkspaceAccess } from '~/types/workspace/activeAgentWorkspaceTarget'
 import type { OrgWorkspaceSelection } from '~/services/agentOrgExecution/agentOrgExecutionViewIndex'
 import type { AgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgExecutionContext'
-import { orgMemberLoadTarget, stageAgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgContextHydration'
-import { memberLoader } from '~/services/runHydration/memberLoader'
+import { stageAgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgContextHydration'
+import { releaseMemberStream, showMemberStream } from '~/services/agentStreaming/memberAgentStreams'
 import { rebuildOfView, useCollaborationParticipantMessagesStore } from '~/services/collaborationMessages/collaborationParticipantMessages'
 import { AgentOrgStreamingService } from '~/services/agentOrgExecution/agentOrgStreamingService'
 import { orgInterruptOutcome } from '~/services/runInterrupt/orgInterruptOutcome'
@@ -64,8 +64,8 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     })
   }
 
-  const loaderRoot = (id: string) => `agent_org:${id}`
-  const publish = (id: string, candidate: AgentOrgExecutionContext, commit: () => string | null) => {
+  const memberRoot = (id: string) => ({ kind: 'agent_org' as const, runId: id })
+  const publish = (id: string, candidate: AgentOrgExecutionContext) => {
     const previous = contexts.value[id]
     // Validate retained identity before committing any projection or activity.
     for (const entry of candidate.listAgentContextEntries()) {
@@ -77,11 +77,8 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
         upsertUserMessageByIdentity({ context: entry.context, userMessage: submission.message })
       }
     }
-    // Every publication is a rebuilt view: a new member-loader generation in which only the staged member is
-    // loaded, and the Team tab's lists load again when a message could have been missed (autobyteus-358).
-    memberLoader().beginRoot(loaderRoot(id))
-    const staged = commit()
-    if (staged) memberLoader().markHydrated(loaderRoot(id), staged)
+    // Every publication is a rebuilt view: its shown member opens on it from its own stream (autobyteus-688 C-6), and
+    // the Team tab's lists load again when a message could have been missed (autobyteus-358).
     if (previous) candidate.adoptLocalContexts(previous)
     retainSubmissionExclusion(id, candidate)
     const requested = pendingFocus.value[id]
@@ -89,7 +86,7 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     contexts.value = { ...contexts.value, [id]: candidate }
     errors.value = { ...errors.value, [id]: null }
     useCollaborationParticipantMessagesStore().reloadRoot('agent_org', id, rebuildOfView(candidate.view), (agentRunId) => candidate.holdsAgent(agentRunId))
-    ensureMemberLoaded(id, selectedAgentRunIdOf(candidate))
+    showMember(id, selectedAgentRunIdOf(candidate))
     useRunHistoryStore().applyAgentOrgActivity(id, candidate.isActive)
     void useRunHistoryStore().refreshAgentOrgHistoryItem(id)
   }
@@ -116,7 +113,7 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     if (existing) { existing.connect(); return existing }
     const service = new AgentOrgStreamingService({
       orgRunId: id,
-      publish: (candidate, commit) => publish(id, candidate, commit),
+      publish: (candidate) => publish(id, candidate),
       reportError: (message) => report(id, message),
       onInactive: () => markHistorical(id),
       onAcceptedExternalUserMessage: () => { void useRunHistoryStore().refreshAgentOrgHistoryItem(id) },
@@ -135,7 +132,7 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     inspections.delete(id)
     retireStream(id)
     const next = { ...contexts.value }; delete next[id]; contexts.value = next
-    memberLoader().releaseRoot(loaderRoot(id))
+    releaseMemberStream(memberRoot(id))
     useCollaborationParticipantMessagesStore().releaseRoot('agent_org', id)
     const nextErrors = { ...errors.value }; delete nextErrors[id]; errors.value = nextErrors
     const nextFocus = { ...pendingFocus.value }; delete nextFocus[id]; pendingFocus.value = nextFocus
@@ -153,7 +150,7 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     pendingFocus.value = { ...pendingFocus.value, [id]: selection }
     const org = contexts.value[id]
     org?.select(selection)
-    if (org) ensureMemberLoaded(id, selectedAgentRunIdOf(org))
+    if (org) showMember(id, selectedAgentRunIdOf(org))
   }
   const selectedAgentRunId = (selection: OrgWorkspaceSelection | string | null | undefined): string | null =>
     selection && typeof selection === 'object' && selection.kind === 'agent_execution' ? selection.agentRunId : null
@@ -162,16 +159,14 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     return org.index.selectedAgent(org.selection)?.agentRunId ?? null
   }
   /**
-   * Loads the shown member's stored conversation, activities and files through the member loader unless it is loaded
-   * in the published context (autobyteus-358). The Org reads only its own agents; a run it delegated is its own run.
+   * Shows the selected agent from its own stream (autobyteus-688 C-6): its snapshot replaces its view, its frames
+   * continue it. The Org shows only its own agents this way; a run it delegated is its own run.
    */
-  const ensureMemberLoaded = (id: string, agentRunId: string | null): boolean => {
+  const showMember = (id: string, agentRunId: string | null): boolean => {
     const org = contexts.value[id]
-    if (!org || !agentRunId || !org.getAgentContext(agentRunId)) return false
-    if (memberLoader().isHydrated(loaderRoot(id), agentRunId)) return false
-    void memberLoader().ensure(loaderRoot(id), agentRunId, () => contexts.value[id] === org ? orgMemberLoadTarget({
-      orgRunId: id, context: org, agentRunId, liveToolAuthority: () => org.isActive && services.get(id)?.isReady() === true,
-    }) : null).catch((cause) => console.warn(`[agentOrg] Could not load '${agentRunId}' of '${id}'.`, cause))
+    const agent = agentRunId ? org?.getAgentContext(agentRunId) : null
+    if (!org || !agentRunId || !agent) return false
+    showMemberStream(memberRoot(id), agentRunId, agent)
     return true
   }
   /** The selected delegated row, while it is in the Org's tree; a row that left it returns the view to the Org's own agents. */
@@ -252,11 +247,10 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     try {
       const view = await readAgentOrgRunInspection(id)
       if (!current()) return
-      const staged = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: id, view, isCurrent: current,
-        focus: pendingFocus.value[id] ?? contexts.value[id]?.selection ?? null })
+      const staged = await stageAgentOrgExecutionContext({ source: 'inspection', orgRunId: id, view, isCurrent: current })
       if (!current()) return
-      const candidate = shallowReactive(staged.context)
-      publish(id, candidate, staged.commit)
+      const candidate = shallowReactive(staged)
+      publish(id, candidate)
       // The open Org's view keeps its stream, active or stopped (autobyteus-461 SR-045); an active one takes input once
       // its stream is synchronized.
       if (candidate.isActive) candidate.requireReopen('AgentOrg stream is synchronizing.')

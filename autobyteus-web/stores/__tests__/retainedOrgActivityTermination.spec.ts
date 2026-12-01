@@ -10,6 +10,9 @@ import ActivityFeed from '~/components/progress/ActivityFeed.vue'
 
 // Real Org command/context/stream/hydration and Activity renderer; only network substituted.
 const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: io.query, mutate: io.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://fixture.invalid/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
@@ -25,18 +28,20 @@ class Socket {
   emit(message: unknown) { this.onmessage?.({ data: JSON.stringify(message) }) }
 }
 const envelope = (active: boolean) => ({ root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: { ...taskBearingView(), is_active: active, ...(!active ? { agent_statuses: [], base_change_sequence: 0, live_sequence_id: null, last_message_change_sequence: null } : {}) } })
-const projection = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: { ...variables,
-  conversation: [{ kind: 'message', role: 'assistant', content: 'Retained conversation', ts: 1 }],
-  activities: [{ kind: 'system_instruction', activityId: `${variables.agentRunId}-system`, content: `System ${variables.agentRunId}`, ts: 1 },
-    { kind: 'tool', invocationId: `${variables.agentRunId}-tool`, toolName: 'send_message_to', status: 'success', arguments: { message: variables.agentRunId }, result: `Delivered ${variables.agentRunId}`, ts: 2 }], hasEarlierActiveTraceEvents: false,
-} } })
+/** The shown agent's Activity, as its own stream left it (autobyteus-688 C-6): a system instruction and a decided call. */
+const seedActivity = (id: string) => {
+  const activities = useAgentActivityStore()
+  activities.addActivity(id, { kind: 'system_instruction', activityId: `${id}-system`, content: `System ${id}`, timestamp: new Date(1000) } as never)
+  activities.addToolActivity(id, { kind: 'tool', activityId: `${id}-tool`, invocationId: `${id}-tool`, toolName: 'send_message_to', type: 'tool_call',
+    status: 'success', arguments: { message: id }, logs: [], result: `Delivered ${id}`, error: null, approvalTarget: null, timestamp: new Date(2000) } as never)
+}
 let active: boolean, failInspection: boolean, wrapper: ReturnType<typeof mount> | undefined
 beforeEach(() => {
   setActivePinia(createPinia()); vi.clearAllMocks(); vi.useFakeTimers(); vi.stubGlobal('WebSocket', Socket); Socket.instances = []; active = true; failInspection = false
   io.query.mockImplementation(async ({ query, variables }) => {
     if (query === GetAgentOrgRunInspection) { if (failInspection) throw new Error('inspection unavailable'); return { data: { getAgentOrgRunInspection: envelope(active) } } }
     if (query === GetAgentOrgExecutionCheckpoint) return { data: { getAgentOrgExecutionCheckpoint: { orgRunId: 'org-run', changeSequence: 8, hasOpenExecutionWork: true } } }
-    return variables?.agentRunId ? projection(variables) : { data: {} }
+    return { data: {} }
   })
   io.mutate.mockImplementation(async () => { active = false; return { data: { terminateAgentOrgRun: { success: true } } } })
 })
@@ -48,8 +53,11 @@ const open = async (address: string) => {
   socket.emit({ type: 'CONNECTED', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', session_id: 's' } })
   socket.emit({ type: 'ROOT_EXECUTION_VIEW_SNAPSHOT', payload: envelope(true) }); await vi.advanceTimersByTimeAsync(0)
   expect(store.contextFor('org-run')!.phase).toBe('live')
+  const context = store.activeTargetFor('org-run')!.context
+  seedActivity(context.state.runId)
   wrapper = mount(ActivityFeed)
-  return { store, socket, context: store.activeTargetFor('org-run')!.context }
+  await nextTick()
+  return { store, socket, context }
 }
 it.each(['/director', '/team/worker'])('BEH-002: actual Org stop retains %s Activity through historical inspection at same focus', async address => {
   const { store, socket, context } = await open(address)

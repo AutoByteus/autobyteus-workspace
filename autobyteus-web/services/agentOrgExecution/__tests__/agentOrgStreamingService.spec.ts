@@ -28,7 +28,7 @@ vi.mock('~/utils/apolloClient', () => ({
     : mocks.query(request) }),
 }))
 vi.mock('../agentOrgContextHydration', () => ({
-  stageAgentOrgExecutionContext: async (input: unknown) => ({ context: await mocks.hydrate(input), commit: vi.fn() }),
+  stageAgentOrgExecutionContext: async (input: unknown) => mocks.hydrate(input),
 }))
 
 import { AgentOrgStreamingService } from '../agentOrgStreamingService'
@@ -175,7 +175,7 @@ describe('AgentOrgStreamingService', () => {
     const initialSocket = TestWebSocket.instances[0]!
     initialSocket.emit(connected)
     initialSocket.emit(snapshot)
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
 
     initialSocket.emitRaw('{not-json')
     await vi.waitFor(() => expect(first.requireReopen).toHaveBeenCalled())
@@ -191,7 +191,7 @@ describe('AgentOrgStreamingService', () => {
     finishHydration(second)
     await vi.waitFor(() => expect(publish).toHaveBeenCalledTimes(2))
     expect(second.select).toHaveBeenCalledWith({ kind: 'agent_execution', agentRunId: 'agent-run' })
-    expect(publish).toHaveBeenLastCalledWith(second, expect.any(Function))
+    expect(publish).toHaveBeenLastCalledWith(second)
     expect(mocks.query).toHaveBeenCalledTimes(2)
     expect(reportError).not.toHaveBeenCalled()
   })
@@ -223,7 +223,7 @@ describe('AgentOrgStreamingService', () => {
     const initialSocket = TestWebSocket.instances[0]!
     initialSocket.emit(connected)
     initialSocket.emit(snapshot)
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
 
     initialSocket.emitClose()
     await vi.waitFor(() => expect(TestWebSocket.instances).toHaveLength(2), RETRY_WAIT)
@@ -231,7 +231,7 @@ describe('AgentOrgStreamingService', () => {
     replacement.emit(connected)
     replacement.emit(snapshot)
 
-    await vi.waitFor(() => expect(publish).toHaveBeenLastCalledWith(second, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenLastCalledWith(second))
     expect(first.requireReopen).toHaveBeenCalled()
     expect(second.select).toHaveBeenCalledWith({ kind: 'agent_execution', agentRunId: 'agent-run' })
     expect(mocks.query).toHaveBeenCalledTimes(2)
@@ -251,7 +251,7 @@ describe('AgentOrgStreamingService', () => {
       const initialSocket = TestWebSocket.instances[0]!
       initialSocket.emit(connected)
       initialSocket.emit(snapshot)
-      await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first, expect.any(Function)))
+      await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
 
       vi.useFakeTimers()
       try {
@@ -278,7 +278,7 @@ describe('AgentOrgStreamingService', () => {
     const initialSocket = TestWebSocket.instances[0]!
     initialSocket.emit(connected)
     initialSocket.emit(snapshot)
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
 
     initialSocket.emitClose(4403, 'PHONE_ACCESS_DISABLED')
     await vi.waitFor(() => expect(TestWebSocket.instances).toHaveLength(2), RETRY_WAIT)
@@ -296,7 +296,7 @@ describe('AgentOrgStreamingService', () => {
     const initialSocket = TestWebSocket.instances[0]!
     initialSocket.emit(connected)
     initialSocket.emit(snapshot)
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
     mocks.query.mockRejectedValue(new Error('checkpoint unavailable'))
 
     vi.useFakeTimers()
@@ -344,7 +344,7 @@ describe('AgentOrgStreamingService', () => {
     recoverySocket.emit(connected)
     recoverySocket.emit(snapshot)
 
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(recovered, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(recovered))
     expect(recoverySocket.readyState).toBe(TestWebSocket.OPEN)
     expect(reportError).not.toHaveBeenCalled()
   })
@@ -390,7 +390,7 @@ describe('AgentOrgStreamingService', () => {
       recoveredSocket.emit(snapshot)
       await vi.advanceTimersByTimeAsync(0)
 
-      expect(publish).toHaveBeenCalledWith(recovered, expect.any(Function))
+      expect(publish).toHaveBeenCalledWith(recovered)
       expect(visibleError).toBeNull()
       expect(reportError).toHaveBeenCalledTimes(1)
     } finally {
@@ -409,7 +409,7 @@ describe('AgentOrgStreamingService', () => {
     const socket = TestWebSocket.instances[0]!
     socket.emit(connected)
     socket.emit(snapshot)
-    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first, expect.any(Function)))
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledWith(first))
     const event = { kind: 'agent_presentation_batch', items: [{ member_address: '/direct', agent_run_id: 'agent-run',
       message: { type: 'SEGMENT_CONTENT', payload: { occurred_at: '2026-11-23T16:55:09.697Z', segment_id: 's-1', turn_id: 't-1', segment_type: 'text', delta: 'xy' } } }] }
     socket.emit({ type: 'ROOT_EXECUTION_EVENT', payload: {

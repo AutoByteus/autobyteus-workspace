@@ -19,7 +19,6 @@ const {
   selectRunWithoutShellNavigationMock,
   selectDraftMock,
   clearAgentRunConfigMock,
-  commitTeamRunHydrationMock,
   markAuthorityMock,
   ensureMemberProjectionMock,
   refreshTopologyMock,
@@ -36,7 +35,6 @@ const {
   selectRunWithoutShellNavigationMock: vi.fn(),
   selectDraftMock: vi.fn(),
   clearAgentRunConfigMock: vi.fn(),
-  commitTeamRunHydrationMock: vi.fn(),
   markAuthorityMock: vi.fn(),
   ensureMemberProjectionMock: vi.fn(),
   refreshTopologyMock: vi.fn(),
@@ -48,11 +46,11 @@ vi.mock('~/services/runHydration/teamRunContextHydrationService', () => ({
   hydrateTeamRunContextForStreamRecovery: hydrateTeamRunContextForStreamRecoveryMock,
 }))
 vi.mock('~/services/runHydration/teamRunHydrationCommit', () => ({
-  commitTeamRunHydration: commitTeamRunHydrationMock,
   markCommittedTeamRunHydrationAuthority: markAuthorityMock,
 }))
-vi.mock('~/services/runHydration/teamMemberProjectionHydrationService', () => ({
-  ensureAuthoritativeTeamMemberProjection: ensureMemberProjectionMock,
+// A focused member shows from its own stream (autobyteus-688 C-6): the call is recorded.
+vi.mock('~/services/teamExecution/teamMemberStreams', () => ({
+  showTeamMember: ensureMemberProjectionMock,
 }))
 vi.mock('~/stores/agentTeamContextsStore', () => ({
   useAgentTeamContextsStore: () => ({
@@ -104,8 +102,6 @@ const hydration = (team: ReturnType<typeof makeTeam>) => ({
   teamRunId: ROOT,
   focusedAgentRunId: team.view.getFocusedAgentRunId(),
   resumeConfig: { teamRunId: ROOT, isActive: team.view.isRootTeamActive(), executionTree: team.view.getExecutionTree() },
-  projectionByAgentRunId: new Map([[team.view.getFocusedAgentRunId(), {}]]),
-  memberRunStates: [],
   hydratedContext: team,
   rebuild: { liveSequenceId: team.view.isRootTeamActive() ? 'live-1' : null, baseChangeSequence: 0, lastMessageChangeSequence: team.view.isRootTeamActive() ? 0 : null },
 })
@@ -149,7 +145,6 @@ describe('openTeamRun current exact execution identity', () => {
       const error = await open().catch((cause: unknown) => cause)
       expect(error).toBeInstanceOf(TeamMountedElsewhereError)
       expect(error).toMatchObject({ teamRunId: ROOT, when: 'while_loading' })
-      expect(commitTeamRunHydrationMock).not.toHaveBeenCalled()
       expect(addTeamContextMock).not.toHaveBeenCalled()
       expect(selectRunMock).not.toHaveBeenCalled()
       expect(connectToTeamStreamMock).not.toHaveBeenCalled()
@@ -177,7 +172,6 @@ describe('openTeamRun current exact execution identity', () => {
 
     expect(hydrated.view.getExecutionTree().root_team.members.map((node) => node.address)).toEqual(['/member-a', '/member-b'])
     expect(hydrated.view.hasAgentRun('run-a')).toBe(true)
-    expect(commitTeamRunHydrationMock).toHaveBeenCalledWith(expect.objectContaining({ hydratedContext: hydrated }))
     expect(addTeamContextMock).toHaveBeenCalledWith(hydrated)
     expect(markAuthorityMock).toHaveBeenCalledWith(expect.objectContaining({ hydratedContext: hydrated }))
     expect(selectRunMock).toHaveBeenCalledWith(ROOT, 'team')
@@ -240,27 +234,6 @@ describe('openTeamRun current exact execution identity', () => {
     expect(selectRunMock).not.toHaveBeenCalled()
   })
 
-  it('leaves the fresh Team unpublished and unselected when Activity commit conflicts', async () => {
-    const hydrated = makeTeam({ focus: 'run-b' })
-    getTeamContextByIdMock.mockReturnValue(null)
-    hydrateLiveTeamRunContextMock.mockResolvedValue(hydration(hydrated))
-    commitTeamRunHydrationMock.mockImplementationOnce(() => {
-      throw new Error("Team activity for 'team-1' changed before projection commit.")
-    })
-
-    await expect(openTeamRun({
-      teamRunId: ROOT,
-      agentRunId: 'run-b',
-      resolveWorkspaceMetadataByRootPath: vi.fn(),
-      ensureWorkspaceByRootPath: vi.fn(),
-    })).rejects.toThrow("Team activity for 'team-1' changed before projection commit.")
-
-    expect(addTeamContextMock).not.toHaveBeenCalled()
-    expect(markAuthorityMock).not.toHaveBeenCalled()
-    expect(selectRunMock).not.toHaveBeenCalled()
-    expect(connectToTeamStreamMock).not.toHaveBeenCalled()
-    expect(disconnectTeamStreamMock).not.toHaveBeenCalled()
-  })
 
   it('uses navigation-free mobile selection and connects the inactive Team\'s view stream (SR-045)', async () => {
     const hydrated = makeTeam({ active: false })
@@ -306,7 +279,6 @@ describe('openTeamRun current exact execution identity', () => {
     })
     const commit = replaceFailedTeamStreamMock.mock.calls[0]?.[0].beforeContextCommit
     commit()
-    expect(commitTeamRunHydrationMock).toHaveBeenCalledWith(expect.objectContaining({ hydratedContext: candidate }))
     expect(markAuthorityMock).toHaveBeenCalledWith(expect.objectContaining({ hydratedContext: candidate }))
     expect(selectRunMock).toHaveBeenCalledWith(ROOT, 'team')
     expect(result).toMatchObject({ focusedAgentRunId: 'run-b', focusedMemberAddress: '/member-b' })
@@ -352,7 +324,7 @@ describe('openTeamRun current exact execution identity', () => {
     current = false
     if (completion === 'success') resolve(hydration(makeTeam())); else reject(new Error('old failure'))
     expect(await pending).toEqual({ disposition: 'superseded' })
-    expect(addTeamContextMock).not.toHaveBeenCalled(); expect(commitTeamRunHydrationMock).not.toHaveBeenCalled()
+    expect(addTeamContextMock).not.toHaveBeenCalled()
     expect(selectRunMock).not.toHaveBeenCalled(); expect(connectToTeamStreamMock).not.toHaveBeenCalled()
   })
   // autobyteus-541 D-A3: the recovery is shared, so a superseded selection no longer aborts it; it only selects nothing.
@@ -363,7 +335,7 @@ describe('openTeamRun current exact execution identity', () => {
     let current = true
     replaceFailedTeamStreamMock.mockImplementation(async ({ beforeContextCommit }) => { current = false; beforeContextCommit() })
     expect(await reopenTeamRunAfterStreamLoss({ teamRunId: ROOT, selectionIntent: { isCurrent: () => current }, resolveWorkspaceMetadataByRootPath: vi.fn() })).toEqual({ disposition: 'superseded' })
-    expect(commitTeamRunHydrationMock).toHaveBeenCalledTimes(1); expect(markAuthorityMock).toHaveBeenCalledTimes(1)
+    expect(markAuthorityMock).toHaveBeenCalledTimes(1)
     expect(selectRunMock).not.toHaveBeenCalled()
   })
 
@@ -392,19 +364,18 @@ describe('openTeamRun current exact execution identity', () => {
       expect(ensureMemberProjectionMock).not.toHaveBeenCalled()
     })
 
-    it('a reselect of another member joins the recovery, then loads and focuses that member', async () => {
+    it('a reselect of another member joins the recovery, then focuses and shows that member', async () => {
       const replacement = makeTeam({ focus: 'run-a' })
       getTeamContextByIdMock.mockReturnValue(makeTeam({ focus: 'run-a' }))
       const read = deferred()
       hydrateTeamRunContextForStreamRecoveryMock.mockReturnValue(read.promise)
-      ensureMemberProjectionMock.mockResolvedValue({ disposition: 'authoritative', agentRunId: 'run-b' })
       void reopenTeamRunAfterStreamLoss({ teamRunId: ROOT, selectRun: false, resolveWorkspaceMetadataByRootPath: vi.fn() })
       const reselect = reopenTeamRunAfterStreamLoss({ teamRunId: ROOT, agentRunId: 'run-b', resolveWorkspaceMetadataByRootPath: vi.fn() })
       read.resolve({ ...hydration(replacement), expectedBaseChangeSequence: 3 })
 
       await expect(reselect).resolves.toMatchObject({ disposition: 'committed', focusedAgentRunId: 'run-b', focusedMemberAddress: '/member-b' })
       expect(replaceFailedTeamStreamMock).toHaveBeenCalledTimes(1)
-      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(expect.objectContaining({ team: replacement, agentRunId: 'run-b' }))
+      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(replacement, 'run-b')
       expect(replacement.view.getFocusedAgentRunId()).toBe('run-b')
     })
 
@@ -437,14 +408,13 @@ describe('openTeamRun current exact execution identity', () => {
       })
     }
 
-    it('keeps the member the user focused on the old context during the read: loaded, then focused', async () => {
+    it('keeps the member the user focused on the old context during the read: focused, then shown from its own stream', async () => {
       const old = makeTeam({ focus: 'run-a' })
       const replacement = makeTeam({ focus: 'run-a' })
       getTeamContextByIdMock.mockReturnValue(old)
       commitSwapsContext(() => replacement)
       const read = deferred()
       hydrateTeamRunContextForStreamRecoveryMock.mockReturnValue(read.promise)
-      ensureMemberProjectionMock.mockResolvedValue({ disposition: 'authoritative', agentRunId: 'run-b' })
       const automatic = reopenTeamRunAfterStreamLoss({ teamRunId: ROOT, selectRun: false, resolveWorkspaceMetadataByRootPath: vi.fn() })
       // The link focuses the member on the mounted (old) context while the read runs.
       old.view.focusAgentForInspection('run-b')
@@ -452,7 +422,7 @@ describe('openTeamRun current exact execution identity', () => {
 
       await expect(automatic).resolves.toMatchObject({ disposition: 'committed', focusedAgentRunId: 'run-b', focusedMemberAddress: '/member-b' })
       expect(hydrateTeamRunContextForStreamRecoveryMock).toHaveBeenCalledWith(expect.objectContaining({ agentRunId: 'run-a' }))
-      expect(ensureMemberProjectionMock).toHaveBeenCalledWith({ team: replacement, agentRunId: 'run-b' })
+      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(replacement, 'run-b')
       expect(replacement.view.getFocusedAgentRunId()).toBe('run-b')
       // The run tree's selected row follows (its navigation projection is rebuilt after the focus moved).
       expect(refreshTopologyMock).toHaveBeenCalledWith('team-stream-recovery-focus')
@@ -472,24 +442,6 @@ describe('openTeamRun current exact execution identity', () => {
       expect(refreshTopologyMock).not.toHaveBeenCalled()
     })
 
-    it('keeps the read\'s member when the moved-to member cannot be loaded', async () => {
-      const old = makeTeam({ focus: 'run-a' })
-      const replacement = makeTeam({ focus: 'run-a' })
-      getTeamContextByIdMock.mockReturnValue(old)
-      commitSwapsContext(() => replacement)
-      const read = deferred()
-      hydrateTeamRunContextForStreamRecoveryMock.mockReturnValue(read.promise)
-      ensureMemberProjectionMock.mockRejectedValue(new Error('member read failed'))
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-      const automatic = reopenTeamRunAfterStreamLoss({ teamRunId: ROOT, selectRun: false, resolveWorkspaceMetadataByRootPath: vi.fn() })
-      old.view.focusAgentForInspection('run-b')
-      read.resolve({ ...hydration(replacement), expectedBaseChangeSequence: 3 })
-
-      // The stream recovered all the same; the recovery is not counted as failed.
-      await expect(automatic).resolves.toMatchObject({ disposition: 'committed', focusedAgentRunId: 'run-a' })
-      expect(warn).toHaveBeenCalled()
-      warn.mockRestore()
-    })
 
     it('a call after a recovery ended starts a new one', async () => {
       getTeamContextByIdMock.mockReturnValue(makeTeam())

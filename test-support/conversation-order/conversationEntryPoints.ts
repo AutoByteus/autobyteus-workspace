@@ -10,21 +10,13 @@ import { LocalMemoryRunViewProjectionProvider } from '../../autobyteus-server-ts
 import { AgentStreamSequence, readStoredTurnIds } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-sequence';
 import { getAgentRunEventMessageMapper, isClientRunEvent } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-run-event-message-mapper';
 import { activeRunSnapshot, agentStreamSnapshotMessage, storedRunSnapshot } from '../../autobyteus-server-ts/src/services/agent-streaming/agent-stream-snapshot';
-import { TeamAgentEventAdapter } from '../../autobyteus-server-ts/src/agent-team-execution/services/team-agent-event-adapter';
-import { projectTeamAgentEventMessage } from '../../autobyteus-server-ts/src/services/agent-streaming/team-agent-event-websocket-projector';
-import { CollaborationAgentPresentationEventAdapter } from '../../autobyteus-server-ts/src/agent-collaboration/execution/events/collaboration-agent-presentation-event-adapter';
-import { buildTeamMemberInputEventPayload } from '../../autobyteus-server-ts/src/agent-team-execution/services/team-member-input-event-builder';
-import { createCollaborationMemberExecutionIdentity } from '../../autobyteus-server-ts/src/agent-collaboration/execution/domain/root-execution-identity';
 import type { AgentRunMetadata } from '../../autobyteus-server-ts/src/run-history/store/agent-run-metadata-types';
-import type { RunProjection } from '../../autobyteus-server-ts/src/run-history/projection/run-projection-types';
-import { parseTeamStreamServerMessage } from '@autobyteus/team-stream-contracts';
+import type { RunHistoryWindow, RunProjection } from '../../autobyteus-server-ts/src/run-history/projection/run-projection-types';
 import { AgentContext } from '~/types/agent/AgentContext';
 import { AgentRunState } from '~/types/agent/AgentRunState';
 import { applyLiveAgentFrame } from '~/services/agentStreaming/agentStreamMessageProjector';
 import { applyAgentStreamSnapshot } from '~/services/agentStreaming/agentStreamSnapshotApplication';
 import { parseAgentStreamMessage } from '~/services/agentStreaming/protocol/agentStreamEnvelope';
-import { toAgentPresentationProjectionMessage, toAgentProjectionMessage } from '~/services/agentStreaming/teamStreamDtoAdapters';
-import { MemberLoader } from '~/services/runHydration/memberLoader';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
 import { buildEventMonitorActiveTraceBrowsePresentation } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
@@ -174,7 +166,7 @@ const newContext = (runId: string): AgentContext => new AgentContext({
   workspaceId: null, workspaceMetadata: null, autoExecuteTools: true, isLocked: false, llmConfig: null,
 }, new AgentRunState(runId, { id: runId, messages: [], createdAt: '', updatedAt: '' }));
 
-export type View = Readonly<{ rows: Row[]; context: AgentContext; storedAtOpen?: RunProjection }>;
+export type View = Readonly<{ rows: Row[]; context: AgentContext; windowAtOpen?: RunHistoryWindow }>;
 
 const viewOf = (runId: string, context: AgentContext): View => ({ context,
   rows: feedRows(context.state.conversation, useAgentActivityStore().getCompactionActivities(runId)) });
@@ -199,8 +191,10 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
         whenPersisted: async () => undefined, map: (event) => mapper.map(event) });
       sequence.recordPredating();
     };
+    let windowAtOpen: RunHistoryWindow | undefined;
     const connect = async () => {
       unsubscribe?.();
+      windowAtOpen ??= await node.readWindow();
       await new Promise((resolve) => setTimeout(resolve, 0)); // the turn confirmations (whenPersisted) settle
       const current = sequence!;
       const base = current.base();
@@ -233,7 +227,7 @@ export const followAgentStream = async (history: SyntheticHistory, openAt: numbe
     if (openAt >= history.steps.length) await connect();
     await new Promise((resolve) => setTimeout(resolve, 0));
     unsubscribe?.();
-    return viewOf(history.runId, context);
+    return { ...viewOf(history.runId, context), windowAtOpen };
   } finally {
     await node.dispose();
   }
@@ -287,80 +281,9 @@ export const browseRows = (events: Parameters<typeof buildEventMonitorActiveTrac
   });
 
 /**
- * E4 (Team) and E5 (Org): a member opened while its root runs. The root's stream has carried the member's frames into its
- * context since the page opened (step 0, through the node's presentation adapter and the web's root dispatch); at step
- * `openAt` the member is opened: `memberLoader.ensure` with the root's target (the stored window read then, live tool
- * authority on); then the frames go on.
+ * E4 (Team) and E5 (Org): a member opened while its root runs. Its view is its own stream, named with its root
+ * (autobyteus-688 C-6): the node finds it through the root and serves its snapshot and its own numbered frames, the same
+ * as a run's own stream (E1, E3). The root's stream carries none of its conversation.
  */
-export const openRootMember = async (history: SyntheticHistory, rootKind: 'agent_team' | 'agent_org', openAt: number,
-  setClock: SetClock): Promise<View> => {
-  const node = await SyntheticNode.create(history.runId);
-  try {
-    const context = newContext(history.runId);
-    const root = { rootSubjectKind: rootKind, rootRunId: `${rootKind}-root` } as const;
-    const identity = createCollaborationMemberExecutionIdentity({ root, memberAddress: '/writer', agentRunId: history.runId });
-    const resolve = (agentRunId: string) => agentRunId === history.runId ? identity : null;
-    const teamAdapter = new TeamAgentEventAdapter(resolve);
-    const orgAdapter = new CollaborationAgentPresentationEventAdapter(resolve);
-    let changeSequence = 0;
-    const deliver = (step: HistoryStep) => {
-      const target = rootKind === 'agent_team'
-        ? { kind: 'team_member', context, teamRunId: root.rootRunId, agentRunId: history.runId, memberAddress: '/writer' } as const
-        : { kind: 'agent_org_member', context, orgRunId: root.rootRunId, agentRunId: history.runId, memberAddress: '/writer' } as const;
-      if (step.kind === 'switch') return;
-      if (rootKind === 'agent_org') {
-        const raw = step.kind === 'input'
-          ? { kind: 'member_input', message: step.message, receivedAt: new Date(step.at).toISOString() } as const
-          : { kind: 'agent_run', event: step.event } as const;
-        const result = orgAdapter.adapt(identity, raw as never);
-        if (result.kind !== 'publish') return;
-        applyLiveAgentFrame(toAgentPresentationProjectionMessage(wire(result.message), history.runId), target as never);
-        return;
-      }
-      if (step.kind === 'input') {
-        // The Team posts the member's input and presents it as its MEMBER_INPUT_MESSAGE (team-execution-view-projector.ts).
-        const input = buildTeamMemberInputEventPayload({ rootTeamRunId: root.rootRunId, recipientAgentRunId: history.runId,
-          message: step.message, receivedAt: new Date(step.at).toISOString() });
-        const message = parseTeamStreamServerMessage(wire({ type: 'MEMBER_INPUT_MESSAGE', payload: {
-          change_sequence: ++changeSequence, recipient_agent_run_id: input.recipientAgentRunId, message_id: input.messageId,
-          dedupe_key: input.dedupeKey, content: input.content, input_origin: input.inputOrigin, received_at: input.receivedAt,
-          context_file_paths: input.contextFilePaths.map((file) => ({ path: file.path, type: file.type })),
-          sender_agent_run_id: input.senderAgentRunId, parent_communication_message_id: input.parentCommunicationMessageId,
-          sender_peer_node: input.senderPeerNode,
-        } }));
-        applyLiveAgentFrame(toAgentProjectionMessage(message as never, history.runId), target);
-        return;
-      }
-      const result = teamAdapter.adapt(step.event as AgentRunEvent);
-      if (result.kind !== 'publish') return;
-      const message = parseTeamStreamServerMessage(wire(projectTeamAgentEventMessage(identity, result.event, ++changeSequence)));
-      if (!('agent_run_id' in message.payload)) return;
-      applyLiveAgentFrame(toAgentProjectionMessage(message as never, history.runId), target);
-    };
-    const loader = new MemberLoader();
-    let storedAtOpen: RunProjection | undefined;
-    const open = async () => {
-      storedAtOpen = await node.readStored();
-      loader.beginRoot('root');
-      const outcome = await loader.ensure('root', history.runId, () => ({
-        agent: context,
-        conversationDefaults: { agentDefinitionId: 'agent-def', agentName: 'Writer', llmModelIdentifier: 'm' } as never,
-        fetchProjection: async () => wire(await node.readStored()),
-        fetchFileChanges: async () => [],
-        liveToolAuthority: () => true,
-      }));
-      if (outcome !== 'hydrated') throw new Error(`member load: ${outcome}`);
-    };
-    for (let i = 0; i < history.steps.length; i += 1) {
-      if (i === openAt) await open();
-      const step = history.steps[i]!;
-      setClock(step.at);
-      node.record(step);
-      deliver(step);
-    }
-    if (openAt >= history.steps.length) await open();
-    return { ...viewOf(history.runId, context), storedAtOpen };
-  } finally {
-    await node.dispose();
-  }
-};
+export const openRootMember = (history: SyntheticHistory, _rootKind: 'agent_team' | 'agent_org', openAt: number,
+  setClock: SetClock): Promise<View> => followAgentStream(history, openAt, setClock);

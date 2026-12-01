@@ -249,6 +249,8 @@ export class AgentOrgExecutionContext {
       return { entry, context }
     })
     for (const { entry, context } of targets) {
+      // An agent's status and token usage reach the Org; its conversation is its own stream's (autobyteus-688 C-6).
+      if (entry.message.type !== 'AGENT_STATUS' && entry.message.type !== 'TOKEN_USAGE_UPDATED') continue
       applyLiveAgentFrame(
         toAgentPresentationProjectionMessage(entry.message, entry.agent_run_id),
         {
@@ -296,7 +298,6 @@ export class AgentOrgExecutionContext {
       teamRunId: team.teamRunId, teamAddress: team.address,
       teamDefinitionName: nameAt(team.address), coordinatorAddress: team.source.coordinatorAddress,
       focusedMemberAddress: agent.address, focusedAgentRunId: agent.agentRunId, focusedAgentContext: context,
-      isFocusedProjectionAuthoritative: () => true,
       listMembers: () => Object.freeze(members),
     })
   }

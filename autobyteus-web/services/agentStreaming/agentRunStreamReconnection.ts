@@ -2,6 +2,7 @@ import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { LiveStreamReconnectScheduler } from '~/services/liveStreamLifecycle/liveStreamReconnectScheduler';
 import { AgentStreamingService, type AgentStreamingServiceOptions } from './AgentStreamingService';
 import { ConnectionState } from './transport';
+import type { AgentContext } from '~/types/agent/AgentContext';
 
 /**
  * The reconnection of one agent run's stream (autobyteus-434). Every connection starts with the run's own stream
@@ -20,6 +21,8 @@ export class AgentRunStreamReconnection {
   constructor(
     private readonly runId: string,
     private readonly service: AgentStreamingService,
+    /** The view the stream folds into: a standalone run's, or a member's in its Team or Org view (C-6). */
+    private readonly contextOf: () => AgentContext | null = () => useAgentContextsStore().getRun(runId) ?? null,
   ) {
     this.reconnect = new LiveStreamReconnectScheduler({
       attempt: () => { this.attempt(); },
@@ -47,7 +50,7 @@ export class AgentRunStreamReconnection {
         return;
       case 'idle': {
         // Never lost, or closed on purpose: a plain connect (its caller has just hydrated, or this is the first one).
-        const context = useAgentContextsStore().getRun(this.runId);
+        const context = this.contextOf();
         if (!context) return;
         this.reconnect.startOver();
         this.service.connect(this.runId, context);
@@ -63,7 +66,7 @@ export class AgentRunStreamReconnection {
 
   /** The scheduler's attempt: open the socket; its snapshot catches up (SR-087). The open reports `connected()`. */
   private attempt(): void {
-    const context = useAgentContextsStore().getRun(this.runId);
+    const context = this.contextOf();
     if (!context || this.disposed) {
       this.reconnect.startOver();
       return;
@@ -90,7 +93,8 @@ export const createAgentRunStream = (
   runId: string,
   wsEndpoint: string,
   serviceOptions: AgentStreamingServiceOptions,
+  contextOf?: () => AgentContext | null,
 ): AgentRunStream => {
   const service = new AgentStreamingService(wsEndpoint, serviceOptions);
-  return Object.freeze({ service, reconnection: new AgentRunStreamReconnection(runId, service) });
+  return Object.freeze({ service, reconnection: new AgentRunStreamReconnection(runId, service, contextOf) });
 };

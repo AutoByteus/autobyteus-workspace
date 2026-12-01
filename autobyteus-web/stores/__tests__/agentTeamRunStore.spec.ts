@@ -1001,17 +1001,17 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(useAgentSelectionStore().subject).toEqual({ kind: 'team_run', rootTeamRunId: 'team-flat-live' })
   })
 
-  it('preserves an explicit approval target and never synthesizes a default target', async () => {
+  it('sends each tool decision for the exact member it names (autobyteus-688 C-6)', async () => {
     const team = twoMemberTeam({ teamRunId: 'team-approval' })
     setActiveTeam(team)
     const store = useAgentTeamRunStore()
     store.connectToTeamStream('team-approval')
     const explicit = { agentRunId: 'team-approval-worker-run' }
 
-    await store.postToolExecutionApproval('inv-default', true)
+    await store.postToolExecutionApproval('inv-approve', true, null, explicit)
     await store.postToolExecutionApproval('inv-exact', false, 'no', explicit)
 
-    expect(mockApproveTool).toHaveBeenCalledWith('inv-default', null, undefined)
+    expect(mockApproveTool).toHaveBeenCalledWith('inv-approve', explicit, undefined)
     expect(mockDenyTool).toHaveBeenCalledWith('inv-exact', explicit, 'no')
   })
 

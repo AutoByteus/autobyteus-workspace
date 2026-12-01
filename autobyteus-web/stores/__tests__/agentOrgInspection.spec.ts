@@ -4,6 +4,9 @@ import { flushPromises } from '@vue/test-utils'
 import { taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBearingOrgFixture'
 const mocks = vi.hoisted(() => ({ query: vi.fn(), instances: [] as any[] }))
 // Member artifacts are not under test here: answered empty without reaching the scenario's query mock.
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => options.query?.definitions?.[0]?.name?.value === 'GetAgentOrgMemberFileChanges' ? Promise.resolve({ data: { getAgentOrgMemberFileChanges: [] } }) : mocks.query(options) }) }))
 vi.mock('~/services/agentOrgExecution/agentOrgStreamingService', () => ({ AgentOrgStreamingService: class {
   connect = vi.fn(); disconnect = vi.fn(); isReady = () => true
@@ -36,19 +39,15 @@ describe('same-owner read-only Org inspection', () => {
     expect(mocks.instances[0].connect).toHaveBeenCalledTimes(1)
     expect(store.contextFor('org-run')?.isActive).toBe(false)
   })
-  it('retires pending hydration on disposal, without stale publication', async () => {
+  it('retires a pending inspection on disposal, without stale publication', async () => {
     let release!: () => void
     const gate = new Promise<void>((resolve) => { release = resolve })
-    mocks.query.mockImplementation(async ({ variables }) => {
-      if (!variables.agentRunId) return inspection()
-      await gate; return projection(variables)
-    })
+    mocks.query.mockImplementation(async () => { await gate; return inspection() })
     const store = useAgentOrgContextsStore()
-    // The selected member is staged with the view (autobyteus-358: only that one).
     store.select('org-run', '/director')
     const pending = store.openForInspection('org-run')
     await flushPromises()
-    expect(mocks.query.mock.calls.length).toBeGreaterThan(1)
+    expect(mocks.query).toHaveBeenCalledOnce()
     store.releaseContext('org-run')
     release(); await pending
     expect(store.contextFor('org-run')).toBeNull()
@@ -80,13 +79,12 @@ describe('same-owner read-only Org inspection', () => {
     // Nothing is selected, so no member was staged (autobyteus-358): only the view was read.
     expect(mocks.query).toHaveBeenCalledOnce()
   })
-  it('keeps unavailable projection distinct from an empty historical conversation', async () => {
-    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId
-      ? { data: { getAgentOrgMemberRunProjection: null } } : inspection())
+  it('reads only the Org\'s view: the selected agent shows from its own stream (autobyteus-688 C-6)', async () => {
+    mocks.query.mockImplementation(async () => inspection())
     const store = useAgentOrgContextsStore(); store.select('org-run', '/director')
-    await expect(store.openForInspection('org-run')).rejects.toThrow('Projection unavailable')
-    expect(store.contextFor('org-run')).toBeNull()
-    expect(store.errorFor('org-run')).toContain('Projection unavailable')
-    expect(mocks.instances).toHaveLength(0)
+    await store.openForInspection('org-run')
+    expect(mocks.query).toHaveBeenCalledOnce()
+    expect(memberStreams.show).toHaveBeenCalledWith({ kind: 'agent_org', runId: 'org-run' }, 'agent-director',
+      store.contextFor('org-run')!.getAgentContext('agent-director'))
   })
 })

@@ -54,7 +54,15 @@ export interface AgentStreamingServiceOptions {
   wsClient?: IWebSocketClient;
   /** Every SEND_MESSAGE acknowledgement, before it is projected onto the conversation. */
   onSendMessageCommandAck?: (ack: SendMessageCommandAckPayload) => void;
+  /**
+   * A Team or Org member's root (autobyteus-688 C-6): the stream names the member with it. A member's stream shows its
+   * conversation only; its commands go on its root's stream.
+   */
+  memberRoot?: MemberStreamRoot;
 }
+
+/** The root a member's own stream names it with (`?root_kind=…&root_run_id=…`). */
+export type MemberStreamRoot = Readonly<{ kind: 'agent_team' | 'agent_org'; runId: string }>;
 
 /**
  * What the service tells its owner about its socket: opened, bound (the node's `CONNECTED`: its session follows the run
@@ -69,6 +77,7 @@ export class AgentStreamingService {
   private wsClient: IWebSocketClient;
   private context: AgentContext | null = null;
   private wsEndpoint: string;
+  private readonly memberRoot: MemberStreamRoot | null;
   private runId: string | null = null;
   private readonly pendingInterruptCommands = new Map<string, PendingInterruptCommand>();
   /** Stops lost with a connection this service reconnects: settled once the new connection's status is applied. */
@@ -93,6 +102,7 @@ export class AgentStreamingService {
     this.wsClient = options.wsClient || new WebSocketClient();
     this.wsEndpoint = wsEndpoint;
     this.onSendMessageCommandAck = options.onSendMessageCommandAck ?? (() => undefined);
+    this.memberRoot = options.memberRoot ?? null;
   }
 
   get connectionState(): ConnectionState {
@@ -152,7 +162,9 @@ export class AgentStreamingService {
     this.wsClient.on('onDisconnect', this.handleDisconnect);
     this.wsClient.on('onError', this.handleError);
 
-    const baseUrl = `${this.wsEndpoint}/${agentRunId}`;
+    const root = this.memberRoot;
+    const baseUrl = `${this.wsEndpoint}/${agentRunId}${root
+      ? `?root_kind=${encodeURIComponent(root.kind)}&root_run_id=${encodeURIComponent(root.runId)}` : ''}`;
     const credential = getActiveRemoteAccessCredential();
     const url = credential ? buildAuthenticatedWebSocketUrl(baseUrl, credential) : baseUrl;
     this.wsClient.connect(url);

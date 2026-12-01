@@ -72,12 +72,7 @@ const ENTRY_POINTS: readonly EntryPoint[] = [
  * gone: the case then becomes an ordinary one.
  */
 const KNOWN: Readonly<Record<string, string>> = {
-  'H-mixed :: E4 Team member opened mid-turn while its Team runs': 'F-2, fixed by B step 3 (members on their own stream): '
-    + 'the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, '
-    + 'so the text streaming when the member is opened is lost',
-  'H-mixed :: E5 Org member opened mid-turn while its Org runs': 'F-2, fixed by B step 3 (members on their own stream): '
-    + 'the member load replaces the conversation with the stored window, which holds a text segment only from its SEGMENT_END, '
-    + 'so the text streaming when the member is opened is lost',
+  // F-2 (a member opened while its text streams lost that text) was fixed by B step 3: H-mixed E4 and E5 are ordinary cases.
   // F-4 (an agent's message splitting a turn opened mid-turn) was fixed by B steps 1 and 2: H-mixed E3 is an ordinary case.
   'H-handover :: E6': 'F-3, fixed by B step 4 (earlier history): the earlier pages have no notice visual, so the runtime '
     + 'switch\'s marker is not shown when browsing',
@@ -123,10 +118,10 @@ describe('the founder\'s shape (H-handover, E4)', () => {
     const history = HISTORIES.hHandover();
     // Opened after the last step, as the founder opened it (the Team still running: live tool authority).
     const view = await openRootMember(history, 'agent_team', history.steps.length, setClock);
-    // His precondition: the member's stored window no longer holds the reading turn (its Activity list still does, live).
-    const reading = (entry: { invocationId?: string | null }) => entry.invocationId?.startsWith('turn-2-call-') === true;
-    expect(view.storedAtOpen?.hasEarlierActiveTraceEvents).toBe(true);
-    expect(view.storedAtOpen?.conversation.some(reading)).toBe(false);
+    // His precondition: the member's stored window no longer holds the reading turn.
+    const reading = (item: { kind: string; invocationId?: string | null }) => item.kind === 'tool' && item.invocationId?.startsWith('turn-2-call-') === true;
+    expect(view.windowAtOpen?.earlier).not.toBeNull();
+    expect(view.windowAtOpen?.replay.some(reading as never)).toBe(false);
     // The last row is the summary text (its turn is not compared: a block's turn is newer than some releases this runs on).
     expect(view.rows.at(-1)?.slice(0, 4)).toEqual(['text', null, 'Summary. You are not needed until round 2.', null]);
     // None of the eleven reads is drawn: their turn is older than the window.

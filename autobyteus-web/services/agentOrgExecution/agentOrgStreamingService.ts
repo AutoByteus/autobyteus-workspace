@@ -67,7 +67,7 @@ export class AgentOrgStreamingService {
 
   constructor(private readonly options: Readonly<{
     orgRunId: string
-    publish(context: AgentOrgExecutionContext, commit: () => string | null): void
+    publish(context: AgentOrgExecutionContext): void
     onInactive?(): void
     reportError(message: string): void
     onAcceptedExternalUserMessage?(event: Readonly<{
@@ -276,19 +276,18 @@ export class AgentOrgStreamingService {
         source: 'stream',
         orgRunId: this.options.orgRunId,
         view: message.payload.root_org,
-        focus: previousFocus,
         isCurrent: () => this.isCurrent(generation),
       })
       if (!this.isCurrent(generation)) return
-      if (!await this.verifyRecoveryCandidate(staged.context, generation)) return
+      if (!await this.verifyRecoveryCandidate(staged, generation)) return
       if (!this.isCurrent(generation)) return
       // The stream and every Vue observer must retain the same observable
       // identity. Mutating a raw class instance after publishing its Vue proxy
       // leaves top-level task-record replacements invisible until another UI
       // action happens to invalidate the consumer.
-      const candidate = shallowReactive(staged.context)
+      const candidate = shallowReactive(staged)
       if (previousFocus) candidate.select(previousFocus)
-      this.options.publish(candidate, staged.commit)
+      this.options.publish(candidate)
       this.context = candidate
       this.recoveryCheckpoint = null
       this.recoveryFocus = null

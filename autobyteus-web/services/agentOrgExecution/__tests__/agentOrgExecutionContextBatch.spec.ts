@@ -20,9 +20,7 @@ import { stageAgentOrgExecutionContext } from '../agentOrgContextHydration'
 import { taskBearingView } from './taskBearingOrgFixture'
 
 const hydrate = async () => {
-  const staged = await stageAgentOrgExecutionContext({ focus: null, orgRunId: 'org-run', view: taskBearingView(), source: 'stream' })
-  staged.commit()
-  return staged.context
+  return stageAgentOrgExecutionContext({ orgRunId: 'org-run', view: taskBearingView(), source: 'stream' })
 }
 const segment = { segment_id: 'segment-1', turn_id: 'turn-1', segment_type: 'text' as const }
 const start = (address: string, agentRunId: string): AgentOrgExecutionEventDto => ({
@@ -41,12 +39,9 @@ describe('AgentOrg context content batches (autobyteus-139)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
-    mocks.query.mockImplementation(async ({ variables }) => ({ data: { getAgentOrgMemberRunProjection: {
-      agentRunId: variables.agentRunId, memberAddress: variables.memberAddress, conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-    } } }))
   })
 
-  it('applies a batch at the next sequence, per agent in item order, and continues after its range', async () => {
+  it('applies a batch at the next sequence and continues after its range; an agent\'s conversation is its own stream\'s (autobyteus-688 C-6)', async () => {
     const context = await hydrate()
     expect(context.applyEvent(9, start('/worker', 'agent-worker-configured'))).toBe('applied')
     expect(context.applyEvent(10, start('/team/lead', 'agent-lead-configured'))).toBe('applied')
@@ -54,10 +49,11 @@ describe('AgentOrg context content batches (autobyteus-139)', () => {
       item('/worker', 'agent-worker-configured', 'xy'), item('/team/lead', 'agent-lead-configured', '12'),
     ), 16)).toBe('applied')
     expect(context.changeSequence).toBe(16)
-    expect(text(context.getAgentContext('agent-worker-configured')!)).toBe('xy')
-    expect(text(context.getAgentContext('agent-lead-configured')!)).toBe('12')
     expect(context.applyEvent(17, batch(item('/worker', 'agent-worker-configured', 'z')), 17)).toBe('applied')
-    expect(text(context.getAgentContext('agent-worker-configured')!)).toBe('xyz')
+    expect(context.changeSequence).toBe(17)
+    // The Org's frames of an agent's conversation are not folded into its view: its own stream shows it.
+    expect(text(context.getAgentContext('agent-worker-configured')!)).toBe('')
+    expect(text(context.getAgentContext('agent-lead-configured')!)).toBe('')
     expect(context.phase).toBe('live')
   })
 

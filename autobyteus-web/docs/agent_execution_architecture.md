@@ -431,11 +431,11 @@ principle, but the standalone runtime activation boundary is now the
 
 Tool approval controls use the selected active context only. Inline approval
 buttons route `APPROVE_TOOL` / `DENY_TOOL` through the appropriate streaming
-service. For Team streams, each tool event carries a strict `agent_execution`
-binding. `TeamToolApprovalTargetTracker` captures its exact
-`TeamExecutionAddress` by invocation id, and approval/denial serializes
-`{invocation_id, execution_address, reason}`. A focus change cannot retarget the
-command. Missing or malformed execution identity fails closed; the frontend does
+service. A Team or Org member's tool card is in the member's own view, folded
+from its own stream (autobyteus-688 C-6), so the decision names that member's
+AgentRun: approval/denial goes on the root's stream as
+`{invocation_id, agent_run_id, reason}` for the view that shows the card. A
+focus change cannot retarget the command. Missing or malformed execution identity fails closed; the frontend does
 not reconstruct it from member paths, route aliases, generated instance ids, or
 invocation ids. Authoritative lifecycle remains the backend's later
 `TOOL_APPROVED`, `TOOL_DENIED`, `TOOL_EXECUTION_*`, `ERROR`, and status events.

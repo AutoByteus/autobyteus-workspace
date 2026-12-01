@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
   post: vi.fn(), fetch: vi.fn(), query: vi.fn(), mutate: vi.fn(), historyRefresh: vi.fn(), navigation: vi.fn(),
   route: { query: { rootSubjectKind: 'agent_org', orgRunId: 'org-run', mode: 'active' } },
 }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRoute: () => mocks.route }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ initialized: true, nodeBaseUrl: 'http://example.test', getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org', rest: 'http://example.test/rest' }) }),
@@ -51,6 +54,7 @@ class Socket {
   emit(message: unknown) { this.onmessage?.({ data: JSON.stringify(message) }) }
 }
 
+import { foldAgentFrames } from '~/services/agentStreaming/agentStreamMessageProjector'
 vi.mock('~/services/api', () => ({ default: { post: mocks.post } }))
 
 const mounted: ReturnType<typeof mount>[] = []
@@ -232,15 +236,11 @@ describe('actual shared Org file input -> active target -> attachment upload own
   })
   it('hydrates and opens an inactive retained member image through the same UserMessage preview, without Restore or upload', async () => {
     const locator = '/rest/agent-org-runs/org-run/agent-runs/agent-team-worker-configured/context-files/retained.png'
-    const query = mocks.query.getMockImplementation()!
-    mocks.query.mockImplementation(async (input) => {
-      const result = await query(input)
-      if (input.variables.agentRunId === 'agent-team-worker-configured') result.data.getAgentOrgMemberRunProjection.conversation = [
-        { kind: 'message', role: 'user', content: 'Retained attachment', ts: 1789000000, media: { images: [locator] } },
-      ]
-      return result
-    })
     const context = await open('agent-team-worker-configured')
+    // The member's stored row, as its own stream's snapshot gives it (autobyteus-688 C-6).
+    foldAgentFrames(context, [{ type: 'USER_MESSAGE', payload: { turn_id: 't1', message_id: 'retained-1', dedupe_key: null,
+      content: 'Retained attachment', context_file_paths: [{ uri: locator, file_type: 'image', file_name: null }], image_urls: [locator],
+      sender_peer_node: null, occurred_at: '2026-09-11T23:06:40.000Z' } } as never])
     expect(context.conversation.messages[0]).toMatchObject({ contextFilePaths: [{ kind: 'uploaded', phase: 'final', locator }] })
     const message = mount(UserMessage, { props: { message: context.conversation.messages[0] as any } }); mounted.push(message)
     const opened = vi.spyOn(window, 'open').mockImplementation(() => null)

@@ -13,6 +13,9 @@ import { ListCollaborationRootHistory } from '~/graphql/queries/collaborationRoo
 import { GetAgentOrgMemberFileChanges, GetAgentOrgMemberRunProjection, GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), instances: [] as any[], ready: vi.fn() }))
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: mocks.query, mutate: mocks.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: mocks.ready }) }))
 // A delegated row opens as its own run (autobyteus-461 rule 2): the fake owner records the opens.
@@ -173,7 +176,5 @@ describe('exact Org task inspection independent of history drawer initialization
 
 async function hydrateAgentOrgExecutionContext(input: Omit<Parameters<typeof stageAgentOrgExecutionContext>[0], 'source' | 'focus'>) {
   // The route selects '/director' after this context is published; nothing is staged (autobyteus-358).
-  const staged = await stageAgentOrgExecutionContext({ ...input, focus: null, source: 'stream' })
-  staged.commit()
-  return staged.context
+  return stageAgentOrgExecutionContext({ ...input, source: 'stream' })
 }

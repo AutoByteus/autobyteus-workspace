@@ -8,6 +8,9 @@ import { GetAgentOrgExecutionCheckpoint, GetAgentOrgRunInspection } from '~/grap
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), activity: vi.fn(), terminate: vi.fn(), finalize: vi.fn() }))
 // Member artifacts are not under test here: answered empty without reaching the scenario's query mock.
+// A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
+const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => options.query?.definitions?.[0]?.name?.value === 'GetAgentOrgMemberFileChanges' ? Promise.resolve({ data: { getAgentOrgMemberFileChanges: [] } }) : mocks.query(options), mutate: mocks.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
@@ -105,7 +108,9 @@ describe('retained Org disconnected recovery through real service/store/hydratio
     expect(target.value.context).toBe(retained)
     expect(retained.state.currentStatus).toBe('offline')
     expect(target.value.access).toBe('continuable')
-    expect(retained.conversation.messages.map(m => m.text)).toEqual(['Retained conversation'])
+    // The recovery reads no conversation: the retained agent's view keeps what it shows, and shows from its own stream
+    // on the recovered view (autobyteus-688 C-6).
+    expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_org', runId: 'org-run' }, retained.state.runId, retained)
     expect(retained.requirement).toBe('unsent draft')
     expect(retained.contextFilePaths).toEqual([{ locator: '/draft/note.txt' }])
     expect(store.errorFor('org-run')).toBeNull()
@@ -163,17 +168,17 @@ it('RET-04: history during a loss streak starts no second recovery; the schedule
   expect(store.contextFor('unretained')).toBeNull()
 })
 
-it.each(['inspection', 'projection'])('RET-05: pending %s cannot publish during stop, even before terminate resolves', async (boundary) => {
+// No agent's conversation is read with the view (autobyteus-688 C-6): the view's own read is the one pending boundary.
+it.each(['inspection'])('RET-05: pending %s cannot publish during stop, even before terminate resolves', async (boundary) => {
   const socket = await open()
   const retained = store.contextFor('org-run')!
   const gate = deferred<any>()
   mocks.query.mockImplementation(({ variables }) => boundary === 'inspection' && !variables.agentRunId
-    ? gate.promise : boundary === 'projection' && variables.agentRunId ? gate.promise
-      : variables.agentRunId ? projection(variables) : inspection(false))
+    ? gate.promise : variables.agentRunId ? projection(variables) : inspection(false))
   socket.close(); await firstRetry()
   const terminate = deferred<void>(); mocks.terminate.mockReturnValue(terminate.promise)
   const stopping = store.stopAndInspect('org-run')
-  gate.resolve(boundary === 'inspection' ? inspection(false) : projection({ agentRunId: 'wrong', memberAddress: '/wrong' }))
+  gate.resolve(inspection(false))
   await tick()
   expect(store.contextFor('org-run')).toBe(retained)
   expect(retained.phase).toBe('reopen_required')
@@ -275,28 +280,6 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   expect(mocks.mutate).not.toHaveBeenCalled()
 })
 
-it('RET-05: an activity conflict cannot partially publish; a later recovery preserves latest focus', async () => {
-  const socket = await open()
-  const retained = store.contextFor('org-run')!
-  const activities = useAgentActivityStore()
-  const commit = vi.spyOn(activities, 'replaceProjectionActivitiesIfRevisions').mockReturnValue('conflict')
-  const gate = deferred<any>()
-  mocks.query.mockImplementation(({ variables }) => variables.agentRunId ? projection(variables) : gate.promise)
-  socket.close(); await firstRetry()
-  store.select('org-run', '/director')
-  gate.resolve(inspection(false)); await tick()
-  // The stopped Org's stored-mode snapshot meets the conflict (SR-045: its stream is the view).
-  await connectStored()
-  expect(store.contextFor('org-run')).toBe(retained)
-  expect(retained.phase).toBe('reopen_required')
-  expect(store.activeTargetFor('org-run')!.context.state.runId).toBe('agent-director')
-  commit.mockRestore()
-  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(false))
-  await vi.advanceTimersByTimeAsync(2000) // the conflict was a failed attempt: the next wait is 2 s
-  await connectStored()
-  expect(store.contextFor('org-run')!.phase).toBe('historical')
-  expect(store.activeTargetFor('org-run')!.context).toBe(retained.getAgentContext('agent-director'))
-})
 
 
 it.each(['full', 'focused'])('RET-04: after a %s history load the retained service in a loss streak recovers through inspection', async (kind) => {
