@@ -16,7 +16,6 @@ const buildSnapshot = (): ApplicationCatalogSnapshot => ({
       name: "App 1",
       description: null,
       iconAssetPath: null,
-      entryHtmlAssetPath: "/application-bundles/app-1/ui/index.html",
       bundleResources: [],
       executionResourceSlots: [],
       writable: true,

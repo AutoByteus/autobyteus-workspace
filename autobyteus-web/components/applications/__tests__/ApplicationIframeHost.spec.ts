@@ -25,11 +25,16 @@ vi.mock('~/composables/useLocalization', () => ({
   }),
 }))
 
+const PAGE_TOKEN = 'Xc1dummyPageToken0123456789abcdefghijklmnop'
+/** A sandboxed application page has an opaque origin. */
+const PAGE_ORIGIN = 'null'
+const NODE_ORIGIN = 'http://127.0.0.1:43123'
+
 describe('ApplicationIframeHost', () => {
   const descriptor: ApplicationIframeLaunchDescriptor = {
     applicationId: 'bundle-app__pkg__sample-app',
-    entryHtmlUrl: 'http://127.0.0.1:43123/rest/application-bundles/sample-app/assets/ui/index.html',
-    expectedIframeOrigin: 'http://127.0.0.1:43123',
+    pagePath: `/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}`,
+    entryHtmlUrl: `http://127.0.0.1:43123/rest/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/assets/ui/index.html`,
     normalizedHostOrigin: 'file://',
     contractVersion: '4',
     iframeLaunchId: 'bundle-app__pkg__sample-app::iframe-launch-1',
@@ -43,7 +48,8 @@ describe('ApplicationIframeHost', () => {
     vi.restoreAllMocks()
   })
 
-  it('emits matching ready signals and posts bootstrap only when instructed by the launch owner', async () => {
+  it('loads the page sandboxed, accepts ready only from its opaque-origin window and posts bootstrap only when instructed', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined)
     const wrapper = mount(ApplicationIframeHost, {
       props: {
         descriptor,
@@ -52,9 +58,9 @@ describe('ApplicationIframeHost', () => {
     })
 
     const iframe = wrapper.get('iframe')
-    expect(iframe.attributes('src')).toContain(
-      'http://127.0.0.1:43123/rest/application-bundles/sample-app/assets/ui/index.html',
-    )
+    expect(iframe.attributes('sandbox')).toBe('allow-scripts allow-forms allow-modals')
+    expect(iframe.attributes('allow')).toBe('clipboard-write')
+    expect(iframe.attributes('src')).toContain(descriptor.entryHtmlUrl)
     expect(iframe.attributes('src')).toContain('autobyteusContractVersion=4')
     expect(iframe.attributes('src')).toContain('autobyteusApplicationId=bundle-app__pkg__sample-app')
     expect(iframe.attributes('src')).toContain('autobyteusIframeLaunchId=bundle-app__pkg__sample-app%3A%3Aiframe-launch-1')
@@ -69,13 +75,18 @@ describe('ApplicationIframeHost', () => {
     })
 
     await iframe.trigger('load')
-    expect(wrapper.emitted('iframeLoad')).toEqual([[
-      {
-        applicationId: descriptor.applicationId,
-        iframeLaunchId: descriptor.iframeLaunchId,
-        src: iframe.attributes('src'),
-      },
-    ]])
+    // The src holds the page token; the host logs the application and the launch only.
+    expect(info.mock.calls.flat().join(' ')).toContain('iframe loaded')
+    expect(info.mock.calls.flat().join(' ')).not.toContain(PAGE_TOKEN)
+
+    const nodeOriginReady = new MessageEvent('message', {
+      data: createApplicationUiReadyEnvelope({ applicationId: descriptor.applicationId, iframeLaunchId: descriptor.iframeLaunchId }),
+      origin: NODE_ORIGIN,
+    })
+    Object.defineProperty(nodeOriginReady, 'source', { value: contentWindowMock, configurable: true })
+    window.dispatchEvent(nodeOriginReady)
+    await nextTick()
+    expect(wrapper.emitted('ready')).toBeUndefined()
 
     const wrongIframeLaunchEvent = createApplicationUiReadyEnvelope({
       applicationId: descriptor.applicationId,
@@ -83,7 +94,7 @@ describe('ApplicationIframeHost', () => {
     })
     const wrongIframeLaunchMessage = new MessageEvent('message', {
       data: wrongIframeLaunchEvent,
-      origin: descriptor.expectedIframeOrigin,
+      origin: PAGE_ORIGIN,
     })
     Object.defineProperty(wrongIframeLaunchMessage, 'source', {
       value: contentWindowMock,
@@ -101,7 +112,7 @@ describe('ApplicationIframeHost', () => {
     })
     const readyMessage = new MessageEvent('message', {
       data: readyEvent,
-      origin: descriptor.expectedIframeOrigin,
+      origin: PAGE_ORIGIN,
     })
     Object.defineProperty(readyMessage, 'source', {
       value: contentWindowMock,
@@ -114,7 +125,7 @@ describe('ApplicationIframeHost', () => {
       {
         applicationId: descriptor.applicationId,
         iframeLaunchId: descriptor.iframeLaunchId,
-        iframeOrigin: descriptor.expectedIframeOrigin,
+        iframeOrigin: PAGE_ORIGIN,
       },
     ]])
     expect(contentWindowMock.postMessage).not.toHaveBeenCalled()
@@ -134,10 +145,10 @@ describe('ApplicationIframeHost', () => {
         applicationId: descriptor.applicationId,
       },
       transport: {
-        backendBaseUrl: 'http://127.0.0.1:43123/rest/applications/bundle-app__pkg__sample-app/backend',
-        backendNotificationsUrl: 'ws://127.0.0.1:43123/ws/applications/bundle-app__pkg__sample-app/backend/notifications',
-        backendWebSocketBaseUrl: 'ws://127.0.0.1:43123/ws/applications/bundle-app__pkg__sample-app/backend/routes',
-        agentCommunicationWebSocketBaseUrl: 'ws://127.0.0.1:43123/ws/applications/bundle-app__pkg__sample-app/agent-communication',
+        backendBaseUrl: `http://127.0.0.1:43123/rest/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend`,
+        backendNotificationsUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend/notifications`,
+        backendWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/backend/routes`,
+        agentCommunicationWebSocketBaseUrl: `ws://127.0.0.1:43123/ws/application-pages/bundle-app__pkg__sample-app/${PAGE_TOKEN}/agent-communication`,
       },
     })
 
@@ -149,7 +160,7 @@ describe('ApplicationIframeHost', () => {
     expect(contentWindowMock.postMessage).toHaveBeenCalledTimes(1)
     expect(contentWindowMock.postMessage).toHaveBeenCalledWith(
       bootstrapEnvelope,
-      descriptor.expectedIframeOrigin,
+      '*',
     )
     expect(wrapper.emitted('bootstrapDelivered')).toEqual([[
       {

@@ -43,9 +43,6 @@ export const resolveApplicationAssetUrl = (
   return `${normalizedRestBaseUrl}/${normalizedAssetPath}`
 }
 
-export const resolveApplicationAssetOrigin = (absoluteAssetUrl: string): string =>
-  new URL(absoluteAssetUrl).origin
-
 export const appendApplicationIframeLaunchHints = (
   absoluteEntryHtmlUrl: string,
   hints: ApplicationIframeLaunchHints,

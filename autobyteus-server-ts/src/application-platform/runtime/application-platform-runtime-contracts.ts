@@ -43,8 +43,13 @@ export type ApplicationConfigurationRestContract = Pick<
   "getView" | "saveChanges"
 >;
 
+/** An application's `ui/` files, and the entry file its page starts from (`entryHtmlRelativePath`; null: no such application). */
+export type ApplicationAssetRestContract = Pick<ApplicationBundleService, "resolveUiAsset"> & Readonly<{
+  getEntryHtmlRelativePath(applicationId: string): Promise<string | null>;
+}>;
+
 export type ApplicationPlatformRestContracts = Readonly<{
-  assets: Pick<ApplicationBundleService, "resolveUiAsset">;
+  assets: ApplicationAssetRestContract;
   backend: ApplicationBackendRestContract;
   availability: ApplicationAvailabilityRestContract;
   executionResources: ApplicationExecutionResourceRestContract;

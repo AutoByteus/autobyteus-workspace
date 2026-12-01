@@ -47,9 +47,14 @@ vi.mock("../../../src/application-agent-communication/services/application-agent
   };
 });
 
-import { registerApplicationAgentCommunicationWebsocket } from "../../../src/api/websocket/application-agent-communication.js";
+import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
+import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 
 const APPLICATION_ID = "application-agent-streaming-integration";
+const pageTokens = new ApplicationPageTokens();
+/** An application's page path: its backend routes and WebSockets live under it. */
+const pagePathOf = (applicationId: string): string =>
+  `/application-pages/${encodeURIComponent(applicationId)}/${pageTokens.tokenFor(applicationId)}`;
 const NOW = "2026-07-21T10:00:00.000Z";
 
 const agentBinding: ApplicationAgentBindingRecord = {
@@ -199,8 +204,9 @@ describe("Application agent communication WebSocket integration", () => {
 
     app = fastify();
     await app.register(websocket);
-    await registerApplicationAgentCommunicationWebsocket(app, {
-      agentCommunicationService: communicationState.service,
+    await registerApplicationPageWebsocketRoutes(app, {
+      pageTokens,
+      application: { notifications: {}, backend: {}, agentCommunication: communicationState.service },
       lifecycle: { awaitReady: async () => undefined },
     } as never);
     await app.listen({ host: "127.0.0.1", port: 0 });
@@ -217,9 +223,9 @@ describe("Application agent communication WebSocket integration", () => {
 
   it("routes agent, team, and selected-member input/events through the real SDK and WebSocket boundary", async () => {
     const transport = createApplicationBackendMountTransport({
-      backendBaseUrl: `${baseUrl}/rest/applications/${APPLICATION_ID}/backend`,
+      backendBaseUrl: `${baseUrl}/rest${pagePathOf(APPLICATION_ID)}/backend`,
       agentCommunicationWebSocketBaseUrl:
-        `${baseUrl.replace("http://", "ws://")}/ws/applications/${APPLICATION_ID}/agent-communication`,
+        `${baseUrl.replace("http://", "ws://")}/ws${pagePathOf(APPLICATION_ID)}/agent-communication`,
       agentCommunicationWebSocketFactory: (url) => new WebSocket(url) as never,
     });
     const client = createApplicationClient({ applicationId: APPLICATION_ID, transport });

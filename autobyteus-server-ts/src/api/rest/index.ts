@@ -12,7 +12,7 @@ import { registerContextFileRoutes } from "./context-files.js";
 import { registerRunFileChangeRoutes } from "./run-file-changes.js";
 import { registerCollaborationMessageReferenceRoutes } from "./collaboration-message-references.js";
 import { registerApplicationBundleRoutes } from "./application-bundles.js";
-import { registerApplicationBackendRoutes } from "./application-backends.js";
+import { registerApplicationPageRestRoutes } from "./application-pages.js";
 import { registerApplicationAvailabilityRoutes } from "./application-availability.js";
 import { registerApplicationConfigurationRoutes } from "./application-configuration.js";
 import { registerApplicationExecutionResourceRoutes } from "./application-execution-resources.js";
@@ -24,6 +24,7 @@ import { registerNodeDesktopRoutes } from "./node-desktop.js";
 import { registerNodeAccessRoutes } from "./node-access.js";
 import { registerMcpGatewayTokenRoutes } from "./mcp-gateway-token.js";
 import { registerExtensionRoutes } from "./extensions.js";
+import type { ApplicationPageTokens } from "../../application-platform/page-access/application-page-tokens.js";
 import type { ExtensionManager } from "../../extensions/services/extension-manager.js";
 import type { NodeAccess } from "../../compositions/node-access-composition.js";
 import type { ApplicationPlatformLifecycleReadiness, ApplicationPlatformRestContracts } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
@@ -42,6 +43,8 @@ export async function registerRestRoutes(
     providerRelayPeerHandler: ProviderRelayPeerHandler;
     /** The node's extensions, behind `/rest/extensions/*` (autobyteus-516). */
     extensions: ExtensionManager;
+    /** The application page tokens: application pages and their backend routes live under each page path. */
+    pageTokens: ApplicationPageTokens;
   },
 ): Promise<void> {
   await registerHealthRoutes(app);
@@ -64,7 +67,9 @@ export async function registerRestRoutes(
   await registerRunFileChangeRoutes(app);
   await registerCollaborationMessageReferenceRoutes(app);
   await registerApplicationBundleRoutes(app, dependencies.application.assets);
-  await registerApplicationBackendRoutes(app, {
+  await registerApplicationPageRestRoutes(app, {
+    pageTokens: dependencies.pageTokens,
+    assets: dependencies.application.assets,
     gateway: dependencies.application.backend,
     lifecycle: dependencies.lifecycleReadiness,
   });

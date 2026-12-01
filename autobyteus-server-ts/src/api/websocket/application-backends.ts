@@ -16,7 +16,7 @@ export async function registerApplicationBackendWebsocket(
 ): Promise<void> {
   registerGatedWebSocketRoute<FastifyRequest<{ Params: Params }>>(
     app,
-    "/ws/applications/:applicationId/backend/routes/*",
+    "/ws/application-pages/:applicationId/:pageToken/backend/routes/*",
     (webSocket, req) => {
       const socket = webSocket as unknown as ApplicationBackendNetworkWebSocket;
       const pendingSocket = observePendingWebSocketState(socket);

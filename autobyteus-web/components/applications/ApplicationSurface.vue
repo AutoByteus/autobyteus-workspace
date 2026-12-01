@@ -58,7 +58,7 @@
       </div>
 
       <div
-        v-else-if="launchDescriptor && launchState !== 'bootstrapped'"
+        v-else-if="(launchDescriptor || pageDescriptorLoading) && launchState !== 'bootstrapped'"
         class="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950 px-6"
         data-testid="application-surface-loading-overlay"
       >
@@ -105,8 +105,15 @@ import {
   type ApplicationIframeLaunchDescriptorInputs,
 } from '~/utils/application/applicationLaunchDescriptor'
 import { buildApplicationHostTransport } from '~/utils/application/applicationHostTransport'
+import { fetchApplicationJson } from '~/utils/application/applicationRestClient'
 
 const APPLICATION_IFRAME_READY_TIMEOUT_MS = 10_000
+
+/** Where the node serves this application's page (`GET /rest/applications/:id/page`); both paths are REST/WS-base-relative. */
+type ApplicationPageDescriptor = {
+  pagePath: string
+  entryAssetPath: string
+}
 
 const props = defineProps<{
   application: ApplicationDetailRecord | null
@@ -124,6 +131,9 @@ const launchState = ref<'waiting_for_ready' | 'bootstrapped' | 'failed'>('waitin
 const launchError = ref<string | null>(null)
 const readyTimeoutHandle = ref<number | null>(null)
 const iframeMountRevision = ref(0)
+const pageDescriptorLoading = ref(false)
+/** Each launch commit asks the node for the page descriptor; only the latest request's answer is used. */
+let pageDescriptorRequest = 0
 const isApplicationIframeUnsupportedOnMobile = computed(() => !isFeatureAvailableInRuntime('applicationIframe'))
 
 const iframeMountKey = computed(() => {
@@ -147,6 +157,8 @@ const clearReadyTimeout = (): void => {
 }
 
 const resetLaunchState = (): void => {
+  pageDescriptorRequest += 1
+  pageDescriptorLoading.value = false
   clearReadyTimeout()
   launchDescriptor.value = null
   committedLaunchInputs.value = null
@@ -173,8 +185,9 @@ const startWaitingForReady = (descriptor: ApplicationIframeLaunchDescriptor): vo
   pendingBootstrapEnvelope.value = null
   launchError.value = null
   launchState.value = 'waiting_for_ready'
+  // Never the entry URL: it holds the page token, and the desktop keeps console lines in its log.
   logApplicationSurface(
-    `committed launch descriptor applicationId=${descriptor.applicationId} iframeLaunchId=${descriptor.iframeLaunchId} entryHtmlUrl=${descriptor.entryHtmlUrl}`,
+    `committed launch descriptor applicationId=${descriptor.applicationId} iframeLaunchId=${descriptor.iframeLaunchId}`,
   )
   readyTimeoutHandle.value = window.setTimeout(() => {
     failLaunch(
@@ -186,9 +199,18 @@ const startWaitingForReady = (descriptor: ApplicationIframeLaunchDescriptor): vo
   }, APPLICATION_IFRAME_READY_TIMEOUT_MS)
 }
 
-const buildLaunchInputs = (application: ApplicationDetailRecord): ApplicationIframeLaunchDescriptorInputs => ({
+const fetchPageDescriptor = (applicationId: string): Promise<ApplicationPageDescriptor> => fetchApplicationJson(
+  windowNodeContextStore.getBoundEndpoints().rest,
+  `/applications/${encodeURIComponent(applicationId)}/page`,
+)
+
+const buildLaunchInputs = (
+  application: ApplicationDetailRecord,
+  page: ApplicationPageDescriptor,
+): ApplicationIframeLaunchDescriptorInputs => ({
   applicationId: application.id,
-  entryHtmlAssetPath: application.entryHtmlAssetPath,
+  pagePath: page.pagePath,
+  entryAssetPath: page.entryAssetPath,
   restBaseUrl: windowNodeContextStore.getBoundEndpoints().rest,
   normalizedHostOrigin: normalizeApplicationHostOrigin(
     window.location.origin,
@@ -196,7 +218,7 @@ const buildLaunchInputs = (application: ApplicationDetailRecord): ApplicationIfr
   ),
 })
 
-const commitLaunchDescriptor = (forceRemount: boolean): void => {
+const commitLaunchDescriptor = async (forceRemount: boolean): Promise<void> => {
   if (isApplicationIframeUnsupportedOnMobile.value) {
     resetLaunchState()
     return
@@ -209,8 +231,24 @@ const commitLaunchDescriptor = (forceRemount: boolean): void => {
     return
   }
 
+  const request = ++pageDescriptorRequest
+  pageDescriptorLoading.value = true
+  let page: ApplicationPageDescriptor
   try {
-    const nextInputs = buildLaunchInputs(currentApplication)
+    page = await fetchPageDescriptor(currentApplication.id)
+  } catch (error) {
+    if (request !== pageDescriptorRequest) return
+    pageDescriptorLoading.value = false
+    const message = error instanceof Error ? error.message : String(error)
+    console.warn(`[ApplicationSurface] page descriptor unavailable applicationId=${currentApplication.id} message=${message}`)
+    failLaunch(message)
+    return
+  }
+  if (request !== pageDescriptorRequest) return
+  pageDescriptorLoading.value = false
+
+  try {
+    const nextInputs = buildLaunchInputs(currentApplication, page)
     const inputsChanged = !areApplicationIframeDescriptorInputsEqual(
       committedLaunchInputs.value,
       nextInputs,
@@ -249,9 +287,6 @@ const handleReady = (signal: ApplicationIframeReadySignal): void => {
   if (signal.iframeLaunchId !== descriptor.iframeLaunchId) {
     return
   }
-  if (signal.iframeOrigin !== descriptor.expectedIframeOrigin) {
-    return
-  }
 
   logApplicationSurface(
     `accepted ready event applicationId=${signal.applicationId} iframeLaunchId=${signal.iframeLaunchId} origin=${signal.iframeOrigin}`,
@@ -273,7 +308,7 @@ const handleReady = (signal: ApplicationIframeReadySignal): void => {
     },
     transport: buildApplicationHostTransport(
       windowNodeContextStore.getBoundEndpoints(),
-      currentApplication.id,
+      descriptor.pagePath,
     ),
   })
 }
@@ -304,18 +339,17 @@ const handleBridgeError = (message: string): void => {
 }
 
 const retryLaunch = (): void => {
-  commitLaunchDescriptor(true)
+  void commitLaunchDescriptor(true)
 }
 
 watch(
   () => [
     props.application?.id ?? '',
-    props.application?.entryHtmlAssetPath ?? '',
     props.iframeLaunchId ?? '',
     windowNodeContextStore.bindingRevision,
   ] as const,
   () => {
-    commitLaunchDescriptor(false)
+    void commitLaunchDescriptor(false)
   },
   { immediate: true },
 )

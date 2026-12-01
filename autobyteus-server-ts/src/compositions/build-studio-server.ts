@@ -100,6 +100,7 @@ import type { ExtensionManager } from "../extensions/services/extension-manager.
 import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
 import { thisPlatform } from "../extensions/domain/extension-description.js";
 import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
+import { ApplicationPageTokens } from "../application-platform/page-access/application-page-tokens.js";
 
 export type StudioServer = Readonly<{
   fastify: FastifyInstance;
@@ -455,24 +456,23 @@ export const buildStudioServer = async (input: {
       await app.register(multipart);
       await registerNodeAccessPlugin(app, currentNodeAccess.gate);
       await registerMobileWebStaticRoutes(app);
+      const pageTokens = new ApplicationPageTokens(); // one per process: a restart makes new application page tokens
       await app.register(
         async (restApp) => registerRestRoutes(restApp, {
           lifecycleReadiness: currentApplicationRuntime.lifecycle,
           application: currentApplicationRuntime.rest,
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
-          extensions: nodeExtensions,
+          extensions: nodeExtensions, pageTokens,
         }),
         { prefix: "/rest" },
       );
       await registerWebsocketRoutes(app, {
-        lifecycleReadiness: currentApplicationRuntime.lifecycle,
-        application: currentApplicationRuntime.realtime,
+        lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,
         agentOrgRunService: generalProcessRunSupervisor.agentOrgRunService,
         teamRunService: generalProcessRunSupervisor.teamRunService, standaloneRoots: generalProcessRunSupervisor.standaloneRootManager,
         agentPackageDefinitionChangeHub: agentPackageDefinitionFeed.hub,
-        views: currentCollaboration.views,
-        runStatus: currentCollaboration.runStatus,
+        views: currentCollaboration.views, runStatus: currentCollaboration.runStatus, pageTokens,
         remoteChannel: remoteCollaboration.services.client,
         agentStreamHandler: createAgentStreamHandler(generalProcessRunSupervisor.agentRunCommandCoordinator),
       });

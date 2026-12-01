@@ -465,7 +465,8 @@ describeLive("DeepSeek Harness live (real dsh, real DeepSeek API, product relay)
     expect((await view()).readiness).toEqual({ status: "RUNNABLE", issues: [] });
 
     expect((await rest("POST", `/applications/${encoded}/backend/ensure-ready`)).status).toBe(200);
-    const appGraphql = (query: string, variables: Record<string, unknown>) => rest("POST", `/applications/${encoded}/backend/graphql`,
+    const { pagePath } = (await rest("GET", `/applications/${encoded}/page`)).body as { pagePath: string };
+    const appGraphql = (query: string, variables: Record<string, unknown>) => rest("POST", `${pagePath}/backend/graphql`,
       { requestContext: { applicationId }, request: { query, variables } });
     const brief = await appGraphql("mutation($input: CreateBriefInput!) { createBrief(input: $input) { briefId } }", { input: { title: "DeepSeek Harness brief" } });
     const knownRuns = new Set(passes.keys());

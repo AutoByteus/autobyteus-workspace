@@ -51,9 +51,6 @@ export class Application {
   @Field(() => String, { nullable: true })
   iconAssetPath?: string | null;
 
-  @Field(() => String)
-  entryHtmlAssetPath!: string;
-
   @Field(() => Boolean)
   writable!: boolean;
 
@@ -79,7 +76,6 @@ export class ApplicationResolver {
       name: application.name,
       description: application.description,
       iconAssetPath: application.iconAssetPath,
-      entryHtmlAssetPath: application.entryHtmlAssetPath,
       writable: application.writable,
       bundleResources: application.bundleResources.map((resource) => ({
         kind:
@@ -110,7 +106,6 @@ export class ApplicationResolver {
       name: application.name,
       description: application.description,
       iconAssetPath: application.iconAssetPath,
-      entryHtmlAssetPath: application.entryHtmlAssetPath,
       writable: application.writable,
       bundleResources: application.bundleResources.map((resource) => ({
         kind:

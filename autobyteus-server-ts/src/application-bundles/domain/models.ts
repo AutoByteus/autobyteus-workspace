@@ -36,7 +36,6 @@ export type ApplicationCatalogEntry = {
   name: string;
   description: string | null;
   iconAssetPath: string | null;
-  entryHtmlAssetPath: string;
   bundleResources: ApplicationBundleExecutionResource[];
   executionResourceSlots: ApplicationExecutionResourceSlotDeclaration[];
   agentTools: readonly ApplicationAgentToolDeclaration[];

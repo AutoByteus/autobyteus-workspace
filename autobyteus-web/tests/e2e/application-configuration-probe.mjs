@@ -157,6 +157,13 @@ try {
     .find(app => app.localApplicationId === 'configuration-probe').id;
   const restGet = async route => (await fetch(`${backendUrl}/rest${route}`, { headers: ownerHeaders() })).json();
   const configurationView = () => restGet(`/applications/${encodeURIComponent(applicationId)}/configuration`);
+  /** A backend query as the application page sends it: under its page path, from Studio's page descriptor. */
+  const backendQuery = async (name, input) => {
+    const { pagePath } = await restGet(`/applications/${encodeURIComponent(applicationId)}/page`);
+    return fetch(`${backendUrl}/rest${pagePath}/backend/queries/${name}`, {
+      method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input }),
+    });
+  };
 
   frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir,
     { ...process.env, NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl }, path.join(outputDir, 'frontend.log'));
@@ -254,9 +261,7 @@ try {
   evidence.cases['API-30c'] = { result: 'Pass', unsavedReason, secretReason, secretState: 'Set', enterEnabled: true, passwordFieldType: 'password' };
 
   // the node's backend uses what the page saved: the fake service receives the exact value
-  const used = await (await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/backend/queries/useWithFakeService`, {
-    method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input: { url: fakeUrl } }),
-  })).json();
+  const used = await (await backendQuery('useWithFakeService', { url: fakeUrl })).json();
   assert(used.result?.status === 200 && fakeService.received.at(-1) === `Bearer ${SECRET}`, 'the backend resolved the value the page saved');
   evidence.cases['API-30d'] = { result: 'Pass', fakeServiceReceivedExactValue: true };
 
@@ -280,9 +285,7 @@ try {
   await page.locator(test('application-configuration-save')).click();
   await waitFor('secret Set after replace', async () => (await secretState()).trim() === 'Set' && await page.locator('input[type="password"]').count() === 0);
   await page.locator('iframe').first().waitFor({ state: 'attached', timeout: timeoutMs }).catch(() => undefined);
-  await fetch(`${backendUrl}/rest/applications/${encodeURIComponent(applicationId)}/backend/queries/useWithFakeService`, {
-    method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input: { url: fakeUrl } }),
-  });
+  await backendQuery('useWithFakeService', { url: fakeUrl });
   assert(fakeService.received.at(-1) === `Bearer ${SECRET_2}`, 'the next backend call uses the replaced value');
   await page.click(test('application-configuration-secret-remove-apiKey'));
   await page.locator(test('application-configuration-save')).click();

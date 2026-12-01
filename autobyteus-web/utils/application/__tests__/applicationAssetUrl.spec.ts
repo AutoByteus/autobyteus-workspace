@@ -8,7 +8,6 @@ import {
 } from '@autobyteus/application-sdk-contracts'
 import {
   appendApplicationIframeLaunchHints,
-  resolveApplicationAssetOrigin,
   resolveApplicationAssetUrl,
 } from '../applicationAssetUrl'
 import {
@@ -19,14 +18,13 @@ import {
 describe('applicationAssetUrl', () => {
   it('resolves backend-served asset URLs from the bound REST base and appends topology hints', () => {
     const absoluteEntryHtmlUrl = resolveApplicationAssetUrl(
-      '/application-bundles/sample-app/assets/ui/index.html',
+      '/application-pages/sample-app/Xc1dummyPageToken/assets/ui/index.html',
       'http://127.0.0.1:43123/rest',
     )
 
     expect(absoluteEntryHtmlUrl).toBe(
-      'http://127.0.0.1:43123/rest/application-bundles/sample-app/assets/ui/index.html',
+      'http://127.0.0.1:43123/rest/application-pages/sample-app/Xc1dummyPageToken/assets/ui/index.html',
     )
-    expect(resolveApplicationAssetOrigin(absoluteEntryHtmlUrl)).toBe('http://127.0.0.1:43123')
 
     const iframeSrc = appendApplicationIframeLaunchHints(absoluteEntryHtmlUrl, {
       contractVersion: APPLICATION_IFRAME_CONTRACT_VERSION,

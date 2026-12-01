@@ -12,6 +12,12 @@ const SENSITIVE_QUERY_KEYS = new Set([
 
 const REDACTED_VALUE = "[REDACTED]";
 
+/** The page token segment of an application page path: `/application-pages/<applicationId>/<pageToken>`. */
+const APPLICATION_PAGE_TOKEN_SEGMENT = /(\/application-pages\/[^/?#]+\/)[^/?#]+/g;
+
+const redactApplicationPageToken = (url: string): string =>
+  url.replace(APPLICATION_PAGE_TOKEN_SEGMENT, `$1${REDACTED_VALUE}`);
+
 const redactSearchParams = (params: URLSearchParams): URLSearchParams => {
   const redacted = new URLSearchParams();
   params.forEach((value, key) => {
@@ -31,8 +37,9 @@ const rebuildRelativeUrl = (input: string): string => {
   return `${path}${redactedQuery ? `?${redactedQuery}` : ""}${hash ? `#${hash}` : ""}`;
 };
 
+/** The URL without credential-bearing query values and without an application page token. */
 export const redactSensitiveUrl = (url: string): string => {
-  const raw = String(url ?? "");
+  const raw = redactApplicationPageToken(String(url ?? ""));
   if (!raw.includes("?")) {
     return raw;
   }
