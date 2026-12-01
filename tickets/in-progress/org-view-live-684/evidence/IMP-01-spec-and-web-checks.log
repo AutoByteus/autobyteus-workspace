@@ -1,0 +1,31 @@
+# IMP-01 autobyteus-684: the spec on the base and with the fix; web checks
+# commit: base 6573827af2 + the uncommitted change (stores/agentOrgContextsStore.ts, agentOrgComposerSubmission.spec.ts)
+# environment: macOS 26.5.2, node v22.23.1; jsdom; shared machine
+# date: 2026-12-01T05:16:04Z
+## spec-on-base: pnpm -C autobyteus-web exec vitest run services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts -t autobyteus-684
+   exit 1, 24s
+      × autobyteus-684: an Org member's composer after an in-band snapshot during its pending send > is read-only while the send is pending and comes back on its ack: Stop while running, Send when idle 106ms
+    FAIL  services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts > autobyteus-684: an Org member's composer after an in-band snapshot during its pending send > is read-only while the send is pending and comes back on its ack: Stop while running, Send when idle
+   AssertionError: expected 'live' to be 'read_only' // Object.is equality
+   Expected: "read_only"
+   Received: "live"
+    Test Files  1 failed (1)
+         Tests  1 failed | 25 skipped (26)
+## spec-with-fix: pnpm -C autobyteus-web exec vitest run services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts -t autobyteus-684
+   exit 0, 71s
+    Test Files  1 passed (1)
+         Tests  1 passed | 25 skipped (26)
+## org-specs: pnpm -C autobyteus-web exec vitest run services/agentOrgExecution stores components/workspace/org components/agentInput composables
+   exit 0, 763s
+    Test Files  222 passed (222)
+         Tests  2014 passed (2014)
+   (stderr lines are the specs' own expected warnings)
+## web-typecheck: pnpm -C autobyteus-web typecheck
+   exit 0, 592s
+   [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+   [typecheck] PASS
+## web-guards: bash -c pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals
+   exit 0, 2s
+## phone-bundle: pnpm -C autobyteus-web build:mobile-web
+   exit 0, 30s
+## done 2026-12-01T05:40:49Z
