@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-008 | Implementation's C-3 report: no background read observed; `read()` clears the error at its start (2026-12-01) | SR-007 | REQ-C3 and AC-C3 refined: the error stays until a read succeeds, not until one starts; one store line changes; the original trigger is recorded as not reproduced. Round C stays Small–Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
 | SR-007 | beta.6 out; the PM makes FU-A1…A4 items (beta.6 FU-008) (2026-12-01) | SR-006 | Round E planned for FU-A1…A4 (trace each by cause; two product candidates) | `investigation-notes.md` |
 | SR-006 | The PM adds 684 FU-01 (2026-12-01) | SR-005 | REQ-C4 / AC-C4 / C-4 in Round C (test probe capture); 684 merged, so refresh the base before the next merge | `requirements-doc.md`, `design-spec.md` |
 | SR-005 | Implementation's Round B report: a product defect and a model question (2026-12-01) | SR-004 | REQ-B3 (the Org delete removes its unit runs' ad-hoc Tasks) and REQ-B4 (§5.3 leaves the pre-CM-3 461 model, with a coverage map) approved within the direction; design B-3, B-4; still Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
@@ -66,3 +67,9 @@
 ### SR-007 — FU-A1…A4 become Round E
 
 - Beta v1.5.15-beta.6 is out, and the merge hold is lifted. The PM recorded Round A's four follow-ups as items of this ticket (beta.6 FU-008), so they form Round E instead of being filed. They are designed after Round D1. FU-A2 and FU-A4 may be product causes.
+
+### SR-008 — C-3: the error stays until a read succeeds
+
+- **Evidence:** with the failing route held through the window, 0 background reads in 34 runs at load 166–335, and 654's failure was not reproduced. But `projectTaskStore.ts:117` clears the error when **any** read starts, so the banner hides during every read, failing ones included. That contradicts DEC-C1 ("a **successful** read clears it") and is a plausible cause of the original disappearance: any read that started in the window, for example on a remount, would hide it.
+- **Decision:** option (b). The store keeps the error until a read succeeds; a failing read keeps or replaces it. It is a one-line product change in the existing owner, within the direction. Option (a) would leave a known mechanism in place; option (c) adds load runs without a hypothesis worth their cost.
+- The original under-load trigger is recorded as not reproduced.
