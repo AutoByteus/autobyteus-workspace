@@ -1,0 +1,16 @@
+#!/bin/bash
+set -u
+WT=/Users/normy/autobyteus_org/autobyteus-worktrees/response-blocks-681
+B=/tmp/api681/base
+L=/tmp/api681/logs
+date +%H:%M
+rm -rf $B; git clone --no-local $WT $B > $L/base-clone.log 2>&1 && cd $B && git checkout -q 1131b41003 && echo "base $(git rev-parse --short HEAD)"
+pnpm install --frozen-lockfile > $L/base-install.log 2>&1; echo "install $?"
+pnpm -C autobyteus-server-ts prebuild > $L/base-prebuild.log 2>&1; echo "prebuild $?"
+pnpm -C autobyteus-server-ts build > $L/base-build.log 2>&1; echo "build $?"
+pnpm -C autobyteus-web build:mobile-web > $L/base-mobile.log 2>&1; echo "mobile $?"
+cp $WT/autobyteus-web/tests/e2e/response-blocks-probe.mjs autobyteus-web/tests/e2e/
+for f in probe-output-dir.mjs probe-node-access.mjs dev-server-ready.mjs; do [ -f autobyteus-web/tests/e2e/fixtures/$f ] || { cp $WT/autobyteus-web/tests/e2e/fixtures/$f autobyteus-web/tests/e2e/fixtures/; echo "copied fixture $f"; }; done
+git status --short | grep -v "dist/$" | head
+node autobyteus-web/tests/e2e/response-blocks-probe.mjs --output-dir /tmp/api681/probe-base > $L/probe-base.log 2>&1; echo "probe-base $?"
+date +%H:%M

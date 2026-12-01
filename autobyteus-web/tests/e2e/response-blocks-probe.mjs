@@ -22,6 +22,12 @@
 //                  Reloaded, the desktop still shows one block.
 //   RB-003 AC-002, AC-003 (W-2)  A standalone run opened mid-turn (three batches done, the model holding): after the release
 //                  the rest of the turn joins the loaded block, desktop and phone.
+//   RB-004 AC-001, AC-003 (API/E2E)  The same pattern as RB-002 in an Org: the member /reader of an Org of two agents reads 130
+//                  notes in one turn while the desktop has the Org open on /planner; opened (a live member load) and on the
+//                  phone, released, the Org reopened: one agent block, never a block of one call.
+//   RB-005 AC-001, REQ-004 (W-3, API/E2E)  A Team run with approvals on: the worker's call waits for approval while the
+//                  desktop has the Team open on /lead; the worker opened (a live member load) shows one block with the
+//                  pending call and its enabled Approve control inside it; approved there, the turn finishes in that block.
 //
 // Run: node autobyteus-web/tests/e2e/response-blocks-probe.mjs --output-dir <fresh dir> [--keep]
 // Before/after: run it once on the base sources and once on the change (each with its own phone bundle build).
@@ -524,6 +530,128 @@ const main = async () => {
     }
   });
 
+  // ---------------------------------------------------------------- RB-004: an Org member (API/E2E)
+  const slugOf = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  await runCase('RB-004', 'A live Org member with 130 calls and text between batches, opened mid-turn (desktop live member load, phone), released, reloaded: one agent block throughout', async (d) => {
+    casePages = [['desktop', desk], ['phone', phone]];
+    const agentDef = async (name) => (await gql('mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',
+      { input: { name, role: 'assistant', description: `${name} (probe)`, instructions: 'Read the notes you are asked to read.', toolNames: ['read_file'] } })).createAgentDefinition.id;
+    const firstDef = await agentDef('Office Planner');
+    const readerDef = await agentDef('Office Reader');
+    const orgDef = (await gql('mutation($i:CreateAgentOrgDefinitionInput!){createAgentOrgDefinition(input:$i){id}}', { i: { name: 'Reading Office', description: 'Reading Office',
+      instructions: 'Read the notes.', handoffs: [], members: [{ memberName: 'planner', ref: firstDef, refType: 'AGENT', refScope: 'SHARED' }, { memberName: 'reader', ref: readerDef, refType: 'AGENT', refScope: 'SHARED' }] } })).createAgentOrgDefinition.id;
+    const orgSteps = [];
+    for (let b = 0; b < TEAM_BATCHES; b++) orgSteps.push({ text: `Org batch ${b + 1} of ${TEAM_BATCHES}: notes ${b * BATCH + 1} to ${(b + 1) * BATCH}.`, calls: reads(stack.workspace, b * BATCH + 1, BATCH) });
+    model.script('ORGB', [...orgSteps, 'HOLD', { text: 'Org last batch: two more.', calls: reads(stack.workspace, 131, 2) }, { text: 'Office read all 132 notes.' }]);
+    const created = (await gql('mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}', { input: {
+      agentOrgDefinitionId: orgDef, rootConfiguration: launch, agentOverrides: [], teamOverrides: [] } })).createAgentOrgRun;
+    assert(created.success, created.message);
+    const orgId = created.agentOrgRunId;
+    const tree = (await gql('query($o:String!){getAgentOrgRunConfig(orgRunId:$o){executionTree}}', { o: orgId })).getAgentOrgRunConfig.executionTree;
+    const members = (typeof tree === 'string' ? JSON.parse(tree) : tree).rootOrg.members;
+    const planner = members.find((m) => m.address === '/planner').agentRunId;
+    const reader = members.find((m) => m.address === '/reader').agentRunId;
+    // The desktop opens the Org (on its planner) before the reader starts: its live stream carries the reader's events.
+    const openOrg = async () => {
+      await desk.goto(`${stack.frontendUrl}/workspace`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+      await nuxtReady(desk);
+      const row = desk.locator('[data-test="workspace-row"]', { hasText: /^\s*workspace\s*$/ }).first();
+      await row.waitFor({ timeout: 60_000 });
+      if ((await row.getAttribute('aria-expanded')) !== 'true') await row.click();
+      await desk.locator(`[data-test="agent-org-definition-${slugOf('Reading Office')}"]`).click({ timeout: 60_000 });
+      await desk.locator(`[data-test="agent-org-run-open-${orgId}"]`).click({ timeout: 30_000 });
+    };
+    await openOrg();
+    await desk.locator(`[data-test="agent-org-agent-row-${planner}"]`).click({ timeout: 30_000 });
+    await sleep(3_000);
+    await sendOver(`agent-org/${orgId}`, { root_subject_kind: 'agent_org', root_run_id: orgId, target_agent_run_id: reader, command_id: randomUUID(), content: 'CASE:ORGB Read the notes, ten at a time.' });
+    await waitFor('the reader\'s 13 batches, then the held answer', () => model.isHolding('ORGB'), 240_000);
+    await sleep(2_000);
+    // The live member load: the reader's row in the open, running Org.
+    await desk.locator(`[data-test="agent-org-agent-row-${reader}"]`).click({ timeout: 30_000 });
+    await waitFor('the reader\'s feed', async () => feedHas(desk, `Org batch ${TEAM_BATCHES} of ${TEAM_BATCHES}`), 60_000);
+    await sleep(2_000); await scrollFeedToEnd(desk); await sleep(800);
+    await shot(desk, 'RB-004-desktop-1-org-member-opened-mid-turn');
+    d.desktopOpened = summary(await feedRows(desk));
+    // The phone opens the reader of the running Org.
+    await phoneList();
+    await waitFor('the Org in the phone\'s list', async () => (await phone.locator(rowSel(`org:${orgId}`)).count()) > 0, 60_000);
+    const orgRow = phone.locator(rowSel(`org:${orgId}`));
+    if ((await orgRow.getAttribute('aria-expanded')) === 'false') await orgRow.locator('[data-testid="mobile-run-toggle"]').click();
+    const readerRow = await waitFor('the reader\'s phone row', async () => {
+      const rows = await phoneRows(phone); const start = rows.findIndex((r) => r.key === `org:${orgId}`);
+      return rows.slice(start + 1).find((r) => r.depth > rows[start].depth && /reader/i.test(r.name)) ?? null;
+    }, 30_000);
+    await phoneOpen(phone, readerRow.key);
+    await waitFor('the phone\'s feed', async () => feedHas(phone, `Org batch ${TEAM_BATCHES} of ${TEAM_BATCHES}`), 60_000);
+    await sleep(1_500); await scrollFeedToEnd(phone); await sleep(800);
+    await shot(phone, 'RB-004-phone-1-org-member-opened-mid-turn');
+    d.phoneOpened = summary(await feedRows(phone));
+    model.release('ORGB');
+    await waitFor('the reader\'s closing line on the desktop', async () => feedHas(desk, 'Office read all 132 notes.'), 60_000);
+    await waitFor('the reader\'s closing line on the phone', async () => feedHas(phone, 'Office read all 132 notes.'), 60_000);
+    await sleep(2_000); await scrollFeedToEnd(desk); await scrollFeedToEnd(phone); await sleep(800);
+    await shot(desk, 'RB-004-desktop-2-turn-finished-live');
+    await shot(phone, 'RB-004-phone-2-turn-finished-live');
+    d.desktopFinished = summary(await feedRows(desk));
+    d.phoneFinished = summary(await feedRows(phone));
+    // Reloaded: the Org opened again on the reader.
+    await openOrg();
+    await desk.locator(`[data-test="agent-org-agent-row-${reader}"]`).click({ timeout: 30_000 });
+    await waitFor('the reloaded reader\'s feed', async () => feedHas(desk, 'Office read all 132 notes.'), 60_000);
+    await sleep(2_000); await scrollFeedToEnd(desk); await sleep(800);
+    await shot(desk, 'RB-004-desktop-3-reloaded');
+    d.desktopReloaded = summary(await feedRows(desk));
+    for (const [where, feed] of [['desktop opened', d.desktopOpened], ['phone opened', d.phoneOpened], ['desktop finished', d.desktopFinished],
+      ['phone finished', d.phoneFinished], ['desktop reloaded', d.desktopReloaded]]) {
+      assert(feed.agentBlocks === 1, `${where}: the Org member's turn shows as ${feed.agentBlocks} agent blocks, not one`, feed);
+      assert(feed.oneToolBlocks === 0, `${where}: ${feed.oneToolBlocks} blocks of one tool call`, feed);
+    }
+  });
+
+  // ---------------------------------------------------------------- RB-005: a pending approval at a live member load (W-3, API/E2E)
+  await runCase('RB-005', 'A live Team member waiting for a tool approval, opened (desktop live member load): the pending call is in the same block with its controls; approved there, the turn stays one block', async (d) => {
+    casePages = [['desktop', desk]];
+    model.script('APPR', [{ text: 'Checking note 1 first.', calls: reads(stack.workspace, 1, 1) }, { text: 'Note 1 checked.' }]);
+    const manual = { ...launch, autoExecuteTools: false };
+    const created = (await gql('mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}', { input: {
+      teamDefinitionId: defs.team.id, teamConfigs: [{ teamAddress: '/', ...manual }],
+      memberConfigs: [{ memberAddress: '/lead', agentDefinitionId: defs.lead.id, ...manual }, { memberAddress: '/worker', agentDefinitionId: defs.worker.id, ...manual }] } })).createAgentTeamRun;
+    assert(created.success, created.message);
+    const teamId = created.teamRunId;
+    const treeFile = path.join(stack.dataDir, 'memory', 'agent_teams', teamId, 'team_run_execution_tree.json');
+    const tree = await waitFor('the Team\'s execution tree', async () => JSON.parse(await fsp.readFile(treeFile, 'utf8')));
+    const lead = tree.rootTeam.members.find((m) => m.address === '/lead').agentRunId;
+    const worker = tree.rootTeam.members.find((m) => m.address === '/worker').agentRunId;
+    await desk.goto(`${stack.frontendUrl}/workspace?workspaceExecutionKind=team&workspaceExecutionRunId=${teamId}&workspaceExecutionAgentRunId=${lead}`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+    await nuxtReady(desk);
+    await waitFor('the desktop\'s Team stream ready', () => desk.evaluate((id) => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('agentTeamRun')?.isTeamStreamReady(id), teamId), 60_000);
+    await sendOver(`agent-team/${teamId}`, { agent_run_id: worker, content: 'CASE:APPR Check note 1.' });
+    await waitFor('the worker asked for the call', () => (model.served.get('APPR') ?? 0) >= 1, 120_000);
+    await sleep(3_000); // the call reaches its approval wait
+    d.storedBeforeOpen = (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: teamId, a: worker }))
+      .getTeamMemberRunProjection.conversation.map((e) => ({ kind: e.kind, status: e.toolStatus ?? e.status ?? null }));
+    await desk.evaluate(([t, a]) => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('runHistory').inspectTeamMember(t, a), [teamId, worker]);
+    await waitFor('the worker\'s feed with the pending call', async () => feedHas(desk, 'Checking note 1 first.'), 60_000);
+    const approveIn = () => desk.evaluate((shown) => { const feed = (0, eval)(shown);
+      return [...(feed?.querySelectorAll('button') ?? [])].filter((b) => /^approve$/i.test(b.textContent.trim())).map((b) => ({ disabled: b.disabled, inAgentBlock: Boolean(b.closest('[data-speaker="agent"]')) })); }, SHOWN_FEED);
+    const controls = await waitFor('the Approve control in the feed', async () => { const c = await approveIn(); return c.length ? c : null; }, 30_000).catch(() => []);
+    await sleep(1_000); await scrollFeedToEnd(desk); await sleep(500);
+    await shot(desk, 'RB-005-desktop-1-member-opened-pending-approval');
+    d.opened = { feed: summary(await feedRows(desk)), controls };
+    // Approved in the feed: the call runs and the turn goes on in the same block.
+    await desk.evaluate((shown) => { const feed = (0, eval)(shown); [...feed.querySelectorAll('button')].find((b) => /^approve$/i.test(b.textContent.trim()))?.click(); }, SHOWN_FEED);
+    await waitFor('the turn goes on after the approval', async () => feedHas(desk, 'Note 1 checked.'), 60_000);
+    await sleep(1_500); await scrollFeedToEnd(desk); await sleep(500);
+    await shot(desk, 'RB-005-desktop-2-approved-turn-finished');
+    d.approved = { feed: summary(await feedRows(desk)), controlsLeft: await approveIn() };
+    // A one-call turn: its one block holds the text and the call (the "block of one call" count does not apply here).
+    const block = d.opened.feed.agentRows[0];
+    assert(d.opened.feed.agentBlocks === 1 && block?.tools === 1 && block.text.includes('Checking note 1 first.'), 'opened: one agent block holding the text and the pending call', d.opened);
+    assert(controls.length === 1 && controls[0].inAgentBlock && !controls[0].disabled, 'opened: the pending call shows its enabled Approve control inside the agent block', d.opened);
+    assert(d.approved.feed.agentBlocks === 1 && d.approved.controlsLeft.length === 0, 'approved: one agent block, no control left', d.approved);
+  });
+
   // ---------------------------------------------------------------- RB-001: turn ids in the stored projections (DEC-004)
   await runCase('RB-001', 'The standalone, Team member and Org member projections carry turnId on agent output', async (d) => {
     const createdOrg = (await gql('mutation($input:CreateAgentOrgRunInput!){createAgentOrgRun(input:$input){success message agentOrgRunId}}', { input: {
@@ -553,7 +681,7 @@ const main = async () => {
 };
 
 const cleanup = async () => {
-  for (const id of ['TEAM', 'SOLO']) model.release(id);
+  for (const id of ['TEAM', 'SOLO', 'ORGB']) model.release(id);
   for (const socket of sockets) { try { socket.terminate(); } catch { /* closed */ } }
   await browser?.close().catch(() => undefined);
   evidence.cleanup.frontend = await stopGroup(stack.frontend);
