@@ -314,3 +314,9 @@
 - Commit **5922c13e52** (local): 661's Manage Nodes parts switch by their card's width (container queries, 36 rem; the add band also 56 rem) instead of `sm:`/`md:`/`xl:`; an unpaired node's line has no button while the row shows its own Pair (`RowLine.fix` null; `turnOn` only while the row needs connecting).
 - Checks: specs; web typecheck at baseline; full web suite 6,563 passed / 0 failed; MN probe Pass with MN-P 12/12 (plus one Pair per unpaired row); new `nodes-sections-layout-probe.mjs` 15/15, failing on the old components. Details: `implementation-handoff-pc.md` → "Local Fix round". Classification Large / High unchanged.
 - Next: `/code_reviewer` (targeted), then API/E2E reruns MN-P.
+
+### IR-014 — Local Fix round 2: CR-PC-01 (UI-001 revised) and CR-PC-02 (CRR-045)
+
+- Trigger: code review CRR-045; the Solution Designer revised UI-001 (design-spec § UI-001 authoritative): an unpaired node's line never has a button. CR-PC-02: three production members read only by tests or by nothing (DESIGN.md rule 11).
+- Changes: `rowViewOf` without `needsConnecting`; `nodeListStore.needsConnectingOf` and `turnOn` / `line.fixTurnOn` removed; `LocalNetworkAnnouncer.isAnnounced()`, the `PEERS_TO_NODE_KEYS_MIGRATION_ID` export and `thisNodeAccessStore.controllersLoaded` removed, their tests observing real effects.
+- Classification Large / High unchanged. Details: `implementation-handoff-pc.md` → "Local Fix round 2". Next: `/code_reviewer` (targeted); then API/E2E reruns MN-P, the layout probe and a rendered needs-connecting unpaired row.

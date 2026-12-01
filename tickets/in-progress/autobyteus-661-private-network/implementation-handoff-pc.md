@@ -142,3 +142,41 @@ An unpaired node's line (`agentsOff`, `notRegisteredHereInfo`) keeps its text an
 | **MN probe** (real servers, `nuxt dev`, Chrome; API/E2E's MN-P with its squeeze rule, plus UI-001: one visible Pair per unpaired controlled row) | **Pass, MN-01…08 and MN-P**: 12/12 (800 px and 2560 px × Default/Large/Extra large × en/zh-CN): card 26.8 / 23.5 / 20.9 rem stacked, 80 rem wide; nothing squeezed; one Pair per unpaired controlled row in both layouts |
 | **New: `tests/e2e/nodes-sections-layout-probe.mjs`** (fixture page `fixtures/nodes-sections-layout.page.vue` in the app layout, invented data, server calls stubbed; the states MN-P cannot reach) | **Pass 15/15**: at 800 px × Default/Extra large × en/zh-CN, This node not set up / not on the network yet / joined, the access-code panel (made), Asking to pair (by address and over the network), both Found lists, Pair by address, two outgoing requests (made by the store's own `pairByAddress`): every part stacked, nothing squeezed (round 16's rule), no sideways scroll; at 1440 px every part side by side again, no sideways scroll. Screenshots per section. **Against the old components: Fail, 12 failures**, e.g. the setup sentence 145 px of a 429 px card (Default), 69 px of 417 (Extra large), and a local Found row squeezed at Extra large. The access-code panel is shown in a card of This node's width and container, as the control appears in This node only in a desktop window |
 | Full web suite (env -i) | 1,980 files; 6,566 tests: **6,563 passed, 0 failed**, 3 skipped (the source audits included) |
+
+## Local Fix round 2: CR-PC-01 (UI-001 revised) and CR-PC-02 (CRR-045)
+
+Classification Large / High, unchanged. IR-014. **This supersedes the UI-001 part of the round above**: design-spec § UI-001 (revised after CR-PC-01) is authoritative.
+
+### CR-PC-01: an unpaired node's line is information only
+
+- `agentsOff` and `notRegisteredHereInfo` always have `fix: null`. Their action is the row's own Pair, or, for a row that needs connecting, the Needs-connecting notice's Connect. A Pair there could not succeed: the plan reads the other node with a refused credential.
+- `rowViewOf` no longer takes `needsConnecting`. `nodeListStore.needsConnectingOf`, the copy of NodeRow's rule, is gone, so the fact has one owner, `NodeRow.vue`.
+- `turnOn` is removed: from `RowFix`, from NodeRow's `FIX_LABEL` and `runFix`, and the `line.fixTurnOn` message from en and zh-CN. Nothing else used them. No other text changed.
+- Tests:
+  - `nodeRowStatus`: both line kinds `fix: null`.
+  - `nodeListStore`: `fix: null`; its node-access mock is back to what the store reads.
+  - `NodeRow`: an unpaired controlled row has exactly one Pair, its own (round 1's case). New: an unpaired row that needs connecting shows Connect (`node-access-connect`), with no Pair, no line button and no "Pair" button at all.
+  - MN-P (rendered) keeps counting one Pair per unpaired controlled row in both layouts.
+
+### CR-PC-02: production members read only by tests, or by nothing
+
+| Removed | Test now observes |
+| --- | --- |
+| `LocalNetworkAnnouncer.isAnnounced()` | the mDNS fake's published services: announced → `network.live()` has it; after a stack failure the announcement is withdrawn (`live()` empty) and the stack destroyed |
+| `export const PEERS_TO_NODE_KEYS_MIGRATION_ID` | the registered definition: the registry's last definition is a `PeersToNodeKeysMigration` with ID `20261201_peers_to_node_keys` |
+| `thisNodeAccessStore.controllersLoaded` | (read by nothing) |
+
+The reviewer's single-method `PairingPrivateNetwork` suggestion is not taken in this ticket (Solution Designer).
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `git grep -w` for every removed name (outside tickets) | none left |
+| Server: `tests/unit/private-network`, `tests/app-data-migrations/peers-to-node-keys`, `tests/unit/app-data-migrations` | 12 files, 74 tests pass |
+| Server typecheck | PASS, 0 production errors, 971 in 298 (baseline) |
+| Web typecheck | PASS, 0 production errors, 85 in 35 (baseline) |
+| Web: `components/settings`, `stores` | 192 files, 1,681 tests pass |
+| MN probe (real servers; MN-P with the squeeze rule and one Pair per unpaired controlled row) | **Pass**, MN-01…08 and MN-P |
+| Layout probe (`nodes-sections-layout-probe.mjs`) | **Pass**, 15/15 |
+| Full web suite (env -i) | 1,980 files; 6,567 tests: **6,564 passed, 0 failed**, 3 skipped |
