@@ -108,3 +108,15 @@ No Android or iOS code reads them (the phone apps wrap the web).
 - U-1: events per turn in real use. This sizes the whole-turn window; it needs the founder's yes to count over his runs (DEC-004).
 - U-2: which root-stream member frames the Team and Org views still read for themselves (approvals of unfocused members, file changes, token usage). The design inventories them.
 - U-3: whether every trace kind replays to frames that fold to the same rows as live, per runtime. The design's prototype checks this.
+
+## Findings of the invariant test (A-1, implementation, 2026-12-01; Reproduced)
+
+- **F-1 (fixed in A, REQ-A5):** a direct inter-agent message shows as the person's own after a reload.
+  - `global-agent-run-message-runtime-builders.ts:79` writes `direct_inter_agent_delivery`. `autobyteus-ts/src/agent/message/inter-agent-sender.ts:7` accepts only `inter_agent_delivery`, so the user trace stores `senderId: null`.
+  - The second name has one writer and no reader (grep).
+- **F-2 (B evidence, B-002 and Step 3):** a Team or Org member opened while its text streams loses that text until a reload.
+  - `memberLoader.load` replaces the view with the stored window, which lacks the open segment: the external recorder writes it at SEGMENT_END.
+  - The reconciler keeps tools only.
+  - A single agent (E3) keeps it through SR-087's unconfirmed-turn frames.
+- **F-3 (B evidence, B-003 and Step 4):** earlier pages show no notices. The page DTO and the GraphQL union have no notice visual (`buildEventMonitorActiveTracePageEvents`; `event-monitor-active-trace-page.ts`).
+- **Passing:** 26 of 33 cases, including every E1 to E5 case of H-long, H-handover and H-toolheavy, and the founder's-shape E4.

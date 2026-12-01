@@ -84,6 +84,12 @@ The native writer is a second history source when the native fixture of `native-
 
 In `agent_execution_architecture.md` "Bounded Recent Event Monitor Window", "reads only `raw_traces_active.jsonl`" becomes: it reads the run's chat traces, meaning its runtime-switch segments and then the active file (`memory-file-store.ts` `readChatRawTraces`); compaction segments are not read.
 
+### A-4. One name for an inter-agent input (REQ-A5)
+
+- `global-agent-run-message-runtime-builders.ts:79` writes `input_origin: "inter_agent_delivery"`, the one name every reader knows. This is a clean cut: the second name has no reader, so nothing maps it.
+- Stored data: Not affected. Old traces keep no sender, cannot be recovered, and are not changed.
+- Server-only; `autobyteus-ts` is not touched.
+
 ### Task Size And Architectural Risk (Part A)
 
 - `task_size`: **Medium**: a new test harness across server and web code, one small product change, one doc sentence.
@@ -182,8 +188,8 @@ Approved in direction by the founder (above). It was refined during the design (
 | UC-2 reload, or the phone | the same snapshot; a stopped run's window is all history frames | the same rows as live (the converter's frames match live frames; the invariant test checks this) |
 | UC-3 Team or Org member, Team running | focusing the member opens its own stream with its root; snapshot, then its own numbered frames; switching members closes it | no merge: the founder's 11 reads are in their own turn, in place, or on an earlier page |
 | UC-3 member of a stopped Team | the stored snapshot from its location. The first message goes through the Team, which restores it. The member's stream follows its run becoming active (`followAgentRun`, as for a standalone run) and gets an in-band snapshot. | no gap: the in-band snapshot is a full fold |
-| UC-4 mid-turn | the running turn only from its live frames (the 461 rule), its earlier turns from history | never split |
-| UC-5 earlier history | `agentRunHistoryPage` returns earlier whole turns, folded and put before the rows | equal to folding all at once, because turns are whole |
+| UC-4 mid-turn | the running turn only from its live frames (the 461 rule), its earlier turns from history | never split; a member's streaming text is kept (today lost: A-1 F-2) |
+| UC-5 earlier history | `agentRunHistoryPage` returns earlier whole turns, folded and put before the rows | equal to folding all at once, because turns are whole; notices included (today missing: A-1 F-3) |
 | Pending input | the tray after the rows, from the input state; replaced by its `USER_MESSAGE` row | never placed by time |
 | Compaction, notices | frames in the run's order | placed by position (631 FU-001 gone) |
 | Tool approval in a member | the card is in the member's own fold; the decision goes on the root stream with that member's id | the approval target tracker's fallback is not needed |

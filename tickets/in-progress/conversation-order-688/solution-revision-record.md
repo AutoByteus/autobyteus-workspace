@@ -41,3 +41,4 @@
 - Status: B awaiting the founder's approval of the completed design. A in implementation.
 
 - 2026-12-01, within SR-003: DEC-007, an evidence decision for MSP-688-1 (no runtime switch on the phone case; the switch proven at the integration layer). No requirement or design change.
+- 2026-12-01, SR-004 (requirements, within the direction): A-1 found F-1, F-2 and F-3. F-1 is added to A as REQ-A5 and AC-A5 (a one-word writer fix; the founder's one-ticket rule). F-2 and F-3 are recorded as B evidence. DEC-008: `it.fails` for B-owned defects. A stays Medium, Low.
