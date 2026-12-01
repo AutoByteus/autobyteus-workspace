@@ -1,0 +1,8 @@
+# DEL-03 server typecheck on merged state b6d74ad462
+$ pnpm -C autobyteus-server-ts typecheck
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 36.7s
+[typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 124.1s
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+exit=0
