@@ -7,7 +7,7 @@ import type { RunFileChangeEntry } from "../../services/run-file-changes/run-fil
 import type { TokenUsageRunStore } from "../../token-usage/providers/token-usage-run-store.js";
 import { resolveActiveTracePageSenderAddresses } from "../projection/event-monitor-active-trace-page-projection.js";
 import type { EventMonitorActiveTracePage } from "../projection/event-monitor-active-trace-page-types.js";
-import { resolveInterAgentSenderAddresses } from "../projection/run-projection-types.js";
+import { resolveInterAgentSenderAddresses, type RunHistoryWindow } from "../projection/run-projection-types.js";
 import type { AgentRunMetadataStore } from "../store/agent-run-metadata-store.js";
 import type { AgentRunViewProjectionService } from "./agent-run-view-projection-service.js";
 import type { AgentOrgMemberRunProjection } from "./agent-org-member-run-view-projection-service.js";
@@ -36,12 +36,29 @@ export class OrgUnitMemberViews {
 
   /** The member's unit, when the Org is a container; `null` for a released Org run (its own reads answer). */
   async unitOf(orgRunId: string, memberAddress: string, agentRunId: string): Promise<Unit | null> {
-    if (!await this.dependencies.isContainer(orgRunId)) return null;
-    const unit = await this.dependencies.directory.unitOfAgent(orgRunId, agentRunId);
-    if (!unit || unit.orgAddress !== memberAddress) {
+    const unit = await this.unitOfAgent(orgRunId, agentRunId);
+    if (unit && unit.orgAddress !== memberAddress) {
       throw new CollaborationMemberNotFoundError(`AgentRun '${agentRunId}' at '${memberAddress}' was not found in AgentOrg '${orgRunId}'.`);
     }
-    return unit.run.rootSubjectKind === "agent_team" ? { kind: "agent_team", teamRunId: unit.run.rootRunId } : { kind: "agent", agentRunId: unit.run.rootRunId };
+    return unit?.unit ?? null;
+  }
+
+  /**
+   * The member's unit by its run alone (its own stream names it by its root, autobyteus-688 C-6), with its Org address;
+   * `null` for a released Org run. A container that does not hold the run refuses it.
+   */
+  async unitOfAgent(orgRunId: string, agentRunId: string): Promise<Readonly<{ unit: Unit; orgAddress: string }> | null> {
+    if (!await this.dependencies.isContainer(orgRunId)) return null;
+    const found = await this.dependencies.directory.unitOfAgent(orgRunId, agentRunId);
+    if (!found) throw new CollaborationMemberNotFoundError(`AgentRun '${agentRunId}' was not found in AgentOrg '${orgRunId}'.`);
+    return { orgAddress: found.orgAddress, unit: found.run.rootSubjectKind === "agent_team"
+      ? { kind: "agent_team", teamRunId: found.run.rootRunId } : { kind: "agent", agentRunId: found.run.rootRunId } };
+  }
+
+  /** A unit member's stored window as replay events, for its agent stream snapshot (autobyteus-688 C-1). */
+  async historyWindow(unit: Unit, agentRunId: string): Promise<RunHistoryWindow> {
+    if (unit.kind === "agent_team") return this.dependencies.teamMembers().getHistoryWindow(unit.teamRunId, agentRunId);
+    return this.dependencies.agentViews.getHistoryWindowFromMetadata({ runId: unit.agentRunId, metadata: await this.requireMetadata(unit.agentRunId) });
   }
 
   async projection(unit: Unit, memberAddress: string, agentRunId: string): Promise<AgentOrgMemberRunProjection> {

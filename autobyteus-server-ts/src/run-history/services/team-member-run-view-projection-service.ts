@@ -88,6 +88,15 @@ export class TeamMemberRunViewProjectionService {
     };
   }
 
+  /** Whether the root TeamRun holds this local member (its own stream's admission, autobyteus-688 C-6). */
+  async hasMember(rootTeamRunId: string, agentRunId: string): Promise<boolean> {
+    if (this.peerRunOf(agentRunId.trim())) return false;
+    return this.requireLocation(rootTeamRunId, agentRunId).then(() => true, (error: unknown) => {
+      if (error instanceof CollaborationMemberNotFoundError) return false;
+      throw error;
+    });
+  }
+
   /** A local member's stored window as replay events, for its agent stream snapshot (autobyteus-688 C-1). */
   async getHistoryWindow(rootTeamRunId: string, agentRunId: string): Promise<RunHistoryWindow> {
     const location = await this.requireLocation(rootTeamRunId, agentRunId);

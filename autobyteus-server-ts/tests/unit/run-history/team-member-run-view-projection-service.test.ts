@@ -36,6 +36,7 @@ const harness = (located: unknown = location) => {
   const agentViews = {
     getProjectionFromMetadata: vi.fn(async () => projection),
     getActiveTracePageFromMetadata: vi.fn(async () => ({ events: [], nextCursor: null })),
+    getHistoryWindowFromMetadata: vi.fn(async () => ({ replay: [], earlier: null })),
   };
   const fileChanges = {
     getLocatedCollaborationMemberProjection: vi.fn(async () => [{ path: "src/a.ts" }]),
@@ -124,5 +125,23 @@ describe("TeamMemberRunViewProjectionService file changes", () => {
     await expect(service.getActiveTracePage("team-1", "worker-child-run")).rejects.toMatchObject(refused);
     await expect(service.getFileChanges("team-1", "worker-child-run")).rejects.toMatchObject(refused);
     expect(tree.runOfAgent).not.toHaveBeenCalled();
+  });
+});
+
+describe("TeamMemberRunViewProjectionService, a member's own stream (autobyteus-688 C-1, C-6)", () => {
+  it("finds a member through its root TeamRun, and reads its stored window at its location", async () => {
+    const { service, agentViews } = harness();
+    await expect(service.hasMember("team-1", "professor-run")).resolves.toBe(true);
+    await expect(service.getHistoryWindow("team-1", "professor-run")).resolves.toEqual({ replay: [], earlier: null });
+    expect(agentViews.getHistoryWindowFromMetadata).toHaveBeenCalledWith(expect.objectContaining({ runId: "professor-run",
+      metadata: expect.objectContaining({ memoryDir: "/memory/agent_teams/team-1/professor-run" }) }));
+  });
+
+  it("a run another root holds, or none, is not its member; a peer run's member opens on its own node", async () => {
+    await expect(harness({ ...location, rootTeamRunId: "team-2" }).service.hasMember("team-1", "professor-run")).resolves.toBe(false);
+    await expect(harness(null).service.hasMember("team-1", "professor-run")).resolves.toBe(false);
+    const peer = new TeamMemberRunViewProjectionService({ tree: noDelegations(), peerRunOf: () => ({}) as never,
+      locations: { findAgent: vi.fn(async () => location) } as never });
+    await expect(peer.hasMember("team-1", "professor-run")).resolves.toBe(false);
   });
 });

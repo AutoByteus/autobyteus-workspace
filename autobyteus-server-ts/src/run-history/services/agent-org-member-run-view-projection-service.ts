@@ -4,7 +4,7 @@ import { peerMemberProjection } from "../../agent-collaboration/execution/remote
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { resolveActiveTracePageSenderAddresses } from "../projection/event-monitor-active-trace-page-projection.js";
-import { resolveInterAgentSenderAddresses } from "../projection/run-projection-types.js";
+import { resolveInterAgentSenderAddresses, type RunHistoryWindow } from "../projection/run-projection-types.js";
 import { AgentOrgExecutionIndex } from "../../agent-org-execution/services/agent-org-execution-index.js";
 import type { AgentRunMetadata } from "../store/agent-run-metadata-types.js";
 import type { EventMonitorActiveTracePage } from "../projection/event-monitor-active-trace-page-types.js";
@@ -170,6 +170,33 @@ export class AgentOrgMemberRunViewProjectionService {
 
   private fileChanges(): RunFileChangeProjectionService {
     return this.injectedFileChanges ?? getRunFileChangeProjectionService();
+  }
+
+  /** Whether the Org holds this local member (its own stream's admission, autobyteus-688 C-6). */
+  async hasMember(orgRunId: string, agentRunId: string): Promise<boolean> {
+    if (this.peerRunOf(agentRunId.trim())) return false;
+    return this.memberWindowRead(orgRunId, agentRunId).then(() => true, (error: unknown) => {
+      if (error instanceof CollaborationMemberNotFoundError) return false;
+      throw error;
+    });
+  }
+
+  /** A local member's stored window as replay events, for its agent stream snapshot (autobyteus-688 C-1). */
+  async getHistoryWindow(orgRunId: string, agentRunId: string): Promise<RunHistoryWindow> {
+    return (await this.memberWindowRead(orgRunId, agentRunId))();
+  }
+
+  /** The read of a member's window, at its unit or its location; the member is found first (refused when it is not). */
+  private async memberWindowRead(orgRunId: string, agentRunId: string): Promise<() => Promise<RunHistoryWindow>> {
+    const root = required(orgRunId, "orgRunId");
+    const run = required(agentRunId, "agentRunId");
+    const unit = this.units ? await this.units.unitOfAgent(root, run) : null;
+    if (unit) return () => this.units!.historyWindow(unit.unit, run);
+    const location = await this.locations.findAgent({ rootRunId: root, agentRunId: run });
+    if (!location || location.rootRunId !== root || !locatedExecutionSource(location)) {
+      throw new CollaborationMemberNotFoundError(`AgentRun '${run}' was not found in AgentOrg '${root}'.`);
+    }
+    return () => this.agentViews.getHistoryWindowFromMetadata({ runId: location.agentRunId, metadata: metadataFor(location) });
   }
 
   private async requireLocation(orgRunId: string, memberAddress: string, agentRunId: string): Promise<LocatedAgentOrgAgentExecution> {
