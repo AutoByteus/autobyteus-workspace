@@ -235,3 +235,16 @@ Revert the finalization merge on `personal`. One service change and tests: nothi
 - Successful terminal package eligible for return: `Yes` (for Round B)
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Round B Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs. This is Round B's finalization; the ticket continues with Round C.
+
+- Ticket branch `codex/followups-685`: the pinned commit `fc1295007e` was **already on the remote branch**: the implementer had pushed Round C's commits on top of it (the remote head was `dcc2d33854`), so delivery's explicit-refspec push was rejected as a non-fast-forward and was not needed; delivery pushed nothing to that branch and never wrote to it. Secret Gate on `origin/personal..HEAD` of the delivery branch before the merge: `PASS`, 12 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`): `passed`.
+- Target refreshed before the merge: `git fetch origin personal` showed `373d9e42cd`, which the delivery branch already contained (merged as `f5806d302b`); it was fetched again after the merge and before the push, and had not moved.
+- Merge: on `finalize/followups-685-round-b` (from `origin/personal` `373d9e42cd`), `git merge --no-ff delivery/followups-685-round-b` = `4adaadc514` (parents `373d9e42cd` and `d6c9f9516d`; the merged tree equals the delivery branch's tree, `beff7e5b19`). The delivery branch holds the ticket commit `fc1295007e`, the base merge `f5806d302b`, the three product-doc edits (`a962450c8c`) and the delivery documents and evidence (`d6c9f9516d`). Round C's commits on the ticket branch were not merged. Secret Gate on the merged state: `PASS`, 13 commits. Hygiene check on the merged tree: `passed`.
+- Push: `git push origin HEAD:personal` `373d9e42cd..4adaadc514`; `origin/personal` = `4adaadc514` afterwards.
+- Release: none (no tag, no version bump, no pipeline). There is no `release-notes.md` for Round B.
+- This record: committed on `finalize/followups-685-round-b` and pushed to `origin/personal` as the commit that follows `4adaadc514`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-b`, `git worktree prune`, the local branches `finalize/followups-685-round-b` and `delivery/followups-685-round-b`, and `/tmp/del685b` (with the fresh clone). **Kept**, for Round C: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
