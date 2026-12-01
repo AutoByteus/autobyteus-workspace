@@ -1,0 +1,24 @@
+# DEL-post-integration 0: install and repository checks on the merged state
+# commit: eeaab8671b  date: 2026-12-01T14:19:46Z
+## pnpm install --frozen-lockfile
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+Scope: all 13 workspace projects
+ ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY  Aborted removal of modules directory due to no TTY
+
+If you are running pnpm in CI, set the CI environment variable to "true".
+exit 1
+## hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 108298
+Path-length threshold: 200
+## licensing
+Licensing is consistent.
+Tracked files scanned: 9074
+exit 0
+## reading
+   - The install attempt under a fresh temp HOME was refused by pnpm itself (ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY: it would have
+     removed node_modules for a different store location). Nothing changed: node_modules is intact (root .pnpm, autobyteus-web and
+     autobyteus-server-ts packages present), and every later check in DEL-01 to DEL-07 ran on it.
+   - A rerun of the install is not needed for this state: `git diff 373d9e42cd origin/personal` touches no pnpm-lock.yaml, no
+     package.json and no workspace or npm config; the ticket changes one root package.json script. The frozen-lockfile install
+     of the ticket's own commit is IMP-06 (fresh clone, exit 0).

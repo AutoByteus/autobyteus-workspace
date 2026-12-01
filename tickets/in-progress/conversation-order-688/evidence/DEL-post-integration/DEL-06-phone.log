@@ -1,0 +1,22 @@
+# DEL-post-integration 6: the phone bundle rebuilt on the merged state, then MSP-688-1 and the neighbours the base touched
+# commit: eeaab8671b
+# date: 2026-12-01T14:10:07Z  load: 60.51 65.57 69.09
+## build:mobile-web
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-web/dist-mobile/public
+## build exit: 0
+## probe: node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --cases=MSP-688-1,MSP-684-1,MSP-82,MSP-87 --output-dir=/tmp/del688-probe/a  (env -i, real-path HOME)
+## date: 2026-12-01T14:14:02Z  load: 38.17 52.20 62.44
+[mobile-shell] MSP-688-1 …
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-82 …
+[mobile-shell] MSP-82 Pass
+[mobile-shell] MSP-87 …
+[mobile-shell] MSP-87 Pass
+[mobile-shell] MSP-684-1 …
+[mobile-shell] MSP-684-1 Pass
+mobile-shell probe: Pass
+## probe exit: 0

@@ -48,13 +48,18 @@ export const mergeAgentStreamMutationEffects = (
   navigation: mergeRunNavigationEffects(left.navigation, right.navigation),
 });
 
+/**
+ * A conversation change. `occurredAt` is the node's time of the frame that caused it (autobyteus-688 DEC-005): the run
+ * list's activity time moves to it. A frame with no node time (it ends or restates a row whose start gave its time)
+ * passes null and leaves the run list's time as it is; the viewer's clock is never used.
+ */
 export const conversationMutationEffects = (
   eventMonitor: Exclude<RecentEventMonitorEffect, 'NONE'>,
-  occurredAt = new Date().toISOString(),
+  occurredAt: string | null,
 ): AgentStreamMutationEffects => ({
   conversationChanged: true,
   eventMonitor,
-  navigation: { kind: 'ACTIVITY', occurredAt },
+  navigation: occurredAt ? { kind: 'ACTIVITY', occurredAt } : { kind: 'NONE' },
 });
 
 export const presentationMutationEffects = (
