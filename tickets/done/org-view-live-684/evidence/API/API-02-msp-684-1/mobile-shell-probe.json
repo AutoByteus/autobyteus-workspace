@@ -1,0 +1,123 @@
+{
+  "startedAt": "2026-12-01T07:16:54.539Z",
+  "result": "Pass",
+  "node": "v22.23.1",
+  "servers": {
+    "beta": {
+      "port": 63342,
+      "nodeId": "srv_xnpz…",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    },
+    "alpha": {
+      "port": 63341,
+      "nodeId": "srv_jOjb…",
+      "statusFields": [
+        "nodeId",
+        "pairingAvailable",
+        "phoneAccessEnabled"
+      ]
+    }
+  },
+  "runs": {
+    "ptm": "project_task_manager_0ef27e3b7cea4b95b972851d20108b46",
+    "writerRun": "release_notes_writer_6aa227022ce84ac3b8cfbd91ba7801b0",
+    "squadRun": "docs_review_team_66c35ba0901c454cbff60558245c46d8",
+    "reviewer": "release_notes_writer_aebcd63836374ea88159825f1e622859",
+    "memberDelegated": "fact_checker_0ab1571e55ef4792873eca9d9b3aea9a",
+    "remoteAgentRun": "publisher_30232ec4839a4d8ab78e67593705a330",
+    "remoteTeamRun": "studio_team_2feab7b867e4463d9485729ed3a897cb",
+    "plain": [
+      "fact_checker_b0f07dbfa0ad4f748519f87526d485c2",
+      "fact_checker_83e61a4924314f97a185d265e4a8cd63",
+      "fact_checker_83849684ebbd4c869a60cb383b750e7b"
+    ],
+    "org": "delivery_org_65d1fff083aa4ae0b8ad2b67f94d13c0",
+    "orgPlanner": "release_notes_writer_0a0a277a7b8c4aecacace5a437930b53",
+    "reviewOrg": "review_org_f465d051191f4d3baede4d099b0a1d78",
+    "reviewOrgCoordinator": {
+      "address": "/squad/reviewer",
+      "agentRunId": "release_notes_writer_6d49140044e240ceb63e0c23f61bbf28",
+      "teamRunId": null
+    },
+    "delivery": "delivery_team_cfd972d139414003a5b0c54fa7af1a95",
+    "deliveryLead": "fact_checker_a0c0ed749d024c89a6fc1d6f1c861586",
+    "deliveryMate": "release_notes_writer_215ee6f4056343f4b8a76746dd689263",
+    "leadDelegated": "changelog_helper_5dc104ca5fe44e5d80cfb54186cd0f90",
+    "approver": "approver_d0bd041cb2ed484997111ee31a766d4a",
+    "taskA": "launch-ab7725-1",
+    "taskB": "launch-ab7725-2"
+  },
+  "cases": {
+    "MSP-684-1": {
+      "result": "Pass",
+      "seconds": 10,
+      "orgRunId": "delivery_org_bc5c5445d0904c9186a5d24b34356bfb",
+      "sentAt": 4491,
+      "stopEnabledAt": 4690,
+      "whileRunning": {
+        "state": [
+          "Stop generation",
+          true
+        ],
+        "heldShown": true
+      },
+      "endedAt": 6767,
+      "sendBackAt": 7082,
+      "secondSent": true,
+      "answered": true,
+      "buttonChanges": [
+        [
+          0,
+          "Send message",
+          false
+        ],
+        [
+          4500,
+          "Send message",
+          true
+        ],
+        [
+          4754,
+          "Stop generation",
+          true
+        ],
+        [
+          7057,
+          "Send message",
+          false
+        ],
+        [
+          7311,
+          "Stop generation",
+          true
+        ],
+        [
+          9374,
+          "Send message",
+          false
+        ]
+      ]
+    }
+  },
+  "browserErrors": [],
+  "failedRequests": [],
+  "openFailures": [],
+  "network": {},
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "error": null,
+  "summary": {
+    "cases": {
+      "MSP-684-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "finishedAt": "2026-12-01T07:17:45.121Z"
+}

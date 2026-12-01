@@ -1,0 +1,13 @@
+# IMP-04 autobyteus-684 AC-003: the desktop journey, with the fix and on the base store
+# command: a temporary case module (TMP-684-D, the source kept here as tmp-684-desktop-org-cases.mjs.txt; not committed) wired into the phone probe for these runs only, which owns the stack and the desktop nuxt dev: env -i HOME=<mktemp> PATH=... TMPDIR=/tmp USER=... node autobyteus-web/tests/e2e/mobile-shell-probe.mjs --cases=TMP-684-D --output-dir=<dir>
+# steps: a fresh Org (createAgentOrgRun, never started) opened on the desktop (1440x1000) in its own view; its first member (planner) chosen in the sidebar; the first message 'HOLD_TURN 684-desktop-start' starts the Org and holds a run_command; Stop must be offered and enabled; Stop pressed; then a new draft and Send must be enabled; the second message sent. The composer button is sampled every 250 ms.
+# commit: 49f35eda9a (fix); base: the same tree with stores/agentOrgContextsStore.ts from 6573827af2 (restored after the run)
+# environment: macOS 26.5.2, node v22.23.1, Chrome headless, nuxt dev against the probe's node alpha (built server); isolated HOME; no keys; shared machine
+# date: 2026-12-01T07:13:37Z
+## with the fix: exit 0, 45s: TMP-684-D Pass
+   button changes [[0,"Send message",false],[5119,"Send message",true],[5393,"Stop generation",true],[5646,"Send message",true]]
+   (ms, label, enabled): Send enabled at 5119, the send; Stop enabled at 5393 while the member runs (screenshot fix/TMP-684-D-desktop-while-running.png: planner Running, run_command 'sleep 600 # HOLD_TURN'); after Stop, Send enabled again at 5646
+## on the base store: exit 1, 103s: TMP-684-D Fail: Timed out waiting for Stop offered and enabled while the member runs
+   button changes [[0,"Send message",false],[4898,"Stop generation",false]]
+   Stop is shown at 4898 and stays disabled for the whole 60 s wait: MSP-82's defect on the desktop
+## evidence: IMP-04-desktop-org-journey/fix, IMP-04-desktop-org-journey/base (screenshots and probe JSON), IMP-04-desktop-org-journey/tmp-684-desktop-org-cases.mjs.txt

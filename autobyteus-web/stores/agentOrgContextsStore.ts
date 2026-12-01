@@ -47,7 +47,8 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
   const services = new Map<string, AgentOrgStreamingService>()
   const inspections = new Map<string, Promise<void>>()
   const generations = new Map<string, symbol>()
-  const submissions = new Map<string, LocalUserSubmissionHandle>()
+  // Tracked: `accessFor` derives a member's access from it, so a send's start and end re-evaluate the composer (autobyteus-684).
+  const submissions = shallowReactive(new Map<string, LocalUserSubmissionHandle>())
   const deferredReleases = new Set<string>()
   const keyFor = (root: string, agent: string) => `${root}\0${agent}`
   /** The delegated row the user selected under each Org (SR-084): its key, where it opens, and its address. */

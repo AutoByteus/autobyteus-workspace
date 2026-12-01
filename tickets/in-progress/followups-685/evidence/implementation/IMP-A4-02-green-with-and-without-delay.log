@@ -1,0 +1,15 @@
+# IMP-A4-02 A-4 green: the changed file (PRS-01 waits for the assistant trace), with the same 600 ms reproduction, then without it (fixture restored)
+
+## with the delay
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests) 18860ms
+     ✓ PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha  3924ms
+     ✓ PRS-02 (AC-004, REQ-003, Rule 10): back to the native runtime from beta's user after beta restarts, then Antigravity again; the reply reaches alpha and alpha still messages the run by run ID  8597ms
+      Tests  2 passed (2)
+   Duration  20.25s (transform 138ms, setup 118ms, import 161ms, tests 18.86s, environment 0ms)
+
+## without the delay (fixture at HEAD)
+ ✓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests) 16503ms
+     ✓ PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha  3146ms
+     ✓ PRS-02 (AC-004, REQ-003, Rule 10): back to the native runtime from beta's user after beta restarts, then Antigravity again; the reply reaches alpha and alpha still messages the run by run ID  7230ms
+      Tests  2 passed (2)
+   Duration  18.25s (transform 168ms, setup 120ms, import 247ms, tests 16.50s, environment 0ms)

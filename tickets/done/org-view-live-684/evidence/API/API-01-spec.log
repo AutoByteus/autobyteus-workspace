@@ -1,0 +1,66 @@
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at submit (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentOrgContextsStore.ts:313:40)
+    at Object.send (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/agentOrgContextsStore.ts:364:74)
+    at Proxy.send (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/activeContextStore.ts:247:18)
+    at Proxy.wrappedAction (file:///Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/node_modules/.pnpm/pinia@2.3.1_typescript@5.9.3_vue@3.5.44_typescript@5.9.3_/node_modules/pinia/dist/pinia.mjs:1399:26)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts:271:25
+    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at Proxy.send (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/activeContextStore.ts:245:59)
+    at Proxy.wrappedAction (file:///Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/node_modules/.pnpm/pinia@2.3.1_typescript@5.9.3_vue@3.5.44_typescript@5.9.3_/node_modules/pinia/dist/pinia.mjs:1399:26)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts:481:25
+    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+    at Proxy.send (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/stores/activeContextStore.ts:245:59)
+    at Proxy.wrappedAction (file:///Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/node_modules/.pnpm/pinia@2.3.1_typescript@5.9.3_vue@3.5.44_typescript@5.9.3_/node_modules/pinia/dist/pinia.mjs:1399:26)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts:481:25
+    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+    at AgentOrgPendingCommands.acknowledge (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgPendingCommands.ts:84:10)
+    at AgentOrgStreamingService.handleMessage (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:265:21)
+    at AgentOrgStreamingService.processFrame (/Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:330:18)
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/org-view-live-684/autobyteus-web/services/agentOrgExecution/agentOrgStreamingService.ts:127:26
+ ✓ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts (26 tests) 4012ms
+   ✓ Org shared composer -> exact interaction -> correlated stream > preserves the exact newer draft and focus through existing verified recovery after a pending disconnect  1130ms
+   ✓ Org shared composer -> exact interaction -> correlated stream > preserves actual textarea edits while a verified same-Agent replacement is held  1186ms
+ Test Files  1 passed (1)
+      Tests  26 passed (26)

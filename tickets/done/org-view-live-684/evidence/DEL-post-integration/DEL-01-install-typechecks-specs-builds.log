@@ -1,0 +1,19 @@
+# Merged state (origin/personal 88cdace762 merged into codex/org-view-live-684 at db575449d0; base 9 commits of autobyteus-685 Round A: server E2E tests, a web spec, TESTING.md; no file both sides changed, no build input)
+# pnpm install --frozen-lockfile
+Done in 1.4s using pnpm v10.28.2
+exit=0
+# pnpm -C autobyteus-web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+# pnpm -C autobyteus-server-ts typecheck
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+exit=0
+# web specs: pnpm exec vitest run services/agentOrgExecution stores/__tests__ tests/e2e/__tests__ (autobyteus-web, NUXT_TEST=true); includes agentOrgComposerSubmission.spec.ts (AC-001) and the probe's case-ID spec
+ Test Files  127 passed (127)
+      Tests  1253 passed (1253)
+exit=0
+# pnpm -C autobyteus-server-ts build; pnpm -C autobyteus-web build:mobile-web (both from the merged state)
+exit=0
+exit=0

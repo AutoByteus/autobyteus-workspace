@@ -375,7 +375,13 @@ distinguishes live, continuable inactive configured Agents, and delegated childr
 which take input over the view's stream whether the Org is active or stopped (each
 is a run of its own; a message wakes only it). A deliberate configured Send goes
 over the same stream and the server starts the Org on that input (autobyteus-461
-SR-046); the client makes no Restore call. Captured AgentContext/AgentRun/owner and
+SR-046); the client makes no Restore call. A member whose own send is pending is
+`read_only` until the send is acknowledged, refused or failed. `accessFor` reads that
+pending-send registry (`submissions`) as tracked state (a `shallowReactive` Map), so the
+composer follows the end of the send even when the Org's view takes a new snapshot
+meanwhile (a unit's liveness change publishes one in-band): with an untracked registry,
+a snapshot published during the send left the composer read-only, Stop disabled and Send
+never back, until the view was reopened (autobyteus-684). Captured AgentContext/AgentRun/owner and
 newer drafts are preserved across failure. Existing
 reopen-required copy takes priority over generic historical recovery text.
 Successful Stop keeps the same monitor, immediately publishes inactive activity,
