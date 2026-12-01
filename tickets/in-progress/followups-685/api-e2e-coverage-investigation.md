@@ -82,3 +82,18 @@ rule applies: one heavy run at a time, `--maxWorkers=2`, start only at 1-minute 
 
 The phone shell at 390×844 is covered by MSP-105/MSP-82. The add-node form is on the desktop Nodes page, measured by
 NP-C2 from an 800 px window to 2560 px.
+
+# API/E2E Coverage Investigation — Round D1
+
+Round D1 head `3fabaf9827` (code `da270178b0`), Small–Medium / Low, direct. REQ-D1, AC-D1; design SR-004.
+
+| Item | Change | Existing coverage | My plan |
+| --- | --- | --- | --- |
+| Server | the active-trace page turns a stored notice into a `notice` visual; `EventMonitorNoticeVisual` joins the union | unit spec (delegation, background-task, older notice); GraphQL e2e | red/green |
+| Web | the fragment and codegen; the browse presentation makes a notice its own row; the feed renders it with `SystemTaskNotificationSegment` | presentation spec; feed spec (component **stubbed**) | red/green; the rendered probe MSP-685-1 desktop en, zh-CN and phone, green, then red with only the web change undone (so the screen checks, not the API check, must catch it) |
+| AC-D1 "a background-task notice on an earlier page shows too" | — | only at projection and presentation level; no spec renders its label on a browse page | **my durable case**: the feed with a browse page's background-task and "New task" notices through the real component, labels checked; red/green |
+| Build | `autobyteus-web/generated/graphql.ts` is a fresh-start build input (TESTING.md § Fresh-start build) | — | the fresh-start build of `3fabaf9827` and the job's verify steps. Round B's `typecheck-baseline.json` is a build input too, which my Round B check missed; this build includes it |
+| Regression | both packages | — | the whole server unit suite and web `test:nuxt`, both typechecks, `codegen:check`, guards |
+
+A real background-task notice needs a live Claude background task. The rendered proof is the component-level case above,
+plus the server projection spec.

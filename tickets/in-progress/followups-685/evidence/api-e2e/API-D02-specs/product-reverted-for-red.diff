@@ -1,0 +1,244 @@
+diff --git a/autobyteus-server-ts/src/api/graphql/types/event-monitor-active-trace-page.ts b/autobyteus-server-ts/src/api/graphql/types/event-monitor-active-trace-page.ts
+index 1887c7aff3..34dd92eb29 100644
+--- a/autobyteus-server-ts/src/api/graphql/types/event-monitor-active-trace-page.ts
++++ b/autobyteus-server-ts/src/api/graphql/types/event-monitor-active-trace-page.ts
+@@ -79,15 +79,6 @@ class CompactionVisualObject {
+   @Field(() => Int, { nullable: true }) semanticFactCount?: number | null;
+   @Field(() => String, { nullable: true }) provider?: string | null;
+ }
+-@ObjectType("EventMonitorNoticeVisual")
+-class NoticeVisualObject {
+-  @Field(() => ID) visualId!: string; @Field(() => ID) eventId!: string;
+-  @Field(() => Int) kindOrdinal!: number; @Field(() => String) kind!: string;
+-  // A system notice from its stored trace (autobyteus-685 D1): its sender feeds the label rule; its one id (autobyteus-526).
+-  @Field(() => String, { nullable: true }) senderId?: string | null;
+-  @Field(() => String) content!: string;
+-  @Field(() => String, { nullable: true }) messageId?: string | null;
+-}
+ 
+ const visualTypes = {
+   user: UserVisualObject,
+@@ -97,14 +88,13 @@ const visualTypes = {
+   tool_card: ToolCardVisualObject,
+   media: MediaVisualObject,
+   compaction: CompactionVisualObject,
+-  notice: NoticeVisualObject,
+ } as const;
+ 
+ export const EventMonitorActiveTracePageVisualUnion = createUnionType({
+   name: "EventMonitorActiveTracePageVisual",
+   types: () => Object.values(visualTypes) as [
+     typeof UserVisualObject, typeof InterAgentVisualObject, typeof AssistantTextVisualObject, typeof ThinkingVisualObject,
+-    typeof ToolCardVisualObject, typeof MediaVisualObject, typeof CompactionVisualObject, typeof NoticeVisualObject,
++    typeof ToolCardVisualObject, typeof MediaVisualObject, typeof CompactionVisualObject,
+   ],
+   resolveType: (value) => visualTypes[(value as { kind: keyof typeof visualTypes }).kind],
+ });
+diff --git a/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-projection.ts b/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-projection.ts
+index 771a63f6dd..01d31a1bb5 100644
+--- a/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-projection.ts
++++ b/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-projection.ts
+@@ -135,11 +135,7 @@ export const buildEventMonitorActiveTracePageEvent = (
+     });
+     appendMediaVisuals(visuals, event.eventId, event.media);
+   } else if (event.kind === "system_task_notification") {
+-    // The notice as the latest feed shows it, also on earlier pages (autobyteus-685 D1).
+-    visuals.push({
+-      kind: "notice", visualId: visualId(event.eventId, "notice", 0), eventId: event.eventId, kindOrdinal: 0,
+-      senderId: event.senderId, content: event.content, messageId: event.messageId,
+-    });
++    // The active-trace page has no system-notice visual; the notice replays in the conversation.
+   } else {
+     visuals.push({
+       kind: "compaction", visualId: visualId(event.eventId, "compaction", 0), eventId: event.eventId,
+diff --git a/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-types.ts b/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-types.ts
+index 90df99376c..3e1c1d113e 100644
+--- a/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-types.ts
++++ b/autobyteus-server-ts/src/run-history/projection/event-monitor-active-trace-page-types.ts
+@@ -59,17 +59,9 @@ export interface EventMonitorCompactionVisual extends VisualBase {
+   semanticFactCount: number | null;
+   provider: string | null;
+ }
+-/**
+- * A system notice (a delegation's "New task", a Claude background-task notice), from its stored trace, as the latest feed
+- * shows it (autobyteus-685 D1, 677 FU-001). `senderId` feeds the label rule; `messageId` is its one id (autobyteus-526),
+- * null for a notice stored before it.
+- */
+-export interface EventMonitorNoticeVisual extends VisualBase {
+-  kind: "notice"; senderId: string | null; content: string; messageId: string | null;
+-}
+ export type EventMonitorActiveTracePageVisual =
+   | EventMonitorUserVisual | EventMonitorInterAgentVisual | EventMonitorAssistantTextVisual | EventMonitorThinkingVisual
+-  | EventMonitorToolCardVisual | EventMonitorMediaVisual | EventMonitorCompactionVisual | EventMonitorNoticeVisual;
++  | EventMonitorToolCardVisual | EventMonitorMediaVisual | EventMonitorCompactionVisual;
+ 
+ export interface EventMonitorActiveTracePageEvent {
+   eventId: string;
+diff --git a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+index 1b638eb109..b5eb882af4 100644
+--- a/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
++++ b/autobyteus-web/components/workspace/agent/AgentConversationFeed.vue
+@@ -19,9 +19,7 @@
+               :enable-event-monitor-file-actions="enableEventMonitorFileActions"
+               @file-path-action="emit('file-path-action', $event)" />
+             <div v-else :data-event-monitor-visual-key="item.visualId">
+-              <!-- A platform notice: the latest feed's own component, so its label rule has one owner (autobyteus-685 D1). -->
+-              <SystemTaskNotificationSegment v-if="item.kind === 'notice'" :segment="item.segment" :enable-event-monitor-file-actions="enableEventMonitorFileActions" @file-path-action="emit('file-path-action', $event)" />
+-              <CompactionStatusRow v-else :activity="item.activity" />
++              <CompactionStatusRow :activity="item.activity" />
+             </div>
+           </div>
+         </template>
+@@ -86,7 +84,6 @@ import type { Conversation } from '~/types/conversation';
+ import type { CompactionActivity } from '~/types/activity/RunActivity';
+ import UserMessage from '~/components/conversation/UserMessage.vue';
+ import CompactionStatusRow from '~/components/workspace/agent/CompactionStatusRow.vue';
+-import SystemTaskNotificationSegment from '~/components/conversation/segments/SystemTaskNotificationSegment.vue';
+ import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+ import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/recentEventMonitorUsagePresentation';
+ import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
+diff --git a/autobyteus-web/generated/graphql.ts b/autobyteus-web/generated/graphql.ts
+index 55fedbdf49..d7b5efa259 100644
+--- a/autobyteus-web/generated/graphql.ts
++++ b/autobyteus-web/generated/graphql.ts
+@@ -1254,7 +1254,7 @@ export type EventMonitorActiveTracePageEvent = {
+   visuals: Array<EventMonitorActiveTracePageVisual>;
+ };
+ 
+-export type EventMonitorActiveTracePageVisual = EventMonitorAssistantTextVisual | EventMonitorCompactionVisual | EventMonitorInterAgentVisual | EventMonitorMediaVisual | EventMonitorNoticeVisual | EventMonitorThinkingVisual | EventMonitorToolCardVisual | EventMonitorUserVisual;
++export type EventMonitorActiveTracePageVisual = EventMonitorAssistantTextVisual | EventMonitorCompactionVisual | EventMonitorInterAgentVisual | EventMonitorMediaVisual | EventMonitorThinkingVisual | EventMonitorToolCardVisual | EventMonitorUserVisual;
+ 
+ export type EventMonitorApprovalTarget = {
+   __typename?: 'EventMonitorApprovalTarget';
+@@ -1307,17 +1307,6 @@ export type EventMonitorMediaVisual = {
+   visualId: Scalars['ID']['output'];
+ };
+ 
+-export type EventMonitorNoticeVisual = {
+-  __typename?: 'EventMonitorNoticeVisual';
+-  content: Scalars['String']['output'];
+-  eventId: Scalars['ID']['output'];
+-  kind: Scalars['String']['output'];
+-  kindOrdinal: Scalars['Int']['output'];
+-  messageId?: Maybe<Scalars['String']['output']>;
+-  senderId?: Maybe<Scalars['String']['output']>;
+-  visualId: Scalars['ID']['output'];
+-};
+-
+ export type EventMonitorThinkingVisual = {
+   __typename?: 'EventMonitorThinkingVisual';
+   content: Scalars['String']['output'];
+@@ -6097,7 +6086,7 @@ export type GetAgentOrgMemberFileChangesQueryVariables = Exact<{
+ 
+ export type GetAgentOrgMemberFileChangesQuery = { __typename?: 'Query', getAgentOrgMemberFileChanges: Array<{ __typename?: 'RunFileChangeEntryObject', id: string, runId: string, path: string, type: string, status: string, sourceTool: string, sourceInvocationId?: string | null, content?: string | null, createdAt: string, updatedAt: string }> };
+ 
+-export type EventMonitorActiveTracePageFieldsFragment = { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorNoticeVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderId?: string | null, content: string, messageId?: string | null } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> };
++export type EventMonitorActiveTracePageFieldsFragment = { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> };
+ 
+ export type GetRunEventMonitorActiveTracePageQueryVariables = Exact<{
+   runId: Scalars['String']['input'];
+@@ -6105,7 +6094,7 @@ export type GetRunEventMonitorActiveTracePageQueryVariables = Exact<{
+ }>;
+ 
+ 
+-export type GetRunEventMonitorActiveTracePageQuery = { __typename?: 'Query', getRunEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorNoticeVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderId?: string | null, content: string, messageId?: string | null } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
++export type GetRunEventMonitorActiveTracePageQuery = { __typename?: 'Query', getRunEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
+ 
+ export type GetTeamMemberEventMonitorActiveTracePageQueryVariables = Exact<{
+   teamRunId: Scalars['String']['input'];
+@@ -6114,7 +6103,7 @@ export type GetTeamMemberEventMonitorActiveTracePageQueryVariables = Exact<{
+ }>;
+ 
+ 
+-export type GetTeamMemberEventMonitorActiveTracePageQuery = { __typename?: 'Query', getTeamMemberEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorNoticeVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderId?: string | null, content: string, messageId?: string | null } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
++export type GetTeamMemberEventMonitorActiveTracePageQuery = { __typename?: 'Query', getTeamMemberEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
+ 
+ export type GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables = Exact<{
+   orgRunId: Scalars['String']['input'];
+@@ -6124,7 +6113,7 @@ export type GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables = Exact<{
+ }>;
+ 
+ 
+-export type GetAgentOrgMemberEventMonitorActiveTracePageQuery = { __typename?: 'Query', getAgentOrgMemberEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorNoticeVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderId?: string | null, content: string, messageId?: string | null } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
++export type GetAgentOrgMemberEventMonitorActiveTracePageQuery = { __typename?: 'Query', getAgentOrgMemberEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
+ 
+ export type GetTeamRunResumeConfigQueryVariables = Exact<{
+   teamRunId: Scalars['String']['input'];
+@@ -7182,15 +7171,6 @@ export const EventMonitorActiveTracePageFieldsFragmentDoc = gql`
+         semanticFactCount
+         provider
+       }
+-      ... on EventMonitorNoticeVisual {
+-        kind
+-        visualId
+-        eventId
+-        kindOrdinal
+-        senderId
+-        content
+-        messageId
+-      }
+     }
+   }
+ }
+diff --git a/autobyteus-web/graphql/queries/runHistoryQueries.ts b/autobyteus-web/graphql/queries/runHistoryQueries.ts
+index 112b010aba..5771ea2060 100644
+--- a/autobyteus-web/graphql/queries/runHistoryQueries.ts
++++ b/autobyteus-web/graphql/queries/runHistoryQueries.ts
+@@ -206,7 +206,6 @@ const activeTracePageFields = gql`
+         ... on EventMonitorCompactionVisual {
+           kind visualId eventId kindOrdinal activityId phase message turnId rawTraceCount semanticFactCount provider
+         }
+-        ... on EventMonitorNoticeVisual { kind visualId eventId kindOrdinal senderId content messageId }
+       }
+     }
+   }
+diff --git a/autobyteus-web/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts b/autobyteus-web/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts
+index 8edbe1e4a9..a4109ed771 100644
+--- a/autobyteus-web/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts
++++ b/autobyteus-web/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation.ts
+@@ -1,5 +1,5 @@
+ import type { ContextAttachment, UserMessage } from '~/types/conversation';
+-import type { InterAgentMessageSegment, MediaSegment, SystemTaskNotificationSegment, ToolApprovalTarget } from '~/types/segments';
++import type { InterAgentMessageSegment, MediaSegment, ToolApprovalTarget } from '~/types/segments';
+ import { parseInterAgentDelivery } from '~/utils/collaboration/interAgentDelivery';
+ import type { CompactionActivity } from '~/types/activity/RunActivity';
+ import { isCompactionPhase, type CompactionStatusPhase } from '~/types/activity/compactionPhase';
+@@ -21,9 +21,7 @@ export type EventMonitorBrowseAssistantVisual =
+ export type EventMonitorActiveTraceBrowsePresentationItem =
+   | { kind: 'user'; key: string; visualId: string; message: UserMessage }
+   | { kind: 'assistant'; key: string; turnGroupId: string; visuals: EventMonitorBrowseAssistantVisual[] }
+-  | { kind: 'compaction'; key: string; visualId: string; activity: CompactionActivity }
+-  /** A platform notice ("New task", a background-task notice): its own row, as in the latest feed (autobyteus-685 D1). */
+-  | { kind: 'notice'; key: string; visualId: string; segment: SystemTaskNotificationSegment };
++  | { kind: 'compaction'; key: string; visualId: string; activity: CompactionActivity };
+ 
+ const toAttachment = (
+   attachment: Extract<EventMonitorActiveTracePageVisualDto, { __typename?: 'EventMonitorUserVisual' }>['attachments'][number],
+@@ -141,15 +139,6 @@ export const buildEventMonitorActiveTraceBrowsePresentation = (
+         });
+         continue;
+       }
+-      if (visual.__typename === 'EventMonitorNoticeVisual') {
+-        // A notice ends the agent's run of visuals, as in the latest feed; the turn's next visual starts a new row. A notice
+-        // stored without a sender is labelled as the conversation replay labels it.
+-        items.push({
+-          kind: 'notice', key: visual.visualId, visualId: visual.visualId,
+-          segment: { type: 'system_task_notification', senderId: visual.senderId ?? 'system', content: visual.content, messageId: visual.messageId ?? null },
+-        });
+-        continue;
+-      }
+       if (visual.__typename === 'EventMonitorCompactionVisual') {
+         items.push({
+           kind: 'compaction', key: visual.visualId, visualId: visual.visualId,
+@@ -163,10 +152,8 @@ export const buildEventMonitorActiveTraceBrowsePresentation = (
+       if (previous?.kind === 'assistant' && previous.turnGroupId === event.turnGroupId) {
+         previous.visuals.push(assistantVisual);
+       } else {
+-        // The same turn's row again after a notice (or another interruption) gets its own key.
+-        const key = `browse-assistant-group:${event.turnGroupId}`;
+         items.push({
+-          kind: 'assistant', key: items.some((item) => item.key === key) ? `${key}:${assistantVisual.visualId}` : key,
++          kind: 'assistant', key: `browse-assistant-group:${event.turnGroupId}`,
+           turnGroupId: event.turnGroupId, visuals: [assistantVisual],
+         });
+       }

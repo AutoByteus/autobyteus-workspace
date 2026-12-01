@@ -494,6 +494,39 @@ describe('AgentConversationFeed', () => {
     wrapper.unmount();
   });
 
+  // AC-D1 "a background-task notice on an earlier page shows too": the browse page's notices through the real notice
+  // component, so each gets the latest feed's label (autobyteus-685 D1, API/E2E).
+  it('labels a browse page\'s background-task notice and "New task" notice as the latest feed does (autobyteus-685 D1)', () => {
+    const notice = (visualId: string, senderId: string, content: string) => ({
+      kind: 'notice' as const, key: visualId, visualId,
+      segment: { type: 'system_task_notification' as const, senderId, content, messageId: `msg-${visualId}` },
+    });
+    const wrapper = mount(AgentConversationFeed, {
+      props: {
+        conversation: emptyConversation('run-browse-notice-labels'),
+        browseState: 'browsing',
+        browseItems: [
+          notice('visual:delegation', 'system.task_delegation', 'Synthetic work packet.'),
+          browseAssistant([browseTextVisual('visual:r1')]),
+          notice('visual:background', 'system.background_task_notifier', 'Background task synthetic-1 finished.'),
+        ],
+      },
+      global: {
+        stubs: { EventMonitorBrowseAssistantRow: { template: '<div data-test="assistant-row" />' }, Icon: iconStub },
+        mocks: { $t: () => 'Jump to latest activity' },
+      },
+    });
+    const rows = wrapper.findAll('.conv-row');
+    expect(rows.map((row) => row.attributes('data-speaker'))).toEqual(['system', 'agent', 'system']);
+    const labelOf = (visualId: string) => wrapper.get(`[data-event-monitor-visual-key="${visualId}"]`)
+      .get('[data-testid="system-task-notification-label"]').text();
+    expect(labelOf('visual:delegation')).toBe('New task');
+    expect(labelOf('visual:background')).toBe('Background tasks finished');
+    expect(wrapper.get('[data-event-monitor-visual-key="visual:background"]').get('[data-testid="system-task-notification-body"]').text())
+      .toContain('Background task synthetic-1 finished.');
+    wrapper.unmount();
+  });
+
   it('keeps one native icon-only return action across every ordinary browse state', async () => {
     const wrapper = mount(AgentConversationFeed, {
       props: {
