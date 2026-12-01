@@ -116,3 +116,16 @@ Revert the finalization merge on `personal` before a release carries it, or fix 
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Ticket branch `codex/response-blocks-681`: tip `1cac2b2874`, pushed to `origin` with the explicit refspec `HEAD:refs/heads/codex/response-blocks-681` (`c00f45d3e8..1cac2b2874`; the remote copy was at implementation's `c00f45d3e8`, and API/E2E's local commit `2f58fce2a1` and delivery's went up with this push). Secret Gate on `origin/personal..HEAD` before the push: `PASS`, 9 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`): `passed`.
+- Target refreshed before the merge: `git fetch origin personal` showed `5e184a6e86`, which the ticket branch already contained (merged as `1299e4ea72`); it was fetched again after the merge and before the push, and had not moved.
+- Merge: on `finalize/response-blocks-681` (from `origin/personal` `5e184a6e86`), `git merge --no-ff codex/response-blocks-681` = `585526d725` (parents `5e184a6e86` and `1cac2b2874`; the merged tree equals the ticket branch's tree, `3bf4b87273`). Secret Gate on the merged state: `PASS`, 10 commits. Hygiene check on the archived tree: `passed`.
+- Push: `git push origin HEAD:personal` `5e184a6e86..585526d725`; `origin/personal` = `585526d725` afterwards.
+- Release: none (no tag, no version bump, no pipeline). `release-notes.md` is archived with the ticket for the next release.
+- This record: committed on `finalize/response-blocks-681` and pushed to `origin/personal` as the commit that follows `585526d725`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: `git worktree remove --force /Users/normy/autobyteus_org/autobyteus-worktrees/response-blocks-681` (only git-ignored and untracked build output remains), `git worktree prune`, delete the local branches `finalize/response-blocks-681` and `codex/response-blocks-681`, and delete delivery's own `/tmp/del681`. Remote branch: `codex/response-blocks-681` is kept, as the repository's practice is. API/E2E keeps `/tmp/api681`.
