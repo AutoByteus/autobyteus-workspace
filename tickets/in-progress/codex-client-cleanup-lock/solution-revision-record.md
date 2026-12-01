@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Requirements + Design) | Initial baseline from Task autobyteus-43 | N/A | N/A | Requirements Approved; Design Ready | BEH-001..006, REQ-001..007, AC-001..009, DEC-001..005 | Architecture Design Complete; Medium / High |
 | SR-002 | Design | ARCH-REV-001 Fail (Design Impact) | AR-001..AR-004 | Requirements Approved; Design Ready (SR-001) | Requirements Approved (intent unchanged); Design Ready (SR-002) | BEH-003 (stop/proof), REQ-004, AC-006 text, External Contracts row | Architecture Design Complete; Medium / High; re-review |
+| SR-003 | Design | ARCH-REV-002 Fail (Design Impact) | AR-005 | Design Ready (SR-002) | Requirements Approved (intent unchanged); Design Ready (SR-003) | BEH-002, BEH-003 stop/proof mechanics | Architecture Design Complete; Medium / High; re-review |
 
 ## Revision Entries
 
@@ -52,3 +53,17 @@
 - Handoff: `handoff-sr002.md`.
 - Remaining gaps: UNK-001, RSK-001, RSK-002 (Windows forced stop not runnable here), RSK-003; FU-001, FU-002.
 - Next action: route per handoff rules.
+
+### SR-003 — Stop and gone proof keyed on the remembered group, latched; gone generations pruned
+
+- Phase and classification: `Design Impact`
+- Trigger: `design-review-report.md` ARCH-REV-002 (Fail), finding AR-005. AR-001..AR-004 resolved per the reviewer.
+- Design changes:
+  - the client records pid/pgid at spawn; `close()` and the forced step act on the remembered group whether or not the leader still runs (guards `codex-app-server-client.ts:98-99, :110` removed);
+  - `isGone` latches: after it is proven, the client never checks or signals that pgid/pid again (pgid reuse, RSK-004);
+  - Windows: `taskkill` only while the leader has not exited, since an exited pid may be reused; afterwards it relies on stdin EOF (OBS-011);
+  - the manager prunes gone generations from `retiring` at four named points;
+  - tests: AR-005 (i)–(iii) and client case (d).
+- Intended behavior changed: `No`. Approval impact: none (SR-001 approval applies; user informed in the Solution Designer's conversation).
+- Classification: `Medium` / `High` (unchanged). Handoff: `handoff-sr003.md`.
+- Remaining gaps: UNK-001, RSK-001..RSK-004; FU-001, FU-002.
