@@ -71,7 +71,7 @@ The `/mobile` route links lightweight browser install metadata through `mobile.w
 
 ## Network Model
 
-AutoByteus does not require or special-case a VPN vendor, and it never installs, runs or configures Tailscale or any other network software. Phone Access only requires that the phone can reach the address in the QR.
+AutoByteus does not require or special-case a VPN vendor, and Phone Access never installs, runs or configures Tailscale or any other network software; the computer's own Tailscale app is never touched. Phone Access only requires that the phone can reach the address in the QR. The optional Private Network extension (Settings → Extensions) is separate and not a way to connect below: it runs AutoByteus's own userspace network program so that nodes find and pair with each other and the desktop reaches them (autobyteus-server-ts `docs/modules/private_network.md`). A phone with the Tailscale app on the same tailnet reaches such a node at its private address, on home Wi-Fi and on mobile data.
 
 The node reports the network facts of the computer it runs on (`GET /rest/remote-access/network`; the rules are in `autobyteus-server-ts/docs/features/remote_access.md`, Node Network And Ways To Connect). The desktop turns them into four **ways to connect**, in this order of preference:
 

@@ -1,0 +1,8 @@
+ ✓ components/settings/nodes/__tests__/AddNodePanel.spec.ts (4 tests) 41ms
+ ✓ components/settings/nodes/__tests__/NodeSections.spec.ts (5 tests) 57ms
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  21:31:43
+   Duration  9.14s (transform 5.24s, setup 16.06s, collect 748ms, tests 99ms, environment 463ms, prepare 363ms)
+

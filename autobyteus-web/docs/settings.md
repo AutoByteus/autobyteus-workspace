@@ -317,7 +317,13 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   `@container`, the compact grid of autobyteus-654 DEC-002): from 48 rem who · Pair · actions on
   the first line, the paired line under the name, then server and offer side by side; below
   48 rem stacked (who and the actions, then the paired line, server, offer and Pair, indented to
-  the name).
+  the name). The other parts lay out by their own card's width too, never the window's (the
+  window's width says little about a card: the app's sidebar takes 320 px): stacked below 36 rem
+  of the card, side by side from 36 rem. They are This node's private-network line and
+  access-code panel, Asking to pair, both Found lists, Pair by address and its outgoing
+  requests (container queries in `PrivateNetworkCard.vue`, `NodeCodePanel.vue`,
+  `LocalNetworkFoundCard.vue`, `PairByAddressPanel.vue`, `NodeList.vue`; autobyteus-661 F-PC-01,
+  UI-001). The add band follows the same rule at its own breakpoints (below).
 - **One control per action, one notice shape** (extensions-ui-516): Pair is the only pairing
   control and Unpair the only way to end a pairing; Remove gives up control. There is no
   collaboration switch, no trust switch and no disconnect icon. Every
@@ -388,17 +394,19 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   with its access-code field (`NodeAccessNotice.vue`; a bare setup code from an older node is
   still accepted)
   (`stores/nodeRowStatus.ts`, by priority: a step not finished [Try again]; not reachable
-  with its cause [Check again]; a different node [Change address]; registered only by the
-  other node [Turn on]; not collaborating [Turn on]; off there [Turn on there]; not
-  registered there [Register this node there]). With this node's switch off, rows show no
-  warnings. Once collaboration is on, the row's offer summary opens one framed panel under the
-  row with the offer list and the connection details (`NodeConnectionDetails.vue`): both
+  with its cause [Check again]; a different node [Change address]; a node this node is not
+  paired with: information only, with no button ("Agents here can't work with {name} yet.",
+  or the notice that the other node has paired this one), because the action is the row's own
+  Pair, or the Needs-connecting notice's Connect (design-spec UI-001); a pairing the other node
+  does not know, or one made before node keys [Pair again]). There is no switch, so no row
+  state depends on one. When the pair works, the row's offer summary opens one framed panel
+  under the row with the offer list and the connection details (`NodeConnectionDetails.vue`): both
   directions with the address each side uses, Change address, the node ID and Check again.
-- **When nodes are asked.** Every row once when the tab opens, whatever this node's switch
-  says; a row when it is added and on Check again; every row when the switch changes.
+- **When nodes are asked.** Every row once when the tab opens; a row when it is added and on
+  Check again; every row when a pairing changes.
   Nothing polls, except a row's server update line while an update runs (below). "This node → it" is this node's server asking the peer
   (`remoteCollaborationOffersStore`, `peerNodeOffer`, with the unreachable reason); the
-  window reads the other node's switch and peers through its own settings API
+  window reads the other node's peers through its own settings API
   (`services/nodeCollaboration/nodeCollaborationApi.ts` over `directNodeApolloClient.ts`),
   and asks it `peerNodeAvailability(this node)` for "it → this node". Each ask takes a token
   per row; a stale answer is ignored.
@@ -490,14 +498,15 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   confirm in the dialog. Remove says in words that this AutoByteus gives up control (its access
   is revoked on the node, `nodeConnectService.nodeRemoved`; "It is unpaired first." when paired)
   and lists its steps only when one fails. `services/nodeCollaboration/nodeCollaborationConnector.ts`
-  plans only the needed steps (turn on here, register it here, turn on there, register this
-  node there; or remove here, remove there, remove from the list) and runs them: this node
-  through its own stores, the other node through its settings API, the desktop's list through
-  `nodeStore`. Each registering server finds the address that works for itself from the
-  other node's window address and advertised candidates (`resolvePeerAddress`); a side whose
-  switch is off finds it once it is on. Names follow the peer name rule and get " 2", " 3"
-  when taken there. Turning on stops at the first failure and keeps what was done (Try again
-  runs what is left); turning off and Remove carry on and say what could not be removed.
+  plans only the needed steps (Pair: remove a pair left on one side only, then one `pair` step
+  that stores both records, each with the other's node key; Unpair and Remove: remove here,
+  remove there, remove from the list) and runs them: this node through its own stores, the
+  other node through its settings API, the desktop's list through `nodeStore`. The `pair` step
+  has the other node make a grant and this node pair with it at the address this window reaches
+  it at (or, when both are joined to one private network, at its machine through the network
+  relay). Names follow the peer name rule and get " 2", " 3" when taken there. Pair stops at
+  the first failure and keeps what was done (Try again runs what is left); Unpair and Remove
+  carry on and say what could not be removed.
   Rename (no dialog) renames the peer, then the desktop entry, and stops on a refused name.
 - **Causes and the Docker hint** (`utils/nodeConnectionErrorText.ts`): refused, timed out,
   name not found (from here or from the other node), not an AutoByteus node, a different
