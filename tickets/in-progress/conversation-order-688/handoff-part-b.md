@@ -3,6 +3,7 @@
 - Package: autobyteus-688; SR-006.
 - Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688`, branch `codex/conversation-order-688`. Base: `origin/personal`, which the implementation engineer is rebasing onto `373d9e42cd` (beta.6 is out). Finalization target `personal`; **no release**.
 - Classification: **Architecture Design Complete**, Part B. `task_size` **Large**, `architectural_risk` **High**: changed stream contracts, members' conversations moving from root streams to their own streams, and an access path for member streams.
+- History: an earlier review request was stopped by the founder so the contract could be validated first. This is the new request.
 - Approval: the founder, 2026-12-01 (design-spec.md Part B, Status). He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved ... the ownership is extremely important", and later "Did you do refactoring or no".
 
 ## Original request and goals
@@ -22,7 +23,7 @@ design-spec.md **Part B**:
 - steps 1 to 4 with sizes and risks;
 - decisions (DEC-003, DEC-004, DEC-006);
 - what stays unsolved;
-- the recorded deviation from Principle 17: the executable prototype is Step 1's gate, because of the machine-load hold.
+- the **executed data contract validation** (design-spec.md "Data Contract Validation", two rounds, 32 checks; prototype and log in `evidence/contract-prototype/`; SR-007, SR-008): V-1 to V-6 and F-5.
 
 ## Evidence
 

@@ -239,6 +239,9 @@ const hEdge = (): SyntheticHistory => {
   input('edge-3', 3, 'Summarize.');
   segment('edge-3', 'edge-3-t', 'text', 'Done.');
   ev(AgentRunEventType.TURN_COMPLETED, { turnId: 'edge-3', turn_id: 'edge-3' });
+  input('edge-4', 4, 'Clean the cache.');
+  ev(AgentRunEventType.TOOL_APPROVAL_REQUESTED, { turnId: 'edge-4', turn_id: 'edge-4', invocation_id: 'edge-4-a', tool_name: 'run_bash', arguments: { command: 'rm -rf /tmp/cache' } });
+  // The run stops here: the call is never decided (no result, no turn end).
   const mid = steps.findIndex((step) => step.kind === 'event' && step.event.eventType === AgentRunEventType.TOOL_LOG);
   return { name: 'H-edge', runId, steps, cuts: { boundary: steps.findIndex((s) => s.kind === 'input' && s.turnId === 'edge-3'), midTurn: mid + 1 } };
 };
@@ -269,6 +272,7 @@ describe('B contract prototype: history frames fold to the live rows', () => {
       const live = fold(history.runId, liveFrames(history, history.steps));
       const equal = JSON.stringify(show(fromHistory)) === JSON.stringify(show(live));
       results.push(`${history.name} UC-2 history=B live: ${equal ? 'EQUAL' : 'DIFFERENT'} (${fromHistory.length} vs ${live.length})`);
+      if (history.name === 'H-edge') results.push(`  H-edge last rows: history=${JSON.stringify(show(fromHistory).slice(-3))} live=${JSON.stringify(show(live).slice(-3))}`);
       if (!equal) {
         const a = show(fromHistory); const b = show(live);
         const first = a.findIndex((row, i) => row !== b[i]);
@@ -312,6 +316,89 @@ describe('B contract prototype: history frames fold to the live rows', () => {
       }
     });
   }
+
+  for (const [name, make] of Object.entries(HISTORIES)) {
+    if (name === 'hMixed') continue;
+    const history = make();
+    it(`${history.name}: C-5 the newest whole turns folded alone equal the same rows of the whole history`, async () => {
+      const frames = historyFrames(history.runId, await recordAndReplay(history));
+      const whole = show(fold(history.runId, frames));
+      const starts = frames.flatMap((frame, i) => frame.type === 'TURN_STARTED' ? [i] : []);
+      // The window: the newest whole turns holding at least 30 rows (kept under the web's own 100-row trim on both sides).
+      let cut = starts.at(-1)!;
+      for (const start of [...starts].reverse()) { cut = start; if (fold(history.runId, frames.slice(start)).length >= 30) break; }
+      const window = show(fold(history.runId, frames.slice(cut)));
+      const equal = window.length <= 100 && JSON.stringify(window) === JSON.stringify(whole.slice(whole.length - window.length));
+      results.push(`${history.name} C-5 window of ${window.length} rows from frame ${cut} = tail of whole: ${equal ? 'EQUAL' : 'DIFFERENT'}`);
+    });
+  }
+
+  it('native writer (autobyteus-ts MemoryManager, in its loop order): history frames fold to the canonical live rows', async () => {
+    const { MemoryManager } = await import('../../autobyteus-ts/dist/memory/memory-manager.js');
+    const { FileMemoryStore } = await import('../../autobyteus-ts/dist/memory/store/file-store.js');
+    const { ToolInvocation } = await import('../../autobyteus-ts/dist/agent/tool-invocation.js');
+    const { ToolResultEvent } = await import('../../autobyteus-ts/dist/agent/events/agent-events.js');
+    const { LLMUserMessage } = await import('../../autobyteus-ts/dist/llm/user-message.js');
+    const { CompleteResponse } = await import('../../autobyteus-ts/dist/llm/utils/response-types.js');
+    const os = await import('node:os'); const fs = await import('node:fs');
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'native-688-'));
+    const runId = 'run-native';
+    try {
+      let clock = Date.UTC(2026, 10, 30, 21, 0, 0);
+      const tick = () => { clock += 40; setClock(clock); return clock; };
+      const memory = new MemoryManager({ store: new FileMemoryStore(path.join(base, runId), runId, { agentRootSubdir: '' }) });
+      const live: Frame[] = [];
+      const ev = (eventType: AgentRunEventType, payload: Record<string, unknown>) => {
+        const frame = frameOf(event(runId, eventType, payload, tick()), `native-live:${eventType}`); if (frame) live.push(frame);
+      };
+      const user = (turnId: string, n: number, text: string) => {
+        const at = tick();
+        memory.ingestUserMessage(new LLMUserMessage({ content: text }), turnId, 'LLMUserMessageReadyEvent', [], null,
+          { messageId: `native-message-${n}`, dedupeKey: `native:${n}` });
+        live.push(userRowFrame({ runId, messageId: `native-message-${n}`, dedupeKey: `native:${n}`, content: text, at }));
+        ev(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId });
+      };
+      const text = (turnId: string, id: string, type: string, content: string) => {
+        ev(AgentRunEventType.SEGMENT_START, { id, turn_id: turnId, segment_type: type });
+        ev(AgentRunEventType.SEGMENT_CONTENT, { id, turn_id: turnId, segment_type: type, delta: content });
+        ev(AgentRunEventType.SEGMENT_END, { id, turn_id: turnId });
+      };
+      // Turn 1: the model answers text with two tool calls in one response, the tools run, the model closes with reasoning + text.
+      user('nat-1', 1, 'Check the build.');
+      tick(); memory.ingestAssistantToolResponse(new CompleteResponse({ content: 'Let me look.' }), [
+        new ToolInvocation('run_bash', { command: 'make build' }, 'nat-1-a', 'nat-1'),
+        new ToolInvocation('run_bash', { command: 'make test' }, 'nat-1-b', 'nat-1'),
+      ], 'nat-1', 'LlmPhase');
+      text('nat-1', 'nat-1-s1', 'text', 'Let me look.');
+      for (const id of ['nat-1-a', 'nat-1-b']) ev(AgentRunEventType.TOOL_EXECUTION_STARTED, { turnId: 'nat-1', turn_id: 'nat-1', invocation_id: id,
+        tool_name: 'run_bash', arguments: { command: id === 'nat-1-a' ? 'make build' : 'make test' } });
+      tick(); memory.ingestToolResults([
+        new ToolResultEvent('run_bash', 'build ok', 'nat-1-a', undefined, { command: 'make build' }, 'nat-1'),
+        new ToolResultEvent('run_bash', 'tests ok', 'nat-1-b', undefined, { command: 'make test' }, 'nat-1'),
+      ], 'nat-1');
+      for (const [id, result] of [['nat-1-a', 'build ok'], ['nat-1-b', 'tests ok']]) ev(AgentRunEventType.TOOL_EXECUTION_SUCCEEDED,
+        { turnId: 'nat-1', turn_id: 'nat-1', invocation_id: id, tool_name: 'run_bash', result });
+      tick(); memory.ingestAssistantResponse(new CompleteResponse({ content: 'The build is green.', reasoning: 'Both commands passed.' }), 'nat-1', 'LlmPhase');
+      text('nat-1', 'nat-1-r', 'reasoning', 'Both commands passed.');
+      text('nat-1', 'nat-1-s2', 'text', 'The build is green.');
+      ev(AgentRunEventType.TURN_COMPLETED, { turnId: 'nat-1', turn_id: 'nat-1' });
+      // Turn 2: plain text.
+      user('nat-2', 2, 'Thanks.');
+      tick(); memory.ingestAssistantResponse(new CompleteResponse({ content: "You're welcome." }), 'nat-2', 'LlmPhase');
+      text('nat-2', 'nat-2-s', 'text', "You're welcome.");
+      ev(AgentRunEventType.TURN_COMPLETED, { turnId: 'nat-2', turn_id: 'nat-2' });
+
+      const service = new AgentMemoryService(new MemoryFileStore(base, { runRootSubdir: '' }));
+      const replay = buildHistoricalReplayEvents(service.getChatRawTraceSnapshot(runId).rawTraces);
+      const fromHistory = show(fold(runId, historyFrames(runId, replay)));
+      const fromLive = show(fold(runId, live));
+      const equal = JSON.stringify(fromHistory) === JSON.stringify(fromLive);
+      results.push(`native writer history=B live: ${equal ? 'EQUAL' : 'DIFFERENT'} (${fromHistory.length} vs ${fromLive.length})`);
+      if (!equal) results.push(`  history=${JSON.stringify(fromHistory)}\n  live=${JSON.stringify(fromLive)}`);
+    } finally {
+      fs.rmSync(base, { recursive: true, force: true });
+    }
+  });
 
   it('report', () => {
     console.log(['', '=== B contract prototype results ===', ...results, '', '=== contract gaps ===',

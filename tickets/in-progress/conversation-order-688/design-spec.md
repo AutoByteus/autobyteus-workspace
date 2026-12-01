@@ -99,7 +99,7 @@ In `agent_execution_architecture.md` "Bounded Recent Event Monitor Window", "rea
 
 ## Part B — one owner per fact: every agent conversation is its own run's events, folded once
 
-Status: **approved by the founder, 2026-12-01.** He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved". Then, on the completed design: "Did you do refactoring or no", which is taken as his go. Routed to independent architecture review (Large, High), then implementation in four steps.
+Status: **approved by the founder, 2026-12-01; data contract validated by execution (SR-007, SR-008); sent for independent architecture review.** He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved". Then, on the completed design: "Did you do refactoring or no", which is taken as his go. Routed to independent architecture review (Large, High), then implementation in four steps.
 
 ### The rule
 
@@ -238,17 +238,27 @@ Approved in direction by the founder (above). It was refined during the design (
   - The converter, now the rule's one owner, reads the stored denial. Step 1 checks why the `provider_state` condition was added before it is dropped.
 - **V-5: no screen reader for some live-only fields.** The stored compaction has no `runtime_kind`, and the web never reads it; the history frame sends null. Tool logs are not stored, so after a reload a tool shows no logs; they appear in the Activity panel only, today as well. Both are accepted.
 
-**Not executed (open; Step 1's gate covers them):**
-- the native runtime's own writer (`autobyteus-ts`); its traces pass the same normalizer and replay builder, but native-only shapes (the native preface) are unproven;
-- run-scoped system instructions;
-- media;
-- a call still awaiting approval when the run stopped;
-- the real `USER_MESSAGE` event (a stand-in was used);
-- the whole-turn window C-5 (both sides used today's web window);
-- member routing by root (a server lookup; no data difference).
+**Second round (same day, the founder: "if you have any further things to validate, ... afterwards send for review"):**
+
+| Check | Result |
+| --- | --- |
+| The native writer (`autobyteus-ts` `MemoryManager`, driven in its loop's order: the user message; one model response with text and two tool calls; the tool results; a closing response with reasoning and text) | **Equal**: history rows = live rows, in order (8 rows) |
+| C-5, the newest whole turns folded alone, on H-long, H-handover and H-toolheavy | **Equal** to the same rows of the whole history, including a window that is one 120-call turn |
+| A call awaiting approval when the run stopped (H-edge, turn 4) | Live shows "awaiting approval". History has the stored call with no result and shows it "running", as today's reload does. See V-6. |
+| H-edge with turn 4 added: UC-4 and UC-5 | **Equal** |
+
+- **V-6: a call never decided before its run died.** A Stop ends a turn with `TURN_INTERRUPTED` and `TOOL_EXECUTION_INTERRUPTED`, which are stored as interrupted and read back as such. A call with no stored result exists only when the node died mid-call, which is interrupted execution: out of scope by default (Principle 6). The converter shows such a call as it is stored, like today. No contract change.
+
+**Still not executed, and why it is not needed before review:**
+- **System instructions:** run-scoped, Activity-only rows; their frame type already exists, and the converter maps one replay event to it.
+- **Media:** the same segment path as text, with `segment_type: media`.
+- **The real `USER_MESSAGE`:** the stand-in carries the same user-row payload; the event is new code in Step 1.
+- **Member routing by root:** a server lookup with no data difference.
+
+Step 1's gate runs them for real.
 
 **Conclusion.**
-- The data contract holds for every use case and spine checked: history and live give the same rows.
+- The data contract holds for every use case and spine checked, for the external and the native writer: history and live give the same rows (32 checks in two rounds).
 - It is cleaner after validation, through V-1 to V-3.
 - The one real gap found (V-4/F-5) is in today's read-back rule, which the contract gives one owner.
 

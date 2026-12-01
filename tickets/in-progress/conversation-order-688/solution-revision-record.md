@@ -50,3 +50,8 @@
   - Gap V-4/F-5: a denied tool reads back as an error, today too.
   - Open: native writer, system instructions, media, a stopped awaiting-approval call, the real `USER_MESSAGE`, C-5.
   - Status: B awaiting the founder after validation; review and implementation stopped.
+- 2026-12-01, SR-008 (contract validation, second round):
+  - Checked equal: the native writer through `MemoryManager`; the C-5 whole-turn window on the long histories; H-edge with an undecided call.
+  - V-6 accepted: a call with no stored result exists only after a crash; it is shown as stored, as today.
+  - Follow-up FU-001: the `test:native-input-history` layer has been broken since autobyteus-461.
+  - Route: Part B to architecture review (`handoff-part-b.md`, refreshed).

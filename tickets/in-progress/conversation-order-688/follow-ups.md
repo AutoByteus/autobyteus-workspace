@@ -1,0 +1,5 @@
+# Follow-ups — autobyteus-688
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, design-spec.md Data Contract Validation | The workspace test layer `pnpm test:native-input-history` (TESTING.md "Test layers") cannot run. Its test imports `autobyteus-server-ts/tests/integration/standalone-agent-run-root/native-compaction-root-fixture.ts`, which autobyteus-461 deleted. | `git log --diff-filter=D` shows `dd8d688fba` (test(461)); the import is in `test-support/native-input-history/native-accepted-input-history.integration.test.ts:10`. Copies exist only in archived ticket evidence. | This ticket does not use or change that layer; its contract validation drove the native writer directly. | No | Restore a native root fixture for `test:native-input-history` (or remove the layer and its TESTING.md row if its cases are covered elsewhere), and run it. | |
