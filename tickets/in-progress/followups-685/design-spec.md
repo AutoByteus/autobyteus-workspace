@@ -4,7 +4,7 @@
 
 - Requirements: `requirements-doc.md` SR-001, Round A (`Approved`).
 - Evidence: `investigation-notes.md`. Every item was verified present on `b835c56f5c`.
-- Later rounds (B, C, D) are designed in later solution revisions.
+- Round B: SR-002 (below). Rounds C and D are designed in later solution revisions.
 
 ## Round A: test code only
 
@@ -50,3 +50,48 @@ Every server these suites start is the suites' own, under `env -i` with an expli
   - possibly `autobyteus-server-ts/tests/helpers/os-latency-under-load.ts`.
 - **Not changed:** product code.
 - **Follow-ups:** if a case turns out to be a product defect, stop and report it; do not paper over it with a wait.
+
+## Round B: test code and test infrastructure (SR-002)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Medium**. Five e2e files and three live suites, plus the tracing of three causes.
+- `architectural_risk`: **Low**. Tests and test setup only.
+- Route: **direct** (`get_handoff_rules`). It starts after Round A is handed to API/E2E, in the same worktree.
+
+### Design
+
+**B-1. Five Org-root journeys (677 FU-003)**
+1. **Trace first.** Run each failing case alone on a built server (`pnpm -C autobyteus-server-ts test:integration:prepare` or the folder's own build step).
+   - For the two known causes, read the assertion's diff:
+     - `project-change-feed` expects `delegatingRun.kind: "agent_org"`, while the product answers `{ kind: "agent", runId: <the manager's agent run> }`;
+     - `owner-scoped-member-file-changes` expects the manager's run-id list to be `[]`, while the product lists `org-manager.png`.
+   - For the other three, find the first divergence from the current model: `ad-hoc-task-delegation` "Timed out waiting for own ad-hoc Tasks deleted"; `collaboration-contract-stories` §5.3 "no member at /ceo_agent in []"; and EXC-E2E-003.
+2. **Judge each against the Collaboration Model.** Since autobyteus-546 and the Task-agent own-run change, an Org member's own agent run is the delegating run, and file changes are read by run id.
+   - Cite the section in the change and in the trace notes.
+   - Follow how autobyteus-546 Round A brought the other Org-journey suites to the current model (`tickets/done/test-maintenance-546/`; `delegated-runs-own-runs-startup` DRO-1 and `delegated-team-lazy-member-activation`).
+3. **Change the expectation, not the product.** If the model says the product is wrong, stop and report it to me.
+
+**B-2. Live Claude suites on the test vault (654 FU-006)**
+1. Follow TESTING.md § "Claude Code (`claude`)" exactly; the example is `tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts`:
+   - give each suite a throwaway `HOME` and `CLAUDE_CONFIG_DIR` under its own temporary directory;
+   - set `CLAUDE_AGENT_SDK_AUTH_MODE=api-key`;
+   - call `initializeLiveServerVault()` in-process;
+   - remove both directories in teardown.
+
+   654's "Not logged in" came from initializing the vault without the api-key mode and the throwaway homes.
+2. Fix the backend-factory suite's builder so it supplies what `autoByteus.nativeCommandProcessScope` now requires, the same way the production builder does. Do not add a test-only parameter to production code (DESIGN.md rule 11).
+3. If two suites prove the same path, retiring one is allowed. Record what the kept suite covers and why the other went.
+4. **Proof:** run them with `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_CLAUDE_E2E=1` (paid, small; use the catalog's haiku). Record the `~/.claude` before/after check: names and modification times only, never contents.
+
+### Isolation
+
+The same rule as Round A. Live suites read keys only from the test vault; setups delete inherited `*_API_KEY`.
+
+### Change Scope
+
+- **Changed:**
+  - the five files in `autobyteus-server-ts/tests/e2e/projects/`;
+  - the three Claude live suites (`tests/integration/agent-execution/…`, `tests/integration/runtime-management/claude/client/…`);
+  - their helpers, if needed.
+- **Not changed:** product code.

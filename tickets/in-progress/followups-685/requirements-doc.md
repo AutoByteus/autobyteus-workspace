@@ -37,3 +37,18 @@
 | AC-A3 | A3 | The whole `remote-delegation-two-server` file passes under induced load, or each remaining failure is classified by cause (TESTING.md) and recorded | Run logs with load |
 | AC-A4 | A4 | PRS-01 and PRS-02 pass with 677's reproduction (the scripted CLI's answer delayed by 600 ms, an uncommitted fixture edit) and without it | Run logs |
 | AC-A5 | all | No product code changes in Round A | Diff |
+
+## Requirements: Round B (test code and test infrastructure; SR-002, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-B1 | The five Org-root journeys in `autobyteus-server-ts/tests/e2e/projects/` assert what the **current** Org model defines (the Collaboration Model, `autobyteus-server-ts/docs/design/collaboration_model.md`): `project-change-feed` "Org root", `owner-scoped-member-file-changes` "Org root", `collaboration-contract-stories` §5.3 O0…O9, `ad-hoc-task-delegation` "Agent Org root", and `task-existing-copy-assignment` EXC-E2E-003. The three causes that were not traced are traced first. An expectation changes **only** where the model says the product's answer is right. A product answer the model contradicts is a product defect: stop and report it | 677 FU-003 |
+| REQ-B2 | The three gated live Claude suites (`claude-session-manager.integration.test.ts`, `claude-agent-run-backend-factory.integration.test.ts`, `claude-sdk-client.integration.test.ts`) run on the **test vault** the way TESTING.md prescribes: a throwaway `HOME` and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key`, and `initializeLiveServerVault()` (or the built-server form). The user's `~/.claude` is never read or written. The backend-factory suite's setup error (`autoByteus.nativeCommandProcessScope is required`) is fixed. A suite that duplicates another's coverage may be retired instead, with the reason recorded | 654 FU-006 |
+
+## Acceptance Criteria: Round B
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-B1 | B1 | The five journeys pass on the branch. Each changed expectation cites the Collaboration Model section that defines it. The causes of `collaboration-contract-stories` §5.3, `ad-hoc-task-delegation` (it timed out waiting for its own ad-hoc Tasks to be deleted) and EXC-E2E-003 are written down | Run logs; the ticket's trace notes |
+| AC-B2 | B2 | With `AUTOBYTEUS_TEST_VAULT` and `RUN_CLAUDE_E2E=1`, the three suites run and pass (or are retired, with the reason). Nothing appears in or changes in the user's `~/.claude`: check its listing and modification times before and after. Without the gate they skip | Run logs; the `~/.claude` check |
+| AC-B3 | all | No product code changes in Round B, unless REQ-B1 finds a product defect; that is reported, not fixed here | Diff |
