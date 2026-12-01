@@ -64,3 +64,4 @@ The whole file alone passes 61 of 62 (only RC-50 fails), and 62 of 62 on the bas
   - FU-A4: a stale pooled connection after a peer restart refused RC-60's first delegation (product candidate).
 
   They form **Round E**, designed when reached. Each is traced by cause first. A product cause gets its own requirement, and a test cause a test fix.
+- **FU-B1** (Round B delivery, API/E2E OBS-B1): the live Claude suites' gate `liveClaudeTestVault() !== ""` checks that a vault is given, not that it holds the Anthropic key, so a vault without the key fails instead of skipping (TESTING.md: a missing key is a skip with its reason). It is test code and joins **Round E**.
