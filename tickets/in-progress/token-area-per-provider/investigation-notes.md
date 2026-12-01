@@ -1,0 +1,72 @@
+# Investigation Notes
+
+## Investigation Meta
+
+- Package identifier: `token-area-per-provider`
+- Request / ticket: Project Task `autobyteus-687` in Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (delegated by `/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), 2026-12-01
+- Workspace root: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider`
+- Repository mode: `Git`
+- Task worktree / branch: `/Users/normy/autobyteus_org/autobyteus-worktrees/token-area-per-provider` / `codex/token-area-per-provider`
+- Resolved base remote / branch / revision: `origin/personal` @ `b835c56f5c` (fetched 2026-12-01)
+- Finalization target remote / branch: `origin/personal`
+- Bootstrap result: worktree created from refreshed `origin/personal`; ticket folder `tickets/in-progress/token-area-per-provider/`
+- Bootstrap blocker: None
+- Current solution revision ID: N/A (audit in progress)
+- Authorities read (requirements reading gate; 2026-12-01): `references/requirements-engineering.md`, `references/finding-the-cause.md`, `references/ticket-scope.md`; repository `AGENTS.md`
+- Investigation status: Audit in progress
+
+
+## Initial Request And Clarifications
+
+- Original request (Task autobyteus-687, founder's words read by the PM, 2026-12-01): "if you're switching between providers, then you just list the tokens that each provider took … for this provider, how much money and so on." Screenshot `evidence/founder-1.png`: every cost cell reads "Mixed currencies/providers".
+- Dispatch comment (2026-12-01): one Task for all token work; the goal is transparency; audit the whole token area, report every problem with evidence and put the list to the founder before the fixes are sized; problems found go into this Task.
+- Merged items: autobyteus-56 (Codex cache writes, pricing gaps), 57 (stale standalone roll-up), 307 (FU-005 end date, FU-002 cache-write split, FU-001 period meaning), 89 (one number locale), 50 (refactors R-1–R-4, last round).
+- Constraints: synthesized test data only; test servers under `env -i` with an allowlist; stored-data change needs a backup and the founder's approval; no release without his word.
+
+## Evidence Handling Note
+
+- Reproductions use synthesized payloads and the real model catalog (no user data).
+- To size the problem, read-only aggregate counts were taken from this node's `~/.autobyteus/server-data/db/production.db` (`sqlite3 -readonly`, counts and sums only, 2026-12-01). No row was changed and none of it enters tests, screenshots or the repository.
+- The screenshot's run (309.43M gross input, Computer Use Operator) has no matching record on this node (no record with 187,313 thinking or 613,253 cache-write tokens; the newest `computer_use_operator_*` record is 24.8M). It was taken on another node or install; the mechanism is reproduced with synthesized data instead.
+
+## Source Log
+
+| Date | Type | Source / command | Finding |
+| --- | --- | --- | --- |
+| 2026-12-01 | Code | `autobyteus-server-ts/src/token-usage/projections/token-usage-pricing-summary.ts`, `token-usage-run-record-state.ts` `applyTokenUsageContribution` | One run record holds one merged `pricingSummary`; `apiCostStatuses` is a distinct-value summary, so two different statuses (e.g. `estimated` + `price_missing`) become `mixed`. Costs keep adding up regardless. |
+| 2026-12-01 | Code | `token-usage-cost-summary-aggregate.ts` `buildTokenUsageCostSummaryAggregate` | Roll-ups (standalone with delegated copies, Team, Org) merge records the same way. Costs are nulled only when currencies differ. |
+| 2026-12-01 | Code | `autobyteus-web/components/workspace/usage/tokenUsageFormatting.ts` `formatCost` | Status `mixed` returns the text "Mixed currencies/providers" for every cost cell, even when a cost number exists. |
+| 2026-12-01 | Code | `autobyteus-web/stores/tokenUsageMeterStore.ts` l.97-218 | Live team aggregate also forces every cost to null when the status is `mixed`. |
+| 2026-12-01 | Code | `autobyteus-ts/src/llm/supported-model-pricing.ts` `pricing()` | Every catalog price is USD (`currency: 'USD'`); no other currency exists in the product. |
+| 2026-12-01 | Code | `prisma/schema.prisma` `TokenUsageRunRecord`, `TokenUsageAnalyticsDailyFacet` | Per-run storage is one row of lifetime totals with a merged identity summary. Daily facets are per UTC day x runtime/provider/model across all runs (no run id). |
+| 2026-12-01 | Data (read-only) | `select count(*) from token_usage_ledger_events` = 0 | No per-call history exists; old runs cannot be split by provider after the fact. |
+| 2026-12-01 | Data (read-only, aggregate) | `token_usage_run_records` counts | 2,885 run records; 108 show cost status `mixed`; **0** have mixed currencies; 16 used >1 runtime, 78 used >1 model. The 108 hold about USD 6,570 of computed cost that the Meter hides behind "Mixed currencies/providers". |
+| 2026-12-01 | Data (read-only, aggregate) | mixed runs grouped by identity and missing dimension | 45 single-runtime single-model runs are "mixed" because a Claude SDK end-of-turn remainder had no price (`claude_sdk_selected_configured_price`); 41 because one model had no catalog entry (`model_not_found`). |
+| 2026-12-01 | Code | `token-usage-run-fold.ts` l.123-133, `token-usage-run-accumulator.ts` | A `claude_sdk_result` remainder is priced only when the selected model row matched; otherwise `price_missing`, which mixes the run's status. |
+| 2026-12-01 | Data (read-only, aggregate) | daily facets with non-`estimated` status | Unpriced models in use recently: Antigravity `gemini-4-neon-medium` (318M tokens, to 2026-11-30), Claude SDK `claude-fable-5-2` (238M, to 2026-11-30), Codex `gpt-6.2-astra` (Nov), `gpt-6.1-sol` (2.1B, Oct); Antigravity effort-suffixed ids (`gemini-3.8-flash-low/medium/high`, `gemini-3.7-flash-high`, `gemini-3.1-pro-high`, `claude-sonnet-5-5-medium`, `claude-opus-5-5-medium`). |
+| 2026-12-01 | Measured | probe `TokenPriceConfigProvider.resolvePolicy` (temporary test, removed) | `claude-fable-5-2`, `gemini-3.8-flash-low`, `gemini-4-neon-medium`, `gpt-6.1-sol`, `gpt-6.2-astra` → `missing / model_not_found`; `claude-sonnet-5-5` $2/$10; `gpt-6.1-terra` $1/$5 (≤272K), $2 long context. |
+| 2026-12-01 | Code | `codex-thread-token-usage.ts` l.96-98 | Codex cache-write tokens still not mapped (null) — autobyteus-56 (a) still open. |
+| 2026-12-01 | Code | `runtime-management/claude/client/claude-sdk-spawn-environment.ts` (auth mode `cli` default / `api-key`); `codex-agent-runtime-strategy.ts` (`account/read`); `codex-app-server-launch-config.ts` (relay = API key) | The runtimes can tell login (subscription) from API key at launch, but nothing records it on usage. The Meter prices every Codex/Claude run at API list price; only Claude runs carry "Configured API-equivalent estimate — not a subscription charge." Codex runs carry no such note. |
+| 2026-12-01 | Code | `useTokenUsageWorkspaceScope.ts` l.168-179 | Standalone roll-up refetch follows only the host's own exact-summary `revision`; a delegated copy's calls do not refresh it — autobyteus-57 still open. |
+| 2026-12-01 | Code | `token-usage-run-repository.ts` l.95-110; `TokenUsageRunDetailsView.vue` l.131 | `runCreatedAt lte endDate` with a bare date (00:00 UTC) hides today's runs — FU-005 still open. The default end date is computed with `toISOString()` (UTC day), not the local day. |
+| 2026-12-01 | Code | `statistics-provider.ts` | Run details and the per runtime/model table choose runs by creation time and show lifetime totals (FU-001). The per runtime/model table groups whole runs by merged identity: a switched run lands in a "Mixed" row with all its tokens. The Analytics view uses daily facets by observation day (UTC, stated in the UI). |
+| 2026-12-01 | Code | `analytics/TokenUsageBreakdown.vue` l.137, 162, 201 | One cache-write value, no 5m/1h split — FU-002 still open. |
+| 2026-12-01 | Code | `tokenUsageStatisticsUi.ts` `formatCostCell` | Statistics shows "$X mixed est." for the same status the Meter hides as "Mixed currencies/providers". |
+| 2026-12-01 | Code/git | `tokenUsageFormatting.ts`; commit 8aa5647d58 (autobyteus-426 D-17) | Tokens, costs and TPS already use the app locale (autobyteus-89 mostly fixed). Percentages still use `toFixed` ("97.0%" in every language). |
+| 2026-12-01 | Code | `TokenUsageMeterPanel.vue` l.84-123 | "TOTAL ESTIMATE" heads a token count; "Pricing details" names only the latest model; nothing says a standalone run's totals include delegated copies, while latest model/runtime/prompt are the host's own. |
+| 2026-12-01 | Code | `claude-session.ts` l.403, `claude-text-segment-projector.ts` l.131/163; `team-agent-event.ts` l.38, `agent-presentation-event.ts` l.53; `tokenUsageMeterStore.ts` 496 lines | Refactors R-1–R-4 (autobyteus-50) all still apply. |
+
+## Runtime, Probe, Or Reproduction Findings
+
+| Method / Command | Scenario | Observation | Established | Artifact |
+| --- | --- | --- | --- | --- |
+| `env -i PATH=$PATH HOME=$HOME npx vitest run tests/unit/token-usage/projections/token-usage-mixed-provider-reproduction.test.ts` (server) | A: Claude Sonnet 5.5 (priced) then Claude Fable 5.2 (no catalog price) in one run | status `mixed`, currency `USD`, total USD 2.10 present in the summary; the web formatter shows "Mixed currencies/providers" in every cost cell | Reproduced | `autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-mixed-provider-reproduction.test.ts` |
+| same | B: Claude Sonnet 5.5 then GPT-6.1 Terra, both priced USD | status `estimated`, one USD 0.45 total, unit prices "varies", no per-model split anywhere in the summary | Reproduced | same |
+| same | C: identity after a switch | record keeps `modelIdentifiers: mixed`; no per-provider totals field exists | Reproduced | same |
+
+- Temporary diagnostics: a price probe test (`tests/unit/tap-probe/price.test.ts`) was created, run and deleted.
+- Reproduction for implementation: the reproduction test above asserts today's behaviour; the fix rewrites its expectations.
+
+## Audit Problem List (P-*)
+
+See requirements-doc.md once written; the list as reported to the founder on 2026-12-01 is in `audit-report.md`.
