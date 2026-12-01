@@ -22,26 +22,17 @@ The authoritative runtime contract lives in:
 
 ## Isolation of the application page
 
-Since autobyteus-39 an application's page runs isolated from the node it is installed on:
+Since autobyteus-39 the host loads the application's page in an iframe with
+`sandbox="allow-scripts allow-forms allow-modals"` and the node serves it under the same sandbox policy, so the page
+runs in an opaque origin (`"null"`). That is why the ready message is accepted by the iframe's window, and why the
+bootstrap `transport` URLs, which live under the application's own page path, are the page's only node endpoints.
 
-- **Opaque origin.** Studio loads the page in an iframe with `sandbox="allow-scripts allow-forms allow-modals"`
-  (and `allow="clipboard-write"`), and the node serves every page file, every response of the application's own backend
-  routes, and the icon with `Content-Security-Policy: sandbox allow-scripts allow-forms allow-modals`. So the page runs
-  with origin `null` also when its URL is opened any other way. Scripts, form submit handlers, `alert`/`confirm`/`prompt`
-  and copying to the clipboard on a user action work; popups, top-level navigation and `allow-same-origin` are not granted.
-- **No browser storage or cookies.** `localStorage`, `sessionStorage`, IndexedDB and `document.cookie` are unavailable in
-  an opaque origin (they throw). Keep state in the application backend (its storage) and read it through the transport.
-- **No access to node APIs.** The node refuses the page's requests (`Origin: null`) everywhere except the page's own
-  sanctioned endpoints, and those check an unguessable token in the page path. A page cannot call node GraphQL, Studio
-  REST or WebSocket routes, owner actions, or another application's backend.
-- **Traffic only through the SDK's transport.** The bootstrap `transport` URLs (`backendBaseUrl` and the three WebSocket
-  bases) are the page's only node endpoints. They live under the application's page path
-  `/application-pages/<applicationId>/<pageToken>`, which changes when the node restarts; never build or store them
-  yourself. Relative URLs of the page's own files (`./app.js`, `./styles.css`) keep working.
-- **HTML the application renders itself acts as its page.** HTML your backend routes return and `srcdoc` frames your page
-  creates inherit the page's URL, and with it its access. Treat untrusted HTML you show as you would in any web page.
+What the isolation means for application authors (no browser storage or cookies, no access to node APIs, traffic only
+through the SDK's transport, a page path that changes when the node restarts) is written once, in
+[Application page isolation](../../docs/custom-application-development.md#application-page-isolation).
 
-Already-built applications need no change: the wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged.
+The wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged by the isolation, so already-built
+applications need no change.
 
 ## URL launch hints
 
