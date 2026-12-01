@@ -95,7 +95,7 @@ The app page runs in an opaque origin: the iframe sandbox plus the same sandbox 
   - **Data contract (17):** new wire paths, the page descriptor, the page token and the CSP policy. Designed first, below.
   - **Several kinds or forms (1):** three kinds of `Origin: null` content (app page, previewed file, extension page) and two request forms (fetch with preflight, WebSocket upgrade, plus no-cors subresources). Each is traced in the Data Contract Validation table.
   - **Legacy cleanup (8):** the old `/applications/<id>/backend/*` gateway routes and three WebSockets would stay beside the new ones. Response: move them, no dual path.
-  - **Hidden dependency (16):** the page token owner is created in the composition root and passed to the routes and the security plugin. No lookup.
+  - **Hidden dependency (16):** the page token owner is created in the composition root and passed to the page routes only (the security rule checks paths and never tokens, see Dependency Rules). No lookup. (Wording corrected after ARCH-REV-001 N-1.)
   - **Empty indirection (13):** `ApplicationPageTokens` is not a forwarder: it owns the secret and the derivation.
   - **Derived data (11):** see Change Scope.
   - Triggers checked that do not fire: authoritative boundary (routes call the same gateway contracts as today); repeated coordination.
