@@ -70,6 +70,12 @@ The native writer is a second history source when the native fixture of `native-
 - `conversationMutationEffects(eventMonitor, occurredAt)` loses its default `new Date().toISOString()`: `occurredAt` becomes required.
 - Its two callers in `agentStreamMessageProjector.ts` (lines 66 and 171) pass the frame's `occurred_at`. The parser already requires it on every message that makes a row (protocol doc "Row Times").
 - No other caller exists (Read: `grep conversationMutationEffects(`).
+- **Revised by DEC-005.** The shared `conversationResult` takes `occurredAt: string | null`:
+  - timed frames and `AGENT_COMMAND_ACK` pass `occurred_at`;
+  - `MEMBER_INPUT_MESSAGE` passes `received_at`;
+  - `AGENT_INPUT_STATE` passes its newest `accepted_at`, or null;
+  - `SEGMENT_END` and `AGENT_STATUS` pass null;
+  - with null, the navigation is `{ kind: 'NONE' }` while `conversationChanged` stays.
 - Test: a unit spec dispatches a timed frame with a fixed `occurred_at` under a mocked system clock set to another time, and asserts the run's navigation effect carries exactly the frame's time.
 
 ### A-3. The doc (REQ-A3)
