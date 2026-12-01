@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-005 | Implementation's Round B report: a product defect and a model question (2026-12-01) | SR-004 | REQ-B3 (the Org delete removes its unit runs' ad-hoc Tasks) and REQ-B4 (§5.3 leaves the pre-CM-3 461 model, with a coverage map) approved within the direction; design B-3, B-4; still Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
 | SR-004 | Round D split; D1 designed (2026-12-01) | SR-003 | Round D1 (REQ-D1, AC-D1) approved within the direction; design D1-1…D1-3 with an additive web/server contract; Small–Medium / Low, direct, after Round C. D2 (677 FU-002) needs a stored field and a cross-node field: contract and prototype first | `requirements-doc.md`, `design-spec.md` |
 | SR-003 | Round C designed (2026-12-01) | SR-002 | Round C (REQ-C1…C3; AC-C1…C3; DEC-C1) approved within the direction; design C-1…C-3; Small–Medium / Low, direct, after Round B | `requirements-doc.md`, `design-spec.md` |
 | SR-002 | Round B designed while Round A is implemented (2026-12-01) | SR-001 | Round B (REQ-B1, B2; AC-B1…B3) approved within the direction; design B-1, B-2; Medium / Low, direct, after Round A | `requirements-doc.md`, `design-spec.md` |
@@ -41,3 +42,15 @@
   - The likely contract: the stored `user` trace gains the posting node's ID next to its name; the run's node tells a requesting peer which messages that peer's own owner posted.
   - This adds a stored field and a cross-node field. Design it data contract first, with a two-node prototype (DESIGN.md rule 13), then send it to architecture review.
   - A mark without an ID (older messages) shows "Owner of node <name>", never "You", so no migration is needed.
+
+### SR-005 — Round B: the Org delete defect included; §5.3 leaves the old model
+
+- **Trigger:** the implementation engineer's B-1 trace.
+  - `ad-hoc-task-delegation` "Agent Org root" exposes a product defect: `deleteStoredRun` deletes the unit runs but not their ad-hoc Tasks. That contradicts projects.md § Retention together with CM-3.
+  - `collaboration-contract-stories` §5.3 compares with the 461 model, which predates CM-3.
+- **Decisions:**
+  - **Include the defect** (REQ-B3). It is one line in the existing owner, the documented rule already requires it, and the founder's one-ticket rule applies.
+  - **§5.3 is mapped to CM-3 Org journeys** and takes direct assertions where uncovered, instead of revising a done ticket's evidence model (REQ-B4).
+  - "Revise the model" was rejected: the model is ticket evidence, its size is unclear, and the Collaboration Model document is the contract.
+  - "A separate Task" was rejected: the founder's one-ticket rule.
+- **Classification:** Round B stays Medium / Low, direct. Its product change is one best-effort cleanup loop in an existing owner.

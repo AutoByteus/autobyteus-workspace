@@ -45,13 +45,18 @@
 | REQ-B1 | The five Org-root journeys in `autobyteus-server-ts/tests/e2e/projects/` assert what the **current** Org model defines (the Collaboration Model, `autobyteus-server-ts/docs/design/collaboration_model.md`): `project-change-feed` "Org root", `owner-scoped-member-file-changes` "Org root", `collaboration-contract-stories` §5.3 O0…O9, `ad-hoc-task-delegation` "Agent Org root", and `task-existing-copy-assignment` EXC-E2E-003. The three causes that were not traced are traced first. An expectation changes **only** where the model says the product's answer is right. A product answer the model contradicts is a product defect: stop and report it | 677 FU-003 |
 | REQ-B2 | The three gated live Claude suites (`claude-session-manager.integration.test.ts`, `claude-agent-run-backend-factory.integration.test.ts`, `claude-sdk-client.integration.test.ts`) run on the **test vault** the way TESTING.md prescribes: a throwaway `HOME` and `CLAUDE_CONFIG_DIR`, `CLAUDE_AGENT_SDK_AUTH_MODE=api-key`, and `initializeLiveServerVault()` (or the built-server form). The user's `~/.claude` is never read or written. The backend-factory suite's setup error (`autoByteus.nativeCommandProcessScope is required`) is fixed. A suite that duplicates another's coverage may be retired instead, with the reason recorded | 654 FU-006 |
 
+| REQ-B3 | Deleting an Org run permanently also deletes the ad-hoc Tasks its **unit runs** delegated, as `docs/modules/projects.md` § Retention says for every permanently deleted run. Under CM-3 a unit run is the delegating run of its members' delegations. This is a product defect found by B-1, included here (SR-005) | 677 FU-003 trace; projects.md Retention; CM-3 |
+| REQ-B4 | `collaboration-contract-stories` §5.3 (O0…O9) stops comparing against the 461 model's Org states. That model predates CM-3: one Org run with `members`, an Org-level log, member memory under the Org. Each O step's behavior is either already proven by a CM-3 Org journey (named) or gets a direct assertion in the suite. The 461 model and its fixture are not revised (SR-005) | 677 FU-003 trace |
+
 ## Acceptance Criteria: Round B
 
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-B1 | B1 | The five journeys pass on the branch. Each changed expectation cites the Collaboration Model section that defines it. The causes of `collaboration-contract-stories` §5.3, `ad-hoc-task-delegation` (it timed out waiting for its own ad-hoc Tasks to be deleted) and EXC-E2E-003 are written down | Run logs; the ticket's trace notes |
 | AC-B2 | B2 | With `AUTOBYTEUS_TEST_VAULT` and `RUN_CLAUDE_E2E=1`, the three suites run and pass (or are retired, with the reason). Nothing appears in or changes in the user's `~/.claude`: check its listing and modification times before and after. Without the gate they skip | Run logs; the `~/.claude` check |
-| AC-B3 | all | No product code changes in Round B, unless REQ-B1 finds a product defect; that is reported, not fixed here | Diff |
+| AC-B3 | B3 | `ad-hoc-task-delegation` "Agent Org root" passes unchanged. A unit spec of `AgentOrgRunService.deleteStoredRun` covers each unit run's ad-hoc Tasks deleted after the committed delete, and a failure that does not fail the delete | The journey; a spec |
+| AC-B4 | B4 | A table in the trace notes maps each O0…O9 step to the journey or the new direct assertion that proves its behavior under CM-3. §5.3 passes or is removed with that table. The S and U parts of the suite still compare with the model | Trace notes; run log |
+| AC-B5 | all | The only product code change in Round B is REQ-B3 | Diff |
 
 ## Requirements: Round C (web; SR-003, approved within the direction)
 

@@ -84,6 +84,19 @@ Every server these suites start is the suites' own, under `env -i` with an expli
 3. If two suites prove the same path, retiring one is allowed. Record what the kept suite covers and why the other went.
 4. **Proof:** run them with `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault RUN_CLAUDE_E2E=1` (paid, small; use the catalog's haiku). Record the `~/.claude` before/after check: names and modification times only, never contents.
 
+**B-3. An Org delete removes its unit runs' ad-hoc Tasks (SR-005, REQ-B3)**
+- In `AgentOrgRunService.deleteStoredRun` (`src/agent-org-execution/services/agent-org-run-service.ts`), after the committed delete, call `deleteAdHocTasksDelegatedFrom(unit)` for each unit run in `result.unitRuns`, as well as for the Org root. This is the same loop that already calls `episodicCatalog.runDeleted(unit)`.
+- Keep it best effort: it never throws and never fails the delete, as the existing call does.
+- Classification note: this is one product line in an existing owner, with no new state, so the round stays Low risk.
+- Specs: the units' ad-hoc Tasks are deleted; a Task of a run outside the Org stays; a cleanup failure does not fail the delete. The existing journey proves it end to end.
+
+**B-4. §5.3 leaves the 461 model (SR-005, REQ-B4)**
+- The 461 executable model (`tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/`) is that ticket's evidence, written before CM-3. It is not a living artifact, so it is not revised here.
+- §5.3 stops comparing the Org's states with `contract-states.json`.
+- For each O0…O9 step, name the CM-3 Org journey that already proves its behavior (`org-follows-definition`, `org-container-package`, the projects Org-root journeys fixed in B-1, …). Where none does, assert that behavior directly in §5.3 against the product, with CM-3 citations.
+- Then remove the model comparison for the Org steps, keeping the two direct reads already fixed. The S and U parts keep their model comparison.
+- Record the mapping table in the trace notes.
+
 ### Isolation
 
 The same rule as Round A. Live suites read keys only from the test vault; setups delete inherited `*_API_KEY`.
@@ -93,9 +106,11 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
 - **Changed:**
   - the five files in `autobyteus-server-ts/tests/e2e/projects/`;
   - the three Claude live suites (`tests/integration/agent-execution/…`, `tests/integration/runtime-management/claude/client/…`);
-  - their helpers, if needed.
+  - their helpers, if needed;
+  - `src/agent-org-execution/services/agent-org-run-service.ts` (B-3, one loop) and its spec.
 - **Not changed:**
-  - product code;
+  - other product code;
+  - the 461 model;
   - **project rule files** (TESTING.md, DESIGN.md, RELEASE.md and the like) without the founder's agreement. This is the PM's rule of 2026-12-01; record a lesson for them in the handoff instead.
 
 ## Round C: web (SR-003)
