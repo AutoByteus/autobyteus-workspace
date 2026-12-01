@@ -1,7 +1,7 @@
 # Handoff — autobyteus-688 Part B: Architecture Design Complete (independent review)
 
 - Package: autobyteus-688; SR-006.
-- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688`, branch `codex/conversation-order-688`. Base: `origin/personal`, which the implementation engineer is rebasing onto `373d9e42cd` (beta.6 is out). Finalization target `personal`; **no release**.
+- Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688`, branch `codex/conversation-order-688`. Base: `origin/personal` `373d9e42cd` (the branch is rebased; beta.6 is out). Finalization target `personal`; **no release**.
 - Classification: **Architecture Design Complete**, Part B. `task_size` **Large**, `architectural_risk` **High**: changed stream contracts, members' conversations moving from root streams to their own streams, and an access path for member streams.
 - History: an earlier review request was stopped by the founder so the contract could be validated first. This is the new request.
 - Approval: the founder, 2026-12-01 (design-spec.md Part B, Status). He said: "as long as you are following the design principle and make our architecture better, then it's automatically approved ... the ownership is extremely important", and later "Did you do refactoring or no".
@@ -28,7 +28,7 @@ design-spec.md **Part B**:
 ## Evidence
 
 - investigation-notes.md: the assembly paths, the audit, and A-1 findings F-1 to F-4. F-2, F-3 and F-4 are B's evidence and are written as named `it.fails` cases in `test-support/conversation-order/`.
-- Part A, the invariant test, is in implementation in the same branch; it is B's acceptance test.
+- Part A, the invariant test, is B's acceptance test. Its implementation is **paused** at the founder's word (three commits on the branch; the harness `test-support/conversation-order/` is uncommitted in the worktree). Do not change it.
 
 ## Constraints
 
