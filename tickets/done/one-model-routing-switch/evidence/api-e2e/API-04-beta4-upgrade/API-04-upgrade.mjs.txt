@@ -1,0 +1,38 @@
+// autobyteus-675 API-04 step 2: this branch's built server on the data v1.5.15-beta.4 wrote (W8, Directly Usable — No
+// Migration). Usage: node upgrade.mjs <worktree> <serverDataDir> <outFile>
+import { spawn } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import fs from 'node:fs/promises';
+import net from 'node:net';
+import path from 'node:path';
+const [worktree, dataDir, outFile] = process.argv.slice(2);
+const serverDir = path.join(worktree, 'autobyteus-server-ts');
+const { probeNodeEnvironment, ownerHeaders } = await import(path.join(worktree, 'autobyteus-web/tests/e2e/fixtures/probe-node-access.mjs'));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const port = await new Promise((resolve) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); }); });
+const url = `http://127.0.0.1:${port}`;
+// Allowlist only: the caller's shell may carry a real node's DATABASE_URL and settings.
+const env = { ...Object.fromEntries(['PATH', 'HOME', 'USER', 'TMPDIR', 'LANG'].filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]])),
+  AUTOBYTEUS_SERVER_HOST: url, ...probeNodeEnvironment() };
+const log = createWriteStream(path.join(path.dirname(outFile), 'upgrade-server.log'));
+const server = spawn(process.execPath, [await fs.realpath(path.join(serverDir, 'dist/app.js')), '--host', '127.0.0.1', '--port', String(port), '--data-dir', dataDir],
+  { cwd: serverDir, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+server.stdout.pipe(log); server.stderr.pipe(log);
+const gql = async (query) => { const r = await fetch(`${url}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query }) }).then((x) => x.json()); if (r.errors) throw new Error(JSON.stringify(r.errors)); return r.data; };
+const envLines = async () => (await fs.readFile(path.join(dataDir, '.env'), 'utf8')).split('\n').filter((l) => /^AUTOBYTEUS_(MODEL_ROUT|USAGE_LIMIT)/.test(l));
+const entries = async () => (await gql('{getServerSettings{key value description isEditable isDeletable}}')).getServerSettings.filter((s) => /MODEL_ROUT|USAGE_LIMIT/.test(s.key));
+const out = {};
+try {
+  out.envBefore = await envLines();
+  while (!(await fetch(`${url}/rest/health`, { headers: ownerHeaders() }).then((r) => r.ok).catch(() => false))) { if (server.exitCode !== null) throw new Error('server exited'); await sleep(300); }
+  out.statusOnStart = (await gql('{modelRoutingStatus}')).modelRoutingStatus;
+  out.settingsOnStart = await entries();
+  out.oldMutationRefused = await fetch(`${url}/graphql`, { method: 'POST', headers: ownerHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ query: 'mutation{setUsageLimitSwitchEnabled(enabled:true)}' }) }).then((x) => x.json());
+  out.deleted = (await gql('mutation{deleteServerSetting(key:"AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED")}')).deleteServerSetting;
+  out.settingsAfterDelete = await entries();
+  out.envAfterDelete = await envLines();
+  out.statusAfterDelete = (await gql('{modelRoutingStatus}')).modelRoutingStatus;
+} catch (error) { out.error = error.stack || String(error); }
+finally { try { process.kill(-server.pid, 'SIGTERM'); } catch {} for (let i = 0; i < 100 && server.exitCode === null; i++) await sleep(200); if (server.exitCode === null) try { process.kill(-server.pid, 'SIGKILL'); } catch {} }
+await fs.writeFile(outFile, JSON.stringify(out, null, 2));
+console.log(JSON.stringify(out, null, 1));

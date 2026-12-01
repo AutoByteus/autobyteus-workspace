@@ -1,10 +1,18 @@
 # Model Routing
 
-Model Routing lets a node choose the runtime and model of each agent in a
-delegated copy (an agent or a team started for a Task) when no default of the
-agent or its team can run now. The choice is made by the node's **Model Router
-agent**, a built-in internal agent, and every choice is recorded so the user can
-see who chose each launch and why.
+Model Routing lets a node choose runtimes and models in two situations: for each
+agent of a delegated copy (an agent or a team started for a Task) when no default
+of the agent or its team can run now, and for a run whose runtime reached its
+usage limit ([Runtime switch on a usage limit](#runtime-switch-on-a-usage-limit)).
+The choice is made by the node's **Model Router agent**, a built-in internal
+agent, and every choice is recorded so the user can see who chose each launch
+and why.
+
+`AUTOBYTEUS_MODEL_ROUTING_ENABLED` is the one switch (autobyteus-675), off by
+default. Off, the node works as before autobyteus-646: no usage-limit event, no
+exhaustion memory, no switch and no skipped exhausted default; a run that reaches
+its usage limit stops in Error with the runtime's message, and the person
+changes its model in the run's Settings.
 
 Source: `src/model-routing/`. UI: Settings -> Model Routing
 ([settings.md](../../../autobyteus-web/docs/settings.md#settings-model-routing)).
@@ -14,11 +22,10 @@ Delegation side: [collaboration_model.md](../design/collaboration_model.md) (CM-
 
 | Key | Meaning |
 | --- | --- |
-| `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The switch (`true`/`false`; off by default). |
+| `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The one switch (`true`/`false`; off by default): both situations above. |
 | `AUTOBYTEUS_MODEL_ROUTER_RUNTIME` | The runtime the Model Router agent runs on. |
 | `AUTOBYTEUS_MODEL_ROUTER_MODEL` | The model it runs on. |
 | `AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG` | Its model settings (`llmConfig`, e.g. the thinking level) as one JSON object; empty means none (autobyteus-313). |
-| `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED` | "Switch runtime when a usage limit is reached" (`true`/`false`; on by default; autobyteus-646). Independent of the switch above; see [Runtime switch on a usage limit](#runtime-switch-on-a-usage-limit). |
 
 The last three are the router's launch configuration, the same fields as any
 agent's: runtime, model and model settings. `model-routing-settings.ts` reads
@@ -31,6 +38,14 @@ with the check's message, then writes the three keys together with the settings
 as the check normalized them. Settings written before the model-settings key
 existed read as "no settings", with no migration.
 
+`readModelRoutingEnabled` is the only reader of the switch, at each use: by
+`ModelRouter.openDelegation` once per delegation (its result, null while off, is
+the delegation's one reading), and by the usage-limit detector and switch
+listener at each event. autobyteus-646's separate
+`AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED` was removed in autobyteus-675 with no
+migration: a stored value stays in `.env`, read by nothing, and Server Settings
+lists it as a custom setting the user may delete.
+
 ## Which launch an agent of a copy gets
 
 `CollaboratorLaunchResolver` decides the layer order for each agent of a new
@@ -40,7 +55,7 @@ copy; the router never does:
 2. the team's default, when it can run now;
 3. the Model Router, when Model Routing is on and the router is active;
 4. this agent's history (origin `agent_history`, autobyteus-646 R-2/R-8), only
-   when one of its layers was skipped as **exhausted** and the router did not
+   while Model Routing is on, when one of its layers was skipped as **exhausted** and the router did not
    choose: its most-used usable runtime of the last 30 days, with the model it
    last used there (`FallbackChooser.fallbackLaunch`);
 5. the delegator's launch (inherited), on this node only;
@@ -56,7 +71,9 @@ node read its runtimes (`AvailableAgentRuntimesService.readWithSignIn()`). A
 skipped default becomes a launch note ("opus is blocked until …").
 
 Exhaustion (autobyteus-646 C-3) is checked for every layer's launch, the
-inherited one included, whether or not Model Routing is on: a model a recent
+inherited one included, only while Model Routing is on (autobyteus-675: the
+resolver passes the exhaustion port to the check only with the delegation's
+routing; off, an exhausted default starts as before 646): a model a recent
 `usage_limit_reached` event lists, until its reset (or one hour), is skipped with
 the persisted reason `blocked` and the detail "<model> is exhausted until
 <time>". A skip for any other reason keeps the order above without the history
@@ -122,8 +139,10 @@ history launch reads "(chosen from its history)".
 ## Runtime switch on a usage limit
 
 autobyteus-646: when a run's turn fails on a usage limit, the run continues on
-another runtime. The detection and the event are the run event hub's
-([run_events.md](run_events.md)); this module owns the choice and the records.
+another runtime, only while Model Routing is on (autobyteus-675). The detection
+and the event are the run event hub's ([run_events.md](run_events.md)); this
+module owns the choice and the records. Off, the detector publishes nothing, so
+nothing is remembered or switched.
 
 - **`FallbackChooser`** (`services/fallback-chooser.ts`). The candidates are the
   runtimes and models usable now: in the node's report (installed, signed in),
@@ -143,9 +162,12 @@ another runtime. The detection and the event are the run event hub's
   switches and `knowledge.md`. The router answers with
   `submit_runtime_switch(requestId, runtime, model, reason)`, which
   `ModelRoutingSessions.submitSwitch` checks against the usable list. The
-  built-in router template does not list the tool or describe switch requests
-  until the founder approves its text (R-6). Until then the router's turn ends
-  without a decision and history decides.
+  router's template lists the tool and has a "Switch requests" section
+  (autobyteus-675): choose from the request's usable list without calling
+  `list_available_agent_runtimes`, prefer `knowledge.md`, then this agent's
+  earlier runtimes and successful switches, answer in one turn. Without a valid
+  answer within the budget, history decides and the record keeps the router's
+  failure (for example "no valid answer within 40 seconds").
 - **Switch records** (`stores/switch-record-log.ts`, C-2):
   `<appData>/model-routing/switches_active.jsonl`, sealed at 4 MB, one line per
   handled event: `at`, `agentRunId`, `agentDefinitionId`, `from`, `to` (null
@@ -161,9 +183,8 @@ another runtime. The detection and the event are the run event hub's
 
 ## Tools of the router's run
 
-The router's tools are its template list (runtimes, `submit_launch_choices`
-(`submit_runtime_switch` is registered and served, but not listed until R-6),
-`search_web`, `read_url`, `read_file`, `write_file`, `edit_file`), with no
+The router's tools are its template list (runtimes, `submit_launch_choices`,
+`submit_runtime_switch`, `search_web`, `read_url`, `read_file`, `write_file`, `edit_file`), with no
 collaboration tools (it is system-owned), plus the tools its runtime brings.
 It runs like any auto-approved agent on that runtime, with no router-specific
 sandbox (SR-018, the user's decision); its instructions keep its files in its
@@ -204,8 +225,7 @@ fit B's 40 s routing; other peer calls keep 20 s.
 
 - Queries: `modelRoutingStatus`, `modelRoutingDecisions(limit, before, source:
   ROUTER | NOT_ROUTER)`, `modelRoutingStatistics(period: DAYS_7 | DAYS_30 | ALL)`.
-- Mutations: `setModelRoutingEnabled(enabled)`, `setUsageLimitSwitchEnabled(enabled)`
-  (autobyteus-646; the status carries `usageLimitSwitchEnabled`), `setModelRouterLaunch(runtimeKind,
+- Mutations: `setModelRoutingEnabled(enabled)` (the one switch), `setModelRouterLaunch(runtimeKind,
   llmModelIdentifier, llmConfig: JSON)` (refused with the launch check's message;
   answers the status, whose `routerLaunch` carries `llmConfig`),
   `openModelRouterAgent` (the run ID).
@@ -225,6 +245,9 @@ submit tool and records; autobyteus-646: `fallback-chooser`, `runtime-switch-req
 and the remote collaboration tests for `task`, `launches` and `modelRouting`.
 E2E: `tests/e2e/model-routing/model-routing-delegation.e2e.test.ts` (MR-01…09, scripted AGY CLI with
 `RUN_AGY_FAILURE_E2E=1`), RC-39…41 in `tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts`, and
-LR-3 in the gated live test `tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts`
+the usage-limit built-server E2E `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (UL-03: the
+router answers a switch request; UL-14: it does not answer in 40 s; UL-07 and UL-13: Model Routing off; UL-15: a stored
+`AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED` is read by nothing; UL-16, gated with `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and
+the test vault: a live router answers from its "Switch requests" text), LR-3 in the gated live test `tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts`
 (`RUN_ROUTED_DELEGATION_E2E=1` with the runtimes' `RUN_*_E2E` flags). Web: the browser probe
 `autobyteus-web/tests/e2e/model-routing-decisions-probe.mjs` (`pnpm test:e2e:model-routing-decisions`).

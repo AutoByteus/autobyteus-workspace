@@ -1,0 +1,17 @@
+# IMP-11
+# Command: pnpm -C autobyteus-server-ts typecheck && pnpm -C autobyteus-server-ts build && pnpm -C autobyteus-web codegen:check
+# Commit: 605ea0d6c9 (rebased onto origin/personal 1131b41003, autobyteus-677)
+# Environment: macOS 26.5.2, node v22.23.1, pnpm 10.28.2
+# Date: 2026-11-30T23:33:25Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.2s
+[typecheck] server tests (tsconfig.tests.json): 971 errors, exit 2, 31.2s
+[typecheck] production errors: 0; test-file errors: 971 in 298 files (baseline 971 in 298 files)
+[typecheck] PASS
+typecheck exit=0
+build exit=0
+Built-in agents bootstrap smoke check passed.
+[SUCCESS] Generate to <tmp>/graphql.ts
+[SUCCESS] Generate outputs
+autobyteus-web/generated/graphql.ts is current.
+codegen:check exit=0

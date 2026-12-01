@@ -1,0 +1,14 @@
+# API-06 part 1: demo operation coverage on the source
+# Commit: e788e74172. Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts
+# Look for: "Tests  8 passed (8)"
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 164ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+# API-06 part 2: the demo build, in the API-07 fresh clone of b95d82451a
+# Command (clone root): env -i PATH HOME=<temp> TMPDIR USER autobyteus-ios/scripts/prepare-demo-web.sh --build
+# Look for: "The demo answers all 266 compiled operations (handled or listed as unreachable)."
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 266 compiled operations (handled or listed as unreachable).
+Demo web assets written to /private/tmp/api675/fresh/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /private/tmp/api675/fresh/autobyteus-ios/DemoWeb ( 12M).

@@ -22,10 +22,10 @@ const fakeRun = (runId: string, runtimeKind: string, llmModelIdentifier: string)
 const entry = (models: Array<{ id: string; blocked?: { until: string | null; by: string } }>) => ({ runtime: "x", name: "x", limits: [], models: models.map((model) => ({ name: model.id, ...model })) });
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-const detector = (input: { held?: boolean; read?: unknown } = {}) => {
+const detector = (input: { held?: boolean; read?: unknown; modelRouting?: () => boolean } = {}) => {
   const publish = vi.fn(async (_event: unknown) => undefined);
   const readRuntime = vi.fn(async () => input.read === undefined ? null : input.read);
-  const created = new UsageLimitDetector({ publish, roots: { placeOf: () => (input.held === false ? null : { root: {}, place: "host" }) as never },
+  const created = new UsageLimitDetector({ publish, enabled: input.modelRouting ?? (() => true), roots: { placeOf: () => (input.held === false ? null : { root: {}, place: "host" }) as never },
     runtimes: { readRuntime } as never, now: () => new Date("2026-11-25T06:42:41.500Z") });
   return { created, publish, readRuntime };
 };
@@ -114,5 +114,21 @@ describe("UsageLimitDetector", () => {
     await vi.waitFor(() => expect(publish).toHaveBeenCalledOnce());
     await flush();
     expect(publish).toHaveBeenCalledOnce();
+  });
+
+  it("autobyteus-675 W1: with Model Routing off a usage limit publishes nothing and is not remembered; on again, the next one publishes", async () => {
+    let on = false;
+    const { created, publish, readRuntime } = detector({ read: entry([{ id: "opus" }]), modelRouting: () => on });
+    const claude = fakeRun("pm-1", "claude_agent_sdk", "opus");
+    created.runPublished(claude.run, "new");
+    claude.emit({ code: "RUNTIME_ERROR", error_effect: "terminal", turn_id: "turn-1", error_kind: "usage_limit" });
+    claude.emit({ turn_id: "turn-1", error_kind: "usage_limit" }, AgentRunEventType.ERROR_CLASSIFIED);
+    await flush();
+    expect(readRuntime).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
+    on = true;
+    claude.emit({ code: "RUNTIME_ERROR", error_effect: "terminal", turn_id: "turn-2", error_kind: "usage_limit" });
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledOnce());
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({ kind: "usage_limit_reached", agentRunId: "pm-1" }));
   });
 });

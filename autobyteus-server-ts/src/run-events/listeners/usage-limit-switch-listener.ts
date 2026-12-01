@@ -63,7 +63,7 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
 };
 
 /**
- * The switch policy (autobyteus-646 DS-003, REQ-004..008): on `usage_limit_reached`, when the setting is on, it chooses
+ * The switch policy (autobyteus-646 DS-003, REQ-004..008): on `usage_limit_reached`, while Model Routing is on, it chooses
  * where the run's agent continues (the router, then history), has the agent's root switch it (a quiet stop, the pending
  * switch with its cause, the continue message as a system input that shows no row), and records the outcome (C-2). With
  * nothing usable it shows one Error notice. Whether the run is already switched is the root's to say, from the run's own
@@ -72,7 +72,7 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
  */
 export class UsageLimitSwitchListener {
   constructor(private readonly dependencies: Readonly<{
-    /** `AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED`, read at each event. */
+    /** The one Model Routing switch (`readModelRoutingEnabled`, autobyteus-675), read at each event. */
     enabled(): boolean;
     describeRun(agentRunId: string): Promise<SwitchSubject | null>;
     chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null; why: UsageLimitReachedData }>): Promise<SwitchChoice> }>;
@@ -89,7 +89,7 @@ export class UsageLimitSwitchListener {
   async handle(event: RunEvent<"usage_limit_reached">): Promise<void> {
     const agentRunId = event.agentRunId;
     if (!this.dependencies.enabled()) {
-      console.info(`Usage limit switch: off; agent run '${agentRunId}' stays in Error.`);
+      console.info(`Usage limit switch: Model Routing is off; agent run '${agentRunId}' stays in Error.`);
       return;
     }
     await this.switchRun(event);

@@ -1,0 +1,18 @@
+# grok: sign-in and plan usage (no model turn), 2026-12-01T00:57:19Z
+Error: `grok usage` can't show your plan's usage here yet. Run /usage inside grok instead.
+exit=1
+## grok models
+You are not authenticated.
+
+Default model: grok-4.7
+
+Available models:
+  * grok-4.7 (default)
+# grok: sign-in check (no model turn), second call 2026-12-01T00:57:32Z; the first call at 00:57:19Z printed 'You are not authenticated.' and its auth refresh watcher refreshed the OIDC token at 00:57:20Z (auth.json: oidc, expires 6 h later, refresh token present; no values recorded)
+You are logged in with grok.com.
+
+Default model: grok-4.7
+
+Available models:
+  * grok-4.7 (default)
+exit=0

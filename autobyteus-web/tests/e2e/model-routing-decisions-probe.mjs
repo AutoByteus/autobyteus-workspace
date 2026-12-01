@@ -214,18 +214,13 @@ try {
     assert(nativeSelects === 0, `no native select on Configuration (${nativeSelects})`);
     assert(evidence.observations.setup.switchChecked === 'true', `switch: ${evidence.observations.setup.switchChecked}`);
     assert(!(await page.locator(tid('model-routing-decisions-inactive-note')).count()), 'no inactive note');
-    // autobyteus-646 C-6: "Switch runtime when a usage limit is reached", on by default, saved by its own mutation.
-    const usageLimit = page.locator(tid('model-routing-usage-limit-switch'));
-    const usageLimitRow = (await textOf(tid('model-routing-usage-limit-switch-row'))).replace(/\s+/g, ' ').trim();
-    const initially = await usageLimit.getAttribute('aria-checked');
-    await usageLimit.click();
-    await waitFor('usage-limit switch off', async () => (await usageLimit.getAttribute('aria-checked')) === 'false', 15000);
-    const savedOff = (await gql(alpha, '{modelRoutingStatus}')).modelRoutingStatus.usageLimitSwitchEnabled;
-    await usageLimit.click();
-    await waitFor('usage-limit switch on', async () => (await usageLimit.getAttribute('aria-checked')) === 'true', 15000);
-    evidence.observations.usageLimitSwitch = { row: usageLimitRow, initially, savedOff };
-    assert(usageLimitRow.startsWith('Switch runtime when a usage limit is reached'), `usage-limit switch row: ${usageLimitRow}`);
-    assert(initially === 'true' && savedOff === false, `usage-limit switch: ${JSON.stringify(evidence.observations.usageLimitSwitch)}`);
+    // autobyteus-675: Model Routing is the one switch; the usage-limit switch is gone from the page and the status.
+    const switches = await page.locator(`${tid('settings-model-routing-panel')} [role="switch"]`).count();
+    const statusNow = (await gql(alpha, '{modelRoutingStatus}')).modelRoutingStatus;
+    evidence.observations.oneSwitch = { switches, usageLimitRow: await page.locator(tid('model-routing-usage-limit-switch-row')).count(),
+      statusKeys: Object.keys(statusNow) };
+    assert(switches === 1 && evidence.observations.oneSwitch.usageLimitRow === 0, `one switch: ${JSON.stringify(evidence.observations.oneSwitch)}`);
+    assert(!('usageLimitSwitchEnabled' in statusNow), `status without usageLimitSwitchEnabled: ${Object.keys(statusNow).join(', ')}`);
     await shot('MRD-01-setup');
   });
 

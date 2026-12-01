@@ -1,0 +1,23 @@
+# IMP-13 (usage-limit-switch-built-server)
+# Command (in autobyteus-server-ts): env -i PATH HOME=<temp> TMPDIR USER RUN_USAGE_LIMIT_SWITCH_E2E=1 pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --reporter=verbose
+# Commit: 605ea0d6c9 (rebased onto 1131b41003; built)
+# Environment: macOS 26.5.2, node v22.23.1; scripted runtimes, no credentials
+# Date: 2026-11-30T23:40:14Z
+
+  ✓ UL-01 first-turn switch with Model Routing on, no router set: one event for three errors, the history runtime, the marker and continue notice rows, the hand-over in the continue turn, C-2 2736ms
+  ✓ UL-02 mid-work switch: an answered Codex turn, then the limit; the new runtime receives the earlier work 2031ms
+  ✓ UL-04 a Team member is switched while the Team runs, and after a graceful restart it answers on AutoByteus 5682ms
+  ✓ UL-05 nothing usable (R-17, R-18): the run stays on Codex with one Error notice that points to Settings; C-2 no_fallback 725ms
+  ✓ UL-09 the agent has no history but AutoByteus is usable (R-17, R-19): it switches by the node fallback, recorded as chosen by the node 982ms
+  ✓ UL-06 delegation: a default on the exhausted Codex model is skipped; the agent starts from its history with the note 1898ms
+  ✓ UL-07 Model Routing off (W1): no event, nothing switched or recorded; the run stays on Codex in Error with the runtime's message 4270ms
+  ✓ UL-08 Antigravity (no usage-limit signal): the ERROR at once, ERROR_CLASSIFIED after its limits read; exactly one error row, then the switch rows 2304ms
+  ✓ UL-11 delegation by the node fallback: the inherited launch is exhausted, the default is exhausted and there is no history; the copy starts on the node fallback, noted and recorded 1262ms
+  ✓ UL-12 a Team member is switched by the node fallback (no history); the Team tree holds its new launch 1029ms
+  ✓ UL-10 not quiet: the person's second message is still running on Codex when the switch arrives; the switch waits for that turn's end, then switches once and hands both messages over 5973ms
+  ✓ UL-13 Model Routing off (W5): a delegation whose default is the Codex model remembered exhausted starts on it, as before 646; its limit leaves it in Error 4463ms
+  ✓ UL-03 the router answers (W2): the Model Router agent gets the switch request and answers with submit_runtime_switch; the switch is the router's 2321ms
+  ✓ UL-14 the router does not answer in time (W3): its turn is held past 40 s; history decides, with the router's failure 47648ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+exit=0

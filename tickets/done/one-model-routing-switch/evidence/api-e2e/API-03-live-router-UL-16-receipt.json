@@ -1,0 +1,104 @@
+{
+  "UL-16": {
+    "routerModel": "haiku",
+    "routerRunId": "model_router_028e175a559e46bea6c9df100d686619",
+    "runId": "writer_8a62ac_863edc8de40d42ba9b8177bef5d5b614",
+    "records": [
+      {
+        "at": "2026-11-30T23:59:20.977Z",
+        "agentRunId": "writer_8a62ac_863edc8de40d42ba9b8177bef5d5b614",
+        "agentDefinitionId": "writer-8a62ac",
+        "from": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-e2e"
+        },
+        "routerFailure": null,
+        "to": {
+          "runtimeKind": "claude_agent_sdk",
+          "llmModelIdentifier": "sonnet"
+        },
+        "chosenBy": "model_router",
+        "reason": "The writer's codex_app_server run hit its usage limit, and Claude Sonnet is a capable writing model on a different, available runtime that avoids the exhausted one.",
+        "outcome": "switched"
+      }
+    ],
+    "eventAt": "2026-11-30T23:59:10.343Z",
+    "request": "Switch request sw_79a0a938. An agent's runtime cannot continue and it needs another runtime now. Choose one runtime and model from the usable list below and answer with submit_runtime_switch (requestId \"sw_79a0a938\"), with a one-sentence reason.\n\nAgent: writer-8a62ac: writer (usage limit E2E)\nWhy: its usage limit was reached on codex_app_server / gpt-e2e; it resets 2026-12-01 02:59 UTC.\nUsable now:\n- claude_agent_sdk: opus, claude-fable-5-2[1m], sonnet, haiku\n- antigravity_cli: gemini-3.8-flash-low\n- deepseek_harness: deepseek-v4-flash, deepseek-flash, deepseek-v4-pro\n- autobyteus: claude-fable-5, claude-fable-5-1, claude-haiku-5-5, claude-opus-5, claude-opus-5-5, claude-sonnet-5, claude-sonnet-5-5, deepseek-v4-flash, deepseek-v4-pro, gemini-3.1-pro-preview, gemini-3.8-flash, glm-5.3, grok-4.7, usage-limit-fixture:lmstudio@127.0.0.1:50666, gpt-5.4, gpt-5.4-mini, gpt-5.5, gpt-5.6-luna, gpt-5.6-sol, gpt-5.6-terra, gpt-6-astra, gpt-6-luna, gpt-6-sol, gpt-6.1-terra\nThis agent's launches in the last 30 days: codex_app_server / gpt-e2e (1 run, last 2026-11-30); autobyteus / usage-limit-fixture:lmstudio@127.0.0.1:50666 (1 run, last 2026-11-30).\nIt has no earlier switches.\n\nYour knowledge.md is empty.",
+    "routerConversation": [
+      {
+        "kind": "system_task_notification",
+        "role": null,
+        "senderId": "system.model_router",
+        "content": "Switch request sw_79a0a938. An agent's runtime cannot continue and it needs another runtime now. Choose one runtime and model from the usable list below and answer with submit_runtime_switch (requestId \"sw_79a0a938\"), with a one-sentence reason.\n\nAgent: writer-8a62ac: writer (usage limit E2E)\nWhy: its usage limit was reached on codex_app_server / gpt-e2e; it resets 2026-12-01 02:59 UTC.\nUsable now:\n- claude_agent_sdk: opus, claude-fable-5-2[1m], sonnet, haiku\n- antigravity_cli: gemini-3.8-flash-low\n- deepseek_harness: deepseek-v4-flash, deepseek-flash, deepseek-v4-pro\n- autobyteus: claude-fable-5, claude-fable-5-1, claude-haiku-5-5, claude-opus-5, claude-opus-5-5, claude-sonnet-5, claude-sonnet-5-5, deepseek-v4-flash, deepseek-v4-pro, gemini-3.1-pro-preview, gemini-3.8-flash, glm-5.3, grok-4.7, usage-limit-fixture:lmstudio@127.0.0.1:50666, gpt-5.4, gpt-5.4-mini, gpt-5.5, gpt-5.6-luna, gpt-5.6-sol, gpt-5.6-terra, gpt-6-astra, gpt-6-luna, gpt-6-sol, gpt-6.1-terra\nThis agent's launches in the last 30 days: codex_app_server / gpt-e2e (1 run, last 2026-11-30); autobyteus / usage-limit-fixture:lmstudio@127.0.0.1:50666 (1 run, last 2026-11-30).\nIt has no earlier switches.\n\nYour knowledge.md is empty.",
+        "messageId": "5aef46b3-1577-4ac7-bd2e-065a00cedee7",
+        "ts": 1796083155.32
+      },
+      {
+        "kind": "tool_call",
+        "invocationId": "toolu_01Q9QrnfE934LrkkrMkYv6fa",
+        "role": null,
+        "turnId": "model_router_028e175a559e46bea6c9df100d686619:turn:713f8b21-b242-4271-9ac1-55c2a9444991",
+        "content": "",
+        "toolName": "submit_runtime_switch",
+        "toolArgs": {
+          "requestId": "sw_79a0a938",
+          "runtime": "claude_agent_sdk",
+          "model": "sonnet",
+          "reason": "The writer's codex_app_server run hit its usage limit, and Claude Sonnet is a capable writing model on a different, available runtime that avoids the exhausted one."
+        },
+        "toolResult": [
+          {
+            "type": "text",
+            "text": "Accepted: switch request sw_79a0a938 continues on claude_agent_sdk \u00b7 sonnet."
+          }
+        ],
+        "toolError": null,
+        "toolStatus": "success",
+        "media": null,
+        "ts": 1796083159.459
+      },
+      {
+        "kind": "message",
+        "role": "assistant",
+        "turnId": "model_router_028e175a559e46bea6c9df100d686619:turn:713f8b21-b242-4271-9ac1-55c2a9444991",
+        "content": "The switch request sw_79a0a938 is answered: writer-8a62ac now continues on claude_agent_sdk with the sonnet model. The codex_app_server run hit its usage limit, and Sonnet is a capable writing model on a runtime that is still available.\n\nI did not update `knowledge.md`. This is the agent's first switch and it doesn't yet show a lasting lesson about a runtime or model.",
+        "media": null,
+        "ts": 1796083160.736
+      }
+    ]
+  },
+  "events": [
+    {
+      "at": "2026-11-30T23:59:10.343Z",
+      "kind": "usage_limit_reached",
+      "agentRunId": "writer_8a62ac_863edc8de40d42ba9b8177bef5d5b614",
+      "data": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e",
+        "blockedModels": [
+          "gpt-e2e"
+        ],
+        "resetAt": "2026-12-01T02:59:00.000Z"
+      }
+    }
+  ],
+  "switches": [
+    {
+      "at": "2026-11-30T23:59:20.977Z",
+      "agentRunId": "writer_8a62ac_863edc8de40d42ba9b8177bef5d5b614",
+      "agentDefinitionId": "writer-8a62ac",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet"
+      },
+      "chosenBy": "model_router",
+      "reason": "The writer's codex_app_server run hit its usage limit, and Claude Sonnet is a capable writing model on a different, available runtime that avoids the exhausted one.",
+      "outcome": "switched"
+    }
+  ]
+}

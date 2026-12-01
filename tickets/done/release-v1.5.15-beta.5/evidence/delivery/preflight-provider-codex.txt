@@ -1,0 +1,10 @@
+# codex: one tiny turn on gpt-5.6-luna (the smoke's model in beta.4), 2026-12-01T00:57:07Z, from /tmp
+warning: `[features].multi_agent` is deprecated. It still controls the V1 fallback. `[agents].enabled = false` disables subagent tools even when the model selects a subagent version, unless `[features
+warning: Codex is ignoring 1 unrecognized configuration setting. Check for typos or deprecated settings.
+  user (/Users/normy/.codex/config.toml): `features.voice_transcription` is ignored.
+codex
+OK
+tokens used
+3.392
+OK
+exit=0

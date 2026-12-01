@@ -1,0 +1,15 @@
+# iOS job's bundled-demo gate reproduced locally: build the workspace packages autobyteus-web links to, then 'pnpm --dir autobyteus-web build:mobile-web --demo' (fails unless the demo answers every compiled operation); 2026-12-01T01:01:49Z; at 8f293d0440; env -i allowlist
+deps build exit=0
+[nitro]   ├─ /projects/new (46ms)
+[nitro] ℹ Prerendered 21 routes in 0.85 seconds
+[nitro] ✔ Generated public dist/public
+[nitro] ✔ You can preview this build using npx serve dist/public
+│
+▲  HTML content not prerendered because ssr: false was set.
+│
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 266 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/release-v1.5.15-beta.5/autobyteus-web/dist-mobile-demo/public
+# end 2026-12-01T01:02:20Z

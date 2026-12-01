@@ -749,7 +749,11 @@ Runtimes) turns Model Routing on or off for the node this window is bound to and
 shows what its Model Router chose (server side:
 [Model Routing](../../autobyteus-server-ts/docs/modules/model_routing.md)).
 
-- **Header.** The switch (`setModelRoutingEnabled`) and a status strip from
+- **Header.** The one switch (`setModelRoutingEnabled`, autobyteus-675), with a
+  description of what on and off mean: on, the Model Router chooses for delegated
+  agents with no usable default and the runtime a run continues on at its usage
+  limit; off, neither (a run at its limit stops with the runtime's message). Then
+  a status strip from
   `modelRoutingStatus`: off; on and active, with the router's runtime and model;
   or on but not usable, with the reason (no launch set, runtime missing or
   signed out, model unknown or blocked) and a link to Configuration. **Talk to the
@@ -770,12 +774,9 @@ shows what its Model Router chose (server side:
   keeps the saved launch. The controls are inert and dimmed while Model Routing
   is off or a save runs. A changed launch starts a new router run (its
   `knowledge.md` stays).
-  Below it, the switch **Switch runtime when a usage limit is reached**
-  (autobyteus-646, `setUsageLimitSwitchEnabled`, the status's
-  `usageLimitSwitchEnabled`, on by default) is usable whether or not Model
-  Routing is on: a run whose runtime reaches its usage limit continues on another
-  usable runtime, chosen by the router when Model Routing is on, otherwise the
-  one the agent used most ([Run Events](../../autobyteus-server-ts/docs/modules/run_events.md)).
+  autobyteus-675 removed autobyteus-646's separate "Switch runtime when a usage
+  limit is reached" switch: switching at a usage limit is on exactly while Model
+  Routing is ([Run Events](../../autobyteus-server-ts/docs/modules/run_events.md)).
   Decisions sources "Agent history" and "Node fallback" mark a delegated launch
   chosen after an exhausted default (autobyteus-646 R-8, R-17).
 - **Names** (autobyteus-313): the page names runtimes and models as the rest of

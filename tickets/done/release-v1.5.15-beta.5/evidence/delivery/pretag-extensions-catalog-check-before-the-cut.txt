@@ -1,0 +1,9 @@
+# Extensions catalog check (before-the-cut) at 2026-12-01T01:04:53Z; source: working tree @ bccd6fa62a; public data only
+catalog release assets: extensions-catalog.json, extensions-catalog.json.sig
+built-in key present and not empty: true
+built-in key equals the repository catalog-public-key.pem: true
+catalog top-level keys: ["extensions"] | ids: ["voice-input"] | lists voice-input: true
+signature file: 88 chars, base64 decodes to 64 bytes
+key type: ed25519 | catalog bytes: 894 | signature verifies with the built-in key: true
+catalog sha256: 3ec9b391de237cc99667d00e735a266baeec21f6eb2a60a9b61dbb0b9df2f96f
+entry: voice-input 1.0.0 sha256 57e0a541be18f3af12b0b18c177dfe98f29b63952dfed5dcef8903670a8caf8d

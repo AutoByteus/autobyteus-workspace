@@ -1,0 +1,68 @@
+# iOS App Store Connect Release run 46550643576 attempt 1: key lines of the run log (job | line)
+Build And Test iOS App	Select Xcode 27 or newer	2026-12-01T01:10:34.0331530Z Selected Xcode app: /Applications/Xcode_27.2.app
+Build And Test iOS App	Select Xcode 27 or newer	2026-12-01T01:10:34.0439540Z Selected iPhoneOS SDK: 27.2
+Build And Test iOS App	Check the app icon against the logo	2026-12-01T01:11:16.6700780Z [ios-icon] all 14 slots match the logo (on #1E3A8A).
+Build And Test iOS App	Build the bundled demo	2026-12-01T01:11:53.7436240Z The demo answers all 266 compiled operations (handled or listed as unreachable).
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:53.8311560Z [36;1m  MARKETING_VERSION="$MARKETING_VERSION" \[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:53.8311890Z [36;1m  CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:53.8315690Z [36;1m  MARKETING_VERSION="$MARKETING_VERSION" \[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:53.8316020Z [36;1m  CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \[0m
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:53.8409630Z   MARKETING_VERSION: 1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:53.8409840Z   CURRENT_PROJECT_VERSION: 367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:56.5507430Z     /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusM
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:56.5513330Z     CURRENT_PROJECT_VERSION = 367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:11:56.5523800Z     MARKETING_VERSION = 1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:14.6572520Z     export CURRENT_PROJECT_VERSION\=367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:14.6699680Z     export MARKETING_VERSION\=1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:23.7662710Z     /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusM
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:23.8081020Z     CURRENT_PROJECT_VERSION = 367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:23.8439110Z     MARKETING_VERSION = 1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:26.6326130Z     export CURRENT_PROJECT_VERSION\=367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:12:26.6562780Z     export MARKETING_VERSION\=1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:54.1330370Z 	 Executed 10 tests, with 0 failures (0 unexpected) in 10.996 (11.844) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:54.1615880Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:55.9265760Z 	 Executed 5 tests, with 0 failures (0 unexpected) in 0.021 (0.024) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:56.2856230Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 0.134 (0.136) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:56.9939260Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.337 (0.338) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:57.8324750Z 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.042 (0.043) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:14:59.8554500Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 3.467 (3.598) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:00.0832790Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:00.5114200Z 	 Executed 9 tests, with 0 failures (0 unexpected) in 0.418 (0.570) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:00.7290890Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.200 (0.243) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:00.8732440Z 	 Executed 5 tests, with 0 failures (0 unexpected) in 0.162 (0.165) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:01.0818060Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.576) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:01.2278570Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 0.111 (0.112) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:01.5067640Z 	 Executed 7 tests, with 0 failures (0 unexpected) in 0.053 (0.056) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.2097240Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 0.097 (0.152) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.6634920Z 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.6641080Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.6649570Z 	 Executed 4 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.6660500Z 	 Executed 3 tests, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.6661790Z 	 Executed 91 tests, with 1 test skipped and 0 failures (0 unexpected) in 16.131 (18.162) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.8604530Z Test Suite 'All tests' passed at 2026-12-01 01:15:00.145.
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:15:02.8605240Z 	 Executed 91 tests, with 1 test skipped and 0 failures (0 unexpected) in 16.131 (18.170) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:16:43.8525230Z     /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild -project /Users/runner/work/autobyteus-workspace/autobyteus-workspace/
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:16:43.9193940Z     CURRENT_PROJECT_VERSION = 367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:16:43.9617400Z     MARKETING_VERSION = 1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:17:13.7098810Z     export CURRENT_PROJECT_VERSION\=367
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:17:13.7488940Z     export MARKETING_VERSION\=1.5.15
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:18:53.3158260Z 	 Executed 2 tests, with 0 failures (0 unexpected) in 75.092 (75.117) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:20:42.1897280Z 	 Executed 6 tests, with 0 failures (0 unexpected) in 109.153 (109.156) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:20:42.3154240Z 	 Executed 8 tests, with 0 failures (0 unexpected) in 184.245 (184.274) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:20:42.4207150Z Test Suite 'Selected tests' passed at 2026-12-01 01:20:42.150.
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:20:42.4973140Z 	 Executed 8 tests, with 0 failures (0 unexpected) in 184.245 (184.275) seconds
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:20:52.1126580Z iOS build number: 367
+Archive And Upload To App Store Connect	Select Xcode 27 or newer	2026-12-01T01:28:30.4281000Z Selected Xcode app: /Applications/Xcode_27.2.app
+Archive And Upload To App Store Connect	Select Xcode 27 or newer	2026-12-01T01:28:30.4343550Z Selected iPhoneOS SDK: 27.2
+Archive And Upload To App Store Connect	Build the bundled demo	2026-12-01T01:30:22.7758890Z The demo answers all 266 compiled operations (handled or listed as unreachable).
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:30:23.7078020Z [36;1m  MARKETING_VERSION="1.5.15" \[0m
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:30:23.7078740Z [36;1m  CURRENT_PROJECT_VERSION="367" \[0m
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:30:28.1852550Z     /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusM
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:30:28.1861760Z     CURRENT_PROJECT_VERSION = 367
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:30:28.1876850Z     MARKETING_VERSION = 1.5.15
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:31:00.2166690Z     export CURRENT_PROJECT_VERSION\=367
+Archive And Upload To App Store Connect	Archive and export signed IPA	2026-12-01T01:31:00.2380750Z     export MARKETING_VERSION\=1.5.15
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-01T01:32:54.0338030Z UPLOAD SUCCEEDED with no errors
+Archive And Upload To App Store Connect	Upload IPA to App Store Connect/TestFlight	2026-12-01T01:32:54.0470850Z Delivery UUID: b111b74e-3b91-44cc-9908-ed0b0305bc08
+ITMS lines in the iOS log: 0
+Build And Test iOS App	Generate, build, and run implementation checks	2026-12-01T01:19:39.2904380Z Test Case '-[AutoByteusMobileUITests.DemoUITests testScanningTheDemoCodeOpensTheDemo]' passed (14.552
