@@ -138,7 +138,21 @@ Revert the merge commit of Part A. It changes one server line, two web files and
 ## Final Status
 
 - Verification complete (from the evidence): `Yes`
-- Repository finalization complete: see the Finalization Record
+- Repository finalization complete: `Yes` (the Part A Finalization Record below)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
 - Applicable safe cleanup complete or not required: `Yes` (the only branch delivery owns is removed after the push)
 - Unresolved blocker: `None`
+
+## Part A Finalization Record
+
+Written after the push, on 2026-12-01.
+
+- Ticket branch: `codex/conversation-order-688` pushed (explicit refspec) at `6b78e20574`, the delivery commit on top of the merged base `eeaab8671b`. Its first push, after the Secret Gate: `secret gate: scanning 27 commit(s) in origin/personal..HEAD`, `PASS (no secrets found)`.
+- Target before the merge: `origin/personal` @ `a337db18e7`; unchanged at the re-fetch before the push (`Target advanced after verification: No`), so no re-integration was needed and nothing re-ran.
+- Merge into the target: `--no-ff` of `6b78e20574` into `finalize/conversation-order-688-part-a` (created from `origin/personal`, in its own worktree): `4b36098b6c`. The merged tree equals the verified ticket tip (`git diff 6b78e20574 HEAD` empty). `handOverReadingMemberLoad.spec.ts` is now tracked on `personal` (AC-A4).
+- Secret Gate on the merged state: `scanning 28 commit(s) in origin/personal..HEAD`, `PASS (no secrets found)`.
+- Push: `git push origin HEAD:personal` → `a337db18e7..4b36098b6c`; `origin/personal` @ `4b36098b6c` after the fetch.
+- Ticket folder: stays at `tickets/in-progress/conversation-order-688/` (Part B remains). No move to `tickets/done/`.
+- Release: none. After this merge nothing else of this ticket goes into `personal` until the PM says the release is out (the Solution Designer's instruction relaying the PM).
+- The user's checkout of `personal`, and the cleanup of delivery's own finalize worktree and branch: in the terminal message to the Solution Designer.
+- Part B continues in `/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688` on `codex/conversation-order-688`, which has to merge `origin/personal` (`4b36098b6c`) before its next delivery.
