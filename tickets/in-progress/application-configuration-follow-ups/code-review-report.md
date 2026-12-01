@@ -12,17 +12,17 @@
 - Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-001 Pass; notes N-1, N-2, N-3, MP-001, the `srcdoc` suggestion)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-001
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-001)
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-002; checks IMP-12…IMP-14)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: Implementation Engineer, IR-001, review HEAD `1abcb8da10` (code `cd18cbb897`, `ec280a20fb`), base `origin/personal` @ `a337db18e7`
-- Prior Review Round Reviewed: None
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `git diff ec280a20fb 8bc8a19c1f` touches 9 files. In source: `autobyteus-web/electron/rendererConsoleDiagnostics.ts` and `electron/application/electronApplication.ts` (CR-001); `autobyteus-application-sdk-contracts/src/{application-page,index}.ts`, `server src/api/rest/application-pages.ts` and `ApplicationSurface.vue` (CR-002). The rest are specs. `7e01e2f749` adds documents, evidence and the NA-8 doc line. Nothing reaches the admission rule, the token hook, the routes, the handshake or any other data-flow spine; the descriptor's shape is unchanged (one type moved). Round-1 evidence for every other check carries forward.
+- Trigger: Implementation Engineer, IR-002 Local Fix for CRR-001, code `8bc8a19c1f`, HEAD `7e01e2f749`, base `origin/personal` @ `a337db18e7`
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
 - Coverage Investigation / Execution Coverage Report / API/E2E Revision Record: N/A (implementation review)
 - Delivery Revision Record: N/A
 - Failing Scenario IDs / Commands / Evidence: N/A
@@ -41,6 +41,7 @@
 - Also read, because the production path reaches them: `node-access-gate.ts`, `node-route-permissions.ts`, `request-refusal.ts`, `logging/http-access-log-policy.ts`, `utils/application/applicationRestClient.ts`, the frontend SDK's `studio-iframe-bootstrap-provider.ts`, `stores/applicationHostStore.ts` (launch IDs), `electron/rendererConsoleDiagnostics.ts`, `electron/application/electronApplication.ts`, `electron/nodeAccess/nodeCredentialAttacher.ts`, Electron 42's `console-message` typings, `applications/brief-studio/frontend-src/brief-studio-runtime.js`.
 - Tests read proportionately: `tests/unit/api/rest/application-pages.test.ts` (in full), `application-page-origin.test.ts`, the redaction case, web spec names, the page-path helpers of the integration and E2E suites.
 - Run by the reviewer: `pnpm exec vitest run tests/architecture --testTimeout=180000` on HEAD → `Test Files 14 passed (14)`, `Tests 73 passed (73)`. This includes `web-generated-graphql-current.test.ts` (the hand-edited `generated/graphql.ts` equals the codegen output for the current schema; the handoff's "codegen:check not run" is now covered) and `node-access-boundaries.test.ts`.
+- Round 2: read the whole code delta above and the three new spec cases. `git diff --name-only a337db18e7..HEAD | grep /dist/` is empty. I accepted IMP-12…IMP-14 (typechecks at baseline, contracts tests 11/11, redaction spec 6/6, `test:electron` 63 files / 535 tests; two real-Electron suites cannot start as root, unrelated) without rerunning; their code has not changed since.
 - Explicit exclusions: the Electron desktop proof (AC-001…AC-007 with the maintained apps as built), the AC-006 devkit run and the whole `test:integration` suite. These are API/E2E's, as the handoff lists. I accepted the handoff's IMP-01…IMP-11 results without rerunning them; the code they exercise has not changed since.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
@@ -90,9 +91,9 @@
 | Implementation matches approved behavior-defining supplemental artifacts | Pass | Sandbox flags `allow-scripts allow-forms allow-modals` and `allow="clipboard-write"` match SD-02 and REQ-001 (SR-002) | — |
 | Data-flow spine inventory clarity and preservation under shared principles | Pass | DS-001…DS-004 traced in code (Behavior table); DS-002 order: CORS → origin hook → gate → token hook → handler → gateway | — |
 | Ownership boundary preservation and clarity | Pass | `ApplicationPageTokens` owns the secret and the derivation; tokens are built only in the descriptor route and checked only in the hook. The security rule never sees tokens (N-1) | — |
-| Off-spine concern clarity | Fail | URL redaction (`redact-sensitive-url.ts`) covers server logs. The design's "Host logging" concern is met for Studio's own lines, but the desktop log still receives the token through `source=` (C-01) | CR-001 |
+| Off-spine concern clarity | Pass | Round 2: server logs redact through `redact-sensitive-url.ts`. Desktop: `rendererConsoleDiagnostics.ts` redacts every persisted console line (message and `source=`) and the new `attachRendererLoadFailureDiagnostics` redacts `validatedURL` and `startUrl`, with the same `/application-pages/<id>/[REDACTED]` rule. Both desktop log sites now live in one file | — |
 | Existing capability/subsystem reuse check | Pass | Existing handlers re-registered under the page base; one `sendApplicationUiAsset` for both asset routes; admission inside `node-access-plugin`; redaction extended | — |
-| Reusable owned structures check | Fail | The descriptor wire type is copied in server and web instead of the established shared-contract owner (C-02) | CR-002 |
+| Reusable owned structures check | Pass | Round 2: `ApplicationPageDescriptor` is defined once in `autobyteus-application-sdk-contracts/src/application-page.ts`. The route `satisfies` it (`application-pages.ts` l.2, l.57) and `ApplicationSurface.vue` imports it (l.93); `grep` finds no other definition | — |
 | Shared-structure/data-model tightness check | Pass | `ApplicationAssetRestContract` adds one method with a clear null meaning; the transport shape is unchanged; `entryHtmlAssetPath` removed everywhere | — |
 | Repeated coordination ownership check | Pass | One `isOriginAllowed` for hook and CORS; one token hook factory for REST and WS | — |
 | Empty indirection check | Pass | No new interface, port or wrapper. `ApplicationPageTokens` owns state. `sendApplicationUiAsset` replaces an inline handler body used twice | — |
@@ -104,13 +105,13 @@
 | Flat-vs-over-split layout judgment | Pass | Five small new files, each a real owner | — |
 | Interface/API/query/command/service-method boundary clarity | Pass | `tokenFor(applicationId)` / `verify(applicationId, token)`; `GET /rest/applications/:applicationId/page` → `{ pagePath, entryAssetPath }`; `admitsApplicationPageOrigin({ method, route, path })` with documented route-vs-path rule | — |
 | Naming quality and naming-to-responsibility alignment (Principle 15) | Pass | "application page / page path / page token" added to `GLOSSARY.md` and used the same in code, docs and wire; the token is stated not to be a credential | — |
-| No unjustified duplication of code / repeated structures in changed scope | Fail | C-02 | CR-002 |
+| No unjustified duplication of code / repeated structures in changed scope | Pass | Round 2: C-02 resolved; the desktop redaction rule copies the server's regex because the desktop main process cannot import server code (it adds `\s` because it scans free text) | — |
 | Patch-on-patch complexity control | Pass | Clean move; no layered fixes | — |
 | Dead code removed in the touched files and modules (Principle 7) | Pass | Removed: `iframeLoad` emit, `resolveApplicationAssetOrigin`, the `doesApplicationHostOriginMatch` re-export (the SDK still uses the contracts function, `studio-iframe-bootstrap-provider.ts` l.56), the null-app branch of the transport, `entryHtmlAssetPath` in model, provider, service, GraphQL, query, store | — |
 | Relevant test scenarios and assertions are clear and requirement-aligned | Pass | `application-pages.test.ts` names NAS-18, NAS-47…NAS-50; each `Origin: null` case asserts status, handler not run and the CORS header; WS no-upgrade and gate-code cases; token kept out of refusal logs | — |
 | Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | Real plugin, gate and page routes with stand-in gateways; the `pagePathOf` copies are minor (C-07) | — |
 | No stale, duplicated, or compatibility-only tests are retained in changed scope | Pass | Old-path tests moved to page paths; `application-backends-prefix.test.ts` updated | — |
-| API/E2E readiness for the next workflow stage | Fail | The handoff asks API/E2E to check that "desktop log and server log hold no page token". With CR-001 open, the desktop log holds it for any app that logs with a persisted prefix | CR-001 |
+| API/E2E readiness for the next workflow stage | Pass | Round 2: the desktop-log check in the handoff's coverage hints can now pass; the Electron proof (escalation triggers, AC-001…AC-007) is ready to run | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -118,7 +119,7 @@ Effective non-empty lines, from `git show a337db18e7:<f> | grep -cv '^\s*$'` and
 
 | Source File | Before | After | `>500` Hard-Limit Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `server src/api/rest/application-pages.ts` | 0 | 72 (77) | Pass | Pass | Pass | Pass | — | — |
+| `server src/api/rest/application-pages.ts` | 0 | 68 (round 2; 72 in round 1) | Pass | Pass | Pass | Pass | — | — |
 | `server src/api/websocket/application-pages.ts` | 0 | 38 (39) | Pass | Pass | Pass | Pass | — | — |
 | `server src/api/security/application-page-origin.ts` | 0 | 28 (32) | Pass | Pass | Pass | Pass | — | — |
 | `server src/application-platform/page-access/application-page-tokens.ts` | 0 | 19 (22) | Pass | Pass | Pass | Pass | — | — |
@@ -132,7 +133,10 @@ Effective non-empty lines, from `git show a337db18e7:<f> | grep -cv '^\s*$'` and
 | `server src/application-platform/runtime/{contracts,build-application-platform-runtime}.ts` | 69 / 355 | 73 / 357 | Pass | Pass | Pass | Pass | — | — |
 | `server src/compositions/build-studio-server.ts` | 497 | 497 (503 → 503) | Pass | Pass | Pass | Pass | — | — |
 | `server src/application-bundles/{models,provider,service}.ts`, GraphQL `application.ts` | 77 / 455 / 341 / 108 | 76 / 454 / 340 / 104 | Pass | Pass | Pass | Pass | — | — |
-| `web components/applications/ApplicationSurface.vue` | 295 | 326 (360) | Pass | Pass | Pass | Pass | — | CR-002 touches its local type |
+| `web components/applications/ApplicationSurface.vue` | 295 | 322 | Pass | Pass | Pass | Pass | — | — |
+| `web electron/rendererConsoleDiagnostics.ts` (round 2) | 42 | 70 | Pass | Pass | Pass | Pass | — | — |
+| `web electron/application/electronApplication.ts` (round 2) | 466 | 455 | Pass | Pass | Pass | Pass | — | — |
+| `sdk-contracts src/application-page.ts`, `index.ts` (round 2) | 0 / — | 10 / +1 | Pass | Pass | Pass | Pass | — | — |
 | `web components/applications/ApplicationIframeHost.vue` | 160 | 157 (178) | Pass | Pass | Pass | Pass | — | — |
 | `web utils/application/{applicationLaunchDescriptor,applicationHostTransport,applicationAssetUrl}.ts`, store, query | 74 / 35 / 62 / 284 / 52 | 72 / 30 / 60 / 282 / 51 | Pass | Pass | Pass | Pass | — | — |
 
@@ -155,7 +159,7 @@ None.
 
 - Docs impact: `Yes`
 - Why: a new isolation contract for app authors (REQ-007), the node access model's origin rule, the glossary, and the moved routes.
-- Files or areas likely affected: already updated. For CR-001, the NA-8 row's "Studio logs … never its URL" should also hold for the desktop's persisted app-frame lines. For delivery: the "Application page isolation" section is copied word for word into `docs/custom-application-development.md` and `autobyteus-web/docs/application-bundle-iframe-contract.md`. One home with a link from the other would keep the two from drifting.
+- Files or areas likely affected: already updated; in round 2 the NA-8 row names the desktop log too. For delivery: the "Application page isolation" section is copied word for word into `docs/custom-application-development.md` and `autobyteus-web/docs/application-bundle-iframe-contract.md`. One home with a link from the other would keep the two from drifting.
 
 ## Additional Material Premise Validation (When Required)
 
@@ -169,25 +173,25 @@ No new or reclassified premise: C-01 rests on the change's own contract (CON-NA8
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: 9.33 / 10 (simple average; not the decision rule)
+- Overall score: 9.50 / 10 (simple average; not the decision rule)
 - Pass bar applied: every category ≥ 9.4.
 
 | Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
 | `1` | `Data-Flow Spine Inventory and Clarity` | 9.5 | DS-001…DS-004 are visible in code in the designed order; one admission decision for hook and CORS | — | — |
 | `2` | `Ownership Clarity and Boundary Encapsulation` | 9.5 | Token owner holds the secret; tokens built and checked in one place each; security rule token-free | — | — |
-| `3` | `API / Interface / Query / Command Clarity` | 9.4 | Small, subject-explicit interfaces; descriptor route outside the hook; `getEntryHtmlRelativePath` with a clear null meaning | The descriptor's wire type has no single owner (counted under 5) | — |
+| `3` | `API / Interface / Query / Command Clarity` | 9.5 | Small, subject-explicit interfaces; descriptor route outside the hook; `getEntryHtmlRelativePath` with a clear null meaning; the descriptor type now has one documented owner | — | — |
 | `4` | `Separation of Concerns and File Placement` | 9.4 | One concern per new file; placement follows existing patterns | The WS plugin imports its hook from the REST module (existing precedent, accepted) | — |
-| `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.1 | `entryHtmlAssetPath` removed everywhere; transport shape unchanged | The page descriptor is defined twice, against the established owner of Studio↔node application REST shapes (CR-002) | Define it once in `@autobyteus/application-sdk-contracts` and use it on both sides |
+| `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.5 | `entryHtmlAssetPath` removed everywhere; transport shape unchanged; the descriptor is defined once in sdk-contracts (CR-002 resolved) | The page-token regex exists on the server and in the desktop (separate processes; cannot share code) | — |
 | `6` | `Naming Quality and Local Readability` | 9.5 | Glossary terms used consistently in code, wire and docs; clear comments at each rule | — | — |
-| `7` | `API/E2E Readiness` | 9.2 | Strong unit, integration and probe coverage; architecture tests pass, including codegen currency | API/E2E's log check would find the token in the desktop log (CR-001) | Fix CR-001 before the desktop run |
-| `8` | `Runtime Correctness And Behavioral Fidelity` | 9.0 | Admission, token hook, gate ordering, CSP, handshake and redaction are correct for server logs and Studio's own lines | The desktop log persists the page token from the app frame's `source` (and `validatedURL` on a failed subframe load), against NA-8 as this change updated it (CR-001) | Redact the token in `rendererConsoleDiagnostics.ts` and in the `did-fail-load` log, with a spec |
+| `7` | `API/E2E Readiness` | 9.5 | Strong unit, integration and probe coverage; architecture tests pass, including codegen currency; desktop log redaction specified and tested | The Electron proof itself is API/E2E's | — |
+| `8` | `Runtime Correctness And Behavioral Fidelity` | 9.5 | Admission, token hook, gate ordering, CSP, handshake and redaction are correct; the desktop log no longer receives the token from the app frame's `source`, its messages or a failed frame load (CR-001 resolved) | — | — |
 | `9` | `No Backward-Compatibility / No Legacy Retention` | 9.6 | Clean cut of the old routes and origin compares | — | — |
 | `10` | `Cleanup Completeness` | 9.5 | Dead emit, util and re-export removed; old-path tests and docs moved | — | — |
 
 ## Findings
 
-### CR-001 — The desktop log records the page token from the app frame (Local Fix, implementation)
+### CR-001 — The desktop log records the page token from the app frame (Local Fix, implementation) — Resolved in IR-002, verified in CRR-002
 
 - Contract: NA-8 as this change updated it ("An application page token … is kept out of logs the same way … Studio logs an application page's application and launch IDs, never its URL"). Also the design's off-spine concern "Host logging", whose stated risk is "Token in desktop logs".
 - Scenario: SCN-001, a Supported Normal Scenario. The user opens Brief Studio in desktop Studio.
@@ -202,7 +206,7 @@ No new or reclassified premise: C-01 rests on the change's own contract (CON-NA8
   - Before persisting, redact the token segment of an application page path in `sourceId` and in the `did-fail-load` `validatedURL`. Use the same rule as `redact-sensitive-url.ts` (`/application-pages/<id>/[REDACTED]`), or log only the origin.
   - Add a case to `rendererConsoleDiagnostics.spec.ts` with an application page `sourceId`, and one for the failure log.
 
-### CR-002 — The page descriptor wire type is defined twice (Local Fix, implementation)
+### CR-002 — The page descriptor wire type is defined twice (Local Fix, implementation) — Resolved in IR-002, verified in CRR-002
 
 - Contract: the design's Data Contract "Application page descriptor", and Principle 11 (one owned definition of a shared shape).
 - Observation: the server exports `ApplicationPageDescriptor` in `api/rest/application-pages.ts` l.21-24. Its only use is `satisfies` in the same file. The web declares its own `ApplicationPageDescriptor` in `ApplicationSurface.vue` l.113-116.
@@ -216,11 +220,11 @@ No new or reclassified premise: C-01 rests on the change's own contract (CON-NA8
 
 ## Classification
 
-- `Local Fix` (implementation): CR-001, CR-002. Both are bounded and need no change to requirements or design. CR-001 corrects an implementation gap against a contract the design already states.
+- Round 2: none (Pass). Round 1 was `Local Fix` (implementation) for CR-001 and CR-002; both are resolved.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (rule: "source review identifies an implementation-owned Local Fix … before executable coverage"). After the fix, this review is repeated (Targeted Delta Review), then the work goes to API/E2E.
+- `/api_e2e_engineer` (rule: "implementation review passes and the cumulative package is ready for API, end-to-end, and executable coverage work"); `/implementation_engineer` gets the informational pass note.
 
 ## Residual Risks
 
@@ -230,11 +234,11 @@ No new or reclassified premise: C-01 rests on the change's own contract (CON-NA8
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (CRR-002)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass` (MP-001 Confirmed)
-- Score Summary: 9.33 average; below the 9.4 bar: Shared-Structure 9.1, API/E2E Readiness 9.2, Runtime Correctness 9.0
+- Score Summary: 9.50 average; every category ≥ 9.4 (lowest: Separation of Concerns 9.4)
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: Classification Medium / High confirmed. The isolation core is sound: one admission decision, the token hook with gate-first ordering, CSP on every page response, the opaque-origin handshake, the clean cut and server-log redaction. The two fixes are small.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Classification Medium / High confirmed. The isolation core is sound: one admission decision, the token hook with gate-first ordering, CSP on every page response, the opaque-origin handshake, the clean cut and server-log redaction. Round 2 verified both fixes (CR-001, CR-002) in code and specs.
