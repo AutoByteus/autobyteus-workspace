@@ -1,0 +1,21 @@
+# IMP-05
+# Command: RUN_CODEX_E2E=1 pnpm exec vitest run tests/integration/runtime-management/codex/client --reporter=verbose (AC-006 a-d are ungated; the live cases spawn real codex app-server 0.171.0, initialize and thread/start only, no model turn)
+# Commit: 0ebd45c876
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:23:07Z
+# Each AC-006 case asserts: close() resolves in < 5 s (>= 2 s where only the forced stop can end it), isGone, processGroupsInactive([pgid]), and every recorded pid is gone.
+
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient integration (live transport) > spawns the app-server process and round-trips JSON-RPC requests 444ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient integration (live transport) > emits a clean close event when the spawned process is closed intentionally 160ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (a) ends a process that ignores SIGTERM and stdin EOF with the forced stop 2131ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (b) resolves only when a grandchild that holds stdout and ignores SIGTERM is gone too 2999ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (c) reaches the native child behind a forwarding wrapper whose child ignores SIGTERM 3106ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts > CodexAppServerClient stop against real processes (AC-006) > (d) stops the remembered group after its leader exited on its own while a child in it ignores SIGTERM 2990ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts > CodexAppServerClientManager integration (live transport) > reuses one real app-server client per canonical cwd and round-trips requests 492ms
+✓ tests/integration/runtime-management/codex/client/codex-app-server-client-manager.integration.test.ts > CodexAppServerClientManager integration (live transport) > releases the last acquired client and starts a fresh process on the next acquire 582ms
+↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A02: positive-control
+↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A03: production-default
+↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A04: custom-string
+↓ tests/integration/runtime-management/codex/client/codex-native-multi-agent-disabled.integration.test.ts > Codex native collaboration surface from production launch > A05: custom-json
+Test Files  2 passed | 1 skipped (3)
+Tests  8 passed | 4 skipped (12)

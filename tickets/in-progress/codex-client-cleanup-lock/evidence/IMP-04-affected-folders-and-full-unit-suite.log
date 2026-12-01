@@ -1,0 +1,32 @@
+# IMP-04
+# Command: pnpm exec vitest run tests/unit/runtime-management/codex tests/unit/agent-execution/backends/codex tests/unit/available-agent-runtimes tests/unit/runtime-management/agent-runtimes tests/unit/utils/process-tree.test.ts
+# Commit: 6956d5f114
+# Environment: Linux aarch64 container (Ubuntu 24.04, root), Node v22.23.5, Codex CLI 0.171.0 (execve form)
+# Date: 2026-12-01T08:13:36Z
+
+ Test Files  42 passed (42)
+      Tests  557 passed (557)
+
+## Full server unit suite (pnpm -C autobyteus-server-ts test:unit), started before the last client edit of 6956d5f114
+ ❯ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts (16 tests | 1 failed) 26ms
+     × tells its close listeners of the intentional close when the stdio closes after the exit was proven 6ms
+ ❯ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts (22 tests | 3 failed | 1 skipped) 144ms
+     × re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready 12ms
+     × repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 5ms
+     × allows another repair after a folder is added or removed 7ms
+ ❯ tests/unit/config/app-config.test.ts (39 tests | 1 failed) 157ms
+     × keeps the retired key inert in-session when its persisted file is read-only 12ms
+ ❯ tests/unit/api/rest/user-file-routes.test.ts (24 tests | 1 failed) 271ms
+     × F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 6ms
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 39ms
+     × does not block population: other packages, admission and Teams stay available 21ms
+     × keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 17ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  7 failed | 1120 passed | 5 skipped (1132)
+      Tests  8 failed | 9373 passed | 15 skipped (9396)
+   Duration  1422.05s (transform 42.17s, setup 43.91s, import 837.09s, tests 325.59s, environment 2.41s)
+
+# Causes of the failures (none in code this ticket changed):
+# - codex-app-server-client.test.ts 'tells its close listeners…': the suite started 07:37:32, the client source changed 07:38:01 and the test 07:38:34; vitest used the earlier transform of the source. On 6956d5f114 the file passes (IMP-01, and the affected-folder run above: 557/557).
+# - agent-package-folder-watcher, app-config 'read-only', unreadable-package-root, socratic-* (No such built-in module: node:): this host runs tests as root (chmod-based checks) / Node module resolution; known on this machine, files untouched.
+# - user-file-routes F9 ETag: this overlay filesystem gives two writes in the same kernel tick the same ctime (probe: 1796112144445456007n twice), so the stat-derived ETag can repeat; passed 1 of 3 solo runs. FU-003.
