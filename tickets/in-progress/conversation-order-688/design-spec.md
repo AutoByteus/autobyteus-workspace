@@ -152,6 +152,8 @@ Approved in direction by the founder (above). It was refined during the design (
 - It also owns the one display rule "a preface notice after its input".
 - `occurred_at` is the trace's `ts`.
 
+- **A tool row's card kind (DEC-011, SR-014).** The web's segment-start and tool handlers choose the card from the tool's name and arguments, also for a runtime's own generic `tool_call` segment. History frames give the tool's start and final `TOOL_EXECUTION_*`. One rule, so every runtime matches live and after a reload.
+
 **C-3. An input's row event (revised for ARCH-REV-001 AR-001).**
 
 ```
