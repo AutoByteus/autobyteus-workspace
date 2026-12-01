@@ -63,3 +63,7 @@
   - AR-005: `memberLoader` removed entirely; the file-change read at the member's open.
   - S-1: the location by `findAgent`.
   - Route: back to architecture review.
+- 2026-12-01, SR-010 (design revision for ARCH-REV-002, Fail, Design Impact; requirements unchanged):
+  - AR-006: C-3 gets an input-kind table (person, person with preface, notice-only, present-as-notice, an agent's message). The two facts of `INTER_AGENT_MESSAGE` are split: delivery becomes `AGENT_MESSAGE_DELIVERED` (router and standalone root delivery switch; the native converter's mapping stops), and `TEAM_COMMUNICATION_MESSAGE` is derived from it at delivery. The row is the step's `INTER_AGENT_MESSAGE`. The order gate covers every kind.
+  - AR-007: every handler is assigned to fold or live-only.
+  - Route: back to architecture review.

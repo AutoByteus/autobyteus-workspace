@@ -159,6 +159,24 @@ USER_MESSAGE { turn_id, message_id, dedupe_key, content, context_file_paths, ima
 INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input; gains turn_id
 ```
 
+**What the step publishes, by input kind (ARCH-REV-002 AR-006b):**
+
+| Input kind | Recognized by | The step publishes, in T (or at an append's claim) |
+| --- | --- | --- |
+| A person's message | no notice tag, not an agent's | `USER_MESSAGE` |
+| A person's message with a platform preface | `readPlatformInputPreface(...)` with `originalContent` set | `USER_MESSAGE`, then the preface's `SYSTEM_TASK_NOTIFICATION` |
+| A notice-only input | `readPlatformInputPreface(...).originalContent === null` | the preface's `SYSTEM_TASK_NOTIFICATION` only (no user row; the recorder skips it as today, `accumulator.ts:86-87`) |
+| An input presented as a notice (646 R-10, a delegation packet) | `readPresentAsNotice(...)` | `SYSTEM_TASK_NOTIFICATION { sender_id: the tag's sender, content, message_id, turn_id }`. The `forwarded` observer of `presentAsNoticePostOptions` that publishes it today (`post-as-notice.ts:15-28`) is retired: its publication moves into the step, and `postAsNotice` keeps only the tag. |
+| An agent's message: direct (router), Team, Org, standalone root delivery | `input_origin: "inter_agent_delivery"` | `INTER_AGENT_MESSAGE { message_id, sender_agent_id, sender_agent_name, sender_runtime_kind, receiver_run_id, content, message_type, reference_files, created_at, turn_id, occurred_at }`. The fields come from the input's metadata (`global-agent-run-message-runtime-builders.ts:72-86`; Step 1 checks the Team and Org builders carry each key). `content` is the message unwrapped by the node's one envelope reader (V-3). |
+
+**One event, two facts, split (AR-006a).** Today `INTER_AGENT_MESSAGE` is both "a message was delivered" (the message lists) and "an input entered this turn" (the row).
+- **The delivery fact** becomes the run event `AGENT_MESSAGE_DELIVERED`, with today's `INTER_AGENT_MESSAGE` payload. It is published at delivery by the delivering side and is **not** a client frame: the agent-stream mapper does not map it, so it is never a row.
+  - The router stops publishing `INTER_AGENT_MESSAGE` and publishes `AGENT_MESSAGE_DELIVERED` instead (`global-agent-run-message-router.ts:177`, built by `buildDirectAgentRunInterAgentEvent`).
+  - The standalone root delivery does the same (`standalone-root-message-delivery.ts:213`).
+  - The native converter's mapping of the runtime's own `INTER_AGENT_MESSAGE` stops (`autobyteus-stream-event-converter.ts:90`); the step's row replaces it. Where that native event carries `team_run_id` today, the Team's delivery path publishes `AGENT_MESSAGE_DELIVERED` with it. Step 1 names that path, and the gate checks it.
+- **`TEAM_COMMUNICATION_MESSAGE`** is derived by `TeamCommunicationMessageProcessor` from `AGENT_MESSAGE_DELIVERED` (`team-communication-message-event-processor.ts:25-60`, its input type changed). So the Team tab lists a message at its delivery, including one that never enters a turn. The Org's and the standalone root's message lists read the same delivery fact wherever they read `INTER_AGENT_MESSAGE` today.
+- **The row fact** is the step's `INTER_AGENT_MESSAGE` with its turn. The two events share `message_id`. Each has one producer and one meaning (Principle 15).
+
 **Publish point.**
 - A run-owned step of AgentRun's default event pipeline (`dispatchProcessedAgentRunEvents`), the same place that applies the run's turn and segment lifecycle before any listener.
 - When a canonical `TURN_STARTED(T)` passes, the step asks the admission state which input starts T: the active `start_turn` claim, or the forwarded entry still awaiting its turn start. The admission state already tracks both (`observeTurnStarted`, `agent-run-input-admission-state.ts:292-304`); one function, `inputStartingTurn(T)`, answers.
@@ -182,7 +200,7 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 - **Codex.** It returns the turn id at dispatch. Its `TURN_STARTED` passes either before the result is applied (the claim is active) or after it (the forwarded entry awaits its turn start). `inputStartingTurn` covers both.
 - **Antigravity.** As Claude.
 
-**Gate.** Step 1 records, for each runtime with a scripted test runtime (native with a scripted model; Antigravity with its scripted CLI) and through the recorded event streams of the Claude and Codex backend tests, that the order is: `TURN_STARTED(T)`, the input's row, its preface, then T's output.
+**Gate.** Step 1 records, for each runtime with a scripted test runtime (native with a scripted model; Antigravity with its scripted CLI) and through the recorded event streams of the Claude and Codex backend tests, that the order is: `TURN_STARTED(T)`, the input's row, its preface, then T's output. It covers **every input kind of the table**: for an agent's message also the `AGENT_MESSAGE_DELIVERED` at delivery, one `TEAM_COMMUNICATION_MESSAGE` for a Team delivery (also when the message never enters a turn), and no duplicate row.
 
 **Readers.**
 - the stream handlers (the row);
@@ -236,6 +254,18 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 - **One pure fold.** `foldAgentFrames(context, frames)` folds frames into a view's rows and Activity, and does nothing else.
   - Readers: the snapshot application (all `frames`: history and the unconfirmed turns) and every earlier page.
   - A page is folded into a fresh context, and its rows and Activity are put before the view's.
+- **Every handler, assigned (ARCH-REV-002 AR-007).** The fold writes **the run's own view state**. Live-only effects are those that **reach outside the run's view**.
+
+| Frame | Writes | Fold or live-only |
+| --- | --- | --- |
+| row and tool frames, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `USER_MESSAGE`, `COMPACTION_*`, `SYSTEM_INSTRUCTIONS_SUPPLIED`, `TURN_*`, `ERROR` | the conversation and Activity | fold |
+| `FILE_CHANGE` | `runFileChangesStore`, for this run (`fileChangeHandler.ts:26`), an upsert by path | fold. History frames carry none, because they are not stored; the read at open gives the list; unconfirmed-turn and live frames upsert, as today. |
+| `BACKGROUND_TASK_UPDATED` | the background task store, for this run, an upsert by task id | fold |
+| `TOKEN_USAGE_UPDATED` | the context's usage | fold (the Team meter is a root-stream effect, C-6) |
+| `AGENT_STATUS`, `AGENT_INPUT_STATE` | the context's status, the pending tray | fold |
+| `TOOL_EXECUTION_SUCCEEDED` of `open_tab` | browser focus | **live-only** |
+| a send's echo or acknowledgement | the send settlements | **live-only** |
+
 - **Live-only effects.** They run only on numbered frames after the base, through `applyLiveAgentFrame`, which is the fold plus the effects:
   - browser focus on an `open_tab` success (moved out of the tool handler, `agentStreamMessageProjector.ts:123-125`);
   - the send settlements.
