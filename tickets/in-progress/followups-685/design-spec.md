@@ -94,4 +94,6 @@ The same rule as Round A. Live suites read keys only from the test vault; setups
   - the five files in `autobyteus-server-ts/tests/e2e/projects/`;
   - the three Claude live suites (`tests/integration/agent-execution/…`, `tests/integration/runtime-management/claude/client/…`);
   - their helpers, if needed.
-- **Not changed:** product code.
+- **Not changed:**
+  - product code;
+  - **project rule files** (TESTING.md, DESIGN.md, RELEASE.md and the like) without the founder's agreement. This is the PM's rule of 2026-12-01; record a lesson for them in the handoff instead.
