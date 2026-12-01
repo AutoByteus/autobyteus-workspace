@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for Round A (item 1: REQ-001…REQ-007) and for item 2 (REQ-008). `Ready for Approval` for items 3, 4 and 5 (REQ-009…REQ-011), which wait on Ryan's decisions DEC-005, DEC-006 and DEC-007.
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-003`
 - Package identifier: `application-configuration-follow-ups`
 - Request / ticket: Project Task `autobyteus-39` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), "Follow-ups of the application configuration feature: isolate app pages from the node's Studio APIs (security, first), configuration leftovers, and later extensions"
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), for Ryan (user)
@@ -112,7 +112,7 @@ Approved requirements govern. A reviewer proposal outside them is a recommendati
 | AC-003 | REQ-003 | BEH-001 / SCN-002 | App A's page calls app B's backend, notifications and agent-communication endpoints | Refused | — | E2E / server tests |
 | AC-004 | REQ-004 | BEH-003 / SCN-004 | A previewed HTML user file and an extension page (both `Origin: null`, owner credential attached) call an app's sanctioned endpoints and node APIs | Refused, as today | — | E2E / server tests |
 | AC-005 | REQ-001 | BEH-001 / SCN-002 | The app's entry URL is opened top-level, outside the Studio iframe | The page still runs with origin `null` and has no node access | — | Browser test |
-| AC-006 | REQ-006 | BEH-004 / SCN-005 | `autobyteus-app dev --host studio` against a node | Import, reload and the app in Studio work | — | Devkit/server test |
+| AC-006 | REQ-006 | BEH-004 / SCN-005 | The devkit's Studio-mode calls (`/graphql`, import, `POST /rest/applications/<id>/backend/reload`) sent with the owner credential and no `Origin`, as `autobyteus-app dev --host studio` sends them | They work as before this change, and the app then runs in Studio | The shipped devkit sends no credential, so any node refuses it, before and after this change (FU-002 of this ticket, pre-existing; outside Round A) | Devkit/server test (SR-003: reworded from the command itself to the calls it makes, because the command fails on the base too) |
 | AC-007 | REQ-002 | BEH-001 / SCN-001 | An app page is reloaded, re-entered, or its app is removed or reloaded | It keeps working after reload or re-entry. After removal its endpoints refuse | — | E2E |
 | AC-008 | REQ-007 | BEH-002 | Docs | The iframe contract and custom-application docs state the isolation contract | — | Docs review |
 | AC-009 | REQ-008 | BEH-005 / SCN-006 | Operator runs the command for a standalone app declaring text, number and secret fields | `list` shows values and Set/Not set. `set` validates (an invalid number is refused with the field's message). A secret entered on stdin is Set and never printed. The running standalone backend reads the new value on its next read. `unset`/remove restore Not set/default | Unknown field or app → clear error, no change | CLI + standalone host tests |

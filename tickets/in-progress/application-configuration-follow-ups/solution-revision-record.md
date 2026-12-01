@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-39) | N/A | N/A | Approved (REQ-001…REQ-008); Ready for Approval (REQ-009…REQ-011) | BEH-001…BEH-008; REQ-001…REQ-011 | Round A (item 1) proceeds to design; items 3–5 wait for Ryan |
 | SR-002 | Mixed | Round A architecture design; probe SD-02 | F-17…F-22 | Approved requirements, no design | Approved requirements (REQ-001 refined); design Ready | BEH-001…BEH-004; REQ-001…REQ-007 | Design complete; Medium / High |
+| SR-003 | Evidence | Round A Delivery Completed (DR-001); delivery's AC-006 question | API-25, FU-002 | Round A in delivery | Round A delivered and verified; AC-006 wording clarified | REQ-006 / AC-006 | Round A done; Rounds B/C open |
 
 ## Revision Entries
 
@@ -46,3 +47,23 @@
 - Remaining gaps: DEC-005, DEC-006, DEC-007 (Ryan) for Rounds B/C.
 - Next action: hand Round A to architecture review.
 - Review result (recorded 2026-12-01): ARCH-REV-001 `Pass` (`design-review-report.md`), classification confirmed Medium / High; the reviewer routed the package to `/implementation_engineer`. N-1 wording in the design spec's Task Design Health corrected (factual; no design change). N-2 (docs `remote_access.md`, `application_backend_api_gateway.md`) and the optional suggestions went to implementation with the report.
+
+### SR-003 — Round A delivered; AC-006 wording
+
+- Phase and classification: Evidence clarification (`Refinement`). Intended behavior unchanged.
+- Trigger: `/delivery_engineer` Delivery Completed DR-001 for Round A (2026-12-01), which asked whether to reword AC-006 or take FU-002 first.
+- Receipt verification (Solution Designer, 2026-12-01, read-only):
+  - `origin/personal` = `fb5ee68322`. Merge `14776d702b` (parents `ccf47662c3`, `6e0b74f815`) has a tree identical to the ticket branch.
+  - Reviews: ARCH-REV-001 Pass, CRR-002 Pass, API-REV-001 Pass at 95%, CRR-003 Pass.
+  - AC-001…AC-005, AC-007 and AC-008 proven (`api-e2e-execution-coverage-report.md` rows API-10/10m/11/20…24/26).
+  - Real Electron run: both escalation triggers hold.
+  - Maintained apps work (API-22). Mutation controls fail as they should (API-10m1/m2).
+  - No release (RELEASE.md default). The ticket folder stays in `tickets/in-progress` for Rounds B/C.
+  - Scenario IDs renumbered to NAS-56…NAS-59 by delivery; earlier documents keep NAS-47…NAS-50 as history.
+- AC-006 decision (Solution Designer, within the direction): reworded to the calls the devkit makes, which API-25 proves unchanged with the owner credential. The devkit's missing credential fails on the base too. It is not caused by this change and is not needed by any Round A criterion, so it stays a follow-up (FU-002) and is not taken first.
+- Approval impact: none. REQ-006 and its intent are unchanged.
+- Open:
+  - The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was not fast-forwarded because of a stale 0-byte `.git/index.lock` (2026-11-21). Removing it needs Ryan's approval.
+  - Follow-ups FU-001…FU-005 are not sent yet; they go when the ticket leaves the team.
+  - DEC-005…DEC-007 are with Ryan.
+- Next action: Round B (REQ-008, plus REQ-009/REQ-010 once Ryan decides).
