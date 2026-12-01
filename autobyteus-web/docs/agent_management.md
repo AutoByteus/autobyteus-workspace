@@ -298,17 +298,23 @@ loaded. It is per node ([server contract](../../autobyteus-server-ts/docs/module
   failed read leaves the icon.
 - `AgentEventMonitor.vue` gives the address to its feed
   (`AgentConversationFeed.vue`, `EventMonitorLatestRow.vue`), which passes it to
-  `UserMessage.vue` (36 px, round; 22 px on the phone). For a run another node
-  runs (`remoteRunFileNode(runId)` names that node) it gives null: the messages
-  there are that node's person's, so they show the icon. Agent runs, Team
-  members, Org members and stored runs all render through it.
+  `UserMessage.vue` (36 px, round; 22 px on the phone), with the node that runs
+  the run when another node runs it (`peerRunNode`, `remoteRunFileNode(runId)`).
+  Agent runs, Team members, Org members and stored runs all render through it.
 - Only the person's own messages show the picture and "You" (autobyteus-677).
   A message another node's owner wrote into a run of this node carries
   `peerOwnerNode` (from the live pending entry, a Team or Org member input, a
   reload and an earlier trace page): `UserMessage.vue` names it "Owner of node
   <name>" with the default icon. A delegation's work packet is a "New task"
-  notice row, not a user message. In a run another node runs the marks are that
-  node's, so its rows show as before (`peerRun`).
+  notice row, not a user message.
+- In a run another node runs (autobyteus-685 D2) the rule reads the other way:
+  only the node whose delegation started a run can post an owner message into
+  it or read it (the server's `admitsOwner` back-link check, proven on every
+  peer route by RC-35). So a message that node marks with `peerOwnerNode` was
+  written by this node's person ("You", with the picture), and an unmarked one
+  by that node's owner ("Owner of node <its name here>", with the icon). If the
+  access model ever admits another poster into a peer's run, this rule must
+  change with it.
 
 ## Package Refresh Behavior
 

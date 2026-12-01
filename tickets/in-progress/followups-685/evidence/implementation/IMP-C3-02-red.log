@@ -1,0 +1,8 @@
+# IMP-C3-02 C-3 (SR-008) red: projectTaskStore.spec.ts with stores/projectTaskStore.ts at HEAD (a read's start clears the error)
+# The three cases assert the error stays while a read is in flight (background success, "Try again", background failure).
+
+   × projectTaskStore > a failed Refresh's error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008) > a background re-read that succeeds clears the error: the list is current again 6ms
+   × projectTaskStore > a failed Refresh's error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008) > a "Try again" keeps the error while it reads (the Refresh button is pending), then success clears it 1ms
+   × projectTaskStore > a failed Refresh's error and the background re-reads (DEC-C1, autobyteus-685 C-3, SR-008) > a background re-read that fails keeps the error, and the rows 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  3 failed | 17 passed (20)

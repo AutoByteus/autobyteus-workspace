@@ -1,0 +1,16 @@
+# DEL-post-integration 2: server typecheck on the merged state (baseline file moved by the base: autobyteus-685)
+# commit: eeaab8671b
+# date: 2026-12-01T13:55:40Z  load: 25.79 35.48 48.36
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> autobyteus-server-ts@0.1.1 typecheck /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.5s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 34.2s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+## exit: 0

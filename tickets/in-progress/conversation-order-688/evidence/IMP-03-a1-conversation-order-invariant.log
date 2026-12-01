@@ -1,0 +1,28 @@
+# IMP-03 autobyteus-688 A-1 (REQ-A1, AC-A1): the conversation-order invariant, on the branch and the founder's shape on v1.5.15-beta.5
+# commit: 7541dbbe36 + the uncommitted harness (test-support/conversation-order/, the root script)
+# environment: macOS 26.5.2, node v22.23.1; jsdom; env -i with HOME, PATH, TMPDIR, USER; synthetic data in temp folders; maxWorkers=2
+# date: 2026-12-01T12:15:52Z
+## 1. the branch: env -i ... pnpm test:conversation-order -- --maxWorkers=2
+   load before the run: load averages: 32.85 27.91 35.89
+   exit 0
+   [guard:web-boundary] Passed.
+   ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (33 tests) 3538ms
+   Test Files  1 passed (1)
+   Tests  33 passed (33)
+## 2. v1.5.15-beta.5 (f5fbce68d3, a temporary worktree: install --frozen-lockfile, prepare:shared, prepare:shared-types, nuxt prepare; the same harness copied in): -t "founder"
+   load before the run: load averages: 27.47 26.97 35.42
+   exit 1
+   × the founder's shape (H-handover, E4) > a member opened after its summary, while its Team runs, ends with the summary; the earlier reads stay out of the conversation 218ms
+   ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+   AssertionError: expected [ 'tool', null, 'run_bash', …(1) ] to deeply equal [ 'text', null, …(2) ]
+   Test Files  1 failed (1)
+   Tests  1 failed | 32 skipped (33)
+## reading
+   - The branch: every ordinary case passes; F-2 (H-mixed E4 and E5 opened mid-turn), F-3 (E6 of H-handover and H-mixed) and
+     F-4 (H-mixed E3 opened mid-turn) pass as it.fails, each named with its finding, cause and the Part B step that fixes it (DEC-008).
+   - beta.5 (AC-A1): the founder's case fails on its symptom. Its precondition holds there too (asserted before: the member's
+     stored window has earlier events and no read of the reading turn); then the last row is a read's tool card
+     (`tool | run_bash`), not the summary text. On the branch the summary is the last row and no read is drawn.
+   - Before this run (same build), the member opened at the last turn's start showed the eleven reads drawn after turn 21,
+     just before the last turn's rows (rows 92-96 of 100): the same misplacement.
+## done 2026-12-01T12:16:18Z

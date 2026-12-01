@@ -80,6 +80,7 @@ const ACTIVE_TRACE_PAGE_FIELDS = `
       ... on EventMonitorCompactionVisual {
         kind visualId eventId kindOrdinal activityId phase message turnId rawTraceCount semanticFactCount provider
       }
+      ... on EventMonitorNoticeVisual { kind visualId eventId kindOrdinal senderId content messageId }
     }
   }
 `;
@@ -463,6 +464,24 @@ describe("recent run projection GraphQL e2e", () => {
     expect(teamPage.events.flatMap((event) => event.visuals)).toEqual([
       expect.objectContaining({ kind: "thinking", content: "team member private reasoning" }),
       expect.objectContaining({ kind: "assistant_text", content: "team member visible answer" }),
+    ]);
+  });
+
+  it("serves a stored system notice on the active-trace page as a notice visual, before the agent's answer (autobyteus-685 D1)", async () => {
+    const runId = "notice-page-standalone";
+    const runDir = path.join(memoryDir, "agents", runId);
+    await writeStandaloneMetadata(runId, runDir);
+    await writeJsonl(path.join(runDir, RAW_TRACES_ACTIVE_MEMORY_FILE_NAME), [
+      { id: "notice-1", trace_type: "system_task_notification", sender_id: "system.task_delegation", message_id: "msg-notice-1",
+        content: "Synthetic work packet: draft the release notes.", turn_id: "turn-1", seq: 1, ts: 1_800_000_001, source_event: "api-e2e" },
+      assistantTrace("notice-answer", 2, "Drafting now."),
+    ]);
+    const page = (await execGraphql<{ getRunEventMonitorActiveTracePage: ActiveTracePagePayload }>(STANDALONE_ACTIVE_TRACE_PAGE_QUERY,
+      { runId, beforeCursor: null })).getRunEventMonitorActiveTracePage;
+    expect(page.events.flatMap((event) => event.visuals)).toEqual([
+      expect.objectContaining({ __typename: "EventMonitorNoticeVisual", kind: "notice", senderId: "system.task_delegation",
+        content: "Synthetic work packet: draft the release notes.", messageId: "msg-notice-1" }),
+      expect.objectContaining({ kind: "assistant_text", content: "Drafting now." }),
     ]);
   });
 

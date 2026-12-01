@@ -1,0 +1,41 @@
+# IMP-D1-02 D1 checks, each started at load < 40 (PM rule), vitest --maxWorkers=2
+
+11:15:50 start server-typecheck load { 33.38 102.45 119.52 }
+server-typecheck exit=0
+11:16:50 start web-typecheck load { 26.16 87.81 112.88 }
+web-typecheck exit=0
+11:18:29 start web-guards load { 34.72 72.70 104.29 }
+web-guards+codegen exit=0
+case-ids exit=0
+11:19:05 start server-unit load { 22.48 64.78 99.93 }
+server-unit exit=0
+11:39:43 start web-nuxt load { 29.16 75.58 75.05 }
+web-nuxt exit=0
+done 11:54:15 load { 33.16 43.06 54.10 }
+
+
+## server typecheck
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+
+## web typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## guards, literal audit, codegen:check
+autobyteus-web/generated/graphql.ts is current.
+
+## case-ids
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Duration  6.54s (transform 3.60s, setup 6.05s, collect 11ms, tests 13ms, environment 179ms, prepare 123ms)
+
+## server-unit
+ Test Files  1127 passed | 5 skipped (1132)
+      Tests  9406 passed | 9 skipped (9415)
+   Duration  937.77s (transform 23.92s, setup 32.16s, import 453.48s, tests 335.76s, environment 1.00s)
+
+## web-nuxt
+ Test Files  836 passed (836)
+      Tests  6517 passed | 2 skipped (6519)
+   Duration  867.57s (transform 23.40s, setup 1231.52s, collect 101.58s, tests 88.84s, environment 122.14s, prepare 74.11s)

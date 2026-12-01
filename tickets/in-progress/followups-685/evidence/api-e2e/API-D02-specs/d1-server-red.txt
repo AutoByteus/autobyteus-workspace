@@ -1,0 +1,13 @@
+start 13:47:34 { 30.05 33.72 35.19 }
+end 13:47:45 exit 1
+     × hydrates native reasoning through standalone and team GraphQL projections 35ms
+     × serves a stored system notice on the active-trace page as a notice visual, before the agent's answer (autobyteus-685 D1) 18ms
+     × hydrates active system instructions with raw-ID parity for standalone and team runs without changing Event Monitor visuals 15ms
+     × traverses exactly 275 standalone active events in fixed pages without opening archives 61ms
+     × traverses exactly 275 team-member active events and rejects its cursor for another subject 80ms
+     × keeps a cursor valid across append and expires it after an atomic active rewrite 54ms
+     × serializes production media and shallow tool state without multi-megabyte result or log payload 32ms
+     × projects a stored system notice as a notice visual with its sender, text and one id (autobyteus-685 D1, 677 FU-001) 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  8 failed | 15 passed (23)

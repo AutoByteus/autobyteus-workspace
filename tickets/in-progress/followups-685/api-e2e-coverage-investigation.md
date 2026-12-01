@@ -65,3 +65,47 @@ SR-002 and SR-005; the implementer's trace notes `evidence/implementation/IMP-B1
 | API-B04 | AC-B2 | the three live suites with the vault; no vault; no gate; a fake-key vault; a vault without the Anthropic key; `~/.claude/projects` and the throwaway config listing |
 | API-B05 | regression | the whole server unit suite and the typecheck |
 | API-B06 | AC-B5 | the diff from the base |
+
+# API/E2E Coverage Investigation — Round C
+
+Round C head `700ed967d8` (code `1e65bd1989`; `origin/personal` `373d9e42cd` merged in), Small–Medium / Low, direct, web
+only. REQ-C1…C4, AC-C1…C4; design SR-003, SR-006, SR-008; evidence decision DEC-C2 (`dcc2d33854`). The PM's machine-load
+rule applies: one heavy run at a time, `--maxWorkers=2`, start only at 1-minute load ≤ 40, no induced load.
+
+| Item | Change | Existing coverage | My plan |
+| --- | --- | --- | --- |
+| C-1 (AC-C1) | `TeamMountedElsewhereError` at both race points; the callers continue on the mounted Team | 9 new spec cases | red/green of the 7 spec files with the product undone; MSP-105 on the phone at load ≤ 40 (DEC-C2); the "about 100" clause not run (DEC-C2) |
+| C-2 (AC-C2) | `AddNodePanel.vue` container layout | NP-C2 in the nodes probe, with before pictures (IMP-C2-01) | the whole nodes probe; I look at the after pictures (smallest and Extra Large, en and zh-CN, very wide) against the before ones |
+| C-3 (AC-C3) | `projectTaskStore` keeps the error while a read is in flight; PT-E2E-008 counts background reads | 3 spec cases; IMP-C3-05 under load (accepted by DEC-C2) | red/green; the projects probe quiet |
+| C-4 (AC-C4) | the wire log keeps `ROOT_EXECUTION_EVENT` by type and event kind | 1 spec | a stop probe run whose log has root events: the desktop stop probe has none (agent and Team sockets), so the phone's Org stop case MSP-82, with a temporary dump of the phone wire's log (not committed); the whole desktop stop probe for unchanged counts |
+| regression | — | — | web `test:nuxt --maxWorkers=2`, typecheck, guards |
+
+The phone shell at 390×844 is covered by MSP-105/MSP-82. The add-node form is on the desktop Nodes page, measured by
+NP-C2 from an 800 px window to 2560 px.
+
+# API/E2E Coverage Investigation — Round D1
+
+Round D1 head `3fabaf9827` (code `da270178b0`), Small–Medium / Low, direct. REQ-D1, AC-D1; design SR-004.
+
+| Item | Change | Existing coverage | My plan |
+| --- | --- | --- | --- |
+| Server | the active-trace page turns a stored notice into a `notice` visual; `EventMonitorNoticeVisual` joins the union | unit spec (delegation, background-task, older notice); GraphQL e2e | red/green |
+| Web | the fragment and codegen; the browse presentation makes a notice its own row; the feed renders it with `SystemTaskNotificationSegment` | presentation spec; feed spec (component **stubbed**) | red/green; the rendered probe MSP-685-1 desktop en, zh-CN and phone, green, then red with only the web change undone (so the screen checks, not the API check, must catch it) |
+| AC-D1 "a background-task notice on an earlier page shows too" | — | only at projection and presentation level; no spec renders its label on a browse page | **my durable case**: the feed with a browse page's background-task and "New task" notices through the real component, labels checked; red/green |
+| Build | `autobyteus-web/generated/graphql.ts` is a fresh-start build input (TESTING.md § Fresh-start build) | — | the fresh-start build of `3fabaf9827` and the job's verify steps. Round B's `typecheck-baseline.json` is a build input too, which my Round B check missed; this build includes it |
+| Regression | both packages | — | the whole server unit suite and web `test:nuxt`, both typechecks, `codegen:check`, guards |
+
+A real background-task notice needs a live Claude background task. The rendered proof is the component-level case above,
+plus the server projection spec.
+
+# API/E2E Coverage Investigation — Round D2
+
+Round D2 head `863bc94abd`, Small / Low, direct, web only. REQ-D2, AC-D2; design SR-010 (D2-1…D2-3, "Tests"). No build
+input changed.
+
+| Item | Existing coverage | Gap | My plan |
+| --- | --- | --- | --- |
+| D2-1 the label rule | `UserMessage.spec` (five cases), `AgentEventMonitor.messageSender.spec` (marked, unmarked, pending entries, zh-CN) | — | red/green with the four Vue files at `9703e726de` |
+| D2-2 rendered | MSP-124, MSP-685-2: the standalone peer run (phone and desktop, live and reload) | the handoff's "Still Required": a **peer Team member** run; the **queued or held** step (D2-2 step 1) | **my durable case MSP-685-3** in `mobile-person-avatar-cases.mjs`. (a) Beta's Studio Team at its coordinator: the phone's message and beta's owner's, live and after a reload. (b) Beta's owner holds the Publisher's turn (`HOLD_TURN`); alpha's owner's message arrives as a second alpha window sends it (`/ws/peer-run`), and beta's owner writes too; both must show "Queued" with their writers. Red/green with D2 undone |
+| AC-D2 RC-35 | the RC file | — | the whole RC file (RC-35 alone depends on an earlier case) |
+| Regression | — | — | web `test:nuxt`, typecheck, guards |

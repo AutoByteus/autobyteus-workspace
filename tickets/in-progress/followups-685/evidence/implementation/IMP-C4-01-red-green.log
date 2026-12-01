@@ -1,0 +1,11 @@
+# IMP-C4-01 C-4 red and green: stop-generation-wire.spec.ts against the wire module at HEAD, then with the change
+
+## red (module at HEAD)
+   × stop-generation wire log > logs a root execution event by its type and event kind only, and still delivers it whole 7ms
+   ✓ stop-generation wire log > logs the counted frames as before: a Stop up and its answer down 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed (2)
+
+## green
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts (2 tests) 5ms
+      Tests  2 passed (2)

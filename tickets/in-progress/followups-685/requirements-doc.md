@@ -64,7 +64,7 @@
 | --- | --- | --- |
 | REQ-C1 | A tap on a member of a live Team opens that member even when another caller, such as the history sync that mounts every active Team, mounts the same Team before or while the tap's own open loads. It never fails silently and never needs a second tap | 654 FU-007 |
 | REQ-C2 | The Nodes page's add-node form keeps usable inputs at every window size, Display size and language. Below a **card width** (not a window width) it wraps: the address and name inputs full width, the switch and the Add button on their own line | 654 FU-005 |
-| REQ-C3 | A Refresh error on the Projects board stays until a read of the Task list succeeds, whether from "Try again" or from a background re-read. It is never dismissed by time. The probe proves "no time-based dismissal" without a background success interfering | 654 FU-002 |
+| REQ-C3 | A Refresh error on the Projects board stays until a read of the Task list **succeeds**, whether from "Try again" or from a background re-read. A read that only **starts** does not hide it, and a failing read keeps it (SR-008). It is never dismissed by time. The probe proves "no time-based dismissal" without a background read interfering | 654 FU-002 |
 
 | REQ-C4 | The stop and send probes' frame capture (`autobyteus-web/tests/e2e/fixtures/stop-generation-wire.mjs:33`, `KEEP`) also records `ROOT_EXECUTION_EVENT` frames, by type and event kind only, so a stall's evidence shows whether live frames arrived (SR-006) | 684 FU-01 (PM comment, 2026-12-01) |
 
@@ -75,7 +75,13 @@
 | AC-C1 | C1 | A spec where the history sync's mount commits during a member tap's load: the tap ends committed, with that member focused and selected, on desktop and in mobile selection mode. The same holds when the mount commits between the caller's "mounted?" check and `openTeamRun`'s own check. The phone probe MSP-105 passes under load (about 100) | Specs; the probe at load |
 | AC-C2 | C2 | Rendered screenshots of the add-node form at the smallest window and the largest Display size, in en and zh-CN, before and after: the inputs are readable and full width, with no overflow. A wide window keeps the one-line layout | Probe screenshots |
 | AC-C4 | C4 | A stop probe run's frame log lists the `ROOT_EXECUTION_EVENT` frames with their type and event kind, and no payload content. The cases that count Stops and messages count the same as before | A probe log |
-| AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window and passes quiet and under load (about 400). It records the number of `projectTasks(` reads during the window, which names the background re-read as the cause. A spec shows a successful background re-read clears the error | Probe logs; a spec |
+| AC-C3 | C3 | PT-E2E-008 keeps its failing route through the 3.2 s persistence window, records the number of `projectTasks(` reads in the window, and passes quiet and under heavy load. Store specs: a background or "Try again" read that succeeds clears the error; one that fails keeps it; **while a read is in flight the error stays** (fails on the base at `projectTaskStore.ts:117`). The original under-load trigger is recorded as not reproduced (0 background reads in 34 runs at load 166–335) | Probe logs; specs |
+
+### Evidence decisions: Round C
+
+| ID | Criterion | Decision | Who decided | Status |
+| --- | --- | --- | --- | --- |
+| DEC-C2 | AC-C1's "MSP-105 passes under load (about 100)" and AC-C3's load clause | The PM's machine-load rule (2026-12-01) forbids running at or inducing a load of about 100.<br>- **AC-C1** is proven by the 9 deterministic C-1 specs, which force both race points (red on the base, green on the change), plus MSP-105 passing on the branch at load ≤ 40 (once or a few times). The load clause is **not run**: load only made the race likely, and the specs drive the same path directly. The remaining risk is stated as low.<br>- **AC-C3** accepts the implementer's recorded run at load 166–335 (IMP-C3-05, made before the rule), plus a quiet projects-probe run by API/E2E | Solution Designer (API/E2E's request, 2026-12-01) | Decided |
 
 ## Requirements: Round D1 (web and server projection; SR-004, approved within the direction)
 
@@ -88,3 +94,15 @@
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-D1 | D1 | A synthetic delegated run with more than 100 events: scrolling to its first page shows the "New task" notice row, not a "You" row and not nothing, on desktop and phone. A background-task notice on an earlier page shows too. Server projection specs and a web browse presentation spec cover it | Specs; a rendered probe with screenshots |
+
+## Requirements: Round D2 (SR-010, approved within the direction; SR-009's version withdrawn)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-D2 | Viewing a run that another node holds, a person message shows "You", with this node's person picture, **only** when this node's own owner posted it. That node's own owner's messages show "Owner of node <that node>" with the default icon, live and after a reload, desktop and phone. Only the delegating node can post into or read a peer run (`admitsOwner`), so a peer-owner-marked message is this node's owner's and an unmarked one is the run's node's owner's. A third node cannot post or read (ARCH-REV-001 AR-001), so no third-node case exists | 677 FU-002 |
+
+## Acceptance Criteria: Round D2
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-D2 | D2 | The web specs and the rendered two-node check of design-spec D2 "Tests". 677's label specs for this node's runs stay green. RC-35 (the refusal of a non-delegating node on every route) passes unchanged | Specs; rendered screenshots; RC-35 |

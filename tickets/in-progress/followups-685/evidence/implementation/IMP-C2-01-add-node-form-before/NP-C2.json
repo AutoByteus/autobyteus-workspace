@@ -1,0 +1,1068 @@
+{
+ "case": "NP-C2 (autobyteus-685 C-2)",
+ "run": "before",
+ "form": "AddNodePanel.vue at HEAD (base)",
+ "probe": "node tests/e2e/remote-nodes-page-probe.mjs --output-dir=<tmp> (env -i; test-owned servers, invented nodes, nuxt dev)",
+ "allCases": {
+  "NP-01": "Pass",
+  "NP-02": "Pass",
+  "NP-03": "Pass",
+  "NP-11": "Pass",
+  "NP-04": "Pass",
+  "NP-05": "Pass",
+  "NP-P": "Pass",
+  "NP-C2": "Fail",
+  "NP-13": "Pass",
+  "NP-06": "Pass",
+  "NP-07": "Pass",
+  "NP-08": "Pass",
+  "NP-09": "Pass",
+  "NP-10": "Pass",
+  "NP-12": "Pass"
+ },
+ "result": "Fail",
+ "failedExpectations": [
+  "the layout follows the form's content width (one line from 48rem): smallest default en: {\"widthName\":\"smallest\",\"width\":800,\"size\":\"default\",\"locale\":\"en\",\"rootPx\":16,\"formPx\":427,\"contentRem\":24.19,\"areas\":\"none\",\"oneLine\":true,\"addressPx\":90,\"namePx\":45,\"contentPx\":387,\"address\":{\"text\":276,\"box\":40,\"fits\":false},\"name\":{\"text\":38,\"box\":-5,\"fits\":false},\"submitOverflows\":false,\"collabOverflows\":false,\"sideways\":false}",
+  "one line: both inputs show their whole placeholder: smallest default en: {\"widthName\":\"smallest\",\"width\":800,\"size\":\"default\",\"locale\":\"en\",\"rootPx\":16,\"formPx\":427,\"contentRem\":24.19,\"areas\":\"none\",\"oneLine\":true,\"addressPx\":90,\"namePx\":45,\"contentPx\":387,\"address\":{\"text\":276,\"box\":40,\"fits\":false},\"name\":{\"text\":38,\"box\":-5,\"fits\":false},\"submitOverflows\":false,\"collabOverflows\":false,\"sideways\":false}",
+  "the layout follows the form's content width (one line from 48rem): smallest default zh-CN: {\"widthName\":\"smallest\",\"width\":800,\"size\":\"default\",\"locale\":\"zh-CN\",\"rootPx\":16,\"formPx\":427,\"contentRem\":24.19,\"areas\":\"none\",\"oneLine\":true,\"addressPx\":97,\"namePx\":48,\"contentPx\":387,\"address\":{\"text\":209,\"box\":47,\"fits\":false},\"name\":{\"text\":28,\"box\":-2,\"fits\":false},\"submitOverflows\":false,\"collabOverflows\":false,\"sideways\":false}",
+  "one line: both inputs show their whole placeholder: smallest default zh-CN: {\"widthName\":\"smallest\",\"width\":800,\"size\":\"default\",\"locale\":\"zh-CN\",\"rootPx\":16,\"formPx\":427,\"contentRem\":24.19,\"areas\":\"none\",\"oneLine\":true,\"addressPx\":97,\"namePx\":48,\"contentPx\":387,\"address\":{\"text\":209,\"box\":47,\"fits\":false},\"name\":{\"text\":28,\"box\":-2,\"fits\":false},\"submitOverflows\":false,\"collabOverflows\":false,\"sideways\":false}",
+  "the layout follows the form's content width (one line from 48rem): smallest large en: {\"widthName\":\"smallest\",\"width\":800,\"size\":\"large\",\"locale\":\"en\",\"rootPx\":18,\"formPx\":421,\"contentRem\":20.89,\"areas\":\"none\",\"oneLine\":true,\"addressPx\":62,\"namePx\":31,\"contentPx\":376,\"address\":{\"text\":305,\"box\":6,\"fits\":false},\"name\":{\"text\":42,\"box\":-25,\"fits\":false},\"submitOverflows\":false,\"collabOverflows\":false,\"sideways\":false}",
+  "one line: both inputs show their whole placeholder: smallest large en: {\"widthName\":\"smallest\",\"width\":800,\"size\":\"large\",\"locale\":\"en\",\"rootPx\":18,\"formPx\":421,\"contentRem\":20.89,\"areas\":\"none\",\"oneLine\":true,\"addressPx\":62,\"namePx\":31,\"contentPx\":376,\"address\":{\"text\":305,\"box\":6,\"fits\":false},\"name\":{\"text\":42,\"box\":-25,\"fits\":false},\"submitOverflows\":false,\"collabOverflows\":false,\"sideways\":false}"
+ ],
+ "facts": [
+  {
+   "widthName": "smallest",
+   "width": 800,
+   "size": "default",
+   "locale": "en",
+   "rootPx": 16,
+   "formPx": 427,
+   "contentRem": 24.19,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 90,
+   "namePx": 45,
+   "contentPx": 387,
+   "address": {
+    "text": 276,
+    "box": 40,
+    "fits": false
+   },
+   "name": {
+    "text": 38,
+    "box": -5,
+    "fits": false
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "smallest",
+   "width": 800,
+   "size": "default",
+   "locale": "zh-CN",
+   "rootPx": 16,
+   "formPx": 427,
+   "contentRem": 24.19,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 97,
+   "namePx": 48,
+   "contentPx": 387,
+   "address": {
+    "text": 209,
+    "box": 47,
+    "fits": false
+   },
+   "name": {
+    "text": 28,
+    "box": -2,
+    "fits": false
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "smallest",
+   "width": 800,
+   "size": "large",
+   "locale": "en",
+   "rootPx": 18,
+   "formPx": 421,
+   "contentRem": 20.89,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 62,
+   "namePx": 31,
+   "contentPx": 376,
+   "address": {
+    "text": 305,
+    "box": 6,
+    "fits": false
+   },
+   "name": {
+    "text": 42,
+    "box": -25,
+    "fits": false
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "smallest",
+   "width": 800,
+   "size": "large",
+   "locale": "zh-CN",
+   "rootPx": 18,
+   "formPx": 421,
+   "contentRem": 20.89,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 70,
+   "namePx": 35,
+   "contentPx": 376,
+   "address": {
+    "text": 232,
+    "box": 14,
+    "fits": false
+   },
+   "name": {
+    "text": 31,
+    "box": -21,
+    "fits": false
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "smallest",
+   "width": 800,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 415,
+   "contentRem": 18.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 35,
+   "namePx": 32,
+   "contentPx": 365,
+   "address": {
+    "text": 333,
+    "box": -27,
+    "fits": false
+   },
+   "name": {
+    "text": 46,
+    "box": -30,
+    "fits": false
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "smallest",
+   "width": 800,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 415,
+   "contentRem": 18.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 41,
+   "namePx": 32,
+   "contentPx": 365,
+   "address": {
+    "text": 255,
+    "box": -21,
+    "fits": false
+   },
+   "name": {
+    "text": 35,
+    "box": -30,
+    "fits": false
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "very-wide",
+   "width": 2560,
+   "size": "default",
+   "locale": "en",
+   "rootPx": 16,
+   "formPx": 1278,
+   "contentRem": 77.38,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 657,
+   "namePx": 329,
+   "contentPx": 1238,
+   "address": {
+    "text": 276,
+    "box": 607,
+    "fits": true
+   },
+   "name": {
+    "text": 38,
+    "box": 279,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "very-wide",
+   "width": 2560,
+   "size": "default",
+   "locale": "zh-CN",
+   "rootPx": 16,
+   "formPx": 1278,
+   "contentRem": 77.38,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 664,
+   "namePx": 332,
+   "contentPx": 1238,
+   "address": {
+    "text": 209,
+    "box": 614,
+    "fits": true
+   },
+   "name": {
+    "text": 28,
+    "box": 282,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "very-wide",
+   "width": 2560,
+   "size": "large",
+   "locale": "en",
+   "rootPx": 18,
+   "formPx": 1438,
+   "contentRem": 77.39,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 740,
+   "namePx": 370,
+   "contentPx": 1393,
+   "address": {
+    "text": 305,
+    "box": 684,
+    "fits": true
+   },
+   "name": {
+    "text": 42,
+    "box": 314,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "very-wide",
+   "width": 2560,
+   "size": "large",
+   "locale": "zh-CN",
+   "rootPx": 18,
+   "formPx": 1438,
+   "contentRem": 77.39,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 748,
+   "namePx": 374,
+   "contentPx": 1393,
+   "address": {
+    "text": 232,
+    "box": 692,
+    "fits": true
+   },
+   "name": {
+    "text": 31,
+    "box": 318,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "very-wide",
+   "width": 2560,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1598,
+   "contentRem": 77.4,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 824,
+   "namePx": 412,
+   "contentPx": 1548,
+   "address": {
+    "text": 333,
+    "box": 762,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 350,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "widthName": "very-wide",
+   "width": 2560,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1598,
+   "contentRem": 77.4,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 829,
+   "namePx": 415,
+   "contentPx": 1548,
+   "address": {
+    "text": 255,
+    "box": 767,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 353,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  }
+ ],
+ "sweep": [
+  {
+   "width": 1300,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 895,
+   "contentRem": 42.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 355,
+   "namePx": 177,
+   "contentPx": 845,
+   "address": {
+    "text": 333,
+    "box": 293,
+    "fits": false
+   },
+   "name": {
+    "text": 46,
+    "box": 115,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1320,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 915,
+   "contentRem": 43.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 368,
+   "namePx": 184,
+   "contentPx": 865,
+   "address": {
+    "text": 333,
+    "box": 306,
+    "fits": false
+   },
+   "name": {
+    "text": 46,
+    "box": 122,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1340,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 935,
+   "contentRem": 44.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 382,
+   "namePx": 191,
+   "contentPx": 885,
+   "address": {
+    "text": 333,
+    "box": 320,
+    "fits": false
+   },
+   "name": {
+    "text": 46,
+    "box": 129,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1360,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 955,
+   "contentRem": 45.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 395,
+   "namePx": 197,
+   "contentPx": 905,
+   "address": {
+    "text": 333,
+    "box": 333,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 135,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1380,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 975,
+   "contentRem": 46.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 408,
+   "namePx": 204,
+   "contentPx": 925,
+   "address": {
+    "text": 333,
+    "box": 346,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 142,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1400,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 995,
+   "contentRem": 47.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 422,
+   "namePx": 211,
+   "contentPx": 945,
+   "address": {
+    "text": 333,
+    "box": 360,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 149,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1420,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1015,
+   "contentRem": 48.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 435,
+   "namePx": 217,
+   "contentPx": 965,
+   "address": {
+    "text": 333,
+    "box": 373,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 155,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1440,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1035,
+   "contentRem": 49.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 448,
+   "namePx": 224,
+   "contentPx": 985,
+   "address": {
+    "text": 333,
+    "box": 386,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 162,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1460,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1055,
+   "contentRem": 50.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 462,
+   "namePx": 231,
+   "contentPx": 1005,
+   "address": {
+    "text": 333,
+    "box": 400,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 169,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1480,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1075,
+   "contentRem": 51.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 475,
+   "namePx": 237,
+   "contentPx": 1025,
+   "address": {
+    "text": 333,
+    "box": 413,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 175,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1500,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1095,
+   "contentRem": 52.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 488,
+   "namePx": 244,
+   "contentPx": 1045,
+   "address": {
+    "text": 333,
+    "box": 426,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 182,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1520,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1115,
+   "contentRem": 53.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 502,
+   "namePx": 251,
+   "contentPx": 1065,
+   "address": {
+    "text": 333,
+    "box": 440,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 189,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1540,
+   "size": "extra-large",
+   "locale": "en",
+   "rootPx": 20,
+   "formPx": 1135,
+   "contentRem": 54.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 515,
+   "namePx": 257,
+   "contentPx": 1085,
+   "address": {
+    "text": 333,
+    "box": 453,
+    "fits": true
+   },
+   "name": {
+    "text": 46,
+    "box": 195,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1300,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 895,
+   "contentRem": 42.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 361,
+   "namePx": 180,
+   "contentPx": 845,
+   "address": {
+    "text": 255,
+    "box": 299,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 118,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1320,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 915,
+   "contentRem": 43.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 374,
+   "namePx": 187,
+   "contentPx": 865,
+   "address": {
+    "text": 255,
+    "box": 312,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 125,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1340,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 935,
+   "contentRem": 44.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 387,
+   "namePx": 194,
+   "contentPx": 885,
+   "address": {
+    "text": 255,
+    "box": 325,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 132,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1360,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 955,
+   "contentRem": 45.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 401,
+   "namePx": 200,
+   "contentPx": 905,
+   "address": {
+    "text": 255,
+    "box": 339,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 138,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1380,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 975,
+   "contentRem": 46.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 414,
+   "namePx": 207,
+   "contentPx": 925,
+   "address": {
+    "text": 255,
+    "box": 352,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 145,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1400,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 995,
+   "contentRem": 47.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 427,
+   "namePx": 214,
+   "contentPx": 945,
+   "address": {
+    "text": 255,
+    "box": 365,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 152,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1420,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1015,
+   "contentRem": 48.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 441,
+   "namePx": 220,
+   "contentPx": 965,
+   "address": {
+    "text": 255,
+    "box": 379,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 158,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1440,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1035,
+   "contentRem": 49.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 454,
+   "namePx": 227,
+   "contentPx": 985,
+   "address": {
+    "text": 255,
+    "box": 392,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 165,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1460,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1055,
+   "contentRem": 50.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 467,
+   "namePx": 234,
+   "contentPx": 1005,
+   "address": {
+    "text": 255,
+    "box": 405,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 172,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1480,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1075,
+   "contentRem": 51.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 481,
+   "namePx": 240,
+   "contentPx": 1025,
+   "address": {
+    "text": 255,
+    "box": 419,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 178,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1500,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1095,
+   "contentRem": 52.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 494,
+   "namePx": 247,
+   "contentPx": 1045,
+   "address": {
+    "text": 255,
+    "box": 432,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 185,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1520,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1115,
+   "contentRem": 53.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 507,
+   "namePx": 254,
+   "contentPx": 1065,
+   "address": {
+    "text": 255,
+    "box": 445,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 192,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  },
+  {
+   "width": 1540,
+   "size": "extra-large",
+   "locale": "zh-CN",
+   "rootPx": 20,
+   "formPx": 1135,
+   "contentRem": 54.25,
+   "areas": "none",
+   "oneLine": true,
+   "addressPx": 521,
+   "namePx": 260,
+   "contentPx": 1085,
+   "address": {
+    "text": 255,
+    "box": 459,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 198,
+    "fits": true
+   },
+   "submitOverflows": false,
+   "collabOverflows": false,
+   "sideways": false
+  }
+ ],
+ "firstOneLine": {
+  "en": {
+   "width": 1300,
+   "contentRem": 42.25,
+   "formPx": 895,
+   "address": {
+    "text": 333,
+    "box": 293,
+    "fits": false
+   },
+   "name": {
+    "text": 46,
+    "box": 115,
+    "fits": true
+   }
+  },
+  "zh-CN": {
+   "width": 1300,
+   "contentRem": 42.25,
+   "formPx": 895,
+   "address": {
+    "text": 255,
+    "box": 299,
+    "fits": true
+   },
+   "name": {
+    "text": 35,
+    "box": 118,
+    "fits": true
+   }
+  }
+ }
+}

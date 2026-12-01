@@ -471,6 +471,62 @@ describe('AgentConversationFeed', () => {
     wrapper.unmount();
   });
 
+  it('renders a browse page\'s notice as its own row with the latest feed\'s notice component (autobyteus-685 D1)', () => {
+    const segment = { type: 'system_task_notification' as const, senderId: 'system.task_delegation', content: 'Synthetic work packet.', messageId: 'msg-n1' };
+    const wrapper = mount(AgentConversationFeed, {
+      props: {
+        conversation: emptyConversation('run-browse-notice'),
+        browseState: 'browsing',
+        browseItems: [browseAssistant([browseTextVisual('visual:r1')]), { kind: 'notice', key: 'visual:n1', visualId: 'visual:n1', segment }],
+      },
+      global: {
+        stubs: {
+          EventMonitorBrowseAssistantRow: { template: '<div data-test="assistant-row" />' },
+          SystemTaskNotificationSegment: { props: ['segment'], template: '<div data-test="notice-row">{{ segment.senderId }}|{{ segment.content }}</div>' },
+          Icon: iconStub,
+        },
+        mocks: { $t: () => 'Jump to latest activity' },
+      },
+    });
+    const rows = wrapper.findAll('.conv-row');
+    expect(rows.map((row) => row.attributes('data-speaker'))).toEqual(['agent', 'system']);
+    expect(rows[1]!.get('[data-event-monitor-visual-key="visual:n1"]').get('[data-test="notice-row"]').text()).toBe('system.task_delegation|Synthetic work packet.');
+    wrapper.unmount();
+  });
+
+  // AC-D1 "a background-task notice on an earlier page shows too": the browse page's notices through the real notice
+  // component, so each gets the latest feed's label (autobyteus-685 D1, API/E2E).
+  it('labels a browse page\'s background-task notice and "New task" notice as the latest feed does (autobyteus-685 D1)', () => {
+    const notice = (visualId: string, senderId: string, content: string) => ({
+      kind: 'notice' as const, key: visualId, visualId,
+      segment: { type: 'system_task_notification' as const, senderId, content, messageId: `msg-${visualId}` },
+    });
+    const wrapper = mount(AgentConversationFeed, {
+      props: {
+        conversation: emptyConversation('run-browse-notice-labels'),
+        browseState: 'browsing',
+        browseItems: [
+          notice('visual:delegation', 'system.task_delegation', 'Synthetic work packet.'),
+          browseAssistant([browseTextVisual('visual:r1')]),
+          notice('visual:background', 'system.background_task_notifier', 'Background task synthetic-1 finished.'),
+        ],
+      },
+      global: {
+        stubs: { EventMonitorBrowseAssistantRow: { template: '<div data-test="assistant-row" />' }, Icon: iconStub },
+        mocks: { $t: () => 'Jump to latest activity' },
+      },
+    });
+    const rows = wrapper.findAll('.conv-row');
+    expect(rows.map((row) => row.attributes('data-speaker'))).toEqual(['system', 'agent', 'system']);
+    const labelOf = (visualId: string) => wrapper.get(`[data-event-monitor-visual-key="${visualId}"]`)
+      .get('[data-testid="system-task-notification-label"]').text();
+    expect(labelOf('visual:delegation')).toBe('New task');
+    expect(labelOf('visual:background')).toBe('Background tasks finished');
+    expect(wrapper.get('[data-event-monitor-visual-key="visual:background"]').get('[data-testid="system-task-notification-body"]').text())
+      .toContain('Background task synthetic-1 finished.');
+    wrapper.unmount();
+  });
+
   it('keeps one native icon-only return action across every ordinary browse state', async () => {
     const wrapper = mount(AgentConversationFeed, {
       props: {

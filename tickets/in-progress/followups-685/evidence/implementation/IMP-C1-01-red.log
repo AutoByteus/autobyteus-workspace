@@ -1,0 +1,15 @@
+# IMP-C1-01 C-1 red: the six C-1 spec files with the five changed web sources at HEAD (teamMountedElsewhereError.ts kept; the base coordinator never throws it)
+# The superseded cases pass both ways (guards); every continuation case fails.
+
+   × workspaceNavigationService > a Team-only link whose Team another caller mounted meanwhile selects that Team (autobyteus-685 C-1) 4ms
+   × openTeamRun current exact execution identity > a Team mounted by another caller is a typed outcome at both race points (autobyteus-685 C-1) > at the start: TeamMountedElsewhereError, nothing loaded 5ms
+   × openTeamRun current exact execution identity > a Team mounted by another caller is a typed outcome at both race points (autobyteus-685 C-1) > while it loaded (the history sync mounted it): TeamMountedElsewhereError; its own load is discarded, nothing selected 1ms
+   × delegatedRunsStore > a delegated Team mounted by another caller while it opened: the open continues on it, as for a loaded Team (autobyteus-685 C-1) 6ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > desktop: continues once on the mounted Team through the mounted path, under the same intent 4ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > mobile: continues once on the mounted Team through the mounted path, under the same intent 1ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > at the start too: the mounted path, not an error 0ms
+   × openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1) > a rejected inspection of the mounted member fails the open with its message 2ms
+   × runHistoryStore > a Team another open mounted while the sync loaded it is left to that open: no warning, nothing added (autobyteus-685 C-1) 8ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  5 failed (5)
+      Tests  9 failed | 117 passed (126)

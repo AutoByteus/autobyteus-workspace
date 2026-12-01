@@ -1,0 +1,7 @@
+# DEL-post-integration 7: server unit neighbours on the merged state (F-1's neighbours, and the code the base changed)
+# commit: eeaab8671b  date: 2026-12-01T14:16:55Z  load: 49.34 47.85 58.51
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2ma work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-
+[90mstderr[2m | tests/unit/agent-collaboration/delegation/task-delegation.test.ts[2m > [22m[2mTaskDelegation.toNewRun[2m > [22m[2ma work packet the new run does not accept marks the entry failed (base's TASK_DISPATCH_FAILED, CR-461-
+[2m Test Files [22m [1m[32m142 passed[39m[22m[90m (142)[39m
+[2m      Tests [22m [1m[32m1205 passed[39m[22m[90m (1205)[39m
+## exit: 0

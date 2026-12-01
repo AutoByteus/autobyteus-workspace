@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { selectTreeRunFromHistory, openTeamMemberRunFromHistory, TEAM_RECOVERY_OPEN_WAIT_MS } from '../runHistorySelectionActions';
 import { useTeamStreamRecoveryStore } from '~/stores/teamStreamRecoveryStore';
 import { buildTestTeamContext, testAgentNode } from '~/test-support/currentTeamTestFixtures';
+import { TeamMountedElsewhereError } from '~/services/runOpen/teamMountedElsewhereError';
 
 const {
   contexts,
@@ -277,5 +278,50 @@ describe('selectTreeRunFromHistory, a local run', () => {
     await selectTreeRunFromHistory(store as never, localRow);
     expect(selectionMock.selectRun).toHaveBeenCalledWith('local-run', 'agent');
     expect(selectionMock.selectRunWithoutShellNavigation).not.toHaveBeenCalled();
+  });
+});
+
+describe('openTeamMemberRunFromHistory when the Team was mounted by another caller (autobyteus-685 C-1)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    contexts.clear();
+    isReopenRequiredMock.mockReturnValue(false);
+  });
+
+  it.each(['desktop', 'mobile'] as const)('%s: continues once on the mounted Team through the mounted path, under the same intent', async (selectionMode) => {
+    openMock.mockRejectedValueOnce(new TeamMountedElsewhereError('team-raced', 'while_loading'));
+    const store = buildStore();
+    store.inspectTeamMember.mockResolvedValue({ disposition: 'committed' });
+    const intent = { isCurrent: () => true };
+    await expect(openTeamMemberRunFromHistory(store, 'team-raced', 'run-a', { selectionIntent: intent as never, selectionMode }))
+      .resolves.toEqual({ disposition: 'committed' });
+    expect(openMock).toHaveBeenCalledTimes(1);
+    expect(store.inspectTeamMember).toHaveBeenCalledExactlyOnceWith('team-raced', 'run-a', { selectionIntent: intent, selectionMode });
+    expect(store.openingRun).toBe(false);
+    expect(store.teamMemberInspectionByIdentity).toEqual({});
+  });
+
+  it('at the start too: the mounted path, not an error', async () => {
+    openMock.mockRejectedValueOnce(new TeamMountedElsewhereError('team-raced', 'at_start'));
+    const store = buildStore();
+    store.inspectTeamMember.mockResolvedValue({ disposition: 'committed' });
+    await expect(openTeamMemberRunFromHistory(store, 'team-raced', 'run-a')).resolves.toEqual({ disposition: 'committed' });
+    expect(store.error).toBeNull();
+  });
+
+  it('a superseded intent returns superseded and inspects nothing', async () => {
+    let current = true;
+    openMock.mockImplementationOnce(async () => { current = false; throw new TeamMountedElsewhereError('team-raced', 'while_loading'); });
+    const store = buildStore();
+    await expect(openTeamMemberRunFromHistory(store, 'team-raced', 'run-a', { selectionIntent: { isCurrent: () => current } as never }))
+      .resolves.toEqual({ disposition: 'superseded' });
+    expect(store.inspectTeamMember).not.toHaveBeenCalled();
+  });
+
+  it('a rejected inspection of the mounted member fails the open with its message', async () => {
+    openMock.mockRejectedValueOnce(new TeamMountedElsewhereError('team-raced', 'while_loading'));
+    const store = buildStore();
+    store.inspectTeamMember.mockResolvedValue({ disposition: 'rejected', message: 'AgentRun run-a is not a member.' });
+    await expect(openTeamMemberRunFromHistory(store, 'team-raced', 'run-a')).rejects.toThrow('AgentRun run-a is not a member.');
   });
 });

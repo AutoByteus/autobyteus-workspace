@@ -158,3 +158,171 @@
   - B-3's Team-unit case (an `agent_team` unit's Tasks) is proven by the unit spec with the real task service; no E2E
     journey deletes an Org whose Team unit delegated.
   - The live suites ran once on haiku.
+
+---
+
+# API/E2E Execution Coverage Report — Round C
+
+## Round
+
+- Trigger: IR-C1, head `700ed967d8` (code `1e65bd1989`), direct. Revision `API-REV-C1`. Prior rounds A and B are unaffected.
+- Evidence decision: DEC-C2 (Solution Designer, `dcc2d33854`).
+  - AC-C1: the deterministic specs plus MSP-105 at load ≤ 40. The "about 100" clause is not run, under the PM's load rule.
+  - AC-C3: the implementer's IMP-C3-05 (load 166–335, before the rule) plus my quiet run.
+- Where I ran: my own clone of `700ed967d8` (`/tmp/api685/clone-c`). Frozen install, server `build`, `build:mobile-web`.
+- How I ran: under `env -i` with an allowlist. Every heavy run started at 1-minute load ≤ 40 (the start load is in each
+  `.time` file), one at a time, vitest with `--maxWorkers=2`, one browser probe at a time.
+- Durable test changes by me: none.
+- Temporary harness edit: one line in `mobile-shell-probe.mjs`, which dumps the phone wire's log for AC-C4
+  (`temporary-wire-log-dump.diff`). It was reverted and `cmp`-checked.
+
+## Routing
+
+- Small–Medium / Low, direct. Output: Delivery. Test-code review: not required.
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-C01 | AC-C1, AC-C3 (specs), AC-C4 (spec) | the 7 spec files (`teamRunOpenCoordinator`, `workspaceNavigationService`, `delegatedRunsStore`, `runHistorySelectionActions`, `runHistoryStore`, `projectTaskStore`, `stop-generation-wire`) on the branch; then with the 7 product/fixture files at `1e65bd1989^` (the new error module kept) | Pass | `API-C01-specs/` | green `148 passed`; red `13 failed`: C-1's 9 (both race points, desktop, mobile, at start, rejected inspection, Team-only link, delegated runs, the sync), C-3's 3, C-4's 1 |
+| API-C02 | regression | web `vitest run --maxWorkers=2` (NUXT_TEST); `pnpm typecheck`; `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals` | Pass | `API-C02-web-suite/` | `836 passed (836)`, `6515 passed / 2 skipped`; typecheck `85 … (baseline 85)`, `PASS`; audit "zero unresolved findings" |
+| API-C03 | AC-C2 | the whole nodes probe (`remote-nodes-page-probe.mjs`) | Pass | `API-C03-add-node-form/` (16 pictures, `NP-C2-facts.json`) | `NP-C2 Pass` and 15/15 cases; **my look at the pictures:** at 800 px with Extra Large, en and zh-CN, the address and name inputs are full width and readable, then the switch and Add node on one line (before, IMP-C2-01: slivers); at 2560 px one line; first one-line width 1420 px (48.25rem, form 1015 px) in both languages, placeholders whole |
+| API-C04 | AC-C3 | the projects probe, `--skip-server-build`, started at load 37 | Pass | `API-C04-projects-probe/` | 17/17; PT-E2E-008 `backgroundTaskReadsInWindow: 0`, prior rows retained |
+| API-C05 | AC-C4 (unchanged counts) | the whole desktop stop probe, twice; SGD-06 alone three times | Pass | `API-C05-stop-probe/` | run 2 `result Pass`, 8/8; run 1 7/8, with SGD-06 (b) failing (see the classification below); SGD-06 alone 3/3 |
+| API-C06 | AC-C1, AC-C4 | the phone probe `--cases=MSP-105,MSP-82`; then MSP-82 again with the temporary wire-log dump | Pass | `API-C06-phone/` | both pass; the MSP-82 log: 338 entries, **160 `ROOT_EXECUTION_EVENT`** on `/ws/agent-org/…`, each only `{at, dir, link, url, type, eventKind}` (`agent_presentation`), no content; MSP-82's Stop and message counts pass |
+
+### SGD-06 in the first desktop run: classified as a probe timing race, not Round C
+
+- **What happened.** In (b), the Stop is lost on the way. The button showed "Stopping…" at 45 ms and "Stop generation"
+  again at 263 ms, after the rebind.
+- **Why it failed.** The probe reads `duringLoss` once, at a fixed 300 ms, and expects "Stopping…". The reconnect simply
+  finished before the sample.
+- **The product was right.** Its sequence was the required one: Stopping, then Stop offered again, then the next Stop
+  `accepted`.
+- **Not C-4.** C-4 changes only what the wire log keeps. The desktop agent and Team sockets carry no
+  `ROOT_EXECUTION_EVENT` (0 in 449 entries), and (b) reads only the button and the `DROPPED` entry.
+- **Reruns.** SGD-06 passed 3/3 alone, and the whole probe passed 8/8 on the next run.
+- This is a follow-up candidate (OBS-C1): sample `duringLoss` from the button history.
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result | Notes |
+| --- | --- | --- | --- |
+| AC-C1 | API-C01 (9 red/green), API-C06 MSP-105 | Proven per DEC-C2 | **"about 100" load clause: Not run** (the PM's machine-load rule; DEC-C2). Load only made the race likely; the specs drive the same path at both race points. Remaining risk: low |
+| AC-C2 | API-C03 | Proven | smallest window and largest Display size, en and zh-CN, before and after; wide one line |
+| AC-C3 | API-C01 (3 red/green), API-C04; IMP-C3-05 (accepted) | Proven | the original under-load trigger: not reproduced (the implementer's record; 0 background reads here too) |
+| AC-C4 | API-C06 (the log), API-C01 (spec), API-C05 and MSP-82 (counts) | Proven | |
+
+## Observations
+
+- **OBS-C1 (follow-up candidate):** the desktop stop probe's SGD-05/06 (b) samples the button once at 300 ms. A reconnect
+  faster than that fails the case even though the product's sequence was right. Sample from the recorded button history
+  instead.
+
+## Confidence
+
+- **Pass, 95%.**
+- What lowers it:
+  - the AC-C1 load clause was not run (DEC-C2);
+  - the SGD-06 flake.
+
+---
+
+# API/E2E Execution Coverage Report — Round D1
+
+## Round
+
+- Trigger: IR-D1, head `3fabaf9827` (code `da270178b0`), direct. Revision `API-REV-D1`.
+- Where I ran: a fresh clone of `3fabaf9827` (`/tmp/api685/fresh-d1`): the fresh-start build, then the server build,
+  `build:mobile-web` and `test:integration:prepare` in the same clone.
+- How I ran: under `env -i`, with every heavy run started at load ≤ 40, one at a time, `--maxWorkers=2`.
+- **Durable test change by me:** one case in `autobyteus-web/components/workspace/agent/__tests__/AgentConversationFeed.spec.ts`.
+  It renders a browse page's background-task notice and its "New task" notice with the real `SystemTaskNotificationSegment`.
+  - Check: their labels are "New task" and "Background tasks finished".
+  - Red/green: green on D1; red without the feed change (`TypeError … 'phase'`: the old feed draws the notice as a compaction row).
+- **Correction to Round B.** `autobyteus-server-ts/typecheck-baseline.json` (Round B) is a fresh-start build input, and my
+  Round B check missed it. This fresh-start build of `3fabaf9827` contains it and passes.
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-D01 | build (TESTING.md fresh-start) | `git clone --no-local`, checkout `3fabaf9827`, `pnpm install --frozen-lockfile`, then `build:electron:mac -- --arm64` with the job's variables; then "Verify bundled Prisma ARM64" and "Verify packaged terminal runtime ARM64" (with the Electron `--spawn-probe`) | Pass | `API-D01-fresh-start/` | `build exit 0` (13:35–13:44, start load 39); `schema-engine-darwin-arm64 ok`, `libquery_engine-darwin-arm64 ok`; `resources ok`, `app ok`, `ok: node-pty spawn probe`. Signing and notarization: not tested (they need the runner) |
+| API-D02 | AC-D1 specs | the server unit and GraphQL e2e files, and the web presentation and feed specs; then the same with the 7 D1 product files at `700ed967d8`; my new feed case green and red | Pass | `API-D02-specs/` | green: server 23, web 26; red: server 8 failed (the e2e file's query names the new type, so its cases fail), web 2 failed; my case 1 ✓, then `TypeError … 'phase'` without the feed change |
+| API-D03 | AC-D1 rendered | the phone probe `--cases=MSP-102,MSP-685-1`; then MSP-685-1 with only the 4 web files at `700ed967d8` (server kept, phone bundle rebuilt) | Pass | `API-D03-probe/` (pictures green and `red-…`) | green: both pass. **My look:** desktop en "New task" and zh-CN "新任务" as the first row, the packet body, then the agent's "OK"; phone 390 px the same. Red: `MSP-685-1 Fail` on the desktop en, zh-CN and phone checks, while the API check held; the red phone page starts at the first filler message, with no notice and no first "OK" |
+| API-D04 | regression | server `typecheck`; web `typecheck`; `codegen:check`; guards; the whole server unit suite; web `vitest run --maxWorkers=2` | Pass | `API-D04-suites/` | both `PASS` at baseline (969, 85); "generated/graphql.ts is current"; audit zero findings; server `9406 passed / 9 skipped`; web `836 files, 6520 passed` (with my case) |
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result | Notes |
+| --- | --- | --- | --- |
+| AC-D1 | API-D02, API-D03; the background-task notice by the server projection spec and my feed case | Proven | a synthetic delegated run past 100 events shows "New task" as its own row on its first page, on desktop (en, zh-CN) and phone. A real background-task notice was not produced in a run: that needs a live Claude background task |
+
+## Confidence
+
+- **Pass, 95%.**
+- What lowers it: the background-task notice is proven at component level, not in a rendered run.
+
+---
+
+# API/E2E Execution Coverage Report — Round D2
+
+## Round
+
+- Trigger: IR-D2, head `863bc94abd`, direct. Revision `API-REV-D2`.
+- Where I ran: my clone of `863bc94abd` (`/tmp/api685/clone-d2`): frozen install, server build, `build:mobile-web`,
+  `test:integration:prepare`.
+- How I ran: under `env -i`, with every heavy run started at load ≤ 40, one at a time, `--maxWorkers=2`.
+- **Durable test change by me:** the probe case **MSP-685-3** (`autobyteus-web/tests/e2e/mobile-person-avatar-cases.mjs`,
+  plus its line in `mobile-shell-probe.mjs`). It covers the handoff's two "Still Required" items. Its red/green is in
+  API-E02.
+- Temporary diagnostic, removed: one run of MSP-685-3 recorded the first frames of beta's `/ws/agent` stream and of alpha's
+  `/ws/peer-run` stream (OBS-D2-1).
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-E01 | AC-D2 specs | `UserMessage.spec`, `AgentEventMonitor.messageSender.spec`, `AgentConversationFeed.spec` on the branch; then with `UserMessage.vue`, `AgentConversationFeed.vue`, `AgentEventMonitor.vue` and `EventMonitorLatestRow.vue` at `9703e726de` | Pass | `API-E01-specs/` | green `35 passed`; red `6 failed` (the three D2 messageSender cases and the three peer-run `UserMessage` cases) |
+| API-E02 | AC-D2 rendered | the phone probe `--cases=MSP-124,MSP-685-2,MSP-685-3` (run 3); then MSP-685-2 and MSP-685-3 with D2 undone and the phone bundle rebuilt; restored and rebuilt | Pass | `API-E02-probe/` | run 3: all three pass. Red: MSP-685-2 fails on the phone and desktop, live and reload; MSP-685-3 fails on the Team member (live, reload) and the queued rows. **My look:** desktop reloaded, alpha's rows with the amber picture and beta's with the icon; phone Team member "You" with the picture and "Owner of node beta-node" with the icon; phone queued, "You", picture, "Queued", and "Owner of node beta-node", icon, "Queued" |
+| API-E03 | AC-D2 RC-35 | the whole `remote-delegation-two-server.e2e.test.ts` (RC-35 alone fails at setup: "Remote collaboration is turned off", an earlier case turns it on) | Pass | `API-E03-rc35/` | `62 passed (62)`; RC-35 ✓; no server file changed in D2 |
+| API-E04 | regression | web `typecheck`, guards and audit, `vitest run --maxWorkers=2` | Pass | `API-E04-web-suite/` | typecheck `85 (baseline 85)` PASS; audit zero; `836 files, 6525 passed / 2 skipped` |
+
+### How MSP-685-3 got to its final form (runs 1–3)
+
+- **Run 1.** The Team member and the live queued rows passed. After a Stop and a reload, both queued messages were gone.
+  - Cause: a Stop of the scripted AGY run ends it, and ending a run cancels undispatched input
+    (`agent_execution.md` § Root Shutdown Fence and the termination rule).
+  - So the expectation was wrong; the Stop is now only cleanup.
+- **Run 2.** It reloaded while the turn was still held, and the queued rows were still missing. The diagnostic run found
+  the cause, OBS-D2-1 below.
+- **Run 3.** The rows after a reload are recorded, not asserted. Every row that is shown must keep its writer.
+
+## OBS-D2-1 (follow-up candidate, outside D2's web-only scope): a peer run's queued messages disappear on a reload
+
+- **Where.** Alpha's `/ws/peer-run` snapshot of beta's run has no `input_state` (`"input_state": "absent"`). Beta's own
+  `/ws/agent` snapshot of the same run, taken at the same moment, lists the held entry and both queued entries. The queued
+  entry from alpha carries `sender_peer_node: "alpha-node"` (`OBS-D2-1-snapshot-frames.json`).
+- **What the user sees.** A window that opens or reloads a peer run while messages are queued there shows no queued rows
+  until they are forwarded (`run2-MSP-685-3-queued-reloaded.png`: Running, the held turn, and no queued rows). Live, the
+  rows show correctly.
+- **Scope.** D2's design asks for step 1 live, and the server relay is outside D2's change scope. So it does not fail AC-D2.
+
+## Other notes
+
+- **Existing 677 content, unchanged by D2, for the designer (the implementer's note).** Alpha's own rows on a peer run
+  show beta's stored prefix "From the owner of node "alpha-node": …" under "You". It is visible in the pictures.
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result | Notes |
+| --- | --- | --- | --- |
+| AC-D2 | API-E01, API-E02, API-E03; 677's label specs green in the whole suite (API-E04) | Proven | standalone and Team member peer runs, live and reload, desktop and phone; queued live on the phone |
+
+## Confidence
+
+- **Pass, 95%.**
+- What lowers it:
+  - the queued step after a reload is not shown at all (OBS-D2-1, outside D2);
+  - the Team member and queued steps were rendered on the phone only, though the desktop uses the same
+    `AgentEventMonitor` rule as MSP-685-2.

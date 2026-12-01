@@ -3,8 +3,8 @@
        mode. Pasting a code fills in the address; without a code the node is listed and asks for one ("Needs connecting"). -->
   <form class="border-y border-slate-200 bg-slate-50 px-5 pb-4 pt-3.5" data-testid="add-node-panel" @submit.prevent="submit">
     <h4 class="mb-2.5 text-sm font-semibold text-slate-900">{{ network.joined ? t('nodes.sections.addTitle') : t('nodes.sections.addTitlePlain') }}</h4>
-    <div class="anp-grid gap-3">
-      <div>
+    <div class="anp-grid gap-3" data-testid="add-node-grid">
+      <div class="anp-address">
         <input
           v-model="draft.address"
           type="text"
@@ -32,7 +32,7 @@
         >
         <p v-if="errors.name" class="mt-1.5 text-sm text-red-600" role="alert" data-testid="add-node-name-error">{{ errors.name }}</p>
       </div>
-      <div class="anp-wide">
+      <div>
         <input
           v-model="draft.code"
           type="text"
@@ -169,15 +169,17 @@ const submit = async (): Promise<void> => {
 </script>
 
 <style scoped>
-/* autobyteus-661 F-PC-01: the add band follows the Controlled nodes card's width, not the window's: one column below
-   36rem of the card, two from there, one line from 56rem. */
+/* autobyteus-661 F-PC-01: the add band follows the Controlled nodes card's width, not the window's (autobyteus-685 C-2):
+   one column below 36rem of the card; from 36rem the address takes the whole line (its example address needs it), the
+   name and the access code share the next; from 56rem one line, the address the widest. Each input shows its whole
+   placeholder wherever the band has more than one column (remote-nodes-page probe MN-C2). */
 .anp-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 36rem) {
   .anp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .anp-wide { grid-column: span 2 / span 2; }
+  .anp-address { grid-column: span 2 / span 2; }
 }
 @container (min-width: 56rem) {
-  .anp-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; }
-  .anp-wide { grid-column: span 1 / span 1; }
+  .anp-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: start; }
+  .anp-address { grid-column: span 1 / span 1; }
 }
 </style>

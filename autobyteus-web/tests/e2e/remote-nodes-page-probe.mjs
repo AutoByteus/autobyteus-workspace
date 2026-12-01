@@ -32,6 +32,9 @@
 // - MN-P (autobyteus-654 DEC-002 with 661's paired line): the compact row at two window widths, three Display sizes, en and zh-CN;
 //   no sentence squeezed into a narrow column beside a button (under 40% of its card's width; 661 F-PC-01); one Pair per
 //   unpaired controlled row (661 UI-001).
+// - MN-C2 (autobyteus-685 C-2 / 654 FU-005's coverage, on 661's add form): the add band lays out by the Controlled nodes
+//   card's width (one column, two from 36rem, one line from 56rem) at every window width from 800 to 2560 px, three
+//   Display sizes, en and zh-CN; nothing clipped or overflowing; each input shows its whole placeholder.
 //
 // Prerequisite: `pnpm -C autobyteus-server-ts build`. Run: `pnpm -C autobyteus-web test:e2e:remote-nodes-page`.
 // `--output-dir=<dir>` keeps the evidence, `--browser-executable=<path>` selects Chrome. Takes about 2–3 minutes.
@@ -420,6 +423,110 @@ try {
     }
     expect(facts.some((fact) => fact.wide) && facts.some((fact) => !fact.wide), `both layouts seen: ${JSON.stringify(facts.map((fact) => [fact.widthName, fact.cardRem]))}`);
     return { facts };
+  });
+
+  // autobyteus-685 C-2's coverage (654 FU-005, its NP-C2) on 661's add form (Address, Name, Access code, Add node; F-PC-01,
+  // UI-001): the band lays out by the width of its size container (the Controlled nodes card), not the window's: one column
+  // below 36rem, two from 36rem, one line from 56rem. Measured at every window width from 800 to 2560 px (40 px steps, the
+  // container queries follow a resize), the three Display sizes, English and Chinese. Asserted at each: the column count
+  // follows the container's width; nothing overflows or is clipped (the button's text, the band, the grid's children);
+  // no sideways scroll; each input shows its whole placeholder, unless the band is one column (each input then takes the
+  // band's whole width and cannot show more; recorded, as 685 recorded English at Extra Large). Screenshots of the band at
+  // 800 and 2560 px and where each layout starts.
+  await runCase('MN-C2', async () => {
+    const original = page.viewportSize();
+    const nodesUrl = `${frontendUrl}/nodes?nodeTab=manage`;
+    const facts = [];
+    const measure = () => page.evaluate(() => {
+      const rootPx = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const form = document.querySelector('[data-testid="add-node-panel"]');
+      const grid = form?.querySelector('[data-testid="add-node-grid"]');
+      if (!form || !grid) return null;
+      let container = grid.parentElement;
+      while (container && getComputedStyle(container).containerType !== 'inline-size') container = container.parentElement;
+      const contentPx = (el) => el.clientWidth - Number.parseFloat(getComputedStyle(el).paddingLeft) - Number.parseFloat(getComputedStyle(el).paddingRight);
+      /** Whether an input's box shows its whole placeholder in the placeholder's own font. */
+      const fits = (input) => {
+        const probe = document.createElement('span');
+        const style = getComputedStyle(input, '::placeholder');
+        Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre', font: style.font, letterSpacing: style.letterSpacing });
+        probe.textContent = input.placeholder; document.body.append(probe);
+        const text = probe.getBoundingClientRect().width; probe.remove();
+        return { text: Math.round(text), box: Math.round(contentPx(input)), fits: text <= contentPx(input) + 0.5, width: Math.round(input.getBoundingClientRect().width) };
+      };
+      const gridBox = grid.getBoundingClientRect();
+      const submit = form.querySelector('[data-testid="add-node-submit"]');
+      const fields = Object.fromEntries(['address', 'name', 'code'].map((name) => [name, fits(form.querySelector(`[data-testid="add-node-${name}"]`))]));
+      return {
+        rootPx,
+        containerTestId: container?.dataset.testid ?? null,
+        containerRem: container ? +(contentPx(container) / rootPx).toFixed(2) : null,
+        columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        gridPx: Math.round(gridBox.width),
+        fields,
+        clipped: [...grid.children].filter((child) => child.getBoundingClientRect().right > gridBox.right + 1).map((child) => child.dataset.testid ?? child.className),
+        submitOverflows: submit.scrollWidth > submit.clientWidth + 1,
+        bandOverflows: form.scrollWidth > form.clientWidth + 1 || grid.scrollWidth > grid.clientWidth + 1,
+        sideways: document.scrollingElement.scrollWidth > document.scrollingElement.clientWidth + 1,
+      };
+    });
+    const formShot = (name) => page.locator('[data-testid="add-node-panel"]').screenshot({ path: path.join(outputDir, `${name}.png`) });
+    try {
+      for (const size of ['default', 'large', 'extra-large']) {
+        for (const locale of ['en', 'zh-CN']) {
+          await page.setViewportSize({ width: 800, height: 1000 });
+          await page.evaluate(({ size, locale }) => {
+            localStorage.setItem('autobyteus.display.app-font-size', size);
+            localStorage.setItem('probe-locale', locale);
+          }, { size, locale });
+          await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+          await page.locator('[data-testid="add-node-grid"]').waitFor({ timeout: 30_000 });
+          await sleep(1_200);
+          let lastColumns = null;
+          for (let width = 800; width <= 2560; width += 40) {
+            await page.setViewportSize({ width, height: 1000 });
+            await sleep(120);
+            const m = await measure();
+            const where = `${width}px ${size} ${locale}: ${JSON.stringify(m)}`;
+            expect(m !== null, `the add band is shown: ${where}`);
+            if (!m) continue;
+            const expectedColumns = m.containerRem >= 56 ? 4 : m.containerRem >= 36 ? 2 : 1;
+            const fieldsOk = Object.values(m.fields).every((field) => field.fits || (m.columns === 1 && Math.abs(field.width - m.gridPx) <= 1));
+            const ok = m.containerTestId === 'node-list-card' && m.columns === expectedColumns && fieldsOk
+              && m.clipped.length === 0 && !m.submitOverflows && !m.bandOverflows && !m.sideways;
+            facts.push({ width, size, locale, ...m, expectedColumns, ok });
+            expect(m.containerTestId === 'node-list-card', `the size container is the Controlled nodes card: ${where}`);
+            expect(m.columns === expectedColumns, `columns follow the card's width (1 / 2 from 36rem / 4 from 56rem): ${where}`);
+            expect(m.clipped.length === 0 && !m.submitOverflows && !m.bandOverflows && !m.sideways, `nothing clipped or overflowing, no sideways scroll: ${where}`);
+            expect(fieldsOk, `each input shows its whole placeholder (or, one column, takes the whole width): ${where}`);
+            if (width === 800 || width === 2560 || m.columns !== lastColumns) {
+              await formShot(`MN-C2-add-node-${width}-${size}-${locale}-${m.columns}col`);
+              if (width === 800 && size === 'extra-large') await shot(`MN-C2-nodes-page-${width}-${size}-${locale}`);
+            }
+            lastColumns = m.columns;
+          }
+        }
+      }
+    } finally {
+      await page.evaluate(() => {
+        localStorage.removeItem('autobyteus.display.app-font-size');
+        localStorage.removeItem('probe-locale');
+      });
+      if (original) await page.setViewportSize(original);
+      await page.goto(nodesUrl, { waitUntil: 'networkidle', timeout: 120_000 });
+    }
+    // Where each layout starts, per Display size and language (the first window width of each column count).
+    const starts = {};
+    for (const fact of facts) {
+      const key = `${fact.size} ${fact.locale}`;
+      starts[key] ??= {};
+      starts[key][`${fact.columns}col`] ??= { width: fact.width, containerRem: fact.containerRem };
+    }
+    // One column is reached only where the card is narrower than 36rem; record it, require the other two everywhere.
+    expect(Object.values(starts).every((entry) => entry['2col'] && entry['4col']), `two and four columns seen in every size and language: ${JSON.stringify(starts)}`);
+    const recorded = facts.filter((fact) => fact.columns === 1 && Object.values(fact.fields).some((field) => !field.fits))
+      .map((fact) => `${fact.width} ${fact.size} ${fact.locale}: ${Object.entries(fact.fields).filter(([, field]) => !field.fits).map(([name]) => name).join(',')}`);
+    return { measured: facts.length, failed: facts.filter((fact) => !fact.ok).length, starts, oneColumnPlaceholderWiderThanBand: recorded, facts };
   });
 
   currentCase = null;

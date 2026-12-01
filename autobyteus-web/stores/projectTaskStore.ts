@@ -114,7 +114,12 @@ export const useProjectTaskStore = defineStore('projectTasks', () => {
     const token = {revision: node.bindingRevision, read: ++owner.read, write: owner.write, deleted: owner.deleted}
     const client = getApolloClient()
     const current = () => node.bindingRevision === token.revision && owner.read === token.read && owner.write === token.write && owner.deleted === token.deleted
-    setList(id, {...state, status: state.hasLoaded ? 'ready' : 'loading', initialPending: !state.hasLoaded, refreshPending: refresh, error: null})
+    // A read in flight decides nothing (DEC-C1, autobyteus-685 SR-008): a loaded list keeps its status and error until this
+    // read's own outcome (success clears the error, failure sets the new one); during a "Try again" the Refresh button's
+    // pending state is the feedback. An initial load with no data shows its loading state, as before.
+    setList(id, state.hasLoaded
+      ? {...state, initialPending: false, refreshPending: refresh}
+      : {...state, status: 'loading', initialPending: true, refreshPending: refresh, error: null})
     try {
       await ready(token.revision)
       if (!current()) return []

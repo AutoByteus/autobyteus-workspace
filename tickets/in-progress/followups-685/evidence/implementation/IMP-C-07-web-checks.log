@@ -1,0 +1,13 @@
+# IMP-C-07 web checks on the merged tree (origin/personal 373d9e42cd) with Round C and SR-008, started at load < 40, vitest --maxWorkers=2
+
+## pnpm typecheck
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+## guards and literal audit
+exit 0 (guard:web-boundary, guard:localization-boundary, audit:localization-literals)
+
+## pnpm test:nuxt --run --maxWorkers=2
+ Test Files  836 passed (836)
+      Tests  6515 passed | 2 skipped (6517)
+   Duration  797.32s (transform 21.32s, setup 1130.71s, collect 85.11s, tests 84.37s, environment 115.32s, prepare 69.91s)

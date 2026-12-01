@@ -448,7 +448,11 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
     notice shows as it would without one (for example "Updated to `<version>`." after the
     cell's own update).
 - **Add a node** (`AddNodePanel.vue`, the band under the Controlled nodes header): Address, Name,
-  Access code, Add node in one form. A pasted access code (`utils/accessCode.ts`) fills in the
+  Access code, Add node in one form. The band lays out by the Controlled nodes card's width, not
+  the window's (the card is a CSS size container, `.nodes-card`; autobyteus-685 C-2, 661 F-PC-01):
+  one column below 36 rem of the card; from 36 rem the address takes the whole line, the name and
+  the access code share the next, Add node beneath; from 56 rem one line, the address the widest.
+  Each input shows its whole placeholder wherever the band has more than one column. A pasted access code (`utils/accessCode.ts`) fills in the
   address; Add node checks it (not a code, expired, already listed, another address typed), makes
   sure the node at that address is the code's node, lists it and exchanges the setup code inside
   for this app's owner credential (`composables/useAddWithAccessCode.ts`, "Reaching the node at

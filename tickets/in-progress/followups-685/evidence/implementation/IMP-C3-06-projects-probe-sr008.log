@@ -1,0 +1,22 @@
+# IMP-C3-06 projects-feature-probe with the SR-008 store (the error stays until a read's outcome) and the C-3 probe change; no induced load, started at load < 40 (PM rule)
+# node tests/e2e/projects-feature-probe.mjs --skip-server-build --output-dir=<tmp> (env -i)
+## load before: { 39.83 45.74 84.38 }
+## load after: { 50.97 50.01 82.26 }
+result: Pass; cases: 17
+  PT-E2E-001 Pass
+  PT-E2E-002 Pass
+  PT-E2E-003 Pass
+  PT-E2E-004 Pass
+  PT-E2E-005 Pass
+  PT-E2E-006 Pass
+  PT-E2E-007 Pass
+  PT-E2E-008 Pass backgroundTaskReadsInWindow=0
+  PT-E2E-009 Pass
+  PT-E2E-010 Pass
+  PT-E2E-011 Pass
+  PT-E2E-012 Pass
+  PT-E2E-013 Pass
+  PT-E2E-014 Pass
+  PT-E2E-015 Pass
+  PT-E2E-016 Pass
+  PT-E2E-017 Pass

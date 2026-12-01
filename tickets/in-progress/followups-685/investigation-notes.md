@@ -53,3 +53,16 @@ The whole file alone passes 61 of 62 (only RC-50 fails), and 62 of 62 on the bas
 
 - Each round is designed when it is reached and routed by its own classification.
 - Before merging, check for overlap with autobyteus-684 (the Org view's live stream, server `org-view-session.ts`). Rounds C and D touch web open and feed paths.
+
+## Added items (2026-12-01)
+
+- **684 FU-01**, the stop probes' frame capture: in Round C (SR-006).
+- **beta.6 FU-008** (`tickets/done/release-v1.5.15-beta.6/follow-ups.md`). It is Round A's FU-A1…A4, which the PM now treats as items of this ticket rather than follow-ups to file:
+  - FU-A1: RC-57's oversize check `ECONNRESET` under load (test);
+  - FU-A2: an AGY Stop failing when the process table cannot be read in 2 s (product candidate);
+  - FU-A3: RC-33's 30 s wait (test);
+  - FU-A4: a stale pooled connection after a peer restart refused RC-60's first delegation (product candidate).
+
+  They form **Round E**, designed when reached. Each is traced by cause first. A product cause gets its own requirement, and a test cause a test fix.
+- **FU-B1** (Round B delivery, API/E2E OBS-B1): the live Claude suites' gate `liveClaudeTestVault() !== ""` checks that a vault is given, not that it holds the Anthropic key, so a vault without the key fails instead of skipping (TESTING.md: a missing key is a skip with its reason). It is test code and joins **Round E**.
+- **FU-C1** (Round C delivery, API/E2E OBS-C1): `stop-generation-probe.mjs:358` reads the Stop button once, 300 ms after the click, and fails when the reconnect finishes first (SGD-06 (b), 263 ms). Observe the button from the click on. It is test code and joins **Round E**.

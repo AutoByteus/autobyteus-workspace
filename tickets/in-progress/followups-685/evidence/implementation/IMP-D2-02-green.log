@@ -1,0 +1,289 @@
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentRunStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 ~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web
+
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/agentRunStore.ts" has been ignored and "~/autobyteus_org/autobyteus-worktrees/followups-685/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/conversation/__tests__/UserMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessage.spec.ts (12 tests) 50ms
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (4 tests) 116ms
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.phoneConversation.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.phoneConversation.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.remoteRunFiles.spec.ts (5 tests) 236ms
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.phoneConversation.spec.ts (2 tests) 588ms
+   ✓ AgentEventMonitor: the phone conversation (autobyteus-506) > on the phone: the phone layout, no size of its own (the feed is 1.0625rem of the root)  333ms
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.mobileFileOpen.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/workspace/agent/__tests__/AgentConversationFeed.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.mobileFileOpen.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/workspace/agent/__tests__/AgentConversationFeed.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentConversationFeed.spec.ts (18 tests) 133ms
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.mobileFileOpen.spec.ts (2 tests) 250ms
+stderr | components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/ArtifactContentViewer.spec.ts (24 tests) 126ms
+stderr | components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > renders a live single-agent compaction status as an in-feed row from the streaming handler
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <CollaboratorAddFailureNotice> 
+  at <AgentEventMonitor conversation= {
+  id: [32m'run-live-1'[39m,
+  createdAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  updatedAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  messages: [
+    {
+      type: [32m'user'[39m,
+      text: [32m'Summarize the state.'[39m,
+      timestamp: [35m2026-05-31T10:00:01.000Z[39m
+    }
+  ]
+} runId="run-live-1" agentName="Validation Agent"  ... > 
+  at <VTUROOT>
+
+stderr | components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > keeps requested compaction out of the center feed while preserving the Activity lifecycle row
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <CollaboratorAddFailureNotice> 
+  at <AgentEventMonitor conversation= {
+  id: [32m'run-requested-hidden'[39m,
+  createdAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  updatedAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  messages: [
+    {
+      type: [32m'user'[39m,
+      text: [32m'Summarize the state.'[39m,
+      timestamp: [35m2026-05-31T10:00:01.000Z[39m
+    }
+  ]
+} runId="run-requested-hidden" agentName="Validation Agent"  ... > 
+  at <VTUROOT>
+
+stderr | components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > uses explicit run identity so focused team-member compaction rows do not leak across conversations
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <CollaboratorAddFailureNotice> 
+  at <AgentEventMonitor conversation= {
+  id: [32m'team-run-1::Professor'[39m,
+  createdAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  updatedAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  messages: [
+    {
+      type: [32m'user'[39m,
+      text: [32m'Summarize the state.'[39m,
+      timestamp: [35m2026-05-31T10:00:01.000Z[39m
+    }
+  ]
+} runId="professor-run-1" agentName="Validation Agent"  ... > 
+  at <VTUROOT>
+
+stderr | components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts > AgentEventMonitor live compaction flow > updates one direct summary compaction row across requested, started, and failed events
+[Vue warn]: injection "Symbol(route location)" not found. 
+  at <CollaboratorAddFailureNotice> 
+  at <AgentEventMonitor conversation= {
+  id: [32m'run-native-deferred'[39m,
+  createdAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  updatedAt: [32m'2026-05-31T10:00:00.000Z'[39m,
+  messages: [
+    {
+      type: [32m'user'[39m,
+      text: [32m'Summarize the state.'[39m,
+      timestamp: [35m2026-05-31T10:00:01.000Z[39m
+    }
+  ]
+} runId="run-native-deferred" agentName="Validation Agent"  ... > 
+  at <VTUROOT>
+
+ ✓ components/workspace/agent/__tests__/AgentCompactionLiveFlow.spec.ts (5 tests) 73ms
+stdout | components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts
+AgentFactory (Singleton) initialized.
+
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/conversation/__tests__/UserMessageStoredUploadNames.spec.ts (3 tests) 72ms
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.spec.ts (13 tests) 72ms
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/agent/__tests__/AgentWorkspaceView.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts (3 tests) 55ms
+stdout | components/workspace/agent/__tests__/AgentWorkspaceView.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentWorkspaceView.spec.ts (7 tests) 48ms
+stderr | components/conversation/__tests__/ToolCallIndicator.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/ToolCallIndicator.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/ToolCallIndicator.spec.ts (17 tests) 44ms
+stderr | components/workspace/agent/__tests__/ArtifactList.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/ArtifactList.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/ArtifactList.spec.ts (4 tests) 35ms
+stderr | components/conversation/__tests__/UserMessageFirstSubmission.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessageFirstSubmission.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessageFirstSubmission.spec.ts (3 tests) 34ms
+stderr | components/conversation/__tests__/UserMessageMobileAttachments.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessageMobileAttachments.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessageMobileAttachments.spec.ts (3 tests) 24ms
+stderr | components/workspace/agent/__tests__/ArtifactsTab.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/ArtifactsTab.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/ArtifactsTab.spec.ts (3 tests) 28ms
+stderr | components/workspace/agent/__tests__/AgentWorkspaceSurfaceRemote.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentWorkspaceSurfaceRemote.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentWorkspaceSurfaceRemote.spec.ts (2 tests) 43ms
+stderr | components/conversation/__tests__/UserMessageHistoryFiles.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/UserMessageHistoryFiles.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/UserMessageHistoryFiles.spec.ts (4 tests) 21ms
+stderr | components/workspace/agent/__tests__/EventMonitorBrowseAssistantRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/EventMonitorBrowseAssistantRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/EventMonitorBrowseAssistantRow.spec.ts (2 tests) 21ms
+stderr | components/conversation/__tests__/AIMessage.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/AIMessage.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/__tests__/AIMessage.spec.ts (5 tests) 25ms
+stderr | components/workspace/agent/__tests__/CompactionStatusRow.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/CompactionStatusRow.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/CompactionStatusRow.spec.ts (3 tests) 18ms
+stderr | components/workspace/agent/__tests__/AgentWorkspaceSurfaceTitle.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentWorkspaceSurfaceTitle.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/workspace/agent/__tests__/AgentWorkspaceSurface.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ components/workspace/agent/__tests__/AgentWorkspaceSurfaceTitle.spec.ts (1 test) 18ms
+stdout | components/workspace/agent/__tests__/AgentWorkspaceSurface.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentWorkspaceSurface.spec.ts (1 test) 13ms
+stderr | services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/agentStreaming/handlers/__tests__/messageSenderMarks.spec.ts (5 tests) 7ms
+
+ Test Files  25 passed (25)
+      Tests  151 passed (151)
+   Start at  14:38:13
+   Duration  46.69s (transform 8.76s, setup 65.39s, collect 12.35s, tests 2.15s, environment 4.70s, prepare 3.01s)
+

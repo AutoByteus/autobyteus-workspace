@@ -6,6 +6,9 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-A1 | `/solution_designer`, `design-spec.md` Round A (SR-001, `32d1cfc3de`) | N/A | `Initial Baseline` (Round A) | SR-001 | A-1…A-4 implemented (test code only); every failure under load classified; next `/api_e2e_engineer` |
 | IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
+| IR-C1 | `/solution_designer`, `design-spec.md` Round C (SR-003, SR-006, SR-008) | C-3's cause not reproduced (decided in SR-008, option b) | `Initial Baseline` (Round C) | SR-003, SR-006, SR-008 | C-1…C-4 implemented and green; origin/personal 373d9e42cd merged; next `/api_e2e_engineer` |
+| IR-D1 | `/solution_designer`, `design-spec.md` Round D1 (SR-004) | N/A | `Initial Baseline` (Round D1) | SR-004 | D1-1…D1-3 implemented; red, then green; MSP-685-1 Pass; next `/api_e2e_engineer` |
+| IR-D2 | `/solution_designer`, `design-spec.md` Round D2 (SR-010, `0c2eef3293`) | N/A | `Initial Baseline` (Round D2) | SR-009 (withdrawn), SR-010 | D2-1…D2-3 implemented; red, then green; MSP-124 and MSP-685-2 Pass; next `/api_e2e_engineer` |
 
 ## Revision Entries
 
@@ -32,3 +35,34 @@
   - **B-2:** the three live suites pass 22/22 on the test vault; the user's `~/.claude` is untouched.
 - Approved behavior affected: REQ-B1…B4; AC-B1…B5.
 - Implementation delta: `implementation-handoff.md` "Round B".
+
+### IR-C1 — Round C: the Team open race, the add-node form, the Refresh error, the root frames in the stop log
+
+- Classification: `Initial Baseline` for Round C.
+- Current authoritative result:
+  - **C-1:** a typed `TeamMountedElsewhereError`; the selecting callers continue on the mounted Team; red on the base, then green.
+  - **C-2:** the container layout; NP-C2 before and after; the nodes probe 15/15.
+  - **C-3:** SR-008's store change, red on the base, then green. The probe holds the failing route and counts background reads: 0 in every run, so the original trigger is not reproduced.
+  - **C-4:** root frames are logged by type and kind only.
+  - The merged tree passes typecheck and the whole web suite.
+- Approved behavior affected: REQ-C1…C3; AC-C1…C3; C-4.
+- Implementation delta: `implementation-handoff.md` "Round C".
+
+### IR-D1 — Round D1: notices on earlier trace pages
+
+- Classification: `Initial Baseline` for Round D1.
+- Current authoritative result: the earlier-trace page carries a `notice` visual (server, GraphQL, web fragment); the browse presentation and the feed show it as its own row through the latest feed's component. Unit, GraphQL e2e, browse and feed specs fail on HEAD and pass with the change. `MSP-685-1` shows "New task" on the first page, on the desktop (en and zh-CN) and on the phone.
+- Approved behavior affected: REQ-D1; AC-D1.
+- Implementation delta: `implementation-handoff.md` "Round D1".
+
+### IR-D2 — Round D2: who wrote a person message in a run another node holds
+
+- Classification: `Initial Baseline` for Round D2.
+- Current authoritative result:
+  - On a peer run, a marked person message is "You" with this node's picture; an unmarked one is "Owner of node <the run's node>" with the icon. This node's runs are unchanged.
+  - The comment and the doc cite `admitsOwner` and RC-35.
+  - The specs fail on HEAD and pass with the change.
+  - `MSP-685-2` passes on the phone and the desktop, live and after a reload; `MSP-124` is updated to the rule and passes.
+  - The whole web suite passes.
+- Approved behavior affected: REQ-D2; AC-D2.
+- Implementation delta: `implementation-handoff.md` "Round D2".

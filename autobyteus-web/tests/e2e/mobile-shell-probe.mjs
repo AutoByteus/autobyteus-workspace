@@ -212,7 +212,16 @@
 //                  `.pdf` and a 3 MiB `.mp4` are copied too: `mobile-task-context-tool-cases.mjs`.
 //   MSP-124 autobyteus-674 REQ-004, AC-003  alpha and beta each hold their own person picture; on alpha's phone the Project
 //                  Task Manager's own run shows alpha's, and the peer run (beta's Publisher), after the phone's message into
-//                  it, shows the default icon on its "You" rows; beta's picture is never requested: `mobile-person-avatar-cases.mjs`.
+//                  it, shows "You" with alpha's picture on the rows alpha's owner wrote (685 D2); beta's picture is never
+//                  requested: `mobile-person-avatar-cases.mjs`.
+//   MSP-685-2 autobyteus-685 REQ-D2  The same peer run with beta's owner also writing into it: alpha's view, phone and
+//                  desktop, live and after a reload: alpha's owner's messages "You" with alpha's picture, beta's owner's
+//                  "Owner of node beta-node" with the default icon: `mobile-person-avatar-cases.mjs`.
+//   MSP-685-3 autobyteus-685 REQ-D2  D2-2's remaining steps on the phone: a peer Team member run (beta's Studio Team), and
+//                  queued messages while beta's run is held (live; OBS-D2-1 after a reload): each keeps its writer: `mobile-person-avatar-cases.mjs`.
+//   MSP-688-1 autobyteus-688 REQ-A1, DEC-007, DEC-010  A Team member's reading turn (four tool calls) pushed out of its stored window by later
+//                  turns while the phone has the Team open; the member then opened while its Team runs ends with its newest
+//                  text, never a tool card of the earlier reading turn: `mobile-conversation-order-688-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -259,7 +268,9 @@ import { runLiveFileRefreshCases } from './mobile-live-file-refresh-cases.mjs';
 import { runBackgroundTaskCases } from './mobile-background-tasks-cases.mjs';
 import { runActivityDetailsCases } from './mobile-activity-details-cases.mjs';
 import { runStoppedCallTraceCases } from './desktop-stopped-call-trace-cases.mjs';
+import { runEarlierPageNoticeCases } from './earlier-page-notice-cases.mjs';
 import { runConversationOrderCases } from './mobile-conversation-order-cases.mjs';
+import { runConversationOrder688Cases } from './mobile-conversation-order-688-cases.mjs';
 import { runConversationOrderLiveCases } from './mobile-conversation-order-live-cases.mjs';
 import { runHeadingLinksCases } from './mobile-heading-links-cases.mjs';
 import { runCodeWrapCases } from './mobile-code-wrap-cases.mjs';
@@ -1881,8 +1892,11 @@ const runCases = async () => {
   await runActivityDetailsCases({ runCase, page, stack, alpha, sel, toList, openRow, menuOpen, shot, waitFor, sleep, assert, serverAt, freePort, chromium, executablePath, selected, root });
   // autobyteus-609: a stopped call and the earlier-trace cards on the desktop and the phone (`desktop-stopped-call-trace-cases.mjs`).
   await runStoppedCallTraceCases({ runCase, page, stack, alpha, browser, toList, openRow, menuOpen, shot, waitFor, sleep, assert, desktopRunsView, outputDir, selected, sendOver, openPhone, paired });
+  // autobyteus-685 D1: a notice on an earlier trace page, desktop and phone (`earlier-page-notice-cases.mjs`).
+  await runEarlierPageNoticeCases({ runCase, page, stack, alpha, browser, toList, openRow, ensureUnfolded, shot, waitFor, sleep, assert, selected });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
+  await runConversationOrder688Cases({ runCase, page, stack, alpha, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
   // autobyteus-628, gated (real models): the order and the node's row times on Claude and native runs (`mobile-conversation-order-live-cases.mjs`).
   await runConversationOrderLiveCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
 
@@ -2679,8 +2693,9 @@ const runCases = async () => {
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
-  // autobyteus-674: a peer node's run shows the person's default icon on its "You" rows (`mobile-person-avatar-cases.mjs`), before MSP-13.
-  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected });
+  // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.
+  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
+    browser, desktopRunsView, sendOver, PEER });
 
   await runCase('MSP-13', async () => {
     // A credential the node does not know (401, REMOTE_ACCESS_AUTH_INVALID: the node's pairing data was reset): the next

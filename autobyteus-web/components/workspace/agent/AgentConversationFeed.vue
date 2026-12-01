@@ -11,7 +11,7 @@
         <template v-if="showBrowsePresentation">
           <div v-for="item in browseItems" :key="item.key" class="conv-row break-words px-2 py-3" :data-speaker="item.kind === 'user' ? 'user' : item.kind === 'assistant' ? 'agent' : 'system'">
             <div v-if="item.kind === 'user'" :data-event-monitor-visual-key="item.visualId">
-              <UserMessage :message="item.message" user-display-name="You" :user-avatar-url="userAvatarUrl" :peer-run="peerRun" />
+              <UserMessage :message="item.message" user-display-name="You" :user-avatar-url="userAvatarUrl" :peer-run-node="peerRunNode" />
             </div>
             <EventMonitorBrowseAssistantRow v-else-if="item.kind === 'assistant'" :visuals="item.visuals"
               :agent-name="agentName"
@@ -19,7 +19,9 @@
               :enable-event-monitor-file-actions="enableEventMonitorFileActions"
               @file-path-action="emit('file-path-action', $event)" />
             <div v-else :data-event-monitor-visual-key="item.visualId">
-              <CompactionStatusRow :activity="item.activity" />
+              <!-- A platform notice: the latest feed's own component, so its label rule has one owner (autobyteus-685 D1). -->
+              <SystemTaskNotificationSegment v-if="item.kind === 'notice'" :segment="item.segment" :enable-event-monitor-file-actions="enableEventMonitorFileActions" @file-path-action="emit('file-path-action', $event)" />
+              <CompactionStatusRow v-else :activity="item.activity" />
             </div>
           </div>
         </template>
@@ -29,7 +31,7 @@
               :agent-name="agentName"
               :agent-avatar-url="agentAvatarUrl"
               :user-avatar-url="userAvatarUrl"
-              :peer-run="peerRun"
+              :peer-run-node="peerRunNode"
               :inter-agent-sender-name-by-id="interAgentSenderNameById"
               :show-token-costs="showTokenCosts"
               :enable-event-monitor-file-actions="enableEventMonitorFileActions"
@@ -84,6 +86,7 @@ import type { Conversation } from '~/types/conversation';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import UserMessage from '~/components/conversation/UserMessage.vue';
 import CompactionStatusRow from '~/components/workspace/agent/CompactionStatusRow.vue';
+import SystemTaskNotificationSegment from '~/components/conversation/segments/SystemTaskNotificationSegment.vue';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
 import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/recentEventMonitorUsagePresentation';
 import type { ConversationFileLink } from '~/utils/eventMonitorFilePaths/absoluteFilePathAction';
@@ -98,10 +101,10 @@ const props = withDefaults(defineProps<{
   runId?: string;
   agentName?: string;
   agentAvatarUrl?: string | null;
-  /** The person's picture, or null: null for a run of another node (autobyteus-674 REQ-004). */
+  /** This node's person's picture, or null (autobyteus-674); shown only on the person's own messages. */
   userAvatarUrl?: string | null;
-  /** A run another node runs (autobyteus-677): its messages' sender marks are that node's, not this one's. */
-  peerRun?: boolean;
+  /** The node that runs this run, when another node runs it (autobyteus-685 D2): who wrote each person message. */
+  peerRunNode?: string | null;
   interAgentSenderNameById?: Record<string, string>;
   compactionActivities?: readonly CompactionActivity[];
   showTokenCosts?: boolean;

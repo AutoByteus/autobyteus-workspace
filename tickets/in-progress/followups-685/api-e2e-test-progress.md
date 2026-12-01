@@ -27,3 +27,46 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 10:34 | API-B05 | Completed: Pass | typecheck PASS (969 = baseline) |
 | 10:37 | API-B04 | Checkpoint | live suites on the vault: 22 passed; CLIs wrote only to their throwaway config |
 | 10:58 | API-B04 | Completed: Pass | no vault or no gate: 21 skipped; fake key: 21 failed; no key: 21 failed (OBS-B1); direct CLI check; no new `~/.claude/projects` folder |
+
+## Round C (head `700ed967d8`, my clone `/tmp/api685/clone-c`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 11:49 | — | Checkpoint | asked the Solution Designer for an evidence decision on AC-C1's load clause; DEC-C2 received: option (a) |
+| 11:56 | API-C02 | Checkpoint | web typecheck PASS at baseline (start load 18) |
+| 11:59 | API-C01 | Completed: Pass | 7 spec files green 148; with the product undone 13 red; restored |
+| 12:16 | API-C02 | Completed: Pass | `test:nuxt --maxWorkers=2` 6515 passed (11:59–12:16); guards pass |
+| 12:38 | API-C03 | Completed: Pass | nodes probe 15/15 with NP-C2; pictures looked at |
+| 12:40 | API-C04 | Completed: Pass | projects probe 17/17, PT-E2E-008 0 background reads |
+| 12:43 | API-C05 | Checkpoint | desktop stop probe 7/8: SGD-06 (b) sampled after a 263 ms rebind; 3 solo reruns pass |
+| 13:26 | API-C06 | Checkpoint | phone bundle built; MSP-105 and MSP-82 pass |
+| 13:28 | API-C06 | Completed: Pass | MSP-82 with a temporary wire-log dump: 160 root events, type and kind only; dump reverted |
+| 13:30 | API-C05 | Completed: Pass | desktop stop probe 8/8 |
+
+## Round D1 (head `3fabaf9827`, fresh clone `/tmp/api685/fresh-d1`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 13:33 | API-D01 | Checkpoint | D1 changes `generated/graphql.ts` → fresh-start build; Round B's `typecheck-baseline.json` also qualifies (missed then) |
+| 13:44 | API-D01 | Completed: Pass | fresh-start build and the verify steps |
+| 13:47 | API-D02 | Checkpoint | D1 tests green (23 + 26); red with the product undone (8 + 2) |
+| 13:51 | API-D03 | Checkpoint | MSP-102 and MSP-685-1 pass; pictures looked at |
+| 13:57 | API-D03 | Completed: Pass | MSP-685-1 red with only the web change undone; restored and phone bundle rebuilt |
+| 14:00 | API-D02 | Completed: Pass | my feed case for the background-task notice: green, red without the feed change |
+| 14:10 | API-D04 | Checkpoint | both typechecks at baseline; codegen current; guards pass |
+| 14:31 | API-D04 | Checkpoint | server unit 9406 passed |
+| 14:54 | API-D04 | Completed: Pass | web 6520 passed |
+
+## Round D2 (head `863bc94abd`, my clone `/tmp/api685/clone-d2`; the PM's load rule)
+
+| Time (2026-12-01) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 15:30 | — | Checkpoint | clone built (server, phone bundle); MSP-685-3 written for the two "Still Required" items |
+| 15:37 | API-E02 | Checkpoint | run 1: MSP-124, MSP-685-2 pass; MSP-685-3 fails after the Stop (the Stop ends the scripted run and cancels the queue: wrong expectation) |
+| 15:41 | API-E02 | Checkpoint | run 2: queued rows missing after a reload while still held |
+| 15:47 | API-E02 | Checkpoint | diagnostic: alpha's peer-run snapshot has no `input_state` (OBS-D2-1); diagnostic removed |
+| 15:54 | API-E02 | Checkpoint | run 3: all three pass (reload recorded, not asserted) |
+| 15:58 | API-E01 | Completed: Pass | specs 35 green; 6 red with D2 undone |
+| 16:04 | API-E02 | Completed: Pass | MSP-685-2 and MSP-685-3 red with D2 undone; restored, phone bundle rebuilt |
+| 16:18 | API-E03 | Completed: Pass | RC file 62/62 with RC-35 |
+| 16:32 | API-E04 | Completed: Pass | web typecheck, guards, `test:nuxt` 6525 |

@@ -1,0 +1,92 @@
+{
+ "result": "Fail",
+ "error": "(b) the Stop lost: after the rebind Stop is offered again; no toast",
+ "details": {
+  "a": {
+   "duringDrop": "Stopping\u2026",
+   "stops": 1,
+   "acks": [],
+   "nodeAnswers": [],
+   "toasts": [],
+   "button": [
+    [
+     46,
+     "Stopping\u2026",
+     true,
+     false
+    ],
+    [
+     1056,
+     "Send message",
+     false,
+     false
+    ]
+   ],
+   "frames": [
+    "30 up INTERRUPT_GENERATION",
+    "31 down DROPPED (the path dropped after the Stop reached the node)",
+    "31 down DROPPED (the path dropped after the Stop reached the node)",
+    "31 down DROPPED (the path dropped after the Stop reached the node)",
+    "31 down DROPPED (the path dropped after the Stop reached the node)",
+    "31 down DROPPED (the path dropped after the Stop reached the node)",
+    "1041 down CONNECTED",
+    "1041 down ROOT_EXECUTION_VIEW_SNAPSHOT",
+    "1042 down RUN_TREE_SNAPSHOT",
+    "1042 down CONNECTED",
+    "1042 down TEAM_EXECUTION_VIEW_SNAPSHOT",
+    "1042 down RUN_TREE_SNAPSHOT",
+    "1043 down RUN_STATUS_SNAPSHOT"
+   ],
+   "dropAt": 31,
+   "reboundAt": 1056,
+   "stoppingAcrossDrop": true
+  },
+  "b": {
+   "duringLoss": "Stop generation",
+   "stops": 1,
+   "acks": [],
+   "nodeAnswers": [],
+   "toasts": [],
+   "button": [
+    [
+     45,
+     "Stopping\u2026",
+     true,
+     false
+    ],
+    [
+     263,
+     "Stop generation",
+     false,
+     true
+    ]
+   ],
+   "stillRunning": true
+  },
+  "again": {
+   "stops": 1,
+   "acks": [
+    "accepted"
+   ],
+   "nodeAnswers": [
+    "accepted"
+   ],
+   "toasts": [],
+   "button": [
+    [
+     37,
+     "Stopping\u2026",
+     true,
+     false
+    ],
+    [
+     61,
+     "Send message",
+     false,
+     false
+    ]
+   ]
+  }
+ },
+ "seconds": 7
+}
