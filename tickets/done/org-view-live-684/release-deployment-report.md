@@ -37,7 +37,7 @@
 | `pnpm -C autobyteus-server-ts typecheck` | `... 971 in 298 files (baseline 971 in 298 files)`, PASS (`DEL-01`) |
 | Web specs: `services/agentOrgExecution`, `stores/__tests__`, `tests/e2e/__tests__` (the fix's spec and the probe's case-ID guard) | `Test Files 127 passed`, `Tests 1253 passed` (`DEL-01`) |
 | Server and phone bundle rebuilt from the merged state, then the phone probe `--cases=MSP-82,MSP-87,MSP-684-1` (`env -i`, a real-path `HOME`, machine load ~65) | both builds exit 0; `MSP-82 Pass`, `MSP-87 Pass`, `MSP-684-1 Pass`, `mobile-shell probe: Pass` (`DEL-02`) |
-| `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` | see the Finalization Record |
+| `python3 scripts/check_repository_artifact_hygiene.py`, `python3 scripts/check_licensing.py` | PASS; consistent (108031 tracked files, after the archive move) |
 
 - Post-integration verification result: `Passed`. The whole phone probe was not rerun by delivery: API/E2E ran it on the fix (121/121) and the base changed no web source and no probe file.
 - Delivery edits started only after the integrated state was current: `Yes`.
@@ -83,7 +83,18 @@
 
 - Bootstrap context source: `RELEASE.md` Finalization Target (`origin/personal`) and the ticket's recorded bootstrap
 - Ticket branch: `codex/org-view-live-684`
-- Finalization is recorded below after the merge.
+- Secret Gate before the first push: `scripts/check_secrets.sh origin/personal..codex/org-view-live-684` PASS (9 commits). Artifact hygiene PASS (108031 tracked files, after the archive move); licensing PASS; no Windows-hostile character in this ticket's file names (`find` over the archived folder empty).
+- Ticket branch commit result: `370ec1083e` (docs sync, delivery records, evidence, archive), on top of the reviewed state `db575449d0` and the base merge
+- Ticket branch push result: pushed `origin/codex/org-view-live-684` (new branch)
+- Finalization target remote / branch: `origin` / `personal`
+- Target advanced after verification / acceptance: `No` (`88cdace762` at every fetch before the push)
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `finalize/org-view-live-684` created from `origin/personal` @ `88cdace762` in the ticket worktree (RELEASE.md Finalization Target)
+- Merge into target result: `--no-ff` merge `d8df477ad6`; its tree equals the ticket branch's `370ec1083e` (`git diff --stat codex/org-view-live-684 HEAD` empty). Secret Gate on the merged state: PASS (10 commits)
+- Push target branch result: `88cdace762..d8df477ad6  HEAD -> personal`
+- User's checkout of the target branch (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`): fast-forwarded with `git merge --ff-only origin/personal` after this record commit's push when it is on `personal` with no local commits; the result is in the terminal message.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -104,7 +115,7 @@
 
 ## Verification Checks
 
-- Secret Gate, hygiene, licensing: see the Finalization Record.
+- Secret Gate on the ticket commits (9) and on the merged state (10): PASS. `python3 scripts/check_repository_artifact_hygiene.py` and `python3 scripts/check_licensing.py`: PASS.
 
 ## Rollback Criteria
 
@@ -113,9 +124,9 @@
 ## Final Status
 
 - Verification complete (from the evidence): `Yes`
-- Repository finalization complete: see the Finalization Record
+- Repository finalization complete: `Yes` (`d8df477ad6` on `personal`; this record commit follows it)
 - Applicable release/deployment/rollout complete or not required: `Yes` (not required)
-- Applicable safe cleanup complete or not required: see the Finalization Record
+- Applicable safe cleanup complete or not required: run after this record's push (Post-Finalization Cleanup); the result is in the terminal message
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: after the record commit's push and cleanup
+- Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push
