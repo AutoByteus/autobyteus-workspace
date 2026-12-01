@@ -327,3 +327,13 @@
 - Trigger: the founder wants the latest base (Solution Designer, 2026-12-01), after the PC package passed (CRR-043…047, API-REV-019).
 - Merge **481e728729** (local): 59 commits, no conflicts; tests and TESTING.md only on both sides. Checks: `merge-semantic-check.md` → "Merge 3". Classification Large / High unchanged.
 - Phase C round 2 prepared as a delta in `poc-phase-c-steps.md` (not run). Next: `/code_reviewer`, a bounded semantic check of merge 3 (API/E2E only if the reviewer asks).
+
+### IR-016 — merge 4: origin/personal to fb362a7e57 (delivery's base refresh, round 1)
+
+- Trigger: the delivery engineer's Local Fix request (`delivery-base-refresh-request.md`): 64 commits (autobyteus-685 Rounds C, D1, D2; autobyteus-688 Part A), three conflicts. The Solution Designer confirmed: keep 661's form, its 36/56 rem and UI-001; carry NP-C2's coverage into an MN case.
+- Merge **532a917b52** (local), on delivery's head 92a48d602e. Resolution:
+  - `AddNodePanel.vue`: 661's form; 685's `add-node-grid` test ID. The new MN-C2 case found the English address placeholder clipped wherever the band had two or four columns, in 661's own arrangement. Fixed within the 36/56 rem thresholds: from 36 rem the address takes the whole line; from 56 rem it is the widest column.
+  - The probe: 661's MN cases plus MN-C2.
+  - `docs/settings.md`: 661's text, with the band's layout.
+- Checks and semantic reading: `merge-semantic-check.md` → "Merge 4". Only what proves the resolution was run, per the founder and the PM's load rule; the broad suites are left to API/E2E. Classification Large / High unchanged.
+- Next: `/code_reviewer` (the component, MN-C2, the docs lines), then API/E2E's rerun on the merged head, then the test-code check, then delivery resumes (DR-002).

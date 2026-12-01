@@ -83,3 +83,45 @@ No removed 661 API came back (`setRemoteCollaborationEnabled`, invites, `inviter
 | Collaboration contract stories (AGY gate) | **3/3** |
 | One-click pairing E2E (661 PC-F2, `RUN_PRIVATE_NETWORK_E2E=1`) | 1/1 |
 | Mobile web build + `test:e2e:mobile-shell` | Full run (55 min): 114 cases passed, 7 failed. Five (MSP-89…92, MSP-114) were environment: `ffmpeg` (`/opt/homebrew/bin`) was not on the allowlist PATH, `spawnSync ffmpeg ENOENT`. Two (MSP-105, a Team run screen not open in time; MSP-120, a recovery notice) failed on timing in the long run. **Rerun of the seven with ffmpeg on PATH: 7/7 Pass.** MSP-105 and MSP-120 test personal's run screens, not 661 code; recorded as passing on rerun, not as a pass of the full run. |
+
+## Merge 4 — origin/personal to fb362a7e57 (delivery's base refresh round 1), 2026-12-01
+
+Workspace head **532a917b52** (merge; parents 92a48d602e, delivery's head, and **fb362a7e57**). 64 incoming commits: autobyteus-685 Rounds C, D1, D2 and autobyteus-688 Part A. Local, not pushed. Every command ran under `env -i` with an allowlist (PATH with `/usr/bin:/bin:/usr/sbin:/sbin`; HOME a fresh temp folder for tests, this user's for install and builds; TMPDIR), with no `DATABASE_URL`, `ENABLE_*` or `*_API_KEY`, no test vault and nothing under `~/.autobyteus`. One heavy run at a time, `--maxWorkers=2` for the specs.
+
+### Conflicts and how each was resolved
+
+| File | Resolution |
+| --- | --- |
+| `autobyteus-web/components/settings/nodes/AddNodePanel.vue` | 661's form (Address, Name, Access code, Add node; no collaboration switch; `NodeJoinFirstNotice`, `useAddWithAccessCode`). The Controlled nodes card (`.nodes-card`) stays the size container (F-PC-01). Kept: one column below 36 rem, two from 36 rem, one line from 56 rem, UI-001, and 685's `data-testid="add-node-grid"` on the grid. Dropped: 685's switch, `draft.collaborate` and its 48 rem grid areas (the Solution Designer: 48 rem applied to the old form with the switch). **685 C-2's intent holds for 661's form**: the band lays out by its container's width, not the window's; every input shows its whole placeholder wherever there is more than one column; nothing overflows. To meet the placeholder part, the new MN-C2 found 22 English cases where 661's own arrangement clipped the address placeholder ("Address, for example http://localhost:8003"): two columns, address beside name; and one line, address 1.4fr. Fixed within the same thresholds: from 36 rem the address takes the whole line, with name and access code beneath; from 56 rem `2fr 1fr 1.4fr auto`. No UI-001 change; the column counts are unchanged. |
+| `autobyteus-web/tests/e2e/remote-nodes-page-probe.mjs` | 661's MN cases kept; the old NP cases are not brought back. 685's NP-C2 coverage is carried as **MN-C2**: every window width 800–2560 px in 40 px steps (the container queries follow a resize), Default / Large / Extra Large, en and zh-CN. At each width: the container is the Controlled nodes card; the column count follows its width; no grid child is clipped; the button and the band don't overflow; no sideways scroll; each input shows its whole placeholder, unless the band is one column (each input then takes the whole width; recorded, as NP-C2 recorded it). The grid is found by `add-node-grid`. |
+| `autobyteus-web/docs/settings.md` | 661's "Add a node" text, plus the band's layout by the card's width (thresholds and arrangement). Delivery adds the further card-width / UI-001 passages at docs sync. |
+
+Auto-merged, read:
+- **`TESTING.md`:** one added row (688's conversation-order invariant).
+- **`mobile-shell-probe.mjs`:** 685 D1/D2 and 688 cases added. They use the probe's existing `paired` / `PEER` fixture, which merge 2 ported to grant pairing.
+- **`message-sender-built-server.e2e.test.ts`:** 688 MS-E2E-005.
+- **`generated/graphql.ts`:** regenerated with `codegen:local`, with no change from the auto-merge.
+
+### Semantic check (reading; targeted tests only where reading could not settle it)
+
+| Overlap | Reading |
+| --- | --- |
+| 685 D2 "Owner of node <name>" (`UserMessage.vue`, `AgentConversationFeed.vue`, `agentStreamMessageProjector.ts`, `global-agent-run-message-runtime-builders.ts`) | D2 changes only how the web reads a mark: `otherOwnerNode` from the message's `peerOwnerNode` and the feed's `peerRunNode`. The marks are the server's (677, in merge 2/3: `raw-trace-to-historical-replay-events`, `historical-replay-events-to-conversation`); the node names come from the peer record's `name`, which 661's re-keyed `PeerStore` keeps (phase C round 2 saw "Embedded Node" in the Linux record). `admitsOwner` in `remote-run-links.ts` is unchanged by the merge. The incoming specs pass (below). The two-server and phone cases (RC-35 family, MSP-685-2/3) are left to API/E2E's rerun. |
+| 685 Round C Team open (`teamRunOpenCoordinator.ts`, `teamMountedElsewhereError.ts`, `workspaceNavigationService.ts`, `delegatedRunsStore.ts`, `runHistorySelectionActions.ts`) | A client-side race: a Team mounted meanwhile by another caller is continued on (`connect(subject)`, `loadMember`). No change to how a node is reached; 661's route (the windows' proxy in the main process) is below it and not touched. The specs pass. |
+| 688 Part A (one inter-agent origin `inter_agent_delivery`; the run list's time is the node's) | `direct_inter_agent_delivery` no longer exists anywhere; 661's code has no origin of its own. The run list's clock change is web-only. The specs pass; the `test-support/conversation-order` suite is left to API/E2E. |
+| Names removed earlier | No 661-removed API (`setRemoteCollaborationEnabled`, invites, `NodeCollaborationSwitch`, `draft.collaborate`) and no 675-removed name came in. `UsageLimitSwitchListener` matches origin/personal's. |
+| Root `package.json` | `pnpm install --frozen-lockfile` passes. |
+
+### Checks (results)
+
+| Check | Result |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | PASS |
+| Web typecheck | PASS (exit 0) |
+| Server typecheck | PASS (exit 0) |
+| `codegen:check` | PASS |
+| Nodes component specs (`components/settings/nodes`) | 10 files, **96/96** (after the fix) |
+| Incoming web specs (UserMessage, AgentConversationFeed, AgentEventMonitor.messageSender, agentStreamMessageProjector, teamRunOpenCoordinator, workspaceNavigationService, delegatedRunsStore, runHistorySelectionActions, runHistoryStore) with the Nodes specs | 19 files, **263/263** (before the layout fix; the fix touches only the add band) |
+| remote-nodes-page probe | **Pass**: MN-01…MN-08, MN-P, **MN-C2 270/270**. Layout starts: two columns from 960 / 1080 / 1160 px window (Default / Large / Extra Large, container 36.7 / 37.9 / 37.8 rem); one line from 1320 / 1440 / 1560 px. Recorded, not asserted: at 800 px with Extra Large English the band is one column and the address placeholder is wider than the band can be. Screenshots `MN-C2-add-node-*` in `autobyteus-661-poc/merge4/remote-nodes-page/`. The first run, before the fix, failed MN-C2 on the 22 English address cases. |
+| Secret Gate (gitleaks, staged) | no leaks |
+| Left to API/E2E's rerun on the merged head (delivery's request) | two-server E2E (`message-sender-built-server`, `remote-delegation-two-server` RC-35 family), mobile cases MSP-685-2/3 and MSP-688-1, `pnpm test:conversation-order`, the add form at widths in the real page |
