@@ -7,6 +7,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) remains 
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Fail (Local Fix; 9.4/10) | CR-001 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2 (targeted delta) / IR-002 Local Fix | Fail (CR-001) | Pass (9.5/10) | CR-001 resolved |
 
 ## Revision Entries
 
@@ -34,3 +35,30 @@ None.
 - Material score or classification changes: Cleanup Completeness 8.8
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: RSK-002, RSK-003; wrapper form on stand-ins only; AC-007/AC-008 for API/E2E.
+
+### CRR-002 — Targeted delta review of the CR-001 fix
+
+- Canonical review report updated: `tickets/in-progress/codex-client-cleanup-lock/code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review`. `4780fc71ea..e0f3159030` changes source only in `d42eee50cb`, and only the two CR-001 lines.
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, `implementation-handoff.md` (IR-002), `evidence/IMP-10-cr001-rerun.log`; CR-001
+- Relevant solution revision IDs: `SR-003`
+- Relevant architecture-review revision IDs: `ARCH-REV-003`
+- Relevant implementation revision IDs: `IR-002`
+- Relevant API/E2E revision IDs: `N/A`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: CRR-001 `Fail` (Local Fix CR-001)
+- Current authoritative result: `Pass`
+- What changed in the review result and why: both unreachable guards are removed with no other change. The client's `close` handler always clears `process`, which is equivalent because the guard could never fire. `retire` deletes the slot unconditionally, with a comment stating the invariant. Dead-code checks and the Naming and Cleanup scores were updated; everything else is carried forward from round 1.
+- Supported product scenario / material-premise basis changes: None.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Low, Local Fix) | Resolved | IR-002, `d42eee50cb` | `git diff 4780fc71ea..e0f3159030 -- autobyteus-server-ts/src` shows exactly the two edits. IMP-10: unit 26/26, client integration 6/6 (AC-006 a–d, live intentional close), server typecheck PASS at baseline. |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: Cleanup Completeness 8.8 → 9.5; Naming 9.3 → 9.5; overall 9.4 → 9.5
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: RSK-002, RSK-003; wrapper form tested on stand-ins only; AC-007/AC-008 for API/E2E. Docs note for delivery (`docs/modules/codex_integration.md`).

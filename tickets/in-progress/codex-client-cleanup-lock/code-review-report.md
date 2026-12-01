@@ -16,15 +16,15 @@ All paths are relative to `/home/autobyteus/workspace/.codex/worktrees/codex-cli
 - Relevant Architecture Review Revision IDs: `ARCH-REV-003`
 - Implementation Handoff Reviewed As Context: `tickets/in-progress/codex-client-cleanup-lock/implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `tickets/in-progress/codex-client-cleanup-lock/implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-001`, `IR-002` (CR-001 Local Fix)
 - Code Review Revision Record: `tickets/in-progress/codex-client-cleanup-lock/code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation complete IR-001 from `/implementation_engineer`, branch `codex/codex-client-cleanup-lock` (local) at `42dc8a4c11`; source at `0ebd45c876`; base `origin/personal` `b835c56f5c`
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: `1`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `4780fc71ea..e0f3159030` changes source only in `d42eee50cb`: one line deleted in the client's `close` handler and one condition removed in the manager's `retire`, exactly the two lines of CR-001. Nothing else in source or tests changed (`git diff --stat`). The checks and scores from round 1 that this delta does not touch are carried forward.
+- Trigger (round 2): IR-002 Local Fix for CR-001 from `/implementation_engineer`, branch at `e0f3159030` (fix `d42eee50cb`). Round 1 trigger: implementation complete IR-001 from `/implementation_engineer`, branch `codex/codex-client-cleanup-lock` (local) at `42dc8a4c11`; source at `0ebd45c876`; base `origin/personal` `b835c56f5c`
+- Prior Review Round Reviewed: `1` (CRR-001, Fail: CR-001)
+- Latest Authoritative Round: `2`
 - Failure-origin and delivery fields: N/A
 
 ## Routing Classification Review
@@ -88,7 +88,7 @@ All paths are relative to `/home/autobyteus/workspace/.codex/worktrees/codex-cli
 
 | Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope, if promoted | Reason / Proportionate Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | Unreachable identity guards in touched code: client `close` handler `if (this.process !== child) return;` and `retire`'s `if (this.slots.get(generation.key) === generation)` | Principle 7 (no dead code in touched files; not a trade-off) | — | Client: `this.process` is assigned only at `:116` to `child`, and `start()` returns early once `spawned` is set (`:94`). Node emits `close` once per child, so `this.process === child` whenever the handler runs, and the `return` can never execute. Manager: a generation enters the slot at creation (`:42-44`), and the slot is replaced only after `retire` deleted it; `retire` runs its body once (`:77`). So the condition is always true at `:79`. Consequence: both guards suggest states this ticket removed (a client with several processes; a retired generation outside its slot), which misleads readers of exactly the invariants the ticket establishes. | code at the lines cited | Promote | This ticket | Remove both guards (`:137` → drop the line; `:79` → unconditional `this.slots.delete(generation.key)`). Two lines; no behavior change. |
+| C-01 (resolved in round 2: `d42eee50cb`) | Unreachable identity guards in touched code: client `close` handler `if (this.process !== child) return;` and `retire`'s `if (this.slots.get(generation.key) === generation)` | Principle 7 (no dead code in touched files; not a trade-off) | — | Client: `this.process` is assigned only at `:116` to `child`, and `start()` returns early once `spawned` is set (`:94`). Node emits `close` once per child, so `this.process === child` whenever the handler runs, and the `return` can never execute. Manager: a generation enters the slot at creation (`:42-44`), and the slot is replaced only after `retire` deleted it; `retire` runs its body once (`:77`). So the condition is always true at `:79`. Consequence: both guards suggest states this ticket removed (a client with several processes; a retired generation outside its slot), which misleads readers of exactly the invariants the ticket establishes. | code at the lines cited | Promote | This ticket | Remove both guards (`:137` → drop the line; `:79` → unconditional `this.slots.delete(generation.key)`). Two lines; no behavior change. |
 | C-02 | Windows graceful stop is stdin EOF only, without `child.kill()` (design bounded-local text says `child.kill()` while the leader runs) | RSK-002; REQ-003 | Windows server stops a generation | On Windows `kill()` is `TerminateProcess` of the wrapper alone. It would orphan the native app-server, record `exit`, and turn the 2 s `taskkill /T /F` into a skip (`:190`), so the tree kill could no longer reach the native process. Without it the tree stays intact for `taskkill /T`. stdin EOF reaches the native process in the wrapper form (OBS-011). | client `:166-168`, `:185-195`; Windows unit cases | Reject (deviation recorded in the handoff, reason holds) | — | The implemented order serves REQ-003 better than the design's wording; design DS-003 narrative and Ownership Map already describe the graceful stop without a Windows kill. |
 | C-03 | N-1 immediate close races a holder's release of the same retired generation | SCN-002 | Unexpected exit, then a holder's cleanup releases | Both go through `closeEntry`, which returns the shared `closeAttempt`. After it settles, a later `closeEntry` calls `client.close()` again, which short-circuits on the latched `isGone`. No double signal after the latch (`signalGroup` re-checks `isGone`). | manager `:87-101`; client `:160-163`, `:197-198`; AR-005 (i) test | Reject (no defect) | — | — |
 | C-04 | `awaitPredecessors` under concurrent starts and releases | SCN-003, SCN-004 | Several leases of one folder | Only one non-retired generation exists per key (slot). A successor exists only after its predecessor retired. If the waiting generation's holders all release, `closeEntry` retires it (client still null, so not added to `retiring`), and `startClient` re-checks `retired` with no `await` between the check and `createClient` + synchronous spawn. So it never spawns. Two waiters on one predecessor share its `closeAttempt`, and the retry also goes through `closeEntry`, so they share it. A refused generation is never a predecessor. Rejection-handler order (client `finally`, manager `then`, then the awaiting scan) resets both `closeAttempt`s before the retry. | manager `:103-149`; AR-001, AC-003, AC-005 tests | Reject (no defect) | — | — |
@@ -122,11 +122,11 @@ All paths are relative to `/home/autobyteus/workspace/.codex/worktrees/codex-cli
 | Naming quality and naming-to-responsibility alignment check | Pass | `retired`/`retiring`/`isGone` follow the design's Terminology; the overloaded `closing` is gone. | — |
 | No unjustified duplication of code / repeated structures in changed scope | Pass | — | — |
 | Patch-on-patch complexity control | Pass | Two in-round fixes touch only tests (fixture types; stand-in readiness). | — |
-| Dead code removed in the touched files and modules (Core Principle 7) | Fail | The handoff's removals are good: `closing`, the 5 s startup race, the single-pid kill, the `:98-99`/`:110` guards, the restart reset, the manager's `onClose`. Two unreachable guards remain in touched code (C-01 → CR-001). | Remove them (CR-001). |
+| Dead code removed in the touched files and modules (Core Principle 7) | Pass | The handoff's removals are good: `closing`, the 5 s startup race, the single-pid kill, the `:98-99`/`:110` guards, the restart reset, the manager's `onClose`. The two unreachable guards (CR-001) were removed in `d42eee50cb`: the client's `close` handler no longer compares `this.process`, and `retire` deletes the slot unconditionally, with a comment stating the invariant. | — |
 | Relevant test scenarios and assertions are clear and requirement-aligned | Pass | Manager cases are named by AC/AR. They assert spawn order (`goneAtCreate`), the exact log lines, the exact refusal text and the re-evaluation. Lost-process cases cover retry, refusal-then-retry and the preserved live refusal. Client cases cover the latch, Windows `taskkill` gating and EPERM. Base-failure counts in IMP-02/IMP-03. | — |
 | Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | `createFakeClient`/`setup` in the manager test; `createGeneration` in the lost-process test. | — |
 | No stale, duplicated, or compatibility-only tests are retained in changed scope | Pass | The "unresolved cleanup" and "closing generation gives no hold" assertions are rewritten to the new behavior. | — |
-| API/E2E readiness for the next workflow stage | Pass | AC-007/AC-008 hints are concrete (kill -9 the leader with two runs, read the log). It can proceed once CR-001 is fixed. | — |
+| API/E2E readiness for the next workflow stage | Pass | AC-007/AC-008 hints are concrete (kill -9 the leader with two runs, read the log). IMP-10 reran the client and manager unit files (26/26), the client integration file with AC-006 (a)–(d) and the live intentional close (6/6), and the server typecheck (baseline). | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
@@ -146,7 +146,7 @@ All paths are relative to `/home/autobyteus/workspace/.codex/worktrees/codex-cli
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | No fallback to the `close`-event proof; no timer-based "assume dead". |
 | No legacy old-behavior retention in changed scope | Pass | The `closing` refusal and the startup-pending race are removed. |
-| Dead code removed in the touched files and modules (Core Principle 7) | Fail | CR-001. |
+| Dead code removed in the touched files and modules (Core Principle 7) | Pass | CR-001 resolved (`d42eee50cb`). |
 | Approved persisted-data transition decision is followed without unnecessary migration work | Pass | `Not Affected`. |
 | No version-specific dual reads/writes or request-time old-shape fallback exists | Pass | — |
 | Approved transition mechanics match the reviewed design | Pass | N/A (no migration). |
@@ -155,8 +155,7 @@ All paths are relative to `/home/autobyteus/workspace/.codex/worktrees/codex-cli
 
 | Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
 | --- | --- | --- | --- | --- |
-| `codex-app-server-client.ts:137` `if (this.process !== child) return;` | DeadCode | `this.process` is only ever `child` (`:116`; `start()` spawns once, `:94`); `close` is emitted once | A branch that cannot run; it implies a client can own several processes, which this ticket made untrue | Delete the line |
-| `codex-app-server-client-manager.ts:79` `if (this.slots.get(generation.key) === generation)` | DeadCode (always-true condition) | A generation is in its slot from creation until its single `retire` (`:42-44`, `:77`) | The skipped path cannot occur; it implies a retired generation may sit outside its slot | `this.slots.delete(generation.key);` unconditionally |
+None remaining. Round 1 listed two items (client `close` handler guard; `retire`'s slot-identity condition); both were removed in `d42eee50cb` (CR-001).
 
 ## Docs-Impact Verdict
 
@@ -177,8 +176,8 @@ No new or reclassified premises (C-06 and C-07 were rejected in the candidate ga
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: `9.4/10`
-- Score calculation note: simple average for trend visibility; the decision follows CR-001.
+- Overall score: `9.5/10`
+- Score calculation note: simple average for trend visibility. Round 2 changes only the two rows that CR-001 held down.
 
 | Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
@@ -187,17 +186,17 @@ No new or reclassified premises (C-06 and C-07 were rejected in the candidate ga
 | `3` | `API / Interface / Query / Command Clarity` | 9.5 | Three narrow getters; `holdClient` loses only the dead `\| null`. | — | — |
 | `4` | `Separation of Concerns and File Placement` | 9.4 | Each concern in its owner; client stays under its split threshold. | The client is near 500 raw lines (484). | Split the stop sequence out if it grows (design's named target). |
 | `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.5 | `gone` derived, not stored; tight private records. | — | — |
-| `6` | `Naming Quality and Local Readability` | 9.3 | Names follow the Terminology; comments explain the why (latch, Windows order). | The two guards (CR-001) imply states the ticket removed. | Remove them. |
+| `6` | `Naming Quality and Local Readability` | 9.5 | Names follow the Terminology; comments explain the why (latch, Windows order, and now the slot invariant in `retire`). | — | — |
 | `7` | `API/E2E Readiness` | 9.4 | Concrete AC-007/AC-008 plan; real-process AC-006 already green. | Wrapper form only on stand-ins; Windows logic only (RSK-002). | API/E2E as planned. |
 | `8` | `Runtime Correctness And Behavioral Fidelity` | 9.5 | Interleavings traced (C-03, C-04): no spawn before predecessor gone, no permanent refusal, no signal after latch. | — | — |
 | `9` | `No Backward-Compatibility / No Legacy Retention` | 9.6 | Clean cut from `closing` and the `close`-event proof. | — | — |
-| `10` | `Cleanup Completeness` | 8.8 | Large removals done well. | Two unreachable guards left in touched code (CR-001). | Remove them. |
+| `10` | `Cleanup Completeness` | 9.5 | Large removals done well; CR-001's two guards removed. | — | — |
 
 ## Findings
 
 | Finding ID | Severity | Location | Problem | Required Action | Classification / Owner |
 | --- | --- | --- | --- | --- | --- |
-| CR-001 | Low | `codex-app-server-client.ts:137`; `codex-app-server-client-manager.ts:79` | Two guards in touched code can never take their other path: the client's `close` handler `return` (a client owns exactly one child, and `close` fires once), and `retire`'s slot-identity condition (a generation is in its slot until its one `retire`). Principle 7 makes dead branches in touched files part of the change. Here both guards also contradict the invariants this ticket establishes ("a client never spawns a second process"; "the slot holds only the starting or live generation"). | Delete `:137`; make `:79` `this.slots.delete(generation.key);`. Rerun the client and manager unit files. | `Local Fix` / implementation (candidate C-01) |
+| CR-001 (Resolved, round 2) | Low | `codex-app-server-client.ts:137`; `codex-app-server-client-manager.ts:79` | Two guards in touched code can never take their other path: the client's `close` handler `return` (a client owns exactly one child, and `close` fires once), and `retire`'s slot-identity condition (a generation is in its slot until its one `retire`). Principle 7 makes dead branches in touched files part of the change. Here both guards also contradict the invariants this ticket establishes ("a client never spawns a second process"; "the slot holds only the starting or live generation"). | Delete `:137`; make `:79` `this.slots.delete(generation.key);`. Rerun the client and manager unit files. | `Local Fix` / implementation (candidate C-01) |
 
 ## Follow-ups
 
@@ -205,11 +204,11 @@ No new or reclassified premises (C-06 and C-07 were rejected in the candidate ga
 
 ## Classification
 
-- `Local Fix` (implementation-owned, bounded, no design change).
+- Round 2: N/A (Pass). Round 1 was `Local Fix` (CR-001), now resolved.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. After the fix: a targeted delta re-review (CR-001 only), then API/E2E.
+- `/api_e2e_engineer` (primary pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -220,11 +219,11 @@ No new or reclassified premises (C-06 and C-07 were rejected in the candidate ga
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review` (round 2, targeted delta)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.4/10; Cleanup Completeness 8.8 (CR-001); all other categories ≥ 9.3
+- Score Summary: 9.5/10; every category ≥ 9.4
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the concurrency, launch, stop and proof logic, the review-focus items (`awaitPredecessors`, pruning points, N-1 race, latched getter, Windows choice) and the tests all hold. The only required change is CR-001 (two lines).
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-001 resolved in `d42eee50cb` (two lines, no behavior change; IMP-10 reran the affected unit and integration files and the typecheck). The round-1 conclusions on concurrency, launch, stop and proof logic, and the Windows deviation, carry forward unchanged.
