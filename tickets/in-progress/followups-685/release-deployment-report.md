@@ -482,3 +482,105 @@ Written after the push of the merge, the way earlier tickets recorded theirs. Th
 - This record: committed on `finalize/followups-685-round-d1` and pushed to `origin/personal` as the commit that follows `936a060f01`.
 - The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
 - Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-d1`, `git worktree prune`, the local branches `finalize/followups-685-round-d1` and `delivery/followups-685-round-d1`, and `/tmp/del685d`. **Kept**, for Round D2: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
+
+---
+
+# Delivery / Release / Deployment Report — autobyteus-685 (followups-685), Round D2
+
+Delivery ran in one round for Round D2, `DR-005`: assembled the round without Round E's design commit, merged the moved base into a delivery branch (two conflicts in one probe header, resolved by hand), reran the typechecks, the guards and the whole web suite under the PM's machine-load rule, opened the evidence (the live and after-reload pictures among it), finalized, no release. The ticket continues with Round E.
+
+## Release / Publication / Deployment Scope
+
+Finalize Round D2 on `origin/personal`, without a release. API/E2E's handoff names "ready for delivery" and no release; no document of the ticket and no message from the user or the Solution Designer asks for one (the requirements' Scope Guardrail lists "any release" as out of scope), and `RELEASE.md` makes none the default, so none was made. No release notes were written: Round D2 corrects who a message is labelled as written by in a peer's run and needs no action from a user.
+
+## Project Release Guide
+
+- Release guide path and revision: `RELEASE.md` at the repository root, read from the delivery branch (`origin/personal` `ac389c4c3a`; the ticket never changed it). Not created by this delivery.
+- Deviations from the guide and why: the ticket was **not** moved to `tickets/done/` and its worktree and local branch were **not** removed (Round E remains, and Round E's implementer works on the same branch and worktree; the Solution Designer confirmed this: "the ticket is archived once, at its last round's delivery"). The round was built from a subset of the ticket branch's commits and API/E2E's commit applied on top, because the Solution Designer's Round E design commit sits between D2's code and API/E2E's report (see `delivery-revision-record.md`). The guide's other steps were followed: the base was merged and the change rerun by impact, the Secret Gate ran before the push and on the merged state, the finalization used a `finalize/` branch and a `--no-ff` merge from a fresh `origin/personal`, and the user's checkout was brought up to date.
+- Proposed guide fixes, and whether the user agreed: **none were made; the founder owns the project rule files (PM rule).** Delivery has no new proposal for them in Round D2. **One thing to confirm, not a proposal:** this delivery carries `docs/design-cases.md` case 36, the Solution Designer's own lesson from Round D2's withdrawn design (commit `0c2eef3293`, part of D2's design). Delivery did not write or edit it, and read it as the Solution Designer's design record (project-documents.md: the Solution Designer adds the project's design cases). If the PM's rule on project rule files is meant to cover design cases, the case is one hunk that can be reverted on its own, as Round A's Rule 11 can.
+
+## Handoff Summary
+
+- Handoff summary artifact: `handoff-summary.md`
+- Handoff summary status: `Updated` (Round D2 section)
+- Delivery revision record: `delivery-revision-record.md`
+- Current delivery revision ID: `DR-005`
+- Notes: `docs-sync-report.md` is current.
+
+## Delivery Round History
+
+- **DR-001** to **DR-004.** Rounds A, B, C and D1 (above).
+- **DR-005.** Round D2: API/E2E's handoff after `API-REV-D2` `Pass`. The base had moved (Rounds B, C and D1's merges and autobyteus-688 Part A, none of which the ticket branch had). No `Local Fix`, no request to another role. One follow-up (FU-D2-1) for the Solution Designer.
+
+## Delivery Integration Refresh (Round D2)
+
+- Bootstrap base reference: `origin/personal` `373d9e42cd` (merged into the ticket branch by the implementer before Round C's handoff)
+- Latest tracked remote base reference checked: `origin/personal` `ac389c4c3a` (`git fetch origin personal`, 2026-12-01, at the start of the round, after the checks, and before the merge and each push)
+- Base advanced since bootstrap or previous refresh: `Yes` (Round B's, Round C's and Round D1's merges and records, and autobyteus-688 Part A: the conversation order test, the run list's clock, one inter-agent origin name, the hand-over reading)
+- New base commits integrated into the ticket branch: `Yes`, into **delivery's own branch** `delivery/followups-685-round-d2` (`git merge --no-ff origin/personal` = `0b2f72693e`). One conflict, the header comment of `autobyteus-web/tests/e2e/mobile-shell-probe.mjs`, resolved by keeping the rewritten MSP-124 line and MSP-685-2 of Round D2 and the MSP-688-1 description of autobyteus-688. The ticket branch is shared with Round E's implementer and delivery never wrote to it.
+- Local checkpoint commit result: `Not needed` (no untracked ticket document of Round D2; the shared worktree's uncommitted files are Round E's)
+- Integration method: `Merge`
+- Integration result: `Completed`
+- Post-integration executable checks rerun: `Yes` (commands and results below; evidence in `evidence/delivery/`). TESTING.md "Rerun by impact": Round D2 is web code and probes with no build input among its files and no shared foundation changed.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typechecks | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | `969 in 298 files (baseline 969 in 298 files)`; `85 in 35 files (baseline 85 in 35 files)`; production errors 0, `exit 0` (`DEL-E01`) |
+| Guards and audit | `guard:web-boundary`; `guard:localization-boundary`; `audit:localization-literals` | `Passed`; `Passed`; `Passed with zero unresolved findings` (`DEL-E01`) |
+| Whole web suite | `pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2` | `Test Files 837 passed (837)`, `Tests 6529 passed \| 2 skipped (6531)`; among them `UserMessage.spec.ts` (12), `AgentEventMonitor.messageSender.spec.ts` (4), `AgentConversationFeed.spec.ts` (19) and `mobile-shell-case-ids.spec.ts` (4, which checks the merged probe file's case IDs) (`DEL-E02`) |
+
+Every heavy run started at a 1-minute load below 40, one at a time with capped workers (the PM's rule); each log records its load and its wait.
+
+Not run, with the reason: the probes (`MSP-124`, `MSP-685-2`, `MSP-685-3`) on the merged tree (API/E2E ran them on `863bc94abd`; what the merge added since is not exercised by the peer-run cases, and the probe file's hooks of all rounds are present and its case IDs pass their guard); the server suites and RC-35 (Round D2 changes no server code; API/E2E ran the whole `remote-delegation-two-server` file, 62 of 62); the fresh-start build (no build input among Round D2's files: `git show --name-only 863bc94abd` lists none of the build-input paths); the demo build (no GraphQL document changed); Round E.
+
+## Verification (Round D2)
+
+- Evidence judgement: `Sufficient`. API/E2E's cases prove AC-D2:
+  - the specs (`API-E01`): the three spec files 35 passed; with D2's four components at `9703e726de` 6 fail (three event-monitor cases, three peer-run `UserMessage` cases);
+  - the rendered probe (`API-E02`): `MSP-124`, `MSP-685-2` and `MSP-685-3` pass; with D2 undone and the phone bundle rebuilt `MSP-685-2` fails on phone and desktop, live and after a reload, and `MSP-685-3` fails on the Team member and the queued rows; live pictures: alpha's message "You" with alpha's picture, beta's owner's "Owner of node beta-node" with the icon, both marked "Queued";
+  - RC-35 (`API-E03`): the whole `remote-delegation-two-server` file 62 of 62, no server file changed in D2; run alone RC-35 fails with the clear message "Remote collaboration is turned off on this node" because an earlier case turns it on (the named dependence Round A's REQ-A3 allowed);
+  - the regression runs (`API-E04`: web 836 files / 6525 passed, typecheck at baseline).
+- Opened by delivery: the execution coverage report, the spec red/green results, the RC-35 results, the live queued picture and the after-reload picture, `OBS-D2-1-snapshot-frames.json`, the D2 code and the implementer's `agent_management.md` edit, and design case 36.
+- Findings: none against this ticket. No `Local Fix`, no `Design Impact`, no `Requirement Gap`. FU-D2-1 (API/E2E's OBS-D2-1) is outside Round D2: a server-side gap that makes a peer run's queued messages disappear on a reload.
+- Accepted unverified risks (`DEC-*`): none.
+- Needs the user's own check: no.
+
+## Release Decision (Round D2)
+
+- Release asked for: `No`. Release made: `No`.
+- Reason: no request, the requirements' Scope Guardrail excludes it, and `RELEASE.md` makes none the default.
+
+## Docs Sync Result (Round D2)
+
+- Result: `No impact` from delivery (`docs-sync-report.md`, Round D2): the ticket's own `agent_management.md` edit was checked against the code and kept. No project rule file was changed.
+
+## Ticket State Transition (Round D2)
+
+- Ticket moved to `tickets/done/followups-685`: `No`, deliberately (Round E remains). The folder stays at `tickets/in-progress/followups-685` on `personal`.
+
+## Repository Finalization (Round D2)
+
+- Ticket branch: `codex/followups-685`; delivery pushes nothing to it. Round D2's code and handoff (`863bc94abd`) and the design commits are already on the remote branch; API/E2E's `b35ca9c69b` was local, and its content reaches `personal` as `c51e505802`.
+- Finalization target remote / branch: `origin` / `personal`, `--no-ff` merge from a `finalize/followups-685-round-d2` branch (RELEASE.md), of the delivery branch, not of the moving ticket branch.
+- The outcome (commits, push, the user's checkout, cleanup) is in the "Round D2 Finalization Record" at the end of this report, written after the push.
+
+## Environment Or Persisted-Data Transition Notes (Round D2)
+
+- Approved persisted-data decision: `None needed`. Web code only: nothing stored changes, no migration (the stored-field design of SR-009 was withdrawn).
+- Delivery action required: `None`.
+- Result and evidence: the probes ran on two test-owned nodes under `env -i` (API/E2E), never on the user's.
+
+## Rollback Criteria (Round D2)
+
+Revert the finalization merge on `personal`. Web components and probes: nothing needs repair, and no stored data was rewritten.
+
+## Final Status (Round D2)
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (Round D2)
+- Repository finalization complete: `Yes` (Round D2; the Round D2 Finalization Record below)
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: run after the record commit's push; the ticket's own worktree and branch are deliberately kept for Round E (the Round D2 Finalization Record, last bullet)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes` (for Round D2)
+- Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
+- Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
