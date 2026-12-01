@@ -152,17 +152,44 @@ Approved in direction by the founder (above). It was refined during the design (
 - It also owns the one display rule "a preface notice after its input".
 - `occurred_at` is the trace's `ts`.
 
-**C-3. `USER_MESSAGE`**:
+**C-3. An input's row event (revised for ARCH-REV-001 AR-001).**
+
 ```
-{ turn_id, message_id, dedupe_key, content, context_file_paths, sender_peer_node: string | null, occurred_at }
+USER_MESSAGE { turn_id, message_id, dedupe_key, content, context_file_paths, image_urls, sender_peer_node: string | null, occurred_at }
+INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input; gains turn_id
 ```
-- Writer: AgentRun, at its input fact `forwarded`, before the input's preface notice. The converter writes it from a stored user trace.
-- Readers: the stream handlers (the row); the pending tray (it drops the entry with that `message_id`).
-- **Refined:** the external memory recorder keeps recording the user trace from the `forwarded` fact, as today. Switching it to read the event would change nothing visible, so it is not done.
-- **Refined (A-1 F-4): every input that enters a turn is one event with its turn.**
-  - A person's input is `USER_MESSAGE`. An agent's input is `INTER_AGENT_MESSAGE`, which gains `turn_id` and is published by AgentRun at the same `forwarded` fact. Today the live frame carries no turn, and the stored entry has none either.
-  - A row frame without a turn exists only for run-scoped rows (system instructions).
-  - Notices carry the turn they belong to. Step 1 verifies `SYSTEM_TASK_NOTIFICATION` against this and adds `turn_id` where it is missing.
+
+**Publish point.**
+- A run-owned step of AgentRun's default event pipeline (`dispatchProcessedAgentRunEvents`), the same place that applies the run's turn and segment lifecycle before any listener.
+- When a canonical `TURN_STARTED(T)` passes, the step asks the admission state which input starts T: the active `start_turn` claim, or the forwarded entry still awaiting its turn start. The admission state already tracks both (`observeTurnStarted`, `agent-run-input-admission-state.ts:292-304`); one function, `inputStartingTurn(T)`, answers.
+- It then publishes, right after `TURN_STARTED(T)` and before any other frame of T: that input's row event (`USER_MESSAGE`, or `INTER_AGENT_MESSAGE` for an agent's input), then the input's preface notice, if any.
+- **An input appended to the running turn** (`append`) is published at its claim's forward, with the running turn's id, then its preface.
+
+**The preface (settlePreface change).**
+- Today `settlePreface` publishes the notice after the dispatch and before the queued `forwarded` callback (`agent-run.ts:420-430`). Under B, a claim's preface is handed to the pipeline step and published after its input's row.
+- A claim whose dispatch ends without a turn start keeps today's settle path.
+
+**An input that never enters a turn** has no row event. The input state shows its failure, as today. Nothing is stored either: the recorder skips an input with no turn (`runtime-memory-event-accumulator.ts:83-84`).
+
+**Recorder.**
+- The external memory recorder writes the user trace **from the row event**, not from the `forwarded` fact, so the stored order is the published order.
+- Native ingestion keeps its own writer; its memory order puts a preface first.
+- The converter keeps one display rule, today's `orderPrefaceNoticesAfterTheirInput`, which also covers old external data.
+- The converter places every other stored row in stored order. A stored user trace is placed where it was stored: for new data that is right after its turn's start; for old data, as today's reload places it.
+
+**Per-runtime walks (by reading; Step 1's gate runs them):**
+- **Native and Claude.** `dispatchUserInput` returns `turnId: null` (`autobyteus-agent-run-backend.ts:244-251`, `claude-agent-run-backend.ts:117-122`). Their `TURN_STARTED` passes the pipeline while the claim is active, and the step finds the claim.
+- **Codex.** It returns the turn id at dispatch. Its `TURN_STARTED` passes either before the result is applied (the claim is active) or after it (the forwarded entry awaits its turn start). `inputStartingTurn` covers both.
+- **Antigravity.** As Claude.
+
+**Gate.** Step 1 records, for each runtime with a scripted test runtime (native with a scripted model; Antigravity with its scripted CLI) and through the recorded event streams of the Claude and Codex backend tests, that the order is: `TURN_STARTED(T)`, the input's row, its preface, then T's output.
+
+**Readers.**
+- the stream handlers (the row);
+- the pending tray (it drops the entry with that `message_id`);
+- the external recorder (the user trace).
+
+`MEMBER_INPUT_MESSAGE` stays a Team event with one reader, the Team send settlement (C-6).
 
 **C-4. Earlier history:**
 - The GraphQL query `agentRunHistoryPage(agentRunId, root, before)` returns `{ frames, earlier }`, a JSON list of frames.
@@ -177,12 +204,52 @@ Approved in direction by the founder (above). It was refined during the design (
 - **Status and stored reads (refined).** For a member, the node reads status and history at the member's location, the same reads `TeamMemberRunViewProjectionService` uses today.
 - **Commands (refined).** A member's own stream takes no commands: they are answered `ERROR` `COMMAND_NOT_ON_MEMBER_STREAM`. A member's commands keep the root route, because the root owns admission and restore (SR-048).
 - **Peer runs.** A run on a peer node opens through `/ws/peer-run`, which already relays the agent's own stream.
-- **Root streams (refined).** They stop sending members' agent frames, except those the root owns or reads:
-  - kept: `AGENT_STATUS`, `TOKEN_USAGE_UPDATED`, `MEMBER_INPUT_MESSAGE`, `TEAM_COMMUNICATION_MESSAGE`, the root's own frames;
-  - removed: `SEGMENT_*` and their batches, `TOOL_*`, `TURN_*`, `ASSISTANT_COMPLETE`, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `COMPACTION_*`, `SYSTEM_INSTRUCTIONS_SUPPLIED`, `AGENT_INPUT_STATE`, `FILE_CHANGE`, `BACKGROUND_TASK_UPDATED`, `ARTIFACT_PERSISTED`, and member-correlated `ERROR` that is not a command answer.
-  - The two contract packages (`@autobyteus/team-stream-contracts`, `@autobyteus/collaboration-stream-contracts`) lose those member variants. This is a clean cut (DESIGN.md rule 9).
+- **Peer member (S-1).** The member's location is found with `CollaborationExecutionLocationService.findAgent` by `root_kind` and `root_run_id` (`collaboration-execution-location-service.ts:41-50`).
+- **Root streams (revised for AR-003).** They stop sending members' conversation frames. Each removed or kept member frame, with its readers outside a member's fold today and its source after B:
+
+| Frame (member) | Readers outside the member's fold today | After B |
+| --- | --- | --- |
+| `SEGMENT_*`, batches | the run list's activity time: `dispatchAgentStreamMessage` → `applyRunNavigationEffect` (`agentStreamMessageProjector.ts:230-246`; `runHistoryNavigationPatches.ts:116-118`, Team row) | the node's `last_activity_at` on `/ws/run-status` (C-8) |
+| `TOOL_*` | the approval target fallback (`TeamStreamingService.ts:435`, `TeamToolApprovalTargetTracker.ts`); browser focus on `open_tab` (`agentStreamMessageProjector.ts:123-125`); the run list's time | removed: the member view knows its run (tracker deleted); browser focus follows the shown agent only (DEC-009); C-8 |
+| `TURN_*`, `ASSISTANT_COMPLETE`, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `COMPACTION_*`, `SYSTEM_INSTRUCTIONS_SUPPLIED`, `ERROR` (member) | the run list's time only | C-8 |
+| `AGENT_INPUT_STATE` | the member's pending tray only | the member's own stream |
+| `FILE_CHANGE` | the Artifacts tab, which reads only the shown run (`ArtifactsTab.vue:45`; `MobileArtifacts.vue:48`) | the member's own stream, plus the file-change read at open (AR-005) |
+| `BACKGROUND_TASK_UPDATED` | the background task store, per run (`backgroundTaskHandler.ts:13`); row counts come from `/ws/run-status` | the member's own stream |
+| `ARTIFACT_PERSISTED` | none (`agentStreamMessageProjector.ts`: no mutation) | removed |
+| `AGENT_STATUS` (kept) | the member contexts' status in the Team view | kept |
+| `TOKEN_USAGE_UPDATED` (kept) | the Team token meter (`record_team_token_usage`, `teamExecutionViewState.ts:348`) | kept; no longer dispatched into the member context |
+| `MEMBER_INPUT_MESSAGE` (kept) | the member's row (`memberInputMessageHandler.ts:15-25`), and the Team send settlement (`TeamStreamingService.ts`, `teamSends.resolve`) | **settlement only.** The member's row comes from its own stream's `USER_MESSAGE`; `memberInputMessageHandler` and its envelope parser go (V-3). |
+| `TEAM_COMMUNICATION_MESSAGE` (kept) | the Team tab's message lists (`teamExecutionViewState.ts:334-340`) | kept |
+
+- **The Org view** reads its member frames the same way (`agentOrgExecutionContext.ts:239-256`, `dispatchPresentation`), and its message lists come from its communication events (`:233`). The same table applies to its presentation batches: they stop, and the lists stay.
+
+**C-8. A run's last activity (new, AR-003a).**
+- `/ws/run-status` run states carry `last_activity_at`: the node's time of the latest event of any agent run under that root. It is published at most once per activity bucket, by the bucket rule the web's run list uses today (`sameActivityBucket`).
+- The owner is the node's `RunStatusService`, which already publishes run states. It reads the `occurredAt` that AgentRun stamps on every event.
+- Reader: the run list. The web's `ACTIVITY` navigation effect from frames is removed for every root kind, which also removes A-2's interim rule once B lands.
+- The time never moves back: the run list keeps the later of its stored and live values.
 
 **C-7. Persisted data:** Not affected. The traces are read as today; old runs replay through the same converter.
+
+### The web's fold (revised for AR-002, AR-004, AR-005)
+
+- **One pure fold.** `foldAgentFrames(context, frames)` folds frames into a view's rows and Activity, and does nothing else.
+  - Readers: the snapshot application (all `frames`: history and the unconfirmed turns) and every earlier page.
+  - A page is folded into a fresh context, and its rows and Activity are put before the view's.
+- **Live-only effects.** They run only on numbered frames after the base, through `applyLiveAgentFrame`, which is the fold plus the effects:
+  - browser focus on an `open_tab` success (moved out of the tool handler, `agentStreamMessageProjector.ts:123-125`);
+  - the send settlements.
+  - The snapshot's unconfirmed turns get **no** live effects: they happened before the view connected.
+  - The run list's time is not a frame effect any more (C-8).
+- **The trim (C-5) and loaded pages.**
+  - The web trims to the window only while the view shows its latest edge with no earlier page loaded. While earlier pages are loaded, it does not trim.
+  - Returning to the latest (the arrow) drops the pages and trims to the window.
+  - An in-band snapshot (reconnect, restart, the run starting) replaces the view with its window: loaded pages are dropped. DEC-006 is amended accordingly.
+  - Specs: page loaded, then live rows: the page is kept. Arrow: back to the window. In-band snapshot: the window only.
+- **A member's open (AR-005).**
+  - The member view opens the member's own stream and reads its file changes with the existing file-change read for its kind (`fetchRunFileChanges`, `teamMember` or `orgMember`), as `applyAgentStreamSnapshot` does for a run today.
+  - `memberLoader.ts` is removed entirely.
+- **Harness.** Part A's invariant test uses the real run-list store, not a mock.
 
 ### Contract walks
 
@@ -276,7 +343,7 @@ Step 1's gate runs them for real.
 
 | Removed | Why it can go |
 | --- | --- |
-| Web: `runProjectionConversation.ts`, `runProjectionActivityHydration.ts`, `runStoredStateLoader`'s projection path, `teamMemberToolStateReconciliation.ts`, `unstoredToolCallPlacement.ts`, `overlayPendingUserMessages`, the member-loading half of `memberLoader.ts` (all of it, if file loading moves to the stream open), `teamMemberProjectionHydrationService.ts`, member hydration in `agentOrgContextHydration.ts` and `teamRunContextHydrationService.ts`, `TeamToolApprovalTargetTracker.ts`, `eventMonitorActiveTraceBrowse*.ts` and `eventMonitorActiveTracePageService.ts`, the visual-event eviction rules in `recentEventMonitorWindow.ts`, and `dispatch_agent` of conversation frames in the Team and Org views | one fold replaces them |
+| Web: `runProjectionConversation.ts`, `runProjectionActivityHydration.ts`, `runStoredStateLoader`'s projection path, `teamMemberToolStateReconciliation.ts`, `unstoredToolCallPlacement.ts`, `overlayPendingUserMessages`, `memberLoader.ts`, `memberInputMessageHandler.ts`, `interAgentDelivery.ts`, the `ACTIVITY` navigation effect from frames, `teamMemberProjectionHydrationService.ts`, member hydration in `agentOrgContextHydration.ts` and `teamRunContextHydrationService.ts`, `TeamToolApprovalTargetTracker.ts`, `eventMonitorActiveTraceBrowse*.ts` and `eventMonitorActiveTracePageService.ts`, the visual-event eviction rules in `recentEventMonitorWindow.ts`, and `dispatch_agent` of conversation frames in the Team and Org views | one fold replaces them |
 | Server: `historical-replay-events-to-conversation.ts`, `-to-activities.ts`, `run-projection-dedupe.ts` (if only the projection uses it), `event-monitor-active-trace-page-*`, `recent-run-projection-policy.ts` (becomes C-5), the GraphQL `getTeamMemberRunProjection`, `getAgentOrgMemberRunProjection` and the three page queries, the member projection services' view methods, and the root projectors' member conversation frames | replaced by `historyFrames`, C-4 and C-6 |
 | Tests asserting the removed paths | rewritten to the fold, or deleted (DESIGN.md rule 11) |
 
@@ -286,9 +353,9 @@ Before deleting anything not on the view path (for example `getRunProjection`'s 
 
 | Step | What | Size | Risk |
 | --- | --- | --- | --- |
-| 1 | `historyFrames`, `USER_MESSAGE`, and `turn_id` on `INTER_AGENT_MESSAGE` and on every turn-scoped row frame (server, contracts); **gate:** the prototype for every runtime writer | Medium | the converter covers every stored kind; the gate proves it |
-| 2 | `/ws/agent` snapshot `frames`; the web folds it; the stored builders go (standalone, delegated, peer) | Medium | Activity details only the projection carried (checked by the invariant test) |
-| 3 | Members on their own stream (server lookup with root, command refusal; web member focus opens it); the root streams drop member conversation frames; the member merge goes | Large | access (Node Access Model: the member stream uses the same owner credential as `/ws/agent`); a stopped Team's restore through the member's follower; the phone's member view |
+| 1 | `historyFrames`; the input-row pipeline step with the preface move and the recorder change (C-3); `turn_id` on every turn-scoped row frame (server, contracts); **gate:** the prototype for every runtime writer, plus the per-runtime order check (C-3 Gate) | Medium | the converter covers every stored kind; the gate proves it |
+| 2 | `/ws/agent` snapshot `frames`; the pure fold and `applyLiveAgentFrame`; the stored builders go (standalone, delegated, peer) | Medium | Activity details only the projection carried (checked by the invariant test) |
+| 3 | Members on their own stream (server lookup with root, command refusal; web member focus opens it); the root streams drop member conversation frames (C-6 table); C-8 `last_activity_at`; the member merge goes | Large | access (Node Access Model: the member stream uses the same owner credential as `/ws/agent`); a stopped Team's restore through the member's follower; the phone's member view |
 | 4 | Whole-turn window and earlier history (C-4, C-5); browse presentation and page queries go | Medium | the visible scroll change (DEC-006) |
 
 Part A's invariant test is the acceptance test of every step, tightened to full equality at step 4.
@@ -298,7 +365,8 @@ Part A's invariant test is the acceptance test of every step, tightened to full 
 - **DEC-006 (Solution Designer, the founder informed):**
   - Earlier history is put into the one conversation, not into a separate frozen browse view.
   - The "back to latest" arrow stays for unseen new rows.
-  - Scrolling up keeps what it loaded until the view is reopened.
+  - Scrolling up keeps what it loaded until the view returns to the latest, is reopened, or gets an in-band snapshot (AR-004).
+- **DEC-009 (Solution Designer, the founder informed):** browser focus on an agent's `open_tab` follows the shown agent only. An unfocused member opening a tab no longer moves the browser panel. It is the shown agent's effect, and not stealing focus is the calmer behavior.
   - Simpler, and the same in what the user reads. A memory cap on very long scrolls is phase 2.
 - **DEC-003** stands: two server times, no change.
 

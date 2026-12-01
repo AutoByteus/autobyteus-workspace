@@ -53,7 +53,7 @@
 - No agent-stream event carries it: `agent-run-event-message-mapper.ts:107-170` maps no user-message type.
 - The row comes from the local send, `AGENT_INPUT_STATE` (`userMessageProjection.ts`) and, after a reload, the stored user trace.
 - In a Team, `MEMBER_INPUT_MESSAGE` is built by the Team (`team-run-agent-access.ts:45`), not by the member's run.
-- The AgentRun has the moment: the input lifecycle fact `forwarded`, with `turnId` and `acceptedAt`, for every runtime (`agent-run-command-observer-dispatch.ts` `composeAgentRunInputObserver`). The external memory writer records the user trace from it (`runtime-memory-event-accumulator.ts:82-109`).
+- *(Corrected, ARCH-REV-001 AR-001.)* The `forwarded` fact (`composeAgentRunInputObserver`) is **not** the moment: it comes after its turn's `TURN_STARTED`, and after the preface notice that `settlePreface` publishes (`agent-run.ts:420-430`). On native and Claude its turn comes only from the observed turn start (`agent-run-input-admission-state.ts:243-262, 292-304`). The moment is the claimed input's canonical `TURN_STARTED` in AgentRun's pipeline (design-spec.md C-3). The external recorder writes the user trace from `forwarded` today (`runtime-memory-event-accumulator.ts:82-109`).
 
 **Memory order versus display order:**
 - Both writers store a preface notice before its input, because the runtime must read the notice first.

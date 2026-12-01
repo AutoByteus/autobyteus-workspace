@@ -55,3 +55,11 @@
   - V-6 accepted: a call with no stored result exists only after a crash; it is shown as stored, as today.
   - Follow-up FU-001: the `test:native-input-history` layer has been broken since autobyteus-461.
   - Route: Part B to architecture review (`handoff-part-b.md`, refreshed).
+- 2026-12-01, SR-009 (design revision for ARCH-REV-001, Fail, Design Impact). Requirements are unchanged apart from two decisions within the direction (DEC-006 amended; DEC-009 added).
+  - AR-001: C-3 is rewritten. The input row is published by a pipeline step at the claimed input's canonical `TURN_STARTED` (append: at the claim). The preface moves after it. An input with no turn has no row. The recorder writes the user trace from the row event. Per-runtime walks, plus an order gate in Step 1. investigation-notes.md corrected.
+  - AR-002: one pure fold (`foldAgentFrames`) for snapshots and pages; live-only effects in `applyLiveAgentFrame` on numbered frames only; the harness uses the real run-list store.
+  - AR-003: the C-6 per-frame reader table; new C-8, a node-owned `last_activity_at` on `/ws/run-status`; `MEMBER_INPUT_MESSAGE` kept for send settlement only; DEC-009.
+  - AR-004: the trim and in-band-snapshot rules, with three specs.
+  - AR-005: `memberLoader` removed entirely; the file-change read at the member's open.
+  - S-1: the location by `findAgent`.
+  - Route: back to architecture review.
