@@ -4,7 +4,9 @@
 
 - Requirements: `requirements-doc.md`, approved within the founder's direction (SR-002).
 - **Part A** (REQ-A1 to A4) is complete and is routed to implementation.
-- **Part B** (REQ-B1 to B3) is a design for the founder. Its data contract (below) goes to him first; the rest of B's design follows his answer. **Nothing of B is built before he approves it.**
+- **Part B** (REQ-B1 to B3) is a design for the founder. Its data contract (below) went to him first.
+  - His answer, 2026-12-01: "as long as you are following the design principle and make our architecture better, then it's automatically approved, right? that the ownership is extremely important". The contract direction is approved on that basis, and ownership is the design's leading criterion.
+  - **Nothing of B is built before he approves the completed design.**
 - Authorities read: `design-principles.md`, `architecture-design.md`, `DESIGN.md`, `TESTING.md`, `agent_websocket_streaming_protocol.md`. No conflict found. One discrepancy is recorded and fixed by REQ-A3: the web architecture doc's trace-file sentence.
 - Evidence: `investigation-notes.md`.
 
@@ -88,41 +90,47 @@ In `agent_execution_architecture.md` "Bounded Recent Event Monitor Window", "rea
 - `architectural_risk`: **Low**: no contract, persistence, ownership or concurrency change. The product change removes a viewer-clock default.
 - Escalation trigger: the harness needs a production hook to drive an entry point (DESIGN.md rule 11 forbids test-only production code). That would be a Design Impact back to the Solution Designer.
 
-## Part B — one source, one order, one builder (for the founder)
+
+## Part B — one owner per fact: every agent conversation is its own run's events, folded once
+
+Status: **design complete, awaiting the founder's approval.** Nothing of B is built before he approves it.
 
 ### The rule
 
 > A conversation is its run's own events, in the run's order, folded by one builder. The node sends them; the screen only folds and shows them.
 
-Concretely:
-- **one source:** every agent conversation, whatever the run is (standalone, delegated, Team member, Org member, on a peer node), is fed only by that run's own stream;
-- **one order:** the run's order. Stored turns come first, then the turns not yet confirmed, then the live frames by number. A turn is never cut;
-- **one builder:** the web's stream handlers. Stored history arrives as the same frames as live;
-- **every row is an event:** a user's message gets its own event. A pending input is not a row: it is shown after the rows until its event arrives.
+### Ownership map (the founder: "the ownership is extremely important")
 
-### Data Contract (Principle 17; awaiting the founder)
+Each fact has one owner, and every other part reads it from there.
 
-**C-1. The agent stream snapshot (`AGENT_STREAM_SNAPSHOT`), changed:**
+| Fact | Owner (one) | How others get it | Today's second copy, removed |
+| --- | --- | --- | --- |
+| An agent run's history (what happened, in what order) | the run's memory traces on its node, written by its runtime's one writer | the history converter (below) | — |
+| What a row looks like, built from history | the history converter (server), one per node | history frames | the projection's conversation and Activity builders; the page projection |
+| The order of a run's live events | the run's `AgentStreamSequence` (numbers every frame) | `/ws/agent` snapshot base, then numbered frames | the root streams' copies of members' frames, numbered by the root |
+| An agent conversation's rows and Activity list | the web's stream handlers, folding one run's frames | the conversation view, the Activity panel, the phone (same code) | `runProjectionConversation`, `runProjectionActivityHydration`, the browse builder, the member merge |
+| A user's message as a row | the run's `USER_MESSAGE` event | the stream handlers | three sources: local send, input state, stored trace |
+| Pending input (queued, held, forwarded) | the run's input state (`AGENT_INPUT_STATE`) | the pending tray, shown after the rows | pending rows placed among rows by time |
+| Which inputs a member may receive, and restoring a stopped root | the Team or Org (root) | the root stream's commands (unchanged) | — |
+| Member statuses, the Team tab's message lists, the token meter, the run tree | the root | the root stream (unchanged) | — |
+| A run's file changes and background tasks | the run (its own stream) | the run's own stream while shown; its file-change read on open | root-stream copies for members |
+| A row's time | the node: frame `occurred_at`, or the trace `ts` in history | shown as a label; never orders | — |
 
-```
-{
-  frames: AgentFrame[],            // the run's history from the window's first turn, in order: stored turns replayed
-                                   // as frames, then the frames of the turns not yet confirmed. Folded by the handlers.
-  earlier: string | null,          // cursor to the earlier whole turns; null when the frames start at the run's start
-  input_state: AgentInputStateDto | null,   // unchanged
-  base_sequence: number,           // unchanged
-  live_sequence_id: string | null  // unchanged
-}
-```
+### Data Contract (Principle 17)
 
-- **Removed:** `stored` (the projection: conversation entries, activities, summary, `lastActivityAt`, `hasEarlierActiveTraceEvents`) and `turn_frames` (now part of `frames`).
-- **Readers:** the web's snapshot application. It folds `frames` with the stream handlers into an empty conversation and Activity list.
-- **Writers:** `activeRunSnapshot`, `storedRunSnapshot` and the peer relay.
-- A frame in `frames` carries no sequence number. Only frames after the base are numbered, as today.
+Approved in direction by the founder (above). It was refined during the design (marked **refined**).
+
+**C-1. `AGENT_STREAM_SNAPSHOT`:** `{ frames, earlier, input_state, base_sequence, live_sequence_id }`.
+- `frames` is the history frames of the window's stored turns, then the live frames of the turns not yet confirmed. Their order is the order to fold.
+- `earlier` is the cursor to earlier whole turns, or null.
+- `stored` and `turn_frames` are removed.
+- Writers: `activeRunSnapshot`, `storedRunSnapshot` (the one function that picks the window, C-5), and the peer relay (unchanged; it forwards).
+- Reader: the web's snapshot application. It replaces the view with the fold of `frames` and the given input state.
 
 **C-2. History frames:**
-- They have the same message types and payload schemas as live frames.
-- One server converter makes them from the run's memory traces. Each stored row kind has its frame:
+- They have the live message types and schemas.
+- They are made by one converter, `historyFrames(traces)` (server, `run-history/projection/`), which replaces `historical-replay-events-to-conversation` and `-to-activities`.
+- Its mapping:
 
 | Stored | Frames |
 | --- | --- |
@@ -135,75 +143,107 @@ Concretely:
 | system instructions | `SYSTEM_INSTRUCTIONS_SUPPLIED` |
 | turn end | `TURN_COMPLETED` |
 
-- Each history frame's `occurred_at` is the trace's `ts`.
-- The display rule "a preface notice shows after its input" moves into this converter, its one owner. It is a real display rule (memory order is notice first, so the runtime reads it first), not a fix for a bug.
-- The converter replaces the projection's conversation and Activity builders.
+- It also owns the one display rule "a preface notice after its input".
+- `occurred_at` is the trace's `ts`.
 
-**C-3. A new run event and frame, `USER_MESSAGE`:** an input entered the conversation.
-
+**C-3. `USER_MESSAGE`**:
 ```
-USER_MESSAGE { turn_id, message_id, dedupe_key, content, context_file_paths, sender_peer_node: string | null, occurred_at }
+{ turn_id, message_id, dedupe_key, content, context_file_paths, sender_peer_node: string | null, occurred_at }
 ```
+- Writer: AgentRun, at its input fact `forwarded`, before the input's preface notice. The converter writes it from a stored user trace.
+- Readers: the stream handlers (the row); the pending tray (it drops the entry with that `message_id`).
+- **Refined:** the external memory recorder keeps recording the user trace from the `forwarded` fact, as today. Switching it to read the event would change nothing visible, so it is not done.
 
-- **Writer:** AgentRun, from its input fact `forwarded` (every runtime has it), published before the input's preface notice.
-- **Readers:**
-  - the stream handlers make the user row;
-  - the pending tray drops the input-state entry with the same `message_id`;
-  - the external memory recorder writes the user trace from it, so the stored order is the published order.
-- `MEMBER_INPUT_MESSAGE` stays a Team event for the Team tab's message lists only.
+**C-4. Earlier history:**
+- The GraphQL query `agentRunHistoryPage(agentRunId, root, before)` returns `{ frames, earlier }`, a JSON list of frames.
+- `root` names the run's Team or Org for a member (`{ kind, runId }`), or is null for a standalone or delegated run.
+- It replaces `getRunProjection`'s view use, the member projection queries and the three event-monitor page queries.
+- The cursor keeps today's binding (subject and active-trace generation; it expires on rewrite or compaction) and counts whole turns.
 
-**C-4. Earlier history:** a read for one agent run, `{ frames: AgentFrame[], earlier: string | null }`. It returns the whole turns before the cursor, at least 50 rows, made by the same converter. The web folds them with the same handlers and puts them before the rows it shows. Because turns are whole, folding earlier turns separately gives the same rows as folding everything together.
+**C-5. Window:** the newest whole turns holding at least 100 rows; a turn without an id is its own unit. The same rule applies to the snapshot and to the web's trim. DEC-004: payload size on a huge turn is measured on synthetic data in phase 2.
 
-**C-5. The window:** the newest whole turns, holding at least 100 rows. The node uses it for the snapshot; the web uses it to trim. A turn is never cut (DEC-004 sizes this).
+**C-6. Streams:**
+- **Member identity (refined).** `/ws/agent/:agentRunId` serves every agent run. A member is named with its root: `?root_kind=agent_team|agent_org&root_run_id=…`. This is an explicit compound identity (Principle 10), so the node finds the member through its root (`TeamRunExecutionTreeLocationService.findAgent`, or the Org's) and never by a scan.
+- **Status and stored reads (refined).** For a member, the node reads status and history at the member's location, the same reads `TeamMemberRunViewProjectionService` uses today.
+- **Commands (refined).** A member's own stream takes no commands: they are answered `ERROR` `COMMAND_NOT_ON_MEMBER_STREAM`. A member's commands keep the root route, because the root owns admission and restore (SR-048).
+- **Peer runs.** A run on a peer node opens through `/ws/peer-run`, which already relays the agent's own stream.
+- **Root streams (refined).** They stop sending members' agent frames, except those the root owns or reads:
+  - kept: `AGENT_STATUS`, `TOKEN_USAGE_UPDATED`, `MEMBER_INPUT_MESSAGE`, `TEAM_COMMUNICATION_MESSAGE`, the root's own frames;
+  - removed: `SEGMENT_*` and their batches, `TOOL_*`, `TURN_*`, `ASSISTANT_COMPLETE`, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `COMPACTION_*`, `SYSTEM_INSTRUCTIONS_SUPPLIED`, `AGENT_INPUT_STATE`, `FILE_CHANGE`, `BACKGROUND_TASK_UPDATED`, `ARTIFACT_PERSISTED`, and member-correlated `ERROR` that is not a command answer.
+  - The two contract packages (`@autobyteus/team-stream-contracts`, `@autobyteus/collaboration-stream-contracts`) lose those member variants. This is a clean cut (DESIGN.md rule 9).
 
-**C-6. Which stream feeds a conversation:**
-- `/ws/agent/:agentRunId` for every agent run: standalone, delegated, Team member, Org member. A run on a peer node goes through the node's existing relay of the same stream (`/ws/peer-run`).
-- The node's agent stream learns to find a member's status and stored files through its Team or Org.
-- The Team and Org streams stop feeding conversations. Commands keep their Team or Org route.
-- What the root views still read from member frames (approvals of unfocused members, file changes, token usage) is inventoried in the design.
+**C-7. Persisted data:** Not affected. The traces are read as today; old runs replay through the same converter.
 
-**C-7. Persisted data:** Not affected. The traces are read as today; no stored record changes; old runs replay through the same converter.
+### Contract walks
 
-### Contract walks (by reading; the prototype comes next)
+| Case | Walk | Result |
+| --- | --- | --- |
+| UC-1 standalone or delegated, live | `/ws/agent` snapshot `frames`, then numbered frames | one fold |
+| UC-2 reload, or the phone | the same snapshot; a stopped run's window is all history frames | the same rows as live (the converter's frames match live frames; the invariant test checks this) |
+| UC-3 Team or Org member, Team running | focusing the member opens its own stream with its root; snapshot, then its own numbered frames; switching members closes it | no merge: the founder's 11 reads are in their own turn, in place, or on an earlier page |
+| UC-3 member of a stopped Team | the stored snapshot from its location. The first message goes through the Team, which restores it. The member's stream follows its run becoming active (`followAgentRun`, as for a standalone run) and gets an in-band snapshot. | no gap: the in-band snapshot is a full fold |
+| UC-4 mid-turn | the running turn only from its live frames (the 461 rule), its earlier turns from history | never split |
+| UC-5 earlier history | `agentRunHistoryPage` returns earlier whole turns, folded and put before the rows | equal to folding all at once, because turns are whole |
+| Pending input | the tray after the rows, from the input state; replaced by its `USER_MESSAGE` row | never placed by time |
+| Compaction, notices | frames in the run's order | placed by position (631 FU-001 gone) |
+| Tool approval in a member | the card is in the member's own fold; the decision goes on the root stream with that member's id | the approval target tracker's fallback is not needed |
+| Peer member in an Org | `/ws/peer-run` for that run | the same fold |
+| Refusals | a member's stream with a wrong or missing root: `AGENT_NOT_FOUND`, close 4004; a command on a member's stream: `COMMAND_NOT_ON_MEMBER_STREAM` | explicit |
 
-| Case | Walk |
+**Validation, and a recorded deviation from Principle 17.**
+- The contract is validated by reading and the walks above.
+- The executable prototype (history frames folded equal live frames, per runtime writer, on synthesized traces) is **Step 1's gate**, not run before this design. The reason: the founder's Mac runs at a load of about 140 to 260 on 10 cores, and the PM asked every team to hold heavy runs, so a third worktree with its install and test runs now would add to that.
+- The gate keeps the risk. If the prototype shows a kind that cannot be expressed as live frames, B stops and the contract comes back to the Solution Designer before any further step.
+
+### Spines
+
+| ID | Spine | Owner |
+| --- | --- | --- |
+| S-1 (primary, open) | View focus → web agent stream service (run, root) → `/ws/agent` session → `AgentStreamSequence` base + `historyFrames(window)` → snapshot → web fold (stream handlers) → rows and Activity | the run's agent stream |
+| S-2 (primary, live) | runtime event → AgentRun stamps and publishes → `AgentStreamSequence` numbers → session egress → web fold | AgentRun, then the sequence |
+| S-3 (earlier) | scroll to top → `agentRunHistoryPage` → `historyFrames(earlier turns)` → web fold of the page → put before rows | the history converter |
+| S-4 (member command) | member view → root stream command (member id) → root admission → AgentRun | the root (unchanged) |
+| S-5 (user message) | input `forwarded` → AgentRun publishes `USER_MESSAGE` → S-2; the pending tray drops the entry | AgentRun |
+
+### Removal plan
+
+| Removed | Why it can go |
 | --- | --- |
-| UC-1 single agent, live | snapshot `frames` (stored turns plus the running turn), then numbered frames. One fold. |
-| UC-2 reload or phone | the same snapshot. A stopped run has all its window's turns from storage. The same fold, so the same rows. |
-| UC-3 member while the Team runs | the member's own snapshot: no merge with what the Team stream showed, because the Team stream no longer feeds conversations. The founder's 11 reads are in their own older turn, in their place, or not yet loaded. |
-| UC-4 mid-turn | the running turn comes only from its frames (today's 461 rule), so it is never split. |
-| UC-5 earlier history | whole earlier turns, folded and put first. |
-| Pending input | shown after the rows; replaced by its `USER_MESSAGE` row. Never placed by time (681 C-3 cannot happen). |
-| Compaction | a frame in the run's order; placed by position, not time (631 FU-001 cannot happen). |
+| Web: `runProjectionConversation.ts`, `runProjectionActivityHydration.ts`, `runStoredStateLoader`'s projection path, `teamMemberToolStateReconciliation.ts`, `unstoredToolCallPlacement.ts`, `overlayPendingUserMessages`, the member-loading half of `memberLoader.ts` (all of it, if file loading moves to the stream open), `teamMemberProjectionHydrationService.ts`, member hydration in `agentOrgContextHydration.ts` and `teamRunContextHydrationService.ts`, `TeamToolApprovalTargetTracker.ts`, `eventMonitorActiveTraceBrowse*.ts` and `eventMonitorActiveTracePageService.ts`, the visual-event eviction rules in `recentEventMonitorWindow.ts`, and `dispatch_agent` of conversation frames in the Team and Org views | one fold replaces them |
+| Server: `historical-replay-events-to-conversation.ts`, `-to-activities.ts`, `run-projection-dedupe.ts` (if only the projection uses it), `event-monitor-active-trace-page-*`, `recent-run-projection-policy.ts` (becomes C-5), the GraphQL `getTeamMemberRunProjection`, `getAgentOrgMemberRunProjection` and the three page queries, the member projection services' view methods, and the root projectors' member conversation frames | replaced by `historyFrames`, C-4 and C-6 |
+| Tests asserting the removed paths | rewritten to the fold, or deleted (DESIGN.md rule 11) |
 
-**Validation still to run:**
-- A prototype over synthesized traces: history frames folded by the handlers give the same rows as the live frames of the same history, for each runtime writer (U-3).
-- With the founder's yes, a read-only count of rows per turn over his stored runs (DEC-004).
+Before deleting anything not on the view path (for example `getRunProjection`'s `summary` for other readers), the implementation lists its readers; a reader outside the view path keeps its own read.
 
-### 631 items (REQ-B2)
+### Steps, sizes and risks
 
-- **FU-001:** gone by construction (C-5, walks).
-- **FU-005:** the file goes (C-2 replaces the Activity builder).
-- **SD FU-004:** no change (DEC-003). Time only labels a row; making one stamp would change `autobyteus-ts`'s memory writer, and that is not worth it.
+| Step | What | Size | Risk |
+| --- | --- | --- | --- |
+| 1 | `historyFrames` + `USER_MESSAGE` (server, contracts); **gate:** the prototype for every runtime writer | Medium | the converter covers every stored kind; the gate proves it |
+| 2 | `/ws/agent` snapshot `frames`; the web folds it; the stored builders go (standalone, delegated, peer) | Medium | Activity details only the projection carried (checked by the invariant test) |
+| 3 | Members on their own stream (server lookup with root, command refusal; web member focus opens it); the root streams drop member conversation frames; the member merge goes | Large | access (Node Access Model: the member stream uses the same owner credential as `/ws/agent`); a stopped Team's restore through the member's follower; the phone's member view |
+| 4 | Whole-turn window and earlier history (C-4, C-5); browse presentation and page queries go | Medium | the visible scroll change (DEC-006) |
 
-### What B removes (expected; confirmed in the full design)
+Part A's invariant test is the acceptance test of every step, tightened to full equality at step 4.
 
-On the web:
-- the stored-projection conversation and Activity builders (`runProjectionConversation`, `runProjectionActivityHydration`);
-- the member merge: most of `memberLoader`, plus `teamMemberToolStateReconciliation`, `unstoredToolCallPlacement` and `overlayPendingUserMessages`;
-- the browse presentation's own builder;
-- the 100-visual-event eviction rules.
+### Decisions
 
-On the server:
-- the projection's conversation and Activity builders for views;
-- the Team and Org member projection queries;
-- the page projection (`event-monitor-active-trace-page-*`).
+- **DEC-006 (Solution Designer, the founder informed):**
+  - Earlier history is put into the one conversation, not into a separate frozen browse view.
+  - The "back to latest" arrow stays for unseen new rows.
+  - Scrolling up keeps what it loaded until the view is reopened.
+  - Simpler, and the same in what the user reads. A memory cap on very long scrolls is phase 2.
+- **DEC-003** stands: two server times, no change.
 
-### Steps (sizes and risks, to be refined)
+### What stays unsolved (said plainly)
 
-1. **History frames and `USER_MESSAGE`** (server). Medium. Risk: the converter must cover every stored kind of every runtime; the prototype proves it first.
-2. **The web folds `frames`**; the stored builders go. Medium. Risk: Activity details that only the projection carried today.
-3. **Members on their own stream** (server lookup through Team and Org; web switches member views). Large, High. Risk: access rules for a member's stream (Node Access Model) and the root views' remaining needs (U-2).
-4. **Whole-turn windows and earlier history** (C-4, C-5); the browse presentation goes. Medium. Risk: a visible scroll change (to be decided with the design).
+- Statuses still reach the web on two streams (root rows and the agent's own). That is one value replaced, never merged by time; it is not this disease and not worth moving now.
+- Memory order and display order still differ for a preface notice; one rule in one converter is the honest answer.
+- A huge newest turn makes a large first screen (DEC-004; measured later).
+- Two server times per event (DEC-003).
 
-Part A's test is the acceptance test for each step.
+### Task Size And Architectural Risk (Part B)
+
+- `task_size`: **Large**: several subsystems (agent streaming, run history, two contract packages, Team and Org views, the web's hydration).
+- `architectural_risk`: **High**: changed stream contracts, a changed ownership boundary (members' conversations move from root streams to their own), and an access path for member streams.
+- Route after the founder's approval: independent architecture review.

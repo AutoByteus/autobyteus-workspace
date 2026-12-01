@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | SR-001 | 2026-12-01 | Evidence | (1) answered COVERED with a reproduction; (2) `assessment.md` with options A, B, C |
 | SR-002 | 2026-12-01 | Requirements + design (A complete, B contract) | The founder chose A and B; requirements approved within his direction; Part A designed and routed; B's contract put to him |
+| SR-003 | 2026-12-01 | Design (B complete) | The founder approved the direction ("automatically approved ... the ownership is extremely important"); B's full design with an ownership map; DEC-004 decided without his data; DEC-005 (A-2); DEC-006 |
 
 ## Revision Entries
 
@@ -28,3 +29,13 @@
   - A user's own message has no event.
 - Design impact: Part A routed to implementation (Medium, Low). Part B: data contract C-1 to C-7 sent to the founder; the rest of B's design follows his answer.
 - Remaining gaps: U-1 (turn sizes; DEC-004), U-2 (root views' needs), U-3 (replay prototype).
+
+### SR-003 — Part B design complete
+
+- Trigger: the founder, 2026-12-01: "as long as you are following the design principle and make our architecture better, then it's automatically approved, right? that the ownership is extremely important".
+- Changes:
+  - design-spec.md Part B is complete: ownership map; contract C-1 to C-7, refined (member identity by root; no commands on a member's stream; the root streams drop members' conversation frames; the recorder unchanged); walks; spines; removal plan; four steps with sizes and risks; what stays unsolved.
+  - requirements-doc.md: DEC-004 decided (no reading of his data); DEC-005 (A-2, asked by implementation); DEC-006 (earlier history in the one conversation).
+- Validation deviation: the prototype is Step 1's gate, because of machine load (the PM's request, 2026-12-01).
+- Classification: B Large, High; after the founder's approval, independent architecture review.
+- Status: B awaiting the founder's approval of the completed design. A in implementation.
