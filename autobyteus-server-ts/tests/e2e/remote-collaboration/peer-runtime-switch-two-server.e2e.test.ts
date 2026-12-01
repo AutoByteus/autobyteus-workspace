@@ -123,6 +123,9 @@ class NodeServer {
   }
   get memory() { return path.join(this.root, "memory"); }
   async start(): Promise<void> {
+    // Never a server on the user's own data (the PM's rule after autobyteus-675; autobyteus-685): refuse a root under ~/.autobyteus.
+    const userData = path.join(os.homedir(), ".autobyteus");
+    if (!path.relative(userData, path.resolve(this.root)).startsWith("..")) throw new Error(`Refusing to start ${this.name} on data under ~/.autobyteus`);
     for (const dir of ["home", "db", "workspace"]) await fs.mkdir(path.join(this.root, dir), { recursive: true });
     // The node keeps its settings (Remote Collaboration on) in this file: write it on the first start only.
     if (!existsSync(path.join(this.root, ".env"))) await fs.writeFile(path.join(this.root, ".env"), `AUTOBYTEUS_SERVER_HOST=${this.url}\nAPP_ENV=test\n`);
@@ -346,7 +349,12 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
     expect((await segments(runId)).map((entry) => [entry.boundary_type, entry.boundary_key, entry.runtime_kind])).toEqual([["runtime_switch", key, NATIVE]]);
     const archived = readRaw(path.join(runDir(runId), (await segments(runId))[0]!.file_name)).map((entry) => entry.id);
     expect(archived, "the archived segment holds the native agent's records").toEqual(nativeIds);
-    const active = activeRecords(runId);
+    // The reply reaches alpha while beta's turn is still open: the CLI prints `CALLED:` after its tool call returns, and the
+    // `assistant` trace is written after that. Wait for that trace before reading the records (677 FU-005, autobyteus-685 A-4).
+    const active = await until(() => {
+      const records = activeRecords(runId);
+      return records.some((entry) => entry.trace_type === "assistant" && String(entry.content).startsWith("CALLED:")) ? records : null;
+    }, "the Antigravity agent's answer in the run's records", 30_000);
     expect(active[0], "the marker starts the new file").toMatchObject({ trace_type: "system_task_notification", sender_id: HANDOVER, correlation_id: key,
       content: expect.stringMatching(/^Agent runtime changed from AutoByteus \(.+\) to Antigravity CLI \(.+\)\.$/) });
     expect(active.filter((entry) => entry.sender_id === HANDOVER), "one marker").toHaveLength(1);
