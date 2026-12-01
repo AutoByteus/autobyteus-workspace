@@ -11,7 +11,7 @@
 - Finalization target: `origin` / `personal`
 - Bootstrap result: worktree created
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Authorities read (requirements gate, 2026-12-01): `references/requirements-engineering.md`, `references/finding-the-cause.md`, `references/ticket-scope.md` (updated package re-read). Architecture gate: see `design-spec.md`.
 - Investigation status: Complete for SR-001.
 
@@ -58,6 +58,11 @@ See `requirements-doc.md` BEH-001..BEH-006 (each cites its OBS).
 | OBS-007 | Lead "dead-client interrupt" | Suspected that releasing a run whose process died would call `turn/interrupt` on the dead client. Refuted: the router clears `activeTurnId` first (`codex-thread.ts:401` `markRuntimeFailed`). | Read | Not a cause | — |
 | OBS-008 | Run-level stuck preparation | When the client closes and `unknownInputOutcome` is set (input sent, outcome not confirmed), or the skills release fails, `releasePreparation` keeps the lease (`if (!errors.length)`) and the preparation. That makes M2 permanent for the folder, and makes `startThread` refuse that run ("still owns preparation/cleanup") until restart. | Read | REQ-005 | — |
 | OBS-009 | Other runtimes | No shared per-folder process; Claude retries a failed cleanup on the run's next start. | Read | BEH-006 | — |
+
+| OBS-010 | Codex app-server on stdin EOF (execve form) | Exits 36 ms after stdin ends (exit 0) | Measured | A graceful stop that needs no signal and reaches the native process | `evidence/codex-stop-forms.log`, `probes/stdin-eof-probe.mjs` |
+| OBS-011 | Wrapper form (stand-in of `codex.js:246-272`) | stdin EOF ends wrapper and native in 23 ms. SIGKILL to the wrapper pid leaves the native child alive at the wrapper's `exit` (here it died 27 ms later; not guaranteed off Linux). SIGKILL to the process group (detached spawn) ends both. Confirms ARCH-REV-001 AR-004 | Measured | Stop = stdin EOF + SIGTERM; forced = signal the group (POSIX) / end the tree (Windows); proof = the group is empty | same, `probes/fake-codex-wrapper.mjs`, `probes/wrapper-form-probe.mjs` |
+| OBS-012 | Process-group utilities and shutdown sweep | `src/utils/process-tree.ts` (`signalProcessGroups`, `processGroupsInactive`, POSIX only; used by Antigravity `agy-stream-process.ts:5-6,124-142`). `src/shutdown/server-process-tree-sweep.ts:65` signals groups led by descendants of the server, excluding its own; a detached Codex group stays covered | Read | Reuse for the forced stop and proof | — |
+| OBS-013 | `holdClient` (ARCH-REV-001 AR-003) | Only Codex implements it (`codex-agent-runtime-strategy.ts:71`); with `beginAcquire` no longer throwing, its try/catch and null, the service's try/catch (`available-agent-runtimes-service.ts:236-241`), the `| null` return (`agent-runtime-strategy.ts:43`) and the test "a closing generation gives no hold" (`available-agent-runtimes-concurrency.test.ts:130-145`) become dead | Read | Removal plan | — |
 
 - Temporary diagnostics: None in the repository; probes ran from `/tmp/ac43-probe-scripts` against the deployed build and copies are in `probes/`.
 - Reproduction for implementation: `node probes/manager-lock-probe.mjs <dist>/runtime-management/codex/client/codex-app-server-client-manager.js` prints REFUSED for M1–M3b today; the regression tests express the same cases and must pass.

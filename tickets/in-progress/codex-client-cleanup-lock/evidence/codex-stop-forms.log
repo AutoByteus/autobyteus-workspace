@@ -1,0 +1,18 @@
+# Codex app-server stop behaviour, 2026-12-01, this host (Linux arm64, Node 22.23.5, Codex 0.171.0)
+## execve form (real `codex app-server`, spawned detached), probes/stdin-eof-probe.mjs
+532 ms initialized; pgid=pid 21775 ; ending stdin
+569 ms exit 0 null
+569 ms close 0 null
+## wrapper form (probes/fake-codex-wrapper.mjs = codex.js:246-272 behaviour: spawn native with stdio inherit, forward SIGINT/SIGTERM/SIGHUP only), probes/wrapper-form-probe.mjs
+== eof (stdin end)
+220 ms initialized; wrapper=21872 native=21879 (pgid 21872)
+243 ms wrapper exit 0 null native alive? no
+243 ms close event 0 null
+== kill-pid (SIGKILL to the wrapper pid only, today's forced step)
+200 ms initialized; wrapper=21957 native=21964 (pgid 21948)
+207 ms wrapper exit null SIGKILL native alive? yes
+234 ms close event null SIGKILL      <- the native child died 27 ms later on this Linux host (not guaranteed elsewhere, e.g. macOS)
+== kill-group (detached spawn, SIGKILL to the group)
+182 ms initialized; wrapper=22043 native=22050 (pgid 22043)
+188 ms wrapper exit null SIGKILL native alive? yes   <- checked in the same tick as the wrapper's exit
+189 ms close event null SIGKILL

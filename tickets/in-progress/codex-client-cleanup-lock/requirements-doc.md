@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (SR-002 sharpened the Codex CLI contract row and AC-006 after ARCH-REV-001 AR-004; intended behavior and REQs unchanged, SR-001 approval applies)
 - Package identifier: `codex-client-cleanup-lock`
 - Request / ticket: Project Task `autobyteus-43` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`): "a failed Codex client cleanup locks a workspace for good ('Codex client generation for '<workspace>' has unresolved cleanup')".
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), for the user (2026-12-01).
@@ -98,7 +98,7 @@ None.
 | AC-003 | REQ-003, REQ-004 | BEH-003 / SCN-004 | Scripted client whose `close()` rejects (exit not confirmed) and whose process exit is confirmed by the forced kill | The next acquire for the folder succeeds; the new client is started only after the old exit was confirmed | — | Regression unit test ("a client.close that throws", Task "Done when") |
 | AC-004 | REQ-003, REQ-004 | BEH-003 / SCN-004 | Scripted client whose startup never settles, then the generation is released | The next acquire for the folder succeeds after the hung process is ended | — | Regression unit test ("a startup that hangs", Task "Done when") |
 | AC-005 | REQ-004 | BEH-003 / SCN-004 | Scripted client whose process cannot be confirmed gone even after the forced kill | The acquire is refused with a message naming the folder and pid, saying it retries on the next message and to restart the server if it persists; a later acquire tries again (and succeeds once the old process is gone) | — | Regression unit test |
-| AC-006 | REQ-003 | BEH-003 | Real `codex app-server`, a client whose process ignores SIGTERM or keeps stdio open after exit | `close()` confirms on process exit; exit is forced within the bound | — | Client-level test with a real child process (a small script that ignores SIGTERM / leaves a grandchild holding stdout) |
+| AC-006 | REQ-003, REQ-004 | BEH-003 | Client stop against real child processes: (a) one that ignores SIGTERM and stdin EOF; (b) one that leaves a grandchild holding stdout; (c) a forwarding parent (the wrapper form) whose child ignores SIGTERM | `close()` resolves only when the whole app-server (the native child included) is gone, and within the bound; the forced step reaches the child in (c) | On Windows the forced step ends the process tree | Client-level tests with small scripts (POSIX); real `codex app-server` close (AC-007) |
 | AC-007 | REQ-002, REQ-005 | BEH-002, BEH-004 / SCN-001, SCN-002 | A real server with two Codex runs in one folder, one in an active turn; the app-server process is killed (`kill -9`) | Both runs can be messaged again and work (new generation); no "unresolved cleanup", no "still owns preparation" | — | API/E2E with real Codex on this host |
 | AC-008 | REQ-006 | BEH-005 / SCN-005 | AC-002..AC-005, AC-007 | The server log shows the events with folder, pid, code/signal and cause | — | Read the logs of those cases |
 | AC-009 | REQ-007 | — | Ticket result | The result answers the user's three questions, the other-runtimes check and the recovery steps | — | Solution Designer result |
@@ -132,7 +132,7 @@ None.
 
 | Contract / Dependency | Required Behavior Or Constraint | Evidence / Authority | Uncertainty Or Risk |
 | --- | --- | --- | --- |
-| Codex CLI 0.171.0 (`/usr/bin/codex` → `codex.js`, `process.execve` into the native binary on Node 22.23.5) | One process; SIGTERM ends it and its command children | OBS-004, OBS-005 | Older Node without `execve` uses a spawn wrapper whose SIGKILL would orphan the native child (OBS-005); the design must not depend on `close` for that case either |
+| Codex CLI 0.171.0 (`/usr/bin/codex` → `codex.js`, run by the `node` on PATH) | Two launch forms: `process.execve` into the native binary (Node ≥ 22.15 on POSIX; one process), or a wrapper that spawns the native binary with inherited stdio and forwards only SIGINT/SIGTERM/SIGHUP (older Node, and always on Windows). Both exit on stdin EOF. A SIGKILL to the wrapper alone does not reach the native process | OBS-004, OBS-005, OBS-010, OBS-011 | The stop and the exit proof must reach the native app-server in both forms (ARCH-REV-001 AR-004) |
 | Node `child_process` | `exit` fires when the process ends; `close` only after its stdio streams close | Node docs | — |
 
 ## Supplemental Artifacts

@@ -2,13 +2,13 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
-- Approved requirements baseline: `requirements-doc.md` at SR-001, approved by the Solution Designer within the Task's direction (user informed in the Solution Designer's conversation, 2026-12-01).
+- Current solution revision ID: `SR-002` (Design Impact recovery of ARCH-REV-001 Fail: AR-001..AR-004; requirements intent unchanged)
+- Approved requirements baseline: `requirements-doc.md` (SR-001 intent; SR-002 sharpened the Codex CLI contract row and AC-006 only), approved by the Solution Designer within the Task's direction (user informed in the Solution Designer's conversation, 2026-12-01).
 - Behavior-defining supplements: None.
 - User approval of the design: `Not required`
 - Design status: `Ready`
 - Canonical investigation-notes path: `/home/autobyteus/workspace/.codex/worktrees/codex-client-cleanup-lock/tickets/in-progress/codex-client-cleanup-lock/investigation-notes.md`
-- Authorities read (2026-12-01): `references/architecture-design.md`, `references/design-principles.md` (updated package, incl. Principle 17), `templates/design-spec-template.md` (updated), `DESIGN.md` (repository root at `b835c56f5c`; rules 1, 4, 5, 11, 13), `docs/design-cases.md` (Case 21 premise on a stand-in: applied, the lead about grandchildren was measured on real Codex and refuted for this host). `references/design-examples.md`: not used.
+- Authorities read (2026-12-01): `references/architecture-design.md`, `references/design-principles.md` (updated package, incl. Principle 17), `templates/design-spec-template.md` (updated), `DESIGN.md` (repository root at `b835c56f5c`; rules 1, 4, 5, 11, 13), `docs/design-cases.md` (Case 21 premise on a stand-in: applied; SR-001 measured only the `execve` launch form, which ARCH-REV-001 AR-004 caught, so SR-002 measures the wrapper form too). SR-002 re-entered the gate in the same conversation. `references/design-examples.md`: not used.
 - Conflicts or discrepancies: None.
 
 ## Current-State Read
@@ -19,13 +19,16 @@
 - A run's cleanup (`codex-thread-manager.ts releasePreparation :110-145`) releases its lease only when the thread cleanup and skills release succeeded (`:131-133`). `CodexThreadReleaseScope.release` (`codex-thread-release-scope.ts:22-37`) fails when the last input's outcome is unknown, even after the process is gone. The run's preparation then stays, and `startThread` refuses that run (`:153` "still owns preparation/cleanup") until restart (OBS-008).
 - Callers of `beginAcquire`: `codex-thread-manager.ts:156`, `codex-workspace-skill-request-planner.ts:75`, `codex-agent-runtime-strategy.ts:25, 73`, `codex-model-catalog.ts:24`. All call `beginAcquire` synchronously and await `acquire()` (or, for `holdClient`, never acquire).
 - The server log records none of these events (OBS-002).
+- The server spawns `codex` from PATH (`codex-app-server-launch-config.ts:52-53`). It reaches the native app-server either directly (`execve` form) or through a Node wrapper that spawns it with inherited stdio and forwards only SIGINT/SIGTERM/SIGHUP. The wrapper form is used on Node < 22.15 and always on Windows. A SIGKILL to the wrapper does not reach the native process. Both forms exit on stdin EOF (OBS-010, OBS-011).
+- POSIX process-group primitives already exist: `src/utils/process-tree.ts` `signalProcessGroups`, `processGroupsInactive` (used by Antigravity). The shutdown sweep covers groups led by the server's descendants (OBS-012).
+- Only Codex implements `holdClient`; it catches `beginAcquire`'s throw and returns null (`codex-agent-runtime-strategy.ts:67-79`, OBS-013).
 
 ## Task Size And Architectural Risk (Mandatory)
 
 - Task size: `Medium`
-- Size rationale: three source files changed (manager, client, release scope) and one method in the thread manager; regression tests in two new test files plus one rewritten test. All within the Codex runtime-management and Codex backend owners.
+- Size rationale: three source files changed (manager, client, release scope), one method in the thread manager, and the dead `holdClient` null path removed (strategy, its interface, the availability service); regression tests: client stop scripts, manager cases, a new thread-manager test file, two rewritten tests. All within the Codex runtime-management and Codex backend owners.
 - Architectural risk: `High`
-- Risk rationale: it changes the lifecycle ownership and concurrency of a shared per-folder process: the slot now moves to a successor while a predecessor may still be closing, and starts wait on predecessors. Interleavings of start, release, unexpected exit and shutdown must stay correct, and the "never two live processes per folder" guarantee must hold.
+- Risk rationale: it changes how the Codex process is launched (own process group on POSIX) and stopped (stdin EOF, group/tree kill), and the lifecycle ownership and concurrency of a shared per-folder process: the slot now moves to a successor while a predecessor may still be closing, and starts wait on predecessors. Interleavings of start, release, unexpected exit and shutdown must stay correct, and the "never two live processes per folder" guarantee must hold.
 - Escalation trigger: a `beginAcquire` caller that cannot tolerate `acquire()` waiting up to the predecessor bound; any path where a successor process could start while the predecessor's exit is unconfirmed; the thread-manager retry touching a live preparation → `Design Impact`.
 
 ## Architecture Investigation Evidence
@@ -37,16 +40,19 @@
 | Real Codex | OBS-004, OBS-005 (`probes/close-probe.mjs`) | Close confirms in ≤ 322 ms during an active turn; no orphan holds stdio | Bounds stay (2 s / 5 s); waiting is cheap in the normal case | Older Node: spawn wrapper (OBS-005, Read) |
 | Deployed manager | OBS-006 (`probes/manager-lock-probe.mjs`) | M1–M3b reproduce | Regression tests mirror them | — |
 | Thread cleanup | `codex-thread-manager.ts:110-160`, `codex-thread-release-scope.ts:22-37`, router `:284-296`, thread `:387-430` | Lost process + unknown input outcome → lease kept, run stuck | Release scope accepts process exit as proof; `startThread` retries a failed leftover cleanup | — |
+| Stop forms | OBS-010, OBS-011 (`probes/stdin-eof-probe.mjs`, `probes/wrapper-form-probe.mjs`, `evidence/codex-stop-forms.log`) | stdin EOF stops both forms; SIGKILL to the wrapper pid leaves the native child; SIGKILL to the group ends both | Stop = stdin EOF + SIGTERM; forced = group (POSIX) / tree (Windows); gone = group empty (POSIX) | Windows path not runnable here (RSK-002) |
+| Process-tree utils | OBS-012, `src/utils/process-tree.ts:81-99` | `signalProcessGroups`, `processGroupsInactive` (ESRCH = absent) | Reuse; no new helper | — |
+| `holdClient` | OBS-013 | Null path dies with the refusal | Remove (AR-003) | — |
 | Claude manager | `claude-session-manager.ts:55-130` | Retries a failed cleanup on the run's next start | Same rule for Codex runs (consistency) | — |
 | Callers | `beginAcquire` call sites (above) | All tolerate an awaited `acquire()`; `holdClient` never acquires | No caller change | — |
 
 ## Intended Change
 
-Make a folder's slot hold only a live-or-starting generation. A generation leaves the slot as soon as it begins closing or its process exits; the next lease for the folder gets a new generation. That generation starts only after the previous one's process has exited, forcing the exit when needed. The close proof becomes the process's exit. A run whose process is gone can finish its cleanup and be started again. The manager logs each lifecycle event.
+Make a folder's slot hold only a live-or-starting generation. A generation leaves the slot as soon as it begins closing or its process exits; the next lease for the folder gets a new generation. That generation starts only after every earlier generation of the folder that spawned a process is gone, forcing the end when needed. The client launches the app-server so the whole app-server can be stopped and proved gone in both launch forms. On POSIX that means its own process group, stopped by stdin EOF and SIGTERM, forced by SIGKILL to the group, and gone when the group is empty. On Windows the forced step ends the process tree and gone needs the child's exit plus its stdio closing. A run whose process is gone can finish its cleanup and be started again. The manager logs each lifecycle event.
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001, UC-002. Areas: `src/runtime-management/codex/client/` (manager, client), `src/agent-execution/backends/codex/thread/` (release scope; `startThread` leftover-cleanup retry in the thread manager); tests for both.
+- In scope: UC-001, UC-002. Areas: `src/runtime-management/codex/client/` (manager, client), `src/agent-execution/backends/codex/thread/` (release scope; `startThread` leftover-cleanup retry in the thread manager), the dead `holdClient` null path (`codex-agent-runtime-strategy.ts`, `agent-runtime-strategy.ts`, `available-agent-runtimes-service.ts`); tests for these.
 - Derived consumers: `N/A` (no stored or shared structure; the lease interface is unchanged).
 - Deliberately left alone: how Codex runs share a process per folder; the other runtimes (BEH-006); `codex-thread.ts` (561 lines, over the limit before this change; untouched); the skill planner, model catalog and runtime strategy callers (unchanged interface); live-process cleanup proof rules.
 - Follow-ups: FU-001 (`codex-thread.ts` 561 lines), FU-002 (`codex-thread-manager.test.ts` 512 lines).
@@ -76,6 +82,8 @@ Make a folder's slot hold only a live-or-starting generation. A generation leave
   - *Behavior by absence* (Principle 13): today a folder is usable only when its slot is empty, i.e. "no entry, so start". The required behavior (start after the predecessor's process is gone) becomes an explicit rule: a successor generation with a predecessor it waits on.
   - *Capability-area reuse* (Principle 4): lifecycle logging attaches to the manager, the generation's owner. It does not get a new logging helper; it uses the `[Codex…]` console convention of the client (`codex-app-server-client.ts:68, 216`).
   - *Several kinds or forms* (Principle 1): a generation leaves the slot in three ways: last-holder close, unexpected exit, and server shutdown. Each is traced below (DS-001..DS-003, shutdown in Ownership Map). Leases have two forms, acquired and held-only (`holdClient`); a held-only lease on a retired generation releases into that generation only.
+  - *Capability-area reuse* (Principle 4): process-group signalling and the absence proof reuse `src/utils/process-tree.ts` (OBS-012).
+  - *Several kinds or forms* (Principle 1), launch forms: `execve` (one process) and wrapper (a parent forwarding SIGTERM only), on POSIX and Windows. Each is traced (OBS-010, OBS-011); the stop reaches the native app-server in each.
   - Ruled out: *Empty indirection* (no new interface or wrapper); *Hidden dependency* (the manager singleton `getCodexAppServerClientManager` is unchanged and only used); *Data contract* (log lines and one error message only, see Data Contract).
 - Deliberate deviations: None.
 - Root cause classification: `Missing Invariant`. The right owner exists (the manager), but it does not enforce "a folder is refused only while its previous process may still be alive, and only for this attempt". It equates "a generation is closing or lost its process" with "the folder is unusable", and has no re-check.
@@ -90,13 +98,13 @@ Make a folder's slot hold only a live-or-starting generation. A generation leave
 - **Generation**: one Codex app-server client (process) and its holders for one folder.
 - **Folder slot**: the manager's entry for a folder key; holds the current generation only.
 - **Retired generation**: no longer in the slot (closing, or its process exited); its holders still reference it.
-- **Predecessor**: the retired generation a new generation waits on before it starts a process.
-- **Exit proof**: the child process's `exit` event (or an error saying it never started), as opposed to the `close` event (stdio closed).
+- **Predecessors**: every retired, not-yet-gone generation of the same folder; a new generation waits on all of them before it starts a process.
+- **Gone** (`client.isGone`): the whole app-server has ended. POSIX: the spawned child's `exit` was seen and its process group is empty (`processGroupsInactive([pid])`). Windows: the child's `exit` and its stdio `close` were seen. A client that never spawned a process is gone. Not the same as the wrapper's `exit` alone (AR-004).
 - No new domain words for `GLOSSARY.md` (internal runtime terms).
 
 ## Legacy Removal Policy (Mandatory)
 
-- Obsolete: the `closing` refusal in `beginAcquire`; the 5 s "startup remains pending after close" wait in `closeEntry` (a hung startup no longer gates the slot; its client is closed with the generation); the `close`-event proof in `closeProcess`.
+- Obsolete: the `closing` refusal in `beginAcquire`; the 5 s "startup remains pending after close" wait in `closeEntry` (a hung startup no longer gates the slot; its client is closed with the generation); the `close`-event-only proof and the single-pid SIGKILL in `closeProcess`; the `holdClient` null path (AR-003).
 - Compatibility wrappers, dual paths or fallbacks kept: `None`.
 
 ## Data Contract (Mandatory When The Change Stores Or Exchanges Data)
@@ -115,7 +123,7 @@ Make a folder's slot hold only a live-or-starting generation. A generation leave
 | Run cleanup refusal | Thrown from `startThread` | `message` | "Codex run '<runId>' could not finish cleaning up its previous session: <cause>. AutoByteus will try again on the next message." | Thread manager | Callers |
 
 - Identities: the folder key `path.resolve(cwd)` (`:31`, unchanged).
-- Lifecycle of a generation: `starting` (waiting on predecessor, then spawn + initialize) → `live` → `retired` (close begun or process exited) → `gone` (exit proof). Only `starting`/`live` generations occupy the slot; `retired` ones stay in the manager's cleanup set until `gone`.
+- Lifecycle of a generation: `starting` (waiting on predecessors, then spawn + initialize) → `live` → `retired` (close begun or process exited) → `gone` (`client.isGone`, or retired before any process was spawned). Only `starting`/`live` generations occupy the slot; `retired` ones stay in the manager's `retiring` set until `gone`.
 - Examples:
   - `[CodexAppServerClientManager] generation-exited-unexpectedly runtime=codex_app_server cwd="/home/autobyteus/workspace/event-networking" pid=12345 code=1 signal=null holders=1`
   - `[CodexAppServerClientManager] start-waited-for-previous runtime=codex_app_server cwd="/home/autobyteus/workspace/ryan-job-applications" previousPid=12001 waitedMs=318`
@@ -155,9 +163,9 @@ Make a folder's slot hold only a live-or-starting generation. A generation leave
 
 | Spine ID | Narrative | Main Nodes | Owner | Off-Spine |
 | --- | --- | --- | --- | --- |
-| DS-001 | A lease always lands on the folder's current generation. If the slot is empty or its generation has been retired, the lease gets a new generation that remembers the retired one. That new generation's first `acquire()` waits until the predecessor's process is gone, closing it first if nobody has and retrying a failed close once (forced). Only then does it spawn Codex. | slot, generation, predecessor | Manager | lifecycle log |
-| DS-002 | On an unexpected process close, the manager retires that generation (slot freed) and logs it; the generation is `gone` when the client reports `hasExited` (true after a `close` event; after an `error` event the process may still be alive, and the successor's predecessor wait then closes it). The router still tells that generation's runs, and their cleanup releases into the retired generation only. | generation | Manager | log, router (existing) |
-| DS-003 | Close sends SIGTERM, SIGKILL after 2 s, and resolves on the process's `exit`; it rejects at 5 s only when no exit was seen. A repeated `close()` repeats the kill and the wait. | process | Client | — |
+| DS-001 | A lease always lands on the folder's current generation. If the slot is empty or its generation has been retired, the lease gets a new generation. That new generation's first `acquire()` waits until every not-gone retired generation of the folder is gone. It closes each one it finds (a close in progress is awaited), retries a failed close once, and refuses if one is still not gone. Only then does it spawn Codex. A generation retired before it spawned anything is gone at once, so it never stands in for a live predecessor (AR-001). | slot, generation, predecessor | Manager | lifecycle log |
+| DS-002 | On an unexpected process close, the manager retires that generation (slot freed) and logs it. The generation is `gone` when `client.isGone` holds. A wrapper that died while the native process lives, or an `error`-event close with a live process, is not gone, and the successor's wait closes it: one rule (AR-002). The router still tells that generation's runs, and their cleanup releases into the retired generation only. | generation | Manager | log, router (existing) |
+| DS-003 | Close ends stdin and sends SIGTERM (to the group on POSIX). After 2 s it forces: SIGKILL to the group on POSIX, `taskkill /PID <pid> /T /F` on Windows. It resolves when `isGone` holds, and rejects at 5 s only if not. A repeated `close()` forces again and waits again. | process | Client | — |
 | DS-004 | Starting a run whose earlier preparation is still registered after a failed cleanup first retries that cleanup. Because the release scope accepts the process's exit as proof, a run whose process died now finishes cleaning up; then the run starts normally. | preparation | Thread manager | release scope |
 
 ## Spine Actors / Main-Line Nodes
@@ -166,10 +174,10 @@ Lease callers; `CodexAppServerClientManager`; generation; `CodexAppServerClient`
 
 ## Ownership Map
 
-- `CodexAppServerClientManager`: owns the folder slots, every generation until it is gone (a `retiring` set for shutdown and predecessor lookups), holder counts, the predecessor wait and its bound, the refusal, and lifecycle logging. `close()` (shutdown) closes the slot generations and every retiring one.
-- Generation (manager-private record): `key`, `client`, `startPromise`, `holders`, `retired`, `gone`, `closeAttempt`, `predecessor`.
-- `CodexAppServerClient`: owns its process. Exposes `processId` (pid or null) and `hasExited` (exit observed), and makes `close()` resolve on exit proof and repeatable after a rejection.
-- `CodexThreadReleaseScope`: owns the run's input/turn proof; treats `thread.client.hasExited` as proof that no input or turn is still running.
+- `CodexAppServerClientManager`: owns the folder slots, every generation until it is gone (a `retiring` set for shutdown and predecessor lookups; predecessors of a key = all its not-gone retiring generations), holder counts, the predecessor wait and its bound, the refusal, and lifecycle logging. `close()` (shutdown) closes the slot generations and every retiring one.
+- Generation (manager-private record): `key`, `client`, `startPromise`, `holders`, `retired`, `closeAttempt`; `gone` is derived (`retired && (client === null || client.isGone)`), not stored separately, so it cannot drift from the client.
+- `CodexAppServerClient`: owns its app-server, which is all of its process group on POSIX. It spawns with `detached: true` on POSIX (own group, pgid = pid) and normally on Windows. It exposes `processId` (pid or null) and `isGone`. Its `close()` stops gracefully (stdin EOF + SIGTERM), forces after 2 s, resolves on `isGone`, and is repeatable after a rejection.
+- `CodexThreadReleaseScope`: owns the run's input/turn proof; treats `thread.client.isGone` as proof that no input or turn is still running.
 - `CodexThreadManager.startThread`: owns the decision to retry a leftover cleanup. It retries only a preparation whose release was already started (`owner.cancelled`) and failed (`releaseAttempt` settled with an error). It still refuses a live preparation.
 
 ## Thin Entry Facades / Public Wrappers (If Applicable)
@@ -183,17 +191,21 @@ N/A.
 | `beginAcquire` refusal on `entry.closing` (`:33`) | A retired generation leaves the slot | Successor with predecessor wait | — |
 | `entry.closing` flag | Split into `retired` (left the slot) and `gone` (exit proof) | Generation fields | `ensureStarted` still rejects starts on a retired generation for its old holders ("Codex client generation is closing.") |
 | 5 s startup-pending race in `closeEntry` (`:77-82`) | Exit proof decides gone; a late startup on a retired generation throws at `:114` and its client was already closed | — | — |
-| `close`-event proof in `closeProcess` (`:103`, `:115-117`) | Exit is the proof | `exit` listener | `close` stays for `onClose` emission (stdout fully read) |
+| `close`-event-only proof and the single-pid `proc.kill("SIGKILL")` in `closeProcess` (`:103`, `:111`, `:115-117`) | They do not reach or prove the native app-server in the wrapper form (AR-004) | `isGone` proof; group/tree forced stop | `close` stays for `onClose` emission (stdout fully read) and is part of the Windows proof |
+| `holdClient`'s try/catch and `null` return, its "Null when that generation is closing now" doc (`codex-agent-runtime-strategy.ts:67-79`) | Dead: `beginAcquire` no longer throws (OBS-013) | Plain `{ release }` | AR-003 |
+| `\| null` in `holdClient?(cwd): RuntimeClientHold \| null` and its "Null when it cannot be held now" doc (`agent-runtime-strategy.ts:39-43`) | Dead (only Codex implements it) | `holdClient?(cwd): RuntimeClientHold` | The service keeps `?? null` for runtimes without `holdClient` |
+| The try/catch in `AvailableAgentRuntimesService.holdClient` (`available-agent-runtimes-service.ts:236-241`) | Dead | `return strategy.holdClient?.(this.homeDirectory) ?? null` | — |
+| Test "Codex holdClient is a lease without acquire; a closing generation gives no hold…" (`available-agent-runtimes-concurrency.test.ts:130-145`) | Asserts the removed null | Rewritten: a hold on a closing generation is a hold on the successor; the read goes on | — |
 | Unit test "protects other exact holders, retaining the failed generation…" (`tests/unit/.../codex-app-server-client-manager.test.ts:45-58`) asserting `toThrow('unresolved cleanup')` | Asserts the replaced behavior | Rewritten: same holders, the failed close is retried by the successor, and the next acquire succeeds | ticket-scope "existing tests assert replaced behavior" |
 
 ## Return Or Event Spine(s) (If Applicable)
 
-- DS-002: `child 'close' (or 'error') event -> CodexAppServerClient emitClose(error) -> [manager onClose: retire + log; gone = client.hasExited] and [router handleClose: thread.handleClientClosed → onThreadClientClosed → releasePreparation]`. The two listeners are independent; the manager's runs first (registered at `startClient`), as today.
+- DS-002: `child 'close' (or 'error') event -> CodexAppServerClient emitClose(error) -> [manager onClose: retire + log; gone = client.isGone] and [router handleClose: thread.handleClientClosed → onThreadClientClosed → releasePreparation]`. The two listeners are independent; the manager's runs first (registered at `startClient`), as today.
 
 ## Bounded Local / Internal Spines (If Applicable)
 
-- Manager, predecessor wait (inside `ensureStarted` of a generation with a predecessor): `predecessor.gone? → done | predecessor.closeAttempt ?? closeEntry(predecessor) → await → gone? → done | failed → closeEntry(predecessor) once more (client.close re-kills) → gone? → done | refuse (log start-refused, retire this new generation so the next beginAcquire re-evaluates)`. Before spawning, re-check that this generation was not retired meanwhile (all its holders released during the wait); if so, reject "closing" without spawning.
-- Client, close: `SIGTERM → [2 s] SIGKILL → resolve on 'exit' | [5 s] reject "exit could not be confirmed (pid N)"`; a second `close()` after rejection sends SIGKILL again and waits again; `hasExited` short-circuits to resolve.
+- Manager, predecessor wait (inside `ensureStarted`, before spawning): `for each not-gone retiring generation P of the key (snapshot, oldest first): P.closeAttempt ?? closeEntry(P) → await → P gone? → next | failed → closeEntry(P) once more (forces again) → P gone? → next | refuse (log start-refused, retire this new generation; it never spawned, so it is gone at once and never becomes anyone's predecessor) ; then re-check the slot generation was not retired meanwhile (all its holders released during the wait) → if so reject "closing" without spawning`. `closeEntry` on a retired, not-gone predecessor that still has holders is allowed. Its process is either dead (wrapper died) or in error, and its holders were told it closed.
+- Client, close: `stdin.end() + SIGTERM (group on POSIX) → [2 s] force: SIGKILL group (POSIX) / taskkill /T /F (Windows) → resolve when isGone | [5 s] reject "Codex exact process exit could not be confirmed (pid N)."`. A second `close()` forces again and waits again; `isGone` short-circuits to resolve. On POSIX, once the child's `exit` is seen and the group still has members, the client re-checks `processGroupsInactive([pid])` every 50 ms until the bound.
 
 ## Off-Spine Concerns Around The Spine
 
@@ -203,7 +215,7 @@ N/A.
 
 ## Ownership Boundaries
 
-Callers use only the lease (`beginAcquire`/`acquire`/`release`), unchanged. Only the manager touches generations and the client's `processId`/`hasExited`. The release scope reads `thread.client.hasExited` (the thread's own client).
+Callers use only the lease (`beginAcquire`/`acquire`/`release`), unchanged. Only the manager touches generations and the client's `processId`/`isGone`. The release scope reads `thread.client.isGone` (the thread's own client).
 
 ## Boundary Encapsulation Map
 
@@ -213,7 +225,7 @@ Callers use only the lease (`beginAcquire`/`acquire`/`release`), unchanged. Only
 
 ## Dependency Rules
 
-- Unchanged directions: callers → manager → client; thread manager → manager (lease); release scope → thread → client (read-only `hasExited`).
+- Unchanged directions: callers → manager → client; thread manager → manager (lease); release scope → thread → client (read-only `isGone`); client → `src/utils/process-tree.ts` (POSIX group signal and absence check).
 - Collaborators: the manager keeps `createClient` injection (tests); no new process-wide bindings. Existing singleton getters used unchanged.
 
 ## Interface Boundary Mapping
@@ -222,27 +234,29 @@ Callers use only the lease (`beginAcquire`/`acquire`/`release`), unchanged. Only
 | --- | --- | --- | --- | --- |
 | `beginAcquire(cwd)` / `acquire()` / `release()` | Folder's Codex client | Unchanged signatures; `acquire()` may wait up to the predecessor bound, or reject with the refusal | Folder path | — |
 | `CodexAppServerClient.processId: number \| null` | The client's process | Log/diagnostic | — | New getter |
-| `CodexAppServerClient.hasExited: boolean` | The client's process | Exit observed | — | New getter; read by manager and release scope |
+| `CodexAppServerClient.isGone: boolean` | The client's whole app-server | Gone (definition in Terminology) | — | New getter; read by manager and release scope |
+| `AgentRuntimeStrategy.holdClient?(cwd): RuntimeClientHold` | Runtime shared client hold | `\| null` removed | Folder | AR-003 |
 
 ## Interface Boundary Check
 
 | Interface | Singular? | Identity Explicit? | Ambiguity | Action |
 | --- | --- | --- | --- | --- |
 | Lease | Yes | Yes | Low | — |
-| `processId`, `hasExited` | Yes | Yes | Low | — |
+| `processId`, `isGone` | Yes | Yes | Low | — |
 
 ## Main Domain Subject Naming Check
 
 | Subject | Name | Natural? | Consistent? | Risk | Action |
 | --- | --- | --- | --- | --- | --- |
 | Generation retired from the slot | `retired` | Yes | Yes (replaces the overloaded `closing`) | Low | — |
-| Exit proof | `gone` / `hasExited` | Yes | Yes | Low | — |
+| App-server ended | `gone` (generation) / `isGone` (client) | Yes | Yes: one meaning, defined in Terminology | Low | — |
 
 ## Existing Capability / Subsystem Reuse Check
 
 | Need | Existing | Decision | Why |
 | --- | --- | --- | --- |
 | Retry a failed run cleanup at next start | Claude session manager pattern | Reuse the rule (not the code) | Consistency across runtimes |
+| Stop a process group / prove it empty | `src/utils/process-tree.ts` (`signalProcessGroups`, `processGroupsInactive`) | Reuse | Same POSIX semantics as Antigravity's stop |
 | Logging | Client's `console.*` with `[Codex…]` prefix and key=value diagnostics (`describeCodexAppServerSpawnFailure`) | Reuse style | — |
 
 ## Subsystem / Capability-Area Allocation
@@ -268,12 +282,14 @@ N/A.
 
 | File | Owner | Change |
 | --- | --- | --- |
-| `src/runtime-management/codex/client/codex-app-server-client-manager.ts` (121 lines) | Manager | Slot vs `retiring` set; generation fields `retired`, `gone`, `predecessor`; `beginAcquire` without refusal; `ensureStarted` predecessor wait (bounded: the predecessor's close attempt plus one forced retry, each ≤ the client's 5 s bound); `closeEntry` retires first and marks `gone` on success; `onClose` retires + logs, and `gone` follows `client.hasExited` (an `error`-event close may leave the process alive); `close()` covers slot and retiring generations; lifecycle log lines. Expected size < 250 lines. |
-| `src/runtime-management/codex/client/codex-app-server-client.ts` (403) | Client | `exit` listener recording `hasExited` (+ code/signal); `closeProcess` resolves on exit; repeatable; `processId`, `hasExited` getters; the rejection message names the pid. |
-| `src/agent-execution/backends/codex/thread/codex-thread-release-scope.ts` (49) | Release scope | `release()`: when `thread.client.hasExited`, skip the unknown-input-outcome refusal and the turn interrupt (nothing can still run). |
+| `src/runtime-management/codex/client/codex-app-server-client-manager.ts` (121 lines) | Manager | Slot vs `retiring` set; generation fields `retired`, `closeAttempt` (gone derived); `beginAcquire` without refusal; `ensureStarted` waits on every not-gone retiring generation of the key (each: its close attempt plus one forced retry, each ≤ the client's 5 s bound); `closeEntry` retires first; `onClose` retires + logs (gone follows `client.isGone`); `close()` covers slot and retiring generations; lifecycle log lines. Expected size < 250 lines. |
+| `src/runtime-management/codex/client/codex-app-server-client.ts` (403) | Client | Spawn `detached: true` on POSIX. `exit` listener (+ code/signal). `isGone` as defined. `closeProcess`: stdin EOF + SIGTERM (group on POSIX), forced step after 2 s (POSIX `signalProcessGroups([pid], "SIGKILL")`; Windows bounded `spawnSync("taskkill", ["/PID", pid, "/T", "/F"])`), resolves on `isGone`, rejects at 5 s naming the pid; repeatable. Getters `processId`, `isGone`. Expected ≤ 470 lines; if it would pass 500, move the stop sequence into `codex-app-server-process-stop.ts` in the same folder. |
+| `src/agent-execution/backends/codex/thread/codex-thread-release-scope.ts` (49) | Release scope | `release()`: when `thread.client.isGone`, skip the unknown-input-outcome refusal and the turn interrupt (nothing can still run). |
 | `src/agent-execution/backends/codex/thread/codex-thread-manager.ts` (285) | Thread manager | `startThread`: when a leftover preparation for the run exists with `owner.cancelled` and no release in progress, retry `releasePreparation(owner.context)`. On failure throw the run cleanup refusal. A live preparation keeps the existing refusal. |
-| `tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts` (59) | Tests | Rewrite the "retaining the failed generation" test; add AC-001..AC-005 cases (fake timers). |
-| `tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts` (126) or the integration client test | Tests | AC-006: a real child script that ignores SIGTERM, and one that leaves a grandchild holding stdout: `close()` resolves on exit within the bound. |
+| `src/runtime-management/agent-runtimes/strategies/codex-agent-runtime-strategy.ts`, `src/runtime-management/agent-runtimes/agent-runtime-strategy.ts`, `src/available-agent-runtimes/available-agent-runtimes-service.ts` | Runtime availability | Remove the dead `holdClient` null path (Removal plan, AR-003) |
+| `tests/unit/available-agent-runtimes/available-agent-runtimes-concurrency.test.ts` | Tests | Rewrite the "closing generation gives no hold" case |
+| `tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts` (59) | Tests | Rewrite the "retaining the failed generation" test; add AC-001..AC-005 cases (fake timers). Add the AR-001 sequence: G1 cannot be proved gone → G2 refused and retired while a second holder of G2 is still releasing → G3's `acquire()` must still wait on G1 (and refuse while G1 is not gone), never spawn. |
+| `tests/integration/runtime-management/codex/client/codex-app-server-client.integration.test.ts` (POSIX; `it.skipIf(win32)`) | Tests | AC-006 with small scripts as `command`: (a) ignores SIGTERM and stdin EOF; (b) leaves a grandchild in its group holding stdout; (c) a forwarding parent (spawns a child with inherited stdio, forwards SIGTERM only) whose child ignores SIGTERM. Each: `close()` resolves only when no process of the group remains, within 5 s. The Windows `taskkill` arguments are unit-tested with an injected platform/spawn (RSK-002). |
 | `tests/unit/agent-execution/backends/codex/thread/codex-thread-manager-lost-process.test.ts` (new) | Tests | REQ-005: client exits with unknown input outcome → lease released, run restartable; leftover failed cleanup retried at start. New file because the existing test file is 512 lines (FU-002). |
 
 ## Applied Patterns (If Any)
@@ -295,9 +311,9 @@ As above; no new source files.
 
 | Topic | Good Example | Avoided Shape | Why |
 | --- | --- | --- | --- |
-| Slot vs retiring | `beginAcquire`: `let gen = slots.get(key); if (!gen \|\| gen.retired) { gen = newGeneration(key, predecessorOf(key)); slots.set(key, gen); }` where `predecessorOf` returns the newest not-`gone` generation of that key in `retiring` | Throwing when `gen.closing`; or starting the new process at once without waiting | Keeps "never two live processes" while never blocking for good |
-| Predecessor wait | `if (p && !p.gone) { try { await (p.closeAttempt ?? this.closeEntry(p)); } catch { await this.closeEntry(p).catch(() => undefined); } if (!p.gone) { retire(gen); log start-refused; throw refusal; } }` | A permanent flag; or a timer-based "assume dead" | Each attempt re-checks; the proof is the exit |
-| Exit proof | `proc.once("exit", …)` sets `hasExited`; `close()` awaits it | Awaiting `close` (stdio) | A grandchild holding stdio must not block |
+| Slot vs retiring | `beginAcquire`: `let gen = slots.get(key); if (!gen \|\| gen.retired) { gen = newGeneration(key); slots.set(key, gen); }`. The predecessors are read at start time: `[...retiring].filter(g => g.key === key && !isGone(g))` | Throwing when `gen.closing`; or starting the new process at once without waiting | Keeps "never two live processes" while never blocking for good |
+| Predecessor wait | `for (const p of predecessors) { try { await (p.closeAttempt ?? this.closeEntry(p)); } catch { await this.closeEntry(p).catch(() => undefined); } if (!isGone(p)) { retire(gen); log start-refused; throw refusal(p); } }` | A permanent flag; or a timer-based "assume dead" | Each attempt re-checks; the proof is the exit |
+| Gone proof (POSIX) | `exited && processGroupsInactive([pid])` | `exit` of the spawned pid alone (wrapper), or `close` (stdio) alone | The wrapper's exit does not prove the native app-server ended; a grandchild holding stdio must not block |
 | Run retry | `const leftover = preparations.get(runId); if (leftover?.cancelled && !leftover.releaseAttempt) await this.releasePreparation(leftover.context)` | Deleting the leftover without cleanup | Cleanup still runs; only its retry moves to the next start |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
@@ -305,7 +321,7 @@ As above; no new source files.
 | Candidate | Why Considered | Decision | Replacement |
 | --- | --- | --- | --- |
 | Keep the refusal and add a background retry timer | Smaller change | Rejected | A refusal per attempt with an inline retry: no timers, no lingering state |
-| Keep the `close` event as a second proof | Caution | Rejected | Exit proof only |
+| Keep the `close` event as the POSIX proof | Caution | Rejected | Group-empty proof on POSIX; `close` stays part of the Windows proof only |
 
 ## Derived Layering (If Useful)
 
@@ -313,10 +329,11 @@ N/A.
 
 ## Change / Refactor Sequence
 
-1. Client: exit listener, `hasExited`, `processId`, exit-proof close, repeatable close; client tests (AC-006).
+1. Client: detached spawn (POSIX), exit listener, `isGone`, `processId`, stop sequence (stdin EOF + SIGTERM, forced group/tree), repeatable close; client tests (AC-006 a–c).
 2. Manager: slot/retiring split, predecessor wait, retire on close/exit, shutdown over both, logs; rewrite the old test; AC-001..AC-005 tests.
 3. Release scope and `startThread` retry; new thread-manager test file (REQ-005).
-4. Run the deployed-manager probe against the new build (`probes/manager-lock-probe.mjs <new dist manager>`): every case accepted.
+4. Remove the dead `holdClient` null path and rewrite its test (AR-003).
+5. Run the deployed-manager probe against the new build (`probes/manager-lock-probe.mjs <new dist manager>`): every case accepted.
 
 ## Key Tradeoffs
 
@@ -327,9 +344,12 @@ N/A.
 
 - RSK-001 concurrency: start/release/exit/shutdown interleavings. Covered by tests with fake timers and explicit interleavings (release during the predecessor wait, exit during startup, shutdown with retiring generations).
 - UNK-001: the exact 2026-12-01 path remains unknown; all known paths are covered and now logged.
+- RSK-002: the Windows forced stop (`taskkill /T /F`) and its proof cannot run on this host. They are unit-tested for their command and decision logic only. Windows has no `execve`, so it always uses the wrapper form, and the graceful stdin EOF reaches the native app-server there too (OBS-011, measured on Linux).
+- RSK-003: on POSIX, `detached: true` also starts a new session, so terminal signals (Ctrl+C on a dev server) no longer reach Codex directly. Server shutdown closes every generation, and the shutdown sweep signals descendant-led groups (OBS-012).
 
 ## Guidance For Implementation
 
 - Reproduction to start from: `node tickets/in-progress/codex-client-cleanup-lock/probes/manager-lock-probe.mjs <path to built codex-app-server-client-manager.js>` prints `REFUSED` for M1, M2, M3 and M3b on the current code; on the fix every case must print `accepted` (adapt the M2 case: a stale holder never releases, and the next acquire must still be accepted). The real-Codex probe `probes/close-probe.mjs` shows normal close timing.
-- `hasExited` must also be true when the process failed to spawn (`error` event without a process).
-- In the predecessor wait, do not call `closeEntry` on a predecessor that still has holders and a live process. It cannot be in `retiring` then, because generations retire only at close or exit; assert this rather than handle it.
+- `isGone` must also be true when the process failed to spawn (`error` event without a pid).
+- One rule for retired predecessors (AR-002): the wait closes every not-gone retired predecessor, whatever its holders. A retired generation with holders and a possibly live process happens after a wrapper-only death or an `error`-event close.
+- The stand-in wrapper `probes/fake-codex-wrapper.mjs` and `probes/wrapper-form-probe.mjs` show the wrapper-form behaviour the tests must cover.
