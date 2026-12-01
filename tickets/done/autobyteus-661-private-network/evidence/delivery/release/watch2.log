@@ -1,0 +1,4 @@
+21:35:33 Desktop Release	queued	;iOS App Store Connect Release	in_progress	;
+21:49:58 Desktop Release	queued	;iOS App Store Connect Release	completed	success;
+21:50:59 FAILED: Desktop Release	completed	failure (run 46745285298)
+Desktop Release	completed	failure;
