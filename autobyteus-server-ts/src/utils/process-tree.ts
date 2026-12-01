@@ -38,6 +38,10 @@ export const readProcessTable = (): ProcessRow[] => {
   return parseProcessTable(result.stdout).filter((row) => row.pid !== result.pid);
 };
 
+/** Whether `readProcessTable` failed because `ps` did not answer within its limit (not an exit or a spawn error). */
+export const processTableTimedOut = (error: unknown): boolean =>
+  ((error as { cause?: NodeJS.ErrnoException } | null)?.cause?.code) === "ETIMEDOUT";
+
 const selectDescendants = (rows: readonly ProcessRow[], rootPid: number): ProcessRow[] => {
   const children = new Map<number, ProcessRow[]>();
   for (const row of rows) {

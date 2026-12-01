@@ -6,6 +6,7 @@ vi.mock("node:child_process", () => ({ spawnSync }));
 import {
   parseProcessTable,
   processGroupsInactive,
+  processTableTimedOut,
   readProcessTable,
   selectDescendantPidsInGroup,
   selectDescendantProcessGroups,
@@ -90,6 +91,15 @@ describe("process-table reading", () => {
     expect(() => readProcessTable()).toThrow("ENOENT");
     spawnSync.mockReturnValue({ pid: 999, stdout: "", status: 1, signal: null, error: undefined });
     expect(() => readProcessTable()).toThrow("ps exited with 1");
+  });
+
+  // autobyteus-685 E-7: only a timeout is a timeout (the AGY Stop reads once more on it, nothing else).
+  it("tells a timeout from an exit or a spawn error", () => {
+    const failureOf = (result: unknown) => { spawnSync.mockReturnValue(result); try { readProcessTable(); } catch (error) { return error; } return null; };
+    expect(processTableTimedOut(failureOf({ pid: 999, stdout: "", status: null, signal: "SIGTERM", error: Object.assign(new Error("spawnSync ps ETIMEDOUT"), { code: "ETIMEDOUT" }) }))).toBe(true);
+    expect(processTableTimedOut(failureOf({ pid: 999, stdout: "", status: 1, signal: null, error: undefined }))).toBe(false);
+    expect(processTableTimedOut(failureOf({ pid: 0, stdout: "", status: null, signal: null, error: Object.assign(new Error("spawnSync ps ENOENT"), { code: "ENOENT" }) }))).toBe(false);
+    expect(processTableTimedOut(new Error("ps did not answer within 2 s"))).toBe(false);
   });
 
   // autobyteus-685 E-2 (FU-A2): each cause is named, and the underlying error is kept as the cause.

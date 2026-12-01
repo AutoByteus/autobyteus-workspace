@@ -202,6 +202,50 @@ describe("AgyStreamProcess Stop names the process table's cause", () => {
   });
 });
 
+// autobyteus-685 E-7 (SR-012): a `ps` timeout is read once more with the same limit; nothing else is retried.
+describe("AgyStreamProcess Stop reads the process table once more on a timeout", () => {
+  const timedOut = { pid: 999, stdout: "", status: null, signal: "SIGTERM", error: Object.assign(new Error("spawnSync ps ETIMEDOUT"), { code: "ETIMEDOUT" }) };
+  const answered = (table: string) => ({ pid: 998, stdout: table, status: 0, signal: null, error: undefined });
+  beforeEach(() => { vi.useFakeTimers(); children.length = 0; groups.signal.mockReset(); groups.inactive.mockReset().mockReturnValue(true); });
+  afterEach(() => { vi.useRealTimers(); groups.table.mockReset().mockReturnValue([]); ps.spawnSync.mockReset(); });
+
+  it("a first timeout, then an answer: the Stop succeeds and stops the groups the answer shows", async () => {
+    const run = await startProcess();
+    groups.table.mockImplementation(() => groups.realTable!());
+    const table = [`${process.pid} 1 ${process.pid}`, `4242 ${process.pid} ${process.pid}`, "300 4242 300", "301 300 300"].join("\n");
+    ps.spawnSync.mockReturnValueOnce(timedOut).mockReturnValueOnce(answered(table));
+    const stopped = run.process.stop();
+    await vi.advanceTimersByTimeAsync(100);
+    await expect(stopped).resolves.toBeUndefined();
+    expect(ps.spawnSync).toHaveBeenCalledTimes(2);
+    expect(ps.spawnSync.mock.calls.map((call) => call[2]?.timeout)).toEqual([2000, 2000]);
+    expect(groups.signal).toHaveBeenCalledWith([300], "SIGTERM");
+  });
+
+  it("two timeouts: the Stop fails with the named cause", async () => {
+    const run = await startProcess();
+    groups.table.mockImplementation(() => groups.realTable!());
+    ps.spawnSync.mockReturnValue(timedOut);
+    const failed = run.process.stop().then(() => null, (error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(((await failed) as Error).message).toBe("AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.");
+    expect(ps.spawnSync).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["a non-zero exit", { pid: 999, stdout: "", status: 1, signal: null, error: undefined }, "ps exited with 1"],
+    ["a spawn error", { pid: 0, stdout: "", status: null, signal: null, error: Object.assign(new Error("spawnSync ps EAGAIN"), { code: "EAGAIN" }) }, "ps could not start (EAGAIN)"],
+  ])("%s is not retried", async (_case, result, cause) => {
+    const run = await startProcess();
+    groups.table.mockImplementation(() => groups.realTable!());
+    ps.spawnSync.mockReturnValue(result);
+    const failed = run.process.stop().then(() => null, (error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(((await failed) as Error).message).toContain(cause);
+    expect(ps.spawnSync).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("AgyStreamProcess launch arguments", () => {
   beforeEach(() => { children.length = 0; vi.mocked(spawn).mockClear(); });
 

@@ -2,7 +2,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { antigravityCommand } from "../../../../runtime-management/antigravity-cli-capability.js";
 import { parseAgyStreamMessage, type AgyStreamMessage } from "./agy-stream-message.js";
 import {
-  processGroupsInactive, readProcessTable, selectDescendantProcessGroups, signalProcessGroups,
+  processGroupsInactive, processTableTimedOut, readProcessTable, selectDescendantProcessGroups, signalProcessGroups,
 } from "../../../../utils/process-tree.js";
 
 const MAX_LINE = 2 * 1024 * 1024;
@@ -17,9 +17,21 @@ const BACKGROUND_GROUP_KILL_DELAY_MS = 1_500;
  */
 const listAgyBackgroundProcessGroups = (agyPid: number): number[] => {
   if (process.platform === "win32") return [];
-  const rows = readProcessTable();
+  const rows = readProcessTableOnceMoreOnTimeout();
   const excluded = [agyPid, process.pid].flatMap((pid) => rows.find((row) => row.pid === pid)?.pgid ?? []);
   return selectDescendantProcessGroups(rows, agyPid, excluded);
+};
+
+/**
+ * The process table for the Stop's group discovery (autobyteus-685 E-7): a `ps` that did not answer within its limit is a
+ * rare transient stall (seen once at load about 59, while reads around it took about 25 ms), so it is read once more with
+ * the same limit. An exit or a spawn error is not retried; a second timeout is the discovery's named cause.
+ */
+const readProcessTableOnceMoreOnTimeout = (): ReturnType<typeof readProcessTable> => {
+  try { return readProcessTable(); } catch (error) {
+    if (!processTableTimedOut(error)) throw error;
+    return readProcessTable();
+  }
 };
 
 /** A discovery failure's cause as one line of text. */

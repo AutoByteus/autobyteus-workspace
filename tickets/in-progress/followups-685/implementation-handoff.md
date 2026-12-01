@@ -21,7 +21,7 @@ The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its
 
 - Task size: `Medium`. Architecture risk: `Low`, confirmed: E-4 needed no behavior change; E-2 changes an error's text only.
 - Selected route: `Direct`.
-- **New design impact: one new item for the designer** (below): E-2's named cause showed up live, with `ps` over the 2 s limit.
+- **New design impact: one new item for the designer** (below): E-2's named cause showed up live, with `ps` over the 2 s limit. The designer decided it in SR-012 (E-7), and also E-8.
 
 ## Implementation Trace
 
@@ -33,6 +33,15 @@ The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its
 | E-4 (FU-A4) | **Trace first** (`IMP-E4-trace/trace-notes.md`, deterministic, no load). Real Fastify peers were restarted on the same port and sent to at once: graceful and SIGKILL, each also with the client's event loop blocked through the restart. alpha's client (undici `fetch`) **never** reused a stale socket (12/12 ok). The RC file's capturing proxy (`http` global agent) **does**, when it has not read the close: `socket hang up`, which alpha sees as FU-A4's "fetch failed". **Design branch 3:** no product change; the candidate is closed as not reproduced. RC-60 now waits for beta to answer a signed peer request through the proxy before delegating (`betaAnswersThroughProxy`) | `IMP-E4-trace/*`; `remote-delegation-two-server.e2e.test.ts` | RC-60 passes; beta answered at the first attempt (`answeredAfterRestart: ["200 beta"]`) |
 | E-5 (FU-B1) | The gate is `RUN_CLAUDE_E2E=1` alone. Each live test's `beforeEach` calls the shared `requireLiveCapability(ctx, "provider.anthropic.api-key")` (`requireLiveClaudeKey` in `live-claude-home.ts`): a vault without the key gives a skip with TESTING.md's reason, and `AUTOBYTEUS_LIVE_STRICT=1` gives a failure. `liveClaudeTestVault` is removed | `tests/helpers/live-claude-home.ts` and the three suites | **Red on HEAD:** a synthetic vault without the key fails 5/5 (SDK client suite). **Green with the same vault:** 21 skipped, each with "missing capability provider.anthropic.api-key (test vault <dir>)", plus 1 non-live pass. No gate: skipped. Gate without a vault: skipped with the run-database reason (`IMP-E5-01`). **With the key (paid):** 22/22 pass, `~/.claude` unchanged (`IMP-E5-02`) |
 | E-6 (FU-C1) | SGD-05/06 (b) is judged on the recorder's button states from the press on (`lostStopSequence` in the wire fixture), not one read at 300 ms. "Stopping…" (busy, disabled) comes first; only "Stopping…" until Stop is offered again (enabled); the offer comes after the drop; no Send in between | `tests/e2e/fixtures/stop-generation-wire.mjs`, `stop-generation-probe.mjs`, `__tests__/stop-generation-wire.spec.ts` | Spec 12/12: three good recordings, including a 263 ms reconnect that the old sample failed, and **seven mutated recordings, each failing with its reason**. Probe, 3 runs each started below 40: **SGD-06 3/3 Pass**, and the sequence holds in all six (b) recordings (`IMP-E6-02`). SGD-05 failed once, on the follow-up Stop, not on the sequence: see below |
+
+## E-7 and E-8 (SR-012, the designer's decisions on the two findings)
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| E-7 (REQ-E7, AC-E8) | The AGY Stop's group discovery reads the process table **once more on a timeout**, with the same 2 s limit (`readProcessTableOnceMoreOnTimeout`). An exit or a spawn error is not retried; a second timeout is the named cause. The timeout is recognized by the error's cause code, ETIMEDOUT (`processTableTimedOut` in `process-tree.ts`), not by its text. The shutdown sweep and the limit are unchanged. **Note on the 5 s deadline:** as before E-7, the stop's 5 s deadline starts after discovery, so discovery can now take up to two `ps` limits (about 4 s) before it | `agy-stream-process.ts`, `process-tree.ts`; specs | Red on the old stop code (2 fail), then green 33/33 (`IMP-E7-01`): a timeout then an answer stops the groups the answer shows (two reads, each with the 2 s limit); two timeouts give the named cause; an exit or a spawn error is read once |
+| E-8 (REQ-E8, AC-E9) | The RC file's capturing proxy forwards with `agent: false` (a new connection per forwarded request). RC-60's wait stays. FU-A4's product candidate is closed as not reproduced (`IMP-E4-trace`) | `remote-delegation-two-server.e2e.test.ts` | The RC file 62/62, built with E-7 (`IMP-E78-02`); server typecheck PASS at 969 |
+
+Machine load: from SR-012 on, the PM's corrected rule applies. I look at `uptime` before each heavy run and run one at a time, with no wait loops. The host rebooted during the first E-7/E-8 check run, so typecheck and the RC file were run again (`IMP-E78-02`).
 
 ## New item for the designer: the 2 s `ps` limit (E-2's named cause, live)
 

@@ -401,7 +401,9 @@ class CapturingProxy {
         const answered = this.answerWith?.(entry) ?? null;
         if (answered !== null) { entry.outcome = "answered by the test"; entry.status = answered; entry.answer = "Not Found"; res.writeHead(answered, { "content-type": "text/plain" }); res.end("Not Found"); return; }
         if (this.tamper) { const changed = this.tamper(entry, raw); if (changed !== raw) { raw = changed; entry.outcome = "tampered"; } }
-        const upstream = http.request({ host: "127.0.0.1", port: this.targetPort, method: req.method, path: req.url,
+        // A new connection per forwarded request (autobyteus-685 E-8): the global agent's pooled socket to a node restarted
+        // on the same port fails with "socket hang up" when its close is not read yet (IMP-E4-trace).
+        const upstream = http.request({ host: "127.0.0.1", port: this.targetPort, method: req.method, path: req.url, agent: false,
           headers: { ...req.headers, host: `127.0.0.1:${this.targetPort}` } }, (answer) => {
           const parts: Buffer[] = [];
           answer.on("data", (chunk: Buffer) => parts.push(chunk));
