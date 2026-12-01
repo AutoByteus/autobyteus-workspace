@@ -25,6 +25,8 @@ export class CodexThreadReleaseScope {
     const deadline = Date.now() + 10_000;
     const attempt = (async () => {
       await this.bounded(Promise.allSettled([...this.pending]), deadline);
+      // The thread's app-server has ended: no input or turn of this thread can still run.
+      if (this.thread.client.isGone) return;
       if (this.unknownInputOutcome) throw new Error("Codex input outcome lacks canonical owned-turn proof.");
       const turnId = this.thread.activeTurnId;
       if (turnId) {

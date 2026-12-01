@@ -6,39 +6,191 @@ import {
 } from "../../../../../src/runtime-management/codex/client/codex-app-server-client.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
+const spawnSyncMock = vi.hoisted(() => vi.fn(() => ({ status: 0 })));
+const processTree = vi.hoisted(() => ({ signalProcessGroups: vi.fn(), processGroupsInactive: vi.fn(() => true) }));
 
-vi.mock("node:child_process", () => ({ spawn: spawnMock }));
+vi.mock("node:child_process", () => ({ spawn: spawnMock, spawnSync: spawnSyncMock }));
+vi.mock("../../../../../src/utils/process-tree.js", () => processTree);
 
-const mockChildProcess = () => {
+/** `pid: null`: the spawn failed (Node leaves `pid` undefined). */
+const mockChildProcess = (pid: number | null = 4321) => {
   const child = new EventEmitter() as EventEmitter & Record<string, unknown>;
-  child.stdin = { write: vi.fn() };
+  child.pid = pid ?? undefined;
+  child.stdin = { write: vi.fn(), end: vi.fn() };
   child.stdout = new EventEmitter();
   child.stderr = new EventEmitter();
   child.kill = vi.fn();
   return child;
 };
 
+const startedClient = async (child = mockChildProcess()) => {
+  spawnMock.mockReturnValue(child);
+  const client = new CodexAppServerClient({ command: "test-owned-codex", args: ["app-server"], cwd: "/test-owned" });
+  await client.start();
+  return { child, client };
+};
+
+/** The app-server's group: `members` stay after the spawned process exits until this is set to 0. */
+const group = { members: 1 };
+
+describe("CodexAppServerClient stop (autobyteus-43)", () => {
+  beforeEach(() => {
+    spawnMock.mockReset(); spawnSyncMock.mockClear();
+    processTree.signalProcessGroups.mockReset(); processTree.processGroupsInactive.mockReset();
+    group.members = 1;
+    processTree.processGroupsInactive.mockImplementation(() => group.members === 0);
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("spawns in its own process group on POSIX and remembers its pid", async () => {
+    const { client } = await startedClient();
+    expect(spawnMock.mock.calls[0]?.[2]).toMatchObject({ detached: true });
+    expect(client.processId).toBe(4321);
+    expect(client.isGone).toBe(false);
+  });
+
+  it("stops gracefully: stdin EOF and SIGTERM to the group; resolves once the process exited and its group is empty", async () => {
+    const { child, client } = await startedClient();
+    processTree.signalProcessGroups.mockImplementation((_groups: number[], signal: string) => {
+      if (signal === "SIGTERM") queueMicrotask(() => { group.members = 0; child.emit("exit", 0, null); child.emit("close", 0, null); });
+    });
+    const closing = client.close();
+    await vi.advanceTimersByTimeAsync(50);
+    await closing;
+    expect(child.stdin.end).toHaveBeenCalledOnce();
+    expect(processTree.signalProcessGroups.mock.calls).toEqual([[[4321], "SIGTERM"]]);
+    expect(client.isGone).toBe(true);
+    expect(client.exitStatus).toEqual({ code: 0, signal: null });
+  });
+
+  it("tells its close listeners of the intentional close when the stdio closes after the exit was proven", async () => {
+    const { child, client } = await startedClient();
+    const onClose = vi.fn(); client.onClose(onClose);
+    processTree.signalProcessGroups.mockImplementation(() => queueMicrotask(() => { group.members = 0; child.emit("exit", 0, null); }));
+    const closing = client.close();
+    await vi.advanceTimersByTimeAsync(50); await closing;
+    expect(onClose).not.toHaveBeenCalled();
+    child.emit("close", 0, null);
+    expect(onClose).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it("forces SIGKILL to the group after 2 s and keeps waiting for the group to empty", async () => {
+    const { child, client } = await startedClient();
+    processTree.signalProcessGroups.mockImplementation((_groups: number[], signal: string) => {
+      if (signal === "SIGKILL") queueMicrotask(() => { child.emit("exit", null, "SIGKILL"); child.emit("close", null, "SIGKILL"); });
+    });
+    let settled = false;
+    const closing = client.close().then(() => { settled = true; });
+    await vi.advanceTimersByTimeAsync(2_100);
+    expect(processTree.signalProcessGroups.mock.calls).toEqual([[[4321], "SIGTERM"], [[4321], "SIGKILL"]]);
+    expect(settled).toBe(false); // the leader exited; a member of its group has not yet
+    group.members = 0;
+    await vi.advanceTimersByTimeAsync(50);
+    await closing;
+    expect(settled).toBe(true);
+  });
+
+  it("rejects at 5 s naming the pid, and a later close repeats the stop on the same process without a relaunch", async () => {
+    const { child, client } = await startedClient();
+    const first = client.close(); expect(client.close()).toBe(first);
+    const failed = expect(first).rejects.toThrow("Codex exact process exit could not be confirmed (pid 4321).");
+    await vi.advanceTimersByTimeAsync(5_000); await failed;
+    processTree.signalProcessGroups.mockImplementation(() => {
+      queueMicrotask(() => { group.members = 0; child.emit("exit", null, "SIGTERM"); child.emit("close", null, "SIGTERM"); });
+    });
+    const second = client.close();
+    await vi.advanceTimersByTimeAsync(50); await second;
+    expect(processTree.signalProcessGroups.mock.calls.map((call) => call[1])).toEqual(["SIGTERM", "SIGKILL", "SIGTERM"]);
+    expect(spawnMock).toHaveBeenCalledOnce();
+  });
+
+  it("rejects when the forced signal fails", async () => {
+    const { client } = await startedClient();
+    processTree.signalProcessGroups.mockImplementation((_groups: number[], signal: string) => {
+      if (signal === "SIGKILL") throw new Error("test escalation denied");
+    });
+    const failed = expect(client.close()).rejects.toThrow("Codex exact process escalation failed");
+    await vi.advanceTimersByTimeAsync(2_050); await failed;
+  });
+
+  it("AR-005 (i): stops the remembered group although the spawned process already exited on its own", async () => {
+    const { child, client } = await startedClient();
+    child.emit("exit", 1, null); child.emit("close", 1, null); // unexpected exit; a member of its group runs on
+    expect(client.isGone).toBe(false);
+    processTree.signalProcessGroups.mockImplementation((_groups: number[], signal: string) => {
+      if (signal === "SIGKILL") group.members = 0;
+    });
+    const closing = client.close();
+    await vi.advanceTimersByTimeAsync(2_050); await closing;
+    expect(processTree.signalProcessGroups.mock.calls).toEqual([[[4321], "SIGTERM"], [[4321], "SIGKILL"]]);
+  });
+
+  it("AR-005 (ii): once gone, it never reads or signals the group again, even when that group id is in use again", async () => {
+    const { child, client } = await startedClient();
+    group.members = 0; child.emit("exit", 0, null); child.emit("close", 0, null);
+    expect(client.isGone).toBe(true);
+    group.members = 3; // the id now leads another process's group
+    processTree.processGroupsInactive.mockClear();
+    expect(client.isGone).toBe(true);
+    await client.close();
+    expect(processTree.processGroupsInactive).not.toHaveBeenCalled();
+    expect(processTree.signalProcessGroups).not.toHaveBeenCalled();
+  });
+
+  it("is gone without signalling when the spawn produced no process", async () => {
+    const { client } = await startedClient(mockChildProcess(null));
+    expect(client.isGone).toBe(true);
+    await client.close();
+    expect(processTree.signalProcessGroups).not.toHaveBeenCalled();
+  });
+
+  it("fails the close loudly when the group's state cannot be read", async () => {
+    const { child, client } = await startedClient();
+    child.emit("exit", 1, null);
+    processTree.processGroupsInactive.mockImplementation(() => { throw Object.assign(new Error("kill EPERM"), { code: "EPERM" }); });
+    await expect(client.close()).rejects.toThrow("kill EPERM");
+  });
+
+  describe("on Windows", () => {
+    const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
+    beforeEach(() => Object.defineProperty(process, "platform", { value: "win32" }));
+    afterEach(() => Object.defineProperty(process, "platform", platform));
+
+    it("spawns without a process group, stops with stdin EOF, and ends the tree with taskkill after 2 s", async () => {
+      const { child, client } = await startedClient();
+      expect(spawnMock.mock.calls[0]?.[2]).not.toHaveProperty("detached");
+      spawnSyncMock.mockImplementation(() => {
+        queueMicrotask(() => { child.emit("exit", 1, null); child.emit("close", 1, null); });
+        return { status: 0 };
+      });
+      const closing = client.close();
+      await vi.advanceTimersByTimeAsync(1_950);
+      expect(child.stdin.end).toHaveBeenCalledOnce();
+      expect(child.kill).not.toHaveBeenCalled(); // it would end the wrapper alone and orphan the native process
+      expect(spawnSyncMock).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(100); await closing;
+      expect(spawnSyncMock).toHaveBeenCalledExactlyOnceWith("taskkill", ["/PID", "4321", "/T", "/F"], expect.objectContaining({ timeout: 2_000 }));
+      expect(processTree.signalProcessGroups).not.toHaveBeenCalled();
+      expect(client.isGone).toBe(true);
+    });
+
+    it("does not run taskkill once the spawned process exited (its pid may be reused); gone needs its stdio closed too", async () => {
+      const { child, client } = await startedClient();
+      child.emit("exit", 0, null); // an orphan still holds its stdio
+      expect(client.isGone).toBe(false);
+      const failed = expect(client.close()).rejects.toThrow("could not be confirmed (pid 4321)");
+      await vi.advanceTimersByTimeAsync(5_000); await failed;
+      expect(spawnSyncMock).not.toHaveBeenCalled();
+      child.emit("close", 0, null);
+      expect(client.isGone).toBe(true);
+    });
+  });
+});
+
 describe("CodexAppServerClient spawn diagnostics", () => {
   beforeEach(() => spawnMock.mockReset());
   afterEach(() => vi.useRealTimers());
-
-  it("retains a failed exact child close and retries that same process without relaunch", async () => {
-    const child = mockChildProcess(); spawnMock.mockReturnValue(child);
-    const client = new CodexAppServerClient({ command: 'test-owned-codex', args: ['app-server'], cwd: '/test-owned' });
-    await client.start(); vi.useFakeTimers();
-    vi.mocked(child.kill as any).mockImplementation((signal: string) => {
-      if (signal === 'SIGKILL') throw new Error('test escalation denied');
-      return false;
-    });
-    const first = client.close(); expect(client.close()).toBe(first);
-    const failed = expect(first).rejects.toThrow('exact process escalation failed');
-    await vi.advanceTimersByTimeAsync(2_000); await failed;
-    expect(spawnMock).toHaveBeenCalledTimes(1);
-    vi.mocked(child.kill as any).mockImplementation(() => { queueMicrotask(() => child.emit('close', 0, null)); return true; });
-    await client.close(); const stopped = vi.mocked(child.kill as any).mock.calls.length;
-    await client.close(); expect(child.kill).toHaveBeenCalledTimes(stopped);
-    expect(spawnMock).toHaveBeenCalledTimes(1);
-  });
 
   it("preserves the pre-ticket external Codex environment and real home selection", async () => {
     const originalHome = process.env.HOME;
@@ -58,6 +210,7 @@ describe("CodexAppServerClient spawn diagnostics", () => {
         cwd: "/synthetic/workspace",
         env: process.env,
         stdio: ["pipe", "pipe", "pipe"],
+        detached: true,
       });
       const spawnOptions = spawnMock.mock.calls[0]?.[2];
       expect(spawnOptions.env.HOME).toBe("/synthetic/operator-home");

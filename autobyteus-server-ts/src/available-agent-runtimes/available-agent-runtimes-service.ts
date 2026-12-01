@@ -232,13 +232,9 @@ export class AvailableAgentRuntimesService {
     }
   }
 
-  /** The runtime's shared client held for this read; null when it has none, or it cannot be held now (REQ-007 then). */
+  /** The runtime's shared client held for this read; null when it has none. */
   private holdClient(strategy: AgentRuntimeStrategy): RuntimeClientHold | null {
-    try {
-      return strategy.holdClient?.(this.homeDirectory) ?? null;
-    } catch {
-      return null;
-    }
+    return strategy.holdClient?.(this.homeDirectory) ?? null;
   }
 
   private async readInstalledRuntime(

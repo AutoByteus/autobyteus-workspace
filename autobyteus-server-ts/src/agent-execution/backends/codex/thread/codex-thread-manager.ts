@@ -150,6 +150,11 @@ export class CodexThreadManager {
     assertAccepting: () => void,
   ): Promise<CodexThread> {
     assertAccepting();
+    const leftover = this.preparations.get(runContext.runId);
+    if (leftover?.cancelled && !leftover.releaseAttempt) {
+      await this.retryLeftoverCleanup(leftover);
+      assertAccepting();
+    }
     if (this.preparations.has(runContext.runId)) throw new Error("Codex thread still owns preparation/cleanup.");
     const config = runContext.runtimeContext.codexThreadConfig;
     const owner: ThreadPreparation = {
@@ -210,6 +215,20 @@ export class CodexThreadManager {
     } finally {
       owner.settled = true;
       if (owner.cancelled) void this.releasePreparation(runContext).catch((error) => console.warn("CODEX_PREPARATION_RELEASE_FAILED", error));
+    }
+  }
+
+  /**
+   * Cleans up again a run's earlier preparation whose cleanup was started and failed, for example because its
+   * app-server died before the outcome of its last input was known. A live preparation, or one whose cleanup is still
+   * running, is not retried: it keeps refusing the start.
+   */
+  private async retryLeftoverCleanup(leftover: ThreadPreparation): Promise<void> {
+    try { await this.releasePreparation(leftover.context); } catch (error) {
+      const causes = error instanceof AggregateError ? error.errors : [error];
+      const cause = causes.map((inner) => (inner instanceof Error ? inner.message : String(inner)).replace(/\.$/, "")).join("; ");
+      throw new Error(`Codex run '${leftover.context.runId}' could not finish cleaning up its previous session: ${cause}. `
+        + "AutoByteus will try again on the next message.", { cause: error });
     }
   }
 

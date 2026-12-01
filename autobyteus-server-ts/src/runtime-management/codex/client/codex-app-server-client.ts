@@ -1,5 +1,6 @@
-import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { readdirSync } from "node:fs";
+import { processGroupsInactive, signalProcessGroups } from "../../../utils/process-tree.js";
 import type {
   CodexAppServerClientOptions,
   CodexNotificationMessage,
@@ -20,6 +21,27 @@ type PendingRequest = {
   timeoutHandle: NodeJS.Timeout;
 };
 
+/** How the app-server ended, once its spawned process exited. */
+export type CodexAppServerExitStatus = Readonly<{ code: number | null; signal: NodeJS.Signals | null }>;
+
+/**
+ * The one app-server process this client spawned, remembered after it exits. On POSIX it leads its own process group
+ * (`detached`), so `pgid` names everything it started, the native app-server included when `codex` is the Node wrapper
+ * that spawns it (autobyteus-43).
+ */
+type SpawnedAppServer = {
+  readonly child: ChildProcessWithoutNullStreams;
+  readonly pid: number | null; // null: the spawn failed, no process exists
+  readonly pgid: number | null; // POSIX only
+  exit: CodexAppServerExitStatus | null;
+  stdioClosed: boolean;
+};
+
+const FORCE_STOP_AFTER_MS = 2_000;
+const STOP_CONFIRM_BOUND_MS = 5_000;
+const GONE_POLL_MS = 50;
+const WINDOWS_TREE_KILL_TIMEOUT_MS = 2_000;
+
 export class CodexAppServerClient {
   private readonly options: CodexAppServerClientOptions;
   private readonly pendingRequests = new Map<JsonRpcId, PendingRequest>();
@@ -27,6 +49,8 @@ export class CodexAppServerClient {
   private readonly serverRequestListeners = new Set<(message: CodexServerRequestMessage) => void>();
   private readonly closeListeners = new Set<(error: Error | null) => void>();
   private process: ChildProcessWithoutNullStreams | null = null;
+  private spawned: SpawnedAppServer | null = null;
+  private gone = false;
   private stdoutBuffer = "";
   private nextRequestId = 1;
   private closed = false;
@@ -43,31 +67,61 @@ export class CodexAppServerClient {
     return { ...this.launchContext, args: [...this.launchContext.args], env: { ...this.launchContext.env } };
   }
 
+  /** The spawned app-server's pid; null before the spawn or when it failed. */
+  get processId(): number | null { return this.spawned?.pid ?? null; }
+
+  /** How the spawned app-server exited; null while it runs. */
+  get exitStatus(): CodexAppServerExitStatus | null { return this.spawned?.exit ?? null; }
+
+  /**
+   * The whole app-server has ended. POSIX: the spawned process exited and its process group is empty. Windows: it
+   * exited and its stdio closed. True when no process was spawned. Latched: once proven, the remembered pid and group
+   * are never read or signalled again, because an emptied group's id can be reused by another process. Throws when
+   * the group's state cannot be read (EPERM).
+   */
+  get isGone(): boolean {
+    if (this.gone) return true;
+    const spawned = this.spawned;
+    if (!spawned) return true;
+    if (spawned.pid === null) return (this.gone = true);
+    if (!spawned.exit) return false;
+    this.gone = spawned.pgid === null ? spawned.stdioClosed : processGroupsInactive([spawned.pgid]);
+    return this.gone;
+  }
+
+  /** Spawns the app-server once; a client never spawns a second process. */
   async start(): Promise<void> {
-    if (this.process) {
+    if (this.spawned) {
       return;
     }
-    this.closed = false;
     this.launchContext = { ...this.options, args: [...this.options.args], env: { ...(this.options.env ?? process.env) } };
+    const posix = process.platform !== "win32";
+    let child: ChildProcessWithoutNullStreams;
     try {
-      this.process = spawn(this.options.command, this.options.args, {
+      child = spawn(this.options.command, this.options.args, {
         cwd: this.options.cwd,
         env: this.launchContext.env,
         stdio: ["pipe", "pipe", "pipe"],
+        // Its own process group on POSIX: the stop and the proof of exit reach everything the app-server started.
+        ...(posix ? { detached: true } : {}),
       });
     } catch (error) {
       const diagnostic = describeCodexAppServerSpawnFailure(this.options, error);
       console.error(diagnostic);
       throw new Error(diagnostic);
     }
+    const pid = typeof child.pid === "number" ? child.pid : null;
+    const spawned: SpawnedAppServer = { child, pid, pgid: posix ? pid : null, exit: null, stdioClosed: false };
+    this.spawned = spawned;
+    this.process = child;
 
-    this.process.stdout.on("data", (chunk: Buffer) => {
+    child.stdout.on("data", (chunk: Buffer) => {
       this.onStdout(chunk.toString("utf-8"));
     });
-    this.process.stderr.on("data", (chunk: Buffer) => {
+    child.stderr.on("data", (chunk: Buffer) => {
       console.warn(`[CodexAppServerClient] stderr: ${chunk.toString("utf-8").trimEnd()}`);
     });
-    this.process.on("error", (error) => {
+    child.on("error", (error) => {
       const diagnostic = describeCodexAppServerSpawnFailure(this.options, error);
       const processError = new Error(`Codex app server process error: ${String(error)}. ${diagnostic}`);
       console.error(diagnostic);
@@ -75,9 +129,12 @@ export class CodexAppServerClient {
       this.emitClose(processError);
       this.closed = true;
     });
-    const exactProcess = this.process;
-    exactProcess.on("close", (code, signal) => {
-      if (this.process !== exactProcess) return;
+    child.on("exit", (code, signal) => {
+      spawned.exit = { code, signal };
+    });
+    child.on("close", (code, signal) => {
+      spawned.stdioClosed = true;
+      if (this.process !== child) return;
       this.process = null;
       const error = this.closed ? null : new Error(`Codex app server process closed unexpectedly (${code ?? signal}).`);
       this.closed = true;
@@ -86,6 +143,12 @@ export class CodexAppServerClient {
     });
   }
 
+  /**
+   * Stops the whole app-server and resolves only when it is gone (`isGone`). Ends its stdin (Codex exits on EOF, the
+   * native process behind the wrapper too) and sends SIGTERM to its group; after 2 s forces: SIGKILL to the group on
+   * POSIX, `taskkill /T /F` on Windows while the spawned process still runs. Rejects at 5 s naming the pid. Acts on the
+   * pid and group remembered at spawn, whether or not the spawned process still runs. Repeatable after a rejection.
+   */
   close(): Promise<void> {
     if (this.closeAttempt) return this.closeAttempt;
     const attempt = this.closeProcess();
@@ -95,28 +158,46 @@ export class CodexAppServerClient {
   }
 
   private async closeProcess(): Promise<void> {
-    const proc = this.process;
-    if (!proc) return;
     this.closed = true;
     this.failAllPending(new Error("Codex app server client closed."));
-    let onClose!: () => void;
-    const exited = new Promise<void>((resolve) => { onClose = resolve; proc.once("close", onClose); });
-    let killTimer: ReturnType<typeof setTimeout> | undefined;
-    let deadline: ReturnType<typeof setTimeout> | undefined;
-    try {
-      proc.kill("SIGTERM");
-      const escalationFailure = new Promise<never>((_, reject) => {
-        killTimer = setTimeout(() => {
-          if (this.process !== proc) return;
-          try { proc.kill("SIGKILL"); }
-          catch (error) { reject(new Error(`Codex exact process escalation failed: ${String(error)}`)); }
-        }, 2_000);
-      });
-      await Promise.race([exited, escalationFailure, new Promise<never>((_, reject) => {
-        deadline = setTimeout(() => reject(new Error("Codex exact process exit could not be confirmed.")), 5_000);
-      })]);
-      if (this.process === proc) this.process = null;
-    } finally { clearTimeout(killTimer); clearTimeout(deadline); proc.off("close", onClose); }
+    if (this.isGone) return;
+    const spawned = this.spawned as SpawnedAppServer & { pid: number };
+    try { spawned.child.stdin.end(); } catch { /* the pipe is already closed */ }
+    // Windows has no graceful signal (`kill()` terminates the wrapper alone and orphans the native process), so the
+    // graceful stop there is stdin EOF only, and the forced stop keeps the tree intact for `taskkill /T`.
+    if (spawned.pgid !== null) this.signalGroup(spawned.pgid, "SIGTERM", "stop");
+    const startedAt = Date.now();
+    let forced = false;
+    while (!this.isGone) {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed >= STOP_CONFIRM_BOUND_MS) {
+        throw new Error(`Codex exact process exit could not be confirmed (pid ${spawned.pid}).`);
+      }
+      if (!forced && elapsed >= FORCE_STOP_AFTER_MS) {
+        forced = true;
+        this.forceStop(spawned);
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, GONE_POLL_MS));
+    }
+    // The child's `close` event clears `process` and tells the close listeners; it can come after the proof of exit.
+  }
+
+  private forceStop(spawned: SpawnedAppServer & { pid: number }): void {
+    if (spawned.pgid !== null) {
+      this.signalGroup(spawned.pgid, "SIGKILL", "escalation");
+      return;
+    }
+    if (spawned.exit) return; // the pid may already belong to another process
+    const result = spawnSync("taskkill", ["/PID", String(spawned.pid), "/T", "/F"], {
+      stdio: "ignore", windowsHide: true, timeout: WINDOWS_TREE_KILL_TIMEOUT_MS,
+    });
+    if (result.error) throw new Error(`Codex exact process escalation failed: ${String(result.error)}`);
+  }
+
+  private signalGroup(pgid: number, signal: NodeJS.Signals, step: "stop" | "escalation"): void {
+    if (this.isGone) return; // latched: the group id may already belong to another process
+    try { signalProcessGroups([pgid], signal); }
+    catch (error) { throw new Error(`Codex exact process ${step} failed: ${String(error)}`); }
   }
 
   onNotification(listener: (message: CodexNotificationMessage) => void): () => void {
