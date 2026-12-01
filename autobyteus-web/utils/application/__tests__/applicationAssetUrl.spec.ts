@@ -10,10 +10,8 @@ import {
   appendApplicationIframeLaunchHints,
   resolveApplicationAssetUrl,
 } from '../applicationAssetUrl'
-import {
-  doesApplicationHostOriginMatch,
-  normalizeApplicationHostOrigin,
-} from '~/utils/application/applicationLaunchDescriptor'
+import { doesApplicationHostOriginMatch } from '@autobyteus/application-sdk-contracts'
+import { normalizeApplicationHostOrigin } from '~/utils/application/applicationLaunchDescriptor'
 
 describe('applicationAssetUrl', () => {
   it('resolves backend-served asset URLs from the bound REST base and appends topology hints', () => {

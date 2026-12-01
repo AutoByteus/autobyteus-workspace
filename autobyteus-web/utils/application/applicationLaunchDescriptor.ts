@@ -7,10 +7,7 @@ import {
   resolveApplicationAssetUrl,
 } from '~/utils/application/applicationAssetUrl'
 
-export {
-  doesApplicationHostOriginMatch,
-  normalizeApplicationHostOrigin,
-} from '@autobyteus/application-sdk-contracts'
+export { normalizeApplicationHostOrigin } from '@autobyteus/application-sdk-contracts'
 
 /** One launch of an application page. The page runs in an opaque origin, so the host knows it by its window. */
 export type ApplicationIframeLaunchDescriptor = {
