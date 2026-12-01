@@ -1,0 +1,42 @@
+# release contents since v1.5.15-beta.4, at 8f293d0440, 2026-12-01T00:58:02Z
+## commits: 225
+## first-parent merges (git log --merges --first-parent v1.5.15-beta.4..HEAD)
+4e56764bba Merge one-model-routing-switch (one Model Routing switch: the Model Router chooses for delegated agents without a usable default and at a usage limit; the separate usage-limit switch is removed) (autobyteus-675)
+f47c335a44 merge(message-sender-677): a delegated task shows as "New task", another node's owner is named, only the person's own messages show "You" and the picture, and stored runs are converted once (autobyteus-677)
+e9363062cb Merge peer-runtime-switch: a run a peer node delegated to this node switches its agent runtime from Settings like a local run; the delegating node's message by run ID makes the switch, its replies still arrive, and the refusal for application- and s
+40d4e0c4e3 Merge small-followups-654: many small fixes and polish: read_file refuses a text file over 2 MiB whole and reads a range as a stream; a same-size rewrite within one second gets a new ETag; a Team still in its turn is waited for, not counted as a fai
+44bc84cd20 Merge application-configuration-vault (application configuration fields and platform secret vault, autobyteus-37)
+5de1f1dc16 Merge claude-monitor-tool (Claude sessions offer Claude's Monitor and TaskStop built-ins: a monitor is a background task of the run, its output lines wake the agent, TaskStop stops it, and both go through the CLI's permission path as Bash does) (aut
+24b80073db merge(test-maintenance-546-round-b): Round B — the test-only restoreAgentRun and agentRunCollaborationMemberProjection GraphQL fields are removed and their callers use product paths or one shared helper; the file-preview probe opens the copy as it
+5ef0fec8a4 merge(test-maintenance-546): Round A — server E2E suites, web probes, fixtures and the iOS icon set follow the current product; no product source changed (autobyteus-546)
+a57e77f03e merge(windows-launcher-ports-680): the Windows launcher's Get-UsedPorts returns its set, so new-container works on Windows (autobyteus-680)
+fb7d6eadd9 merge(person-avatar-674): the person's own picture beside their messages, set in Settings → Profile, per node (autobyteus-674)
+970df995c0 merge(context-file-limit-673): context files have no size limit and no setting; a full disk answers 507 (autobyteus-673)
+
+## all first-parent commits
+8f293d0440 docs(delivery): record one-model-routing-switch finalization and cleanup (autobyteus-675, DR-001)
+4e56764bba Merge one-model-routing-switch (one Model Routing switch: the Model Router chooses for delegated agents without a usable default and at a usage limit; the separate usage-limit switch is rem
+1131b41003 docs(message-sender-677): record the finalization (autobyteus-677)
+f47c335a44 merge(message-sender-677): a delegated task shows as "New task", another node's owner is named, only the person's own messages show "You" and the picture, and stored runs are converted once
+8aae2b78e5 docs(delivery): autobyteus-18 done; DEC-004 (the user accepts the two-node E2E as AC-003's proof) supersedes DEC-003; no release (SR-002, DR-002)
+9bc64adff5 docs(delivery): record peer-runtime-switch finalization on personal, no release; DEC-003 real-node check open (autobyteus-18, DR-001)
+e9363062cb Merge peer-runtime-switch: a run a peer node delegated to this node switches its agent runtime from Settings like a local run; the delegating node's message by run ID makes the switch, its 
+812221a828 docs(delivery): record small-followups-654 finalization on personal, no release (autobyteus-654, DR-001)
+40d4e0c4e3 Merge small-followups-654: many small fixes and polish: read_file refuses a text file over 2 MiB whole and reads a range as a stream; a same-size rewrite within one second gets a new ETag; 
+393eb49593 docs(delivery): record application-configuration-vault finalization (autobyteus-37, DR-001; no release)
+44bc84cd20 Merge application-configuration-vault (application configuration fields and platform secret vault, autobyteus-37)
+918f75425c docs(delivery): record claude-monitor-tool finalization (autobyteus-622, DR-001; no release)
+5de1f1dc16 Merge claude-monitor-tool (Claude sessions offer Claude's Monitor and TaskStop built-ins: a monitor is a background task of the run, its output lines wake the agent, TaskStop stops it, and 
+0c7f18de9d docs(autobyteus-546): fix the Round B report's status line
+c9f013e2d5 docs(autobyteus-546): record the Round B finalization (DR-001)
+24b80073db merge(test-maintenance-546-round-b): Round B — the test-only restoreAgentRun and agentRunCollaborationMemberProjection GraphQL fields are removed and their callers use product paths or on
+445f5f2c9f docs(autobyteus-546): fix the status line markup in the Round A report
+1961deb974 docs(autobyteus-546): record the Round A finalization (DR-002)
+5ef0fec8a4 merge(test-maintenance-546): Round A — server E2E suites, web probes, fixtures and the iOS icon set follow the current product; no product source changed (autobyteus-546)
+56fb340b4a docs(windows-launcher-ports-680): record the finalization (autobyteus-680, DR-001)
+a57e77f03e merge(windows-launcher-ports-680): the Windows launcher's Get-UsedPorts returns its set, so new-container works on Windows (autobyteus-680)
+a6fbab07eb docs(person-avatar-674): record the finalization (autobyteus-674)
+fb7d6eadd9 merge(person-avatar-674): the person's own picture beside their messages, set in Settings → Profile, per node (autobyteus-674)
+0fdf69b620 docs(context-file-limit-673): record the finalization (autobyteus-673)
+970df995c0 merge(context-file-limit-673): context files have no size limit and no setting; a full disk answers 507 (autobyteus-673)
+8625dd2787 docs(release-v1.5.15-beta.4): released and verified (4/4 workflows on attempt 1, 27/27 assets, pre-release, iOS 1.5.15 (366), Docker :beta moved and :latest unchanged at system level 2; Ext
