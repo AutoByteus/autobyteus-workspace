@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-011 | Round E designed (2026-12-02) | SR-010 | REQ-E1…E6, AC-E1…E7 approved within the direction; design E-1…E-6; Medium / Low, direct, after D2 | `requirements-doc.md`, `design-spec.md` |
 | SR-010 | ARCH-REV-001 Fail (AR-001 Requirement Gap; AR-002, AR-003 Design Impact) (2026-12-02) | SR-009 | REQ-D2 re-decided: a web-only label rule resting on the `admitsOwner` invariant; the stored ID, the peer marking and the contract changes withdrawn; Small / Low, direct | `requirements-doc.md`, `design-spec.md` |
 | SR-009 | Round D2 contract proven by a two-node prototype (2026-12-02) | SR-008 | REQ-D2 / AC-D2 approved within the direction; design D2 items 1–6; Large / High, architecture review | `requirements-doc.md`, `design-spec.md`, `evidence/investigation/D2-*` |
 | SR-008 | Implementation's C-3 report: no background read observed; `read()` clears the error at its start (2026-12-01) | SR-007 | REQ-C3 and AC-C3 refined: the error stays until a read succeeds, not until one starts; one store line changes; the original trigger is recorded as not reproduced. Round C stays Small–Medium / Low, direct | `requirements-doc.md`, `design-spec.md` |
@@ -95,3 +96,12 @@
 - **Option (b) rejected:** no supported path exists for a different poster.
 - **Classification:** Small / Low, direct to `/implementation_engineer`.
 - **Design case:** a stored field designed for a case the access rules make impossible (principle: trace the real path, including who can reach it). Recorded in `docs/design-cases.md`, as DESIGN.md directs the Solution Designer.
+
+### SR-011 — Round E designed
+
+- **Items:** FU-A1…A4 (beta.6 FU-008), FU-B1 and FU-C1.
+- **Rule for the load-sensitive cases:** remove the race instead of proving behavior under load. This fits the machine-load rule.
+- **The two product candidates:**
+  - FU-A2 becomes a readable error, with no behavior change;
+  - FU-A4 is traced deterministically first. A retry is allowed only once, and only on proof of non-delivery plus the receiver's dedupe; anything more comes back to me.
+- **Classification:** Medium / Low, direct.

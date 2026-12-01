@@ -106,3 +106,26 @@
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-D2 | D2 | The web specs and the rendered two-node check of design-spec D2 "Tests". 677's label specs for this node's runs stay green. RC-35 (the refusal of a non-delegating node on every route) passes unchanged | Specs; rendered screenshots; RC-35 |
+
+## Requirements: Round E (load-sensitive tests and two product candidates; SR-011, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-E1 | RC-57's oversize check proves that a piece over 8 MiB is refused, without racing its own write against the route's early refusal | FU-A1 |
+| REQ-E2 | A failed AGY Stop whose cause is the process table names that cause in its message: `ps` timed out, exited with a code, or could not start. Today the Stop says only "AGY exact background ownership discovery remains unconfirmed." The 2 s `ps` limit stays unless the named cause shows it is too short | FU-A2 (product) |
+| REQ-E3 | RC-33 does not depend on how long an idle-stopped Team takes to restore under load: it wakes the Team first, as RC-12 now does, or proves the restore's duration and uses a named limit | FU-A3 |
+| REQ-E4 | The first peer request after a peer restarts on the same address is not refused because of a stale connection, **if** that is the cause (traced first). If a retry is the fix, it never delivers a delegation or message twice | FU-A4 (product candidate) |
+| REQ-E5 | The live Claude suites skip, with the reason "missing capability `<secret id>` (test vault `<dir>`)", when the vault lacks the Anthropic key, as TESTING.md § Test vault says; they no longer fail | FU-B1 |
+| REQ-E6 | The stop probe's SGD-06 (b) observes the Stop button from the click on, and asserts the sequence the product defines rather than one sample at 300 ms | FU-C1 |
+
+## Acceptance Criteria: Round E
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-E1 | E1 | RC-57 passes, and the refusal of more than 8 MiB is still asserted (status and code) | Run log |
+| AC-E2 | E2 | A spec where `readProcessTable` times out, exits non-zero or fails to spawn: the Stop's error names each cause | Specs |
+| AC-E3 | E3 | RC-33 passes, and its precondition is asserted | Run log |
+| AC-E4 | E4 | The trace is written down: a reproduction (a peer restarted on the same port, then an immediate request) shows whether a pooled socket is reused. If yes, a fix with a spec, and a proof that a retried request is delivered once (the receiver's dedupe). If no, the cause found, or "not reproduced" with the evidence | Trace notes; specs; run log |
+| AC-E5 | E5 | With a vault without the Anthropic key, the three suites report skips with the reason; with the key, they run; without the gate, they skip | Run logs |
+| AC-E6 | E6 | SGD-06 passes repeatedly at load ≤ 40, and its new check fails when the button's sequence is wrong (a mutated fixture) | Run logs |
+| AC-E7 | all | All runs follow the machine-load rule. No induced load: the load-sensitive cases are fixed by removing the race, not by proving behavior under load | Logs with `vm.loadavg` |

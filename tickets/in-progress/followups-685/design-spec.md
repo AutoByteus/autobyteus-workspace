@@ -285,3 +285,58 @@ Beta's owner's message is unmarked at every step, so it shows "Owner of node <be
   - stored data;
   - the peer access rules;
   - project rule files.
+
+## Round E: load-sensitive tests and two product candidates (SR-011)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Medium**. Four test fixes, one error message, and one trace with a possible fix in the peer client.
+- `architectural_risk`: **Low**. E-4's possible retry is the only behavior change; it is bounded by AC-E4's delivered-once proof and comes back to me if it needs more than a narrowly scoped retry.
+- Route: **direct**. It starts after Round D2 is handed to API/E2E.
+
+### Design
+
+**E-1 (FU-A1).** The route refuses an oversize piece before reading its body and closes while the client is still writing, so the client can see `ECONNRESET` before the 413. Make the case read the refusal without the race:
+- declare the oversize length and send a short body, if the route refuses on the declared length; or
+- use a raw request that reads the response while writing.
+
+Keep the assertion of the refusal (status and code).
+
+**E-2 (FU-A2).** `agy-stream-process.ts` stores the discovery error (`groupDiscoveryFailure`) and throws an `AggregateError` with a fixed message (line 134). Make the Stop's message include the cause from `readProcessTable` (`process-tree.ts:25`):
+- a `spawnSync` timeout ("`ps` did not answer within 2 s");
+- a non-zero exit ("`ps` exited with …");
+- a spawn error.
+
+It is the same error, made readable, with no new branch. The 2 s limit stays: `ps` took 48–237 ms at load 115–233.
+
+**E-3 (FU-A3).** Make RC-33 wake the studio Team's coordinator before its live-answer wait and assert that precondition, as Round A did for RC-12. Do not lengthen the 30 s wait.
+
+**E-4 (FU-A4).**
+1. **Trace first, deterministically, with no load.** In a spec or a small two-process check:
+   - restart a peer on the same port;
+   - send the next peer request immediately;
+   - observe whether the client reuses a pooled keep-alive socket to the old process, and which error it gets.
+2. **If it does:** the fix belongs in the one peer HTTP client (`remote-collaboration/channel/peer-client.ts` or its fetch dispatcher). Retry **once**, only on the error that proves the request did not reach a live server (a socket closed before any response byte).
+   - Show that every retried request is delivered once, through the receiver's existing dedupe (message id or dedupe key), before relying on it.
+   - If any request lacks a dedupe, stop and report: that is a design addition.
+3. **If it does not:** record what the trace found. RC-60 then waits for beta to answer a peer request after RC-52's restart before delegating, and the product candidate is closed as not reproduced.
+
+**E-5 (FU-B1).** The three suites gate on `liveClaudeTestVault() !== ""` (vault given). Gate on the capability instead:
+- the vault holds `provider.anthropic.api-key`;
+- otherwise skip with TESTING.md's reason text, using the shared capability helper if the server tests have one (find it; e.g. what other live suites use).
+
+**E-6 (FU-C1).** `stop-generation-probe.mjs:358` samples the Stop button once, 300 ms after the click. Observe it from the click on: record its state transitions until the case's own end condition, then assert the product's sequence (pending → stopped, or the reconnect variant). Prove it with a mutated fixture.
+
+### Change Scope
+
+- **Changed:**
+  - `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (E-1, E-3, E-4's test side);
+  - `src/agent-execution/backends/antigravity/stream/agy-stream-process.ts` and possibly `src/utils/process-tree.ts` (E-2);
+  - possibly `src/remote-collaboration/channel/peer-client.ts` (E-4);
+  - the three live Claude suites or `tests/helpers/live-claude-home.ts` (E-5);
+  - `autobyteus-web/tests/e2e/stop-generation-probe.mjs` (E-6);
+  - specs.
+- **Not changed:**
+  - project rule files;
+  - stored data;
+  - the 2 s `ps` limit (unless E-2's named cause later shows otherwise; that would be a new item).
