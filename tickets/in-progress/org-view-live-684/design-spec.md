@@ -11,15 +11,15 @@ None. No stored record or exchanged shape changes: the server's frames, the web'
 
 ## Current State and Cause
 
-See investigation-notes §3. `stores/agentOrgContextsStore.ts:50`: the pending-send registry `submissions` is a plain `Map`. `accessFor` (:297-305) derives the member's access from it, and `activeContextStore.activeWorkspaceTarget` (:51) is a computed over that. A pending send's end is invisible to Vue.
+See investigation-notes §3. `stores/agentOrgContextsStore.ts:50`: the pending-send registry `submissions` is a plain `Map`. `accessFor` (:297-306; the check at :300) derives the member's access from it, and `activeContextStore.activeWorkspaceTarget` (:51) is a computed over that. A pending send's end is invisible to Vue.
 
 ## Design
 
 - **The change:** in `stores/agentOrgContextsStore.ts`, make the pending-send registry tracked: `const submissions = shallowReactive(new Map<string, LocalUserSubmissionHandle>())`. Vue tracks `has`, `set`, `delete` and `keys` on a reactive Map, so `accessFor` re-runs when a send starts and ends.
-- **Every use stays as it is:** `submissions.has/set/delete/keys` at :50, :303, :312, :325, :352, the `releaseContext` check :129. The handles inside are not made deep-reactive (`shallowReactive`), so the submission handles and their contexts are unchanged.
+- **Every use stays as it is:** `submissions` is declared at :50 and used at :62, :73 (context hydration), :129 (`releaseContext`), :300 (`accessFor`), :313 and :321 (`submit`), :351 (its `finally`) and :461 (the stop check). The handles inside are not made deep-reactive (`shallowReactive`), so the submission handles and their contexts are unchanged. Import `shallowReactive` from `vue` (the store already uses `ref`).
 - **Root cause:** a missing invariant ("a derived access re-computes when any of its inputs changes"). The owner is right; one input was untracked.
 - **Left alone:**
-  - `services` (a Map of stream services). Their readiness changes come with a tracked context publish (snapshot) or are re-checked by `submit` itself, which refuses a stale target ("not ready or is stale", :312).
+  - `services` (a Map of stream services). Their readiness changes come with a tracked context publish (snapshot) or are re-checked by `submit` itself, which refuses a stale target ("not ready or is stale", :312-314).
   - `deferredReleases` (no reader in a computed).
 
 ## Tests
