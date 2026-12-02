@@ -113,3 +113,4 @@
 - Intended behavior changed: No. Approval impact: none.
 - Classification: unchanged, Medium / High.
 - Downstream: re-review of AR-B01 and the touched sections.
+- Review result (recorded 2026-12-01): ARCH-REV-003 `Pass` (`design-review-report.md`); classification confirmed Medium / High. The reviewer routed the package to `/implementation_engineer` with N-B3 (route AppConfig's console.info to stderr; the design spec's Ownership Map already states it). No design change.
