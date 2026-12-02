@@ -149,6 +149,8 @@ export const runLiveReconnectCases = async (probe) => {
       return socket;
     };
     const teamClient = await nodeClient(`agent-team/${team.teamRunId}`);
+    // The lead's conversation is on its own stream (autobyteus-688 C-6); commands to it go on the Team stream.
+    await nodeClient(`agent/${leadRun}?root_kind=agent_team&root_run_id=${encodeURIComponent(team.teamRunId)}`);
     const agentClient = await nodeClient(`agent/${agentRun}`);
     const orgClient = await nodeClient(`agent-org/${orgRun}`);
     const sendTo = {
