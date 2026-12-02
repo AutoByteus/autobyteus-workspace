@@ -255,3 +255,56 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default, and Round D2 corrects labels on a peer's run; no `release-notes.md` was written.
+
+---
+
+# Handoff Summary — Round E
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round E (E-1 to E-9)**: the load-sensitive tests of FU-A1, A3, B1 and C1 fixed by removing their races, and two product changes (FU-A2, FU-A4). Round E2 (autobyteus-661's follow-ups; its design SR-013 and SR-015, the implementer's code in the shared worktree) is later; the ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-02`
+- Classification: `task_size: Medium`, `architectural_risk: Low`; route: direct (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-E1` `Pass`, confidence 94 %.
+- Current Status: `Round E verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round E is the ticket branch up to `c4fbff6be3` (code `71851cea6e`, `960a28f887`, `3890401ff3`, `c4fbff6be3`, the designs SR-011, SR-012 and SR-014, and the implementer's own merge of `origin/personal` `fb5ee68322`, `98530a1f99`) plus API/E2E's report commit `1ea93b1ac6` (applied to the delivery branch as `7e94075b4f`). **Round E2's code and tests (`c66b5f09a2`, `a6ce3141e1`, `1d7b13c589`) and its SR-015 design note (`d489ec733c`) are not in this delivery**; E2's first design commit `8bd90ed4d4` (ticket documents only) sits before the implementer's merge and is part of the history.
+- Delivery rounds: `DR-006` (Round E) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (server code and tests, the live Claude suites' helper, the stop probe's fixture and judge; no web component, contract, GraphQL, build-input or stored-data change):
+  - **E-2 and E-7, a failed AGY Stop names its cause** (REQ-E2, REQ-E7; FU-A2): `readProcessTable` throws a readable error ("ps did not answer within 2 s", "ps exited with <code>", "ps could not start (<code>)", the original as `cause`), the Stop's error message ends with it, and the Stop's group discovery reads the process table once more on a timeout (not on an exit or a spawn error), with the same 2 s limit.
+  - **E-9, direct peer requests without keep-alive** (REQ-E4 as revised by SR-014; FU-A4): API/E2E reproduced the first request after a same-port peer restart failing (`fetch failed [ECONNRESET]`, 3 of 18 and then 11 of 24 worst-case trials) because Node's pooled `fetch` socket goes stale when the client's event loop is busy across the restart. `PeerConnector` now gives every direct target a dispatcher without keep-alive (`new Agent({ pipelining: 0 })`): the built connector failed **0 of 24**. No retry, because not every peer request is deduplicated by its receiver.
+  - **E-1** RC-57's oversize piece goes as a raw request that declares its length, writes 64 KiB and reads the answer, so no write races the early refusal; it asserts `413` and `FST_ERR_CTP_BODY_TOO_LARGE`. **E-3** RC-33 wakes the coordinator first and asserts its precondition. **E-8** the RC file's capturing proxy forwards without a pooled agent.
+  - **E-5 the live Claude suites skip with the missing capability** ("missing capability provider.anthropic.api-key (test vault <dir>)") when the vault lacks the key; the gate is `RUN_CLAUDE_E2E=1` alone (FU-B1).
+  - **E-6 the stop probe judges the Stop sequence** from the button's recorded states (`lostStopSequence`), not one read at 300 ms (FU-C1).
+- Docs synced (`docs-sync-report.md`): delivery updated `antigravity_cli_runtime.md` (the Stop's read and its named cause) and `remote_collaboration.md` (a direct request opens its own connection); no project rule file was changed (PM rule), and one `TESTING.md` statement is a proposal.
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round E acceptance criterion (AC-E1 to AC-E10) is proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk.
+- Final confidence 94 % (API/E2E's; the target is 95 %, see "Not tested" for what lowers it).
+- What I opened myself, and what it showed:
+  - AC-E2/E8 (`API-F01-ps-cause/`): `process-tree.test.ts` and `agy-stream-process.test.ts` `33 passed`; with the two product files at `b35ca9c69b` `10 failed`, named: the three causes (timeout, exit, spawn error), a first timeout then an answer (the Stop succeeds), two timeouts (the Stop fails with the named cause), an exit and a spawn error not retried;
+  - AC-E4/E9/E10 (`API-F03`, `API-F07`): I counted the E-9 trace's rows myself (`trace-e9.txt`): with the client's event loop blocked across the restart, global `fetch` failed 11 of 24 trials (5 graceful, 6 kill), the pooled `http` client 24 of 24, the built `PeerConnector` **0 of 24**, and nothing failed unblocked; the connector's spec `7 passed`, `4 failed` with the product at `c4fbff6be3^`;
+  - AC-E1/E3/E9/E10 (`API-F02-rc-file/`): the whole `remote-delegation-two-server` file at `c4fbff6be3` `61 passed (61)` in 829 s, peer WebSockets included; RC-57 asserts `413` and the code, RC-33's receipt has `coordinatorLiveAtStart: true`, RC-60 answered after the restart at its first attempt (`["200 beta"]`);
+  - AC-E5 (`API-F04-live-claude/`): with a no-key vault `21 skipped` naming the capability; with no vault and with the real vault but no gate 21 skipped; with the real vault and the gate `22 passed`, before and after the merge; no `~/.claude/projects` folder for the suites' workspaces;
+  - AC-E6 (`API-F05-stop-probe/`): the spec `12 passed`; the desktop stop probe `8/8` in four runs, each (b) sequence right (Stopping 40–52 ms, drop 55–74 ms, offered 755–1104 ms); the judge rejects all 24 hand-mutated recordings and accepts Round C's falsely failed one (Stop offered at 263 ms);
+  - BASE-E1 (below).
+- Delivery's own checks on the Round E delivery tree (`evidence/delivery/`, `DEL-F01` to `DEL-F03`), with `uptime` looked at first and no wait loops (the PM's rule as corrected): both typechecks at baseline (969 in 298, 85 in 35, production 0), the targeted server run (the process-table and AGY Stop units, the remote-collaboration unit folder, the architecture tests: 48 files / 359 tests passed) and the stop probe's spec (12 passed). No new base content came in (`origin/personal` `fb5ee68322` was already merged and validated), so nothing else needed a rerun: API/E2E's runs are on the code of this tree (`c4fbff6be3`); delivery did not repeat the 14-minute RC file, the whole server unit suite or the live Claude runs.
+- **BASE-E1, a base failure, not Round E.** The whole server unit suite at `c4fbff6be3` is 9522 passed, 1 failed: `app-data-migration-registry-order.test.ts:57`, whose made-up later date `20261130_a` now dates before beta.7's released `20261201_peers_to_node_keys`. It fails identically on `origin/personal` `fb5ee68322`. The Solution Designer decided to fix it in Round E2 (SR-015, AC-E2-6); it stays failing on `personal` until E2 lands.
+- Not tested here: RC-33's wake-from-idle path (the coordinator was already live at the case's start in both runs; the premise is asserted either way); the live Claude suites' fake-key control (Round B proved the key comes from the vault); the stop probe's third run started at load 67 (from other sessions; the AC asks for load 40 or less, which the other runs met; all four passed); the probes and RC file on delivery's own build.
+
+## Residual Risks For The User
+
+- The AGY Stop may now take up to 2 s longer to fail when the process table stalls (a second read with the same 2 s limit), and succeeds where it used to fail. A direct peer request opens a new connection each time (peer traffic is low-rate and the WebSockets are long-lived). Reverting the merge restores both.
+- Until Round E2 lands, `personal` has one failing server unit test (BASE-E1), which Round E did not cause.
+
+## Follow-ups
+
+`follow-ups.md` lists, for the Solution Designer to send (none sent yet): FU-D2-1 and the ones Round E resolves.
+- Round E **resolves** FU-A1, FU-A2, FU-A3, FU-A4, FU-B1 and FU-C1.
+- **FU-E1 (test, not urgent, API/E2E's OBS-E1):** `AUTOBYTEUS_LIVE_STRICT=1` has no effect in the server's integration live suites (the test setup's environment allowlist strips it), so TESTING.md's strict rule does not hold there, and the comment in `live-claude-home.ts` ("`AUTOBYTEUS_LIVE_STRICT=1` fails it instead") is inaccurate. This is Round E's helper, so the comment should be corrected with Round E2 or the follow-up.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default. Round E makes two things a user could notice (a failed AGY Stop says why; the first request to a restarted peer is no longer refused); if the ticket's last round wants release notes, they cover Rounds B to E together. None were written for Round E.

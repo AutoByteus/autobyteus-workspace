@@ -141,3 +141,31 @@ Not run, with the reason:
 - the server suites and RC-35 (no server code changed in D2; API/E2E ran the whole RC file, 62 of 62);
 - the fresh-start build and the demo build (no build input and no GraphQL document among D2's files);
 - Round E.
+
+---
+
+# Delivery evidence — Round E, round DR-006
+
+Checks the Delivery Engineer ran for Round E on the delivery branch: the ticket branch up to `c4fbff6be3` (E-1 to E-9, with the implementer's own merge of `origin/personal` `fb5ee68322`, `98530a1f99`) and API/E2E's report commit applied as `7e94075b4f` (the ticket branch's `1ea93b1ac6`), in a **separate delivery worktree** (`followups-685-delivery-e`). Round E2's code and tests (`c66b5f09a2`, `a6ce3141e1`, `1d7b13c589`) and its SR-015 note are **not** part of this delivery. No new base content came in (`origin/personal` was `fb5ee68322`, already contained). macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round E evidence is in `../api-e2e/` (`API-F01` to `API-F07`), the implementation's in `../implementation/` (`IMP-E-01`, `IMP-E2-01`, `IMP-E4-trace`, `IMP-E5-*`, `IMP-E6-*`, `IMP-E7-01`, `IMP-E78-02`, `IMP-E9-01`).
+
+Under the PM's machine-load rule as corrected (one heavy run at a time, `--maxWorkers=2`, `uptime` looked at first, no wait loops) every run started at a 1-minute load of 17 to 42; each log records its start load.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-F01-typechecks.log` | install and both typechecks (after a merge: the implementer's) | `pnpm install --frozen-lockfile --offline`; both `typecheck` | at baseline (`969 in 298`, `85 in 35`, production 0) |
+| `DEL-F02-server-targeted.log` | the process-table and AGY Stop units, the remote-collaboration unit folder (the peer connector) and the architecture tests | `vitest run tests/unit/utils/process-tree.test.ts tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts tests/unit/remote-collaboration tests/architecture --maxWorkers=2` | `Test Files 48 passed (48)`, `Tests 359 passed (359)` |
+| `DEL-F03-stop-spec.log` | the stop probe's wire-log and sequence-judge spec | `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/stop-generation-wire.spec.ts --maxWorkers=2` | `Tests 12 passed (12)` |
+
+What delivery opened itself (not only the report's summary):
+
+- **The process-table cause** (`../api-e2e/API-F01-ps-cause/`): `e27-green.txt` `33 passed`; `e27-red.txt` (the two product files at `b35ca9c69b`) `10 failed`, named: the three causes (timeout, non-zero exit, cannot start), a first timeout then an answer, two timeouts, an exit and a spawn error not retried, a timeout told apart from the others, and the named timeout and spawn error.
+- **The E-9 trace, counted by delivery** (`../api-e2e/API-F07-e9-connector/trace-e9.txt`): with the client's event loop blocked across the restart (`graceful` and `kill`, 12 trials each) the global `fetch` failed 5 and 6 (11 of 24), the pooled `http` client 12 and 12 (24 of 24), the built `PeerConnector` 0 and 0; unblocked, nothing failed. The connector's spec: `e9-green.txt` `7 passed`, `e9-red.txt` `4 failed` with `peer-connector.ts` and `peer-run-observation-client.ts` at `c4fbff6be3^`.
+- **The RC file** (`../api-e2e/API-F02-rc-file/`): `Tests 61 passed (61)` in 829 s, RC-57 ✓, RC-33 ✓ (`coordinatorLiveAtStart: true`), RC-60 ✓ (`answeredAfterRestart: ["200 beta"]`).
+- **The live Claude suites and the stop probe** (`../api-e2e/API-F04-live-claude/`, `API-F05-stop-probe/`): the skips naming the capability, the 22 passes with the key, the stop probe 8/8 in four runs; the judge's mutated recordings.
+- **The product diff**: `git diff origin/personal c4fbff6be3 -- autobyteus-server-ts/src` (four files: `agy-stream-process.ts`, `process-tree.ts`, `peer-connector.ts`, `peer-run-observation-client.ts`), read against the requirements.
+
+Not run, with the reason:
+
+- the whole `remote-delegation-two-server` file, the whole server unit suite, the live Claude suites and the desktop stop probe: API/E2E ran them on this code, and no new base content came in;
+- the fresh-start build: no build input among Round E's 15 non-ticket files;
+- Round E2.

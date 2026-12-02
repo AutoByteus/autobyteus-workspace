@@ -260,3 +260,59 @@
 - Result: `Pass`
 - Next delivery action: the Round D2 sections of the handoff summary, the release/deployment report and the revision record, then finalization.
 - Notes: Round E's delivery appends `DR-006`.
+
+---
+
+# Docs Sync Report — Round E
+
+## Scope
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This section covers **Round E** (E-1 to E-9): load-sensitive tests without their races, and two product changes found by the follow-ups of Round A and B (a named process-table cause for the AGY Stop, and direct peer requests without keep-alive). Round E2 (the implementer's work from autobyteus-661's follow-ups, with its own design SR-013 and SR-015) is a later round and its code is **not** in this delivery.
+- Trigger: API/E2E's handoff, `API-REV-E1` `Pass` (94 %), Round E, direct route (`task_size` Medium, `architectural_risk` `Low`; the review documents are `N/A — not applicable`). Implementation `IR-E1` (`71851cea6e`), E-7/E-8 (`960a28f887`, SR-012), E-9 (`c4fbff6be3`, SR-014), API/E2E's commit `1ea93b1ac6`.
+- Bootstrap base reference: `origin/personal` `fb362a7e57` at the start of Round E (my Round D2 record).
+- Integrated base reference used for docs sync: `origin/personal` `fb5ee68322` (autobyteus-661, 688 and later; beta.7 and autobyteus-39), which the implementer had already merged into the ticket branch (`98530a1f99`) and API/E2E validated after; nothing newer had arrived at delivery.
+- Post-integration verification reference: `evidence/delivery/` (`DEL-F01` to `DEL-F03`).
+
+## Why Docs Were Updated
+
+- Summary: Round E changes two behaviors that long-lived docs describe. `antigravity_cli_runtime.md` said the AGY Stop "lists the process table once", and did not say how a failed discovery reads; the Stop now reads once more on a timeout and its error names the cause. `remote_collaboration.md` describes how the `PeerClient` reaches a peer through the `PeerConnector` and did not say that a direct request opens its own connection. Delivery updated both. The strict-mode statement in `TESTING.md` is a project rule file and is recorded as a proposal.
+- Why this should live in long-lived project docs: a later change to the AGY Stop's process-table read must keep the retry-on-timeout rule and the named cause, and a later change to the peer connector must keep direct peer requests off pooled keep-alive sockets (a pooled socket to a peer restarted at the same address fails the next request), or find another way to avoid the stale socket.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-server-ts/docs/modules/antigravity_cli_runtime.md` (§ Stopping AGY also stops its background commands, step 1) | It describes the Stop's process-table read ("lists the process table once … 2 s timeout") | `Updated` | A read that timed out is read once more with the same limit (E-7); an exit or a spawn error is not retried; when the discovery still fails the Stop's error names the cause ("AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s", or `ps exited with <code>`, `ps could not start (<code>)`; E-2). Checked against `process-tree.ts` (`readProcessTable`, `processTableTimedOut`) and `agy-stream-process.ts` (`readProcessTableOnceMoreOnTimeout`, `causeOf`) |
+| `autobyteus-server-ts/docs/modules/remote_collaboration.md` (the `PeerClient` item) | It says the `PeerClient` reaches the peer "through `PeerConnector` (directly at `address`, or … only through the network relay)" | `Updated` | Added: a direct request opens its own connection (a dispatcher without keep-alive: `new Agent({ pipelining: 0 })` in `PeerConnector`), so none reuses a socket to a peer that restarted at the same address; a relayed request keeps the relay's dispatcher (E-9, FU-A4) |
+| `autobyteus-server-ts/docs/modules/agent_execution.md` (the shutdown process-tree sweep), `autobyteus-web/docs/electron_packaging.md` (the 2 s process-table read) | They mention the same process-table helper | `No change` | The shutdown sweep and its 2 s limit are unchanged by Round E; only the AGY Stop reads once more on a timeout |
+| `TESTING.md` (§ Test vault, line 428: "`AUTOBYTEUS_LIVE_STRICT=1` turns them into failures") | E-5 makes the live Claude suites skip with a named capability; API/E2E's OBS-E1 found the strict switch has no effect in the server's integration live tests | `No change` (PM rule: not changed without the founder, the ticket is not about it). **Proposal below** | `tests/setup/test-environment-isolation.ts` deletes every variable outside its allowlist in `tests/integration`, and `AUTOBYTEUS_LIVE_STRICT` is not on it, so the sentence does not hold for those suites |
+| `DESIGN.md`, `RELEASE.md`, `AGENTS.md` (project rule files) | The skill's list of project documents | `No change` | Round E changes none of them |
+| `docs/design-cases.md` | Delivery checks it for a design miss found during the round | `No change` | None for delivery to add; the Solution Designer's SR-014 (a "no product change" design reversed by API/E2E's reproduction) is theirs to record if they judge it a lesson |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| `autobyteus-server-ts/docs/modules/antigravity_cli_runtime.md` | Behavior | The Stop's process-table read repeats once on a timeout; a failed discovery's error names the cause | E-2, E-7 (FU-A2) |
+| `autobyteus-server-ts/docs/modules/remote_collaboration.md` | Behavior | A direct peer request opens its own connection; a relayed one keeps the relay's dispatcher | E-9 (FU-A4) |
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| A stale pooled socket after a peer restarts | Node's pooled `fetch` socket can go stale when the client's event loop is busy across the peer's restart (reproduced: global `fetch` failed 11 of 24 worst-case trials, the pooled `http` client 24 of 24, a no-keep-alive dispatcher 0 of 24). A retry was rejected because not every peer request is deduplicated by its receiver (pieces, owner commands) | `evidence/implementation/IMP-E4-trace/`, `evidence/api-e2e/API-F03-peer-restart-trace/`, `API-F07-e9-connector/`, SR-014 | `remote_collaboration.md` (updated) and the comment on `PeerConnector.direct` |
+| What a Stop's failure should say | The failure of the AGY Stop's group discovery is the process table's: timed out, exited, or could not start | `evidence/implementation/IMP-E2-01-red-green.log`, `IMP-E7-01-red-green.log`, `evidence/api-e2e/API-F01-ps-cause/` | `antigravity_cli_runtime.md` (updated) |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| Direct peer requests on `fetch`'s default pooled dispatcher (`dispatcher: null`) | A `PeerConnector` dispatcher without keep-alive (`PeerTarget` `direct` now carries it) | `remote_collaboration.md` |
+| The Stop's generic "AGY exact background ownership discovery remains unconfirmed." | The same message followed by the process table's cause | `antigravity_cli_runtime.md` |
+| The live Claude suites' gate on `RUN_CLAUDE_E2E=1` and a vault being given | `RUN_CLAUDE_E2E=1` alone, with a per-test capability check that skips with the missing secret id | the helper (`live-claude-home.ts`); `TESTING.md` § Test vault already says it |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: the Round E sections of the handoff summary, the release/deployment report and the revision record, then finalization.
+- Notes: Round E2's delivery appends `DR-007`.

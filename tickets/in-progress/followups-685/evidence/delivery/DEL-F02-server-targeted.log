@@ -1,0 +1,8 @@
+# DEL-F02: the targeted server run: the process-table cause and the AGY Stop, the remote-collaboration unit folder (the peer connector), and the architecture tests, --maxWorkers=2
+
+### server-targeted: pnpm -C autobyteus-server-ts exec vitest run tests/unit/utils/process-tree.test.ts tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts tests/unit/remote-collaboration tests/architecture --maxWorkers=2 --no-watch
+load at start: 6:28  up 12:52, 10 users, load averages: 26.92 31.41 30.56
+ Test Files  48 passed (48)
+      Tests  359 passed (359)
+   Duration  63.89s (transform 7.30s, setup 1.28s, import 24.99s, tests 32.11s, environment 3ms)
+exit 0
