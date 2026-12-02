@@ -148,6 +148,8 @@
 
 | REQ-E2-5 | `tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts` "AC-009 …" builds its synthetic later entries **relative to the newest released date** (computed from `RELEASED`), not hard-coded dates. Today it fails on `origin/personal` since v1.5.15-beta.7 released `20261201_peers_to_node_keys`. The rule it tests is unchanged (SR-015) | API/E2E, Round E validation |
 
+| REQ-E2-6 | `AUTOBYTEUS_LIVE_STRICT=1` takes effect in the server's live suites: the test setup's allowlist (`tests/setup/test-environment-isolation.ts`) lets it through, so a missing capability fails instead of skipping, as TESTING.md § Test vault already says. The comment on `requireLiveClaudeKey` (`tests/helpers/live-claude-home.ts`) states the real behavior (SR-016) | FU-E1 (Round E delivery) |
+
 ## Acceptance Criteria: Round E2
 
 | AC | REQ | Expected | Verification |
@@ -157,4 +159,5 @@
 | AC-E2-3 | E2-3 | The probe passes with the order-dependent selection that failed (`m4-05-phone.log`'s set) and with each case alone | Probe logs |
 | AC-E2-4 | E2-4 | The paragraph and the clarification are present; each fact cites its code or source | Diff; citations |
 | AC-E2-6 | E2-5 | The test passes on the merged branch; it would still pass after a further released entry (a spec case or a reasoned check); the order rule's assertions are unchanged | Run log; code |
+| AC-E2-7 | E2-6 | With `AUTOBYTEUS_LIVE_STRICT=1` and a vault without the key, a live Claude suite fails, naming the capability; without the variable it skips; a spec of the allowlist entry | Run logs; spec |
 | AC-E2-5 | all | No product code. No project rule file. Runs follow the current load rule (no wait loops) | Diff; logs |

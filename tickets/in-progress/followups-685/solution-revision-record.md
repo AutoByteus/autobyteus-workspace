@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-016 | Round E delivery's FU-E1 (2026-12-02) | SR-015 | REQ-E2-6 / AC-E2-7 in Round E2: the test setup lets `AUTOBYTEUS_LIVE_STRICT` through; the helper comment corrected | `requirements-doc.md`, `design-spec.md` |
 | SR-015 | API/E2E: a base unit test fails since beta.7 (2026-12-02) | SR-014 | REQ-E2-5 / AC-E2-6 in Round E2: the registry-order test derives its synthetic dates from the newest released entry | `requirements-doc.md`, `design-spec.md` |
 | SR-014 | API/E2E reproduces FU-A4 (API-F03) (2026-12-02) | SR-013 | REQ-E4's outcome: direct peer requests without keep-alive, owned by `PeerConnector`; AC-E10. E-4's branch 3 withdrawn. Round E stays Medium / Low | `requirements-doc.md`, `design-spec.md` |
 | SR-013 | The PM adds 661 FU-04, FU-11, FU-15 and the Private Network docs item (2026-12-01/02) | SR-012 | Round E2 (REQ-E2-1…4, AC-E2-1…5) approved within the direction; Small / Low, direct, after Round E | `requirements-doc.md`, `design-spec.md` |
@@ -136,3 +137,8 @@
 - `app-data-migration-registry-order.test.ts:57` hard-codes "later" dates. v1.5.15-beta.7 released `20261201_peers_to_node_keys`, so `20261130_a` now dates before the newest released entry and the case fails on `origin/personal` itself.
 - **Decision:** fix it here, in Round E2. It needs E2's base merge, it is test code only, and the one-ticket rule applies. Dates are derived from `RELEASED`, so the next release does not break it again.
 - Round E is reported with this as a named base failure, fixed by E2.
+
+### SR-016 — Strict live mode reaches the server's live suites
+
+- FU-E1: the server test setup strips `AUTOBYTEUS_LIVE_STRICT`, so TESTING.md's "turns them into failures" did not hold there, and Round E's helper comment claimed it did.
+- **Decision:** make the code match the existing rule (allow the variable through and fix the comment) instead of proposing a rule change. It is test infrastructure only, and in Round E2.
