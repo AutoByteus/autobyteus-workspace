@@ -675,6 +675,9 @@ try {
           released = true;
           const recovery = await waitForTeamStreamReplacement(gap, { wire, until, consoleLines, timeoutMs: 60_000 });
           await until('the notice gone', async () => (await exhausted()) === 0, 10_000).catch(() => undefined);
+          // C-6: the member's conversation is its own stream's; the recovery rebuilt the view, and the member's stream reopens
+          // on the rebuilt context, so the other window's message shows at that stream's first snapshot (CRR-013).
+          await until('the other window\'s message in the member\'s view', async () => (await view(marker)).count >= 1, 30_000).catch(() => undefined);
           const after = await view(marker);
           const details = { refusedReads: reads.refused(), failuresAtNotice, noticeAfterGapMs, shownStatus, sendable, noticeAfterMs,
             during: { status: during.status, notice: during.notice, draft: during.draft, count: during.count },

@@ -108,6 +108,7 @@ import { registerRunExpandMotionLiveCases } from './run-expand-motion-live-cases
 import { registerStoredModelNotOfferedCases } from './stored-model-not-offered-cases.mjs'
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts'
 import { spawn } from 'node:child_process'
+import { appendFileSync } from 'node:fs'
 import { createWriteStream, existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import net from 'node:net'
@@ -1797,6 +1798,28 @@ try {
   }
   page.setDefaultTimeout(30000)
   const browserErrors = []; page.on('pageerror', (e) => browserErrors.push(e.message)); evidence.browserErrors = browserErrors
+  // Every page's console with its time (as send-delivery-probe does): which path ended a send shows only there (CRR-013).
+  const consolePath = path.join(outDir, 'console.log')
+  const consoleLine = (line) => { try { appendFileSync(consolePath, `${new Date().toISOString()} ${line}\n`) } catch { /* evidence only */ } }
+  let pageNo = 0
+  const recordConsole = (p) => {
+    const label = `page${++pageNo}`
+    p.on('console', (m) => consoleLine(`${label} ${m.type()} ${m.text().replace(/\s+/g, ' ').slice(0, 2000)}`))
+    p.on('pageerror', (e) => consoleLine(`${label} pageerror ${e.message}`))
+    // The Org root stream's life: opens, closes, sends and the node's answers (which path rejected a send, CRR-013).
+    p.on('websocket', (ws) => {
+      const url = new URL(ws.url()); if (!url.pathname.startsWith('/ws/agent-org/')) return
+      const name = `${label} ws ${url.pathname}`
+      consoleLine(`${name} open`)
+      ws.on('close', () => consoleLine(`${name} close`))
+      ws.on('socketerror', (e) => consoleLine(`${name} socketerror ${e}`))
+      const brief = (raw) => { try { const m = JSON.parse(String(raw)); return ['SEND_MESSAGE', 'AGENT_COMMAND_ACK', 'ERROR', 'ROOT_EXECUTION_VIEW_SNAPSHOT', 'CONNECTED'].includes(m.type)
+        ? `${m.type} ${JSON.stringify(m.payload ?? {}).slice(0, 300)}` : null } catch { return null } }
+      ws.on('framesent', (f) => { const b = brief(f.payload); if (b) consoleLine(`${name} up ${b}`) })
+      ws.on('framereceived', (f) => { const b = brief(f.payload); if (b) consoleLine(`${name} down ${b}`) })
+    })
+  }
+  recordConsole(page); context?.on('page', recordConsole)
   // Warm only Nuxt; desktop uses the built production renderer.
   if (!desktop) for (const route of ['/chat', '/agents', '/agent-teams', '/agent-orgs', '/workspace']) {
     await page.goto(`${frontUrl}${route}`, { waitUntil: 'domcontentloaded' }).catch(() => {}); await delay(4000)
@@ -1807,6 +1830,7 @@ try {
   }) : cases
   for (const c of selectedCases) {
     await checkpoint(c.id, 'Started', `${desktop ? 'desktop' : 'browser'}; ${outDir}`)
+    consoleLine(`=== ${c.id} start`)
     const started = Date.now()
     const errorsBefore = browserErrors.length
     try {
@@ -1820,6 +1844,7 @@ try {
       evidence.cases[c.id] = { title: c.title, result: 'Fail', ms: Date.now() - started, error: error.message, details: error.details ?? null }
     }
     const outcome = evidence.cases[c.id]
+    consoleLine(`=== ${c.id} ${outcome.result}${outcome.error ? `: ${outcome.error}` : ''}`)
     console.log(`${c.id} ${outcome.result} ${c.title}${outcome.error ? ` — ${outcome.error}` : ''}`)
     await fs.writeFile(path.join(outDir, 'delegated-launch-defaults-evidence.json'), JSON.stringify(evidence, null, 2))
     await checkpoint(c.id, 'Completed', `${outcome.result}; ${outcome.error ?? 'assertions passed'}; ${path.join(outDir, 'delegated-launch-defaults-evidence.json')}`)
