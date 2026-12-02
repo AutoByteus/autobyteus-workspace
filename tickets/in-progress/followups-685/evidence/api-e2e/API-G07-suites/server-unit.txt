@@ -1,0 +1,6 @@
+at 770cc00f6f
+start 06:44:49 { 10.11 19.84 25.48 }
+end 07:03:32 exit 0
+ Test Files  1143 passed | 5 skipped (1148)
+      Tests  9530 passed | 9 skipped (9539)
+   Duration  1121.35s (transform 33.39s, setup 35.67s, import 575.14s, tests 378.67s, environment 1.21s)

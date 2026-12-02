@@ -1,0 +1,4 @@
+env -i PATH=<node dir>:/usr/bin:/bin (lsof only at /usr/sbin, not on PATH)
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 331ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

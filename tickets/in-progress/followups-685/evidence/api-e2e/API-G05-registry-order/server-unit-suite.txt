@@ -1,0 +1,6 @@
+whole server unit suite at 1d7b13c589
+start 06:27:35 { 39.61 33.86 31.31 }
+end 06:43:12 exit 0
+ Test Files  1142 passed | 5 skipped (1147)
+      Tests  9529 passed | 9 skipped (9538)
+   Duration  935.60s (transform 28.55s, setup 28.43s, import 443.79s, tests 354.01s, environment 814ms)
