@@ -32,6 +32,8 @@ design-spec.md **Part B**:
 
 ## Constraints
 
+- **Merge note for delivery (the PM, from autobyteus-701's Solution Designer, 2026-12-02).** API/E2E's branch `codex/conversation-order-688-api-e2e` edits `autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts` (reads only; it still delegates to `/worker`). autobyteus-701 reworks that gate and `claude-delegated-background-task` on `origin/personal`. Whichever lands second resolves this test-only conflict by **taking 701's version of both gates**. Do not rework that gate in 688.
+
 - **Working rules for every role (the founder's word, via the PM, 2026-12-02):**
   - The ticket worktree belongs to implementation alone. Validation and delivery work in their own detached worktree of the exact commit they name, with their own builds and temp data.
   - Each round runs on one committed tree. There are no interim reports.
