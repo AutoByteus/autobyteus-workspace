@@ -49,7 +49,7 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Core library tests | `autobyteus-ts` runtime, tools, LLM layer (credential-free; live provider tests stay skipped without their gate) | `pnpm -C autobyteus-ts test`; one folder: `pnpm -C autobyteus-ts exec vitest run tests/unit` |
 | Core library MCP integration | The MCP client against the repository's tiny real MCP servers (Python via `uv`, else Node), stdio and HTTP; an opt-in check against a real `uv` server folder | `env -i PATH="$PATH" HOME=<temp> TMPDIR="$TMPDIR" pnpm -C autobyteus-ts exec vitest run tests/integration/tools/mcp`; the opt-in gate is in the file header |
 | Other packages | SDKs, contracts, message gateway | `pnpm -C <package> test` |
-| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed with npm and pnpm into empty folders (a starter created, packed and validated with `--target package`). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 12](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed` |
+| Application SDK and devkit | The four `@autobyteus/application-*` packages and the standalone devkit: their tests, the release checks, and the packed packages installed into empty folders with npm and with pnpm 10 (the repository's), 11 and the latest (the last two through corepack; `--installed-pnpm-only` skips them when corepack or the network is missing) (a starter created, packed and validated with `--target package`; its `.gitignore` and `pnpm-workspace.yaml` checked). The devkit needs no built server; its pseudo-terminal tests need POSIX with `python3` and `bash`. Engine commands (`validate`, `dev`, `start`) are proven against an extracted released AutoByteus ([Rule 12](#rules)) | `pnpm -C autobyteus-application-devkit test` (builds first; the other three: `pnpm -C <package> test`), `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed` |
 | In-repository applications | `applications/brief-studio` and `applications/socratic-math-teacher` pack and validate with the devkit. They name the repository's server in their scripts (`--autobyteus ../../autobyteus-server-ts`), so `validate`, `dev` and `start` need the server built; the `autobyteus-app` bin links only after the devkit is built and `pnpm install --frozen-lockfile --offline` ran again | `pnpm -C autobyteus-server-ts build`, `pnpm -C autobyteus-application-devkit build`, then `pnpm -C applications/<app> build` and `validate` |
 | Browser probes | Renderer journeys in headless Chrome, against fixture pages or a probe-owned real stack | `pnpm -C autobyteus-web test:e2e:<name>` (sources in `autobyteus-web/tests/e2e/`) |
 | Packaged Electron harness | Packaged launch, isolation and cleanup | `pnpm -C autobyteus-web test:e2e:electron`, `test:e2e:electron:isolation`, `test:e2e:isolated-app` |
@@ -172,7 +172,8 @@ or because Gradle's cache already holds a dependency the runner must download.
 - **The application SDK workflow** (`.github/workflows/release-application-sdk.yml`) runs a `verify` job on a branch push
   that touches the packages (the dry run) and again before `publish`: the same fresh clone and
   `pnpm install --frozen-lockfile`, then the job's steps in its order (build the four packages, their tests,
-  `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed --keep`, `npm publish --dry-run` per tarball).
+  `pnpm application-sdk:verify`, `pnpm application-sdk:verify-packed --keep` (which also runs the starter with pnpm 11 and the
+  latest pnpm through corepack, so the job needs the network for them), `npm publish --dry-run` per tarball).
   Run them from the clone, then read the branch's own `verify` run on GitHub. The `publish` job
   needs the npm credential and a tag: record it as not tested.
 - **A change to a build step or gate** also needs the build-only release run on the ticket
@@ -595,7 +596,13 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
 12. **Prove an outside-the-repository path from an empty folder with the tools users have.** The
     application SDK's starter and its packed packages are installed with npm and with the current major
     of pnpm as well as the repository's: pnpm 11 and later fail an install that has ignored build
-    scripts (`ERR_PNPM_IGNORED_BUILDS`) where pnpm 10 only warns. The devkit's engine commands run
+    scripts (`ERR_PNPM_IGNORED_BUILDS`) where pnpm 10 only warns. `verify-packed-packages.mjs` is that
+    check: it runs the starter with pnpm 10, 11 and the latest, so a new pnpm default that breaks the
+    starter fails the SDK `verify` job before a release. When a registry proof is run by hand, give
+    corepack an empty `COREPACK_HOME` so its default is the newest pnpm: a warm cache pins an older one.
+    The starter does not run `dev` without a Chrome or Edge: give the proof `--no-open`, or
+    `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` for a browser at a non-standard path.
+    The devkit's engine commands run
     against an extracted released AutoByteus (on Linux an extracted AppImage's `squashfs-root`, given
     with `--autobyteus`) started by the test, with its own data folders and port, never the AutoByteus
     that is running on the machine. A starter project made through a local registry is the check
