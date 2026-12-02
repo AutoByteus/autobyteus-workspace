@@ -7,6 +7,7 @@ import type {
   ApplicationConfigurationValue,
   ApplicationConfigurationView,
 } from '@autobyteus/application-sdk-contracts';
+import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { parseCommandOptions, readStringFlag } from './command-options.js';
 
 export const CONFIG_USAGE = 'autobyteus-app config <list | set <key> <value> | set-secret <key> | clear <key>>'
@@ -167,11 +168,13 @@ export const runConfigCommand = async (args: string[], io: ConfigCommandIo = pro
   const options = parseCommandOptions(args.filter((arg) => arg !== '--dev'));
   const subcommand = subcommandOf(options.positionals);
   await withServerConsoleOnStderr(io, async () => {
-    // Both load the server module (the target through the project state), so both are loaded here.
-    const { resolveStandaloneApplicationTarget } = await import('../standalone/standalone-application-target.js');
+    // Both load the server module (the project state through the package assembler), so both are loaded here.
+    const { resolveApplicationDevelopmentProjectState } = await import('../development/application-development-project-state.js');
     const server: ServerModule = await import('autobyteus-server-ts');
-    const target = await resolveStandaloneApplicationTarget({
-      projectRoot: path.resolve(readStringFlag(options, 'project-root') ?? process.cwd()),
+    const projectRoot = path.resolve(readStringFlag(options, 'project-root') ?? process.cwd());
+    const target = resolveStandaloneApplicationTarget({
+      projectRoot,
+      state: await resolveApplicationDevelopmentProjectState(projectRoot),
       mode: dev ? 'dev' : 'start',
       packageRoot: readStringFlag(options, 'package-root'),
       dataDir: readStringFlag(options, 'data-dir'),

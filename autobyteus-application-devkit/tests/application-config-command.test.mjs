@@ -119,6 +119,11 @@ test.before(async () => {
     applicationId: CONFIGURATION_PROBE_APPLICATION_ID,
     applicationName: 'Configuration Probe',
   });
+  // Each evaluation of the project's config file appends one mark: an action reads the config once (CR-004).
+  const configPath = path.join(projectRoot, 'autobyteus-app.config.mjs');
+  await fs.writeFile(configPath, "import { appendFileSync } from 'node:fs';\n"
+    + "appendFileSync(new URL('./.config-reads', import.meta.url), 'x');\n"
+    + await fs.readFile(configPath, 'utf8'));
   // The project's built package is the configuration fixture's, given with --package-root as an operator would.
   ({ packageRoot } = buildConfigurationProbePackage({ destination: path.join(root, 'package') }));
 });
@@ -128,12 +133,15 @@ test.after(async () => {
 });
 
 const startDataDir = () => path.join(projectRoot, '.autobyteus', 'standalone-data');
+const configReads = async () => (await fs.readFile(path.join(projectRoot, '.config-reads'), 'utf8').catch(() => '')).length;
 
 test('config with the host stopped: list, set each kind, set-secret from stdin, clear, and every refusal (incl. a busy data dir) changes nothing', { timeout: 600_000 }, async () => {
   const pkg = ['--package-root', packageRoot];
 
+  const readsBefore = await configReads();
   const first = await runCli(['list', ...pkg]);
   assert.equal(first.code, 0, first.stderr);
+  assert.equal(await configReads() - readsBefore, 1, 'one config run reads the project config once');
   assert.deepEqual(assertListOutput(first.stdout), [
     'greeting   text         = hello (default)',
     'draftTone  choice       = friendly (default)',
@@ -204,9 +212,11 @@ test('config with the host stopped: list, set each kind, set-secret from stdin, 
 
 test('config with the built host running on the same data dir: the running backend reads the new value and resolves the new secret', { timeout: 600_000 }, async (t) => {
   const pkg = ['--package-root', packageRoot];
+  const readsBefore = await configReads();
   const host = await startHost([]);
   t.after(() => stopHost(host));
 
+  assert.equal(await configReads() - readsBefore, 1, 'one start reads the project config once');
   const before = await query(host, 'readConfiguration');
   assert.equal(before.status, 200, JSON.stringify(before.body));
   assert.equal(before.body.result.values.greeting, 'hello');

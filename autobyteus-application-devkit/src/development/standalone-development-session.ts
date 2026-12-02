@@ -40,6 +40,7 @@ export const runStandaloneDevelopmentSession = async (input: {
     return closePromise;
   };
   const buildAndStart = async (reloadBrowser: boolean): Promise<void> => {
+    // The config and the manifest are read once per rebuild: the port, `standalone.enabled` and the id come from it.
     const state = await resolveApplicationDevelopmentProjectState(projectRoot);
     if (!state.config.config.standalone.enabled) {
       throw new Error(
@@ -50,7 +51,7 @@ export const runStandaloneDevelopmentSession = async (input: {
       await closeWithinTimeout(hostHandle.close, 'Standalone development host');
       hostHandle = null;
     }
-    const target = await resolveStandaloneApplicationTarget({ projectRoot, mode: 'dev' });
+    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });
     await packApplicationProjectAtomically({ projectRoot, packageRoot: target.packageRoot });
     hostHandle = await startStandaloneApplicationHost({
       packageRoot: target.packageRoot,

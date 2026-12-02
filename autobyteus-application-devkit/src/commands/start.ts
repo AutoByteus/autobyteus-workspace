@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { startStandaloneApplicationHost } from 'autobyteus-server-ts';
-import { loadApplicationDevkitConfig } from '../config/load-application-devkit-config.js';
+import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
 import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { validateApplicationPackage } from '../validation/package-validator.js';
 import { formatValidationDiagnostics } from '../validation/validation-result.js';
@@ -16,14 +16,16 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
   const projectRoot = path.resolve(
     readStringFlag(options, 'project-root') ?? process.cwd(),
   );
-  const config = await loadApplicationDevkitConfig(projectRoot);
-  if (!config.config.standalone.enabled) {
+  // The config and the manifest are read once for this start.
+  const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+  if (!state.config.config.standalone.enabled) {
     throw new Error(
       'Standalone start is disabled. Set standalone.enabled to true in autobyteus-app.config.mjs.',
     );
   }
-  const target = await resolveStandaloneApplicationTarget({
+  const target = resolveStandaloneApplicationTarget({
     projectRoot,
+    state,
     mode: 'start',
     packageRoot: readStringFlag(options, 'package-root'),
     dataDir: readStringFlag(options, 'data-dir'),
@@ -40,7 +42,7 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
     localApplicationId: target.localApplicationId,
     appDataDir: target.appDataDir,
     host: readStringFlag(options, 'host'),
-    port: readPortFlag(options, 'port') ?? config.config.dev.port,
+    port: readPortFlag(options, 'port') ?? state.config.config.dev.port,
     publicBaseUrl: readStringFlag(options, 'public-base-url'),
   });
   console.log(`Standalone application ready: ${handle.url}`);
