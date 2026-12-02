@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-008`
-- Current Review Round: 8 (round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-011`
+- Current Review Round: 9 (round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 8
+- Latest Authoritative Round: 9
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -538,13 +538,127 @@ The server is unchanged since IMP-22.
 
 **Scorecard after round 8:** Runtime Correctness is back to 9.4. Overall 9.5; every category ≥ 9.2.
 
+## Round 9 — Complete review of Part B after the merge of origin/personal (IR-010, `1cd9e9122d`)
+
+- Trigger: `/implementation_engineer`, IR-010 (the delivery engineer's Local Fix). It merges `origin/personal` `9a77fba5bc` into the ticket; the merge commit is `f0011483bd` (parents `0a8228a463`, `9a77fba5bc`), and `1cd9e9122d` adds the MSP-685-1 rewrite and the IR-010 documents.
+- Scope: `Full Review`, at the user's direction ("the next review should be complete review").
+  - It covers all of Part B against its base (`fd23fe4326`): 218 source files, +2,764/−6,559, including the fixes of IR-006…IR-009.
+  - Every contract row, decision and walk of the design is traced to its code; for each removed flow, the behavior it gave users is checked.
+  - It also checks the merge as an exact union. It is reviewed at HEAD `253a433861` (docs only after `1cd9e9122d`), in the reviewer's own detached worktree.
+- **Process note (the reviewer's error):** my CRR-010 commit (`f0011483bd`) was made with `git add <my two files>; git commit` while the implementer's merge was staged in the shared worktree, so it committed the merge. The tree is the implementer's intended resolution (gitleaks clean), and it is not rewritten. From now on I commit only with `git commit -- <paths>` and check for a merge in progress first.
+
+### The merge (four groups, union check)
+
+- **Union check** (mb `fd23fe4326`, ticket `0a8228a463`, base `9a77fba5bc`, merge `f0011483bd`):
+  - Each side's `+/-` lines per file are compared with what the merge shows against the other side. The ticket changed 761 files and the base 2,295; 82 files changed on both sides.
+  - 69 of the 82 merge as an exact union. The 13 that differ are the hand-resolved files.
+- **The 13 resolved files** take Part B's deletions: the event-monitor page projection, its GraphQL type and its web browse presentation. The base's changes there are 685 D1 and D2, and both are carried into Part B's design:
+  - **D1 (notices on earlier pages):** a stored notice is a `SYSTEM_TASK_NOTIFICATION` history frame (`history-run-events.ts:86-88`), shown by the same notice row and sender rule on every page. The doc sentence is in `agent_execution_architecture.md`.
+  - **D2 (who wrote a person message in a peer's run):** the frame's `sender_peer_node` becomes `peerOwnerNode` (`userMessageProjection.ts:16-18, 48`). `UserMessage` reads it with `peerRunNode`, which every feed passes (`AgentConversationFeed`, `EventMonitorLatestRow`, `AgentEventMonitor`).
+  - The GraphQL codegen equals its regeneration.
+- **Size:** the ticket's change is the same against the new base (+2,764/−6,618; the 59 extra deletions are the base's D1 additions inside removed files).
+- **IMP-25** covers the four groups (whole-tree checks; hand-resolved files' tests; Part B's tests on foundations the base changed; the base's incoming tests). FU-005, which fails on the base too, is recorded as urgent. The merge is sound.
+
+### Design traced to code (complete)
+
+| Design statement | Code | Result |
+| --- | --- | --- |
+| Removal plan (21 items) | All removed files are gone. Remaining references are docs, mocks or old logs (below). | Met, except CR-688-07 and CR-688-08 |
+| C-1 snapshot shape; `stored`/`turn_frames` removed | `agent-stream-snapshot.ts:20-64` | Met |
+| C-2 / V-1 `historyFrames` = replay → run events → the live mapper; preface rule; V-3 one envelope reader; V-4 denial | `history-run-events.ts`; `raw-trace-to-historical-replay-events.ts:91-94, 157, 208`; `agent-run-input-row-payloads.ts` (`parseTeammateMessage`) | Met |
+| C-3 row step; no delivery run event from the router or the standalone root; `recorded_content` not sent; the `post-as-notice` observer retired; the `TEAM_COMMUNICATION_MESSAGE` run event removed | `agent-run-input-rows.ts:47`; the mapper at `:158-160`; `post-as-notice.ts` keeps only the tag | Met |
+| C-3 readers: "the pending tray (it drops the entry with that `message_id`)" | No tray. Pending input is a conversation row. | **Not met: CR-688-05** |
+| C-4 `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)` | `agent-run-history-page.ts:33` | Met |
+| C-5 whole turns, turnless units, the same rule on the web | `history-window.ts`; `historyWindow.ts`; markers as turnless rows (F-API-2) | Met |
+| C-6 member identity, refusals, root streams send only status and usage; DEC-018 | `agent-stream-handler.ts:194, 502`; `isTeamRunViewEvent`; `isAgentOrgViewEvent`; `teamExecutionViewState.ts:332-337`; `relayFailedStart` | Met |
+| C-8 `last_activity_at`, the web `ACTIVITY` effect gone | `run-status-service.ts:139-191`; `agent-run-activity.ts`; `RunNavigationEffect` is `NONE`/`PRESENTATION` only | Met |
+| The fold is pure; live-only effects via `applyLiveAgentFrame`; the snapshot's unconfirmed turns get no live effects | `agentStreamMessageProjector.ts:216-240`; the snapshot application calls `foldAgentFrames` | Met |
+| Trim only at the latest edge with no earlier page; the arrow and an in-band snapshot drop pages | `earlierHistory.ts:52-61`; `agentStreamSnapshotApplication.ts:45-48`; `recentEventMonitorMutationCoordinator.ts:50-51` | Met |
+| A member's open reads file changes by kind; DEC-016; `memberLoader.ts` removed | `memberAgentStreams.ts`; `agentStreamSnapshotApplication.ts` `readSubject` | Met |
+| UC-3 a stopped Team's member follows its run | `followTeamMember`, `followSessionRun` | Met |
+| Walk "Pending input: the tray after the rows … never placed by time"; ownership map "the pending tray, shown after the rows" (second copy removed: "pending rows placed among rows by time") | `upsertPendingUserMessage` → `applyPendingUserMessage` pushes into `conversation.messages`; `liesBeforeShownWindow` decides by node time; `handleUserMessageRow` "keeps its place" | **Not met: CR-688-05** |
+| DEC-009 browser focus on `open_tab` "follows the shown agent only" | `applyLiveAgentFrame` (`:232`) focuses for every live stream, including background standalone and delegated runs whose streams stay open | **Not met for non-member runs: CR-688-09** |
+| The Org view reads member frames the same way (C-6 table) | `dispatchPresentation` folds the Org's member `TOKEN_USAGE_UPDATED` into the member context, while the Team routes it to its meter only. The meter ignores a repeated event (`usage_event_id`) and keeps only the latest TPS, so nothing visible changes. | Note, not a finding |
+
+### Findings (round 9)
+
+#### CR-688-05 — A message queued while a turn runs splits that turn's output live, unlike the reload (`Local Fix`)
+
+- **The design statement:** the ownership map ("Pending input → the pending tray, shown after the rows"; the second copy "pending rows placed among rows by time" removed), C-3's readers and the walk "Pending input: the tray after the rows … never placed by time". The implementation's own handoff deferred it: "the pending tray's move after the rows is in the design's ownership map but not in a step". No later step picked it up.
+- **Mechanism:**
+  - `upsertPendingUserMessage` pushes a queued entry into `conversation.messages`.
+  - The running turn's next segment opens a new AI block after it, because `findOrCreateAIMessage` looks only at the last row.
+  - The queued input's `USER_MESSAGE` then "keeps its place" (`handleUserMessageRow`). `liesBeforeShownWindow` also decides placement by node time.
+- **Reproduced** with the real handlers and parser (reviewer's spec in a detached worktree, removed afterwards):
+  - Live: `[A, "T1 part one", B, "T1 part two", "T2 answer"]`.
+  - Reload: `[A, "T1 part one" + "T1 part two", B, "T2 answer"]`.
+- **Why it matters:** typing while the agent works is ordinary use, and live ≠ reload is the defect this ticket exists to remove (REQ-A1's invariant, the preserved "correct order"). It is likely also on the base (not checked). The design places its removal in this change.
+- **Fix expected:**
+  - The pending entries (queued, held, forwarded) are the input state's, shown after the rows, as the design says. They are not rows of the conversation.
+  - The input's `USER_MESSAGE` adds its row where the fold reaches it.
+  - A snapshot without input state keeps the tray it had (`overlayPendingUserMessages` becomes a carry-over of the tray, or goes).
+  - `liesBeforeShownWindow` goes.
+  - The A-1 invariant gains the case: a message queued during a running turn, live equal to reload.
+
+#### CR-688-06 — Production exports read only by tests (`Local Fix`, DESIGN rule 11)
+
+- `shownMemberOf` (`memberAgentStreams.ts:147`) and `shownTeamMemberOf` (`teamMemberStreams.ts:36`) have no product caller. Only `memberAgentStreams.spec.ts`, the sibling-sidebar fixture page and the large-hub probe read them.
+- **Fix expected:** remove them; the tests observe what the product shows (the folded view or the opened stream).
+
+#### CR-688-07 — Dead mocks of a module this ticket removed (`Local Fix`, Principle 7)
+
+- `ActivityFeed.spec.ts:32` and `AgentTeamEventMonitor.spec.ts:18` mock `~/services/runHydration/teamMemberProjectionHydrationService`, which Part B deleted.
+- **Fix expected:** remove the mocks.
+
+#### CR-688-08 — Docs name code this ticket removed (`Local Fix`)
+
+- `autobyteus-web/docs/agent_execution_architecture.md`:
+  - `:1909`: the agent run's attempt "reads the run's stored state (`runHydration/runStoredStateLoader.ts`)… then opens the socket". Under C-1 the attempt opens the socket and the snapshot is the catch-up.
+  - `:2209`: names `runProjectionConversation`/`teamMemberToolStateReconciliation`.
+- `autobyteus-web/docs/agent_artifacts.md:172` and `autobyteus-server-ts/docs/features/artifact_file_serving_design.md:105` name `TeamCommunicationMessageProcessor`, which C-3 removed.
+- **Fix expected:** correct the four passages.
+
+#### CR-688-09 — A background run's `open_tab` still moves browser focus (`Local Fix`, minor)
+
+- **The decision:** DEC-009 says browser focus "follows the shown agent only".
+- **The code:** `applyLiveAgentFrame` runs `handleBrowserToolExecutionSucceeded` for every live stream. Standalone and delegated runs keep their streams while not shown (`agentRunStore` disconnects only on close), so a background run's `open_tab` moves the panel. Members are fine, because only the shown member has a stream.
+- **Fix expected:** focus only when the frame's view is the shown one. If DEC-009 was meant for members only, the Solution Designer narrows its text instead.
+
+### Size, structure, legacy
+
+- No changed source file is over 500 non-empty lines, and none grew by more than 220. Pressure remains on files at the limit: `runHistoryStore.ts` 498, `build-studio-server.ts` 498, `agent-run.ts` 498, `root-team-run.ts` 497.
+- No compatibility path or version-named code was added.
+- New exports used only in their own file are internal helpers, apart from CR-688-06.
+
+### Reviewer's runs (load 76-80: reading first, one focused spec, `--maxWorkers=1`, `env -i`)
+
+- The CR-688-05 reproduction spec fails as shown above.
+- Reused, since no later change reached them: IMP-25 (the merge's four groups), IMP-22…24, and API/E2E rounds 3-4 with the AGY proof.
+
+### Scorecard (complete, round 9)
+
+- Overall: 9.2 / 10 (simple average; not the decision rule).
+
+| Priority | Category | Score | Why | Weak | Improve |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.4 | S-1…S-5 realized; one fold, one converter, one mapper | S-5 still has the pending row in the rows | CR-688-05 |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.1 | The ownership map is realized fact by fact | Pending input has two owners (the input state and the rows); a member's readiness is inferred from Team events | CR-688-05 |
+| 3 | API / Interface / Query / Command Clarity | 9.4 | One history read; explicit member identity and refusals | — | — |
+| 4 | Separation of Concerns and File Placement | 9.2 | — | Four files at 497-498 | Watch the next additions |
+| 5 | Shared-Structure / Data-Model Tightness | 9.3 | — | Test-only exports (CR-688-06) | — |
+| 6 | Naming Quality and Local Readability | 9.3 | — | — | — |
+| 7 | API/E2E Readiness | 9.2 | Rounds 1-4 and the AGY proof pass | No case for a message queued during a running turn | Add it to A-1 |
+| 8 | Runtime Correctness And Behavioral Fidelity | 8.8 | F-API-2…9 fixed and verified | CR-688-05: live ≠ reload for a queued message; CR-688-09 | Fix both |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.5 | — | — | — |
+| 10 | Cleanup Completeness | 9.0 | A very large removal | CR-688-07, CR-688-08 | Remove and correct |
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 8)
-- Review Entry Point: `Implementation Review` (recheck after a failure-origin round)
-- Supported Product Scenario Gate: `Pass`
+- Review Decision: `Fail` (round 9, complete review after the merge)
+- Review Entry Point: `Implementation Review` (Full Review)
+- Supported Product Scenario Gate: `Pass` (a person types while the agent works; background runs with `open_tab`)
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.5 / 10; every category ≥ 9.2
-- Failure Origin: N/A (F-API-8, F-API-9 resolved)
-- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
-- Notes: API/E2E validates `605a13ff9d` in its own worktree. It reruns LRL-002, DCR-002 and the whole phone probe (MSP-32), plus the Org cases the adoption reaches (agent-org-draft-retention, Org composer and compaction flows). It reuses the round-3 results the change does not reach.
+- Score Summary: 9.2 / 10; Runtime Correctness 8.8 and Cleanup Completeness 9.0 are below 9.2
+- Failure Origin: implementation, `Local Fix` (CR-688-05…CR-688-09); the merge itself is sound
+- Recommended Recipient: `/implementation_engineer`
+- Notes: after the fixes, a targeted recheck, then API/E2E validates them in its own worktree with the merge's touched suites (IMP-25's list). `origin/personal` has moved to `55717c7bf0` (tests and docs only).

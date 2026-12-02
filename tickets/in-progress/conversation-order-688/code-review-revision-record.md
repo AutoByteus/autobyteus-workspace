@@ -14,6 +14,7 @@
 | CRR-008 | [code-review-report.md](code-review-report.md) (§ Round 8) | Recheck of IR-009 (`605a13ff9d`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-8, F-API-9 resolved |
 | CRR-009 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review after API-REV-005 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 | CRR-010 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 2) | Test review of the AGY proof (`aa866e1753`) from `/api_e2e_engineer` | Pass (tests) | Pass (tests) | none |
+| CRR-011 | [code-review-report.md](code-review-report.md) (§ Round 9) | Complete review after the merge of origin/personal (IR-010) from `/implementation_engineer` | Pass | Fail (9.2; 5 Local Fix) | CR-688-05…CR-688-09 |
 
 ## Revision Entries
 
@@ -327,3 +328,34 @@ None
 - New or remaining finding IDs: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: none new
+
+### CRR-011 — Complete review of Part B after the merge of origin/personal (IR-010)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 9)
+- Review entry point and round: Implementation Review, round 9 (`Full Review`, at the user's direction)
+- Review scope: all of Part B against `fd23fe4326`, at HEAD `253a433861`, plus the merge's union check
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) "Merge of origin/personal 9a77fba5bc (IR-010)", `evidence/IMP-25-merge-personal-9a77fba5bc.log`
+- Relevant solution revision IDs: SR-006…SR-020
+- Relevant architecture-review revision IDs: ARCH-REV-001…ARCH-REV-004
+- Relevant implementation revision IDs: IR-002…IR-010
+- Relevant API/E2E revision IDs: API-REV-002…API-REV-005
+- Relevant delivery revision IDs: the delivery engineer's merge Local Fix
+- Prior authoritative result: Pass (CRR-008 source; CRR-010 tests)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - The merge is an exact union, except 13 hand-resolved files, which carry D1 and D2 into Part B correctly.
+  - The complete trace of the design to the code finds the ownership map's pending tray never built. A queued message splits the running turn's output live, unlike the reload (CR-688-05, reproduced).
+  - It also finds test-only exports (CR-688-06), dead mocks (CR-688-07), stale docs (CR-688-08) and DEC-009 unmet for background runs (CR-688-09).
+- Supported product scenario / material-premise basis changes: none
+- Process note: the reviewer's CRR-010 commit `f0011483bd` committed the implementer's staged merge (see the report). It is not rewritten.
+
+#### Prior Finding Resolution
+
+All earlier findings (CR-688-01…04, F-API-2…9) remain resolved.
+
+- New or remaining finding IDs: CR-688-05, CR-688-06, CR-688-07, CR-688-08, CR-688-09
+- Material score or classification changes: 9.5 → 9.2; Runtime Correctness 8.8, Cleanup Completeness 9.0
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - CR-688-05 is likely also on the base (not checked).
+  - Four files sit at 497-498 lines.
