@@ -115,6 +115,23 @@ how to apply them; they do not replace user-approved product requirements.
    and page routes, `state.json`) is one release with the app and stays a clean
    cut.
 
+   **The third exception: the devkit's engine entry** (Ryan's decision DEC-007,
+   autobyteus-45). The application SDKs and the devkit are published to npm
+   separately from the app, and the devkit runs the AutoByteus engine of the
+   developer's installed AutoByteus in a separate process. What the devkit's
+   runner relies on stays stable across versions: the server's main entry
+   `dist/index.js` exports `validateStandaloneApplicationPackage` and
+   `startStandaloneApplicationHost` with their inputs and the `{ url, close }`
+   they return, the server's place in an installation (`resources/server`),
+   starting the installation's executable in Node mode (`ELECTRON_RUN_AS_NODE=1`),
+   and the version in `resources/app.asar/package.json`. It grows only by
+   optional fields; nothing is renamed or removed. When a refactor needed for the
+   right architecture must break it, the break is deliberate: a new major version
+   of the devkit with a raised minimum AutoByteus version, which the devkit
+   enforces with a message to update; never a silent break. The application
+   package format itself (manifest, backend bundle and SDK contract versions)
+   stays a clean cut.
+
    Every other contract stays a clean cut.
 11. **Tests follow the code; they never hold it back.** Production code keeps no
    method, field, parameter, branch or value that only tests read, such as a request
@@ -443,6 +460,30 @@ extending that step to `autobyteus-ts` and the Prisma client).
 **Lesson:** a gate that reads a package's output must build it, in its own
 prepare script, from one owner (rule 12). Ask the question when the gate is
 designed, not when the release fails.
+
+### A stop rule built from the signals the code handles
+
+**Anti-pattern:** a process's stop rule lists the stop triggers the existing
+code already handles (IPC stop, SIGINT, SIGTERM, a lost parent), instead of the
+ways the requirement says a user stops it. A trigger the requirement names but
+the code never handled (terminal close) is left to the default action, which
+kills the process before its close runs.
+
+**Why it is wrong:** the close that was skipped is what stops detached
+descendants (the Codex app-server, `detached: true`). They survive as orphans,
+and nothing reports it. Adding the missing handler is not enough on its own:
+once the terminal is gone, every write to it fails (`EIO`), and Node raises the
+first failure as an unhandled stream error that ends the process mid-close.
+
+**Incident:** autobyteus-45 (application-sdk-npm-publishing), code review
+CRR-001 CR-003. The design's stop rule omitted SIGHUP although REQ-006 names
+terminal close; it was measured in a real pseudo-terminal.
+
+**Lesson:** derive the stop triggers from the requirement's own list of how a
+user stops the command, then trace each one through the real signal and
+terminal behavior. A process whose output is a terminal must not let a failed
+write end its close (rule 9's engine exception, `autobyteus-engine-runner.ts`,
+and `development-process-lifetime.ts` follow this).
 
 ## Project-specific design documents
 

@@ -1,0 +1,27 @@
+at e17fe407b7 with only collaboration-composition.ts's topRun resolver set back to tree.topOf (restored after)
+diff --git a/autobyteus-server-ts/src/compositions/collaboration-composition.ts b/autobyteus-server-ts/src/compositions/collaboration-composition.ts
+index f8d54335fb..ef9a92f8d7 100644
+--- a/autobyteus-server-ts/src/compositions/collaboration-composition.ts
++++ b/autobyteus-server-ts/src/compositions/collaboration-composition.ts
+@@ -211,7 +211,7 @@ export const composeCollaboration = async (input: Readonly<{
+       noticePeerRun: (peerRun) => peerNotices.changed(peerRun),
+       workerStatus: (run) => runControl.ownStatus(run),
+       // Where a worker's row is listed: the top of its tree, an Org's unit run listed in its Org (SR-080, autobyteus-696).
+-      topRun: (run) => listedTopRun(runIdentityOf(run)),
++      topRun: async (run) => tree.topOf(runIdentityOf(run)),
+       // A worker's name, as its row and its own view name it: its slot (SR-091).
+       displayName: (address) => displayNameOf({ delegated: true, address }),
+       searchCleanup: processProjectTaskSearchCleanup,
+start 14:00:58 { 42.02 30.94 34.32 }
+end 14:01:23 exit 1
+     ✓ feed contract: `connected` first on every connection, no replay, remote-access rejection like the sibling sockets  930ms
+     ✓ Agent root: an agent's Project/Task writes, delegation, worker status, helpers, DONE, reopen and reactivation are live and equal the snapshot  2211ms
+     ✓ Team root: a delegated catalog Agent copy is hosted by the Team root; a task Team root folds its members  1740ms
+     × Org root: an Org-hosted root reports its worker's status and goes Offline at DONE 763ms
+     × Org Team unit root (autobyteus-696): a Task a Team unit of an Org delegated names the Org as its top run 740ms
+     ✓ Temp tasks: a described delegation arrives in the no-Project scope; DONE, reopen + reactivation follow; deleting the chat removes its Temp tasks  1578ms
+     ✓ QR-001 under load: on a Project with 60 Tasks and a busy worker, a UI write reaches the feed within 2 s; message volume is recorded  2799ms
+     ✓ every frame received in this run is a valid message of the strict server schema 2ms
+AssertionError: expected { kind: 'agent', …(1) } to deeply equal { kind: 'agent_org', …(1) }
+AssertionError: expected { kind: 'agent', …(11) } to match object { kind: 'agent', …(5) }
+      Tests  2 failed | 6 passed (8)

@@ -1,0 +1,49 @@
+// API-01/API-10/API-20 support (evidence copy): a tiny scoped registry that serves the four packed @autobyteus/* tarballs as packuments on a loopback port. Run: node scoped-registry.mjs <tarball dir> <port>. Commit e994f45b01; 2026-12-02.
+// A tiny registry for the four @autobyteus/* packages, serving packed tarballs (AC-010 stand-in for the published packages).
+// Everything else (esbuild, semver, ...) is resolved from the public registry through the unscoped default.
+// Usage: node scoped-registry.mjs <tarball-dir> <port>
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+
+const [dir, portText] = process.argv.slice(2);
+const port = Number(portText);
+const origin = `http://127.0.0.1:${port}`;
+const packuments = new Map();
+for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.tgz'))) {
+  const full = path.join(dir, file);
+  const bytes = fs.readFileSync(full);
+  const manifest = JSON.parse(execFileSync('tar', ['-xzOf', full, 'package/package.json']).toString('utf8'));
+  const entry = packuments.get(manifest.name) ?? { name: manifest.name, 'dist-tags': {}, versions: {}, time: {} };
+  entry.versions[manifest.version] = {
+    ...manifest,
+    _id: `${manifest.name}@${manifest.version}`,
+    dist: {
+      tarball: `${origin}/-/${file}`,
+      shasum: crypto.createHash('sha1').update(bytes).digest('hex'),
+      integrity: `sha512-${crypto.createHash('sha512').update(bytes).digest('base64')}`,
+    },
+  };
+  entry['dist-tags'].latest = manifest.version;
+  // a real registry's packument carries publication times (pnpm 11+ reads them for minimumReleaseAge); the time the tarball file was written stands in
+  const published = (process.env.REGISTRY_PUBLISHED_AT ?? fs.statSync(full).mtime.toISOString());
+  entry.time = { ...entry.time, created: published, modified: published, [manifest.version]: published };
+  packuments.set(manifest.name, entry);
+}
+const server = http.createServer((request, response) => {
+  const url = decodeURIComponent(new URL(request.url, origin).pathname);
+  console.log(`${request.method} ${url}`);
+  if (url.startsWith('/-/')) {
+    const file = path.join(dir, path.basename(url));
+    if (fs.existsSync(file)) { response.writeHead(200, { 'content-type': 'application/octet-stream' }); fs.createReadStream(file).pipe(response); return; }
+  } else if (packuments.has(url.slice(1))) {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(packuments.get(url.slice(1))));
+    return;
+  }
+  response.writeHead(404, { 'content-type': 'application/json' });
+  response.end(JSON.stringify({ error: 'not found' }));
+});
+server.listen(port, '127.0.0.1', () => console.log(`scoped registry for ${[...packuments.keys()].join(', ')} at ${origin}`));

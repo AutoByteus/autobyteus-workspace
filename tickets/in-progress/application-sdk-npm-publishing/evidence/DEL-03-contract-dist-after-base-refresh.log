@@ -1,0 +1,20 @@
+# Delivery check DEL-03 after the base refresh (autobyteus-45, DR-001)
+# Command: pnpm check:contract-dist
+# Commit: merge commit c7b26a0069 (origin/personal f63dbee98d merged into 33a8e1e647) plus the uncommitted docs-sync edits (README.md, TESTING.md rule renumber, autobyteus-server-ts/docs/modules/applications.md); no code file differs
+# Environment: Linux aarch64 root container, Node v22.23.5, pnpm through corepack (wrapper), HOME=/root
+# Date: 2026-12-02
+# ----
+
+> autobyteus-workspace@ check:contract-dist /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/check-contract-dist.mjs
+
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+Scope: 3 of 13 workspace projects
+autobyteus-agent-presentation-contracts build$ tsc -p tsconfig.build.json
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit code: 0

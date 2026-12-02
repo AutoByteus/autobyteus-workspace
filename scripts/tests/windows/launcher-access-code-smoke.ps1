@@ -138,6 +138,12 @@ foreach ($launcherArgs in @(@('upgrade', '--all'), @('destroy', '--all'), @('sto
   $mounted = $foreign | Where-Object { $runArgs -match "(^|\| )$_-data:" -or $runArgs -match "--name \| $_ \|" }
   Check ($untouched -and -not $mounted) "temporary state: '$($launcherArgs -join ' ')' leaves the default state's three nodes and volumes alone" $result
 }
+# autobyteus-697 I-7 (FU-623-07): a node's server picks its own database; no `docker run` of the launcher sets DB_TYPE or
+# DATABASE_URL, in any form Docker takes (`-e NAME`, `--env NAME`, `--env=NAME`, `-eNAME`). run-args.txt holds every run.
+function Test-NoDatabaseEnv([string]$RunArgs) {
+  -not ($RunArgs -match '(^|\| )(-e|--env) \| (DB_TYPE|DATABASE_URL)(=| |$)' -or $RunArgs -match '(^|\| )(--env=|-e)(DB_TYPE|DATABASE_URL)(=| |$)')
+}
+Check (Test-NoDatabaseEnv $runArgs) 'no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)' ([pscustomobject]@{ Output = $runArgs })
 $own = Get-TestNodeName 0
 Check ((Test-Path (Join-Path $env:FAKE_DOCKER_ROOT "containers\$own")) -and (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT "volumes\$own-data"))) "new-container in a temporary state creates $own and its volumes" ([pscustomobject]@{ Output = $runArgs })
 Check ((Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT "containers\$own") | ConvertFrom-Json).state -eq $own.Split('-')[2]) 'the new container carries the state label' ([pscustomobject]@{ Output = (Get-FakeContainerText $own) })
@@ -153,6 +159,7 @@ $meta = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus
 $runArgs = Get-Content -Raw (Join-Path $env:FAKE_DOCKER_ROOT 'run-args.txt')
 $saved = Get-Content -Raw (Join-Path $env:AUTOBYTEUS_DOCKER_STATE_DIR 'nodes\autobyteus-server-0.json') | ConvertFrom-Json
 Check ($upgraded.Code -eq 0 -and $meta.state -eq (Get-TestNodeName 0).Split('-')[2] -and $runArgs -match 'autobyteus-server-0-data:/home/autobyteus/data' -and $saved.volumePrefix -eq 'autobyteus-server-0') 'upgrade keeps the existing node''s name and volumes and gives it this state''s label' $upgraded
+Check (Test-NoDatabaseEnv $runArgs) 'upgrade recreates the node without DB_TYPE or DATABASE_URL' ([pscustomobject]@{ Output = $runArgs })
 $destroyed = Invoke-Launcher @('destroy', '--name', 'autobyteus-server-0')
 Check ($destroyed.Code -eq 0 -and -not (Test-Path (Join-Path $env:FAKE_DOCKER_ROOT 'containers\autobyteus-server-0'))) 'destroy removes that node' $destroyed
 

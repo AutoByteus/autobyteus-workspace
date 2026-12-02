@@ -35,8 +35,9 @@ const REQUIRED_ARTIFACTS = [
 ];
 
 // Ordered: the server build's prebuild builds autobyteus-ts, the SDK contracts and the
-// backend SDK; the devkit depends on the server and the SDKs; Brief Studio is packed
-// with the devkit CLI directly, so the `autobyteus-app` bin link is not needed.
+// backend SDK; the devkit depends on the SDKs only (it runs the AutoByteus engine in a
+// separate process, and `pack` needs none); Brief Studio is packed with the devkit CLI
+// directly, so the `autobyteus-app` bin link is not needed.
 const PREPARE_STEPS = [
   { label: "server build (with shared packages)", command: "pnpm", args: ["-C", serverRoot, "build"] },
   {

@@ -1,0 +1,38 @@
+# IMP-I7-02 the Windows smoke's new checks (autobyteus-697 I-7, FU-623-07), on macOS with portable pwsh 7.7.0 (osx-arm64,
+# SHA-256 76449f07…ef10d, equal to the release's published digest), against the smoke's own PowerShell fake docker only;
+# env -i PATH=<pwsh dir>:$PATH HOME=<temp> TMPDIR=<temp> USER LANG pwsh -NoProfile -File scripts/tests/windows/launcher-access-code-smoke.ps1
+# tree 9a77fba5bc + this round's changes; 2026-12-02. Get-NetIPConfiguration (step 4) is Windows-only, so the workflow still runs it there.
+## the head: exit 0
+PASS  docker resolves to the fake (/Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-697/scripts/tests/windows/docker.ps1)
+PASS  new-container exits 0
+PASS  new-container prints the access code
+PASS  new-container with 1 existing node(s) creates autobyteus-server-s7b7c3f8b7a-1
+PASS  new-container with 2 existing node(s) creates autobyteus-server-s7b7c3f8b7a-2
+PASS  three nodes, three different backend ports (60470, 60488, 60505)
+PASS  access-code prints a new code
+PASS  access-code prints its validity
+PASS  the line before the code says where to paste it
+PASS  setup-code points to access-code
+PASS  an older node is asked to update it
+PASS  no wait for an older node (1 s)
+SKIP  step 4 (Get-NetIPConfiguration) runs on Windows only
+PASS  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+PASS  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+PASS  no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)
+PASS  new-container in a temporary state creates autobyteus-server-s7b7c3f8b7a-0 and its volumes
+PASS  the new container carries the state label
+PASS  upgrade keeps the existing node's name and volumes and gives it this state's label
+PASS  upgrade recreates the node without DB_TYPE or DATABASE_URL
+PASS  destroy removes that node
+All launcher access-code checks passed.
+## mutation: ContainerConfig.ps1:77 '-e', 'LOG_LEVEL=INFO', '-e', 'DB_TYPE=sqlite',: exit 1
+FAIL  no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)
+FAIL  upgrade recreates the node without DB_TYPE or DATABASE_URL
+2 check(s) failed: no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade); upgrade recreates the node without DB_TYPE or DATABASE_URL
+## restored: git diff of ContainerConfig.ps1 empty

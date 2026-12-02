@@ -1,0 +1,45 @@
+# Check: IMP-31
+# Command: bash /tmp/ab45/starter-workspace-file-probe.sh
+# Commit: 469f029b11 (code commit 469f029b11bca25616ce4a094391d65816beacf0)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T20:02:09Z
+# ----
+--- the starter's own pnpm-workspace.yaml (templates/basic):
+# pnpm 11 and later fail `pnpm install` when a dependency runs a build script nobody approved.
+# esbuild (a dependency of the devkit) runs one to put its native binary in place, so it is
+# approved here. pnpm 10 reads the same key; npm ignores this file.
+packages:
+  - "."
+allowBuilds:
+  esbuild: true
+
+variant=shipped pnpm=10.28.2: install exit=0
+    Done in 1.2s using pnpm v10.28.2
+    build exit=0
+    add zod exit=0
+variant=shipped pnpm=11.29.0: install exit=0
+    Done in 750ms using pnpm v11.29.0
+    build exit=0
+    add zod exit=0
+variant=shipped pnpm=12.25.1: install exit=0
+    Done in 138ms using pnpm v12.25.1
+    build exit=0
+    add zod exit=0
+variant=allowOnly pnpm=10.28.2: install exit=0
+    Done in 2.1s using pnpm v10.28.2
+    build exit=0
+    add zod exit=0
+variant=allowOnly pnpm=11.29.0: install exit=0
+    Done in 724ms using pnpm v11.29.0
+    build exit=0
+    add zod exit=0
+variant=allowOnly pnpm=12.25.1: install exit=0
+    Done in 138ms using pnpm v12.25.1
+    build exit=0
+    add zod exit=0
+--- pnpm 9, a workspace file without `packages` (why the starter lists packages)
+ ERROR  packages field missing or empty
+For help, run: pnpm help
+variant=allowOnly pnpm=: install exit=1
+     ERROR  packages field missing or empty
+# exit=0

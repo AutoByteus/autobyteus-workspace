@@ -1,0 +1,96 @@
+# API-15 + API-16 (AC-005, QR-003, REQ-006, SR-006): start and every way a host ends; terminal close; real released engine
+# Command / steps: scripts/api15-16-lifecycle.sh (kept as API-15-16-lifecycle.script.sh)
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, autobyteus-application-devkit-0.1.0.tgz sha256 23e3efb5d3e705e1…)
+# Environment: Linux aarch64 root container; devkit on Node v22.23.5; engine = the extracted released AppImage v1.5.15-beta.7 in its own Electron Node 24.19.0; project p15 = starter created through the scoped local registry and packed once; each command runs as 'npm run <script>' in its own session (setsid) or, for the terminal-close cases, as a job of an interactive bash in a real pseudo-terminal (the repository's tests/helpers/pty-terminal.py, copied unchanged) whose master side is closed; the test-only NODE_OPTIONS hook records the engine process's own signals, IPC messages, net.Server.close calls and exit code. Note: the log shows an 11-minute gap in section A between 'ready' (17:58:26) and the SIGINT (18:09:33): the script waited on nothing in between; the engine's own clock lines show the same gap, so the whole container was paused (not a product delay)
+# Date: 2026-12-02
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/p15
+Application id: p15
+added 11 packages in 3s
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/p15/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/p15/dist/importable-package/applications/p15
+engine processes before: 0; HOME=/root/.autobyteus-e2e/ab45-api/final/home; engine = extracted v1.5.15-beta.7; project p15 packed once with 'npm run build'
+
+=== API-15-A: start serves the existing build; Ctrl-C = SIGINT to the process group (17:58:26)
+   ready: 1; GET / -> 200; app.js -> 200; standalone data dir: /root/.autobyteus-e2e/ab45-api/final/p15/.autobyteus/standalone-data
+   devkit processes left: 0; engine processes left: 0; port 18980: 000 (000 = refused)
+[wrapper] npm run start ended with exit code 130
+   engine process observations (A):
+     2026-12-02T17:58:26.757Z engine-pid=21981 preload loaded
+     2026-12-02T17:58:26.802Z engine-pid=21981 IPC message "run"
+     2026-12-02T18:09:33.685Z engine-pid=21981 received SIGINT
+     2026-12-02T18:09:33.686Z engine-pid=21981 net.Server.close called (listening on 18980)
+     2026-12-02T18:09:33.688Z engine-pid=21981 net.Server.close called (listening on 41617)
+     2026-12-02T18:09:33.688Z engine-pid=21981 IPC message "stop"
+     2026-12-02T18:09:33.693Z engine-pid=21981 exit event code=0
+
+=== API-15-B: SIGTERM to the devkit process only (18:09:33)
+   ready: 1; GET / -> 200
+   devkit processes left: 0; engine processes left: 0; port 18981: 000 (000 = refused)
+[wrapper] npm run start ended with exit code 0
+   engine process observations (B):
+     2026-12-02T18:09:34.032Z engine-pid=22395 preload loaded
+     2026-12-02T18:09:34.073Z engine-pid=22395 IPC message "run"
+     2026-12-02T18:09:37.201Z engine-pid=22395 IPC message "stop"
+     2026-12-02T18:09:37.202Z engine-pid=22395 net.Server.close called (listening on 18981)
+     2026-12-02T18:09:37.203Z engine-pid=22395 net.Server.close called (listening on 40535)
+     2026-12-02T18:09:37.210Z engine-pid=22395 exit event code=0
+
+=== API-15-C: kill -9 of the devkit (no chance to clean up): the engine sees its channel close (18:09:37)
+   ready: 1; GET / -> 200; devkit pid 22574, engine pid 22585
+   devkit processes left: 0; engine processes left: 0; port 18982: 000 (000 = refused)
+[wrapper] npm run start ended with exit code 137
+   engine process observations (C):
+     2026-12-02T18:09:37.552Z engine-pid=22585 preload loaded
+     2026-12-02T18:09:37.591Z engine-pid=22585 IPC message "run"
+     2026-12-02T18:09:40.213Z engine-pid=22585 IPC disconnect
+     2026-12-02T18:09:40.214Z engine-pid=22585 net.Server.close called (listening on 18982)
+     2026-12-02T18:09:40.216Z engine-pid=22585 net.Server.close called (listening on 43529)
+     2026-12-02T18:09:40.223Z engine-pid=22585 exit event code=0
+
+=== API-15-D: the port is already in use: start fails with exit 1 and leaves nothing (18:09:40)
+listen EADDRINUSE: address already in use 127.0.0.1:18983
+[wrapper] npm run start ended with exit code 1
+   devkit processes left: 0; engine processes left: 0
+
+=== API-15-E: the engine process is killed while start runs (18:09:44)
+   ready: 1; engine pid 22888
+The AutoByteus engine stopped unexpectedly (signal SIGKILL).
+[wrapper] npm run start ended with exit code 1
+   devkit processes left: 0; engine processes left: 0; port: 000
+
+=== API-15-F: the engine is killed while dev runs: dev says so and keeps watching; the next change starts a new host (18:09:47)
+   ready: 1; engine pid 23075; devkit pid 23048
+The AutoByteus engine stopped unexpectedly (signal SIGKILL). Change a source file to start it again.
+   devkit still running: 1; engines: 0
+   ready lines: 2; engines: 1; GET / -> 200
+   after Ctrl-C: devkit processes left: 0; engine processes left: 0; port: 000
+
+=== API-16-A: close the terminal window while start runs (a real pseudo-terminal, interactive bash, SIGHUP, writes fail with EIO) (18:09:56)
+   terminal is ready; GET / -> 200; engine pid 23468; engine processes: 1
+   engine processes: 0 after 123 ms
+   terminal harness: ready closed ; devkit processes left: 0; engine processes left: 0; port 18986: 000 (000 = refused)
+   engine process observations (TA):
+     2026-12-02T18:09:56.807Z engine-pid=23468 preload loaded
+     2026-12-02T18:09:56.847Z engine-pid=23468 IPC message "run"
+     2026-12-02T18:10:00.615Z engine-pid=23468 received SIGHUP
+     2026-12-02T18:10:00.616Z engine-pid=23468 net.Server.close called (listening on 18986)
+     2026-12-02T18:10:00.618Z engine-pid=23468 net.Server.close called (listening on 46545)
+     2026-12-02T18:10:00.619Z engine-pid=23468 IPC message "stop"
+     2026-12-02T18:10:00.619Z engine-pid=23468 received SIGHUP
+     2026-12-02T18:10:00.626Z engine-pid=23468 exit event code=0
+
+=== API-16-B: close the terminal window while dev runs (18:10:01)
+   terminal is ready; GET / -> 200; engine pid 23752; engine processes: 1
+   engine processes: 0 after 124 ms
+   terminal harness: ready closed ; devkit processes left: 0; engine processes left: 0; port 18987: 000 (000 = refused)
+   engine process observations (TB):
+     2026-12-02T18:10:02.436Z engine-pid=23752 preload loaded
+     2026-12-02T18:10:02.478Z engine-pid=23752 IPC message "run"
+     2026-12-02T18:10:05.328Z engine-pid=23752 received SIGHUP
+     2026-12-02T18:10:05.329Z engine-pid=23752 net.Server.close called (listening on 18987)
+     2026-12-02T18:10:05.332Z engine-pid=23752 net.Server.close called (listening on 35897)
+     2026-12-02T18:10:05.333Z engine-pid=23752 IPC message "stop"
+     2026-12-02T18:10:05.333Z engine-pid=23752 received SIGHUP
+     2026-12-02T18:10:05.338Z engine-pid=23752 exit event code=0
+
+engine processes at the end: 0; devkit processes at the end: 0; (18:10:06)

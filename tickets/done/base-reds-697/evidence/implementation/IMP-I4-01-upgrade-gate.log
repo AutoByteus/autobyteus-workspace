@@ -1,0 +1,19 @@
+# IMP-I4-01 message-sender-upgrade.e2e.test.ts's gate (autobyteus-697 I-4, FU-623-03); dist/app.js built (THIS_APP present)
+## red: HEAD's gate, MESSAGE_SENDER_UPGRADE_BASE_APP unset (realpathSync("") = the cwd, so the gate opens)
+❯ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped) 1862ms
+↓ UP-001: this build's first start converts the released runs, keeps every other byte, leaves no backup, and reads them back as notices and as alpha's owner; a second start changes nothing
+↓ UP-002: a rewrite that cannot write (a read-only run folder) fails the attempt, leaves the file byte-identical and keeps its copy; the next start converts it and leaves no backup; a third start changes nothing
+Test Files  1 failed (1)
+Tests  2 skipped (2)
+## the fix, unset
+↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+Test Files  1 skipped (1)
+Tests  2 skipped (2)
+## the fix, set to an empty string
+↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+Test Files  1 skipped (1)
+Tests  2 skipped (2)
+## the fix, set to a path that does not exist
+↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+Test Files  1 skipped (1)
+Tests  2 skipped (2)

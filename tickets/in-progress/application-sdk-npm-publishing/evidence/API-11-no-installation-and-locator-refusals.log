@@ -1,0 +1,80 @@
+# API-11 / API-21 (AC-004, REQ-003): no installation discoverable; locator refusals on real folders
+# Command / steps: scripts/api11-no-installation.sh (kept as API-11-no-installation.script.sh)
+# Commit: e994f45b01 (code 9214f64a94) (devkit built from the packed tarballs of API-01: autobyteus-application-devkit-0.1.0.tgz, sha256 23e3efb5d3e705e1…)
+# Environment: Linux aarch64 root container, Node v22.23.5, npm 10.9.9; throwaway HOME with only .npmrc; AUTOBYTEUS_INSTALLATION unset; project: starter created and installed from the packed tarballs (API-10 npm project); installations: extracted released AppImages v1.5.15-beta.7 and v1.5.14
+# Date: 2026-12-02
+AUTOBYTEUS_INSTALLATION='' (unset); HOME=/root/.autobyteus-e2e/ab45-api/final/home (empty: no ~/Applications); platform linux (no standard location)
+== AC-004: no installation discoverable
+
+---- validate (standalone enabled in the starter)
+$ npx autobyteus-app validate --package-root dist/importable-package
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder).
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+
+---- dev
+$ timeout 60 npx autobyteus-app dev --no-open --port 18950
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder).
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+
+---- start
+$ timeout 60 npx autobyteus-app start --port 18951
+No AutoByteus installation found. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder).
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+== still engine-free
+
+---- pack
+$ npx autobyteus-app pack
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package/applications/smoke-app
+exit 0; lines of output: 2; stack-trace-looking lines: 0
+
+---- validate --target package
+$ npx autobyteus-app validate --package-root dist/importable-package --target package
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+exit 0; lines of output: 1; stack-trace-looking lines: 0
+== API-21: locator refusals on real folders
+
+---- wrong explicit path (does not exist)
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/final/does-not-exist
+--autobyteus '/root/.autobyteus-e2e/ab45-api/final/does-not-exist' does not exist. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder).
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+
+---- folder that is not an installation
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/final/not-an-installation
+--autobyteus '/root/.autobyteus-e2e/ab45-api/final/not-an-installation' is not an AutoByteus installation. Pass an installed AutoByteus app (macOS AutoByteus.app, the Windows install folder, an extracted Linux AppImage folder) or a built autobyteus-server-ts folder.
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+
+---- the packed .AppImage file
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/dl-beta7/AutoByteus_personal_linux-arm64-1.5.15-beta.7.AppImage
+--autobyteus '/root/.autobyteus-e2e/ab45-api/dl-beta7/AutoByteus_personal_linux-arm64-1.5.15-beta.7.AppImage' is a packed AppImage. Extract it first (/root/.autobyteus-e2e/ab45-api/dl-beta7/AutoByteus_personal_linux-arm64-1.5.15-beta.7.AppImage --appimage-extract) and pass the squashfs-root folder.
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+
+---- wrong --autobyteus with a good AUTOBYTEUS_INSTALLATION (an explicit wrong path never falls through)
+$ env AUTOBYTEUS_INSTALLATION=/root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/final/does-not-exist
+--autobyteus '/root/.autobyteus-e2e/ab45-api/final/does-not-exist' does not exist. Install AutoByteus (https://github.com/AutoByteus/autobyteus-workspace/releases) or point to one with --autobyteus <path> or the AUTOBYTEUS_INSTALLATION environment variable (Linux: extract the AppImage with --appimage-extract and pass the squashfs-root folder).
+exit 1; lines of output: 1; stack-trace-looking lines: 0
+
+---- AUTOBYTEUS_INSTALLATION alone (the environment variable, no option)
+$ env AUTOBYTEUS_INSTALLATION=/root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root npx autobyteus-app validate --package-root dist/importable-package
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+exit 0; lines of output: 3; stack-trace-looking lines: 0
+
+---- --autobyteus wins over AUTOBYTEUS_INSTALLATION (variable names v1.5.14, option names beta.7)
+$ env AUTOBYTEUS_INSTALLATION=/root/.autobyteus-e2e/ab45-api/ex-v1514/squashfs-root npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+AgentFactory (Singleton) initialized.
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+exit 0; lines of output: 3; stack-trace-looking lines: 0
+
+---- the folder one level up (resources/server of the installation) as a server folder
+$ npx autobyteus-app validate --package-root dist/importable-package --autobyteus /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server
+Using the AutoByteus server at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root/resources/server
+AgentFactory (Singleton) initialized.
+(node:15496) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /root/.autobyteus-e2e/ab45-api/final/api10/npm/smoke-app/dist/importable-package
+exit 0; lines of output: 5; stack-trace-looking lines: 0
+
+engine processes before: 1, after: 1 (counts include this grep's own line)

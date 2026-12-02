@@ -1,0 +1,38 @@
+# Delivery check DEL-14: the verify job on personal at the merge commit (autobyteus-45, DR-001)
+# Commands: gh run view 46972334800 / 46972347786 --json status,conclusion,headSha,event,headBranch,jobs; gh run view 46972347786 --log (scanned, not stored)
+# Commit: 1dac456a3c3a5d8114f752cd5777be7456c5bc15 (the merge of the ticket into origin/personal f63dbee98d)
+# Date: 2026-12-02
+# ----
+== run 46972334800
+{"conclusion":"success","event":"push","headBranch":"personal","headSha":"1dac456a3c3a5d8114f752cd5777be7456c5bc15","jobs":[{"conclusion":"success","name":"Verify the four packages"},{"conclusion":"skipped","name":"Publish to npm"}],"status":"completed"}
+== run 46972347786
+{"conclusion":"success","event":"workflow_dispatch","headBranch":"personal","headSha":"1dac456a3c3a5d8114f752cd5777be7456c5bc15","jobs":[{"conclusion":"success","name":"Verify the four packages"},{"conclusion":"skipped","name":"Publish to npm"}],"status":"completed"}
+== lines naming NPM_TOKEN, NODE_AUTH_TOKEN or _authToken in the dispatch run's full log (2092 lines): 0
+== verify-packed and publish-dry-run lines of the dispatch run
+Application SDK versions are consistent.
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
++ @autobyteus/application-backend-sdk@0.1.0
++ @autobyteus/application-devkit@0.1.0
++ @autobyteus/application-frontend-sdk@0.1.0
++ @autobyteus/application-sdk-contracts@0.1.0

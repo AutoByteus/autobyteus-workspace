@@ -1,0 +1,233 @@
+{
+  "baseApp": "/private/tmp/api697/release/autobyteus-server-ts/dist/app.js",
+  "released": {
+    "agent": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "You have a new task from the agent with "
+      }
+    ],
+    "team": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "You have a new task from the agent with "
+      }
+    ],
+    "org": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "You have a new task from the agent with "
+      }
+    ],
+    "remote": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "You have a new task from the agent with "
+      }
+    ],
+    "remoteTeam": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "You have a new task from the agent with "
+      }
+    ],
+    "ownerRun": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "From the owner of node \"alpha\":\n\nstatus?"
+      }
+    ],
+    "ownerMember": [
+      {
+        "trace_type": "user",
+        "sender_id": null,
+        "peer_owner_node": null,
+        "start": "From the owner of node \"alpha\":\n\nstatus?"
+      }
+    ]
+  },
+  "upgrade": {
+    "betaLedger": {
+      "status": "SUCCEEDED_WITH_WARNINGS",
+      "attempts": 1
+    },
+    "alphaLedger": {
+      "status": "SUCCEEDED",
+      "attempts": 1
+    },
+    "totals": {
+      "packets": 5,
+      "headings": 2,
+      "identical": 29,
+      "droppedEmpty": [
+        "media",
+        "media",
+        "media",
+        "media",
+        "media"
+      ]
+    },
+    "problems": [],
+    "alphaChanged": [],
+    "backupLeft": false,
+    "sharedBackupsLeft": false,
+    "warningLogged": true,
+    "readBack": {
+      "agent": [
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "senderId": "system.task_delegation",
+          "peerOwnerNode": null,
+          "start": "You have a new task from the age"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        }
+      ],
+      "teamCoordinator": [
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "senderId": "system.task_delegation",
+          "peerOwnerNode": null,
+          "start": "You have a new task from the age"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        }
+      ],
+      "orgTaskAgent": [
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "senderId": "system.task_delegation",
+          "peerOwnerNode": null,
+          "start": "You have a new task from the age"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        }
+      ],
+      "remote": [
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "senderId": "system.task_delegation",
+          "peerOwnerNode": null,
+          "start": "You have a new task from the age"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "senderId": null,
+          "peerOwnerNode": "alpha",
+          "start": "From the owner of node \"alpha\":\n"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        }
+      ],
+      "remoteMember": [
+        {
+          "kind": "system_task_notification",
+          "role": null,
+          "senderId": "system.task_delegation",
+          "peerOwnerNode": null,
+          "start": "You have a new task from the age"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        },
+        {
+          "kind": "message",
+          "role": "user",
+          "senderId": null,
+          "peerOwnerNode": "alpha",
+          "start": "From the owner of node \"alpha\":\n"
+        },
+        {
+          "kind": "message",
+          "role": "assistant",
+          "senderId": null,
+          "peerOwnerNode": null,
+          "start": "OK"
+        }
+      ]
+    }
+  },
+  "injectedFailure": {
+    "failed": {
+      "ledger": {
+        "status": "FAILED",
+        "attempts": 1
+      },
+      "targetIdentical": true,
+      "keptCopy": true,
+      "health": 200,
+      "othersConverted": 4
+    },
+    "retried": {
+      "ledger": {
+        "status": "SUCCEEDED",
+        "attempts": 2
+      },
+      "compared": {
+        "packets": 1,
+        "headings": 1,
+        "identical": 3,
+        "droppedEmpty": [
+          "media"
+        ],
+        "problems": []
+      },
+      "backupLeft": false,
+      "sharedBackupsLeft": false
+    },
+    "third": {
+      "ledger": {
+        "status": "SUCCEEDED",
+        "attempts": 2
+      }
+    }
+  }
+}
