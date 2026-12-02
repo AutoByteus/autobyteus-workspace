@@ -4,13 +4,15 @@
 // On alpha (scripted AGY `linked_skills`), test-owned data only:
 //   MSP-685-1  The Project Task Manager delegates a described task to the Release Notes Writer with its real `delegate_task`:
 //              the delegated run begins with its "New task" notice (the work packet, `system.task_delegation`). Echo turns
-//              until the run has more than 100 events, so the node's latest window no longer holds the notice. The node's
-//              earlier pages (GraphQL) hold it as a notice visual. The desktop (the Nuxt dev frontend, 1440×1000) opens the
+//              until the run is longer than its window, so the node's window (the newest whole turns holding 100 rows,
+//              autobyteus-688 C-5) no longer holds the notice. The node's earlier pages (`agentRunHistoryPage`, C-4) hold it
+//              as the notice's own history frame. The desktop (the Nuxt dev frontend, 1440×1000) opens the
 //              run and scrolls to the top with the wheel: the first page shows the "New task" row, its own row before the
 //              agent's answer; then in Chinese ("新任务"). The phone (the paired production bundle, 390×844) opens the run under
 //              its delegator and scrolls to the top: the same row.
 import { attachToBrowserContext } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
+import { historyEntriesOfFrames, storedWindow } from './history-entries.mjs';
 
 const LABEL = { en: 'New task', 'zh-CN': '新任务' };
 
@@ -37,23 +39,31 @@ export const runEarlierPageNoticeCases = async (probe) => {
     assert(run, 'the delegated run', { delegated: String(delegated).slice(0, 400) });
     await waitFor('the delegated run answered its packet', async () => (await stack.projection(run)).includes('D1-PACKET'), 60_000);
 
-    // More than 100 events: the latest window no longer holds the notice.
-    const pageOf = async (beforeCursor = null) => (await alpha.gql(`query($id:String!,$c:String){getRunEventMonitorActiveTracePage(runId:$id,beforeCursor:$c){
-      hasEarlier beforeCursor loadedEarlierCount events{eventId visuals{ __typename ... on EventMonitorNoticeVisual { kind senderId content messageId } }}}}`,
-      { id: run, c: beforeCursor })).getRunEventMonitorActiveTracePage;
-    const noticesOf = (traced) => traced.events.flatMap((event) => event.visuals.filter((visual) => visual.__typename === 'EventMonitorNoticeVisual'));
-    let latest = await pageOf();
+    // Longer than its window (autobyteus-688 C-5): the window no longer holds the notice.
+    const gql = (query, variables) => alpha.gql(query, variables);
+    const noticesOf = (entries) => entries.filter((entry) => entry.kind === 'system_task_notification');
+    let latest = await storedWindow(gql, run);
     let fillers = 0;
-    while (!latest.hasEarlier && fillers < 90) {
+    while (!latest.earlier && fillers < 120) {
       fillers += 1;
       await stack.agentSay(run, `ECHO_INPUT D1-FILLER-${fillers}`);
       await waitFor(`filler ${fillers}`, async () => (await stack.projection(run)).includes(`D1-FILLER-${fillers}\\"`), 60_000);
-      if (fillers % 5 === 0) latest = await pageOf();
+      if (fillers % 5 === 0) latest = await storedWindow(gql, run);
     }
-    latest = await pageOf();
-    const pages = [latest];
-    while (pages.at(-1).hasEarlier && pages.length < 10) pages.push(await pageOf(pages.at(-1).beforeCursor));
-    const api = { latestNotices: noticesOf(latest).length, earlierNotices: pages.slice(1).flatMap(noticesOf) };
+    latest = await storedWindow(gql, run);
+    // Each earlier page is read before the first turn shown so far (DEC-015), to the run's beginning.
+    const earlierNotices = [];
+    let cursor = latest.earlier;
+    let firstTurn = latest.entries.find((entry) => entry.turnId)?.turnId ?? null;
+    for (let pages = 0; cursor && firstTurn && pages < 10; pages += 1) {
+      const read = (await gql('query($a:String!,$b:String,$t:String){agentRunHistoryPage(agentRunId:$a,before:$b,beforeTurnId:$t){frames earlier}}',
+        { a: run, b: cursor, t: firstTurn })).agentRunHistoryPage;
+      const entries = historyEntriesOfFrames(read.frames);
+      earlierNotices.push(...noticesOf(entries));
+      cursor = read.earlier;
+      firstTurn = entries.find((entry) => entry.turnId)?.turnId ?? null;
+    }
+    const api = { latestNotices: noticesOf(latest.entries).length, earlierNotices };
 
     const browseToTop = async (target, label) => {
       const feed = target.locator('[data-testid="agent-conversation-feed"]').first();
@@ -103,8 +113,8 @@ export const runEarlierPageNoticeCases = async (probe) => {
     const details = { run, fillers, api, desktop, phone };
     const shown = (found) => found.notice !== null && found.notice.onScreen && found.next?.speaker === 'agent';
     const failures = [
-      [latest.hasEarlier && api.latestNotices === 0, 'the setup: the latest window no longer holds the notice'],
-      [api.earlierNotices.some((notice) => notice.senderId === 'system.task_delegation' && notice.content.includes('D1-PACKET')), 'D1 the node\'s earlier page holds the notice visual with its sender'],
+      [Boolean(latest.earlier) && api.latestNotices === 0, 'the setup: the window no longer holds the notice'],
+      [api.earlierNotices.some((notice) => notice.senderId === 'system.task_delegation' && notice.content.includes('D1-PACKET')), 'D1 the node\'s earlier page holds the notice\'s own row with its sender'],
       [shown(desktop.en), 'D1 the desktop\'s first page shows the "New task" row, its own row before the agent\'s answer (en)'],
       [shown(desktop['zh-CN']), 'D1 the same in Chinese ("新任务")'],
       [shown(phone), 'D1 the phone\'s first page shows the "New task" row'],

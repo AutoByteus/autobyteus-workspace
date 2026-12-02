@@ -10,6 +10,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-010 | Delivery Engineer, merge brief (`/tmp/del688b/merge-brief.md`), Local Fix | N/A (merge of origin/personal `9a77fba5bc`) | `Local Fix` | CRR-010 (its commit is the merge), DEC-019 | Merged (`f0011483bd`); 15 conflicts resolved, D1 and D2 carried, Part B's deletions taken, graphql regenerated; the four-group plan run (IMP-25); FU-005 urgent (fails on the base) |
 | IR-009 | Code Reviewer, code-review-report.md CRR-007 (failure-origin review of API-REV-004) | F-API-8, F-API-9 | `Local Fix` | CRR-007 | An Org rebuild keeps the agent's stream-owned state; member streams stay closed after a credential refusal and at the session's end |
 | IR-008 | Code Reviewer, code-review-report.md CRR-005 (failure-origin review of API-REV-003, interim) | F-API-6, F-API-7 | `Local Fix` | CRR-005, DEC-016, SR-019 | A member's open succeeds at its first snapshot (DEC-016); a member's file changes are read by its kind |
 | IR-007 | Code Reviewer, code-review-report.md CRR-003 (failure-origin review of API-REV-002); Solution Designer DEC-018 | F-API-2, F-API-3, F-API-4; F-API-5 (DEC-018) | `Local Fix` + design decision | CRR-003, SR-020, ARCH-REV-004 | Markers are rows of no turn; a Team member is followed through its Team; stored outcomes keep their result; a member's failed start reaches its own stream |
@@ -17,6 +18,24 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-010 — Merge of origin/personal 9a77fba5bc
+
+- Triggering role and round: the Delivery Engineer's Local Fix (merge base `fd23fe4326`; Part B at `0a8228a463`).
+- Finding IDs: N/A. It was a merge with 15 conflicts. The brief asked to carry D1 (the earlier page's notice row) and D2 (who wrote a person's message in a peer run).
+- Classification: `Local Fix`.
+  - Prior result: IR-009, with API/E2E round 4 Pass at `0a8228a463`.
+  - Current: merge commit `f0011483bd`, plus my commit with the MSP-685-1 rewrite and documents.
+  - The code reviewer's CRR-010 docs commit committed my staged resolution, which is how `f0011483bd` became the merge.
+- Behavior affected:
+  - autobyteus-685 D1 and D2 on Part B's one conversation;
+  - DEC-014's one read in the resolved suites and probes.
+  - No Part B behavior changed.
+- Implementation delta and files: the handoff's "Merge of origin/personal 9a77fba5bc (IR-010)".
+- Local validation: IMP-25, the four-group plan (all its checks pass, except `context-file-startup-recovery`, which fails on the base: FU-005).
+- Remaining limitations:
+  - Not run: the live-provider and older-release suites, and the long group-3 web probes (named in the handoff).
+  - origin/personal has moved to `55717c7bf0` (test and docs only); it is not merged.
 
 ### IR-009 — CRR-007 Local Fixes
 

@@ -1,5 +1,102 @@
 # Implementation Handoff — autobyteus-688
 
+## Merge of origin/personal 9a77fba5bc (IR-010), the delivery engineer's Local Fix
+
+`origin/personal` `9a77fba5bc` (merge base `fd23fe4326`) is merged into `codex/conversation-order-688`. Validated before it: `0a8228a463`. Not pushed, not merged into personal (DEC-019), not released.
+
+**How the merge commit was made.**
+- I staged the resolved merge. At 17:57 the code reviewer's docs commit "docs(688): test review of the AGY proof, Pass (CRR-010)" in this worktree committed it. That made `f0011483bd` the merge commit (parents `0a8228a463`, `9a77fba5bc`), holding my whole resolution plus its two review documents.
+- I left it as it is: rewriting it would change a commit another role made and may cite. gitleaks over `0a8228a463..f0011483bd`: no leaks.
+- My commit on top adds the MSP-685-1 probe rewrite (it was not yet staged at 17:57) and these documents.
+- `origin/personal` has since moved to `55717c7bf0` (autobyteus-697: tests and docs, no server source). I did not merge it, because the request named `9a77fba5bc`.
+
+**The 15 conflicts and what each kept.**
+- `AgentConversationFeed.vue`: Part B's feed, with the base's `peerRunNode` passed to `EventMonitorLatestRow` (D2).
+- `AgentConversationFeed.spec.ts`: Part B's case, plus a D1 case on the one conversation. A stored `SYSTEM_TASK_NOTIFICATION` on an earlier page folds in as its own row, with its label ("Background tasks finished"), before the agent's answer.
+- `runHistoryQueries.ts`: Part B's side (the page queries removed).
+- The 7 modify/delete files are taken as Part B's deletions:
+  - the server's `event-monitor-active-trace-page` type, projection, types and their unit test;
+  - the web's `eventMonitorActiveTraceBrowsePresentation` and its spec.
+- `generated/graphql.ts`: regenerated with `codegen:local`. The committed file equals the regenerated one.
+- `docs/agent_execution_architecture.md`: Part B's text, plus one D1 sentence.
+- `recent-run-projection-graphql.e2e.test.ts`: Part B's, plus the base's D1 case moved to the one read, "reads a stored system notice as its own row, before the agent's answer (autobyteus-685 D1)", through `agentRunHistoryPage` frames.
+- `project-change-feed.e2e.test.ts`: Part B's; the unused helper is dropped.
+- `list-running-agents-native-and-mcp.e2e.test.ts`: the base's, keeping Part B's `historyEntriesOfFrames` import.
+- `remote-delegation-two-server.e2e.test.ts`: the base's path lists without `PATHS.agentProjection` (Part B removed that read), plus `PATHS.unpaired`.
+- `earlier-page-notice-cases.mjs` (MSP-685-1): the node read now pages with `agentRunHistoryPage(agentRunId, before, beforeTurnId)`.
+  - It adds filler turns until the window has an `earlier` cursor.
+  - It then pages before the first shown turn and collects the stored notices.
+  - The phone assertions are unchanged.
+
+**D1 and D2 on Part B's rows.**
+- D1 is carried: an earlier page's stored notice folds into the one conversation as its own row, with its label. This is covered by:
+  - the feed spec;
+  - the server e2e D1 case;
+  - MSP-685-1 on the phone.
+- D2 reaches Part B's rows, so there is no Design Impact:
+  - a person's message keeps `sender_peer_node` from its USER_MESSAGE frame, live and in history (relayed unchanged);
+  - `peerRunNode` comes from the run id.
+  - MSP-685-2 shows it on alpha's view and phone.
+
+**The four-group rerun plan, run once.** Evidence: IMP-25, [evidence/IMP-25-merge-personal-9a77fba5bc.log](evidence/IMP-25-merge-personal-9a77fba5bc.log).
+1. **Whole-tree checks:**
+   - frozen install: OK
+   - `codegen:local`: OK
+   - server typecheck: PASS (929, at the baseline)
+   - web typecheck: PASS (85 in 35, at the baseline)
+   - server build and `build:mobile-web`: OK
+   - `pnpm test:conversation-order`: 44/44
+2. **Tests of each file resolved by hand:**
+   - feed spec: 19/19
+   - `runHistoryQueries.spec` and the history store specs: passed
+   - the four resolved server e2e suites:
+     - `recent-run-projection-graphql`: passed
+     - `project-change-feed`: 8 passed
+     - `list-running-agents-native-and-mcp`: 2 passed
+     - `remote-delegation-two-server`: 61 passed
+   - MSP-685-1: Pass
+3. **Part B's tests whose foundations the base changed** (`pair-nodes`, `test-runtime-bootstrap`, `explicit-host-collaborators`, `probe-node-access`):
+   - Server unit and integration: 132 files passed, 1 skipped (912 tests).
+   - Server e2e, the two-server and built-server suites, all passed with the scripted AGY CLI (TESTING.md) and their no-credential gates:
+     - `remote-delegation-two-server`, `collaboration-contract-stories`, `peer-runtime-switch-two-server`
+     - `peer-background-task-status`, `usage-limit-switch-peer-run`
+     - `message-sender-built-server`, `team-run-v1-production-upgrade`
+     - `native-model-handover-built-server`, `runtime-switch-members-built-server`
+     - `running-runs-external-runtimes` (the scripted cases), `agy-skill-update-notice-roots`
+   - Web probes:
+     - The base's `pairNodes` is now `{granter, asker}` (autobyteus-661), and every caller uses it.
+     - `node --check` and a named-import check of the 36 group-3 probe files: 0 problems.
+     - Phone cases, all Pass: MSP-688-1, MSP-688-2 (Part B's own), and MSP-21..23 (live reconnect).
+   - `context-file-startup-recovery` fails 4/4, and it fails the same way on the base: **FU-005, urgent**.
+     - Its `record()` reads `db/production.db`, but the base's fixture makes the server open `db/test.db`.
+     - With only that line changed (temporarily, then reverted), it passes 4/4 on the merged tree, including Part B's two history reads.
+4. **The base's incoming tests on code Part B changed:**
+   - remote-collaboration, peer and run-history units, `node-access-boundaries`, `node-access-model`: passed (in the runs above).
+   - Web specs: 18 files, 215 tests passed:
+     - `AgentEventMonitor.messageSender`, `UserMessage`, `UserMessageHistoryFiles`, `UserMessageStoredUploadNames`
+     - `ApplicationShell`, `agentOrgContextFiles`, `agentOrgStreamingService`
+     - the history stores
+   - Probes: MSP-685-1, MSP-685-2 and MSP-124 all Pass. MSP-685-2 and MSP-124 also pair alpha and beta with the base's new pairing.
+
+**Not run** (live providers or an older release):
+- `message-sender-upgrade` (needs `MESSAGE_SENDER_UPGRADE_BASE_APP`)
+- `agent-runtime-graphql` and `codex-single-agent-history-title` (live Codex, Claude, LM Studio)
+- the 6 live cases of `running-runs-external-runtimes`
+- the other group-3 web probes, which run live or long stacks. Their imports and pairing are checked above.
+
+**For API/E2E: the suites and probes the resolutions touch.**
+- `recent-run-projection-graphql` (new D1 case)
+- `remote-delegation-two-server`, `project-change-feed`, `list-running-agents-native-and-mcp`
+- `AgentConversationFeed.spec` (D1)
+- MSP-685-1 (rewritten read), MSP-685-2 (D2)
+- every probe that pairs nodes (the base's new `pairNodes`)
+
+Everything else stands, including API/E2E rounds 1–4 and the review rounds.
+
+**Other:**
+- Classification: still `Large` / `High`, so the route is code review.
+- A leftover worktree `autobyteus-worktrees/base-688-sdv06-check` (at `fd23fe4326`, detached) is not mine; I left it alone.
+
 ## Local Fixes for CRR-007 (IR-009)
 
 Code review CRR-007 (failure-origin review of API-REV-004, commit `e3c49f22dc`) found two implementation Local Fixes. Both are done, on top of the nine API/E2E test commits, cherry-picked first and cleanly (`b7a81a256e`..`610b6647ea`). Merge hold: DEC-019.
