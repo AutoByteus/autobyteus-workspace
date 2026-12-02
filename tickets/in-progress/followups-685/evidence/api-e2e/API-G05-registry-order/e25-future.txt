@@ -1,0 +1,6 @@
+start 06:26:48 { 43.38 33.57 31.08 }
+end 06:26:51 exit 0
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts (7 tests | 6 skipped) 4ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+e25-future: a temporary copy of released-migration-order.json with 20271231_api685_future_release appended; restored after

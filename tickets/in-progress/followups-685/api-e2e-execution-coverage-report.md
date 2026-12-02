@@ -408,3 +408,104 @@
   - BASE-E1 keeps the server unit suite red on the base and the branch until E2 fixes it;
   - OBS-E1;
   - RC-33's idle path was not exercised.
+
+---
+
+# API/E2E Execution Coverage Report — Round E2 (E2-1…E2-6)
+
+## Round
+
+- Coverage investigation: `api-e2e-coverage-investigation.md`, section "Round E2".
+- API/E2E revision record and current revision ID: `api-e2e-revision-record.md`, `API-REV-E2`.
+- Test progress log: `api-e2e-test-progress.md`, section "Round E2".
+- Round and trigger:
+  - IR-E2-1, head `a6ce3141e1`, with E2-5 `1d7b13c589`;
+  - then the complete round at `770cc00f6f` (E2-6 `fe3f7a5c1f`, E2-5 refined).
+- Prior round reviewed: Round E (`API-REV-E1`). BASE-E1 is fixed by E2-5, and OBS-E1 by E2-6.
+- Deviations from the plan: none. Two checks are `Reused` under the skill's rule; their code is unchanged since they ran.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685/tickets/in-progress/followups-685/evidence/api-e2e/` (`API-G01…G07`).
+- Load: no wait loops; `uptime` before each heavy run (start loads 10–42; at 42 I did the light citation check first).
+
+## Routing Classification
+
+- Task size: `Small`. Architectural risk: `Low`. Input route: `Direct Low-Risk`. Successful-output route: `Delivery`.
+- Proportional test-code review decision: `Not Required — direct low-risk route`.
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-G1 | `770cc00f6f` (server `dist` and phone bundle built at `1d7b13c589`; no source or web change since) | macOS arm64, Node 22 | vitest; the mobile-shell probe (Chrome, the phone bundle, `nuxt dev`) | `env -i` with an allowlist, fresh HOME; my clone `/tmp/api685/clone-e` |
+| ENV-G2 | the same | the same | the same, with `PATH=<node dir>:/usr/bin:/bin` | `lsof` only at `/usr/sbin`, not on PATH |
+| ENV-G3 | the same | the same | the three live Claude suites | `RUN_CLAUDE_E2E=1`, `AUTOBYTEUS_TEST_VAULT=/tmp/api685/vault-nokey` (a synthetic vault without the Anthropic key) |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-G01 | AC-E2-1 | unit | `vitest run tests/unit/sandboxes/sandbox-manager.test.ts` ×5 (at `1d7b13c589`; the file is unchanged to the head) | ENV-G1 | Pass | `API-G01-sandbox/sandbox-manager-5-runs.txt` | `Tests  10 passed (10)` ×5 | the code waits with `vi.waitFor(… toEqual([]), { timeout: EXPIRY_REMOVAL_LIMIT_MS })` (line 215); no tick count |
+| API-G02 | AC-E2-2 | unit | `vitest run tests/unit/e2e-helpers/process-liveness.test.ts` | ENV-G2 | Pass | `API-G02-liveness/process-liveness-spec-minimal-path.txt` | `Tests  5 passed (5)` | covers "a missing `lsof` fails with the tool named, also when nothing matches", a missing `pgrep`, and a tool that does not run |
+| API-G02b | AC-E2-2 | two-server E2E | Reused: IMP-E2-2-02 (the whole RC file under `env -i PATH=<node dir>:/usr/bin:/bin`, 61/61 at `c66b5f09a2`) | — | Pass (Reused) | (implementation evidence `IMP-E2-2-02-rc-minimal-path.log`) | `Tests  61 passed (61)` | since `c66b5f09a2`, only `tests/helpers/live-claude-home.ts` changed among the server's src, e2e, fixtures and helpers, and the RC file does not use it; my own RC run at `c4fbff6be3` (API-F02) passed 61/61 with the full PATH |
+| API-G03 | AC-E2-3 | phone probe | `node tests/e2e/mobile-shell-probe.mjs --cases=MSP-105,MSP-688-1,MSP-124,MSP-685-2,MSP-685-3` (661's failing selection) | ENV-G1 | Pass | `API-G03-probe-order/selection.txt`, `MSP-124-own-run-picture.png` | all five `Pass`; MSP-124, after MSP-688-1, opens the PTM from the run list with "You" and alpha's picture | each case alone: Reused from IMP-E2-3-01 (5 runs, each Pass); no web change since `a6ce3141e1`. Red: 661's `m4-05-phone.log` (MSP-124, 685-2 and 685-3 fail at their first step after MSP-688-1) |
+| API-G04 | AC-E2-4 | docs | read `private_network.md`'s new subsection and 661's REQ-014; fetched each cited file with `gh api` at `AutoByteus/autobyteus-network@25f22aa` and `tailscale/tailscale@v1.106.1` | — | Pass | `API-G04-docs-citations/cited-lines.txt` | e.g. `relay.go:104 net.Listen("tcp", "127.0.0.1:0")`, `tsnet.go:1349 // Listen announces only on the Tailscale network.`, `magicsock.go:2354 payload, ok := di.sharedKey.Open(sealedBox)`, `go.mod: tailscale.com v1.106.1` | all 18 citations match their line; REQ-014 carries "*Clarified 2026-12-02 (autobyteus-685): …*" (dated, not a silent edit) |
+| API-G05 | AC-E2-6 | unit | `vitest run …/app-data-migration-registry-order.test.ts` at `770cc00f6f`; earlier at `1d7b13c589` and with the old file from `c4fbff6be3`; `-t AC-009` with `20271231_api685_future_release` appended to a temporary copy of `released-migration-order.json` (restored) | ENV-G1 | Pass | `API-G05-registry-order/e25b-green.txt`, `e25b-future.txt`, `e25-red.txt` | `Tests  6 passed (6)`; future `Tests  1 passed`; old file `Tests  1 failed` | the rule cases use `["20200101_a" … "20200105_e"]`, defined in the test; every `expect` is unchanged (the diff shows only the list and the dates) |
+| API-G06 | AC-E2-7 | integration (live suites) | the three live Claude suites with `AUTOBYTEUS_LIVE_STRICT=1`; without it; with it and `tests/setup/test-environment-isolation.ts` at `1d7b13c589` (restored); `vitest run tests/unit/test-setup/test-environment-isolation.test.ts` | ENV-G3 | Pass | `API-G06-strict/e26-strict.txt`, `e26-nostrict.txt`, `e26-strict-red.txt`, `e26-spec.txt` | strict `21 failed`, `LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault /tmp/api685/vault-nokey)`; not strict `21 skipped` with the reason; strict without the allowlist line `21 skipped`; spec `2 passed` | |
+| API-G07 | AC-E2-5, regression | unit, typecheck | the whole server unit suite (`test:unit` paths, `--maxWorkers=2`) and `pnpm typecheck` at `770cc00f6f` | ENV-G1 | Pass | `API-G07-suites/server-unit.txt`, `server-typecheck.txt`; `API-G05-registry-order/server-unit-suite.txt` (at `1d7b13c589`) | `Tests  9530 passed \| 9 skipped`; `[typecheck] PASS` (969 = baseline) | BASE-E1 is gone; E2's commits hold no product source and no project rule file (each commit's files listed in the progress log) |
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-E2-1 | Yes | API-G01 | Proven | — |
+| AC-E2-2 | Yes | API-G02, API-G02b | Proven | — |
+| AC-E2-3 | Yes | API-G03 (and IMP-E2-3-01's alone runs, reused) | Proven | — |
+| AC-E2-4 | Yes | API-G04 | Proven | — |
+| AC-E2-5 | Yes | API-G07; the commit file lists | Proven | — |
+| AC-E2-6 | Yes | API-G05 | Proven | — |
+| AC-E2-7 | Yes | API-G06 | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 96% | 96% | API-G01…G07 | E2-1's original flake was load-dependent; five passes do not prove its absence under load, but the fixed tick count is gone | repeated runs under natural load |
+| Changed-boundary execution directness | 96% | 96% | API-G02 (minimal PATH), G03 (the real probe and selection), G06 (the real suites, real vault runtime) | API-G02b is reused, not rerun | rerun the RC file under the minimal PATH |
+| Cross-boundary integration realism and mock gap | 95% | 95% | G02b (two real servers), G03 (two nodes, Chrome) | — | — |
+| Environment, configuration, identity, and fixture fidelity | 95% | 95% | `env -i`, minimal PATH, synthetic key-less vault | macOS only (the Linux `lsof`/`pgrep` paths are not exercised) | a Linux run |
+| Failure, edge-case, lifecycle, and recovery evidence | 95% | 95% | the red runs in G05, G06; 661's red for G03; the spec's missing-tool cases | — | — |
+| User-surface, browser, and desktop-shell confidence | 95% | 95% | G03 (phone) | E2 changes no product UI | — |
+| Durable regression coverage quality and relevance | 96% | 96% | the new specs; G05's synthetic list cannot go stale | — | — |
+
+- Overall post-repository confidence: 95%. Overall final confidence: 95%.
+- Calculation method: a simple average of the seven categories, rounded down.
+- Every critical acceptance criterion directly proven: `Yes`. Any final applicable category below `90%`: `No`.
+  Default final confidence target of `95%` met: `Yes`.
+- Confidence-limiting residual risks: E2-1's flake under load is not re-tested under load; Linux tool paths.
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Not Required`. Execution mode: `None` beyond the probe already run.
+- The real boundaries are already exercised: G03 runs the real phone probe across two nodes; G02b the real two-server file
+  under the minimal PATH; G06 the real live suites. E2 changes no product behavior.
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, or removed by me this round: `No` (the round's test changes are
+  the implementer's).
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| temporary copy of `released-migration-order.json` with a future entry | Yes | `git checkout` | restored (`git diff --quiet`) |
+| `test-environment-isolation.ts` at `1d7b13c589` | Yes | `git checkout` | restored |
+| `/tmp/api685/cite/` (the fetched source files) | Yes | kept until the ticket is Terminal | the cited lines are in the evidence |
+
+## Latest Authoritative Result
+
+- Result: `Pass`.
+- Criteria not proven, user-only, or accepted risk: `None`. Evidence decisions requested this round: `None`.
+- Next recipient: `/delivery_engineer`.
+- Notes:
+  - Validated head: `770cc00f6f`.
+  - BASE-E1 (Round E) is resolved by E2-5, and OBS-E1 by E2-6.

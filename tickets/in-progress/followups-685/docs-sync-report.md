@@ -316,3 +316,58 @@
 - Result: `Pass`
 - Next delivery action: the Round E sections of the handoff summary, the release/deployment report and the revision record, then finalization.
 - Notes: Round E2's delivery appends `DR-007`.
+
+---
+
+# Docs Sync Report — Round E2
+
+## Scope
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This section covers **Round E2** (E2-1 to E2-6: autobyteus-661's follow-ups, a base test failure and strict live mode). Round E3 (a Remove/Unpair outcome and a desktop node's version; design SR-017 and `3a185a81a3`, code `8754accb99` already on the ticket branch) is a later round and is **not** in this delivery.
+- Trigger: API/E2E's handoff, `API-REV-E2` `Pass` (95 %), Round E2, direct low-risk route (`task_size` Small, `architectural_risk` `Low`; the review documents are `N/A — not applicable`). Implementation `IR-E2-1` (`a6ce3141e1` with `c66b5f09a2`), E2-5 (`1d7b13c589`, refined `770cc00f6f`, SR-015 and SR-017), E2-6 (`fe3f7a5c1f`, SR-016), API/E2E's commit `4ed2fe446a`.
+- Bootstrap base reference: `origin/personal` `9c8ed2856e` (my Round E record), which the implementer merged into the ticket branch (`fb2e509887`) before E2's handoff.
+- Integrated base reference used for docs sync: `origin/personal` `9c8ed2856e`; nothing newer had arrived at delivery.
+- Post-integration verification reference: `evidence/delivery/` (`DEL-G01` to `DEL-G03`).
+
+## Why Docs Were Updated
+
+- Summary: Round E2 writes one long-lived doc itself, the new subsection of `private_network.md` ("What the program opens, and why nothing is exposed to the public internet"), and adds a dated clarification to one archived record (autobyteus-661's REQ-014). Delivery checked both and made no edit of its own. E2-6 makes TESTING.md's existing strict-mode sentence true for the server's live suites, so no rule change is needed, and the Round E proposal about that sentence is withdrawn.
+- Why this should live in long-lived project docs: a later reader of the Private Network design must be able to see which sockets the network program opens and why none is a public service, with each fact tied to the program's code or its pinned dependency, so a change to the program or an upgrade of `tailscale.com` can be rechecked against it.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-server-ts/docs/modules/private_network.md` (the new subsection) | The ticket's own addition (E2-4), 34 lines with 18 citations | `No change` (the ticket's own edit, kept) | API/E2E fetched each of the 18 cited lines at `AutoByteus/autobyteus-network` `25f22aa` and `tailscale/tailscale` `v1.106.1` and all match (`API-G04-docs-citations/cited-lines.txt`); delivery re-fetched three itself and they match: `relay.go:104` (`net.Listen("tcp", "127.0.0.1:0")`), `tsnet.go:1349` ("Listen announces only on the Tailscale network."), `magicsock.go:2354` (`payload, ok := di.sharedKey.Open(sealedBox)`) |
+| `tickets/done/autobyteus-661-private-network/requirements-doc.md` (REQ-014) | The ticket's own edit (E2-4): an archived record gains a dated clarification | `No change` (the ticket's own edit, kept) | One line added to the REQ-014 row, after its original text: "*Clarified 2026-12-02 (autobyteus-685): applies to listening services; WireGuard's UDP transport (magicsock) is inherent and accepts only authenticated peer packets.*" The original text is untouched; the design asked for exactly this ("a record clarification asked by the Task, not a project rule file"). Delivery read it as a ticket record, not a rule file, and flags it in the report |
+| `TESTING.md` (§ Test vault, "`AUTOBYTEUS_LIVE_STRICT=1` turns them into failures") | Round E's OBS-E1 said it did not hold in the server's integration live suites | `No change` | It is now true: E2-6 adds the variable to `TEST_ENVIRONMENT_ALLOWLIST` (`tests/setup/test-environment-isolation.ts`), and `API-G06` shows strict mode failing the three live Claude suites with a key-less vault and skipping without it. The proposal in Round E's report about this sentence is withdrawn |
+| `autobyteus-server-ts/docs/design/data_migration_guideline.md` and the migration docs | E2-5 changes the registry-order test's synthetic dates | `No change` | Test code only; no migration, no rule of the guideline changes; BASE-E1 (the test failing on `personal` since beta.7) is resolved |
+| `DESIGN.md`, `RELEASE.md`, `AGENTS.md` (project rule files) | The skill's list of project documents | `No change` | Round E2 changes none of them (`git diff --name-only origin/personal 770cc00f6f` lists none); no product source either |
+| `docs/design-cases.md` | Delivery checks it for a design miss found during the round | `No change` | None for delivery to add |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| (the ticket's own edits, kept) `private_network.md`; 661's `requirements-doc.md` REQ-014 | What the program opens; a dated clarification | as above | E2-4 (661 / 692 docs) |
+| (delivery) none | | | |
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| What the network program opens | One loopback TCP listener, the tsnet-only port 8000 (not an OS socket), two magicsock UDP sockets on all interfaces (authenticated WireGuard, sealed disco, replies to its own STUN only), outbound HTTPS to the control server and DERP; so REQ-014 holds | `design-spec.md` (E2-4), `evidence/api-e2e/API-G04-docs-citations/` | `private_network.md` (the ticket's own subsection) |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| A hard-coded `20261130_a` in the registry-order test's rule cases (overtaken by beta.7's released `20261201_…`) | A released list defined in the test (`["20200101_a" … "20200105_e"]`), so no release can make the cases stale | the test's comment; the case's own assertions |
+| The sandbox expiry case's 200 `setImmediate` ticks | `vi.waitFor` on the record's final state with a named 5 s limit | the case's comment |
+| The two-server file's `lsof`/`pgrep` lookup by PATH | `liveProcessCwds` (`tests/e2e/helpers/process-liveness.ts`), absolute paths, a missing tool fails naming it | the helper and its spec |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: the Round E2 sections of the handoff summary, the release/deployment report and the revision record, then finalization.
+- Notes: Round E3's delivery appends `DR-008`.

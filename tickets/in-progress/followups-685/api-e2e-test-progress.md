@@ -85,3 +85,17 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 05:59 | API-F02 | Completed: Pass | RC file 61/61 at `c4fbff6be3` |
 | 06:04 | API-F04, API-F05 | Completed: Pass | at `c4fbff6be3`: live suites skip with the reason, 22/22; stop probe 8/8 |
 | 06:19 | API-F06 | Completed | server unit 9522 passed, 1 base failure (BASE-E1, sent to the Solution Designer); both typechecks PASS |
+
+## Round E2 (head `770cc00f6f`; my clone `/tmp/api685/clone-e`; no wait loops)
+
+| Time (2026-12-02) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 06:23 | — | Checkpoint | clone at `1d7b13c589`: install (`CI=true`), server build, phone bundle |
+| 06:24 | API-G01, API-G02 | Completed: Pass | sandbox 10/10 ×5; liveness spec 5/5 under the minimal PATH |
+| 06:25 | API-G05 | Checkpoint | registry test at `1d7b13c589` 7/7; old file 1 failed; future entry 1 passed |
+| 06:27 | API-G04 | Completed: Pass | 18 citations checked (load 42: the light check first) |
+| 06:43 | API-G07 | Checkpoint | server unit at `1d7b13c589`: 9529 passed, 0 failed |
+| 06:44 | API-G05, API-G06 | Completed: Pass | head moved to `770cc00f6f`: registry 6/6 and future 1/1; strict 21 failed with the capability, not strict 21 skipped, strict without the line 21 skipped, spec 2/2 |
+| 07:04 | API-G07 | Completed: Pass | server unit 9530 passed; typecheck PASS (969) |
+| 07:11 | API-G03 | Completed: Pass | 661's selection 5/5 |
+| 07:12 | API-G02b | Completed: Pass (Reused) | IMP-E2-2-02; E2's commit file lists: no product source, no rule file |

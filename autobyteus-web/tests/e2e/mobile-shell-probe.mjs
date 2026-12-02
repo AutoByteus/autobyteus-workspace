@@ -735,6 +735,15 @@ const toList = async (page) => {
   }
   await page.locator(`${sel('mobile-run-tree')}:visible`).waitFor({ timeout: 20_000 });
 };
+/**
+ * A case's start (autobyteus-685 E2-3, 661 FU-15): the phone freshly loaded on its run list (`/mobile`, no run open),
+ * whatever the case before left open, so a case passes in any selection and order. A reload would keep the open run in
+ * the address, with the list hidden under it. The fresh load also reads the person's profile again.
+ */
+const startFromRunList = async (page) => {
+  await page.goto(`${phoneOrigin()}/mobile`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
+  await page.locator(`${sel('mobile-run-tree')}:visible`).waitFor({ timeout: 60_000 });
+};
 const runScreen = page => page.evaluate(() => {
   const screen = document.querySelector('[data-testid="mobile-run-screen"]');
   return screen ? { state: screen.getAttribute('data-state'), name: screen.querySelector('[data-testid="mobile-run-name"]')?.textContent?.trim() ?? null,
@@ -2694,7 +2703,7 @@ const runCases = async () => {
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.
   await runTaskContextToolCases({ runCase, stack, alpha, root, waitFor, assert, selected });
   // autobyteus-674, 685 D2: who wrote each person message in a peer node's run, phone and desktop (`mobile-person-avatar-cases.mjs`), before MSP-13.
-  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
+  await runPersonAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, startFromRunList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected,
     browser, desktopRunsView, sendOver, PEER });
 
   await runCase('MSP-13', async () => {

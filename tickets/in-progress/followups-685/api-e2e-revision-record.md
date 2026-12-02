@@ -10,6 +10,7 @@
 | API-REV-D1 | Implementation Engineer, `implementation-handoff.md` IR-D1 (direct), Round D1 round 1 | SR-004, IR-D1 | N/A (new round) | Pass / 95% |
 | API-REV-D2 | Implementation Engineer, `implementation-handoff.md` IR-D2 (direct), Round D2 round 1 | SR-010, IR-D2 | N/A (new round) | Pass / 95% |
 | API-REV-E1 | Implementation Engineer, IR-E1 + E-7/E-8 + IR-E3 (E-9), Round E | SR-011, SR-012, SR-014, IR-E1, IR-E3 | N/A (new round) | Pass / 94% |
+| API-REV-E2 | Implementation Engineer, IR-E2-1 and its additions (E2-5, E2-6), Round E2 | SR-013, SR-015, SR-016, SR-017 | N/A (new round) | Pass / 95% |
 
 ## Revision Entries
 
@@ -130,3 +131,17 @@ None.
 None.
 
 - Current: `Pass`, 94%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-E2 — Round E2: tests and one docs item from autobyteus-661; the stale registry test; strict live mode
+
+- Trigger: IR-E2-1 (`a6ce3141e1`), E2-5 (`1d7b13c589`), complete at `770cc00f6f`. Related: SR-013, SR-015, SR-016, SR-017.
+- Durable test paths changed by me: none.
+- Reused checks under the skill's rule: IMP-E2-2-02 (the RC file under the minimal PATH) and IMP-E2-3-01's each-alone runs.
+  The code each exercises is unchanged since it ran.
+
+#### Prior Failure Resolution
+
+- **BASE-E1** (Round E: the registry-order test failed on the base). Resolved by E2-5. The whole server unit suite passes,
+  9530 tests (API-G07).
+- **OBS-E1** (Round E: strict mode stripped). Resolved by E2-6. Strict now fails with the named capability (API-G06).
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.

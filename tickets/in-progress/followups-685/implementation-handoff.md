@@ -2,6 +2,60 @@
 
 The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
 
+# Round E2 (IR-E2-1) and E-9 (IR-E3)
+
+## Branch line (for delivery)
+
+| Commit | What | Part of |
+| --- | --- | --- |
+| `71851cea6e`, `960a28f887` | Round E: E-1…E-8 | Round E |
+| `8bd90ed4d4` | the designer's Round E2 design (docs) | (docs) |
+| **`98530a1f99`** | **the base merge for E2**: `origin/personal` `fb5ee68322` (autobyteus-661, 688 and later) into the branch. One conflict, in the mobile-shell probe's header list; both sides' lines kept | E2's base |
+| `3890401ff3` | fix after the merge: RC-57's declared piece (E-1) signs with the node key. 661 replaced the shared-secret signature | Round E on the merged line |
+| `cac5eaadd1` | the designer's SR-014 (E-9) docs | (docs) |
+| **`c4fbff6be3`** | **E-9**: direct peer requests without keep-alive | Round E. It needs 661's `PeerConnector`, so it can only sit after the base merge |
+| `c66b5f09a2` | E2-1, E2-2 | Round E2 |
+| `a6ce3141e1` | E2-3, E2-4 | Round E2 |
+| `1d7b13c589` | E2-5 | Round E2 |
+| `fb2e509887` | merge of `origin/personal` `9c8ed2856e` (Round E delivered), before E2's handoff | base |
+| `fe3f7a5c1f` | E2-6 | Round E2 |
+| (the next commit) | E2-5 refined (SR-017) | Round E2 |
+
+**Round E without E2:**
+- Round E on its own line ends at `960a28f887`, with SR-012's docs.
+- E-9 cannot be applied there: `peer-connector.ts` exists only after 661, so E-9 needs the base merge.
+- `3890401ff3` is needed on any line with the merge, for RC-57 to sign with node keys.
+
+## E-9 (SR-014, REQ-E4's outcome, AC-E10)
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| E-9 | `PeerConnector` gives every direct target one undici `Agent({ pipelining: 0 })`, so there is no keep-alive and each request opens its own connection. Before, direct targets used `dispatcher: null` (Node's shared pool). The connector closes it together with the relay's dispatcher in `close()`. Relayed targets are unchanged, and there is no retry. `PeerTarget`'s direct `dispatcher` is now a `Dispatcher` | `src/remote-collaboration/channel/peer-connector.ts` (and a comment in `peer-run-observation-client.ts`); `tests/unit/remote-collaboration/peer-connector.test.ts` | **Spec:** red on the old connector (4 fail), then green 7/7 three times (`IMP-E9-01`). It covers: one no-keep-alive dispatcher for every direct target, not a relay's; 3 requests open 3 connections, while Node's shared pool reuses (the control); a peer WebSocket opens directly through it; it closes with the connector. **Trace:** the E-4 script with the connector as a third client, 12 rounds per variant (`IMP-E4-trace/peer-restart-trace-e9.*`). With the client blocked through a same-port restart, the **connector fails 0 of 24**, while in the same run the global `fetch` fails 13 of 24 (`ECONNRESET`) and the `http` agent 24 of 24. **The whole RC file:** `IMP-E9-02` |
+
+My E-4 finding, that "fetch never reuses a stale socket", was wrong: 6 blocked trials were too few. The trace notes are corrected.
+
+## Round E2 (SR-013)
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| E2-1 (661 FU-04) | The expiry case waits for the record's final state with `vi.waitFor` and a named 5 s limit (`EXPIRY_REMOVAL_LIMIT_MS`), not 200 `setImmediate` ticks. The removal promise is internal to the timer, so the case cannot await it. The folders are still asserted kept | `tests/unit/sandboxes/sandbox-manager.test.ts` | The case passes 5/5; the file passes 10/10; no `setImmediate` is left (`IMP-E2-1-01`) |
+| E2-2 (661 FU-11) | `liveProcessCwds` (`tests/e2e/helpers/process-liveness.ts`) calls `pgrep` and `lsof` by absolute path (macOS, then Linux). Only `pgrep` exit 1 means "no process"; `lsof` exit 1 means some pids ended, and the rest are listed. A missing or failing tool throws, naming the tool. The two-server file uses it | the helper, its spec `tests/unit/e2e-helpers/process-liveness.test.ts`, the two-server file | **Red:** under `PATH=/usr/bin:/bin` the old helper reports a live process as not live. **Green:** the spec passes 5/5 under that PATH, including a missing `lsof`, a missing `pgrep` and a failing tool (`IMP-E2-2-01`). The whole file under a minimal PATH: see Checks |
+| E2-3 (661 FU-15) | One shared start step, `startFromRunList` in `mobile-shell-probe.mjs`: a fresh load of `/mobile` (the list), then the visible run tree. MSP-124, MSP-685-2 and MSP-685-3 start with it instead of `reload`, which kept the open run in the address (`?run=`), leaving the tree hidden: the 661 failure | `mobile-shell-probe.mjs`, `mobile-person-avatar-cases.mjs` | See Checks |
+| E2-5 (SR-015, SR-017, AC-E2-6) | The registry-order test's rule cases (AC-009) call `orderProblems` with a released list defined in the test (`["20200101_a" … "20200105_e"]`) and new entries dated relative to it. Before, it hard-coded `20261130_a`, which beta.7's released `20261201_peers_to_node_keys` overtook. Only the cases on the real registry read the real `released-migration-order.json`. Every assertion stays. Test code only. (SR-015's first version derived the dates from the newest released entry; SR-017 replaced that, and its helper is gone) | `tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts` | Red on the merged branch (1 fail), then green 6/6. With a later released entry appended to a temporary copy of the order file, AC-009 still passes; the file was restored (`IMP-E2-5-01`) |
+| E2-6 (SR-016, FU-E1, AC-E2-7) | `AUTOBYTEUS_LIVE_STRICT` joins `TEST_ENVIRONMENT_ALLOWLIST`, so strict live mode reaches the live suites in the isolated folders (unit, integration, app-data-migrations), as TESTING.md says. The comment on `requireLiveClaudeKey` is corrected: under the old setup, strict mode skipped | `tests/setup/test-environment-isolation.ts`, `tests/helpers/live-claude-home.ts`; new spec `tests/unit/test-setup/test-environment-isolation.test.ts` | With a synthetic key-less vault, strict mode: before, 5 skipped; now **5 failed** with "LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault …)". Without strict mode: 5 skipped with the reason. Spec 2/2: the entry is allowed; the app's `AUTOBYTEUS_*`, the vault selector and credentials stay out (`IMP-E2-6-01`) |
+| E2-4 (661 / 692 docs) | `private_network.md`: one subsection, "What the program opens…". It lists one loopback TCP listener, the tsnet-only port 8000, two magicsock UDP sockets on all interfaces (authenticated WireGuard, sealed disco, replies to its own STUN only), and outbound HTTPS to control and DERP. It says why REQ-014 holds. Each fact cites `AutoByteus/autobyteus-network` at `25f22aa` or its pinned `tailscale.com v1.106.1`, file and line. 661's archived REQ-014 gains the dated clarification line, unchanged otherwise | `autobyteus-server-ts/docs/modules/private_network.md`, `tickets/done/autobyteus-661-private-network/requirements-doc.md` | Diff and citations |
+
+## Checks Run (E-9 and E2)
+
+- **Merged tree:** after `pnpm install` (661 added `undici` and `bonjour-service`):
+  - the server typecheck passes at baseline (969);
+  - the web typecheck passes at baseline (85);
+  - the phone bundle was rebuilt from the merged tree.
+- **The whole two-server RC file** at `c66b5f09a2`, with the server built with E-9: 61/61, peer WebSockets included (`IMP-E9-02`).
+- **E2-3:** 661's failing selection (MSP-105, MSP-688-1, MSP-124, MSP-685-2, MSP-685-3), in the probe's order, now passes 5/5. Each case alone passes too (`IMP-E2-3-01`).
+- **E2-2:** the whole RC file under `env -i` with a minimal PATH (`<node dir>:/usr/bin:/bin`, so no `/usr/sbin`): see `IMP-E2-2-02`.
+- **Each heavy run** started after a look at `uptime`, one at a time, with no wait loops (the PM's correction).
+
 # Round E (IR-E1)
 
 ## Upstream Artifact Package

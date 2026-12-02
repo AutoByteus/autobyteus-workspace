@@ -1,0 +1,5 @@
+at 770cc00f6f
+start 07:03:32 { 33.30 39.81 35.04 }
+end 07:04:41 exit 0
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
