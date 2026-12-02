@@ -7,6 +7,7 @@
 | API-REV-001 | Implementation engineer, `implementation-handoff.md` IR-001 (Part A, direct route), round 1 | SR-011, IR-001 | N/A | Pass / 94% |
 | API-REV-002 | Code reviewer, `code-review-report.md` CRR-002 Pass (Part B), round 1 of Part B | IR-005, IR-006, CRR-002, DEC-014 | N/A (Part B) | Fail (F-API-2 … F-API-5) |
 | API-REV-003 | Code reviewer, CRR-004 Pass (IR-007), round 2 of Part B | IR-007, CRR-004, DEC-016, DEC-017, DEC-018, SR-019, SR-020 | Fail (F-API-2 … F-API-5) | Fail (F-API-6, F-API-7); interim |
+| API-REV-004 | Code reviewer, CRR-006 Pass (IR-008), round 3 of Part B | IR-008, CRR-005, CRR-006, DEC-016, DEC-017, DEC-019 | Fail (F-API-6, F-API-7) | Fail (F-API-8, F-API-9) |
 
 ## Revision Entries
 
@@ -52,3 +53,17 @@ None.
 
 - New finding: F-API-6 (DEC-016 not met: a Team member's open commits before its stream's first snapshot; a refused open shows no error or Retry and does not keep the earlier selection). Evidence `evidence/API-B2/F-API-6-member-open-before-first-snapshot.txt`.
 - Durable test changes this round: `delegated-team-lazy-member-activation` (DTL-003), `tests/helpers/history-entries.ts` and the web's `history-entries.mjs` (outcome results), `task-agent-sibling-sidebar-probe.mjs` and its fixture (C-6, 461 tree, DEC-016; SIBLING-004 new), `fixtures/agent-stream-emulation.mjs` (new), `agent-org-draft-retention-probe.mjs`, `event-monitor-file-preview-probe.mjs`, `interrupt-result-presentation-probe.mjs`, `delegated-copies-large-hub-probe.mjs` (member streams).
+
+### API-REV-004 — Part B round 3: F-API-6/7 fixed; F-API-8 (Org member view), F-API-9 (member stream reconnects after 4401)
+
+- Trigger: CRR-006 Pass (code `c9572600a4`, IR-008, web only). Validated in my own worktree (`conversation-order-688-api-e2e`), its own install, builds and data.
+
+#### Prior Failure Resolution
+
+| Prior ID | Rerun | Result |
+| --- | --- | --- |
+| F-API-6 | SIBLING-001 … 004; large-hub L-011 (a delegated copy row) | Pass |
+| F-API-7 | draft retention 003-B; LRL-001/002's file-change counts | Pass (LRL-002 fails on F-API-8) |
+
+- New findings: F-API-8, F-API-9 (evidence in `evidence/API-B3/`). Follow-up: FU-004 (urgent, sent).
+- Round 2's "interim" result was sent before its runs ended; this round is one finished result.

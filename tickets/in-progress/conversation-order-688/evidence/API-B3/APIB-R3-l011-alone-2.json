@@ -1,0 +1,185 @@
+{
+ "mode": "real-stack-browser",
+ "label": "current",
+ "startedAt": "2026-12-02T13:45:49.231Z",
+ "stackRoot": "/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e",
+ "stackHead": "a936eb1f2e",
+ "probeHead": "a936eb1f2e",
+ "platform": "darwin-arm64",
+ "node": "v22.23.1",
+ "cpus": 10,
+ "loadAtStart": [
+  51,
+  51.3,
+  55.2
+ ],
+ "cases": {
+  "S-API": {
+   "result": "Not Run (filtered)",
+   "description": "Server timings over HTTP: hub view, hub conversation, a copy projection, a copy artifact list (generic and scoped)"
+  },
+  "S-001": {
+   "result": "Not Run (filtered)",
+   "description": "Stopped hub cold sample 1: T-1, T-2, T-3 with request counts; reopen without refetch"
+  },
+  "S-002": {
+   "result": "Not Run (filtered)",
+   "description": "Stopped hub cold sample 2: T-1, T-2, T-3 with request counts; reopen without refetch"
+  },
+  "S-003": {
+   "result": "Not Run (filtered)",
+   "description": "Stopped hub cold sample 3: T-1, T-2, T-3 with request counts; reopen without refetch"
+  },
+  "S-ROWS": {
+   "result": "Not Run (filtered)",
+   "description": "Every Team row and every member row with statuses and Task summaries (AC-005)"
+  },
+  "L-001": {
+   "result": "Not Run (filtered)",
+   "description": "Running large hub: hub row \u2192 copy rows and hub click \u2192 conversation (AC-003 running, QR-001/QR-002)"
+  },
+  "L-002": {
+   "result": "Not Run (filtered)",
+   "description": "New delegation while one copy is open: new row, opened copy keeps its conversation, exactly one projection and one artifact request (AC-007, AC-006)"
+  },
+  "L-003": {
+   "result": "Not Run (filtered)",
+   "description": "Composer send to the opened copy of the running hub: shown, delivered, answered and stored (AC-006)"
+  },
+  "L-004": {
+   "result": "Not Run (filtered)",
+   "description": "Queued input of a busy copy (sent by a second client) survives a reload and shows when the copy is opened (AC-006, Assumption 2)"
+  },
+  "L-008": {
+   "result": "Not Run (filtered)",
+   "description": "Status of a copy woken by a composer send into a held turn: row, header and server agree (REQ-005, REQ-006)"
+  },
+  "L-009": {
+   "result": "Not Run (filtered)",
+   "description": "Opening a copy while it works through a burst of turns: loads (or retries on reselect) and ends with its complete conversation (CAND-003 residual)"
+  },
+  "L-010": {
+   "result": "Not Run (filtered)",
+   "description": "Opening a copy whose stored conversation is several MB: shown within QR-002 with one member stream and one artifact request"
+  },
+  "L-011": {
+   "result": "Pass",
+   "description": "A copy whose load fails (its member stream refused before its snapshot) is logged with its identity, stays not loaded, other copies open, reopening loads it (AC-004 alternate; DEC-016)",
+   "ms": 6762,
+   "load": [
+    59,
+    53.3,
+    55.8
+   ],
+   "details": {
+    "injectedFailures": 1,
+    "logged": [
+     "[delegatedRuns] Could not open delegated run 'agent_team:large_hub_engineering_team_87b35462463b4bf69d7d462be7300384'. MemberOpenFailedError: AgentRun 'api_e2e_engineer_407dae877b9f4923ba303733cc05c27c' could not be opened: its node refused it.\n    at http://127.0.0.1:59179/_nuxt/services/agentStrea"
+    ],
+    "afterFailure": {
+     "hydrated": false,
+     "error": null,
+     "target": "api_e2e_engineer_407dae877b9f4923ba303733cc05c27c"
+    },
+    "otherCopyOpened": true,
+    "retried": {
+     "hydrated": true,
+     "ops": {
+      "MemberStream": 1,
+      "GetTeamMemberFileChanges": 1
+     }
+    },
+    "firstOps": {
+     "MemberStream": 1,
+     "GetTeamMemberFileChanges": 1
+    }
+   }
+  },
+  "L-005": {
+   "result": "Not Run (filtered)",
+   "description": "Copy row of a hub that is not the selected run: at most two loads, ends loaded (MP-001, R-004)"
+  },
+  "L-006": {
+   "result": "Not Run (filtered)",
+   "description": "Project Task locate on the large hub selects the worker within the 5 s navigation wait (FU-4)"
+  },
+  "L-012": {
+   "result": "Not Run (filtered)",
+   "description": "A delegation whose new copy reports to the hub at once: the hub's Messages list is fetched at most once more and shows the report once (large-runs-load-less SR-007; autobyteus-565: the hub is a standalone run, its tab is \"Messages\", its list the newest page plus live messages)"
+  },
+  "L-007": {
+   "result": "Not Run (filtered)",
+   "description": "Composer send to an opened copy of a stopped hub wakes the copy, which answers; stored (AC-006, REQ-006)"
+  }
+ },
+ "cleanup": {
+  "browserClosed": true,
+  "frontend": {
+   "pid": 72235,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 68787,
+   "status": "terminated",
+   "exit": 0
+  },
+  "runRootRemoved": true,
+  "backendPortClosed": true,
+  "frontendPortClosed": true
+ },
+ "failures": [],
+ "setup": {
+  "hostId": "large_hub_manager_probe_ef162f906e90456dbe9f37c61ca0878b",
+  "otherHostId": "large_hub_manager_probe_4a2eb045facb4b679de6b813713d85e8",
+  "shape": {
+   "teams": 50,
+   "childAgents": 300,
+   "unrelatedTeamRuns": 300,
+   "hubMessageLogBytes": 2614147,
+   "hubViewBytes": 500,
+   "memoryBytes": 18091948,
+   "memoryFolders": {
+    "agent_teams": 352,
+    "agents": 2,
+    "episodic": 4,
+    "run_history_index.json": 0,
+    "semantic": 3,
+    "semantic-global": 0,
+    "team_run_history_index.json": 0
+   }
+  },
+  "markers": [
+   {
+    "index": 2,
+    "teamRunId": "large_hub_engineering_team_db2b8a9e8d82408888260008790b6b5c",
+    "taskId": "project_task_14e50a7f-a28c-45b4-86bf-f6971d57e94b",
+    "address": "/implementation_engineer",
+    "agentRunId": "implementation_engineer_fac6f12b763048be98bbbcda24615d31",
+    "marker": "Persisted marker for copy 2"
+   },
+   {
+    "index": 3,
+    "teamRunId": "large_hub_engineering_team_4e3538b3f6d54c1095d575a7cbbedca8",
+    "taskId": "project_task_f39aa033-7171-4804-9659-b7ca67ac3aa0",
+    "address": "/implementation_engineer",
+    "agentRunId": "implementation_engineer_ee269e8259004a9db6cf979978dfbee5",
+    "marker": "Persisted marker for copy 3"
+   }
+  ]
+ },
+ "browser": "158.0.8127.89",
+ "result": "Pass",
+ "errors": [],
+ "warnings": [
+  {
+   "at": 1796219175626,
+   "text": "[delegatedRuns] Could not open delegated run 'agent_team:large_hub_engineering_team_87b35462463b4bf69d7d462be7300384'. MemberOpenFailedError: AgentRun 'api_e2e_engineer_407dae877b9f4923ba303733cc05c27c' could not be opened: its node refused it.\n    at http://127.0.0.1:59179/_nuxt/services/agentStreaming/memberAgentStreams.ts:80:41\n    at AgentStreamingService.notifyConnection (http://127.0.0.1:59179/_nuxt/services/agentStreaming/AgentStreamingService.ts:318:59)\n    at handleDisconnect (http://127.0.0.1:59179/_nuxt/services/agentStreaming/AgentStreamingService.ts:296:10)\n    at WebSocketClient.emit (http://127.0.0.1:59179/_nuxt/services/agentStreaming/transport/WebSocketClient.ts:88:9)\n    at socket.onclose [as _oncloseListener] (http://127.0.0.1:59179/_nuxt/services/agentStreaming/transport/WebSocketClient.ts:52:12)\n    at WebSocket._apiClosePage (<anonymous>:260:12)\n    at globalThis.__pwWebSocketDispatch (<anonymous>:89:10)\n    at eval (eval at evaluate (:290:30), <anonymous>:1:12)\n    at eval (<anonymous>)\n    at UtilityScript.evaluate (<anonymous>:290:30)"
+  }
+ ],
+ "loadAtEnd": [
+  59,
+  53.3,
+  55.8
+ ]
+}

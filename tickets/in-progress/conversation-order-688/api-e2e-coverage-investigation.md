@@ -127,3 +127,12 @@
 | `event-monitor-file-preview-probe` | the copy member's conversation from its own stream (others pass through to the node) |
 | `interrupt-result-presentation-probe` | member streams their own kind (no standalone status on them); no command on a member stream |
 | `delegated-copies-large-hub-probe` | loaded = shown from its own stream with its snapshot; member opens counted as stream opens; history reads; L-011's failure is the stream's refusal |
+
+---
+
+# Part B — API/E2E round 3 (API-REV-004)
+
+- Basis: CRR-006 (IR-008, `c9572600a4`, web only): a member's open succeeds at its stream's first applied snapshot (DEC-016) for Team rows, recovery reselects, delegated member rows and the Org's agent selection; a member's snapshot reads its file changes by its kind (F-API-7).
+- Tree: my own worktree on `c9572600a4` with my test commits (the report lists them); nothing runs in the ticket worktree.
+- Rerun plan: the server is unchanged since `dcd3419f89` (round 2's server results stand); every IMP-19 web probe and the whole phone probe rerun; the timed probes in the PM's quiet window; DEC-017's live suites.
+- Coverage changes (durable), beyond round 2's: SIBLING-003's level; the emulated refusal's `occurred_at`; LRL-001's going-back loads (the member's file-change read); large-hub L-004 (input state on the member's stream) and L-011 (its route set before the page loads); message-sender's Team turn end; file-preview's renderer reload after the route; the phone live-reconnect cases' lead stream; the live AGY suites (current model, content batches, coordinator steps).

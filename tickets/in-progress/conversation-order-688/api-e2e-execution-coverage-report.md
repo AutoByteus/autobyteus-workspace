@@ -232,3 +232,96 @@ Prior findings F-API-2 … F-API-5: fixed (APIB-R2-01 … 08).
 - Server: every IMP-18 suite and the whole server E2E pass on `dc76ec37c6` (live gates aside).
 - Follow-ups: FU-003 (urgent; SDV-06 fails on the base), told to the Solution Designer. It is now its own Task, autobyteus-696; its base worktree (`autobyteus-worktrees/base-688-sdv06-check`) and log are kept until the PM closes 696.
 - DEC-019 (merge hold): Part B is validated as planned; its merge waits for the stable v1.5.15; delivery reports to the Solution Designer and does not merge.
+
+---
+
+# Part B — API/E2E round 3 (API-REV-004)
+
+## Round
+
+- Trigger: CRR-006 Pass (F-API-6, F-API-7 rechecked; review `b9a238fc5e`). Code validated: `c9572600a4` (IR-008, web only).
+- Tree: my own worktree `autobyteus-worktrees/conversation-order-688-api-e2e`, branch `codex/conversation-order-688-api-e2e` = `c9572600a4` + my commits (tests and this report; listed at the end). Its own `pnpm install --frozen-lockfile`, server prebuild + build, `nuxt prepare`, integration prerequisites and phone bundle; test-owned temp data; every server and probe under `env -i`. Nothing ran from the ticket worktree.
+- Round 2's runs in the ticket worktree after 10:48Z are discarded (implementation's uncommitted web edits from 10:52Z): task-closure BR-001 … 003, person-avatar, BR-001 … 005 (stopped). Round 2's web probe runs are all rerun here.
+
+## Rerun Plan (reusing-test-results)
+
+- Base merged since the prior round: `No`.
+- `git diff --name-only dcd3419f89 c9572600a4 -- autobyteus-server-ts/src` is empty: the server is unchanged since round 2's server runs (on `dc76ec37c6`, whose server code is `dcd3419f89`'s). Server results APIB-R2-01 … 12 stand (they ran on committed `src` and a `dist` built from it, before any implementation edit; APIB-R2-10's overlap with my rebuild was already no result and is covered by APIB-R2-11/12). The one server test changed since, `agy-delegated-background-task` (live), runs below under DEC-017.
+- Web: IR-008 changed the web's member open and snapshot application, so every IMP-19 web probe reruns on this tree, plus the phone probe.
+- DEC-017 live suites run on this tree: Claude and Codex through `lost-session-renewal-live` (test-owned homes, the vault), live AGY through `agy-delegated-background-task`.
+
+## Web Probes (round 3, my worktree)
+
+| Case ID | Probe | Result | Notes |
+| --- | --- | --- | --- |
+| APIB-R3-W01 | `task-agent-sibling-sidebar` | Pass (SIBLING-001 … 004) | F-API-6: before the Worker's first snapshot the open is loading (`aria-busy`) with the earlier selection (task B) shown; its refused first open shows an error with Retry and keeps task B; the Retry opens it at its first snapshot. Probe fixes: SIBLING-003's level (461 tree), `/ws/run-status` and `GetPersonProfile` answered (baseline), the emulated refusal's `occurred_at` |
+| APIB-R3-W02 | `agent-org-draft-retention` | Pass (003-A … E) | F-API-7: each shown Org member reads its file changes as an Org member, none as a standalone run |
+| APIB-R3-W03 | `interrupt-result-presentation` | Pass (5/5) | |
+| APIB-R3-W04 | `delegated-team-default-collapse`, `internal-agents`, `model-routing-decisions`, `remote-run-title`, `standalone-messages`, `person-avatar`, `response-blocks`, `projects-left-navigation`, `remote-runs-in-tree` | Pass each | started at 1-minute loads 19-60 (`summary.txt`); none has a time assertion |
+| APIB-R3-W05 | `stopped-delegator-views` | SDV-01 … 05, 07 Pass; SDV-06 Fail | SDV-06 is FU-003 / autobyteus-696 (fails on the base); not this ticket's |
+
+| APIB-R3-W06 | `task-closure-tree` | BR-001 … 005 Pass (window); BR-006, BR-008 … 016 Pass; BR-003 + BR-007 Pass (BR-007 needs BR-003 in its run) | baseline fix: an Agent root's tab is "Messages" (autobyteus-565) |
+| APIB-R3-W07 | `chat-entry-live`, cases needing no model (C01 … 03, C05, C11 … 13, C21) | Pass each | C04 (pulled in as C05's prerequisite) sends to a model: live, not run (DEC-017 scope) |
+| APIB-R3-W08 | `delegated-launch-defaults` cases DCR-001/003, SIR-001/002, LRL-001, LRL-003 … 005 | Pass each | LRL-001 restated: going back reads the member's file changes by its kind once (design C-6, the IR-008 fix); its first combined run also loaded a member of SIR-002's Team at the cold open (cross-case state); alone: Pass |
+| APIB-R3-W09 | `delegated-launch-defaults` DCR-002, LRL-002 (Org roots) | Fail: F-API-8 | alone too (loads 61, 45) |
+| APIB-R3-W10 | `delegated-copies-large-hub` non-timed cases S-ROWS, L-002 … 005, L-007 … 009, L-011, L-012 | Pass each (over three runs) | L-004 reads a copy member's input state on its own stream (C-6); L-011 (DEC-016 for a delegated copy row: its refused first open is logged with its identity, not loaded; another copy opens; reopening loads it with one stream and one file-change read) sets its route before the page loads (test fix) |
+| APIB-R3-W11 | `message-sender` | Pass | a Team member's turn end by its status on the Team stream (test fix) |
+| APIB-R3-W12 | `event-monitor-file-preview` (packaged Electron from my worktree) | Pass N-001 … 009 | the copy members' conversations from their own streams in the copy; the build needs `CI=true` (pnpm refuses a non-TTY modules removal); the renderer reloads after the stream route (test fix) |
+
+| APIB-R3-W13 | the whole phone probe (`mobile-shell`, phone bundle from this worktree) | 119 Pass; MSP-21 … 23 Fail (test), then Pass after the fix; MSP-32 Fail: F-API-9 | the node-side client of MSP-21 … 23 listened for the Team lead's replies on the Team stream; under C-6 they are on the lead's own stream (test fix) |
+
+## Product Finding (round 3)
+
+| ID | Finding | Evidence | Affects |
+| --- | --- | --- | --- |
+| F-API-9 | A Team member's own stream keeps reconnecting after the node refuses its credential: the phone revoked in MSP-13 reopened two members' streams 3,004 times in 26 minutes, each closed 4401 (MSP-32: no stream reconnects after a credential-refusal close). Member streams are new in 688; standalone and root streams passed MSP-32 at Part A | `evidence/API-B3/F-API-9-member-stream-reconnects-after-4401.txt`, `APIB-R3-MSP-32.json` | the whole phone probe MSP-32 |
+| F-API-8 | An Org member's view loses its conversation. LRL-002: after the manager's second composer turn, its view holds only that turn (the first turn and its answer are gone; the Org tab still lists both messages). DCR-002: after the stopped Org is edited and the manager selected again, its conversation is empty and the next send ends "The connection to the node was lost while sending". Team members in the same flows keep every turn. No browser error | `evidence/API-B3/F-API-8-org-member-view-drops-earlier-turn.txt` and its screenshots | `delegated-launch-defaults` LRL-002, DCR-002 |
+
+## DEC-017 Live Suites (round 3)
+
+| Case ID | Suite | Result | Notes |
+| --- | --- | --- | --- |
+| APIB-R3-L01 | `lost-session-renewal-live` (Claude: LC-01, LC-02) | Pass 2/2 | test-owned HOME and CLAUDE_CONFIG_DIR, api-key mode with the test vault's Anthropic key; the reopened run's stream snapshot is the history read; load 13 at start |
+| APIB-R3-L02 | `lost-session-renewal-live` (Codex: LC-03) | Pass 1/1 | throwaway CODEX_HOME with a link to the host's auth.json; load 18 at start |
+| APIB-R3-L03 | `agy-delegated-background-task` (live AGY + live Claude coordinator, the delegated background-task gate) | Fail, not this ticket's: FU-004 (urgent, sent) | twice in the window: the coordinator's `delegate_task` to `/worker` (its own Team member) is refused by the collaboration contract (`COLLABORATION_SELF_TARGET_REJECTED`), so no copy exists and the case times out; the Claude coordinator ran on the vault key in a throwaway config (that part of the rewrite works) |
+| APIB-R3-L04 | `agy-background-task-live` (live AGY, `gemini-4-hydrogen-low`) | Pass 3/3 (SCN-002 and Stop in one run; SCN-001 in a rerun after a test fix) | SCN-001 reads the run's stored history through `agentRunHistoryPage` (the daemon row). Baseline fixes: `AGY_E2E_MODEL` (agy 1.5.22 retired gemini-3.8-*); a SEGMENT_CONTENT_BATCH is unpacked (autobyteus-461) |
+
+DEC-017 coverage: Claude (L01), Codex (L02), live Antigravity (L04) each read stored history on this tree with a real runtime. The delegated background-task gate (L03) cannot run as written: FU-004.
+
+## Quiet Window (13:30 – 14:15 CET, the PM's)
+
+| Case ID | Probe | Start (1-min load) | Result |
+| --- | --- | --- | --- |
+| APIB-R3-T01 | `run-history-read-budget` (seeded before: 40 Agent, 200 Team, 10 Org runs) | 13:30:00 (46) | Pass |
+| APIB-R3-T02 | `delegated-copies-large-hub` timed cases S-API, S-001 … 003, L-001, L-006, L-010 (seeded before) | 13:30:31 (34) | Pass 7/7 |
+| APIB-R3-T03 | `task-closure-tree` BR-001 … 005 (leave duration, reduced motion; BR-001's tab label: baseline fix) | 13:31:46 (29) | Pass 5/5 |
+| — | the live AGY runs above (L03, L04) | 13:33 – 13:57 | see above |
+
+The window was not fully quiet (loads 29 – 74 at starts); the timed probes passed within their budgets regardless.
+
+## Not Run (round 3)
+
+- Live probes outside DEC-017: `agy-actual-solution-designer-skill-org-probe`, `agy-process-restart-focus-continuation-probe` (real AGY), `chat-draft-rows-live-probe` and `chat-entry-live-probe`'s model cases (signed-in Codex), `cross-scope-agent-mentions-live-probe` (signed-in Claude): rewritten (history read only).
+- `native-video-node` (serves the native phone apps; a simulator or device).
+- `agy-delegated-background-task`: FU-004.
+
+## Test Commits (my branch `codex/conversation-order-688-api-e2e`, on `c9572600a4`)
+
+- `671e326d8b` test(688): live AGY delegated background task on the copy's own streams; task-closure Agent root tab
+- `cad7102e31` docs(688): API/E2E report notes (DEC-019, person-avatar, BR-001 diagnosis)
+- `513d903416` test(688): sidebar probe's retained level, run-status and profile reads; emulated refusal carries occurred_at
+- `a20161d394` test(688): live AGY suites: current model, content batches unpacked, coordinator steps on a timeout
+- `a936eb1f2e` test(688): LRL-001 going back reads the member's file changes; L-004 reads input state on the member's stream; message-sender Team turn end
+- `27bf3d109d` test(688): large-hub L-011 sets its member-stream route before the page loads; a timeout records refusals and streams
+- `86d71c6a58` test(688): file-preview probe reloads the renderer after routing member streams
+- `d4ead438f3` test(688): phone live-reconnect cases hear the Team lead's replies on its own stream
+- the commit carrying this report, its evidence and FU-004 (the branch's last)
+
+They reach `codex/conversation-order-688` by a cherry-pick, in this order, by the branch's owner. Besides tests they carry this report, its evidence (`evidence/API-B3/`) and the FU-004 row of `follow-ups.md` (Sent filled in as the Solution Designer asked).
+
+## Latest Authoritative Result (round 3)
+
+- Result: `Fail` (F-API-8, F-API-9). Next: `/code_reviewer` (failure-origin review).
+- F-API-6 and F-API-7 are fixed on `c9572600a4` (APIB-R3-W01, W02, W10's L-011, W08's LRL-001).
+- Server: unchanged since `dcd3419f89`; round 2's server results stand. DEC-017: Claude, Codex and live Antigravity read stored history on this tree with real runtimes (L01, L02, L04).
+- Every run started from my worktree; every background task stopped before routing.

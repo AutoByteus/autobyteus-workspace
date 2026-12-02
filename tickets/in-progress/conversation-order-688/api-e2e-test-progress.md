@@ -46,3 +46,13 @@
 | 10 | APIB-R2-11 | Completed | 62/62 | two-server alone: RC-12 152 s |
 | 11 | APIB-R2-12 | Completed | A 14/14, B 12+3 skipped, C 5+5 skipped | the rest of the 71, below load 40 each |
 | 12 | APIB-R2-W01…W07 | Checkpoints | see the report | web probes; F-API-7 found; SDV-06 fails on the base: FU-003 (urgent, told to the Solution Designer) |
+
+## Part B round 3 (API-REV-004), my worktree on `c9572600a4`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | own worktree, install, server build, nuxt prepare, integration prerequisites, phone bundle |
+| 2 | APIB-R3-W01 … W03 | Completed | Pass | fixture probes; F-API-6/7 fixed |
+| 3 | APIB-R3-W04 … W13 | Completed | Pass except F-API-8 (DCR-002, LRL-002), F-API-9 (MSP-32), SDV-06 (696) | each start load in `APIB-R3-run-summary.txt` |
+| 4 | APIB-R3-T01 … T03 | Completed (quiet window) | Pass | read-budget, large-hub timed, task-closure timed |
+| 5 | APIB-R3-L01 … L04 | Completed | L01, L02, L04 Pass; L03 FU-004 | DEC-017 |

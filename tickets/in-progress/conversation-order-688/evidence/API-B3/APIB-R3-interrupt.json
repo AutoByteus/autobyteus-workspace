@@ -1,0 +1,216 @@
+{
+ "scenarios": {
+  "533-BR-001-standalone-refused": {
+   "result": "Pass",
+   "details": {
+    "before": {
+     "selectedType": "agent",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "after": {
+     "selectedType": "agent",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 1,
+     "toastMessages": [
+      "Could not stop browser-agent-definition. Please try again."
+     ]
+    },
+    "toasts": [
+     "Could not stop browser-agent-definition. Please try again."
+    ]
+   }
+  },
+  "533-BR-002-standalone-double-press-accepted": {
+   "result": "Pass",
+   "details": {
+    "before": {
+     "selectedType": "agent",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "beforeTerminal": {
+     "selectedType": "agent",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "afterTerminal": {
+     "selectedType": "agent",
+     "standaloneStatus": "idle",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "stopsSent": 1
+   }
+  },
+  "533-BR-003-standalone-connection-lost-while-stopping": {
+   "result": "Pass",
+   "details": {
+    "before": {
+     "selectedType": "agent",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "after": {
+     "selectedType": "agent",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "toasts": [],
+    "stopsSent": 1
+   }
+  },
+  "533-BR-004-team-member-refused": {
+   "result": "Pass",
+   "details": {
+    "before": {
+     "selectedType": "team",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "after": {
+     "selectedType": "team",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "running",
+     "teamTranscriptCount": 0,
+     "toastCount": 1,
+     "toastMessages": [
+      "Could not stop browser-critic-definition. Please try again."
+     ]
+    },
+    "toasts": [
+     "Could not stop browser-critic-definition. Please try again."
+    ],
+    "sent": {
+     "type": "INTERRUPT_GENERATION",
+     "payload": {
+      "command_id": "client_interrupt_7484cecf-8f5d-4af6-8140-71e57ae085cd",
+      "agent_run_id": "browser-task-team-critic-run"
+     }
+    }
+   }
+  },
+  "533-BR-005-team-member-double-press-accepted": {
+   "result": "Pass",
+   "details": {
+    "after": {
+     "selectedType": "team",
+     "standaloneStatus": "running",
+     "standaloneTranscriptCount": 0,
+     "teamIsActive": true,
+     "teamSubscribed": true,
+     "teamMemberStatus": "idle",
+     "teamTranscriptCount": 0,
+     "toastCount": 0,
+     "toastMessages": []
+    },
+    "stopsSent": 1,
+    "memberStreams": 5
+   }
+  }
+ },
+ "cleanup": {
+  "contexts": [
+   {
+    "id": "context-1",
+    "phase": "scenario",
+    "status": "closed"
+   },
+   {
+    "id": "context-2",
+    "phase": "scenario",
+    "status": "closed"
+   },
+   {
+    "id": "context-3",
+    "phase": "scenario",
+    "status": "closed"
+   },
+   {
+    "id": "context-4",
+    "phase": "scenario",
+    "status": "closed"
+   },
+   {
+    "id": "context-5",
+    "phase": "scenario",
+    "status": "closed"
+   }
+  ],
+  "browser": {
+   "status": "closed"
+  },
+  "webSocketServer": {
+   "status": "closed"
+  },
+  "nuxt": {
+   "status": "terminated",
+   "pid": 76555,
+   "exitCode": null,
+   "signalCode": "SIGTERM"
+  },
+  "nuxtLog": {
+   "status": "closed"
+  },
+  "fixtureRemoved": true,
+  "fixture": {
+   "status": "removed",
+   "path": "/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-web/pages/__interrupt-result-presentation-probe.vue"
+  },
+  "evidenceFile": {
+   "status": "written",
+   "path": "/tmp/s688/r3/runs/interrupt/evidence.json"
+  }
+ },
+ "failures": [],
+ "completedAt": "2026-12-02T11:32:36.868Z"
+}
