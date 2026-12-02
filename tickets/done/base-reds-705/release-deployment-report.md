@@ -102,7 +102,7 @@ None (no release). No version bump.
 ## Release / Publication / Deployment
 
 - Applicable: `No`
-- Method: not applicable. The push to `personal` triggers a workflow only when a changed path matches its filter; the ticket's files (a server source file, a server unit spec, a web probe) match none (checked after the push, in the Finalization Record).
+- Method: not applicable. The push to `personal` triggers a workflow only when a changed path matches its filter; the ticket's files (a server source file, a server unit spec, a web probe, one doc) match none, and none ran for the push of `personal`. The push of the ticket branch started the Application SDK verify job (the merged base changed those packages); it passed (the Finalization Record).
 - Release/publication/deployment result: `Not required`
 - Release notes handoff result: `Not required` (written; no release)
 
@@ -135,3 +135,25 @@ Revert the finalization merge on `personal`: the writer returns to its old appen
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge and the run it triggered, the way earlier tickets recorded theirs.
+
+- Bootstrap context source: the Solution Designer's bootstrap and `RELEASE.md` "Finalization Target" (`origin` / `personal`; ticket branch `codex/base-reds-705`).
+- Ticket branch commit result: `Completed`. The ticket was archived with `git mv tickets/in-progress/base-reds-705 tickets/done/base-reds-705` and delivery's documents committed as `54bd99f357` on the delivery branch (the ticket tip `e4350c47b1` + the merge `7cb870756e` of `origin/personal` + that commit).
+- Secret Gate (`scripts/check_secrets.sh origin/personal..HEAD`) before the first push: `PASS` (9 commits). `python3 scripts/check_repository_artifact_hygiene.py`: exit 0.
+- Ticket branch push result: `Completed`: `git push origin delivery/base-reds-705:refs/heads/codex/base-reds-705`, `5f7b4203a9..54bd99f357` (a fast-forward of the remote ticket branch; API/E2E's `75856940be` and `e4350c47b1` had not been pushed and go with it).
+- Target advanced after verification / acceptance: `No`. `git fetch origin personal` showed `f50a80e57e` at the start, before the push of the ticket branch, after the merge and before the push of `personal`; the delivery branch contained it each time.
+- Delivery-owned edits protected before re-integration: `Not needed`. Re-integration before final merge result: `Not needed`.
+- Target branch update result: `Completed` (`finalize/base-reds-705` created from `origin/personal` `f50a80e57e`).
+- Merge into target result: `Completed`: `git merge --no-ff delivery/base-reds-705` = `927b427c6c` (parents `f50a80e57e` and `54bd99f357`; the merged tree equals the delivery branch's tree, `0bd054c6e5`). The diff outside `tickets/` is 4 files (`+139 −9`): the writer, its spec, the probe and `PROJECT_OVERVIEW.md`. Secret Gate on the merged state (10 commits): `PASS`; hygiene: exit 0.
+- Push target branch result: `Completed`: `git push origin HEAD:personal` `f50a80e57e..927b427c6c` at 22:26:32 UTC; `origin/personal` = `927b427c6c` afterwards.
+- Repository finalization status: `Completed`
+- **The pipelines my pushes triggered:**
+  - The push of `personal` triggered none: the changed paths (a server source file, a server unit spec, a web probe, one doc and the ticket folder) match no workflow's filter (`gh run list` shows no run for `927b427c6c`).
+  - The push of the ticket branch triggered **`Application SDK Release` run `46984961652`** (event `push` on `codex/base-reds-705`, head `54bd99f357`). The workflow runs on a push to any branch whose range changes the application SDK packages, `scripts/application-sdk/**` or `pnpm-lock.yaml`, and the base I had merged (autobyteus-45) changed them. A branch push runs only its `verify` job (build, test, check the versions, pack and install the tarballs from an empty folder, `npm publish --dry-run`); `publish` needs an `application-sdk-v*` tag, so nothing was published. Result: `success` in about 3 minutes: install, build and test of the four packages, the version check, pack and install of the tarballs from an empty folder, and the `npm publish --dry-run` of each; `Publish to npm` skipped (`evidence/delivery/DEL-L05-application-sdk-verify-run.txt`). The ticket changes none of those packages; the run verifies the base's own change on the merged tree and passed. Delivery watched it to completion.
+- Release: none (no tag, no version bump, no publish). `release-notes.md` is in the archived ticket for the release that carries the fix.
+- This record: committed on `finalize/base-reds-705` and pushed to `origin/personal` as the commit that follows `927b427c6c`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: delivery's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-705-delivery`, `git worktree prune`, the local branches `finalize/base-reds-705` and `delivery/base-reds-705`; and, because the ticket is finished, the ticket's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-705` and its local branch `codex/base-reds-705`, which were clean (only `dist/` and ignored `tests/.tmp`), had every local commit on the remote after the push, and were used by no process. The remote branch `origin/codex/base-reds-705` stays. API/E2E's `/tmp/api705` is theirs and is left alone.
