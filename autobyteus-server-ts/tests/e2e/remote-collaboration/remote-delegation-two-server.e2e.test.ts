@@ -2255,12 +2255,15 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
    * reads the body, so the answer is read while the write is still open: no write races the route's early close (which
    * `fetch` saw as `write ECONNRESET` before the 413 under load).
    */
-  const putDeclaredPiece = (node: NodeServer, input: { fromNodeId: string; secret: string; bytes: Buffer }) => new Promise<{ status: number; answer: Rec; written: number }>((resolve, reject) => {
+  const putDeclaredPiece = async (node: NodeServer, input: { fromNodeId: string; bytes: Buffer }) => {
     const sha256 = sha256Of(input.bytes);
     const route = `${PATHS.receivedFiles}/${sha256}?fromNodeId=${encodeURIComponent(input.fromNodeId)}&toNodeId=${encodeURIComponent(node.nodeId)}&offset=0&size=${input.bytes.byteLength}`;
     const headers = { "content-type": "application/octet-stream", "content-length": String(input.bytes.byteLength),
-      ...signPeerRequest({ secret: input.secret, method: "PUT", pathWithQuery: route, fromNodeId: input.fromNodeId, toNodeId: node.nodeId, body: input.bytes }) };
-    const head = input.bytes.subarray(0, 64 * 1024);
+      ...await node.peerHeadersFrom(input.fromNodeId, "PUT", route, input.bytes) };
+    return putDeclaredRaw(node, route, headers, input.bytes);
+  };
+  const putDeclaredRaw = (node: NodeServer, route: string, headers: Record<string, string>, bytes: Buffer) => new Promise<{ status: number; answer: Rec; written: number }>((resolve, reject) => {
+    const head = bytes.subarray(0, 64 * 1024);
     const request = http.request(`${node.baseUrl}${route}`, { method: "PUT", headers }, (response) => {
       const chunks: Buffer[] = [];
       response.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -2391,7 +2394,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(tampered, JSON.stringify(tampered)).toMatchObject({ status: 401, answer: { code: "NODE_CREDENTIAL_INVALID" } });
     // The piece route's body limit: more than 8 MiB is refused on its declared length, before it is read into the handler.
     const huge = randomBytes(8 * MiB + 1024);
-    const tooBig = await putDeclaredPiece(beta, { fromNodeId: alpha.nodeId, secret: (await beta.peerSecretOf(alpha.nodeId))!, bytes: huge });
+    const tooBig = await putDeclaredPiece(beta, { fromNodeId: alpha.nodeId, bytes: huge });
     expect(tooBig, JSON.stringify(tooBig)).toMatchObject({ status: 413, answer: { code: "FST_ERR_CTP_BODY_TOO_LARGE" } });
     // Signed bytes that are not the file the SHA-256 names: refused on the last piece; nothing kept.
     const claimed = sha256Of(randomBytes(64 * 1024));
