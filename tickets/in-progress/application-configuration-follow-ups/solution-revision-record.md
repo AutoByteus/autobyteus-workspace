@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-39) | N/A | N/A | Approved (REQ-001…REQ-008); Ready for Approval (REQ-009…REQ-011) | BEH-001…BEH-008; REQ-001…REQ-011 | Round A (item 1) proceeds to design; items 3–5 wait for Ryan |
 | SR-002 | Mixed | Round A architecture design; probe SD-02 | F-17…F-22 | Approved requirements, no design | Approved requirements (REQ-001 refined); design Ready | BEH-001…BEH-004; REQ-001…REQ-007 | Design complete; Medium / High |
 | SR-003 | Evidence | Round A Delivery Completed (DR-001); delivery's AC-006 question | API-25, FU-002 | Round A in delivery | Round A delivered and verified; AC-006 wording clarified | REQ-006 / AC-006 | Round A done; Rounds B/C open |
+| SR-004 | Mixed | Ryan delegated DEC-005…DEC-007 to the Solution Designer; Round B design | F-23…F-27 | REQ-009…REQ-011 Ready for Approval | Approved (REQ-001…REQ-011); Round B design Ready | BEH-005…BEH-008; REQ-008…REQ-011; AC-009…AC-014 | Round B Medium / High; no Round C |
 
 ## Revision Entries
 
@@ -67,3 +68,26 @@
   - Follow-ups FU-001…FU-005 are not sent yet; they go when the ticket leaves the team.
   - DEC-005…DEC-007 are with Ryan.
 - Next action: Round B (REQ-008, plus REQ-009/REQ-010 once Ryan decides).
+
+### SR-004 — Ryan's delegation; Round B requirements and design
+
+- Phase and classification: Mixed (`Refinement`: requirements decided; design for Round B).
+- Trigger: Ryan, 2026-12-01, in this conversation: "you decide because you are the solution engineer". This answers the open decisions DEC-005, DEC-006 and DEC-007 by delegating them.
+- Decisions taken under the delegation, all as previously recommended to Ryan:
+  - DEC-005 (A): remove the secrets of really-gone applications on reload; invalid apps keep theirs; package removal includes apps invalid at the time.
+  - DEC-006: the proposed header texts.
+  - DEC-007: build none of the three extensions; FU-006 records them.
+- Also under the delegation:
+  - The stale `.git/index.lock` in the user's checkout was removed (nothing held it: no git process, no open file descriptor).
+  - The checkout was fast-forwarded to `origin/personal` @ `fb5ee68322`, as the delivery engineer's DR-001 asked.
+- Requirements changed:
+  - REQ-008 refined (command shape, `--dev`, running or stopped host).
+  - REQ-009…REQ-011 written.
+  - AC-009 refined; AC-010…AC-014 added.
+  - DEC-008: no Round C.
+- Follow-ups added: FU-006 (item 5 extensions), FU-007 (drops while the server is stopped).
+- Investigation: F-23…F-27.
+- Design: `design-spec.md` Round B. `task_size: Medium`, `architectural_risk: High` (deletes persisted secrets; a second writer process handling secret input).
+- Approval impact: REQ-009…REQ-011 approved under Ryan's delegation. Round A's approvals and reviews are unaffected (they covered REQ-001…REQ-007).
+- Downstream: architecture review of Round B.
+- Remaining gaps: none.

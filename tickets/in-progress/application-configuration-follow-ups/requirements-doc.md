@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Approved` for Round A (item 1: REQ-001…REQ-007) and for item 2 (REQ-008). `Ready for Approval` for items 3, 4 and 5 (REQ-009…REQ-011), which wait on Ryan's decisions DEC-005, DEC-006 and DEC-007.
-- Current solution revision ID: `SR-003`
+- Status: `Approved` (REQ-001…REQ-011). Round A (REQ-001…REQ-007) delivered. Round B (REQ-008…REQ-010) in design. REQ-011 closes item 5 by decision.
+- Current solution revision ID: `SR-004`
 - Package identifier: `application-configuration-follow-ups`
 - Request / ticket: Project Task `autobyteus-39` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`), "Follow-ups of the application configuration feature: isolate app pages from the node's Studio APIs (security, first), configuration leftovers, and later extensions"
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), for Ryan (user)
 - Requirements owner: Solution Designer
 - Date: 2026-12-01
-- Approved by and reference: REQ-001…REQ-008: `Solution Designer within the direction (user informed)`. Reference: the Solution Designer's message to Ryan of 2026-12-01 in its conversation (SR-001). REQ-009…REQ-011: pending Ryan.
-- Exact approved requirements baseline / solution revision: SR-001, REQ-001…REQ-008 with AC-001…AC-009; REQ-001 refined in SR-002 (same approval basis: Solution Designer within the direction, user informed)
+- Approved by and reference: REQ-001…REQ-008: `Solution Designer within the direction (user informed)`. Reference: the Solution Designer's message to Ryan of 2026-12-01 in its conversation (SR-001). REQ-009…REQ-011 and DEC-005…DEC-007: decided by the Solution Designer under Ryan's explicit delegation (Ryan, 2026-12-01, in this conversation: "you decide because you are the solution engineer"), SR-004.
+- Exact approved requirements baseline / solution revision: SR-001 (REQ-001…REQ-008, AC-001…AC-009); REQ-001 refined in SR-002; AC-006 reworded in SR-003; REQ-008/AC-009 refined and REQ-009…REQ-011 with AC-010…AC-014 added in SR-004
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -34,9 +34,9 @@
 | BEH-003 | System | SCN-004 | Other `Origin: null` content (user HTML previews, extension pages) is refused by the node | Unchanged: such content gains no access, including to any app's endpoints | Same | F-06, F-07 |
 | BEH-004 | Operational | SCN-005 | The devkit and other programmatic owner callers use `/graphql` and `/rest/applications/<id>/backend/*` with the owner credential and no Origin | Unchanged | Same | F-09 |
 | BEH-005 | Operational | SCN-006 | Standalone apps see defaults and every secret Not set; no way to enter values | An operator command lists, sets and unsets an app's values and secrets in the standalone host's data dir | The standalone backend configuration API (REQ-011 of autobyteus-37) | F-12 |
-| BEH-006 | System | SCN-007 | A reload that drops an app keeps its secret rows and vault entries | Per DEC-005 (pending) | Removal of a whole package removes its apps' secrets; non-secret settings stay | F-13, F-14 |
-| BEH-007 | User | SCN-008 | One header text for every app | Per DEC-006 (pending) | Slots-only apps keep today's text | F-15 |
-| BEH-008 | Contract | — | Not available | Per DEC-007 (pending) | — | F-16 |
+| BEH-006 | System | SCN-007 | A reload that drops an app keeps its secret rows and vault entries | Secrets of really-gone apps removed on reload; invalid apps keep theirs; package removal includes invalid apps (DEC-005) | Removal of a whole package removes its apps' secrets; non-secret settings stay | F-13, F-14 |
+| BEH-007 | User | SCN-008 | One header text for every app | Header per declaration (DEC-006) | Slots-only apps keep today's text | F-15 |
+| BEH-008 | Contract | — | Not available | Not built; follow-up FU-006 (DEC-007) | — | F-16 |
 
 ## Stakeholders, Actors, And Outcomes
 
@@ -98,10 +98,10 @@ Approved requirements govern. A reviewer proposal outside them is a recommendati
 | REQ-005 | Existing app packages built with the current SDK keep working without a rebuild: startup handshake, backend calls, notifications, backend WebSockets and agent communication. | BEH-001, BEH-002 | Must / Critical | Task constraint | Read: F-03, F-05 | Task item 1 constraints |
 | REQ-006 | Programmatic owner callers keep their access unchanged (the devkit's import, reload and GraphQL calls). | BEH-004 | Must | Preserved | Read: F-09 | Preserved behavior |
 | REQ-007 | The app-author documentation states the isolation contract: opaque origin, no browser storage or cookies, no access to node APIs, traffic only through the SDK's transport. | BEH-002 | Must | Third-party authors must know | N/A | DEC-003 |
-| REQ-008 | The standalone host's configuration can be managed with an operator command for one app's data dir. It lists fields with values (secrets only as Set / Not set), sets and unsets a value, and sets and removes a secret. Values are validated against the app's declarations as in Studio. A secret value is read from a hidden prompt or stdin, never from an argument, and is never printed. A running host sees the change on the backend's next read. Documented. | BEH-005 | Should | Standalone apps cannot be configured today | N/A | Task item 2; DEC-004 |
-| REQ-009 | Pending DEC-005: what happens to the secrets of an app that a package reload drops. | BEH-006 | Should | — | Read: F-13, F-14 | Task item 3 |
-| REQ-010 | Pending DEC-006: the setup panel header and description for apps with settings only, and with both slots and settings. | BEH-007 | Should | — | N/A | Task item 4 |
-| REQ-011 | Pending DEC-007: which of the later extensions (a), (b), (c) are built in this Task. | BEH-008 | Could | — | Read: F-16 | Task item 5 |
+| REQ-008 | The standalone host's configuration can be managed with an operator command, `autobyteus-app config`, for one app's standalone data dir: the `start` data dir by default (`--data-dir` to choose another), or the `dev` session's with `--dev`. Subcommands: `list` (each field with its value, default or none, secrets only as Set / Not set / Vault unavailable, and the readiness issues), `set <key> <value>` (a value typed by the field's kind: number, `true`/`false`, a choice, a comma-separated multi-choice), `set-secret <key>`, `clear <key>` (removes a saved value or a secret). Values are validated against the app's declarations by the same rules as Studio, and nothing is written when a value is invalid. A secret value is read from a hidden prompt on a terminal or from stdin when piped, never from an argument, and is never printed. The command works whether or not the host is running, and a running host sees the change on the backend's next read. Documented. | BEH-005 | Should | Standalone apps cannot be configured today | N/A | Task item 2; DEC-004; SR-004 |
+| REQ-009 | When a package reload or a single application's reload completes, the secrets (vault entries and secret rows) of every application of that package that is really gone are removed, as package removal does. An application is really gone when the reloaded package has neither a valid application nor an invalid-manifest diagnostic for it. An application whose manifest only became invalid keeps its secrets. Non-secret settings stay. Package removal also removes the secrets of the package's applications that were invalid at the time. A transition that fails and is rolled back removes nothing. | BEH-006 | Should | Leftover encrypted keys of apps that no longer exist; a manifest mistake must not wipe a user's keys | Read: F-13, F-14 | Task item 3; DEC-005 |
+| REQ-010 | The setup panel header (pill, heading, description) matches what the application declares, with the texts of DEC-006 in English and Chinese: slots only (unchanged), settings only, slots and settings. This applies on the setup page and in the in-app Configure panel. Until the setup has loaded, the header shows only the pill "App setup". | BEH-007 | Should | Wrong wording for settings-only apps | N/A | Task item 4; DEC-006 |
+| REQ-011 | None of the later extensions (a) "test this key" hook, (b) declared runtime capabilities, (c) OAuth Connect is built in this Task. Each is closed by decision and recorded as a follow-up (FU-006) for its own Task when an application needs it. | BEH-008 | — | No application needs them; (b) and (c) are Large and lack a basis in the platform | Read: F-16 | Task item 5; DEC-007 |
 
 ## Acceptance Criteria
 
@@ -115,7 +115,12 @@ Approved requirements govern. A reviewer proposal outside them is a recommendati
 | AC-006 | REQ-006 | BEH-004 / SCN-005 | The devkit's Studio-mode calls (`/graphql`, import, `POST /rest/applications/<id>/backend/reload`) sent with the owner credential and no `Origin`, as `autobyteus-app dev --host studio` sends them | They work as before this change, and the app then runs in Studio | The shipped devkit sends no credential, so any node refuses it, before and after this change (FU-002 of this ticket, pre-existing; outside Round A) | Devkit/server test (SR-003: reworded from the command itself to the calls it makes, because the command fails on the base too) |
 | AC-007 | REQ-002 | BEH-001 / SCN-001 | An app page is reloaded, re-entered, or its app is removed or reloaded | It keeps working after reload or re-entry. After removal its endpoints refuse | — | E2E |
 | AC-008 | REQ-007 | BEH-002 | Docs | The iframe contract and custom-application docs state the isolation contract | — | Docs review |
-| AC-009 | REQ-008 | BEH-005 / SCN-006 | Operator runs the command for a standalone app declaring text, number and secret fields | `list` shows values and Set/Not set. `set` validates (an invalid number is refused with the field's message). A secret entered on stdin is Set and never printed. The running standalone backend reads the new value on its next read. `unset`/remove restore Not set/default | Unknown field or app → clear error, no change | CLI + standalone host tests |
+| AC-009 | REQ-008 | BEH-005 / SCN-006 | Operator runs `autobyteus-app config` for a standalone app declaring text, number, boolean, choice, multi-choice and secret fields, with the host running and with it stopped, for the `start` data dir and with `--dev` | `list` shows values and Set/Not set. `set` stores typed values; an invalid one (a non-number, an unknown choice) is refused with the field's message and nothing changes. `set-secret` with the value piped on stdin makes the secret Set, and the value appears in no output, argument or log. The running backend reads the new value and resolves the secret on its next read. `clear` restores the default / Not set | Unknown field → clear error, no change; `set` on a secret field and `set-secret` on a value field are refused; a read-only (test) vault refuses `set-secret` with its message | Devkit CLI test against a real standalone data dir and a running built host |
+| AC-010 | REQ-009 | BEH-006 / SCN-007 | A package with apps A and B; A has a secret and a non-secret value saved; A is deleted from the package; the package is reloaded | A's vault entry and secret rows are gone; A's non-secret row stays in its storage; B's secrets are untouched | — | Server integration/E2E with a real vault |
+| AC-011 | REQ-009 | BEH-006 / SCN-007 | A's manifest is made invalid; the package (or A alone) is reloaded; then the manifest is fixed and reloaded again | While invalid, A's secret entry is kept; after the fix, A's secret shows Set again | — | Same |
+| AC-012 | REQ-009 | BEH-006 / SCN-007 | A is invalid in the live catalog; the whole package is removed | A's secrets are removed with the package's other apps' secrets | A reload or removal that fails and is rolled back removes no secret | Same |
+| AC-013 | REQ-010 | BEH-007 / SCN-008 | Setup page and Configure panel of a settings-only app, a slots-only app and an app with both, in English and Chinese | Each shows its DEC-006 texts; slots-only unchanged; while loading only the pill "App setup" | — | Web component specs + rendered check |
+| AC-014 | REQ-011 | BEH-008 | — | `follow-ups.md` FU-006 records (a), (b), (c) with their sizes; nothing of them is built | — | Docs review |
 
 ## Relevant Scenarios And Journeys
 
@@ -177,12 +182,12 @@ Approved requirements govern. A reviewer proposal outside them is a recommendati
 | DEC-002 | Isolate apps from each other too? | Today any app page can drive another app's backend | Yes / no | Yes. The Task asks for traffic only through the app's own gateway, and the same mechanism gives it. | Solution Designer | Decided |
 | DEC-003 | App pages lose `localStorage`, IndexedDB and cookies | Inherent to an opaque origin | Accept and document / keep same-origin (defeats item 1) | Accept and document. No maintained app uses them (F-08). Apps keep state in their backend. | Solution Designer | Decided |
 | DEC-004 | Standalone entry: web setup page or operator command | Task leaves it open | Web page / CLI | CLI. The standalone host has no owner authentication and may listen beyond loopback (F-12), so a web page would let anyone who reaches it write settings and secrets. The CLI runs where the data dir is. | Solution Designer | Decided |
-| DEC-005 | Secrets of an app a package reload drops | Leftover encrypted secrets vs. losing a user's keys | (A) On reload, remove the secrets of apps that are really gone (no app and no invalid-manifest diagnostic left in the package). Keep those of apps that only became invalid. Non-secret settings stay, as on removal. (B) Keep them until the whole package is removed, which also requires the removal to find apps that were dropped earlier. | Recommend (A): a dropped app no longer exists, so its keys should not linger. It matches what package removal already does. Excluding invalid apps protects against a manifest typo wiping keys (F-14). Cost: if the app comes back in a later version, the user re-enters its secrets. | Ryan | Needs user |
-| DEC-006 | Setup header texts | Visible wording | See "Proposed header texts" below | Recommend the proposal | Ryan | Needs user |
-| DEC-007 | Which later extensions to build now | Scope and cost | (a) "Test this key" hook: Medium. (b) Required runtime capabilities with a warning: Large, needs a capability model the platform lacks. (c) OAuth Connect: Large, no OAuth infrastructure exists. (F-16) | Recommend building none in this Task and closing them by decision. Raise (a) as its own Task when Lead Radar adopts settings and users need to check a key. (b) and (c) wait for a real app need. | Ryan | Needs user |
-| DEC-008 | Staging | Item 1 is urgent | Round A: item 1. Round B: items 2, 3, 4. Item 5: built in a Round C only if Ryan chooses any | As the Task asks | Solution Designer | Decided |
+| DEC-005 | Secrets of an app a package reload drops | Leftover encrypted secrets vs. losing a user's keys | (A) On reload, remove the secrets of apps that are really gone (no app and no invalid-manifest diagnostic left in the package). Keep those of apps that only became invalid. Non-secret settings stay, as on removal. (B) Keep them until the whole package is removed, which also requires the removal to find apps that were dropped earlier. | (A): a dropped app no longer exists, so its keys should not linger. It matches what package removal already does. Excluding invalid apps protects against a manifest typo wiping keys (F-14). Cost: if the app comes back in a later version, the user re-enters its secrets. | Solution Designer, delegated by Ryan (2026-12-01) | Decided: (A) |
+| DEC-006 | Setup header texts | Visible wording | See "Proposed header texts" below | The proposal: each text says what the page asks for, and slots-only apps keep today's text | Solution Designer, delegated by Ryan (2026-12-01) | Decided: the proposed texts |
+| DEC-007 | Which later extensions to build now | Scope and cost | (a) "Test this key" hook: Medium. (b) Required runtime capabilities with a warning: Large, needs a capability model the platform lacks. (c) OAuth Connect: Large, no OAuth infrastructure exists. (F-16) | Build none in this Task; close them by decision. (a) becomes its own Task when Lead Radar adopts settings and users need to check a key; (b) and (c) wait for a real app need (FU-006). | Solution Designer, delegated by Ryan (2026-12-01) | Decided: none built |
+| DEC-008 | Staging | Item 1 is urgent | Round A: item 1. Round B: items 2, 3, 4. Item 5: built in a Round C only if Ryan chooses any | As the Task asks. No Round C: DEC-007 builds none | Solution Designer | Decided |
 
-### Proposed header texts (DEC-006)
+### Header texts (DEC-006, decided)
 
 | App declares | Pill | Heading | Description |
 | --- | --- | --- | --- |
@@ -204,9 +209,9 @@ Chinese: settings only "应用准备 / 开始之前 / 填写此应用所需的�
 | REQ-006 | UC-002 | BEH-004 | AC-006 | SCN-005 | — |
 | REQ-007 | UC-002 | BEH-002 | AC-008 | — | — |
 | REQ-008 | UC-003 | BEH-005 | AC-009 | SCN-006 | — |
-| REQ-009 | UC-004 | BEH-006 | pending | SCN-007 | — |
-| REQ-010 | UC-005 | BEH-007 | pending | SCN-008 | — |
-| REQ-011 | UC-006 | BEH-008 | pending | — | — |
+| REQ-009 | UC-004 | BEH-006 | AC-010, AC-011, AC-012 | SCN-007 | — |
+| REQ-010 | UC-005 | BEH-007 | AC-013 | SCN-008 | — |
+| REQ-011 | UC-006 | BEH-008 | AC-014 | — | — |
 
 ## Architecture Phase Input
 
@@ -218,7 +223,7 @@ Chinese: settings only "应用准备 / 开始之前 / 填写此应用所需的�
 ### Content Ready For Approval
 
 - Relevant current behavior is evidence-backed: `Yes`
-- Desired and preserved behavior are explicit: `Yes` for items 1, 2; pending decisions for items 3–5
+- Desired and preserved behavior are explicit: `Yes`
 - Scope and non-goals are clear: `Yes`
 - Requirements and acceptance criteria are testable and traceable: `Yes` (REQ-001…REQ-008)
 - Applicable scenarios are covered with validity and evidence: `Yes`
@@ -226,11 +231,11 @@ Chinese: settings only "应用准备 / 开始之前 / 填写此应用所需的�
 - Applicable UI/UX approval and final visual-reference basis are recorded: `N/A`
 - Material assumptions and decisions are visible, each decision with reasoning and recommendation: `Yes`
 - Content ready for approval: `Yes`
-- Remaining content blocker: DEC-005, DEC-006, DEC-007 (Ryan)
+- Remaining content blocker: none
 
 ### Approved Basis Ready For Design
 
-- Approval recorded: `Yes` for REQ-001…REQ-008 (Solution Designer within the direction, user informed)
+- Approval recorded: `Yes` for REQ-001…REQ-011 (REQ-009…REQ-011 under Ryan's delegation, SR-004)
 - Exact requirements and supplement approval basis recorded: `Yes`
-- Approved requirements package ready for architecture design: `Yes` for Round A
-- Remaining blocker: Round B and item 5 wait for DEC-005…DEC-007
+- Approved requirements package ready for architecture design: `Yes` (Round B)
+- Remaining blocker: none

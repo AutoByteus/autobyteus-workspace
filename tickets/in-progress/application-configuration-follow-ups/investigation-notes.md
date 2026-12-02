@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin` / `personal`
 - Bootstrap result: worktree created 2026-12-01. A first attempt was interrupted by the user and left a half-created folder and branch; both were removed and the worktree was created again cleanly.
 - Bootstrap blocker: none
-- Current solution revision ID: `SR-002`
+- Current solution revision ID: `SR-004`
 - Authorities read (design reading gate): `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, `autobyteus-server-ts/docs/design/node_access_model.md`, `GLOSSARY.md` (2026-12-01)
 - Authorities read (requirements reading gate): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md` (2026-12-01)
 - Investigation status: Item 1 investigated to requirements and premises measured. Items 2–5 investigated enough to state options and decisions.
@@ -97,6 +97,21 @@
 - **F-20 (Read).** The seven gateway routes (`/rest/applications/:id/backend/{queries,commands,graphql,routes/*}` and three `/ws/applications/:id/...` sockets) have no product caller other than the host transport. The devkit uses `/backend/reload` (availability) and `/graphql`. Tests also call the backend query route (`autobyteus-web/tests/e2e/application-configuration-probe.mjs` l.257, l.283).
 - **F-21 (Read).** Refusal log lines redact only query keys (`redact-sensitive-url.ts`). The host logs the iframe src, and the desktop forwards `[ApplicationIframeHost]` console lines (`rendererConsoleDiagnostics.ts` l.6).
 - **F-22 (Read).** `node_access_model.md` NAS-18 states the current owner authority of apps. Slice 2 (autobyteus-441) planned "application-scoped credentials". This change narrows app pages without a new credential kind and updates NAS-18.
+
+## Architecture Investigation Findings (Round B)
+
+- **F-23 (Read).** The provisioning commands (`secrets:import`, `test-vault setup`) open a data dir's vault from their own process through `secret-management/provisioning/writable-vault-target.ts` (migrations, Prisma, `SecretVaultRuntime`). This is a precedent for a second process writing a data dir's vault.
+- **F-24 (Read).**
+  - `platform.sqlite` is opened per call with short transactions and no busy timeout (`application-platform-state-store.ts` l.145-200).
+  - The standalone host's data-dir steps are inline in `initializeStandaloneProcessResources` (`start-standalone-application-host.ts` l.116-196).
+  - The devkit's standalone paths are literal in `commands/start.ts` l.37-48 (`.autobyteus/standalone-data`, `output.packageRoot`) and `development/standalone-development-session.ts` l.26-27 (`.autobyteus/dev/package`, `.autobyteus/dev/data`).
+- **F-25 (Read).**
+  - `stagePackageCatalog` and `stageApplicationCatalog` return the package's (or app's) `diagnostics` with `applicationId` (`application-bundle-service.ts` l.170-216).
+  - The live snapshot's diagnostics are not part of `oldApplicationIds` (`application-catalog-transition-service.ts` l.84-87), so a package removal never reaches an app that is invalid at that time.
+- **F-26 (Read).**
+  - The setup panel header is fixed (`ApplicationLaunchSetupPanel.vue` l.7-20).
+  - Slot views and configuration load separately, and both expose a loading state (`useApplicationConfiguration.ts` l.110-189).
+- **F-27 (Read).** The shared validator's messages are built from the field label (`application-sdk-contracts/src/application-configuration.ts` l.231: "`<label>` must be a number."). The command prints them unchanged.
 
 ## Requirement Implications
 

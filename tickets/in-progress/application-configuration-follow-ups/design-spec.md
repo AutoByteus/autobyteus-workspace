@@ -338,3 +338,233 @@ Bad: a page route handler that checks `origin === "null"` itself, or a second CO
 - Electron behavior differs from Chromium: checked by the desktop E2E (escalation trigger).
 - Third-party apps that use browser storage or cookies break (DEC-003). Documented.
 - Token rotation on server restart: open apps fail until the user re-enters or reloads them. The node restarts only with the desktop app or a node update.
+
+---
+
+# Design Spec — Round B: standalone configuration command, secrets of dropped applications, setup header (autobyteus-39 items 2, 3, 4)
+
+## Solution And Approval Basis
+
+- Current solution revision ID: `SR-004`
+- Approved requirements: REQ-008…REQ-011 with AC-009…AC-014 (SR-004):
+  - REQ-008 was approved within the direction (SR-001) and refined in SR-004.
+  - REQ-009…REQ-011 were decided by the Solution Designer under Ryan's explicit delegation (2026-12-01).
+- User approval of the design: `Not required`
+- Design status: `Ready`
+- Authorities read (2026-12-01; same session as Round A): `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, `GLOSSARY.md` (Application Configuration), `autobyteus-server-ts/docs/design/data_migration_guideline.md` (checked: no schema change)
+- Conflicts: none
+- Round A is delivered (SR-003). Its part above is history.
+
+## Current-State Read
+
+- **Item 2.**
+  - The standalone host opens its data dir (`.env`, `db/production.db`, migrations, Prisma, the vault chosen by `selectSecretVaultSource`) in `initializeStandaloneProcessResources` (`start-standalone-application-host.ts` l.116-196).
+  - It builds `ApplicationConfigurationService` inside `buildApplicationPlatformRuntime` (l.120-124 there).
+  - Each app's rows live in `<data dir>/applications/<id>/…/platform.sqlite`, opened per call (`application-platform-state-store.ts` l.145-200).
+  - The provisioning commands (`secrets:import`, `test-vault setup`) already open a data dir's vault from their own process (`secret-management/provisioning/writable-vault-target.ts`).
+  - The devkit resolves the standalone target in two places with literal paths:
+    - `commands/start.ts` l.14-48: `.autobyteus/standalone-data`, the package from `output.packageRoot`;
+    - `development/standalone-development-session.ts` l.26-27: `.autobyteus/dev/package`, `.autobyteus/dev/data`.
+- **Item 3.**
+  - `ApplicationCatalogTransitionService.runPackageTransitionExclusive` removes secrets only for `kind === "remove"` (l.124-126), using `removedApplicationIds`, i.e. old *valid* ids missing from the candidate's *valid* apps (`application-catalog-transition-plan.ts`).
+  - `reloadAndReenter` never removes.
+  - Invalid apps live in `snapshot.diagnostics` / `candidate.diagnostics` with their `applicationId` and `packageId` (`application-catalog-snapshot.ts` l.3-11).
+  - The live snapshot's diagnostics are not in `oldApplicationIds`, so a removal never reaches an invalid app.
+- **Item 4.**
+  - `ApplicationLaunchSetupPanel.vue` l.7-20 renders fixed `title`/`heading`/`description`.
+  - Slot views load in `loadSetup` (l.300-340); configuration loads through `useApplicationConfiguration` (`hasFields`, `loading`).
+  - The panel serves the setup page and the in-app Configure panel (`presentation`).
+
+## Task Size And Architectural Risk (Mandatory)
+
+- Task size: `Medium`. About 12 production files across the devkit (a new command, shared standalone target resolution), the server (a standalone configuration access export, a data-dir opener shared with the host, a transition rule), the web panel and two localization files, plus docs.
+- Architectural risk: `High`
+  - Item 3 deletes persisted secrets (data-loss surface). The rule that keeps invalid apps' secrets is the guard.
+  - Item 2 adds a second writer process to a data dir and a new path that handles secret values (input, output and logs must stay value-free).
+- Escalation trigger:
+  - Return a `Design Impact` if a second process cannot safely write a data dir a running host uses (SQLite busy failures in normal use, or vault bootstrap not idempotent for an existing vault).
+  - Also return one if "invalid" and "gone" cannot be told apart for any supported package source (local folder, archive, built-in).
+
+## Architecture Investigation Evidence
+
+| Source | Path | Observation | Decision Supported | Uncertainty |
+| --- | --- | --- | --- | --- |
+| Read | `secret-management/provisioning/writable-vault-target.ts` | Provisioning commands migrate, bind Prisma and open the vault for an explicit database location, in their own process | The config command opens the data dir the same way (reusing the opener, not copying it) | — |
+| Read | `application-platform-state-store.ts` l.145-200 | `platform.sqlite` is opened per call, transactions are short, and there is no busy timeout | Two processes writing occasionally is fine; no retry machinery (DESIGN.md: no speculative concurrency) | A collision surfaces as an SQLite error: verification runs the command against a running host (AC-009) |
+| Read | `application-bundle-service.ts` l.170-216 | Package and single-app candidates carry the target package's (or app's) `diagnostics` | "Gone" = in old valid ∪ old invalid, and in neither the candidate's apps nor its diagnostics | — |
+| Read | `application-configuration-service.ts` l.142-153 | `removeSecretsOfRemovedApplications` uses `withExisting…` and never throws | Reused unchanged under a new name (see Terminology) | — |
+| Read | `ApplicationLaunchSetupPanel.vue`, `useApplicationConfiguration.ts` l.110-189 | Both loads expose `loading`; `hasFields` comes from the configuration view | Header variant computed after both loads | — |
+
+## Change Scope (Mandatory)
+
+- In scope: UC-003, UC-004, UC-005, and UC-006 (closed by decision, follow-up only).
+  - **Item 2:** the devkit `config` command; one devkit owner of standalone target paths; one server owner that opens a standalone data dir (shared by the host and the command); a server export giving configuration access for one standalone app.
+  - **Item 3:** the transition service's secret clean-up rule and the transition plan.
+  - **Item 4:** the setup panel header and its localization.
+  - Docs: devkit README, `docs/custom-application-development.md`, the app-configuration module doc.
+- Derived consumers: `ApplicationCatalogTransitionPlan` gains `goneApplicationIds`. Its readers are the transition service and the plan's unit tests; `removedApplicationIds` keeps its meaning for the tool catalog and reentry.
+- Deliberately left alone:
+  - the Studio configuration REST API and the configuration service's validation;
+  - the standalone host's HTTP surface (no setup page, DEC-004);
+  - apps dropped while the server is stopped (FU-007);
+  - non-secret settings of removed apps (they stay, as on package removal today).
+- Follow-ups: FU-006 (item 5), FU-007.
+
+## Relevant Behavior And Production-Path Map (Mandatory)
+
+| Behavior | Kind | Requirement / AC | Trigger | Existing Path | Target Path | Spines |
+| --- | --- | --- | --- | --- | --- | --- |
+| BEH-005 | Operational | REQ-008 / AC-009 | Operator runs `autobyteus-app config …` | None | devkit command → standalone target → server configuration access (data dir opener → configuration service) → rows + vault | DS-B1 |
+| BEH-006 | System | REQ-009 / AC-010…AC-012 | Package reload, single-app reload, package removal | Clean-up only on removal, valid apps only | Clean-up of gone apps after every committed transition | DS-B2 |
+| BEH-007 | User | REQ-010 / AC-013 | Setup page or Configure panel | Fixed header | Header variant from slots and fields after load | DS-B3 |
+
+## Task Design Health Assessment (Mandatory)
+
+- Change posture: `Feature` (items 2, 4) and `Behavior Change` (item 3)
+- Current design issue found: `Yes`
+- Structural triggers:
+  - **Repeated coordination / Derived data (13, 11):** the standalone target paths are literal in two devkit files, and the command would add a third copy. Response: one owner, `standalone-application-target.ts`.
+  - The data-dir opening sequence would otherwise be copied from the host into the command. Response: extract `openStandaloneDataDir`, which both use.
+  - **Behavior by absence (13):** "removed" currently means "missing from the valid list", which counts an invalid app as gone. Response: an explicit rule (gone = in neither list), owned by the plan.
+  - **Vocabulary drift (15):** `removeSecretsOfRemovedApplications` would now also serve reload drops. Response: rename it to `removeSecretsOfGoneApplications`, and add "gone application" to the glossary.
+  - **Data contract (17):** the command's arguments and output are an operator contract, recorded below. No stored shape changes.
+  - **Persisted-data transition (5):** `Not Affected`; no schema change.
+  - Triggers checked that do not fire: authoritative boundary (the command goes through `ApplicationConfigurationService` only, never the store or vault directly); hidden dependency (everything is passed in by the command's own composition).
+- Deliberate deviations: none
+- Root cause classification: item 3 `Missing Invariant` (the clean-up rule did not cover reloads and conflated invalid with gone); item 2 `No Design Issue Found` apart from the duplication above; item 4 `Local Implementation Defect`.
+- Refactor needed now: `Yes`, two small ones: the data-dir opener and the devkit target resolution. Both are needed to avoid copying a sequence a third time.
+- Residual risk: FU-007; SQLite contention is handled as a clear error, not retried.
+
+## Terminology
+
+- **Gone application**: an application of a package that the package, as just staged, has neither as a valid application nor as an invalid-manifest diagnostic. Added to `GLOSSARY.md` → Application Configuration.
+- **Standalone data dir**: the data dir a standalone host uses (`.autobyteus/standalone-data` for `start`, `.autobyteus/dev/data` for `dev`). Existing docs already use the term; it is now also defined in the glossary.
+
+## Legacy Removal Policy (Mandatory)
+
+- Obsolete:
+  - the literal standalone paths in `commands/start.ts` and `development/standalone-development-session.ts`;
+  - the data-dir opening steps duplicated in a new command;
+  - the `kind === "remove"` condition;
+  - the name `removeSecretsOfRemovedApplications`.
+- Compatibility paths kept: `None`
+
+## Data Contract
+
+No stored or wire shape changes. The operator contract of the command:
+
+| Element | Shape | Meaning |
+| --- | --- | --- |
+| Command | `autobyteus-app config <list \| set <key> <value> \| set-secret <key> \| clear <key>> [--project-root <p>] [--package-root <p>] [--data-dir <p>] [--dev]` | `--dev` targets the `dev` session's package and data dir; it cannot be combined with `--package-root`/`--data-dir` |
+| Value typing | text: as given; number: a finite decimal; boolean: `true`/`false`; choice: one option value; multiChoice: comma-separated option values (spaces trimmed, empty items dropped) | Converted to `ApplicationConfigurationValue` before the shared validator runs |
+| Secret input | Terminal: hidden prompt (no echo). Piped stdin: the whole input with one trailing newline removed. Empty input is refused | Never from argv |
+| `list` output | One line per field: `<key>  <kind>[, required]  <state>`. The state is `= <value>` (saved), `= <value> (default)`, `(none)`, `Set`, `Not set` or `Vault unavailable`, followed by the field's issue message if it has one. A last line reads `Ready` or `Not ready: <n> issue(s)` | No secret value can appear: the view has none |
+| `set` / `set-secret` / `clear` output | The changed field's `list` line | — |
+| Errors | One line naming the field and the declaration-based message (as Studio), exit code 1 | Built from declarations only |
+
+Example (`--dev`; field keys and labels are illustrative):
+
+```
+$ autobyteus-app config list --dev
+searchRegion       choice, required    = us (default)
+keywords           multiChoice         = crm, saas
+maxResults         number              (none)
+serpApiKey         secret              Not set
+Ready
+$ printf '%s\n' "$KEY" | autobyteus-app config set-secret serpApiKey --dev
+serpApiKey         secret              Set
+$ autobyteus-app config set maxResults ten --dev
+maxResults: Max results must be a number.   (exit 1; nothing changed)
+```
+
+### Data Contract Validation
+
+| Scenario | Step | Reads | Writes | Served? |
+| --- | --- | --- | --- | --- |
+| SCN-006 | `list` before the host ever ran | package declarations; no rows (store returns empty for absent state) | data dir created and migrated by the opener (as the host would) | Yes |
+| SCN-006 | `set` while the host runs | declarations, rows | one row in `platform.sqlite` (short transaction) | Yes; the host's next `readForBackend` reads it (no cache, autobyteus-37 DEC-004) |
+| SCN-006 | `set-secret` with a test vault | — | — | Refused `VAULT_READ_ONLY` message |
+| SCN-007 | Reload dropping A | old valid {A,B}, old invalid {}; candidate apps {B}, diagnostics {} | A's secrets removed | Yes (gone = {A}) |
+| SCN-007 | Reload making A invalid | old valid {A,B}; candidate apps {B}, diagnostics {A} | nothing | Yes (gone = {}) |
+| SCN-007 | Removal while A is invalid | old valid {B}, old invalid {A}; candidate empty | A's and B's secrets removed | Yes (gone = {A,B}) |
+| SCN-007 | Single-app reload of A, A deleted | old {A} (valid or invalid); candidate apps {}, diagnostics {} | A's secrets removed | Yes |
+| SCN-007 | Transition fails and rolls back | — | nothing (clean-up runs only after a successful commit, as today) | Yes |
+
+- Checks run: none needed beyond reading. The clean-up reuses the existing removal method (proven by autobyteus-37 AC-008), and the command reuses the existing service and vault opener. Verification covers the two-process case (AC-009).
+
+## Persisted Data / State Transition Decision
+
+- Decision: `Not Affected`. No schema or stored-name change. Item 3 deletes data by an approved rule (DEC-005); that is behavior, not a migration.
+
+## Data-Flow Spine Inventory
+
+| Spine | Scope | Behavior | Start | End | Owner | Why |
+| --- | --- | --- | --- | --- | --- | --- |
+| DS-B1 | Primary | BEH-005 | Operator command | Rows/vault changed, line printed | devkit `config` command | The only standalone entry |
+| DS-B2 | Primary | BEH-006 | Reload / removal | Gone apps' secrets removed | `ApplicationCatalogTransitionService` | Clean-up rule |
+| DS-B3 | Primary | BEH-007 | Setup panel loads | Header shown | `ApplicationLaunchSetupPanel` | Wording |
+
+## Primary Execution Spines
+
+- DS-B1: `autobyteus-app config (parse) → resolveStandaloneApplicationTarget → openStandaloneApplicationConfiguration (server export) → openStandaloneDataDir → ApplicationConfigurationService.getView / saveChanges → ApplicationConfigurationValueStore + ApplicationConfigurationSecrets → print line → close`
+- DS-B2: `package reload / removal / single-app reload → transition (stage, commit, recover) → buildApplicationCatalogTransitionPlan (goneApplicationIds from old valid + old invalid vs candidate apps + diagnostics) → [after successful commit] ApplicationConfigurationService.removeSecretsOfGoneApplications`
+- DS-B3: `ApplicationLaunchSetupPanel loads slots + configuration → header variant (slots / settings / both) → localized pill, heading, description`
+
+## Ownership Map
+
+- `autobyteus-application-devkit/src/commands/config.ts` (new): argument parsing, value typing by the field's declared kind, secret input, output lines. It holds no validation rules (the shared validator inside the service decides) and no storage access.
+- `autobyteus-application-devkit/src/standalone/standalone-application-target.ts` (new): `{ packageRoot, appDataDir, localApplicationId }` for `start` (with overrides) and `dev`. The only place these paths exist. Used by `start.ts`, `standalone-development-session.ts` and `config.ts`.
+- `autobyteus-server-ts/src/standalone-application-host/standalone-data-dir.ts` (new): `openStandaloneDataDir(appDataDir) → { appConfig, close }`, the steps both need (materialize `.env` and `DATABASE_URL`, app config, migrations, file-tool denied paths, Prisma, vault source selection and vault). The host keeps its own extra steps (logging, token-usage schema, app-data migrations, readiness index) around it. The `AUTOBYTEUS_SERVER_HOST` part of today's materializer stays in the host.
+- `autobyteus-server-ts/src/standalone-application-host/standalone-application-configuration.ts` (new): `openStandaloneApplicationConfiguration({ packageRoot, localApplicationId, appDataDir }) → { applicationId, getView(), saveChanges(changes), close() }`. It validates the package as the host does (`validateStandaloneApplicationPackage`), opens the data dir, and composes `ApplicationConfigurationService` with the store and secrets. Exported from `src/index.ts`.
+- `application-catalog-transition-plan.ts`: gains the input `oldInvalidApplicationIds` and the output `goneApplicationIds`.
+- `ApplicationCatalogTransitionService`:
+  - `runPackageTransitionExclusive` and `reloadAndReenter` pass the live snapshot's diagnostics of the package (or the app) as `oldInvalidApplicationIds`;
+  - after a successful commit, both call `removeSecretsOfGoneApplications(plan.goneApplicationIds)`, for every kind;
+  - `commitAndRecover` returns the plan (today it returns `removedApplicationIds`).
+- `ApplicationLaunchSetupPanel.vue`: `headerVariant` computed from `configurationViews.length` and `configuration.hasFields` once neither is loading. The localization keys follow the existing `ApplicationLaunchSetupPanel.*` pattern (`titleSettings`, `headingSettings`, `descriptionSettings`, `titleBoth`, …), in `en` and `zh-CN`.
+
+## Removal / Decommission Plan (Mandatory)
+
+| Item | Why | Replaced By |
+| --- | --- | --- |
+| Literal standalone paths in `start.ts`, `standalone-development-session.ts` | Three users | `standalone-application-target.ts` |
+| Data-dir steps inline in `initializeStandaloneProcessResources` | Two users | `openStandaloneDataDir` |
+| `if (mutation.kind === "remove")` around the clean-up | Rule now covers every transition | `goneApplicationIds` |
+| `removeSecretsOfRemovedApplications` name | Meaning widened | `removeSecretsOfGoneApplications` |
+| `commitAndRecover`'s `readonly string[]` return | Callers need the plan | Returns the plan |
+
+## Dependency Rules
+
+- The devkit command uses only `autobyteus-server-ts`'s exported `openStandaloneApplicationConfiguration` and `@autobyteus/application-sdk-contracts` types. Forbidden: importing server internals, opening SQLite or the vault itself.
+- `standalone-application-configuration.ts` → `standalone-data-dir.ts`, `ApplicationConfigurationService` and its store/secrets, and the package validator. It does not build the platform runtime (no workers, no runs).
+- The transition plan stays pure (no I/O).
+
+## Interface Boundary Mapping
+
+| Interface | Subject | Identity |
+| --- | --- | --- |
+| `openStandaloneApplicationConfiguration({ packageRoot, localApplicationId, appDataDir })` | one standalone app's configuration | package root + local id + data dir; the application id is derived as the host derives it |
+| `openStandaloneDataDir(appDataDir)` | a standalone data dir | path |
+| `resolveStandaloneApplicationTarget({ projectRoot, mode: "start" \| "dev", packageRoot?, dataDir? })` | devkit target | explicit mode |
+| `buildApplicationCatalogTransitionPlan({ oldApplicationIds, oldInvalidApplicationIds, candidate })` | transition | ids |
+| `removeSecretsOfGoneApplications(ids)` | gone apps | ids |
+
+None of these only forwards: the configuration access composes three owners for an out-of-process caller (a real process boundary), and the data-dir opener is shared by two composition roots.
+
+## Change Sequence
+
+1. Server: `openStandaloneDataDir` (host switched to it, with behavior unchanged), `openStandaloneApplicationConfiguration` and its export; the plan's `goneApplicationIds` and the transition rule; the rename.
+2. Devkit: `standalone-application-target.ts` (start and dev switched to it); the `config` command and its help line.
+3. Web: the header variant and localization.
+4. Tests:
+   - plan unit tests for each Data Contract Validation row;
+   - transition integration tests with a real vault for AC-010…AC-012, including the rollback case;
+   - devkit CLI tests against a real data dir, with the built host running (AC-009), asserting no secret in output and argv;
+   - panel specs in both locales (AC-013).
+5. Docs: devkit README, `docs/custom-application-development.md` (standalone configuration), the app configuration module doc (clean-up rule), and `GLOSSARY.md`.
+
+## Risks
+
+- **A second writer to a running host's data dir.** Short transactions make collisions unlikely. A collision fails with a clear error and no retry. Escalation trigger above.
+- **Deleting secrets.** The guard is the invalid-versus-gone rule plus clean-up only after a successful commit. Tests cover both.
+- **FU-007:** drops while the server is stopped.
