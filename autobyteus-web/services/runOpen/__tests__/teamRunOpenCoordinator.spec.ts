@@ -36,7 +36,10 @@ const {
   selectDraftMock: vi.fn(),
   clearAgentRunConfigMock: vi.fn(),
   markAuthorityMock: vi.fn(),
-  ensureMemberProjectionMock: vi.fn(),
+  // The member's own stream: its first snapshot comes at once, where the caller's commit (its focus) runs (DEC-016).
+  ensureMemberProjectionMock: vi.fn((_team: unknown, _agentRunId: string, options?: { commit?: () => void }) => {
+    options?.commit?.(); return Promise.resolve();
+  }),
   refreshTopologyMock: vi.fn(),
 }))
 vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ refreshRunNavigationTopology: refreshTopologyMock }) }))
@@ -375,7 +378,7 @@ describe('openTeamRun current exact execution identity', () => {
 
       await expect(reselect).resolves.toMatchObject({ disposition: 'committed', focusedAgentRunId: 'run-b', focusedMemberAddress: '/member-b' })
       expect(replaceFailedTeamStreamMock).toHaveBeenCalledTimes(1)
-      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(replacement, 'run-b')
+      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(replacement, 'run-b', expect.objectContaining({ commit: expect.any(Function) }))
       expect(replacement.view.getFocusedAgentRunId()).toBe('run-b')
     })
 
@@ -422,7 +425,7 @@ describe('openTeamRun current exact execution identity', () => {
 
       await expect(automatic).resolves.toMatchObject({ disposition: 'committed', focusedAgentRunId: 'run-b', focusedMemberAddress: '/member-b' })
       expect(hydrateTeamRunContextForStreamRecoveryMock).toHaveBeenCalledWith(expect.objectContaining({ agentRunId: 'run-a' }))
-      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(replacement, 'run-b')
+      expect(ensureMemberProjectionMock).toHaveBeenCalledWith(replacement, 'run-b', expect.objectContaining({ commit: expect.any(Function) }))
       expect(replacement.view.getFocusedAgentRunId()).toBe('run-b')
       // The run tree's selected row follows (its navigation projection is rebuilt after the focus moved).
       expect(refreshTopologyMock).toHaveBeenCalledWith('team-stream-recovery-focus')

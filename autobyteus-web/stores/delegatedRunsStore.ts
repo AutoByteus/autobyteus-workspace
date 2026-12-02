@@ -76,10 +76,13 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
     else useAgentTeamRunStore().connectToTeamStream(subject.teamRunId)
   }
 
-  /** A Team member's conversation, from its own stream as the Team's own view shows a member (autobyteus-688 C-6). */
+  /**
+   * A Team member's conversation, from its own stream as the Team's own view shows a member (autobyteus-688 C-6). The row's
+   * open succeeds at the member's first snapshot and fails when the member's open fails before it (DEC-016).
+   */
   const loadMember = async (subject: Extract<DelegatedRunSubject, { kind: 'team_member' }>): Promise<void> => {
     const team = teamOf(subject.teamRunId)
-    if (team) showTeamMember(team, subject.agentRunId)
+    if (team) await showTeamMember(team, subject.agentRunId)
   }
 
   /** Opens the run's own context and stream, once (a load in flight is shared). */
@@ -103,7 +106,7 @@ export const useDelegatedRunsStore = defineStore('delegatedRuns', () => {
         // without it the open of a running delegated Team failed and its row's conversation stayed empty).
         : openTeamRun({ teamRunId: subject.teamRunId, agentRunId: subject.agentRunId, resolveWorkspaceMetadataByRootPath,
           ensureWorkspaceByRootPath: ensureRunHistoryWorkspaceByRootPath, selectRun: false })
-          .then(() => undefined, (cause: unknown) => {
+          .then(() => loadMember(subject), (cause: unknown) => {
             // Mounted by another caller meanwhile (the history sync): continue once on it, as for a loaded Team (autobyteus-685 C-1).
             if (!(cause instanceof TeamMountedElsewhereError) || !isLoaded(subject)) throw cause
             connect(subject)

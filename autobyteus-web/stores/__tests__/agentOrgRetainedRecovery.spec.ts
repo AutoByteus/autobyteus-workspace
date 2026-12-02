@@ -9,8 +9,8 @@ import { GetAgentOrgExecutionCheckpoint, GetAgentOrgRunInspection } from '~/grap
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), activity: vi.fn(), terminate: vi.fn(), finalize: vi.fn() }))
 // Member artifacts are not under test here: answered empty without reaching the scenario's query mock.
 // A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
-const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => options.query?.definitions?.[0]?.name?.value === 'GetAgentOrgMemberFileChanges' ? Promise.resolve({ data: { getAgentOrgMemberFileChanges: [] } }) : mocks.query(options), mutate: mocks.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
@@ -109,7 +109,7 @@ describe('retained Org disconnected recovery through real service/store/hydratio
     expect(target.value.access).toBe('continuable')
     // The recovery reads no conversation: the retained agent's view keeps what it shows, and shows from its own stream
     // on the recovered view (autobyteus-688 C-6).
-    expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_org', runId: 'org-run' }, retained.state.runId, retained)
+    expect((memberStreams.show.mock.lastCall ?? []).slice(0, 2)).toEqual([expect.objectContaining({ kind: 'agentOrgMember', orgRunId: 'org-run', agentRunId: retained.state.runId }), retained])
     expect(retained.requirement).toBe('unsent draft')
     expect(retained.contextFilePaths).toEqual([{ locator: '/draft/note.txt' }])
     expect(store.errorFor('org-run')).toBeNull()

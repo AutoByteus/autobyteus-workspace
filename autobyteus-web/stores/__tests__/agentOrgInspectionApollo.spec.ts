@@ -10,8 +10,8 @@ import { GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
 
 const io = vi.hoisted(() => ({ client: null as any }))
 // A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
-const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => io.client }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({
   waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }),
@@ -81,7 +81,7 @@ describe.each(['/director', '/team/lead'] as const)('installed Apollo final insp
       const final = orgs.contextFor('org-run')!, context = final.selectedTarget()!.context
       expect(final.phase).toBe('historical'); expect(final.selectedAddress).toBe(address)
       if (retained) { expect(context).toBe(retained); expect(context.requirement).toBe('untouched draft') }
-      expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_org', runId: 'org-run' }, AGENT_AT[address], context)
+      expect((memberStreams.show.mock.lastCall ?? []).slice(0, 2)).toEqual([expect.objectContaining({ kind: 'agentOrgMember', orgRunId: 'org-run', agentRunId: AGENT_AT[address] }), context])
       expect(observedRow().isActive).toBe(false)
       const count = transport.requests.length
       await orgs.openForInspection('org-run')

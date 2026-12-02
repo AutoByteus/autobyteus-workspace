@@ -12,6 +12,7 @@ import { markCommittedTeamRunHydrationAuthority } from '~/services/runHydration/
 import type { WorkspaceMetadata } from '~/types/workspace/WorkspaceMetadata';
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
 import { showTeamMember } from '~/services/teamExecution/teamMemberStreams';
+import { MemberOpenSupersededError } from '~/services/agentStreaming/memberAgentStreams';
 import { TeamMountedElsewhereError } from './teamMountedElsewhereError';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 
@@ -142,12 +143,19 @@ const keepFocusAcrossRecovery = (
   focusedAtCommit: string | null,
 ): void => {
   if (!focusedAtCommit || focusedAtCommit === candidateFocus || !context.view.hasAgentRun(focusedAtCommit)) return;
-  if (useAgentTeamContextsStore().getTeamContextById(teamRunId) !== context
-    || context.view.getFocusedAgentRunId() !== candidateFocus) return;
-  if (context.view.focusAgentForInspection(focusedAtCommit).disposition === 'rejected') return;
-  showTeamMember(context, focusedAtCommit);
-  // The run tree's rows show the focus from the navigation projection, which the commit built with the read's member.
-  useRunHistoryStore().refreshRunNavigationTopology('team-stream-recovery-focus');
+  const stillCandidate = () => useAgentTeamContextsStore().getTeamContextById(teamRunId) === context
+    && context.view.getFocusedAgentRunId() === candidateFocus;
+  if (!stillCandidate()) return;
+  // DEC-016: the member is focused at its first snapshot; a failed open keeps the read's member.
+  void showTeamMember(context, focusedAtCommit, { commit: () => {
+    if (!stillCandidate() || context.view.focusAgentForInspection(focusedAtCommit).disposition === 'rejected') {
+      throw new MemberOpenSupersededError(focusedAtCommit);
+    }
+    // The run tree's rows show the focus from the navigation projection, which the commit built with the read's member.
+    useRunHistoryStore().refreshRunNavigationTopology('team-stream-recovery-focus');
+  } }).catch((error: unknown) => {
+    if (!(error instanceof MemberOpenSupersededError)) console.warn(`Team '${teamRunId}': the member focused during its recovery did not open.`, error);
+  });
 };
 
 /**
@@ -169,12 +177,16 @@ export async function reopenTeamRunAfterStreamLoss(input: OpenTeamRunWithCoordin
     // A joined recovery focused its own member: the reselect's member is focused, then shown (as a mounted Team's).
     const requested = input.agentRunId?.trim();
     if (requested && recovered.context.view.getFocusedAgentRunId() !== requested) {
-      const focus = recovered.context.view.focusAgentForInspection(requested);
-      if (focus.disposition === 'rejected') throw new Error(focus.message);
-      showTeamMember(recovered.context, requested);
+      const context = recovered.context;
+      // DEC-016: the reselect succeeds at the member's first snapshot, where it is focused; a failure fails it.
+      await showTeamMember(context, requested, { commit: () => {
+        if (intent && !intent.isCurrent()) throw new MemberOpenSupersededError(requested);
+        const focus = context.view.focusAgentForInspection(requested);
+        if (focus.disposition === 'rejected') throw new Error(focus.message);
+      } });
     }
   } catch (error) {
-    if (intent && !intent.isCurrent()) return { disposition: 'superseded' };
+    if ((intent && !intent.isCurrent()) || error instanceof MemberOpenSupersededError) return { disposition: 'superseded' };
     throw error;
   }
   if (intent && !intent.isCurrent()) return { disposition: 'superseded' };

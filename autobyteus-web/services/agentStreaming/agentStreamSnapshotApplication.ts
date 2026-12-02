@@ -11,6 +11,7 @@ import { overlayPendingUserMessages } from './handlers/userMessageProjection';
 import { handleAgentInputState } from './handlers/agentInputStateHandler';
 import { foldAgentFrames } from './agentStreamMessageProjector';
 import type { AgentStreamSnapshotPayload } from './protocol/agentStreamEnvelope';
+import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 
 /**
  * Applies an agent run's own stream snapshot (autobyteus-688 C-1): the view is replaced by the fold of its `frames` (the
@@ -18,12 +19,14 @@ import type { AgentStreamSnapshotPayload } from './protocol/agentStreamEnvelope'
  * live view are the same frames folded by the same handlers. The snapshot's frames get no live effect: they happened
  * before the view connected. The input state the snapshot carries is the node's current queued and held input
  * (autobyteus-540 D-8): it replaces what the page showed as pending; without one (a stopped run, a peer's relay) the
- * page keeps showing the pending input it had. The run's file changes are read again alongside (their own read).
+ * page keeps showing the pending input it had. The run's file changes are read again alongside, by its read subject:
+ * a member's by its kind, as its view's (autobyteus-688 C-6; F-API-7), a peer's run none.
  */
 export const applyAgentStreamSnapshot = (
   runId: string,
   context: AgentContext,
   snapshot: AgentStreamSnapshotPayload,
+  readSubject: AgentRunReadSubject = { kind: 'run', runId },
 ): void => {
   const previous = context.state.conversation;
   useAgentActivityStore().clearActivities(runId);
@@ -45,7 +48,8 @@ export const applyAgentStreamSnapshot = (
   context.state.earlierPagesLoaded = false;
   context.state.markEventMonitorPresentationChanged();
   primeRecentEventMonitorBaseline(context);
-  void fetchRunFileChanges({ kind: 'run', runId })
+  if (readSubject.kind === 'peerRun') return;
+  void fetchRunFileChanges(readSubject)
     .then((changes) => hydrateRunFileChanges(runId, changes))
     .catch((error: unknown) => console.warn(`Agent stream snapshot for '${runId}' could not read its file changes.`, error));
 };

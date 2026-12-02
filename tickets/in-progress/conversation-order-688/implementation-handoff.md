@@ -1,5 +1,39 @@
 # Implementation Handoff — autobyteus-688
 
+## Local Fixes for CRR-005 (IR-008)
+
+Code review CRR-005 (failure-origin review of API-REV-003, interim, commit `5360c290a9`) found two implementation Local Fixes. Both are done. Merge hold: DEC-019 (no merge into personal until the PM says stable v1.5.15 is released).
+
+- **F-API-6: DEC-016, a member's open succeeds at its first snapshot.**
+  - `showMemberStream(subject, context, { commit })` (`memberAgentStreams.ts`) opens the member's stream beside the shown one.
+  - At the stream's first applied snapshot, the caller's `commit` runs (its focus), and only then does the member replace the shown one and its stream.
+  - A refusal (`AGENT_NOT_FOUND`, close 4004), a stream lost, or a snapshot not applied or refused by the parser before that rejects with `MemberOpenFailedError`, and the shown member stays.
+  - Another member's open supersedes a waiting one (`MemberOpenSupersededError`). The same member's open joins it.
+  - After the first snapshot, a loss is the stream's own reconnection.
+  - The stream service reports `snapshot` and `snapshot_failed` connection events. A snapshot the parser refuses is reported too.
+  - Callers:
+    - `teamMemberInspectionCoordinator`: the selection waits, with the row's existing loading attempt (`aria-busy`). It focuses and commits at the first snapshot, and on failure is rejected, showing the row's error with Retry, with the earlier focus kept.
+    - `teamRunOpenCoordinator`: a reselect joining a recovery focuses at the first snapshot and fails on a failure. The focus kept across a recovery moves only at the first snapshot.
+    - `delegatedRunsStore`: a member row's open waits for it, also after a Team open.
+    - `agentOrgContextsStore.select`: commits at the first snapshot, answers `committed`/`failed`/`superseded`, and reports a failure on the Org. `useWorkspaceHistorySubjectActions` fails its command on `failed`.
+    - A rebuilt view's own focus (`showFocusedTeamMember`, the Org's publish) is not a new selection: a failed open there is reported, not thrown.
+- **F-API-7: a member's file changes are read by its kind.**
+  - The stream takes a `readSubject`, and `applyAgentStreamSnapshot` reads file changes with it: `teamMember` or `agentOrgMember` for a member, none for a peer's run (`peerRunStreams` names it `peerRun`), `run` for a standalone run.
+- Specs:
+  - `memberAgentStreams.spec.ts`, on the real stream service with socket doubles: refusal, a held snapshot, superseded and joined opens, a reconnect after success, an unparsable snapshot, and one member-kind read per applied snapshot with no run-kind read.
+  - `teamMemberInspectionCoordinator.spec.ts`: a held snapshot keeps the focus, a refusal rejects, a moved selection is superseded.
+  - The member-stream mocks in other specs now commit at once, as a first snapshot does.
+- Docs: `agent_artifacts.md` (member streams).
+- Checks: IMP-23 ([evidence/IMP-23-crr-005-local-fixes.log](evidence/IMP-23-crr-005-local-fixes.log)).
+  - web typecheck PASS
+  - wide web specs: 760 of 762 files passed; the 2 failing files pass after getting the member-stream mock (19 tests)
+  - conversation-order harness: 44/44
+  - The server is not rerun: this round changes no server file, so IMP-22 stands (reusing-test-results).
+- Limitations (decided within DEC-016's rule, not a new behavior):
+  - An Org has no per-agent loading or error surface. Its agent selection waits silently and reports a failure on the Org's row; selecting the agent again retries.
+  - A rebuilt view's own focus that fails to open is only reported.
+- Classification: still `Large` / `High`, so the route is code review (a targeted recheck).
+
 ## Local Fixes for CRR-003, and DEC-018 (IR-007)
 
 Code review CRR-003 (failure-origin review of API-REV-002, commit `22ee898215`) found three implementation Local Fixes, and the Solution Designer decided F-API-5 as DEC-018 (SR-020, ARCH-REV-004 Pass, N-3 and N-4). All four are done:

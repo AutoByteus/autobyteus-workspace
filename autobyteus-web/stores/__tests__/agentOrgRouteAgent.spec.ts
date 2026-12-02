@@ -6,6 +6,10 @@ import { taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBear
 
 const mocks = vi.hoisted(() => ({ query: vi.fn() }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => mocks.query(options) }) }))
+// An agent's own stream (autobyteus-688 C-6) is not this spec's subject: its first snapshot comes at once (DEC-016).
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {},
+  showMemberStream: (_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() },
+  releaseMemberStream: () => undefined }))
 vi.mock('~/services/agentOrgExecution/agentOrgStreamingService', () => ({ AgentOrgStreamingService: class {
   connect = vi.fn(); disconnect = vi.fn(); isReady = () => true
 } }))

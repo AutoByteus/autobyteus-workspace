@@ -35,7 +35,7 @@ export class AgentRunStreamReconnection {
     openStreams.add(this);
     this.stopListening = service.onConnectionChange((event) => {
       if (event.kind === 'opened') this.reconnect.connected();
-      else if (event.kind === 'bound') return;
+      else if (event.kind !== 'lost') return;
       else if (event.retryable) this.reconnect.connectionLost();
       else this.reconnect.startOver();
     });

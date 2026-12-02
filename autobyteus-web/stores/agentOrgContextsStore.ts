@@ -14,7 +14,7 @@ import type { ActiveAgentWorkspaceTarget, WorkspaceAccess } from '~/types/worksp
 import type { OrgWorkspaceSelection } from '~/services/agentOrgExecution/agentOrgExecutionViewIndex'
 import type { AgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgExecutionContext'
 import { stageAgentOrgExecutionContext } from '~/services/agentOrgExecution/agentOrgContextHydration'
-import { releaseMemberStream, showMemberStream } from '~/services/agentStreaming/memberAgentStreams'
+import { MemberOpenSupersededError, releaseMemberStream, showMemberStream } from '~/services/agentStreaming/memberAgentStreams'
 import { rebuildOfView, useCollaborationParticipantMessagesStore } from '~/services/collaborationMessages/collaborationParticipantMessages'
 import { AgentOrgStreamingService } from '~/services/agentOrgExecution/agentOrgStreamingService'
 import { orgInterruptOutcome } from '~/services/runInterrupt/orgInterruptOutcome'
@@ -65,6 +65,9 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
   }
 
   const memberRoot = (id: string) => ({ kind: 'agent_org' as const, runId: id })
+  /** One of the Org's own agents as its reads name it: the Org, its address and its run (C-6; its file changes, F-API-7). */
+  const memberSubject = (id: string, agent: Readonly<{ agentRunId: string; address: string }>) =>
+    ({ kind: 'agentOrgMember' as const, orgRunId: id, memberAddress: agent.address, agentRunId: agent.agentRunId })
   const publish = (id: string, candidate: AgentOrgExecutionContext) => {
     const previous = contexts.value[id]
     // Validate retained identity before committing any projection or activity.
@@ -145,12 +148,28 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     const next = { ...operations.value }; delete next[id]; operations.value = next
     if (deferredReleases.has(id)) releaseContext(id)
   }
-  const select = (id: string, selection: OrgWorkspaceSelection | string | null): void => {
-    selectedRows.value = { ...selectedRows.value, [id]: null }
-    pendingFocus.value = { ...pendingFocus.value, [id]: selection }
+  /**
+   * Selects in the Org's view. An agent of the Org's own is shown from its own stream, and DEC-016 applies: the selection
+   * commits at the agent's first snapshot; until then the earlier selection and its stream stay, and a failure before it
+   * keeps them and reports the Org's error (selecting the agent again retries). Any other selection commits at once.
+   * Answers how it ended.
+   */
+  const select = (id: string, selection: OrgWorkspaceSelection | string | null): Promise<'committed' | 'failed' | 'superseded'> => {
+    const apply = () => {
+      selectedRows.value = { ...selectedRows.value, [id]: null }
+      pendingFocus.value = { ...pendingFocus.value, [id]: selection }
+      contexts.value[id]?.select(selection)
+    }
     const org = contexts.value[id]
-    org?.select(selection)
-    if (org) showMember(id, selectedAgentRunIdOf(org))
+    const candidate = org && typeof selection === 'string' ? org.index.configuredSelection(selection) : selection
+    const identity = org && typeof candidate !== 'string' ? org.index.selectedAgent(candidate) : null
+    const agent = identity ? org?.getAgentContext(identity.agentRunId) ?? null : null
+    if (!org || !identity || !agent) { apply(); return Promise.resolve('committed') }
+    return showMemberStream(memberSubject(id, identity), agent, { commit: apply }).then(() => 'committed' as const, (error: unknown) => {
+      if (error instanceof MemberOpenSupersededError) return 'superseded' as const
+      report(id, error)
+      return 'failed' as const
+    })
   }
   const selectedAgentRunId = (selection: OrgWorkspaceSelection | string | null | undefined): string | null =>
     selection && typeof selection === 'object' && selection.kind === 'agent_execution' ? selection.agentRunId : null
@@ -159,15 +178,18 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
     return org.index.selectedAgent(org.selection)?.agentRunId ?? null
   }
   /**
-   * Shows the selected agent from its own stream (autobyteus-688 C-6): its snapshot replaces its view, its frames
-   * continue it. The Org shows only its own agents this way; a run it delegated is its own run.
+   * A rebuilt view shows its selected agent from its own stream (autobyteus-688 C-6): its snapshot replaces its view, its
+   * frames continue it. The selection is the view's own, not a new one, so a failed open is reported on the Org. The Org
+   * shows only its own agents this way; a run it delegated is its own run.
    */
-  const showMember = (id: string, agentRunId: string | null): boolean => {
+  const showMember = (id: string, agentRunId: string | null): void => {
     const org = contexts.value[id]
-    const agent = agentRunId ? org?.getAgentContext(agentRunId) : null
-    if (!org || !agentRunId || !agent) return false
-    showMemberStream(memberRoot(id), agentRunId, agent)
-    return true
+    const identity = agentRunId ? org?.index.agents.get(agentRunId) ?? null : null
+    const agent = identity ? org?.getAgentContext(identity.agentRunId) : null
+    if (!org || !identity || !agent) return
+    showMemberStream(memberSubject(id, identity), agent).catch((error: unknown) => {
+      if (!(error instanceof MemberOpenSupersededError)) report(id, error)
+    })
   }
   /** The selected delegated row, while it is in the Org's tree; a row that left it returns the view to the Org's own agents. */
   const selectedRow = (id: string) => {

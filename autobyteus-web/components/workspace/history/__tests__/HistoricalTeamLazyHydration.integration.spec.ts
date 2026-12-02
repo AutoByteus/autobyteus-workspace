@@ -207,8 +207,8 @@ const {
 }));
 
 // A shown member's own stream (autobyteus-688 C-6): the call is recorded.
-const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({
   getApolloClient: () => ({
     query: queryMock,
@@ -404,8 +404,8 @@ describe('Historical team lazy hydration integration', () => {
     expect(hydratedTeam?.view.getFocusedAgentRunId()).toBe('member-run-sd');
     expect(hydratedTeam?.view.getFocusedMemberAddress()).toBe('/solution_designer');
     // No member is read with the Team: the focused one shows from its own stream.
-    expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_team', runId: 'team-1' }, 'member-run-sd',
-      hydratedTeam.view.getAgentContext('member-run-sd'));
+    expect((memberStreams.show.mock.lastCall ?? []).slice(0, 2)).toEqual([expect.objectContaining({ kind: 'teamMember', teamRunId: 'team-1', agentRunId: 'member-run-sd' }),
+      hydratedTeam.view.getAgentContext('member-run-sd')]);
     expect(resumeConfigCalls).toBe(1);
     expect(selectionStore.selectedType).toBe('team');
     expect(selectionStore.selectedRunId).toBe('team-1');
@@ -417,8 +417,8 @@ describe('Historical team lazy hydration integration', () => {
     const refocusedTeam = teamContextsStore.getTeamContextById('team-1') as any;
     expect(resumeConfigCalls).toBe(1);
     expect(refocusedTeam?.view.getFocusedMemberAddress()).toBe('/architect_reviewer');
-    expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_team', runId: 'team-1' }, 'member-run-ar',
-      refocusedTeam.view.getAgentContext('member-run-ar'));
+    expect((memberStreams.show.mock.lastCall ?? []).slice(0, 2)).toEqual([expect.objectContaining({ kind: 'teamMember', teamRunId: 'team-1', agentRunId: 'member-run-ar' }),
+      refocusedTeam.view.getAgentContext('member-run-ar')]);
     expect(wrapper.find('h4').text()).toBe('architect_reviewer');
 
     wrapper.unmount();

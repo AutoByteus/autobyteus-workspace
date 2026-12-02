@@ -17,7 +17,7 @@ import ToolCallIndicator from '~/components/conversation/ToolCallIndicator.vue'
 const io = vi.hoisted(() => ({ query: vi.fn(), ws: null as any }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: io.query }) }))
 // The member's own stream (autobyteus-688 C-6) is replaced: its frames are folded below as it would deliver them.
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: vi.fn(), releaseMemberStream: vi.fn(), shownMemberOf: () => null }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), releaseMemberStream: vi.fn(), shownMemberOf: () => null }))
 vi.mock('~/services/agentStreaming/transport', async original => ({ ...await original<any>(), WebSocketClient: class { constructor() { return io.ws } } }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ teamWs: 'ws://fixture.invalid/team' }) }) }))
 vi.mock('vue-router', async original => ({ ...await original<any>(), useRoute: () => ({ query: {} }) }))

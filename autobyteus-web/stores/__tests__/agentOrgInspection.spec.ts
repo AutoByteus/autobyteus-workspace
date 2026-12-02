@@ -5,8 +5,8 @@ import { taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBear
 const mocks = vi.hoisted(() => ({ query: vi.fn(), instances: [] as any[] }))
 // Member artifacts are not under test here: answered empty without reaching the scenario's query mock.
 // A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
-const memberStreams = vi.hoisted(() => ({ show: vi.fn(), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => options.query?.definitions?.[0]?.name?.value === 'GetAgentOrgMemberFileChanges' ? Promise.resolve({ data: { getAgentOrgMemberFileChanges: [] } }) : mocks.query(options) }) }))
 vi.mock('~/services/agentOrgExecution/agentOrgStreamingService', () => ({ AgentOrgStreamingService: class {
   connect = vi.fn(); disconnect = vi.fn(); isReady = () => true
@@ -83,7 +83,8 @@ describe('same-owner read-only Org inspection', () => {
     const store = useAgentOrgContextsStore(); store.select('org-run', '/director')
     await store.openForInspection('org-run')
     expect(mocks.query).toHaveBeenCalledOnce()
-    expect(memberStreams.show).toHaveBeenCalledWith({ kind: 'agent_org', runId: 'org-run' }, 'agent-director',
-      store.contextFor('org-run')!.getAgentContext('agent-director'))
+    expect(memberStreams.show.mock.calls.map((call) => call.slice(0, 2))).toContainEqual([
+      expect.objectContaining({ kind: 'agentOrgMember', orgRunId: 'org-run', memberAddress: '/director', agentRunId: 'agent-director' }),
+      store.contextFor('org-run')!.getAgentContext('agent-director')])
   })
 })
