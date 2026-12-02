@@ -27,3 +27,14 @@
 - **Other user-owned files the app rewrites, to check:** `mcps.json` (`mcp-server-management/providers/file-provider.ts`) and `remote-collaboration/peers.json` (the same migration). Whether they keep bytes they did not change was not read here. → the same follow-up.
 
 **(2) "The writer never touches a line it did not add":** precisely, the writer changes only the line or lines of the **key it sets or removes**; every other line (other keys, comments, blank lines, `export` prefixes, quoting, line endings) stays byte-identical. Setting a key the user already wrote replaces that line's value in place, by design (the settings page changes the user's value). A spec proves it (AC-004 below).
+
+### SR-002 addendum 2: `mcps.json` and `peers.json` read (the PM's request, 2026-12-02)
+
+- **`mcps.json` can change bytes it did not add.** `mcp-server-management/providers/file-provider.ts` `create` / `update` / `deleteByServerId` (lines about 170–210) rewrite the whole file through `updateJsonFile` (`persistence/file/store-utils.ts:10`, `JSON.stringify(value, null, 2) + "\n"`), and each updater returns only `{ mcpServers }`. So:
+  - a **top-level key other than `mcpServers` that the user added is dropped**;
+  - every other server's entry is re-serialized (indentation and spacing normalized; key order kept, as JSON.stringify keeps insertion order);
+  - an updated server's entry is replaced as a whole by `toStandardEntry`, which keeps only the fields it knows.
+
+  → part of the ONE follow-up, not fixed in 705.
+- **`peers.json`** (`remote-collaboration/settings/peer-directory.ts` → its store) is written only by the app, from its own records, and is not a file the user edits. A rewrite reflects the app's own data, so it needs no follow-up.
+- **The sealed, released `peers-to-node-keys` migration stays as released** (the PM). Its one-time effect is a trailing line ending on a `.env` that had none: recorded in the follow-up and in the release notes line.
