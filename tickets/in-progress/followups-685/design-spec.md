@@ -390,3 +390,52 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - `autobyteus-server-ts/docs/modules/private_network.md`;
   - `tickets/done/autobyteus-661-private-network/requirements-doc.md` (one dated line).
 - **Not changed:** product code; project rule files.
+
+## Round E3: Remove/Unpair outcome and a desktop node's version (SR-018)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Medium**. The web Remove flow and its dialog, one IPC result, one server route answer, one desktop environment variable, specs and a two-node check.
+- `architectural_risk`: **Low**. These are existing owners; the steps' goals and the routes are unchanged. E3-2 touches the frozen C1 contract (DESIGN.md rule 9 exception) only by filling its existing `version` field. That growth is allowed, and older desktops read it as before.
+- Route: **direct**. It starts after Round E2 is handed to API/E2E. It is the last build round.
+
+### Design
+
+**E3-1. Remove/Unpair reports what really happened**
+
+- **Cause** (`autobyteus-web/services/nodeCollaboration/nodeCollaborationConnector.ts` `perform`; server `peer-pairing.ts`):
+  1. `removeHere` runs this node's `unpair`, which first sends the other node a signed `unpaired`; that node deletes its record on receipt (`receiveUnpaired`).
+  2. `removeThere` then asks that node, as its owner, to unpair this node. The record is gone, so it answers `PEER_NOT_FOUND`.
+  3. The dialog (`NodeChangeDialog.vue:155`, `dialog.removeFailedThere`) then says "could not be reached" for any failed `removeThere`.
+- **Rule:** a removal step means "ensure the record is absent". In `perform`, `removeHere` and `removeThere` treat `PEER_NOT_FOUND` as **done**. That is the step's goal already met, and it works in either order and on a retry. No other error is softened.
+- **Dialog:** a failed step's text comes from its failure kind.
+  - The node answered with a refusal → "refused: <reason>", with a new text, en and zh-CN.
+  - No answer (network or timeout) → "could not be reached", the existing text.
+  - `removeFailedThere`'s summary sentence is used only for the unreachable case. A refused case gets its own summary text.
+- **Credential revocation:** today `commitNodeRegistrySnapshot` (`electron/application/electronApplication.ts:147`) fires `nodeAccess.nodeRemoved` and forgets it (`nodeConnectService.ts:194`; `revoke` already returns a result).
+  - Make the remove-from-list path await the revocation and return its result to the window, through the same IPC that removes the entry.
+  - Add a dialog step, "Revoke this app's access on <node>", whose status is that result: done (including 204, 404 or 401, as `revoke` already treats them), refused with its reason, or unreachable.
+  - The registry change itself still commits whatever the revocation does.
+- **Specs:**
+  - the connector: `PEER_NOT_FOUND` is done; another refusal fails with its reason; a network error is unreachable;
+  - the dialog texts per kind;
+  - the revocation result reaches the dialog.
+- **Proof:** a two-node check of a fresh pair, then Remove, shows every step Done and no record on either side. Use isolated nodes under `env -i`, never the founder's.
+
+**E3-2. A desktop-app node reports its server version**
+
+- **Cause:** `GET /rest/node-update` (`autobyteus-server-ts/src/node-update/node-update-routes.ts`, C1) answers `{ inPlaceUpdate: "unavailable", version: null }` when no starter runs the server. That is every embedded desktop server. `NodeServerUpdate.vue:108` then shows "Server version unknown".
+- **Rule:** the desktop app starts its embedded server with its own version in the environment (one variable, e.g. `AUTOBYTEUS_SERVER_VERSION`, from `app.getVersion()`; the desktop ships both in one build). Set it in the one place the server managers build the server's environment (`electron/server/baseServerManager.ts`, or the shared builder the platform managers use).
+- The route answers `{ inPlaceUpdate: "unavailable", version: <that version, or null when absent> }`.
+- **C1:** the field and its type are unchanged; only its value is filled. Update the route's doc comment ("the starter alone knows the node's version" no longer holds for an embedded server) and the node-update docs.
+- The web needs no change. `versionText` already shows a non-null version, and `inPlaceUpdate: "unavailable"` already hides the update button. Check that, and that the "unknown" text remains only for a null version.
+- **Specs:** the route with and without the variable, with a starter unchanged, and the server manager's environment.
+
+### Change Scope
+
+- **Changed:**
+  - web: `services/nodeCollaboration/nodeCollaborationConnector.ts`, `components/settings/nodes/NodeChangeDialog.vue`, the localization texts (en, zh-CN), `electron/application/electronApplication.ts`, `electron/nodeAccess/nodeConnectService.ts` and the IPC that removes a list entry, `electron/server/*ServerManager.ts` (the environment);
+  - server: `src/node-update/node-update-routes.ts`;
+  - docs: the node-update and settings docs;
+  - specs.
+- **Not changed:** stored data, the pairing protocol, the starter (C2), project rule files.

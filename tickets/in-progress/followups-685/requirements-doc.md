@@ -161,3 +161,18 @@
 | AC-E2-6 | E2-5 | The rule cases pass on the merged branch and use no real migration name or date; the real-registry cases are unchanged; the rule's assertions are unchanged | Run log; code |
 | AC-E2-7 | E2-6 | With `AUTOBYTEUS_LIVE_STRICT=1` and a vault without the key, a live Claude suite fails, naming the capability; without the variable it skips; a spec of the allowlist entry | Run logs; spec |
 | AC-E2-5 | all | No product code. No project rule file. Runs follow the current load rule (no wait loops) | Diff; logs |
+
+## Requirements: Round E3 (product, the last build round; SR-018, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-E3-1 | Removing (or disconnecting) a paired, reachable node reports every step **Done** and leaves no record on either side. A removal step whose goal is already met ("not registered there", "not registered here") is Done, not failed. When a step really fails, the dialog says what happened: **"refused: <reason>"** when the node answered, **"could not be reached"** only when it did not. The revocation of this app's owner credential on that node is shown as a step with its real outcome; it is no longer fired and forgotten | Task comment 2026-12-02 08:55 (autobyteus-694 discovery test) |
+| REQ-E3-2 | The Nodes page shows the server version of a node run by the desktop app (its embedded server), as it does for a Docker node, instead of "Server version unknown". A node that truly reports no version keeps an honest text | Task comment 2026-12-02 06:55 |
+
+## Acceptance Criteria: Round E3
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-E3-1 | E3-1 | Two isolated nodes, paired: Remove from one shows every step Done (including the credential revocation), and neither node holds a record of the other afterwards. Specs: `PEER_NOT_FOUND` on a removal step is Done; a refused step shows "refused: <reason>"; an unreachable one shows "could not be reached"; a failed revocation shows as a failed step with its reason. en and zh-CN texts | Two-node probe or E2E; specs; a rendered dialog screenshot |
+| AC-E3-2 | E3-2 | A desktop-app node seen from another node's Nodes page shows "Server <version>". The node-update route of an embedded server answers its version, with `inPlaceUpdate: "unavailable"`, so no update button appears. Docker nodes are unchanged. The C1 contract only fills an existing field | Specs; a rendered row; the C1 check |
+| AC-E3-3 | all | No stored-data change and no project rule file. C1 (frozen) grows only as its rule allows | Diff |

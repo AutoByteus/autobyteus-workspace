@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-018 | Round E3 designed (2026-12-02) | SR-017 | REQ-E3-1, E3-2 and AC-E3-1…3 approved within the direction; design E3-1, E3-2; Medium / Low, direct, last build round. FU-D2-1 stays a 685 item waiting for the founder (the PM's correction) | `requirements-doc.md`, `design-spec.md` |
 | SR-017 | The PM's scope check (2026-12-02) | SR-016 | E2-5 refined (a synthetic released list). E2 kept small. The Remove/Unpair false failure and "Server version unknown" form **Round E3** (product, designed next). FU-D2-1 named for the final list | `requirements-doc.md`, `design-spec.md`, `investigation-notes.md` |
 | SR-016 | Round E delivery's FU-E1 (2026-12-02) | SR-015 | REQ-E2-6 / AC-E2-7 in Round E2: the test setup lets `AUTOBYTEUS_LIVE_STRICT` through; the helper comment corrected | `requirements-doc.md`, `design-spec.md` |
 | SR-015 | API/E2E: a base unit test fails since beta.7 (2026-12-02) | SR-014 | REQ-E2-5 / AC-E2-6 in Round E2: the registry-order test derives its synthetic dates from the newest released entry | `requirements-doc.md`, `design-spec.md` |
@@ -150,3 +151,10 @@
 - **E2 contains:** E2-1 (661 FU-04), E2-2 (661 FU-11), E2-3 (661 FU-15), E2-4 (the Private Network docs paragraph and the REQ-014 note), E2-5 (the order test) and E2-6 (FU-E1). FU-C1 was delivered in Round E (E-6).
 - **Round E3, product, designed next:** the Remove/Unpair false failure (Task comment 2026-12-02 08:55) and "Server version unknown" for a desktop-app node (06:55). Both are product code, so they are not in the quick test-and-docs round that turns `personal` green.
 - **FU-D2-1** stays on the final follow-up list. It reverses autobyteus-540 D-8 (a peer input-state read), so it is its own design, and the PM files it as its own Task unless the founder wants it here.
+
+### SR-018 — Round E3; FU-D2-1 waits for the founder
+
+- **E3-1:** removal steps mean "ensure absent", so `PEER_NOT_FOUND` is done. The dialog says "refused: <reason>" or "could not be reached" by failure kind. The credential revocation becomes a step with its real outcome.
+- **E3-2:** the desktop gives its embedded server its version. C1's `version` field is filled for an embedded server, a growth the frozen contract allows. "Show 'version not reported'" was rejected: the version is knowable, and the founder checks nodes' versions.
+- **FU-D2-1:** at the PM's correction, it stays an item of 685, "needs its own design and the founder's word", with R, F, G and the TESTING.md questions. It is not designed or built unless he says so.
+- **Final follow-up list:** the PM's 11:10 comment's list, as the PM asks.
