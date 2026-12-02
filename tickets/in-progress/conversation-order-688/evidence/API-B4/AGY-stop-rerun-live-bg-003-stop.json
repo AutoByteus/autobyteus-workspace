@@ -1,0 +1,199 @@
+{
+  "case": "LIVE-BG-003",
+  "runId": "agy_background_live_0a951bdc_ab20_48fc_9bd6_a5bd_340714abb0324b70966b4b0364a3703d",
+  "port": 63702,
+  "model": "gemini-4-hydrogen-low",
+  "daemonOwnerBeforeStop": {
+    "pid": 68828,
+    "ppid": 67717,
+    "pgid": 68828
+  },
+  "runRecord": {
+    "runtimeKind": "antigravity_cli",
+    "llmModelIdentifier": "gemini-4-hydrogen-low",
+    "runtimeReference": {
+      "runtimeKind": "antigravity_cli",
+      "sessionId": null,
+      "threadId": null
+    },
+    "isActive": true,
+    "agyProcessesForRun": 1
+  },
+  "turn": [
+    {
+      "at_ms": 6,
+      "type": "AGENT_STREAM_SNAPSHOT",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "TURN_STARTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "USER_MESSAGE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 14,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 12591,
+      "type": "TOKEN_USAGE_UPDATED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 12593,
+      "type": "TOOL_EXECUTION_STARTED",
+      "tool_name": "run_command",
+      "invocation_id": "agy-tool-b4d9bf10-ba98-4b20-91a9-434275366567-2",
+      "command": "python3 -m http.server 63702 --bind 127.0.0.1",
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 27326,
+      "type": "TURN_INTERRUPTED",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 27326,
+      "type": "AGENT_STATUS",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 27326,
+      "type": "AGENT_INPUT_STATE",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    },
+    {
+      "at_ms": 27455,
+      "type": "AGENT_COMMAND_ACK",
+      "tool_name": null,
+      "invocation_id": null,
+      "command": null,
+      "result": null,
+      "code": null,
+      "delta": null
+    }
+  ],
+  "ack": {
+    "command_type": "INTERRUPT_GENERATION",
+    "command_id": "interrupt-b8a3b5a4-800b-4651-b8a9-bb6a14362e78",
+    "target": {
+      "target_kind": "standalone_run",
+      "run_id": "agy_background_live_0a951bdc_ab20_48fc_9bd6_a5bd_340714abb0324b70966b4b0364a3703d"
+    },
+    "state": "accepted"
+  },
+  "daemonClosedAfterStopMs": 1,
+  "historyDaemonActivity": {
+    "kind": "tool",
+    "invocationId": "agy-tool-b4d9bf10-ba98-4b20-91a9-434275366567-2",
+    "toolName": "run_command",
+    "status": "interrupted",
+    "arguments": {
+      "CommandLine": "python3 -m http.server 63702 --bind 127.0.0.1",
+      "IsDaemon": true,
+      "WaitMsBeforeAsync": 500,
+      "toolSummary": "Start HTTP server daemon"
+    },
+    "result": null,
+    "error": "Tool execution interrupted."
+  },
+  "result": "Pass"
+}

@@ -5,3 +5,5 @@ person-avatar exit=0 start=16:28:23 secs=44 load1-at-start=69.48 head=605a13ff9d
 stopped-delegator-views exit=1 start=16:29:07 secs=211 load1-at-start=67.65 head=605a13ff9d
 task-closure-org exit=0 start=16:32:38 secs=63 load1-at-start=40.69 head=605a13ff9d
 mobile-narrow exit=0 start=17:02:31 load1-at-start=66.57 head=605a13ff9d
+agy-live exit=0 start=17:46:11 load1-at-start=15.71 head=4ae70313f6
+agy-live-stop exit=0 start=17:55:33 load1-at-start=75.83

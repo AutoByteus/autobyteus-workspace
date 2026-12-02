@@ -363,3 +363,11 @@ The whole phone probe was started and stopped (the user asked to finish sooner);
 - Every finding F-API-2 … F-API-9 is fixed on `605a13ff9d`. Open outside this ticket: FU-003 (autobyteus-696, SDV-06) and FU-004 (the delegated background-task gate's scenario), both urgent and sent.
 - Not run: the live probes outside DEC-017; `native-video-node` (a simulator or device).
 - No test change this round; every run started from my worktree; no background task left running.
+
+## AGY Proof (the Solution Designer's request, autobyteus-706), on `605a13ff9d` + `4ae70313f6`
+
+- `agy models` today (agy 1.5.22): `evidence/API-B4/AGY-models-offered.txt`; it offers `gemini-4-hydrogen-low` (and no `gemini-3.8-*`).
+- `agy-background-task-live` now reads each run's own record (`getAgentRunResumeConfig`: stored `runtimeKind`, `llmModelIdentifier`, `runtimeReference`) and the `agy` processes working in the run's capsule, and asserts the runtime and model (test change in this round's commit).
+- Run with `AGY_E2E_MODEL=gemini-4-hydrogen-low` (17:46, load 16): SCN-001, SCN-002 and Stop during a daemon turn: Pass 3/3. Each run's record: `runtimeKind: antigravity_cli`, `llmModelIdentifier: gemini-4-hydrogen-low`, `runtimeReference.runtimeKind: antigravity_cli` (`AGY-run3-*.json`; their `agyProcessesInWorkspace: 0` is a wrong first check: `agy` works in the run's capsule, not its workspace).
+- With the check corrected (the capsule names the run), the Stop case again (17:55, load 76): Pass; its record as above and `agyProcessesForRun: 1` during the live turn (`AGY-stop-rerun-live-bg-003-stop.json`).
+- The AGY proof is done: the runs ran on Antigravity with the model chosen, by their own record and a live `agy` process.
