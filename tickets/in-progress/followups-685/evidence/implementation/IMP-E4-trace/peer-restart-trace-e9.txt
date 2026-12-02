@@ -1,0 +1,63 @@
+node v22.23.1, loadavg 31.1 29.0 24.8
+graceful                 # 1  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 2  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 3  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 4  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 5  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 6  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 7  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 8  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 # 9  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 #10  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 #11  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful                 #12  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 1  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 2  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 3  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 4  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 5  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 6  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 7  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 8  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     # 9  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     #10  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     #11  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+kill                     #12  fetch: ok   http: ok   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 1  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 2  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 3  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 4  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 5  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 6  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 7  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 8  fetch: FAIL fetch failed [UND_ERR_SOCKET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked # 9  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked #10  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked #11  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+graceful, client blocked #12  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 1  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 2  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 3  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 4  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 5  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 6  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 7  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 8  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     # 9  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     #10  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     #11  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+kill, client blocked     #12  fetch: ok   http: FAIL read ECONNRESET [ECONNRESET]   connector: ok   next: fetch ok, http ok, connector ok
+
+failed / trials, the first request after the restart:
+  graceful / fetch                     0 / 12
+  graceful / http                      0 / 12
+  graceful / connector                 0 / 12
+  kill / fetch                         0 / 12
+  kill / http                          0 / 12
+  kill / connector                     0 / 12
+  graceful, client blocked / fetch     6 / 12
+  graceful, client blocked / http      12 / 12
+  graceful, client blocked / connector 0 / 12
+  kill, client blocked / fetch         7 / 12
+  kill, client blocked / http          12 / 12
+  kill, client blocked / connector     0 / 12

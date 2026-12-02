@@ -1,5 +1,9 @@
 # IMP-E4 trace: a peer request right after the peer restarts on the same port (autobyteus-685 E-4, FU-A4)
 
+> **Corrected by E-9 (SR-014; see the last section).** The finding below, that alpha's client "does not reuse a stale
+> socket", came from only 3 blocked trials per variant and is **wrong**. API/E2E's rerun (`API-F03`) and the E-9 run below
+> show Node's global `fetch` failing in about half of the blocked trials.
+
 ## Question
 
 RC-60's first delegation, seconds after RC-52 restarted beta on the same port, was refused "Node "beta-node" could not be
@@ -65,3 +69,23 @@ receipt (`answeredAfterRestart`).
 
 **Possible follow-up for the designer, not made here:** the proxy could forward with `agent: false`, so it never pools.
 That would remove the stale hop for every case after a restart, not only RC-60.
+
+## E-9 (SR-014): the corrected result, and the connector's direct dispatcher
+
+API/E2E reran this script (`evidence/api-e2e/API-F03-peer-restart-trace/`): 3 of 18 blocked trials failed on Node's
+global `fetch` with `fetch failed [ECONNRESET]`. Branch 3 was withdrawn, and E-9 gives `PeerConnector`'s direct targets
+one undici `Agent({ pipelining: 0 })`, with no keep-alive.
+
+The script now has a third client, `connector`: the built server's `PeerConnector` direct target and its dispatcher, as
+every peer sender sends. Run with `--rounds 12` (`peer-restart-trace-e9.txt` / `.json`; node v22.23.1, load about 27):
+
+| Variant (12 trials each) | global `fetch` | `http` global agent | `connector` (E-9) |
+| --- | --- | --- | --- |
+| graceful | 0 failed | 0 failed | 0 failed |
+| kill | 0 failed | 0 failed | 0 failed |
+| graceful, client blocked | **6 failed** | **12 failed** | **0 failed** |
+| kill, client blocked | **7 failed** | **12 failed** | **0 failed** |
+
+- The connector's direct dispatcher passes all 24 blocked trials.
+- In the same run, the global client fails 13 of 24 (`ECONNRESET`), so the script does reproduce the problem.
+- In every trial, the next request on every client succeeds.

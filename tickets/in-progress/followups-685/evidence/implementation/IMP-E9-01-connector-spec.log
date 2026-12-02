@@ -1,0 +1,17 @@
+# IMP-E9-01 PeerConnector's direct dispatcher (autobyteus-685 E-9, SR-014)
+## red: the connector before E-9 (direct dispatcher: null), load averages: 22.94 28.52 24.33
+× tests/unit/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > a direct target's fetch options carry one no-keep-alive dispatcher, the same for every direct target, never a relay's 2ms
+→ expected undefined to be an instance of Agent
+× tests/unit/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > each direct request opens its own connection; Node's shared dispatcher reuses one (the control) 10ms
+→ expected 2 to be 3 // Object.is equality
+× tests/unit/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > a peer WebSocket still opens directly through it 6ms
+→ The expression evaluated to a falsy value:
+× tests/unit/remote-collaboration/peer-connector.test.ts > direct peers' dispatcher > closes with the connector 5ms
+→ promise resolved "Response { status: 200, statusText: 'OK', headers: Headers { 'content-type': 'application/json', date: 'Wed, 02 Dec 2026 04:23:23 GMT', connection: 'keep-alive', 'keep-alive': 'timeout=60', 'content-length': '2' }, body: ReadableStream { locked: false, state: 'readable', supportsBYOB: true }, bodyUsed: false, ok: true, redirected: false, type: 'basic', url: 'http://127.0.0.1:59230/rest/remote/availability' }" instead of rejecting
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+Tests  4 failed | 3 passed (7)
+## green: with E-9, three runs
+run 1: Tests  7 passed (7)
+run 2: Tests  7 passed (7)
+run 3: Tests  7 passed (7)
+## after the spec's type narrowing: Tests 7 passed (7); server typecheck PASS at 969

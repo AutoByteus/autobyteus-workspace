@@ -8,15 +8,15 @@ export type PeerRoute = Readonly<{ address: string; machine: string | null }>;
 
 /**
  * A request's way to the peer: the URL to call, the path with query it signs (as the receiving node sees it), and the
- * dispatcher that carries it (`null`: directly; otherwise through this node's network relay). Every sender passes the
- * dispatcher to `fetch` or `WebSocket` as given.
+ * dispatcher that carries it (directly, on a new connection each time; or through this node's network relay). Every
+ * sender passes the dispatcher to `fetch` or `WebSocket` as given.
  */
 export type PeerTarget =
-  | Readonly<{ kind: "direct"; url: URL; pathWithQuery: string; dispatcher: null }>
+  | Readonly<{ kind: "direct"; url: URL; pathWithQuery: string; dispatcher: Dispatcher }>
   | Readonly<{ kind: "relayed"; url: URL; pathWithQuery: string; dispatcher: Dispatcher }>
   | Readonly<{ kind: "unavailable"; detail: string }>;
 
-/** The `fetch` option that carries a request the way its target says (nothing for a direct target). */
+/** The `fetch` option that carries a request the way its target says. */
 export const fetchOptionsOf = (target: Readonly<{ dispatcher: Dispatcher | null }>): RequestInit =>
   (target.dispatcher ? { dispatcher: target.dispatcher } : {}) as RequestInit;
 
@@ -81,6 +81,14 @@ const NOT_ON = "it is on the private network, and this node's Private Network is
  */
 export class PeerConnector {
   private relayed: Readonly<{ key: string; dispatcher: Agent }> | null = null;
+  /**
+   * Direct peers' dispatcher: no keep-alive (`pipelining: 0`), so every direct request opens its own connection
+   * (autobyteus-685 E-9, FU-A4). A pooled socket to a peer process that was restarted on the same address can be reused
+   * before its close is read, and the request then fails (`fetch failed`, ECONNRESET; reproduced by the E-4 trace). No
+   * retry instead: not every peer request is deduplicated by its receiver (pieces, owner commands). Peer traffic is
+   * low-rate and the WebSockets are long-lived, so a connection per request costs little.
+   */
+  private readonly direct = new Agent({ pipelining: 0 });
 
   constructor(private readonly dependencies: Readonly<{ networkRelay?(): Promise<NetworkRelay> }> = {}) {}
 
@@ -91,7 +99,7 @@ export class PeerConnector {
     } catch {
       return Object.freeze({ kind: "unavailable", detail: `its address ${route.address} is not valid` });
     }
-    if (route.machine === null) return Object.freeze({ kind: "direct", ...target, dispatcher: null });
+    if (route.machine === null) return Object.freeze({ kind: "direct", ...target, dispatcher: this.direct });
     if (!this.dependencies.networkRelay) return Object.freeze({ kind: "unavailable", detail: NOT_ON });
     let relay: NetworkRelay;
     try {
@@ -104,11 +112,11 @@ export class PeerConnector {
     return Object.freeze({ kind: "relayed", ...target, dispatcher: this.dispatcherFor(relay) });
   }
 
-  /** Closes the relay's connections (the server closes). */
+  /** Closes the direct and the relay's connections (the server closes). */
   async close(): Promise<void> {
     const relayed = this.relayed;
     this.relayed = null;
-    await relayed?.dispatcher.close().catch(() => undefined);
+    await Promise.all([this.direct.close().catch(() => undefined), relayed?.dispatcher.close().catch(() => undefined)]);
   }
 
   /** One dispatcher per relay start (port and credential); a new start replaces it and closes the old one's connections. */
