@@ -1,190 +1,112 @@
 # Code Review Report — application-sdk-npm-publishing (autobyteus-45)
 
-Latest result: round 2 (`CRR-002`), a targeted delta review of IR-002. The round-1 report (`CRR-001`, Fail, CR-001..CR-004) is at commit `feb098e3c2`. Every section that this delta does not touch carries that report's evidence forward unchanged.
+Latest result: round 3 (`CRR-003`), the **API/E2E failure-origin review** of API-REV-001. The last implementation-review result (`CRR-002`, Pass, full scorecard) is the report at commit `e994f45b01`. Its structural checks and scorecard stand, except where this round says otherwise. As this entry point requires, this round repeats neither the source audit nor the scorecard.
 
 ## Review Round Meta
 
-- Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004 basis; REQ-006, QR-003 for this round)
-- Investigation Notes Reviewed As Context: `investigation-notes.md` ("Terminal close probe", SR-006)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-006)
-- Design Spec Reviewed As Context: `design-spec.md` at SR-006 (stop rule with SIGHUP, "Output never ends a stop", "Terminal close", `development-process-lifetime.ts` in scope)
-- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001..FU-003), `DESIGN.md` new anti-pattern case (SR-006)
-- Relevant Solution Revision IDs: `SR-006`
-- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-004 Pass)
-- Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: `ARCH-REV-004`
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-002, Checks Run IMP-13..IMP-25)
-- Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-002`
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (REQ-001, REQ-010; AC-001, AC-010; BEH-002 preserved "Starter layout and files")
+- Investigation Notes / Solution Revision Record: unchanged since CRR-002 (SR-006)
+- Design Spec Reviewed As Context: `design-spec.md` SR-006 (Ownership Map: packed-package check "installs them in an empty temp folder, creates a starter"; file mapping for `templates/basic`, docs)
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-002; IMP-05/IMP-15 ran `verify-packed` with the repository's pnpm 10.28.2)
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: `2`
-- Review Scope: `Targeted Delta Review`
-- Review Scope Evidence: the code delta is `git diff 70ff73b05e 9214f64a94`.
-  - Source: five devkit files, all in the stop rule and the R1 type: `start.ts`, `standalone-development-session.ts`, `development-process-lifetime.ts`, `autobyteus-engine-controller.ts`, `autobyteus-engine-runner.ts`, plus `autobyteus-installation.ts` (one type line).
-  - Tests and helpers: `autobyteus-cli-engine.test.mjs`, `autobyteus-engine.test.mjs`, `application-devkit.test.mjs` (comment), `fake-autobyteus.mjs`, new `pty-terminal.py`, new `terminal-window.mjs`, and one server integration test.
-  - Everything stays within the files and behavior of CR-001..CR-004 and SR-006. No shared interface or data shape changed (R1..R4 unchanged; `EngineKind` replaces an identical literal union). The release script, workflow, locator rules, packages and docs are untouched since round 1.
-- Trigger: implementation rework IR-002 for CRR-001
-- Prior Review Round Reviewed: round 1, `CRR-001` (commit `feb098e3c2`)
-- Latest Authoritative Round: 2
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: `3`
+- Review Scope: `N/A` (failure-origin round)
+- Trigger: API/E2E result `API-REV-001` (Fail), commit `00891adc10` (code `9214f64a94`)
+- Prior Review Round Reviewed: round 2, `CRR-002` (Pass)
+- Latest Authoritative Round: 3
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`; `TESTING.md` at `dad90d19e6` (rule 12: outside-repository install paths are proven with the package managers users have, pnpm 11+ included)
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: `API-REV-001`
+- Failing Scenario IDs: API-10 (AC-001), API-20 (AC-010)
+- Exact Failing Commands / Execution Mode: in an empty folder, `autobyteus-app create my-app --id my-app --name "My App"` with the packed devkit, or `pnpm dlx --package @autobyteus/application-devkit autobyteus-app create …` as the devkit README and the docs write it; then `pnpm install` on pnpm 11.29.0 and 12.25.1 (12.25.1 is corepack's default today)
+- Failure Evidence Paths: `evidence/API-10-starter-from-packed-packages-npm-and-pnpm.log`, `evidence/API-10b-pnpm-install-version-matrix.log`, `evidence/API-20-docs-walkthrough.log`
 
 ## Routing Classification Review
 
-- Task size: `Large`; Architectural risk: `High`; route `Implementation Review`; independent source review required: `Yes`. Confirmed again, since the delta changes neither.
+- Task size `Large`, architectural risk `High` (unchanged); selected route `API/E2E Failure-Origin Review`; classification confirmed.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: the stop-rule budget order (CR-001); terminal close and output errors (CR-003 / SR-006); the server test for the Team-scope rejection (CR-002); the single `EngineKind` (CR-004); the new tests and terminal harness; FU-003.
-- Files / areas reviewed: those listed in Review Scope Evidence, plus `studio-development-session.ts` (the third caller of `waitForDevelopmentShutdown`).
-- Explicit exclusions: unchanged areas from round 1 (release script, workflow, locator, packages, docs), whose round-1 evidence stands. I reran nothing: IMP-13..IMP-25 ran on `9214f64a94` / `f14b24d1da` and exercise exactly this delta, and no code changed after them (`git diff --name-only 9214f64a94 16630f0e18` lists only ticket documents and evidence).
+- Failure-origin scope: the starter that `create` writes from the **packed** devkit, and its first install, as AC-001 and AC-010 run it. Read: `templates/basic/*`, `src/template/template-materializer.ts`, `scripts/application-sdk/verify-packed-packages.mjs`, the devkit `package.json` (esbuild dependency), the docs install lines, and the API-10, API-10b and API-20 evidence.
+- Explicit exclusions: every passed case (API-01..API-22, other than API-10/API-20) stands. No general test-suite review.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
-- Approved requirements basis understood: `Yes`
-- Design-spec behavior map verified against the implementation: `Yes` (SR-006 stop rule traced in the runner and the devkit)
-- Design review report and round confirmed: ARCH-REV-004 Pass on SR-006
-- Behavior-basis status: `Confirmed`
-- Changed or newly discovered behavior: none
-
 | Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
-| BEH-005, BEH-007 (stop) | Confirmed | Ctrl-C/SIGTERM/SIGHUP → `waitForDevelopmentShutdown(close, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS = 30 s)` → session close → `host.stop()` (IPC `stop`, `ENGINE_STOP_TIMEOUT_MS` 15 s, SIGKILL). The runner's `closeOnce()` starts on IPC stop/SIGINT/SIGTERM/SIGHUP/disconnect, within 10 s. The budget order is written once in the controller (l.26-33) | — |
-| BEH-004 (engine rejection coverage) | Confirmed | Server integration test: `validateStandaloneApplicationPackage` rejects `slot 'draftingTeam' has unknown package runtime 'null'`, then accepts complete defaults (IMP-14: 10/10) | — |
-| Other behaviors | Confirmed (round 1, unchanged code) | — | — |
+| BEH-001, BEH-002 (AC-001, AC-010) | `Contradicted` for pnpm 11+ | `create` copies `templates/basic` from the installed devkit. The starter's dev dependency `@autobyteus/application-devkit` depends on `esbuild` (`^0.27.3`), which has an install script. pnpm 10 skips unapproved build scripts with a warning (exit 0); pnpm 11 and 12 fail the install (`ERR_PNPM_IGNORED_BUILDS`, exit 1) | API-10b matrix: no setting gives 10.28.2 exit 0, 11.29.0 exit 1, 12.25.1 exit 1. A `pnpm.onlyBuiltDependencies` field gives exit 1 on 11 and 12 ("The pnpm field in package.json is no longer read"). A starter `pnpm-workspace.yaml` with `allowBuilds` for esbuild gives exit 0 on 10.28.2, 11.29.0 and 12.25.1, and `pnpm build` passes |
+| BEH-002 preserved "Starter layout and files" | `Contradicted` (found in this review) | The template's `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) is in `templates/basic` and the materializer handles it (`template-materializer.ts` l.38-39), but packing drops it | `npm pack --dry-run` and `pnpm pack` of the devkit at `9214f64a94` list every `templates/basic` file except `.gitignore`. npm and pnpm never include a file named `.gitignore` in a package. A starter created from the published devkit has no `.gitignore` |
+
+The failing scenarios represent approved behavior: AC-001 names `pnpm install`, and AC-010 follows the docs, which say `pnpm install`. Package-manager majors that users have today are a supported condition (TESTING.md rule 12; corepack picks pnpm 12 by default).
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
-Round-1 scenarios SCN-004a (Ctrl-C on `dev`), SCN-004b (terminal close) and SCN-003 carry forward. Two scenarios are added:
-
-| Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
+| Scenario ID | Related IDs | Kind | Actor | Goal | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCN-004c | REQ-006, QR-003, SR-006 | User | Developer | Close the terminal while the engine logs during `close()` | terminal close → SIGHUP; writes fail with EIO | Normal | runner ignores stdout/stderr write errors from its start; devkit ignores them once its shutdown starts | the close finishes; no process is left | SR-006 "Output never ends a stop"; pty probe in the investigation notes | Supported Normal Scenario | Use |
-| SCN-004d | FU-003 | User | Developer | Ctrl-C in the moment between `dev` printing "ready" and its watcher starting | Ctrl-C | Edge (narrow timing) | there is no devkit handler yet, so the default action ends the devkit; the runner closes on its own SIGINT | a healthy host still closes; only a wedged engine in that window is orphaned | `standalone-development-session.ts` l.79-88, the same order as base `5dd41fbd33` | Supported, but the ordering is the base's | Follow-up (FU-003) |
+| SCN-001a | REQ-001, AC-001, AC-010 | User | Application developer | Start a project outside the repository with pnpm | `pnpm dlx … autobyteus-app create`, then `pnpm install` with the pnpm their machine resolves (11/12 by default today) | Normal | create → starter `package.json` → pnpm resolves devkit → esbuild install script unapproved → pnpm 11+ fails | install fails with exit 1 | API-10, API-10b, API-20 | Supported Normal Scenario | Use |
+| SCN-001b | REQ-001, BEH-002 | User | Application developer | Commit the new project | `create` from the published devkit, then `git init && git add .` | Normal | no `.gitignore` → `node_modules/`, `dist/` and `.autobyteus/` (standalone data: database, vault, logs) are staged | build output, dependencies and local application data end up in the developer's repository | pack listings above; template `.gitignore` content | Supported Normal Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
 
-| Candidate ID | Observation Or Mechanism | Scenario / Contract | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason |
+| Candidate ID | Observation | Scenario | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason / Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-10 | The new 30 s command budget leaves slack for the `dev` session's watcher and browser close before `host.stop()` | SCN-004a | Ctrl-C on `dev` | outer 30 s ≥ (watcher + browser close) + 15 s + kill | controller l.26-33; CLI test "Ctrl-C on dev and on start force-stops…" passes, and fails with the budget at 15 s (IMP-25) | Reject | — | Holds |
-| C-11 | The SIGHUP listener in the devkit is `on` and never removed | SR-006 | repeated SIGHUP | `closing` guard makes it idempotent; signal listeners do not keep the loop alive (`start exits 1 when the engine stops by itself` still passes) | `development-process-lifetime.ts` l.51-65; IMP-13 | Reject | — | Intended (design: kept until exit) |
-| C-12 | `ignoreOutputErrors` is repeated in the runner and the devkit helper (4 lines) | Principle 11 | — | the runner may import only Node built-ins and the engine entry (design Ownership Map) | runner comment l.198-199 | Reject | — | Deviation recorded; the reason holds |
-| C-13 | Studio mode now also handles SIGHUP (closes its watcher instead of dying) | SR-006 file mapping | terminal close on `dev --host studio` | the command ends either way | design-spec file mapping row for `development-process-lifetime.ts` | Reject | — | Approved in SR-006 |
-| C-14 | Ctrl-C between "ready" and the watcher start | SCN-004d | — | base ordering; consequence needs a wedged engine plus a narrow window | FU-003 row | Promote | Follow-up | Already recorded as FU-003 by implementation (not urgent). The delivered design is not made worse: the runner's own SIGINT/SIGHUP close covers a healthy host |
-
-## Structural / Design Checks
-
-Rows whose evidence round 1 recorded and the delta does not touch carry forward as `Pass`. Rows that the round-1 findings affected are re-judged here:
-
-| Check | Result | Evidence | Required Action |
-| --- | --- | --- | --- |
-| Task design health assessment present and preserved | Pass | Unchanged; the stop rule stays owned by the runner (engine side) and the controller plus process lifetime (devkit side) | — |
-| Implementation matches approved behavior-defining supplemental artifacts | Pass | Matches SR-006: five triggers, SIGHUP `on`, output guard (runner from start, devkit from shutdown), budgets 10 < 15 < 30 | — |
-| Data-flow spine inventory clarity and preservation | Pass | DS-002/DS-003 stop spines as the design draws them; the budget order is explicit in one place | — |
-| Ownership boundary preservation and clarity | Pass | Budgets are owned by the controller (exported constants); commands pass the command budget, with no second definition | — |
-| Off-spine concern clarity | Pass | Process lifetime extended in place (capability reuse) | — |
-| Existing capability/subsystem reuse check | Pass | `waitForDevelopmentShutdown` takes a budget parameter instead of being copied | — |
-| Reusable owned structures check | Pass | CR-004 resolved: `kind: EngineKind` | — |
-| Shared-structure/data-model tightness check | Pass | As above | — |
-| Repeated coordination ownership check | Pass | — | — |
-| Empty indirection check | Pass | No new layers | — |
-| Scope-appropriate separation of concerns and file responsibility clarity | Pass | — | — |
-| Ownership-driven dependency check | Pass | Commands → controller for the budget constant; the runner still imports no devkit module at run time | — |
-| Visible dependencies check | Pass | The budget is passed as an argument | — |
-| Authoritative Boundary Rule check | Pass | — | — |
-| File placement check | Pass | Terminal harness under `tests/helpers/` | — |
-| Flat-vs-over-split layout judgment | Pass | — | — |
-| Interface/API/query/command/service-method boundary clarity | Pass | `waitForDevelopmentShutdown(close, timeoutMs = 15_000)`: the default serves Studio, engine commands pass 30 s | — |
-| Naming quality and naming-to-responsibility alignment | Pass | `ENGINE_STOP_TIMEOUT_MS`, `ENGINE_COMMAND_SHUTDOWN_BUDGET_MS` name their role | — |
-| No unjustified duplication of code / repeated structures in changed scope | Pass — deviation recorded, reason holds | `ignoreOutputErrors` in the runner and the devkit: the runner imports only Node built-ins (design Ownership Map; runner comment l.198-199) | — |
-| Patch-on-patch complexity control | Pass | Fixes went into the owning places; no workaround layers | — |
-| Dead code removed in the touched files and modules | Pass | `STOP_TIMEOUT_MS` replaced, not kept | — |
-| Relevant test scenarios and assertions are clear and requirement-aligned | Pass | CLI wedge test (`dev` and `start`, Ctrl-C to the group: "force-stopped", exit 0, no "Application process did not close", engine gone). Real pseudo-terminal close for the stand-in and the real `dev`/`start` (one `close`, no process). Wedged engine on terminal close. EPIPE on the runner's stdout during close. Server negative and positive Team-scope case. Mutations M1..M4 each fail a test (IMP-23, IMP-25) | — |
-| Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | `terminal-window.mjs` with a skip reason when no POSIX pty; `startedCommands` cleanup kills leftover process groups | — |
-| No stale, duplicated, or compatibility-only tests retained | Pass | The devkit Team-scope test comment now points to the server test | — |
-| API/E2E readiness for the next workflow stage | Pass | Stop-rule defects resolved with process-level evidence; open real-install criteria listed in the handoff | — |
-
-## Source File Size And Structure Audit (If Applicable)
-
-| Source File | Effective Non-Empty Lines Before (base) | After (raw) | `>500` | `>220` Delta Check | SoC | Placement | Classification | Action |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `devkit/src/engine/autobyteus-engine-runner.ts` | 0 (new) | 222 (241) | Pass | Assessed: one concern (the engine-side lifecycle); the growth is the SIGHUP trigger and output guard with their reasons | Pass | Pass | OK | — |
-| `devkit/src/engine/autobyteus-engine-controller.ts` | 0 (new) | 265 (282) | Pass | Assessed: + budget constants with their order | Pass | Pass | OK | — |
-| `devkit/src/development/development-process-lifetime.ts` | 27 | 63 (66) | Pass | Pass | Pass | Pass | OK | — |
-| Other changed source files | small deltas | — | Pass | Pass | Pass | Pass | OK | — |
-
-## Legacy / Backward-Compatibility Verdict
-
-All `Pass`, unchanged from round 1. The delta adds no compatibility path, and `STOP_TIMEOUT_MS` was renamed rather than duplicated.
-
-## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
-
-None.
-
-## Docs-Impact Verdict
-
-- Docs impact: `Yes` (already covered). The docs say "Ctrl-C (or closing the terminal) stops the host", which is now true. `DESIGN.md` gained the SR-006 anti-pattern case (by the Solution Designer). `TESTING.md` remains API/E2E's (the devkit build order, `application-sdk:verify-packed`, and the pseudo-terminal tests' python3/bash need).
-
-## Additional Material Premise Validation (When Required)
-
-| Premise ID | Current Status | Changed Evidence / Reason |
-| --- | --- | --- |
-| "Timeouts ordered" (data-contract row) | Confirmed (was reclassified in round 1) | 10 s < 15 s < 30 s, written once; CLI wedge test plus mutation M4 |
-| PRM-CR-01 terminal close reaches the engine as SIGHUP | Confirmed; now handled | Runner and devkit SIGHUP triggers; pty tests; mutations M1, M3; real-server probe IMP-19 (runner gone 214 ms after close, port refused) |
-
-## Review Scorecard (Mandatory)
-
-- Overall score: `9.5 / 10` (simple average)
-
-| Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Data-Flow Spine Inventory and Clarity | 9.6 | Stop spines now match DS-002/DS-003, with the budget order explicit in one place | — | — |
-| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | Controller owns the budgets; the runner keeps its import boundary | — | — |
-| 3 | API / Interface / Query / Command Clarity | 9.4 | `waitForDevelopmentShutdown(close, timeoutMs)` is explicit | `exited` never settles on a requested stop (documented, unchanged) | — |
-| 4 | Separation of Concerns and File Placement | 9.4 | Focused files; runner 241 raw lines, one concern | — | — |
-| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.5 | CR-004 resolved; R1..R4 tight | — | — |
-| 6 | Naming Quality and Local Readability | 9.5 | Budget names and the comments explain the order and why | — | — |
-| 7 | API/E2E Readiness | 9.4 | 70/70 devkit tests at the head, run twice; pseudo-terminal and wedge tests; mutation-proven; real-server probes | Real AppImage, macOS/Windows and GitHub runs remain for API/E2E (planned) | — |
-| 8 | Runtime Correctness And Behavioral Fidelity | 9.4 | Ctrl-C, SIGTERM, terminal close, wedge and EPIPE paths all close once with no process left | FU-003's narrow pre-handler window (base ordering) | FU-003 later |
-| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | Unchanged | — | — |
-| 10 | Cleanup Completeness | 9.5 | Renamed constant, no leftovers; tests kill stray process groups | — | — |
+| C-20 | The starter has no pnpm build approval for esbuild, so `pnpm install` fails on pnpm 11+ | SCN-001a | `pnpm install` | install exit 1 | API-10b | Promote | This ticket (the outside-repository install path is new in this ticket) | CR-005 |
+| C-21 | `verify-packed` and the workflow prove the pnpm leg only with the repository's pnpm 10.28.2 | SCN-001a | — | the regression passes CI | `verify-packed-packages.mjs` l.241-243 runs `pnpm` from PATH; workflow `pnpm/action-setup` 10.28.2; API-19 log "pnpm 10.28.2 (12.25.1 is available)" | Promote | This ticket | Part of CR-005 (the check is implementation's script, design Ownership Map) |
+| C-22 | The packed devkit drops `templates/basic/.gitignore` | SCN-001b | `create` from the published devkit | no `.gitignore` in the starter | pack listings | Promote | This ticket (BEH-002 preserved; the published-devkit path is new here) | CR-006 |
+| C-23 | Literal `pnpm dev` without a controllable Chrome/Edge ends with exit 1 after the host is ready; the message names `--no-open`, the docs do not | AC-010 (not failed by it) | `pnpm dev` on a machine without such a browser | exit 1 after ready (the existing browser-session behavior) | API-20 literal-dev log | Promote (docs only) | This ticket (REQ-010 docs written here) | Fold into the CR-005 round: the docs say when to use `--no-open` |
+| C-24 | The CI recipe's `gh release download` needs `GH_TOKEN` in GitHub Actions, and the docs do not say so | AC-010 (not failed by it) | following the CI recipe in Actions | `gh` refuses without a token | API-20 observation | Promote (docs only) | This ticket | Fold into the same round |
+| C-25 | `dev --host studio` → HTTP 401 without the node's credential | AC-006 | — | same at the base | API-17, FU-004 | Reject (for this ticket) | Follow-up (FU-004, already recorded by API/E2E) | Pre-existing, unrelated to this change |
 
 ## Findings
 
-None open. Resolution of the round-1 findings (details in `CRR-002`):
+### CR-005 — A starter created outside the repository does not install with pnpm 11 or 12 (Local Fix, implementation)
 
-- CR-001 Resolved: budgets 10 s < 15 s < 30 s, `ENGINE_COMMAND_SHUTDOWN_BUDGET_MS` passed by `start` and the `dev` session. CLI wedge test; M4 shows it fails at 15 s.
-- CR-002 Resolved: server integration test for rejecting, then accepting, Team-scope defaults (IMP-14).
-- CR-003 Resolved: SIGHUP trigger in the runner and the devkit (`on`), plus the output guard (SR-006); pseudo-terminal tests and real-server probe; M1..M3.
-- CR-004 Resolved: `kind: EngineKind`.
+- Approved behavior: AC-001 ("`npm install` and `pnpm install` succeed"), AC-010 (the docs' `pnpm install`), REQ-001.
+- Where: `autobyteus-application-devkit/templates/basic/` (no pnpm build approval for `esbuild`, the devkit's dependency with an install script); `scripts/application-sdk/verify-packed-packages.mjs` (its pnpm leg uses whatever pnpm is on PATH: 10.28.2 locally and in the workflow).
+- Failure origin: `Implementation defect` (packaging of the outside-repository starter), together with a check that missed it because it covers only the repository's pnpm major. This was not reasonably detectable in source review: pnpm 11 turned a warning into an install failure, and the recorded checks (IMP-05, IMP-15) ran pnpm 10.28.2, where it is a warning. A review round could have asked which package-manager majors the install path must work with. TESTING.md rule 12 now says it.
+- Required action (the remedy is the owner's choice; API-10b measured one that works on 10, 11 and 12):
+  1. Give the starter a build approval for `esbuild` that pnpm 10, 11 and 12 all read. API-10b measured a starter `pnpm-workspace.yaml` with `allowBuilds` for esbuild as working on all three. `pnpm.onlyBuiltDependencies` in `package.json` does not work on 11+.
+  2. Make `verify-packed-packages.mjs` install the starter with the current pnpm major(s) as well as the repository's (for example through `corepack pnpm@<major>`, or `npx pnpm@<major>`), so the workflow's `verify` job proves it.
+  3. Docs (C-23, C-24): in `docs/custom-application-development.md` and the devkit README, say when to use `dev --no-open` (no Chrome or Edge to drive), and say that the CI recipe's `gh release download` needs `GH_TOKEN` in GitHub Actions.
+- After the fix: source review of the delta, then API/E2E reruns API-10, API-10b and API-20.
+
+### CR-006 — The published devkit's starter has no `.gitignore` (Local Fix, implementation; earlier review gap)
+
+- Approved behavior: BEH-002 preserved column "Starter layout and files"; REQ-001 (the starter from the published devkit).
+- Where: `autobyteus-application-devkit/templates/basic/.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`). npm and pnpm never pack a file named `.gitignore`. Evidence: `npm pack --dry-run` and `pnpm pack` at `9214f64a94` list the other 13 template files and not this one.
+- Consequence: a developer who creates a project with the published devkit and commits it stages `node_modules/`, `dist/` and `.autobyteus/`. The last holds the standalone data: database, vault and logs.
+- Failure origin: `Earlier review gap` (CRR-001/CRR-002). Packing drops `.gitignore`, which is well known and visible from the template folder and the packed-file check. I did not check what `create` writes from the *packed* devkit. API-10 did not catch it because it lists files without dotfiles.
+- Required action: ship the ignore rules in a form that survives packing. The common pattern is to store it as `gitignore` and have the materializer write `.gitignore`. Then assert in `verify-packed-packages.mjs` that the starter created from the tarball contains `.gitignore` with these three entries.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-003 was added by implementation; I checked it against ticket scope and accept it as a non-urgent follow-up, since the ordering is the base's and the runner's own signal handling still closes a healthy host.
+- Follow-ups this review added: None. FU-004 (Studio 401 without the node credential, pre-existing) was added by API/E2E; I agree it is out of this ticket.
 
 ## Classification
 
-- N/A (Pass).
+- CR-005: `Local Fix`, owner implementation (implementation defect: starter packaging and its packed-package check).
+- CR-006: `Local Fix`, owner implementation (packaging defect; earlier review gap).
+- No `Design Impact` or `Requirement Gap`. The design already requires the packed-package check to install with pnpm and to create a starter; these fixes make that hold for the pnpm users have, and for the files `create` writes.
 
 ## Recommended Recipient
 
-- `/api_e2e_engineer` (primary pass rule), then an informational note to `/implementation_engineer`.
+- `/implementation_engineer` (rule: failure-origin review confirms an implementation defect). After the fix: targeted source review, then API/E2E reruns API-10, API-10b and API-20, and adds its durable check.
 
 ## Residual Risks
 
-- DEC-006: macOS and Windows discovery, run-as-node and Windows console close are unit-tested only.
-- FU-003: Ctrl-C in the moment between `dev`'s "ready" and its watcher start orphans only a wedged engine.
-- The pseudo-terminal tests skip without python3/bash (POSIX). The CI `verify` job on ubuntu-latest has both.
-- The host's detached Codex app-server on terminal close was not exercised with a live Codex run. Evidence is the fake host's single `close` plus the real-server probe.
-- Left to API/E2E and delivery: AC-003/005/007 on an extracted released AppImage, AC-004 on a clean machine, AC-006, the AC-009 GitHub `verify` run, AC-010, AC-011, and the `TESTING.md` update.
+- Every other AC passed in API-REV-001 against the released v1.5.15-beta.7 and v1.5.14 engines.
+- Still open as before: API-23 (terminal close with a live Codex run), macOS and Windows (DEC-006), the publish job and AC-011 (after the first publish).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
-- Review Entry Point: `Implementation Review`
+- Review Decision: `Fail` (failure origin confirmed)
+- Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.5 average; every category ≥ 9.4
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: All four CRR-001 findings are resolved in their owning places, each with a test that fails without the fix.
+- Score Summary: N/A (failure-origin round; CRR-002 scorecard stands. CR-006 is a review gap in Runtime Correctness / Cleanup that the fix closes)
+- Failure Origin: CR-005 implementation defect (not reasonably detectable in source review); CR-006 earlier review gap
+- Recommended Recipient: `/implementation_engineer`
+- Notes: one fix round in the starter template, `verify-packed-packages.mjs` and the docs covers CR-005 and CR-006.
