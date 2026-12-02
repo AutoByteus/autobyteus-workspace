@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, Part B steps 1-4 (IR-002…IR-005) from `/implementation_engineer` | N/A | Fail (Local Fix; 9.3/10) | CR-688-01, CR-688-02, CR-688-03, CR-688-04 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-006 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-688-01…04 resolved |
 | CRR-003 | [code-review-report.md](code-review-report.md) (§ Round 3) | Failure-origin review of API-REV-002 from `/api_e2e_engineer` | Pass | Fail (3 Local Fix, 1 Design Impact) | F-API-2, F-API-3, F-API-4, F-API-5 |
+| CRR-004 | [code-review-report.md](code-review-report.md) (§ Round 4) | Recheck of IR-007 (`dcd3419f89`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-2…F-API-5 resolved |
 
 ## Revision Entries
 
@@ -111,3 +112,40 @@ None (new findings)
   - `/implementation_engineer` (F-API-2…4).
 - Remaining risks or uncertainty:
   - F-API-5's decision may share F-API-3's root-following path, so the two fixes should be sequenced together.
+
+### CRR-004 — Recheck of the CRR-003 fixes and DEC-018 (IR-007)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 4)
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` of `dcd3419f89`
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-007); F-API-2…F-API-5
+- Relevant solution revision IDs: SR-019, SR-020 (DEC-018)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - A marker is a turnless row from the replay boundary onward: its own unit, kept by an active snapshot, and on the web counted by its own frame's turn.
+  - A Team member, including one in an Org Team unit, is followed through its Team root.
+  - Stored tool outcomes keep their arguments, result and `provider_state`.
+  - A failed start's card is relayed, unnumbered, while no run is bound.
+  - The changed specs pass: 35 server, 57 web.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| F-API-2 | Open | Resolved | `dcd3419f89` | turnless marker group; `keepsStored(null)`; web notice turn; `runtime-switch-marker-units.test.ts`, `earlierHistory.spec.ts` |
+| F-API-3 | Open | Resolved | `dcd3419f89` | `followTeamMember`, `memberHost`, `followSessionRun`; follower and member-stream specs |
+| F-API-4 | Open | Resolved | `dcd3419f89` | outcome frames carry arguments, result and `provider_state`; converter spec |
+| F-API-5 | Open | Resolved | `748b08206c`, `0431037a80`, `dcd3419f89` | DEC-018 and N-3/N-4; `relayFailedStart`; the N-4 specs |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Runtime Correctness is back to 9.4; overall 9.5
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - A member run that ends while its Team stays registered keeps the stale binding, which would suppress a later card. This is not reachable today.
+  - A member of a released Org run is still followed as a run of its own.
