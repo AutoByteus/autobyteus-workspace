@@ -1,0 +1,73 @@
+# DEL-K01 delivery's audit of autobyteus-697 (documents read, no suite run: the base had not moved and API/E2E validated the committed tree in its own checkout)
+date: 2026-12-02 18:23 CET; delivery worktree HEAD 123e025d87 (ticket tip 123e025d87); origin/personal 9a77fba5bc5d
+
+## base position: is origin/personal contained in the branch?
+yes: no new base commit, no merge, no rerun plan (reusing-test-results.md: nothing reruns when the branch is current)
+
+## code between the validated commit 6e53f9df7b and the ticket tip (non-ticket files; empty = none)
+(end)
+
+## the branch's diff outside tickets/ (own set)
+ TESTING.md                                         |  8 ++--
+ .../message-sender-upgrade.e2e.test.ts             | 11 +++--
+ .../tests/e2e/helpers/released-build-gate.ts       | 14 ++++++
+ .../unit/e2e-helpers/released-build-gate.test.ts   | 31 ++++++++++++++
+ .../tests/e2e/agent-runtimes-settings-probe.mjs    |  8 +++-
+ .../tests/e2e/blocked-team-root-reason-probe.mjs   | 50 ++++++++++++----------
+ .../tests/e2e/large-runs-load-less-cases.mjs       | 15 +++++--
+ .../tests/e2e/model-routing-settings-probe.mjs     |  3 ++
+ ...test_public_docker_launcher_shared_workspace.py | 29 +++++++++++++
+ .../tests/windows/launcher-access-code-smoke.ps1   |  7 +++
+ 10 files changed, 139 insertions(+), 37 deletions(-)
+
+## which commit touches which non-ticket file
+99ba1dd86f: TESTING.md 
+6e53f9df7b: autobyteus-server-ts/tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts autobyteus-server-ts/tests/e2e/helpers/released-build-gate.ts autobyteus-server-ts/tests/unit/e2e-helpers/released-build-gate.test.ts autobyteus-web/tests/e2e/agent-runtimes-settings-probe.mjs autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs autobyteus-web/tests/e2e/large-runs-load-less-cases.mjs autobyteus-web/tests/e2e/model-routing-settings-probe.mjs scripts/tests/test_public_docker_launcher_shared_workspace.py scripts/tests/windows/launcher-access-code-smoke.ps1 
+
+## build inputs and project rule files among the non-ticket files (TESTING.md 'Fresh-start build' list)
+TESTING.md
+scripts/tests/test_public_docker_launcher_shared_workspace.py
+scripts/tests/windows/launcher-access-code-smoke.ps1
+
+## does any release workflow read the changed scripts/tests files? (grep of .github/workflows for scripts/tests)
+.github/workflows/docker-launcher-windows.yml:8:# AC-012). macOS and Linux run the bash twin in scripts/tests (TESTING.md).
+.github/workflows/docker-launcher-windows.yml:17:      - "scripts/tests/windows/**"
+.github/workflows/docker-launcher-windows.yml:18:      - "scripts/tests/test_public_docker_launcher_access_code.py"
+.github/workflows/docker-launcher-windows.yml:23:      - "scripts/tests/windows/**"
+.github/workflows/docker-launcher-windows.yml:24:      - "scripts/tests/test_public_docker_launcher_access_code.py"
+.github/workflows/docker-launcher-windows.yml:60:        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/windows/launcher-access-code
+
+## workflows triggered by a push to personal (the `on:` block of each workflow)
+docker-launcher-windows.yml        push to personal: YES (push triggers: branches)
+private-network-windows.yml        push to personal: no  (push triggers: branches)
+release-android.yml                push to personal: no  (push triggers: tags)
+release-desktop.yml                push to personal: no  (push triggers: tags)
+release-ios.yml                    push to personal: no  (push triggers: tags)
+release-server-docker.yml          push to personal: no  (push triggers: tags)
+
+## TESTING.md diff (the ticket's only rule-file change)
+-    and a free port bound to `127.0.0.1`, as under Docker server nodes. Name every container,
+-    volume and image the run creates after the run and remove them afterwards; record
+-    `docker ps -a` and `docker volume ls` before and after. No `--all`, label filters or prune
+-    commands.
++    and a free port bound to `127.0.0.1`, as under Docker server nodes. Give every container,
++    volume and image the run creates a name of its own, and remove each by that name when the
++    run ends; record `docker ps -a` and `docker volume ls` before and after. No `--all`, label
++    filters or prune commands.
+
+## causes named by the implementation, checked in git
+8136e251c2 2026-11-06 Merge deepseek-dsh-runtime-investigation (DeepSeek Harness as an agent runtime through the credential proxy's provider
+4fb78f8646 2026-03-30 Refactor runtime execution and history stack
+d5d4fc7c81 2026-11-17 Merge branch 'codex/delegated-copies-outlive-delegator-461' into personal
+cb5e1c80f3 2026-11-22 docs(delivery): record restart-notice-continue finalization (autobyteus-585, DR-001; no release)
+first appears: 4fb78f8646 2026-03-30 Refactor runtime execution and history stack
+setting first appears: d5566977b4 2026-11-06 feat(autobyteus-387): DeepSeek Harness (dsh) as an ACP runtime through the credential
+tag v1.5.15-beta.4 -> 4a9115cda3  (API/E2E built 4a9115cda3 for the released-build run)
+
+## syntax of the changed probes and the launcher test, whitespace
+node --check ok  autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs
+node --check ok  autobyteus-web/tests/e2e/agent-runtimes-settings-probe.mjs
+node --check ok  autobyteus-web/tests/e2e/model-routing-settings-probe.mjs
+node --check ok  autobyteus-web/tests/e2e/large-runs-load-less-cases.mjs
+py_compile ok  scripts/tests/test_public_docker_launcher_shared_workspace.py
+git diff --check: no whitespace errors
