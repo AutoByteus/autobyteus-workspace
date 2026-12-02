@@ -11,6 +11,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-003 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 1 (API-REV-001) | N/A (first test review) | Pass | None |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 3: Round B (IR-003) | Pass (CRR-002, Round A) | Fail (Local Fix, implementation) | CR-003, CR-004 |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 4: Round B (IR-004 Local Fix) | Fail | Pass | CR-003, CR-004 (resolved) |
+| CRR-006 | `code-review-report.md` | API/E2E Failure-Origin Review, Round B (API-REV-002 Fail) | Pass (CRR-005) | Fail (Local Fix, implementation; Design Impact) | CR-005, CR-006 |
 
 ## Revision Entries
 
@@ -154,3 +155,35 @@ None for Round B (CR-001 and CR-002 were resolved in CRR-002).
 - Material score or classification changes: decision Fail → Pass; average 9.44 → 9.50; Medium / High unchanged.
 - Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
 - Remaining risks or uncertainty: busy collisions under host write load, the real-terminal hidden prompt, the rendered header in both locales, and the Studio reload journeys for AC-010…AC-012 remain for API/E2E.
+
+### CRR-006 — Failure-origin review of API-REV-002: hidden-prompt control keys (implementation; my review gap) and busy under load (design trigger)
+
+- Canonical review report updated: `code-review-report.md`, new section "API/E2E Failure-Origin Review (CRR-006)" at the top
+- Review entry point and round: API/E2E Failure-Origin Review, Round B
+- Review scope: `N/A` (failure-origin round)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-002), API-B10 tests 5-8 (F-1), API-B11 (F-2); evidence commit `231faa4c7b`, product code `c68b3b2a75`
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-005, source)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - F-1 → CR-005, `Local Fix` (implementation). `readHiddenLine` appends ESC sequences and C0 characters to the secret, and the command reports `Set`. This is also my earlier review gap: CRR-004's candidate C-B7 named this observation and rejected it as a suggestion, and it is now reclassified `Promote`. Runtime Correctness drops 9.5 → 9.0.
+  - F-2 → CR-006, `Design Impact` (Solution Designer). The design's own escalation trigger fired: 5.5% busy answers under agent write load, reads included, and 0 on an idle host. The cause is `platform.sqlite` opened with no busy timeout and no WAL. The implementation matches the design, and the rate was not detectable in source review.
+- Supported product scenario / material-premise basis changes: SCN-006 now explicitly covers correcting a typo at the hidden prompt. The design premise "short transactions make collisions unlikely" is contradicted by measurement (B-11).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Resolved | Resolved | CRR-005 | unchanged code |
+| CR-004 | Resolved | Resolved | CRR-005 | unchanged code |
+
+- New or remaining finding IDs: CR-005 (Local Fix, implementation), CR-006 (Design Impact, Solution Designer)
+- Material score or classification changes: Runtime Correctness 9.5 → 9.0 (CR-005); Medium / High unchanged.
+- Recommended recipient:
+  - `/implementation_engineer` for CR-005;
+  - `/solution_designer` for CR-006. The Solution Designer may fold CR-005 into the same implementation round so API/E2E reruns once.
+- Remaining risks or uncertainty: the bound and the stores for a busy wait (and whether WAL is in scope) are the Solution Designer's decision. FU-008 and FU-009 are API/E2E's follow-ups, not reviewed in this entry point.

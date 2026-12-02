@@ -1,6 +1,80 @@
 # Code Review Report — application-configuration-follow-ups (autobyteus-39)
 
-This report holds the latest complete source-review result. Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its findings CR-001 and CR-002 are resolved; their history is in `code-review-revision-record.md` (CRR-001, CRR-002) and in git (`578523e59c:…/code-review-report.md`). The result below is Round B's.
+This report holds the latest complete result. Its latest entry is the Round B **API/E2E failure-origin review (CRR-006)**, in the section "API/E2E Failure-Origin Review (CRR-006)" below. The Round B source review it builds on (CRR-004/CRR-005) follows it unchanged, apart from the two findings added there.
+
+The source review holds the latest complete source-review result. Round A (application pages isolated from the node) passed in CRR-002 and is delivered (DR-001). Its findings CR-001 and CR-002 are resolved; their history is in `code-review-revision-record.md` (CRR-001, CRR-002) and in git (`578523e59c:…/code-review-report.md`). The result below is Round B's.
+
+## API/E2E Failure-Origin Review (CRR-006)
+
+### Meta
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Current Code Review Revision ID: `CRR-006`
+- Review Scope: `N/A` (failure-origin round; no full audit or new scorecard)
+- Trigger: API/E2E Engineer, API-REV-002 `Fail`, evidence commit `231faa4c7b`, product code `c68b3b2a75` (reviewed Pass in CRR-005)
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md` (Round B part)
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (Round B part)
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Relevant API/E2E Revision IDs: API-REV-002
+- Failing Scenario IDs: API-B10 tests 5-8 (F-1); API-B11 (F-2)
+- Exact Failing Commands / Execution Mode:
+  - F-1: `cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs`. The command runs as the child of a real pseudo-terminal (`python3` `pty.fork`) against a running built host.
+  - F-2: `probes/API-B-config-load-probe.mjs`. The built CLI runs one process per command against `startStandaloneApplicationHost`, while agents stream from a fake LM Studio model back to back. Three samples.
+- Failure Evidence Paths: `evidence/B-10-terminal-test.log`, `evidence/B-11-config-under-write-load.log`
+- Testing guideline applied: `TESTING.md` as recorded in the coverage investigation; no conflict.
+
+### Scenario basis
+
+- **F-1.** Scenario SCN-006 (Supported Normal Scenario). REQ-008 approves "a hidden prompt on a terminal". A person typing a secret that they cannot see corrects a typo with the keys a terminal offers: Backspace, the arrow keys, Delete, Ctrl-U (clear line), and Ctrl-D (end of input). Every canonical-mode password prompt handles Ctrl-U and Ctrl-D in the terminal itself. The command reads in raw mode, so it handles every key itself and owns this behavior. The test enters through the real trigger: a real pseudo-terminal running the built CLI against a running host.
+- **F-2.** Scenario SCN-006 with the design's own governing contract. The design's escalation trigger says "Return a `Design Impact` if a second process cannot safely write a data dir a running host uses (SQLite busy failures in normal use …)". REQ-008 says the command works whether or not the host is running. A standalone app's host normally runs agents, so a host whose agents are working is normal use.
+
+### Classification
+
+| ID | Failure | Origin | Evidence | Classification / Owner |
+| --- | --- | --- | --- | --- |
+| CR-005 (F-1) | Arrow keys, Delete, Ctrl-D and Ctrl-U at the hidden prompt are saved inside the secret. The command prints `Set` (exit 0), and the backend then cannot use the secret (`fetch failed`: an HTTP header cannot hold ESC or C0 characters) | **Implementation defect, and an earlier review gap.** `readHiddenLine` (`autobyteus-application-devkit/src/commands/config.ts` l.98-105) handles only `\r`/`\n`, `\u0003` and `\u007f`/`\b`, and appends every other character, including ESC sequences (`ESC [ D`, `ESC [ 3 ~`), 0x04 and 0x15. The design asked only for "hidden prompt (no echo)". The raw-mode line editor is the implementation's own choice, and with it the implementation owns standard line editing. The test is valid and not over-prescriptive: it accepts ignoring the key or a refusal that changes nothing. It requires only that the saved secret holds no control character | B-10 tests 5-8 red, tests 1-4 green; code above | `Local Fix`, `/implementation_engineer` |
+| CR-006 (F-2) | Under agent write load, 8 of 146 commands (5.5%) answer `The standalone data dir is busy; run the command again.`. That is 7 of 110 with a person's pauses, 0 of 24 back to back and 1 of 12 four at once; 0 of 17 on an idle host. The busy answers include reads (`list`) as well as `set` and `set-secret` | **Design impact: the design's escalation trigger fired.** The implementation does what the design specifies: no wait, a fixed line. The design's premise "short transactions make collisions unlikely" was not measured, and the measurement now contradicts it. The cause sits in shared storage: `ApplicationPlatformStateStore` opens `platform.sqlite` per call with `new DatabaseSync(path)`, which has no busy timeout (node:sqlite's default is 0). It uses no WAL (only the memory-search and embedding stores set `journal_mode = WAL`), and it writes with `BEGIN IMMEDIATE`. So a read during a host commit fails at once as well. This is a two-way property: the host's writes have no wait either when the command holds the lock. The probe saw 0 host busy lines, but nothing in the store prevents them. The safety properties held: nothing changed on a refusal, no orphan vault entry (`orphanEntries: 0`), no secret in any output, and the last write is the one the host reads | B-11 log; store code above | `Design Impact`, `/solution_designer` |
+
+### Was it detectable in source review?
+
+- **CR-005: yes, and it is my review gap.** In CRR-004 I recorded this exact observation as candidate C-B7 ("the hidden prompt adds control characters … to the value") and rejected it as a suggestion. My reason was "the supported action is typing or pasting a key and pressing Enter". That was wrong. Correcting a typo at a hidden prompt is part of the approved "hidden prompt" behavior, and the consequence is material: a secret that is silently wrong and reported as `Set`, which the typist cannot see. C-B7 is reclassified `Promote` (CR-005). Lesson recorded: a rejected candidate whose consequence is silent data corruption needs the scenario judged on the user's habits, not on the narrowest "supported action".
+- **CR-006: not reasonably detectable in source review.** The design delegated it to measurement (escalation trigger, AC-009 under load). Source review confirmed the specified behavior (busy mapping, fixed line, no retry). The rate is a runtime property.
+
+### Affected score rationale (source review CRR-005, updated)
+
+- `Runtime Correctness And Behavioral Fidelity`: 9.5 → 9.0 (CR-005: a secret with control characters is saved and reported `Set`).
+- `API/E2E Readiness`: unchanged; the failures were found by the intended layer.
+- CR-006 does not change an implementation score: the implementation matches the design. Its consequence belongs to the design's revision.
+
+### Required responses
+
+- **CR-005 (implementation).** At the hidden prompt, no control character may reach the saved secret.
+  - The suggested shape: ignore escape sequences (an ESC and the bytes of its CSI/SS3 sequence) and other C0/DEL characters that are not handled, or refuse with one fixed, value-free line and change nothing.
+  - Conventional meanings are a choice, not a requirement: Ctrl-U clears what was typed; Ctrl-D on empty input cancels.
+  - Keep B-10 tests 1-4 green and make tests 5-8 green.
+  - Pasted text is printable and stays as pasted. The piped-stdin path is out of scope: it keeps "the whole input less one trailing newline".
+- **CR-006 (Solution Designer).** Decide what normal use allows, then revise the design if needed. API/E2E listed two options: accept and document the rate, or add a bounded wait on a locked database to the command's data-dir access and to the host stores that share the files. If a wait is chosen, the decision covers:
+  - which stores get it: `platform.sqlite` through `ApplicationPlatformStateStore`, and possibly the vault and operational database;
+  - the bound;
+  - whether the host's own writes get the same wait, since the property is two-way;
+  - whether WAL is in scope. WAL is a persisted-file mode change on existing data dirs, so it needs a Principle 5 decision.
+
+  CR-005 is independent of this decision and can be fixed now. The Solution Designer may fold the two into one implementation round so API/E2E reruns once.
+
+### Ticket scope of the other items API/E2E reported (not reviewed further; outside this entry point)
+
+- B-05's two root-permission E2E failures and the gated-shutdown zombie (FU-009) are pre-existing or fixture issues outside this change, as API/E2E recorded.
+- FU-008 (the card pill and the pre-entry gate wording) is API/E2E's follow-up for the Solution Designer. Whether it belongs in REQ-010's scope is the Solution Designer's call. I did not widen this review to it.
+
+### Latest result of this entry point
+
+- Result: `Fail` (CRR-006)
+- Classification and owners: CR-005 `Local Fix` → `/implementation_engineer`; CR-006 `Design Impact` → `/solution_designer`
+- After the fixes: CR-005 returns through source review (Targeted Delta Review) and API/E2E. CR-006 goes through the Solution Designer's decision; if the design changes, architecture review follows when the risk requires it, then implementation, source review and API/E2E.
+
+---
+
+# Source review of Round B (CRR-004, CRR-005)
 
 ## Review Round Meta
 
@@ -95,7 +169,7 @@ This report holds the latest complete source-review result. Round A (application
 | C-B4 | The server module is imported dynamically inside the console-redirect window | N-B3 | — | `autobyteus-ts` prints on load; the redirect must surround the load | `config.ts` l.169-172 | Reject (deviation recorded, reason holds) | — | Needed for the stdout contract; the CLI already loads commands dynamically |
 | C-B5 | A failed single-app reload quarantines and removes nothing | REQ-009 | — | Existing behavior; clean-up sits after the commit inside the `try` | Integration test "single-application reload … whose readiness fails is quarantined and removes no secret" | Reject | — | As designed (N-B1) |
 | C-B6 | The busy mapping does not see a busy error from the Prisma CLI step (its output goes to stderr, not into the error) | N-B2 | Host running | The command runs `migrate deploy` on `db/production.db`. The collisions the design names are short `BEGIN IMMEDIATE` transactions on each app's `platform.sqlite` (ARCH-REV-003), which `getView`/`saveChanges` map. IMP-18 test 2 ran the command against a running host without a busy failure | Code; IMP-18 | Reject | — | No supported scenario shows the migration step meeting a lock; a failure there is still value-free |
-| C-B7 | The hidden prompt adds control characters other than Enter, Backspace and Ctrl-C (for example Ctrl-D, arrow keys) to the value | SCN-006 | — | A pasted or typed key with stray control bytes would be saved as typed | `config.ts` l.98-105 | Reject (suggestion) | — | The supported action is typing or pasting a key and pressing Enter. API/E2E's real-terminal check (handoff hint) covers it |
+| C-B7 | The hidden prompt adds control characters other than Enter, Backspace and Ctrl-C (for example Ctrl-D, arrow keys) to the value | SCN-006 | A person corrects a typo at the hidden prompt | A pasted or typed key with stray control bytes would be saved as typed | `config.ts` l.98-105 | Rejected in CRR-004 as a suggestion; **reclassified `Promote` in CRR-006** (B-10 tests 5-8) | This ticket | My CRR-004 rejection was wrong. See CR-005 in the failure-origin section |
 | C-B8 | Two processes initialize a fresh data dir's vault at the same moment | — | — | Requires a first `start` and a first `config` at the same instant | — | Reject | — | Contrived timing |
 | C-B9 | `ApplicationLaunchSetupPanel.vue` stays above 500 raw lines | Size rule | — | Effective lines 492 → 490; raw lines 529 → 527 | Size audit | Reject | — | Not over the limit and not grown |
 
@@ -247,7 +321,7 @@ No new or reclassified premise.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (CRR-005)
+- Review Decision: `Pass` (CRR-005); superseded by the failure-origin result CRR-006 (`Fail`: CR-005 Local Fix, CR-006 Design Impact) at the top of this report
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass` (MP-B01, MP-B02 Confirmed)
