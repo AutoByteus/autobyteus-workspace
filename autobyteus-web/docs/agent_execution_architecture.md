@@ -192,8 +192,8 @@ for the user interaction contract.
     current service no longer needs one. A stopped Team's open view keeps its
     stream, so it is recovered too.
   - The verified replacement is the one a reselect always ran: a root execution
-    checkpoint, exact per-Agent conversation hydration for the focused member, and
-    a second checkpoint. It refuses to commit while the Team has open work
+    checkpoint, a second checkpoint, and then the focused member's own stream on the
+    committed context (autobyteus-688 C-6). It refuses to commit while the Team has open work
     (`TEAM_STREAM_RECOVERY_WAIT`, a wait, not a failure) or when the checkpoint changed
     (`TEAM_STREAM_RECOVERY_CHECKPOINT_CHANGED`, a failed attempt that tries again), so a
     gap in the middle of a long turn recovers only after the turn ends, and the
@@ -214,7 +214,7 @@ for the user interaction contract.
     tree, an execution link, a mounted Team's inspection), stays focused: the commit
     reads the focus from the context being replaced and
     `keepFocusAcrossRecovery` focuses that member on the recovered context once its
-    projection is loaded.
+    own stream's first snapshot is applied (DEC-016).
   - The page's own state survives the commit. In the same synchronous commit of
     `agentTeamRunStore.replaceFailedTeamStream`, for every member in both contexts
     (by agent run ID), `carryAgentContextPageState` moves the draft being typed
@@ -766,28 +766,27 @@ not patch a second focus value. Stable and transient current rows expose the
 single `aria-current="true"` navigation state, while focus, hover, status, and
 transient presentation remain separate visual states.
 
-Mounted task contexts are not automatically retained-projection authority. A
-live activation may materialize the exact task AgentRun with default empty and
-`offline` presentation before its retained conversation and Activity are loaded.
-Selecting such a row keeps the previous coherent row current, shows row-scoped
-loading state, and single-flights `GetTeamMemberRunProjection` for the exact root
-TeamRun and AgentRun. The hydration service stages conversation and Activity,
-then applies them only when the root context, Agent context, event-monitor
-revision, and Activity revision still match. A conflict retries rather than
-overwriting newer live state; a terminal error keeps the prior focus and exposes
-a retry action. A successfully loaded zero-item projection is the only
-authoritative empty state.
+Mounted task contexts are not automatically retained history. A live activation
+may materialize the exact task AgentRun with default empty and `offline`
+presentation before its conversation and Activity are loaded. Selecting such a
+row keeps the previous coherent row current, shows row-scoped loading state, and
+opens that run's own stream, with its root for a Team or Org member
+(`/ws/agent/<run>?root_kind=...&root_run_id=...`, autobyteus-688 C-6). The
+selection commits at the stream's first applied snapshot (DEC-016): the
+snapshot's frames, folded, are the run's conversation and Activity. A refusal or a
+failure before that snapshot (`AGENT_NOT_FOUND`, an unavailable stream, a snapshot
+that cannot be applied) keeps the prior focus and exposes an error with a retry
+action; a lost connection after it is the stream's reconnection. A snapshot with
+no frames is the only authoritative empty state.
 
-Fresh Team open follows the same invariant: an explicitly requested focus must
-exist and its exact projection is fail-fast, while nonfocused projections remain
-best effort. The open coordinator commits the staged projection and Activity
-batch before mounting, selecting, or connecting the stream. Snapshot/reconnect
-processing invalidates retained-projection authority. Idle shutdown never
-removes delegated children from the tree, so it preserves focus (Task closure is
-the one case where they leave; see "Task closure" below); when focus repair chooses a
-different AgentRun,
-the stream path immediately reconciles that fallback's exact projection before
-its monitor is treated as authoritative.
+A fresh Team open commits the Team's context, and its focused member then shows
+from its own stream (`showFocusedTeamMember`). The focus is the view's own, not a
+new selection, so a failed open there is only reported; the member's stream
+retries when it is shown again. A member that is not focused has no stream and
+opens when it is selected. Idle shutdown never removes delegated children from the
+tree, so it preserves focus (Task closure is the one case where they leave; see
+"Task closure" below); when focus repair chooses a different AgentRun, that run
+shows from its own stream.
 
 A newly delegated run reaches an open view as its tree's next change (a numbered
 `RUN_TREE_CHANGED`, see [Run trees](#run-trees-autobyteus-461)); it replaced
@@ -1013,11 +1012,13 @@ not split; execution starts a new visual boundary after the preceding tool
 block. Terminal rows may remain visible, with failure details or neutral Stopped
 presentation as appropriate.
 
-Historical conversation content is sourced from the backend replay bundle. Event
-Monitor reads the active-raw recent window (newest 100 canonical replay events)
-and does not page archives. Hydration may retain uncovered terminal native
-Activity already loaded in memory under guarded replacement; it must not invent
-native compaction cards on cold reopen from Offline or latest status alone.
+Historical conversation content is the run's stored history, sent as frames
+(autobyteus-688). The Event Monitor shows the newest whole turns holding at least
+100 rows and reads earlier turns by page ([Event Monitor Window And Earlier
+History](#event-monitor-window-and-earlier-history)); the history is the chat's
+records (the runtime-switch segments, then the active file), and compaction
+archives are not paged. A snapshot never invents native compaction cards on cold
+reopen from Offline or latest status alone.
 Provider compaction-boundary traces remain their separate durable evidence family.
 See [Run-Level Compaction Activity](#run-level-compaction-activity) for identity,
 termination, retention and recovery rules.
@@ -1053,24 +1054,25 @@ Native AutoByteus memory ingestion persists every non-empty completed reasoning
 value as a distinct replay-authoritative `reasoning` raw trace immediately
 before its ordinary assistant trace. The pair shares turn, source-event, and
 timestamp identity while retaining unique trace IDs and monotonic sequence
-order; working-context provenance references both. The existing standalone and
-team replay transformers therefore hydrate reasoning and assistant rows in
-order, allowing Thinking to survive history reopen, hard reload, and member
+order; working-context provenance references both. The history converter
+therefore replays reasoning and assistant rows in order, as the frames a live run
+sends, allowing Thinking to survive history reopen, hard reload, and member
 reselection. Pre-contract raw traces that omitted reasoning remain readable but
 incomplete; the product does not rewrite them, infer reasoning from ordinary
 assistant narration, or fall back to working-context snapshots.
 
-### Run Reopen Projection Hydration
+### Run Reopen
 
-Run-history reopen consumes a backend replay bundle with sibling
-`conversation` and `activities` projections. Frontend open coordinators must
-apply those siblings together when replacing from projection, or preserve both
-existing live surfaces when an already-subscribed live context is kept. They
-must not hydrate projected Activity rows into a context whose live conversation
-is being preserved, because that can create right-pane-only tool entries after
-restart. For active team reopen, projected Activity hydration is limited to
-newly materialized member contexts whose projected conversation is also being
-applied.
+A run reopens from its own stream's snapshot (autobyteus-688 C-1): its `frames`
+are the stored window's history frames, then the frames of the turns not yet
+confirmed, and `applyAgentStreamSnapshot` folds them by the same handlers as live
+frames. The conversation and the Activity list come from that one fold, so a
+reopen has no second set of rows to apply beside it. A view is replaced as a
+whole by a snapshot (an open, a reconnect, a restart, the run starting) and is
+never patched from stored rows, so a live conversation cannot be kept while its
+Activity is replaced, and the other way round. A reopened active Team shows its
+focused member from that member's own stream; the Team's other members have no
+stream until one is selected.
 
 One agent response is one block, live and after a load (autobyteus-681). A
 block continues while the output is the same turn: an agent block remembers the
@@ -1455,8 +1457,8 @@ Core `RawTraceItem.file_attachments` retains immutable non-media URI/type/name
 facts on the existing user trace. External observer/FIFO input and native
 triggering-message recording use the original accepted input, not a provider's
 working-context copy or a fabricated second user row. Media and TOOL semantics
-are unchanged. Conversation, replay and typed active-page projections share
-these facts through hydration and identity-aware recent-event witnesses.
+are unchanged. The history frames and the live conversation share
+these facts through the snapshot's fold and identity-aware recent-event witnesses.
 Complete raw-trace archive segments preserve the same associations; historical
 missing associations are not synthesized on read or repaired by backfill.
 
@@ -2105,8 +2107,9 @@ These handlers are pure functions that take a payload and an `AgentContext`, and
 Reasoning/Thinking rendering follows the same generic identity contract. Live
 `SEGMENT_CONTENT(segment_type=reasoning)` events with the same backend-provided
 id append to one `ThinkSegment`, while a different id creates a distinct
-Thinking block in stream order. Run-projection hydration likewise creates one
-`ThinkSegment` per projected reasoning row. Runtime adapters therefore own
+Thinking block in stream order. A stored run's history frames carry the same
+segment ids, so the snapshot's fold likewise creates one `ThinkSegment` per
+stored reasoning row. Runtime adapters therefore own
 contiguous reasoning-block identity and semantic boundaries; the frontend must
 not parse Codex provider item ids, infer adjacency, merge neighboring reasoning
 rows, or repair pre-fix history. For Codex, allocator-owned ids let consecutive

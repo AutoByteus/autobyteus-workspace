@@ -678,8 +678,8 @@ Successful root termination immediately publishes inactive activity through the
 existing history/navigation owner, retaining the same selected conversation
 rather than redirecting to a launch screen. Failed Stop does not optimistically
 mark the root stopped. Final history and inspection acquisition disables Apollo
-in-flight query deduplication only on the relevant Org history, root inspection
-and member projection requests; a newer logical generation must not consume an
+in-flight query deduplication only on the relevant Org history and root inspection
+requests; a newer logical generation must not consume an
 older physical response. Generation, exact identity and activity-revision
 checks still govern atomic publication. No global Apollo setting, timer, polling
 or permanent stopped overlay is introduced. Root lifecycle, Agent statuses and
@@ -733,13 +733,14 @@ report for the exact acceptance scope.
   (by address) and delegated task-Team (by `teamRunId`) expansion state.
 - `services/agentOrgExecution/agentOrgStreamingService.ts`: stream protocol.
 - `services/agentOrgExecution/agentOrgContextHydration.ts`: initial/reopen
-  hydration. Each member's projection and its recorded Agent Artifacts
+  hydration of the Org's context from its execution view. A member's conversation
+  and Activity come from its own stream (autobyteus-688 C-6), and applying that
+  stream's snapshot reads the member's recorded Agent Artifacts
   (`getAgentOrgMemberFileChanges(orgRunId, memberAddress, agentRunId)`, read
-  inside that org run only) are fetched and committed together through
-  `services/runHydration/memberRunStateHydration.ts`. This includes members of
-  nested Teams, so member Artifacts lists are complete after a reload and on
-  historical runs. An artifact fetch failure fails the Org open, as a
-  projection failure does.
+  inside that org run only; `services/runHydration/runFileChangeHydrationService.ts`).
+  This includes members of nested Teams, so member Artifacts lists are complete
+  after a reload and on historical runs. A failed artifact read is logged and does
+  not fail the Org open; the next snapshot reads again.
 - `components/agentOrgs/AgentOrgExperience.vue`: catalog/detail/authoring and
   captured-identity Delete confirmation.
 - `components/agentOrgs/AgentOrgAvatar.vue` and `AgentOrgAvatarEditor.vue`:

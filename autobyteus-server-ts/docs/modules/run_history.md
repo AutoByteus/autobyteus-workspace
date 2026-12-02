@@ -945,19 +945,21 @@ that normalizes those raw traces into historical replay events.
 Local replay normalization model:
 
 ```text
-standalone run metadata -> memoryDir/runId -> active raw traces -> historical replay events -> replay bundle
-team member metadata -> member memoryDir -> active raw traces -> historical replay events -> replay bundle
+standalone run metadata -> memoryDir/runId -> chat raw traces -> historical replay events -> history frames
+team member metadata -> member memoryDir -> chat raw traces -> historical replay events -> history frames
 ```
 
 - `AgentRunViewProjectionService` owns the normal UI source policy and always
-  delegates to `LocalMemoryRunViewProjectionProvider` for display projection,
+  delegates to `LocalMemoryRunViewProjectionProvider` for the history read,
   regardless of `runtimeKind` (`autobyteus`, `codex_app_server`,
   `claude_agent_sdk`, or future runtimes).
 - `TeamMemberRunViewProjectionService` resolves team/member metadata, including
   the member memory directory, then delegates to `AgentRunViewProjectionService`
   so team members use the same local replay display path as standalone runs.
-- `LocalMemoryRunViewProjectionProvider` reads only `raw_traces_active.jsonl`
-  from the declared run or team-member memory directory. Explicit `memoryDir`
+- `LocalMemoryRunViewProjectionProvider` reads the chat's records from the
+  declared run or team-member memory directory: the run's runtime-switch
+  segments, then `raw_traces_active.jsonl` (`MemoryFileStore.readChatRawTraces`;
+  compaction segments are not read). Explicit `memoryDir`
   basenames keep local run
   ids aligned with storage, so a team-member replay reads `<agentRunId>` inside
   the resolved root-hierarchical team directory, such as
@@ -968,21 +970,18 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
 - Agent-to-agent deliveries (RD-004): a `user` raw trace with `senderId` (the
   sender AgentRun of an `inter_agent_delivery` input, recorded by native
   AutoByteus memory and by the external-runtime recorder) replays as an
-  `inter_agent_message` conversation item `{kind, role: "user",
-  senderAgentRunId, senderAddress, content, media, ts, fileAttachments?}`. The
-  Team-member, Org-member and Agent-root member projections fill
-  `senderAddress` from their root's execution index; the standalone projection
-  leaves it null. A `user` trace without `senderId` (a user message, or an older
-  inter-agent message recorded before this field) stays a user message.
-- A strict run-scoped `system_instruction` row becomes only a
-  `system_instruction` Activity entry using its raw trace ID, exact content, and
-  timestamp. It has no turn group and is excluded before every Event Monitor
-  latest-window, count, cursor, generation, and earlier-page policy. Activity
-  still keeps the row in chronological order within the same active-file
-  horizon: if fewer than 100 Event Monitor-compatible events exist, all active
-  Activity events are eligible; otherwise the Activity slice begins at the
-  oldest selected Event Monitor-compatible event. No separate prompt pin or
-  archive scan is performed.
+  `INTER_AGENT_MESSAGE` history frame (`interAgentMessageRowPayload`:
+  `sender_agent_id`, the sender's name from the delivery's header, the receiving
+  run, and the text without its header), which the web folds into the same
+  inter-agent row as the live delivery; the frame carries no sender address (the
+  Team tab's messages do, from their own log). A `user` trace without `senderId`
+  (a user message, or an older inter-agent message recorded before this field)
+  stays a user message.
+- A strict run-scoped `system_instruction` row is a `SYSTEM_INSTRUCTIONS_SUPPLIED`
+  history frame with its raw trace ID, exact content, and timestamp, and the web
+  folds it into a `system_instruction` Activity entry. It is run-scoped, so it is
+  always in the window (History Read above). No separate prompt pin or archive
+  scan is performed.
 - Tool projection first builds physical lifecycle groups across that active
   corpus using compound `(turn_id, tool_call_id)` identity. A current call row
   owns canonical name/arguments; its separate minimal result row repeats the
@@ -1060,7 +1059,7 @@ follow-up activity should refresh live status and selected-context activity in
 memory without rewriting durable team catalog activity/status fields or
 changing a stable non-empty title.
 
-Produced-file Artifacts are not part of the replay bundle, but their historical
+Produced-file Artifacts are not part of a run's history frames, but their historical
 read path must resolve the same run identity. Every read names its owner.
 `getRunFileChanges(runId)` and `/runs/:runId/file-change-content` serve
 standalone runs only, decided by `AgentRunMetadataService` (standalone run
@@ -1080,10 +1079,13 @@ team, org or standalone trees, and produced files are not message-reference rows
 Team as `root`) also reads only the named team run's tree. A run
 id that is not in that team gives the same not-found error as before.
 
-Team Communication messages are also outside the member replay bundle. Accepted
-team communication events are processor input; derived
-`TEAM_COMMUNICATION_MESSAGE` events are projected once per team run into
-the team run's message log (`agent_teams/<teamRunId>/team_communication_messages_*.jsonl`). The Team tab
+Team Communication messages are also outside a member's history frames. The Team
+root's persistence coordinator appends each committed message (prepared by
+`RootCommunicationEngine`, `root-message-append.ts`) to the logs it belongs to,
+the team run's own log
+(`agent_teams/<teamRunId>/team_communication_messages_*.jsonl`) among them, and
+`RunMessagesFeed` publishes it once to the open views as the Team stream's
+`TEAM_COMMUNICATION_MESSAGE` (autobyteus-461 SR-072). The Team tab
 reads one participant's messages when it is shown, through
 `collaborationParticipantMessages(rootKind: "agent_team", rootRunId, agentRunId)` (autobyteus-358),
 and referenced content opens through the one route
@@ -1263,9 +1265,9 @@ visibility/projection contract, not a standalone privacy certification.
 
 For both families, `platformAgentRunId` identifies only the exact external
 Codex thread or Claude session. Native nodes keep it null and restore from local
-AgentRun identity plus native memory. Member projection resolves the exact
+AgentRun identity plus native memory. A member's history read resolves the exact
 configured/task Agent and rooted memory location, then delegates to
-`AgentRunViewProjectionService` for the same local replay bundle used by
+`AgentRunViewProjectionService` for the same local history read used by
 standalone runs. Codex and Claude do not merge provider-native display history.
 
 Predecessor metadata, exact Team V1 packages, and the formerly released fixed-

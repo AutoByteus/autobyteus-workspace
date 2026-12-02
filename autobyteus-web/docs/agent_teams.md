@@ -325,23 +325,24 @@ Team history is backed by the native Team package under
 Agents; it has no configured child Team. The runs it delegated are runs of their
 own, each with its own folder (autobyteus-461).
 
-Opening a current or historical run hydrates its stored execution tree and exact
-member projection. Each member's recorded Agent Artifacts
+Opening a current or historical run hydrates its stored execution tree, and its
+focused member then shows from its own stream (autobyteus-688 C-6): the stream's
+snapshot is the member's conversation and Activity. When the snapshot is applied,
+the member's recorded Agent Artifacts
 (`getTeamMemberFileChanges(teamRunId, agentRunId)`, read inside that team run
-only) are fetched with its projection and committed
-with it through `services/runHydration/memberRunStateHydration.ts`. As a
-result, a member's Artifacts list is complete after a page reload and on
-historical runs. Live `FILE_CHANGE` rows that are newer than the fetched ones
-are kept. An artifact fetch failure is handled exactly like a failure of that
-member's projection: the focused member fails the open, and a non-focused
-member stays unhydrated and is loaded again on selection. Current definitions
+only) are read by the member's read subject (`agentStreamSnapshotApplication.ts`,
+`runFileChangeHydrationService.ts`) and replace its list. As a result, a member's
+Artifacts list is complete after a page reload and on historical runs. A failed
+artifact read is logged and leaves the list as the live frames made it; the next
+snapshot reads again, so it does not fail the open. A member that is not focused
+has no stream and opens, with its read, when it is selected. Current definitions
 are not used to reinterpret the stored topology. External provider IDs remain provider bindings, not local AgentRun
 identity.
 
 Every delegated child recorded in the tree stays selectable in active and
-historical views. Selection uses the exact AgentRun and authoritative
-projection hydration; focus commits only after successful hydration, and
-repeated same-address delegations remain distinct conversations.
+historical views. Selection uses the exact AgentRun and opens its own stream;
+focus commits at that stream's first applied snapshot (DEC-016), and repeated
+same-address delegations remain distinct conversations.
 
 A stopped Team can restore for supported follow-up. Stop ends runtime ownership
 but retains history. Archive and permanent Delete remain separate later user

@@ -588,7 +588,7 @@ remain readable; supersets can override historical call metadata only inside
 the read projection. That overlay is never used to decide a new write.
 
 `AgentRunViewProjectionService` owns the source-authority policy and always
-loads local replay projection through `LocalMemoryRunViewProjectionProvider`,
+reads a run's history from local memory through `LocalMemoryRunViewProjectionProvider`,
 regardless of `runtimeKind`. It has no runtime-native branch, no local/native merge path, and no recovery
 from native thread history when local replay is missing.
 
