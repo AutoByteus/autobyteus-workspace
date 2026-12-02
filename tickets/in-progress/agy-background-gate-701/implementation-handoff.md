@@ -1,0 +1,177 @@
+# Implementation Handoff — agy-background-gate-701 (autobyteus-701)
+
+Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701`, branch `codex/agy-background-gate-701`, base `origin/personal` @ `81e5c8139f`. Code commit `1c4038b0e0`; documents and evidence in the commit after it (the handoff message names it).
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: direct route (Small/Low), no architecture review. This round ends in a `Design Impact` (AC-008, below), so `get_handoff_rules` → `/solution_designer`
+- Requirements doc: `tickets/in-progress/agy-background-gate-701/requirements-doc.md` (SR-001)
+- Investigation notes: `tickets/in-progress/agy-background-gate-701/investigation-notes.md`
+- Solution revision record: `tickets/in-progress/agy-background-gate-701/solution-revision-record.md` (SR-001, SR-002 / DEC-005)
+- Design spec (required on every route): `tickets/in-progress/agy-background-gate-701/design-spec.md` (SR-002)
+- Supplemental task artifacts: Task context `FU-agy-delegated-background-self-target.log` (688's AGY base red, AC-006); `follow-ups.md`
+- Design review report: `N/A — not applicable`
+- Architecture review revision record: `N/A — not applicable`
+- Triggering rework report, revision record, or evidence, when applicable: N/A (initial)
+
+## Current Implementation Summary
+
+Both live gates now make a real delegated copy the way the product supports since autobyteus-461. A standalone Claude agent (the delegator) calls `delegate_task` once, to a catalog worker definition whose default launch is the gate's runtime. The copy is found in the delegator's run tree (`taskExecutions`, one row, delegator = the root, `launch.runtimeKind` = the gate's runtime). Its frames come from its own `/ws/agent/<copy>` stream, its statuses from `/ws/run-status`, and a task that started before its stream opened from `agentBackgroundTaskView`. The new helper `tests/e2e/helpers/delegated-copy-live-gate.ts` owns this: `startDelegatedCopy({url, graphql, workspaceRootPath, delegator, worker, delegation})` → `{ delegatorRunId, copyRunId, copyRuntimeKind, copyFrames, delegatorFrames, copyStatuses, copyTasks, readTaskView, sendToCopy, copyTextFrom, until, close }`. Its interface is "a delegated copy of a catalog agent on a given runtime" with nothing runtime-specific, so autobyteus-702 can reuse it for Codex, Claude and LM Studio copies. A timed-out `until` names the last frames of both runs and the copy's statuses and task updates with their times.
+
+The gates keep their original assertions (AGY: AC-002/AC-004 of idle-shutdown-background-tasks, here AC-002/AC-003; Claude: AC-001/AC-005, here AC-004/AC-005). Two reads differ from the old gates because the sources differ:
+- **Statuses** come from `/ws/run-status`, which answers a copy `offline` until its run is observed. The subscription can come first (IMP-05: `offline` at 17:13:17, `initializing` at 17:13:21), so both gates count statuses only from the task's start.
+- **The Claude copy's report** is its `INTER_AGENT_MESSAGE` (sender = the copy, content = the token) on the delegator's own stream. The delegator's conversation cannot show it: it already holds the token in its `delegate_task` arguments (IMP-07).
+
+Credentials: both Claude runs in `api-key` mode on the test vault's `provider.anthropic.api-key` (`initializeLiveServerVault`, `requireLiveCapability`), with a throwaway `CLAUDE_CONFIG_DIR`. AGY runs on the host login with the real `HOME`. The AGY gate's default model is now `gemini-4-neon-medium`: agy 1.5.22 no longer offers `gemini-3.8-flash-*` (IMP-03; FU-002).
+
+- Implementation cycle: `Initial`
+- Implementation revision record: `tickets/in-progress/agy-background-gate-701/implementation-revision-record.md`
+- Current implementation revision ID: `IR-001`
+- Related solution revision IDs: `SR-001`, `SR-002`
+- Related architecture-review revision IDs: `N/A`
+- Related code-review revision IDs: `N/A`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Triggering finding IDs: `N/A`
+
+## Verdict On The Rule (REQ-006, UC-003)
+
+**The rule works today on live AGY and on live Claude**, for delegated copies on the merged base (`81e5c8139f`, product unchanged):
+
+- **AGY** (IMP-06, `gemini-4-neon-medium`):
+  - The copy stayed live through the 75 s quiet period while its `sleep 180` daemon ran: task `running`, no `offline`, the same AGY pid 94072.
+  - It answered a later message `ALIVE` from that pid, and its follow-up grace period elapsed while the daemon ran (85.8 s).
+  - The task ended `completed` ("Command exited with code 0", 166 s after idle), and the copy went `offline` 60.1 s later.
+- **Claude** (IMP-08, `haiku`):
+  - The copy's `run_in_background` `sleep 90` task stayed `running` past the grace period with no `offline`, then ended `completed` at 89.3 s, and the marker was written.
+  - The copy reported to its delegator (90.4 s), and went `offline` 60.6 s after it was quiet again.
+- **"Not while running" half:** both gates see it. Under M1 the AGY copy was shut down 60.2 s after idle with its task `stopped` (IMP-09), and the Claude copy's task was `stopped` at 60.0 s (IMP-10).
+- **"Re-arm after the end" half:** it holds live (both greens), but **M2 does not break it** (IMP-11, below). AC-008 cannot be shown as approved.
+
+### Design Impact: AC-008 / M2 cannot make a gate red
+
+- **The approved M2** (`IMP-M2.diff`) removes the `BACKGROUND_TASK_UPDATED` branch from `DelegatedRunIdleShutdown.watch` (`delegated-run-idle-shutdown.ts:52-55`).
+- **Result:** under M2 the AGY gate **passed**, with `taskEndToOfflineMs` 60148 (IMP-11).
+- **Cause:** that branch is not the only re-arm.
+  - `LifecycleStatusEventTransformer.process` puts a canonical `AGENT_STATUS` before every non-status backend event (`lifecycle-status-event-transformer.ts:52-53`, the line at 53: `output.push(this.buildStatusEvent(...), event)`). Its status is built after the run's running-task count is refreshed (`dispatch-processed-agent-run-events.ts:32`).
+  - So a task's end arrives as `AGENT_STATUS idle, background_tasks_running 0` followed by `BACKGROUND_TASK_UPDATED`. IMP-04's copy frames show exactly this pair, and IMP-11's statuses show `idle@172134` next to `completed@172134`.
+  - `watch` re-arms on that idle status (`delegated-run-idle-shutdown.ts:48-51`).
+  - The removed branch is therefore redundant in this pipeline. No live gate can turn red under M2, so this is not a gate defect.
+- **Options for the Solution Designer:**
+  - (a) Change M2 into a mutation that removes the task end's re-arm on both paths. For example, remove the `BACKGROUND_TASK_UPDATED` branch **and** have the status branch arm only on a change to a quiet status, not on an `idle` that repeats `idle`. The refused shutdown at the follow-up's grace period does not re-arm, so the AGY copy would then stay up after the daemon exits, and the gate would time out on `offline`.
+  - (b) Accept the AGY gate's green under M2 as showing that the re-arm has two paths, and restate AC-008.
+  - (c) Treat the redundant `BACKGROUND_TASK_UPDATED` branch as a design question about the product (a follow-up), outside this test-only ticket.
+- **What I did and didn't do:** I did not run a mutation outside the approved design. Everything else in the round is done.
+
+## Routing Classification (Mandatory)
+
+- Task size (`Small`/`Medium`/`Large`): `Small`
+- Architecture risk (`Low`/`High`): `Low`
+- Design classification section / evidence reference: `design-spec.md` "Task Size And Architectural Risk"
+- Classification confirmed or changed: `Confirmed`
+- Evidence and rationale for confirmation or change: the diff is test code only (`git diff --stat 81e5c8139f 1c4038b0e0`: three test files and `typecheck-baseline.json`); no product source changed (`git diff 81e5c8139f 1c4038b0e0 -- autobyteus-server-ts/src` is empty); the mutations were temporary and reverted.
+- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Solution Designer` (Design Impact: AC-008/M2); after its decision, the Small/Low route continues to API/E2E
+- Lightweight implementation self-review completed for the direct route: `Yes`: the helper owns only the copy's creation and reads, and each gate keeps its runtime-specific steps; no Team, `TASK_EXECUTION_STARTED`, `/coordinator` or Team-stream read remains (`grep` of both gates); every wait is a bounded, labelled condition wait; the assertions match the base gates' (diffed against `origin/personal`); the cleanup closes the sockets, terminates both runs and deletes both definitions; no credential reaches a log, receipt or evidence file (grep of `evidence/`).
+- New design impact or escalation trigger: `Design Impact`: the approved mutation M2 does not break the rule's re-arm half, so AC-008 cannot be met (Verdict section). ASM-001 held: the copy ran on `antigravity_cli` (IMP-06) and `claude_agent_sdk` (IMP-08). ASM-002 held: the copy's tools ran without approval. No red on unmutated code had a product cause (IMP-03 environment; IMP-04, IMP-05, IMP-07 test defects fixed in `1c4038b0e0`).
+
+## Reviewed Behavior Implementation Trace
+
+| Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
+| --- | --- | --- | --- |
+| BEH-001 | The gates delegate to a catalog agent outside the delegator (preserved refusal of own-Team targets) | `delegated-copy-live-gate.ts` `startDelegatedCopy` (worker at `/` + `segment(name)`) | AC-001 asserted each run: one tree row, delegator = root, runtime = the gate's (IMP-06, IMP-08) |
+| BEH-002 | Idle shutdown waits while a background task runs; it is re-armed when the task ends | Product unchanged (`agent-run-termination.ts:80-83`, `delegated-run-idle-shutdown.ts:50-53`); proven by both gates | Green on the change (IMP-06, IMP-08); red under M1 (IMP-09, IMP-10); **green under M2** (IMP-11: Design Impact) |
+| BEH-003 | Copy read from the run tree, its own stream and `/ws/run-status` | `delegated-copy-live-gate.ts` (`copyStatuses`, `copyTasks`, `readTaskView`) | No `TASK_EXECUTION_STARTED`; pre-start `offline` excluded |
+
+- Changes stayed within the requirements doc's Scope Guardrail: `Yes`
+
+## Key Files Or Areas
+
+- `autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts` (new, 220 lines)
+- `autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts` (rewritten)
+- `autobyteus-server-ts/tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts` (rewritten)
+- `autobyteus-server-ts/typecheck-baseline.json` (969 → 967: the old Claude gate's `findLastIndex` errors are gone)
+
+## Important Assumptions
+
+- A `/ws/run-status` `offline` before a run is observed is the service's documented answer ("offline until its root runs", `run-status-service.ts:197`), not a shutdown. The gates ignore statuses before the task started.
+- The AGY copy's PID is found by `pgrep -x agy` plus its cwd holding the copy's run ID. Other agents' AGY runs on the machine (688's API/E2E was running) do not match.
+
+## Known Risks
+
+- Under M1 the AGY gate fails at its "AGY process gone" wait, not at an AC-002 assertion. The follow-up message restores the shut-down copy with a new AGY process, and the assertions come after that wait, as in the base gate. The error's timeline shows the AC-002 violation (`offline` and `stopped` while the daemon ran). Moving the AC-002 checks to right after the quiet period would name it directly; I left the base gate's order.
+- Each AGY run adds a conversation to the user's `agy` history (accepted in the requirements, REQ-005).
+- Model names are external. When agy retires `gemini-4-neon-medium`, the copy falls back and the helper stops with "the copy runs on …, not antigravity_cli" (seen in IMP-03); `AGY_E2E_MODEL` overrides.
+
+## Task Design Health Assessment Implementation Check
+
+- Reviewed change posture: `Bug Fix` (test defect)
+- Reviewed root-cause classification: `Legacy Or Compatibility Pressure` in test code
+- Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `Refactor Needed Now` (the shared helper)
+- Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`
+- If challenged, routed as `Design Impact` (`Yes`/`No`/`N/A`): `N/A`
+- Evidence / notes: the helper combines GraphQL setup, the run tree, two sockets, the task view and the wait (not an empty wrapper); each gate keeps its runtime-specific steps.
+
+## Legacy / Compatibility Removal Check
+
+- Backward-compatibility mechanisms introduced: `None`
+- Legacy old-behavior retained in scope: `No`; the Team setup, `TASK_EXECUTION_STARTED` waits, Team-stream reads, `TEAM_COMMUNICATION_MESSAGE` detection and `/coordinator` addressing are gone from both gates
+- Dead code in the touched files and modules removed (Core Principle 7): `Yes`
+- Dead code found elsewhere, added to `follow-ups.md`: None
+- Shared structures remain tight (no one-for-all base or overlapping parallel shapes introduced): `Yes`
+- Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
+- Deviations from a design principle decided during implementation, each with the principle and why the reason holds for this case: `None`
+- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes` (test files: helper 220, AGY gate 172, Claude gate 162 lines)
+- Notes: —
+
+## Persisted Data Transition Check (When Applicable)
+
+- Approved decision: `Not Affected`
+- Design-spec decision reference: `design-spec.md` "Persisted Data / State Transition Decision"
+- Implementation follows the approved decision without an unapproved migration or version-specific runtime fallback: `Yes`
+- Direct-use evidence or discard/rebuild result, when applicable: N/A
+- Migration implementation and focused checks, only when `Migration Required`: N/A
+- Deviation from the reviewed transition decision: `None`
+
+## Environment Or Dependency Notes
+
+- **Runs:** every live run was one at a time, on macOS (Darwin 25.5.0), node 22.21.1, agy 1.5.22, under `env -i` with the allowlist `PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT=$HOME/.autobyteus-test/vault` plus the gate variables and `DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR`.
+- **Start load (DEC-005):** each run was started at a 1-minute load of 40 or less, with one exception: IMP-03 started at 51.41 (the reading one minute earlier was 39.47). From then on the runner read the load itself and refused to start above 40. `uptime` before and after is in each evidence header.
+- **Other machines' load:** other agents' heavy runs (688's API/E2E suites with real `agy`) ran on the same machine during these runs.
+- **Untouched:** nothing of the user's `~/.claude`, app, data, nodes or Docker was used. `~/.grok/auth.json` was not read.
+- **One read of AGY's files:** `~/.gemini/antigravity-cli/brain/df2c2be8-…/.system_generated/messages`, the folder of IMP-04's own AGY conversation. It was read (not changed) to time the daemon's exit: written 16:50:02Z, 179 s after its log was created.
+
+## Checks Run
+
+Each live run: one at a time, under `env -i` with the allowlist (Environment notes); the command header, tree and `uptime` before/after are in each evidence file. AGY = `RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch`; Claude = `RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts --no-watch`. Environment for all: macOS Darwin 25.5.0, node 22.21.1, agy 1.5.22.
+
+| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | `1c4038b0e0` | load 21.98 → 20.62 | the three test files; whole server | — | Pass | `evidence/IMP-01-typecheck.log` | `[typecheck] PASS`; `test-file errors: 967 in 297 files (baseline 967 in 297 files)` |
+| IMP-02 | Base Claude gate with only the vault credentials added (temporary copy, never committed) | `81e5c8139f` + `IMP-02-claude-base-red-credentials.diff` | load 23.91 → 88.36 | base Claude gate; product as on base | AC-006 | Fail (expected red) | `evidence/IMP-02-claude-base-red.log`, `evidence/IMP-02-claude-base-red-credentials.diff` | `Timed out waiting for TASK_EXECUTION_STARTED`; the delegator's `TOOL_EXECUTION_FAILED` on `delegate_task` |
+| IMP-03 | AGY (default model then `gemini-3.8-flash-high`) | tree before `1c4038b0e0` | load **51.41** → 41.97 (over the limit at start; see Environment) | helper, AGY gate | AC-001 | Fail (environment) | `evidence/IMP-03-agy-run1-model-fallback.log` | `the copy runs on claude_agent_sdk, not antigravity_cli`; `'gemini-3.8-flash-high' is no longer offered by Antigravity CLI.` |
+| IMP-04 | AGY (`gemini-4-neon-medium`) | tree before `1c4038b0e0` | load 15.71 → 59.44 | helper, AGY gate | AC-002, AC-003 | Fail (test defect) | `evidence/IMP-04-agy-run2-red.log` | `Timed out after 15000 ms waiting for the copy's AGY process gone` |
+| IMP-05 | AGY, helper with the timeline in its failure | tree before `1c4038b0e0` | load 21.73 → 21.94 | helper, AGY gate | AC-002, AC-003 | Fail (test defect, diagnosed) | `evidence/IMP-05-agy-run3-red-pre-start-offline.log` | `the copy's timeline: [{"at":"2026-12-02T17:13:17.336Z","status":"offline"},{"at":"2026-12-02T17:13:21.259Z","status":"initializing"}` |
+| IMP-06 | AGY | `1c4038b0e0` (helper and AGY gate as committed) | load 23.48 → 32.03 | helper, AGY gate; product rule both halves | AC-001, AC-002, AC-003 | Pass | `evidence/IMP-06-agy-green.log`, `evidence/IMP-06-agy-green-receipt.json` | `Tests  1 passed (1)`; receipt `"copyRuntimeKind": "antigravity_cli"`, `"replyText": "ALIVE"`, `"taskEndToOfflineMs": 60138` |
+| IMP-07 | Claude, report read from the delegator's conversation | tree before `1c4038b0e0` | load 30.91 → 54.82 | helper, Claude gate | AC-004 | Fail (test defect) | `evidence/IMP-07-claude-run1-red-report-token.log` | `expected 199 to be greater than or equal to 60000` |
+| IMP-08 | Claude | `1c4038b0e0` | load 37.05 → 44.75 | helper, Claude gate; product rule both halves | AC-001, AC-004, AC-005 | Pass | `evidence/IMP-08-claude-green.log`, `evidence/IMP-08-claude-green-receipt.json` | `Tests  1 passed (1)`; receipt `"outcome": "report"`, `"idleToOutcomeMs": 90399`, `"quietToOfflineMs": 60608`, `"markerContent": "done\n"` |
+| IMP-09 | AGY under M1 | `1c4038b0e0` + `IMP-M1.diff` (reverted) | load 39.37 → 80.32 | AGY gate vs. mutated `agent-run-termination.ts` | AC-007 | Fail (expected red) | `evidence/IMP-09-agy-m1-red.log`, `evidence/IMP-M1.diff` | timeline `{"at":"2026-12-02T17:40:06.061Z","status":"offline"}` and `"taskStatus":"stopped"` at the same time |
+| IMP-10 | Claude under M1 | `1c4038b0e0` + `IMP-M1.diff` (reverted) | load 36.36 → 59.76 | Claude gate vs. mutated `agent-run-termination.ts` | AC-007 | Fail (expected red) | `evidence/IMP-10-claude-m1-red.log` | `copy was shut down or its task stopped`; `"outcome":"stopped","idleToOutcomeMs":60004` |
+| IMP-11 | AGY under M2 | `1c4038b0e0` + `IMP-M2.diff` (reverted) | load 21.46 → 32.26 | AGY gate vs. mutated `delegated-run-idle-shutdown.ts` | AC-008 | **Pass (red expected: Design Impact)** | `evidence/IMP-11-agy-m2-green.log`, `evidence/IMP-11-agy-m2-green-receipt.json`, `evidence/IMP-M2.diff` | `Tests  1 passed (1)`; receipt `"taskEndToOfflineMs": 60148`, statuses `"idle@172134"` with task `"completed@172134"` |
+
+After the mutations: `git diff -- autobyteus-server-ts/src` is empty (0 lines).
+
+- Base merged this round: `No`
+- Not run, and why: the AGY base red (AC-006) was not rerun; it is 688's recorded log (Task context `FU-agy-delegated-background-self-target.log`: `COLLABORATION_SELF_TARGET_REJECTED`). Nothing else.
+
+## Frontend Rendered-Result Check (When Applicable)
+
+`Not Applicable`: test code only, no rendered frontend.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+- The gates are the executable coverage of the rule. A green rerun of each on the API/E2E checkout, under the load rule, is the validation; the mutations need not be repeated unless the gates change.
+- Watch for the AGY model default: `agy models` must list `gemini-4-neon-medium`, or set `AGY_E2E_MODEL`.
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+- API/E2E validation of the two live gates on its own checkout of the committed tree (one live run at a time, started at a load of 40 or less).

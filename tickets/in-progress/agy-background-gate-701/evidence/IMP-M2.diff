@@ -1,0 +1,16 @@
+diff --git a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+index c0d2bb435a..9c9cd3b4d9 100644
+--- a/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
++++ b/autobyteus-server-ts/src/standalone-agent-run-root/services/delegated-run-idle-shutdown.ts
+@@ -49,10 +49,8 @@ export class DelegatedRunIdleShutdown {
+         const status = normalizeAgentApiStatus(event.payload.status);
+         if (status === "running" || status === "initializing") this.schedule.cancel(this.reference);
+         else this.schedule.arm(this.reference);
+-      } else if (event.eventType === AgentRunEventType.BACKGROUND_TASK_UPDATED
+-        && parseBackgroundTaskUpdatedPayload(event.payload).status !== "running") {
+-        this.schedule.arm(this.reference);
+       }
++      // M2 (autobyteus-701, temporary, never committed): a background task's end no longer re-arms the grace timer.
+     });
+     this.schedule.arm(this.reference);
+   }

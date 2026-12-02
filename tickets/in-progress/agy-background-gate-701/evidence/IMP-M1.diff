@@ -1,0 +1,14 @@
+diff --git a/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts b/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
+index f227eb17c2..0daf627650 100644
+--- a/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
++++ b/autobyteus-server-ts/src/agent-execution/domain/agent-run-termination.ts
+@@ -78,8 +78,7 @@ export class AgentRunTermination {
+       this.options.lifecycleState.reconcileRuntimeSnapshot(this.options.backend.getLifecycleSnapshot());
+       if (this.options.inputDispatch.active() || this.options.interruptState.hasActiveReservation
+         || this.options.lifecycleState.activeTurn.kind !== "NONE" || this.options.lifecycleState.hasPendingCommand
+-        // Idle shutdown only: a running background task is still work (DONE and root stop do not ask).
+-        || runningBackgroundTaskCount(this.options.backend.backgroundTaskInspection) > 0
++        // M1 (autobyteus-701, temporary, never committed): a running background task no longer blocks idle shutdown.
+         || !this.options.inputAdmissionState.tryQuiesceIfAlreadyQuiescent()) return null;
+       return this.createTerminationPreparation();
+     });
