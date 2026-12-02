@@ -1216,7 +1216,8 @@ maps the launch profile to a policy:
 - `e2e` → `isolated-baseline`: only the variables in
   `ISOLATED_SERVER_BASELINE_ENV_NAMES` plus every `LC_*` (one list,
   `isolatedBaselineEnv.json`). These are OS/user identity, locale, terminal,
-  temp directories, proxies and certificates, display/session buses,
+  temp directories, proxies and certificates, display/session buses (with
+  `XAUTHORITY`, the X display's credential),
   `CODEX_HOME` and `CLAUDE_CONFIG_DIR` (so a launcher can point the agent CLIs at
   scratch folders), and Windows system paths, matched case-insensitively.
 

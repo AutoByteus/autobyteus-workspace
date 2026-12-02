@@ -217,6 +217,15 @@ describe('buildServerProcessEnv — isolated-baseline (e2e)', () => {
     expect(env.CLAUDE_CONFIG_DIR).toBe('/tmp/c')
     expect(env.CODEX_HOME).toBe('/tmp/x')
   })
+
+  it('passes the X display and its credential (DISPLAY, XAUTHORITY), which an X11 or XWayland window needs (autobyteus-623 CR-001)', () => {
+    const env = buildServerProcessEnv(input({
+      policy: 'isolated-baseline',
+      callerEnv: { PATH: '/caller/bin', DISPLAY: ':0', XAUTHORITY: '/run/user/1000/.mutter-Xwaylandauth.ABC' },
+    }))
+    expect(env.DISPLAY).toBe(':0')
+    expect(env.XAUTHORITY).toBe('/run/user/1000/.mutter-Xwaylandauth.ABC')
+  })
 })
 
 describe('buildServerProcessEnv — development renderer origin (autobyteus-416 D7)', () => {
