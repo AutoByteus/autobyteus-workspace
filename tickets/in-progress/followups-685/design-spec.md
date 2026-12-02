@@ -329,6 +329,14 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
 
 **E-8 (SR-012, REQ-E8).** The E-4 trace closed the product candidate: undici `fetch` never reused a stale socket. The file's capturing proxy (the `http` global agent) did, and its `socket hang up` reached alpha as "fetch failed". The proxy forwards with `agent: false`. RC-60's wait for beta stays.
 
+**E-9 (SR-014, REQ-E4's outcome).** API/E2E's rerun of the trace (API-F03) reproduced the stale socket with Node's global `fetch`: 3 of 18 trials with the client's event loop blocked across the restart. E-4's branch 3 is withdrawn.
+- **The owner:** `PeerConnector` (`src/remote-collaboration/channel/peer-connector.ts`), which already picks every peer request's dispatcher (`fetchOptionsOf`). A direct target today gets `dispatcher: null`, Node's shared pooled dispatcher.
+- **The change:** the connector holds one `undici` `Agent({ pipelining: 0 })` (keep-alive off) for direct targets and returns it as their dispatcher. It closes it in the connector's existing close path. Relayed targets keep their per-relay `Agent`: they reach the local relay, which is replaced on each relay start.
+- **Why not a retry:** a reset can come from a live server that refused mid-write (RC-57). A safe retry needs every peer request deduplicated on the receiving side, which is not true of all of them (piece uploads, owner commands).
+- **Why not a follow-up:** a delegation that fails right after a peer restart is a user-visible failure.
+- **Cost:** a new TCP connection per direct peer request. Peer traffic is low-rate, and the WebSockets are long-lived.
+- **Proof:** AC-E10.
+
 **E-5 (FU-B1).** The three suites gate on `liveClaudeTestVault() !== ""` (vault given). Gate on the capability instead:
 - the vault holds `provider.anthropic.api-key`;
 - otherwise skip with TESTING.md's reason text, using the shared capability helper if the server tests have one (find it; e.g. what other live suites use).
@@ -340,7 +348,7 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
 - **Changed:**
   - `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (E-1, E-3, E-4's test side);
   - `src/agent-execution/backends/antigravity/stream/agy-stream-process.ts` and possibly `src/utils/process-tree.ts` (E-2);
-  - possibly `src/remote-collaboration/channel/peer-client.ts` (E-4);
+  - `src/remote-collaboration/channel/peer-connector.ts` (E-9: a no-keep-alive dispatcher for direct peers);
   - the three live Claude suites or `tests/helpers/live-claude-home.ts` (E-5);
   - `autobyteus-web/tests/e2e/stop-generation-probe.mjs` (E-6);
   - `agy-stream-process.ts` (E-7, one retry on a `ps` timeout);

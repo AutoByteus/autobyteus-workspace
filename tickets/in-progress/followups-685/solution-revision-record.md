@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-014 | API/E2E reproduces FU-A4 (API-F03) (2026-12-02) | SR-013 | REQ-E4's outcome: direct peer requests without keep-alive, owned by `PeerConnector`; AC-E10. E-4's branch 3 withdrawn. Round E stays Medium / Low | `requirements-doc.md`, `design-spec.md` |
 | SR-013 | The PM adds 661 FU-04, FU-11, FU-15 and the Private Network docs item (2026-12-01/02) | SR-012 | Round E2 (REQ-E2-1…4, AC-E2-1…5) approved within the direction; Small / Low, direct, after Round E | `requirements-doc.md`, `design-spec.md` |
 | SR-012 | Implementation's Round E findings (2026-12-02) | SR-011 | REQ-E7 (one retry of a timed-out `ps` read in the AGY stop) and REQ-E8 (the RC proxy forwards without keep-alive) added to Round E; FU-A4's product candidate closed as not reproduced | `requirements-doc.md`, `design-spec.md` |
 | SR-011 | Round E designed (2026-12-02) | SR-010 | REQ-E1…E6, AC-E1…E7 approved within the direction; design E-1…E-6; Medium / Low, direct, after D2 | `requirements-doc.md`, `design-spec.md` |
@@ -119,3 +120,12 @@
 - **Added by the PM's Task comments:** three test items (the sandbox expiry wait, the two-server liveness helper's `lsof`, and the phone probe's case order) and one docs item (what the Private Network program opens; REQ-014's wording). All are verified present on `origin/personal`.
 - **The archived REQ-014** gets a dated clarification line, not a rewrite, so the record stays honest about what was approved and when it was clarified.
 - **Classification:** Small / Low, direct, after Round E.
+
+### SR-014 — FU-A4 reproduced; direct peer requests without keep-alive
+
+- **Evidence:** the implementer's trace (12/12, at load 13) said Node's global `fetch` never reused a stale socket. API/E2E's rerun of the same script (load about 30) failed 3 of 18 blocked-loop trials with `ECONNRESET` on the first request after a same-port restart; the next request succeeded. That is FU-A4.
+- **Decision:** option (c), at the one owner. `PeerConnector` gives direct targets a keep-alive-free `undici` Agent.
+  - Option (a), a retry, was rejected: a reset can come from a live server's early refusal, and not every peer request has a receiver-side dedupe.
+  - Option (b), a follow-up, was rejected: it is a user-visible failure, and the fix is small.
+- **Classification:** Round E stays Medium / Low. The change is the transport option of one existing owner, with no change to request semantics, proven by the trace, a spec and the RC file.
+- **Lesson:** a trace that finds nothing at low load does not close a load-dependent candidate. The second run at a different load found it.
