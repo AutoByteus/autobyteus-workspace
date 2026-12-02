@@ -85,7 +85,7 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Triggering finding IDs: CR-002, CR-003, CR-004.
 - Classification: Local Fix (task_size Large, architectural_risk High, unchanged).
 - Prior authoritative result: IR-003 (`1b7be45124`, docs `324059a9df`).
-- Current authoritative result: the IR-004 commit after `324059a9df` (handoff → Commits).
+- Current authoritative result: `a28445e787` (after `324059a9df`).
 - Related solution revision IDs: SR-004. Related architecture-review revision IDs: ARCH-REV-005. Related code-review revision IDs: CRR-003. API/E2E, delivery: N/A.
 - Why recorded: CRR-003's three Local Fixes.
 - Approved behavior or requirement IDs affected: BEH-002; REQ-002, REQ-010, REQ-012; AC-003, AC-010.

@@ -151,5 +151,5 @@ Evidence files are in `evidence/implementation/` (ANSI colors stripped); the key
 
 ## Commits
 
-- IR-004: see the IR-004 entry of the revision record (one commit: the CRR-003 Local Fixes, this file, the revision record, evidence, and the reviewer's CRR-003 report).
+- IR-004: `a28445e787` (one commit: the CRR-003 Local Fixes, this file, the revision record, evidence, and the reviewer's CRR-003 report).
 - IR-003: `1b7be45124` (implementation and tests); the ticket-docs commit follows it (this file, IR-003, follow-ups, evidence, and the Solution Designer's and reviewer's revised package). Earlier: `ec52666872`, `ac4debce3d`, `85c55fe2de`, `5a59c9a09d`.
