@@ -11,6 +11,7 @@
 | CRR-005 | [code-review-report.md](code-review-report.md) (§ Round 5) | Failure-origin review of API-REV-003 (interim) from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-6, F-API-7 |
 | CRR-006 | [code-review-report.md](code-review-report.md) (§ Round 6) | Recheck of IR-008 (`c9572600a4`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-6, F-API-7 resolved |
 | CRR-007 | [code-review-report.md](code-review-report.md) (§ Round 7) | Failure-origin review of API-REV-004 from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-8, F-API-9 |
+| CRR-008 | [code-review-report.md](code-review-report.md) (§ Round 8) | Recheck of IR-009 (`605a13ff9d`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-8, F-API-9 resolved |
 
 ## Revision Entries
 
@@ -240,3 +241,35 @@ None (new findings)
 - Material score or classification changes: Runtime Correctness is below 9.2 until they are fixed.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the exact caller that reopens F-API-9 every second is inferred, not traced; the implementer's spec pins it.
+
+### CRR-008 — Recheck of the CRR-007 fixes (IR-009)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 8)
+- Review entry point and round: Implementation Review, round 8
+- Review scope: `Targeted Delta Review` of `605a13ff9d` (web only)
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-009); F-API-8, F-API-9
+- Relevant solution revision IDs: SR-020
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-009
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-007)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - An Org rebuild keeps the stream-owned state and adopts only config and status.
+  - A credential-refused stream stays closed.
+  - The session end releases every member stream until the page pairs again.
+  - The changed specs pass (46). IMP-24 is reused.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| F-API-8 | Open | Resolved | `605a13ff9d` | `adoptLocalContexts` keeps state, adopts config and status; `agentOrgContextHydration.spec.ts` |
+| F-API-9 | Open | Resolved | `605a13ff9d` | `credentialRefused` guard; `releaseAllMemberStreams`/`resumeMemberStreams`; `memberAgentStreams.spec.ts`, `closeAllLiveStreams.spec.ts` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Runtime Correctness is back to 9.4; overall 9.5
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: the caller that re-showed the members every second is not pinned. Both reopen paths are closed, and MSP-32 confirms it at system level.

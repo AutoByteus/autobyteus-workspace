@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-007`
-- Current Review Round: 7 (round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-008`
+- Current Review Round: 8 (round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 7
+- Latest Authoritative Round: 8
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -515,17 +515,36 @@ The server is unchanged since IMP-22.
   - A member stream closed by a credential refusal stays closed: a same-member show neither reconnects it nor reopens it until the page has a credential again.
   - Spec: a revoked session's page makes no member-stream open after `closeAllLiveStreams`, nor after a 4401 close, while its rows are shown again.
 
+## Round 8 — Recheck of CRR-007 (IR-009, `605a13ff9d`)
+
+- Trigger: `/implementation_engineer`, IR-009 (handoff § "Local Fixes for CRR-007"; `evidence/IMP-24-crr-007-local-fixes.log`).
+- The fix sits on API/E2E's nine test commits, cherry-picked in order (`b7a81a256e..610b6647ea`).
+- Scope: `Targeted Delta Review` of `605a13ff9d` (web only, 18 files, +220/−16).
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| F-API-8 | Resolved | `adoptLocalContexts` keeps a retained agent's context and state (conversation, input projection, history cursor and pages, a pending send's row). It takes only what the Org view owns: config, `currentStatus`, `backgroundTasksRunning` and `recoverableBlock`. The member's conversation now has one owner, its own stream (C-6). The same-member show after a rebuild keeps folding into a view that still holds its turns. Spec: `agentOrgContextHydration.spec.ts` (fails without the fix). The two specs that asserted the old replacement are updated. |
+| F-API-9 | Resolved | The transport reports `credentialRefused` (`isCredentialRefusalClose`) on `lost`. `AgentRunStreamReconnection` then ignores every later `requestConnect`, so no re-show path reopens a refused stream, whatever the caller. `closeAllLiveStreams` → `releaseAllMemberStreams()` closes every member stream (Team, Org, delegated Teams' members), drops a waiting open and blocks new opens until `resumeMemberStreams()` at a new pairing (`MobileRemoteAccessShell.onPaired`). Specs: `memberAgentStreams.spec.ts` (a 4401 stays at one open through re-shows and 60 s; none in the 120 s after the session ends, nor on a re-show until pairing) and `closeAllLiveStreams.spec.ts`. |
+
+**Scope check on the refusal guard:** `AgentRunStreamReconnection` also serves standalone runs, so the guard applies to them too. That matches the existing contract ("no stream owner reconnects after such a close"). Only the phone carries a credential (`getActiveRemoteAccessCredential` reads `mobileNodeSessionStore`), and the phone's session end disposes the standalone streams (`disconnectAllAgentStreams`), so a new pairing creates new ones. The guard changes no reachable flow outside the refusal.
+
+**Not pinned:** the caller that re-showed the members about once a second. Both ways back in are now closed whatever the caller: the unreleased stream and a same-member `requestConnect`. MSP-32 is the system check.
+
+**Size:** `agentOrgExecutionContext.ts`, `AgentStreamingService.ts` and `memberAgentStreams.ts` are each under 500 non-empty lines.
+
+**Reviewer's run (load about 55, `--maxWorkers=1`, `env -i`):** the five changed spec files pass (46 tests).
+
+**Results reused:** IMP-24 (web typecheck; 335/337 files in the reached areas, plus the two updated files pass; harness 44/44). The server is unchanged since IMP-22.
+
+**Scorecard after round 8:** Runtime Correctness is back to 9.4. Overall 9.5; every category ≥ 9.2.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 7, failure-origin review of API-REV-004)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass`:
-  - an Org agent's conversation across a lazy member start, or an edit and restore;
-  - a revoked phone with Team member rows open.
+- Review Decision: `Pass` (round 8)
+- Review Entry Point: `Implementation Review` (recheck after a failure-origin round)
+- Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: N/A for a failure-origin round. Runtime Correctness is below 9.2 until both are fixed; the other categories stand at round 6.
-- Failure Origin: implementation, `Local Fix` (F-API-8, F-API-9)
-- Recommended Recipient: `/implementation_engineer`
-- Notes:
-  - Before the fix, the branch owner cherry-picks API/E2E's test commits onto `codex/conversation-order-688` (`671e326d8b`…`555585a96f`, as its message lists).
-  - After the fix, a targeted recheck, then API/E2E reruns LRL-002, DCR-002 and the phone's MSP-32 (whole probe), with the round-3 results that the change does not reach reused.
+- Score Summary: 9.5 / 10; every category ≥ 9.2
+- Failure Origin: N/A (F-API-8, F-API-9 resolved)
+- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
+- Notes: API/E2E validates `605a13ff9d` in its own worktree. It reruns LRL-002, DCR-002 and the whole phone probe (MSP-32), plus the Org cases the adoption reaches (agent-org-draft-retention, Org composer and compaction flows). It reuses the round-3 results the change does not reach.
