@@ -1,0 +1,49 @@
+start 05:17:21 { 27.93 28.43 21.69 }
+end 05:17:23 exit 1
+        at collectTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)
+        at startTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)
+        at collectTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)
+        at startTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)
+        at collectTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)
+        at startTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)
+        at collectTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)
+        at startTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)
+        at collectTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)
+        at startTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)
+     ✓ keeps a silent turn alive past five minutes and completes it on the later result 4ms
+     ✓ still fails and stops the process when AGY exits mid-turn 1ms
+     ✓ keeps the startup readiness timeout 2ms
+     ✓ SIGTERMs AGY's background groups before AGY, then SIGKILLs the same groups after a short delay 3ms
+     ✓ skips process-table access on Windows and still stops AGY itself 1ms
+     ✓ does not look for groups when AGY already exited on its own, but still reports the failure 0ms
+     ✓ cleans up groups when AutoByteus stops a live AGY after a stream protocol failure 1ms
+     ✓ still stops its exact child independently when group discovery fails; keeps failed ownership proof 1ms
+     × when ps times out 6ms
+     × when ps exits non-zero 2ms
+     × when ps cannot start 1ms
+     × a first timeout, then an answer: the Stop succeeds and stops the groups the answer shows 2ms
+     × two timeouts: the Stop fails with the named cause 1ms
+     × a non-zero exit is not retried 2ms
+     × a spawn error is not retried 1ms
+     ✓ always passes --dangerously-skip-permissions for a new conversation 1ms
+     ✓ always passes --dangerously-skip-permissions for a resumed conversation 0ms
+     ✓ selects only groups led by a live descendant of the root 2ms
+     ✓ never selects excluded groups, pgid <= 1, foreign-led or unrelated groups 1ms
+     ✓ selects the server's descendant-led groups from the server root 0ms
+     ✓ finds nothing once the root is gone from the process table (its groups reparented) 0ms
+     ✓ selects the root's descendants in its own group, never the root or a non-descendant member 0ms
+     ✓ selects nothing when the root has no descendants in that group 0ms
+     ✓ reads through one bounded ps call 1ms
+     ✓ drops the ps reader's own row, so the caller never selects its reader 0ms
+     ✓ throws when the table cannot be read 1ms
+     × tells a timeout from an exit or a spawn error 2ms
+     × names a timeout 2ms
+     × names a spawn error 0ms
+     ✓ names a non-zero exit 0ms
+     ✓ names a signal 0ms
+     ✓ signals each group by negative pgid and keeps going when one group is gone or not permitted 1ms
+     ✓ treats only ESRCH as proof that a group is gone 0ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errors: [ { stack: 'Error: spawnSync ps ETIMEDOUT\n    at /private/tmp/api685/clone-e/autobyteus-server-ts/tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts:207:98\n    at file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2462:26\n    at collectTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2433:3)\n    at startTests (file:///private/tmp/api685/clone-e/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:3280:17)\n    at file:///private/tmp/api685/clone-e/node_modules/.pnpm/vitest@4.1.12_@types+node@25.3.0_happy-dom@15.11.7_jsdom@25.0.1_vite@7.3.7_@types+node@_809a0c663a7f753e276742fb89da4c9a/node_modules/vitest/dist/chunks/base.B6Opl8PE.js:90:5', message: 'spawnSync ps ETIMEDOUT', code: 'ETIMEDOUT', constructor: 'Function<Error>', name: 'Error', toString: 'Function<toString>' } ] }
+ Test Files  2 failed (2)
+      Tests  10 failed | 23 passed (33)

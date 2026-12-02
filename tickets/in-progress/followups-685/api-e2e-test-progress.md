@@ -70,3 +70,18 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 16:04 | API-E02 | Completed: Pass | MSP-685-2 and MSP-685-3 red with D2 undone; restored, phone bundle rebuilt |
 | 16:18 | API-E03 | Completed: Pass | RC file 62/62 with RC-35 |
 | 16:32 | API-E04 | Completed: Pass | web typecheck, guards, `test:nuxt` 6525 |
+
+## Round E (pinned `960a28f887` and `c4fbff6be3`; my clone `/tmp/api685/clone-e`; no wait loops)
+
+| Time | Case | Event | Note |
+| --- | --- | --- | --- |
+| 12-01 16:38 | — | Checkpoint | machine restart wiped `/tmp`; the clone and the control vaults recreated |
+| 12-01 20:51 | API-F04 | Checkpoint | live suites at `71851cea6e`: no key, no vault and no gate skip; strict still skips (OBS-E1); real vault 22/22; fake-key control interrupted, not repeated |
+| 12-02 05:17 | API-F01 | Completed: Pass | `ps` cause and retry specs 33 green, 10 red (`960a28f887`) |
+| 05:18 | API-F03 | Completed: Pass | trace rerun: alpha's `fetch` failed 3 of 18 blocked trials; sent to the Solution Designer → SR-014 (E-9) |
+| 05:21 | API-F02 | Checkpoint | the RC run at `960a28f887` stopped (E-9 decided; the heavy file runs once, at E-9) |
+| 05:20–05:29 | API-F05 | Completed: Pass | wire spec 12/12; stop probe 8/8 ×3; the judge on real and mutated recordings |
+| 05:44 | API-F07 | Completed: Pass | E-9 spec 7 green, 4 red; trace with the connector 0 of 24 blocked (`c4fbff6be3`) |
+| 05:59 | API-F02 | Completed: Pass | RC file 61/61 at `c4fbff6be3` |
+| 06:04 | API-F04, API-F05 | Completed: Pass | at `c4fbff6be3`: live suites skip with the reason, 22/22; stop probe 8/8 |
+| 06:19 | API-F06 | Completed | server unit 9522 passed, 1 base failure (BASE-E1, sent to the Solution Designer); both typechecks PASS |

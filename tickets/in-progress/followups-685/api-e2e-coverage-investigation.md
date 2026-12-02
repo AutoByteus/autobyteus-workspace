@@ -109,3 +109,20 @@ input changed.
 | D2-2 rendered | MSP-124, MSP-685-2: the standalone peer run (phone and desktop, live and reload) | the handoff's "Still Required": a **peer Team member** run; the **queued or held** step (D2-2 step 1) | **my durable case MSP-685-3** in `mobile-person-avatar-cases.mjs`. (a) Beta's Studio Team at its coordinator: the phone's message and beta's owner's, live and after a reload. (b) Beta's owner holds the Publisher's turn (`HOLD_TURN`); alpha's owner's message arrives as a second alpha window sends it (`/ws/peer-run`), and beta's owner writes too; both must show "Queued" with their writers. Red/green with D2 undone |
 | AC-D2 RC-35 | the RC file | — | the whole RC file (RC-35 alone depends on an earlier case) |
 | Regression | — | — | web `test:nuxt`, typecheck, guards |
+
+# API/E2E Coverage Investigation — Round E (with E-7/E-8 and E-9)
+
+Round E, Medium / Low, direct. REQ-E1…E8 and REQ-E4's outcome; AC-E1…E10; design SR-011, SR-012, SR-014. Pinned commits:
+- Round E with E-7/E-8: `960a28f887`;
+- E-9: `c4fbff6be3`. It needs 661's `PeerConnector`, so it sits after the merge of `origin/personal` `fb5ee68322`
+  (`98530a1f99`) and its merge fix (`3890401ff3`).
+
+| Item | Plan |
+| --- | --- |
+| E-1 RC-57, E-3 RC-33, E-8 the RC proxy | the whole RC file once, at `c4fbff6be3` (a half-finished run at `960a28f887` was stopped when E-9 was decided, so the heavy file ran once); read each premise from the receipt |
+| E-2, E-7 the named `ps` cause and its one retry | the specs red/green with the two product files at `b35ca9c69b` |
+| E-4 trace | rerun the implementer's reproduction myself, plus a client forwarding as E-8 does (`agent: false`) |
+| E-5 live Claude suites | no key, no vault, no gate, strict, the real vault; `~/.claude/projects`; repeated at `c4fbff6be3` |
+| E-6 SGD-05/06 (b) | the wire spec; the desktop stop probe three times; the judge on real and hand-mutated recordings |
+| E-9 connector | its spec red/green; the trace with the built connector's dispatcher, 12 rounds (24 blocked trials); the RC file |
+| Regression | the whole server unit suite and both typechecks at `c4fbff6be3` |
