@@ -12,6 +12,7 @@
 | CRR-006 | [code-review-report.md](code-review-report.md) (§ Round 6) | Recheck of IR-008 (`c9572600a4`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-6, F-API-7 resolved |
 | CRR-007 | [code-review-report.md](code-review-report.md) (§ Round 7) | Failure-origin review of API-REV-004 from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-8, F-API-9 |
 | CRR-008 | [code-review-report.md](code-review-report.md) (§ Round 8) | Recheck of IR-009 (`605a13ff9d`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-8, F-API-9 resolved |
+| CRR-009 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review after API-REV-005 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 
 ## Revision Entries
 
@@ -273,3 +274,34 @@ None (new findings)
 - Material score or classification changes: Runtime Correctness is back to 9.4; overall 9.5
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: the caller that re-showed the members every second is not pinned. Both reopen paths are closed, and MSP-32 confirms it at system level.
+
+### CRR-009 — Proportional test-code review after API/E2E Part B round 4 (API-REV-005)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: the 11 API/E2E test commits of Part B (`c335d858bb` … `3a0b399447`), all test files
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-005 (report `4ae70313f6` on `codex/conversation-order-688-api-e2e`)
+- Relevant solution revision IDs: SR-019, SR-020 (DEC-016…DEC-019)
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-006…IR-009
+- Relevant API/E2E revision IDs: API-REV-002…API-REV-005
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: source review Pass (CRR-008)
+- Current authoritative result: test review Pass
+- What changed in the review result and why:
+  - The DEC-014 rewrite keeps every case and maps the projection assertions to frames and rows.
+  - The helpers read the product's own frames.
+  - DEC-016, DEC-018 and F-API-6…9 are asserted through their real triggers.
+  - No skip, `.fails` or todo was added.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (first test review)
+
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A (no scorecard for test review)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - FU-003 (SDV-06) and FU-004 (the delegated background-task gate) are open outside the ticket and fail on the base too.
+  - DEC-019 holds the merge.

@@ -1,0 +1,77 @@
+# API/E2E Test Review Report — autobyteus-688 Part B
+
+## Review Meta
+
+- Review Round: 1 (post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
+- Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
+- Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) (to SR-020)
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) (C-1…C-8, DEC-014 rewrite, DEC-016, DEC-018)
+- Supplemental Task Artifacts Reviewed As Context: [follow-ups.md](follow-ups.md) (FU-003, FU-004), `evidence/IMP-18…19` (DEC-014 lists), `evidence/API-B…API-B3`
+- Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md) (ARCH-REV-004)
+- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
+- Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
+- Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
+- Current Code Review Revision ID: `CRR-009`
+- Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
+- Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
+- API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
+- Delivery Revision Record Reviewed As Context: N/A
+- API/E2E Result: Pass
+- Final Validation Confidence: high for the server, the web and the phone. The open items are SDV-06 (FU-003, autobyteus-696) and the delegated background-task gate (FU-004); both fail on the base too.
+- Prior unresolved test-review findings rechecked: none (first test review of Part B)
+- Project testing guideline(s) applied: [TESTING.md](../../../TESTING.md): `env -i`, the test vault for live suites, own worktree per stage, `--maxWorkers`. No conflicts.
+- Supported Product Scenario Basis Confirmed: `Yes`
+
+## Changed Durable Test Scope
+
+There are 11 API/E2E test commits, all test files only (no source file):
+- `c335d858bb`: the DEC-014 rewrite, 128 files, +1,016/−1,137;
+- `511d082d47`;
+- `6602b5d004`;
+- `0e172b6fa1`: the web probes;
+- `b7a81a256e`, `2fad16dc49`, `a935932b73`, `3b253269bc`, `6cfcfc3e59`, `ee977578dc`, `3a0b399447`.
+
+| Durable Test Path | Change | Related Scenario / Requirement | Coherent Test Responsibility | Notes |
+| --- | --- | --- | --- | --- |
+| 94 server e2e suites (`autobyteus-server-ts/tests/e2e/**`) and 43 web probes (`autobyteus-web/tests/e2e/**`) on the IMP-18/IMP-19 lists | Updated | DEC-014: stored history is read through `agentRunHistoryPage` and the agent stream snapshot (C-1, C-4, C-5) | Each suite keeps its own scenario; only the read changed | Case counts unchanged in the largest suites (`recent-run-projection-graphql` 9→9, `agy-team-inter-agent-roundtrip` 2→2, `run-projection-toolcalls-graphql` 6→6) |
+| `autobyteus-server-ts/tests/helpers/history-entries.ts`, `autobyteus-web/tests/e2e/history-entries.mjs` | Added / Updated | DEC-014 | A test reader of the product's own frames as stored rows | Reads `historyFrames` output; does not re-implement the fold for UI claims. Round 2: `result` read on every outcome (F-API-4) |
+| `tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts` | Updated | DEC-018, SR-004 (DTL-003) | A failed copy-member start | The card is asserted on the member's own stream, unnumbered, absent from the Team stream and not stored |
+| `tests/e2e/remote-collaboration/*-two-server*.e2e.test.ts`, `message-sender-built-server`, `agy-*-live`, `autobyteus-anthropic-stored-config-resume` | Updated | C-6 peers, DEC-017 live per family | Their own scenarios | Order-aware member turn end; live AGY on the copy's own streams |
+| `autobyteus-web/tests/e2e/fixtures/agent-stream-emulation.mjs` | Added | C-6, DEC-016 | The emulated `/ws/agent` for web probes | A refusal is emulated as the node does it (ERROR AGENT_NOT_FOUND, close 4004, `occurred_at`) |
+| `task-agent-sibling-sidebar-probe.mjs` (+ fixture page), `agent-org-draft-retention`, `delegated-copies-large-hub`, `large-runs-load-less-cases`, `mobile-live-reconnect-cases`, `event-monitor-file-preview`, `interrupt-result-presentation`, `person-avatar`, `response-blocks`, `message-sender`, `task-closure-tree` | Updated | DEC-016, F-API-6…9, C-5, C-6 | Their own surfaces | SIBLING-001…004 assert refusal with Retry, loading until the first snapshot, and the earlier selection kept |
+
+- No durable test file changed: `No`
+
+## Proportional Test-Code Checks
+
+| Check | Result | Evidence / Notes |
+| --- | --- | --- |
+| Scenario grouping and names make intent clear | Pass | Names state the new contract ("reads the newest whole turns holding 100 rows…", "the card is live and unnumbered (DEC-018)"). SIBLING-001 combines tree layout with the DEC-016 member open, which is broad but follows the probe's established scenario style. |
+| Assertions prove approved requirements instead of incidental implementation details | Pass | Each removed projection assertion (event and visual ids, `activities`) has an equivalent on frames or rows. The whole-turn window and pages assert exact row ranges (`range(175, 274)`…) and `earlier` presence. DEC-018 asserts the absence on the Team stream and in storage. Across the diff, `expect(` lines are +88/−106. The net removals are projection-only fields that no longer exist (DEC-014). |
+| Fixtures, setup, helpers, and data builders reuse meaningful repetition | Pass | One frame-to-row helper per package (server TS, web mjs) and one emulated agent stream for the web probes. |
+| Test isolation and determinism are appropriate for the exercised boundary | Pass | Own worktree, builds and temp data. Live AGY isolates its Claude coordinator (TESTING.md). Round 2 fixed the MS-E2E-003 walker race. |
+| Large files remain coherent and navigable rather than mixing unrelated scenarios | Pass | Large suites stay one surface each. |
+| No stale, duplicated, disabled-without-reason, or compatibility-only tests remain | Pass | No skip, `.fails` or todo was added. The one `it.skip` in the touched area (`task-existing-copy-assignment` EXC-E2E-006) predates this ticket (`75bcb39c81`, autobyteus-tasks) and carries its reason. |
+| Added, updated, and removed coverage agrees with the coverage investigation and execution evidence | Pass | It matches the IMP-18 (94) and IMP-19 (43) lists. `agy-delegated-background-task` was rewritten in round 3; its remaining refusal is FU-004, which also fails on the base. |
+| Test callers and fixtures exercise an independently established supported scenario rather than proving one by themselves | Pass | Every changed assertion traces to C-1…C-8, DEC-014…DEC-018 or a preserved behavior (SR-004, REQ-010). |
+| Each test enters through its scenario's real trigger and follows the real actor's or event's steps, without a setup real use does not produce | Pass | Server suites go through the GraphQL read and real WebSockets. Web probes click rows and Retry. DTL-003 sets up the failing member only in the Org root (the only root that places a copy member's configuration). The case is recorded rather than staged for the other roots. |
+
+## Findings
+
+None.
+
+## Follow-ups
+
+- Follow-ups this review added: None. FU-003 and FU-004 are already recorded and sent as urgent.
+
+## Latest Authoritative Result
+
+- Result: `Pass`
+- Changed durable test paths reviewed: the 11 API/E2E test commits above (`c335d858bb` … `3a0b399447`)
+- Unresolved finding IDs: none
+- Recommended Recipient: `delivery_engineer`
+- Notes:
+  - API/E2E's round 4 report and evidence (`4ae70313f6`, on `codex/conversation-order-688-api-e2e`) are still to be cherry-picked onto the ticket branch.
+  - DEC-019 holds the Part B merge until stable v1.5.15. The merge note `2065c5d758` says to take 701's version of the delegated background-task gates.
