@@ -11,9 +11,9 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: worktree created from the refreshed base; ticket folder `tickets/in-progress/applications-catalog/`
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-001`
-- Authorities read (requirements reading gate; file and date): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md`, `references/project-documents.md` (2026-12-02)
-- Investigation status: requirements investigation complete; architecture investigation pending approval
+- Current solution revision ID: `SR-003`
+- Authorities read (requirements reading gate; file and date): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md`, `references/project-documents.md` (2026-12-02); design gate: `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, data migration guideline §2 (2026-12-02)
+- Investigation status: complete (requirements and architecture)
 
 ## Initial Request And Clarifications
 
@@ -145,6 +145,7 @@ N/A — not requested.
 
 | Artifact Path | Owner | Purpose | Scope | Related Requirement / AC IDs | Status | Approval Applicability / State |
 | --- | --- | --- | --- | --- | --- | --- |
+| `probes/listing-contract-prototype.mjs` (+ `-output.txt`) | Solution Designer | Contract validation prototype | C-1..C-3 | REQ-002..004, 006, 009, 016 | Done | Evidence, not behavior-defining |
 | `/home/autobyteus/data/projects/project_f34a9537-07d7-449a-b78f-16368f1aa619/tasks/project_task_4721f2f1-8cdf-4d26-b551-dd8e08dbd18f/context/ctx_4ae050f3f9e7__framework-task-proposals-application-distribution.md` | autobyteus-36 Solution Designer | Proposal (Task B) | Direction input | all | Input | Not behavior-defining; requirements doc is canonical |
 
 ## Assumptions, Unknowns, And Risks
@@ -157,7 +158,21 @@ N/A — not requested.
 
 ## Architecture Investigation Findings
 
-Pending approval of the requirements basis.
+| Date | Source / Command | Finding | Design implication |
+| --- | --- | --- | --- |
+| 2026-12-02 | `src/application-packages/services/application-package-registry-service.ts` 49–92 | Snapshot joins configured roots (setting `AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS`) and registry records; entry `packageId` from the record | New kinds need only the record; FU-003 for the two stores |
+| 2026-12-02 | `src/application-bundles/providers/file-application-bundle-provider.ts` 117–144, 443 | Discovery uses the snapshot entry's `packageId`; `validatePackageRoot(root, packageId)` validates a staged root before a transition | Stage → validate → transition |
+| 2026-12-02 | `application-catalog-transition-service.ts` 23–29, 82–130 | `kind` only read for `remove`; apply/rollback/finalize hooks suffice for swap | Add `update` label; no new machinery |
+| 2026-12-02 | `src/api/security/node-route-permissions.ts` 66–110 | REST owner actions listed by path | Upload route added there |
+| 2026-12-02 | `rg requireOwner src/api/graphql` | Three local copies | One helper |
+| 2026-12-02 | `autobyteus-application-devkit/src/development/studio-application-client.ts` 20–72 | Devkit imports `LOCAL_PATH` and reloads; sends no credential | Keep mutation shape; FU-002 |
+| 2026-12-02 | `src/extensions/domain/extension-description.ts` 110–116 | `compareExtensionVersions` (x.y.z) | Move to `distribution/release-version.ts` |
+| 2026-12-02 | `@autobyteus/application-sdk-contracts` `src/index.ts` 45–46; `APPLICATION_MANIFEST_VERSION` | Supported contract constants exist | `requires` check reads them |
+| 2026-12-02 | `src/api/rest/upload-file.ts`, `extensions.ts` 57, `remote.ts` 73 | Body parsers per scope with `bodyLimit` | Octet-stream upload route with its own limit |
+| 2026-12-02 | `tickets/done/autobyteus-657-extensions-release/founder-setup-extensions-repository.sh`, `check-signing-key.yml`, investigation notes | Proven founder setup path (repo, key, secret, check workflow; stub-validated) | Adapt for `autobyteus-applications` (S6, OA-001) |
+| 2026-12-02 | `node probes/listing-contract-prototype.mjs` (Node 22, real `node:crypto`, `tar` 7.5.9) | Measured: signature/tamper, `requires` rule, checksum, safe extract, hostile symlink refused, version-independent storage keys | Contract C-1..C-3 validated; output `probes/listing-contract-prototype-output.txt` |
+
+Temporary diagnostics: none. The prototype ran in `/tmp` and was deleted after copying the script and output into `probes/`.
 
 ## Requirement Implications
 

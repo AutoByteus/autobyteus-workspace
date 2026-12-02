@@ -1,0 +1,13 @@
+package file size / sha256                   387 / d2fb5d2cb9869209…
+signature verifies                           true
+tampered listing verifies                    false
+listing size with 3 entries (bytes)          1844
+entry autobyteus/lead-radar                  idValid=true runnable=true
+entry alice/todo                             idValid=true runnable=false
+entry bob/paid                               idValid=true runnable=false
+checksum matches entry                       true
+refused entries / applications found         null / lead-radar
+exactly one app, id == entry app part        true
+hostile archive: refused entry               applications/x/link
+storage key for application-listing:autobyteus/lead-radar bundle-app__6170706c69636174696f6e2d6c697374696e673a6175746f… (len 116); version-independent
+storage key for application-file:lead-radar  bundle-app__6170706c69636174696f6e2d66696c653a6c6561642d7261… (len 88); version-independent
