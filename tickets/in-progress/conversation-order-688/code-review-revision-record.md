@@ -18,6 +18,7 @@
 | CRR-012 | [code-review-report.md](code-review-report.md) (§ Round 10) | Recheck of IR-011 (`012a434a38`) from `/implementation_engineer` | Fail | Pass (9.4/10) | CR-688-05…CR-688-09 resolved |
 | CRR-013 | [code-review-report.md](code-review-report.md) (§ Round 11) | Failure-origin review of API-REV-006 from `/api_e2e_engineer` | Pass | Fail (API/E2E Local Fix) | F-API-10, F-API-11 |
 | CRR-014 | [code-review-report.md](code-review-report.md) (§ Round 12) | F-API-10's path and F-API-11's rerun (API-REV-007) from `/api_e2e_engineer` | Fail | Fail (Local Fix) | F-API-10 open; F-API-11 resolved |
+| CRR-015 | [code-review-report.md](code-review-report.md) (§ Round 13) | Recheck of IR-012 (`20e6791725`) from `/implementation_engineer` | Fail | Pass (9.4/10) | F-API-10 resolved |
 
 ## Revision Entries
 
@@ -446,3 +447,28 @@ None (new findings)
 - Material score or classification changes: Runtime Correctness is below 9.2 until it is fixed.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: the same race is older than this ticket; this ticket fixes it in its own view rules.
+
+### CRR-015 — Recheck of F-API-10's fix (IR-012)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 13)
+- Review entry point and round: Implementation Review, round 13
+- Review scope: `Targeted Delta Review` of `20e6791725` (server) and the view streams' readers
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-012); F-API-10
+- Relevant implementation revision IDs: IR-012
+- Prior authoritative result: Fail (CRR-014)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The root views number only events with a frame. The sessions observe `lifecycle`, `composition_changed` and `MEMBERSHIP` and answer them with their in-band snapshots, as before.
+  - The specs fail without the fix, and the changed specs pass (60).
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| F-API-10 | Open | Resolved | `20e6791725` | view rules; `observe` in both sessions; Org restore, Org composition and Team membership specs |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Runtime Correctness back to 9.4; overall 9.4
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: none new

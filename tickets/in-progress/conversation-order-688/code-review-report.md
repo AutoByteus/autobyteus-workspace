@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-014`
-- Current Review Round: 12 (round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-015`
+- Current Review Round: 13 (round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 12
+- Latest Authoritative Round: 13
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -753,15 +753,50 @@ The server is unchanged since IMP-22.
     - a Team membership change followed at once by a member status keeps it contiguous.
   - API/E2E then reruns DCR-002 + LRL-002 under load.
 
+## Round 13 — Recheck of F-API-10 (IR-012, `20e6791725`)
+
+- Trigger: `/implementation_engineer`, IR-012 (handoff § "Local Fix for CRR-014: F-API-10 (IR-012)"; `evidence/IMP-27-crr-014-f-api-10.log`). API/E2E's five commits were cherry-picked first (`e68aae8e43..3ac2830a79`).
+- Scope: `Targeted Delta Review` of `20e6791725` (server only), plus every reader of the Org and Team view streams.
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| F-API-10 | Resolved | See "How F-API-10 is resolved" below. |
+
+**How F-API-10 is resolved:**
+- **The view rules** now number only events with a frame. `isAgentOrgViewEvent` leaves out `lifecycle` and `composition_changed`; `isTeamRunViewEvent` leaves out `MEMBERSHIP`.
+- **The sessions** learn of those events through the stream's unnumbered `observe`, subscribed in their constructors and released in `close()`:
+  - The Org session recomposes through `switchMode`, so `whileRestoring` still defers it. It is guarded by `mode !== null`, as before only an open view reacted.
+  - The Team session re-enters live in its own order while live (`mode.kind === "live"`, which replaces the old `isActive` check).
+- **The projectors' `null` branches** stay for exhaustiveness.
+- **Other readers are unaffected:**
+  - `org-unit-views.ts:39` and `TeamRunAgentAccess` read the root's events through `observe` (every event).
+  - The standalone root's `lifecycle` (`agent-collaboration-stream-handler.ts:131`) is a different stream with no view rule.
+  - The GraphQL reads of the live position (`agent-org-run.ts:159`, `team-run-history.ts:114`) take the same numbering as the views.
+- **Specs:**
+  - a stopped Org restored by a send (its `lifecycle`, then the manager's status) stays contiguous to the live snapshot;
+  - a live Org's composition change gives an in-band snapshot and stays contiguous;
+  - a Team membership change followed at once by a member's status stays contiguous;
+  - the view-rule spec is updated.
+  With the fix stashed, all five fail; the Org case gives "0 then 2", the shape of the 41/42 gap.
+
+**Reviewer's run (load 27-41, `--maxWorkers=1`, `env -i`):** the three changed spec files, 60/60 pass.
+
+**Results reused:** IMP-27 (server typecheck at its baseline; 177 files and 1,288 tests in the reached areas; the server build). No web file changed.
+
+**Not reviewed here:** the cherry-picked API/E2E test commits (`41a5bc5cb4`, `c5507c73c7` and others). They belong to the post-API/E2E test review.
+
+**Scorecard after round 13:** Runtime Correctness is back to 9.4. Overall 9.4; every category ≥ 9.2.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 12, failure-origin classification of F-API-10)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (a person messages an agent of a stopped Org, which restores it)
-- Material-Premise Gate: `Pass` (the path is recorded; the mechanism is confirmed in code)
-- Score Summary: N/A for a failure-origin round. Runtime Correctness is below 9.2 until F-API-10 is fixed; the other categories stand at round 10.
-- Failure Origin:
-  - F-API-10: implementation, `Local Fix`.
-  - F-API-11: test timing, fixed by API/E2E.
-- Recommended Recipient: `/implementation_engineer`
-- Notes: the branch owner first cherry-picks API/E2E's `61e2317c00`, `30cd4287ed`, `3bf14ecfd5`, `ce2d0b4bce` and `220d1853fd`, in that order.
+- Review Decision: `Pass` (round 13)
+- Review Entry Point: `Implementation Review` (recheck after a failure-origin round)
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.4 / 10; every category ≥ 9.2
+- Failure Origin: N/A (F-API-10, F-API-11 resolved)
+- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
+- Notes: API/E2E validates `20e6791725` in its own worktree:
+  - DCR-002 + LRL-002 under load, repeated;
+  - the Team cases that exercise a membership change (lazy member start, delegated copies);
+  - the rest of round 5-6's results stand.
