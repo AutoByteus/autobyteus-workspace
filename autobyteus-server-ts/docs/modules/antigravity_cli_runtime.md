@@ -384,9 +384,14 @@ AutoByteus itself stops a live AGY process, `AgyStreamProcess.stop()` does the
 following. This covers user Stop, run/Team/Org Terminate, app/server shutdown,
 and a stream/protocol failure while AGY is still running.
 
-1. It lists the process table once (`ps -A -o pid=,ppid=,pgid=`, 2 s timeout)
+1. It lists the process table (`ps -A -o pid=,ppid=,pgid=`, 2 s timeout)
    through the shared `src/utils/process-tree.ts` helper (also used by the
-   server's shutdown sweep).
+   server's shutdown sweep). A read that timed out is read once more with the
+   same limit (a rare transient stall; autobyteus-685 E-7); an exit or a spawn
+   error is not retried. When the discovery still fails, the Stop's error names
+   the cause: "AGY exact background ownership discovery remains unconfirmed:
+   ps did not answer within 2 s" (or `ps exited with <code>`, `ps could not
+   start (<code>)`; autobyteus-685 E-2).
 2. It selects the process groups led by a live descendant of AGY. AGY's own
    group, the server's group and pgid ≤ 1 are excluded, so nothing outside the
    run's background groups is signalled.
