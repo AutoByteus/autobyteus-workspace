@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/requirements-doc.md` (SR-004, Approved)
+- Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/requirements-doc.md` (SR-006, Approved; AC-005 verification intent adds terminal close)
 - Upstream Investigation Notes: `…/application-sdk-npm-publishing/investigation-notes.md`
 - Upstream Solution Revision Record: `…/application-sdk-npm-publishing/solution-revision-record.md`
-- Reviewed Design Spec: `…/application-sdk-npm-publishing/design-spec.md` (SR-005, `Ready`)
-- Supplemental Task Artifacts Reviewed: none exist; `follow-ups.md` (FU-001, FU-002); worktree `DESIGN.md` rule 9 (third exception)
-- Relevant Solution Revision IDs: SR-001..SR-005
+- Reviewed Design Spec: `…/application-sdk-npm-publishing/design-spec.md` (SR-006, `Ready`)
+- Supplemental Task Artifacts Reviewed: none exist; `follow-ups.md` (FU-001, FU-002); worktree `DESIGN.md` rule 9 (third exception) and the new anti-pattern case "A stop rule built from the signals the code handles"; `code-review-report.md` (CRR-001, CR-003 as the trigger)
+- Relevant Solution Revision IDs: SR-001..SR-006
 - Architecture Review Revision Record: `…/application-sdk-npm-publishing/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: Solution Designer revised design SR-005 for ARCH-REV-002 AR-006, 2026-12-02
-- Prior Review Round Reviewed: 2 (ARCH-REV-002, `Fail`, AR-006)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis: branch `codex/application-sdk-npm-publishing` at `fc9bbd793f` (round 3: diff `5f9e42e608..fc9bbd793f`, ticket documents only). Round 2 basis at `5f9e42e608`: Round 1 code reads still hold: the revision changes no source, and the base is unchanged. Round 2 adds the diff `1544411459..5f9e42e608` of the ticket documents, the new probe record in the investigation notes (IPC stop and process-group SIGINT with the released v1.5.14 executable), and git: `git tag --contains 8bc8a19c1f -l 'v*'` (empty) and `git log -1 -- <three SDK src>` = `8bc8a19c1f`.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: Solution Designer SR-006 delta for code review CRR-001 CR-003 (terminal close), commit `7464fe3e40`
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, `Pass`)
+- Latest Authoritative Round: 4
+- Current-State Evidence Basis: round 4 at `7464fe3e40` (diff `HEAD~1..HEAD` of the ticket documents and DESIGN.md). Code read at HEAD: `development-process-lifetime.ts` l.29-47 (`process.once` SIGINT/SIGTERM, both removed on the first signal); `waitForDevelopmentShutdown` callers `start.ts` l.55, `standalone-development-session.ts` l.87, `studio-development-session.ts` l.37; server `runtime-logger-bootstrap.ts` l.25-49, 150-155 (`FanoutWritable._write` calls `process.stdout.write(chunk, encoding)` with no callback, so a failed terminal write surfaces only as an `error` event on `process.stdout`, which the runner's listener absorbs; the log file write is unaffected). Earlier rounds: branch at `fc9bbd793f` (round 3: diff `5f9e42e608..fc9bbd793f`, ticket documents only). Round 2 basis at `5f9e42e608`: Round 1 code reads still hold: the revision changes no source, and the base is unchanged. Round 2 adds the diff `1544411459..5f9e42e608` of the ticket documents, the new probe record in the investigation notes (IPC stop and process-group SIGINT with the released v1.5.14 executable), and git: `git tag --contains 8bc8a19c1f -l 'v*'` (empty) and `git log -1 -- <three SDK src>` = `8bc8a19c1f`.
 
 ## Routing Classification Review
 
@@ -211,13 +211,28 @@ Derived consumers listed: `Pass`. Vocabulary (Principle 15): `Pass` (AR-004 reso
 
 None in the requirements basis.
 
+## SR-006 Delta Review (Round 4)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Behavior basis | Confirmed | REQ-006 and QR-003 name terminal close. AC-005's verification intent now includes it, with no change to intended behavior |
+| Stop rule: SIGHUP as a fifth `closeOnce()` trigger; SIGHUP listener kept until exit in both processes | Pass | The pty probe measured SIGHUP twice in one run, so a `once` listener would hand the second to the default action |
+| "Output never ends a stop": runner ignores stdout/stderr write errors from its start | Pass | Without it, the runner dies on its first log write mid-close (`uncaught EIO`, measured). The host logs only through `process.stdout`/`process.stderr` (`FanoutWritable`), so the runner-side listener covers it with no server change (R2 untouched). The runner's lifetime stays owned by the stop rule and IPC, not by its output |
+| Devkit ignores write errors from the moment its stop starts | Pass | Measured: without it the devkit dies on its first write. If a devkit write fails before SIGHUP arrives, the devkit dies, but the runner still closes, on its own SIGHUP or on IPC disconnect. Bounded; see Residual Risks |
+| `development-process-lifetime.ts` moves Reuse → Modify; shared by `dev`, `start`, `dev --host studio` | Pass | One owner for the devkit's stop signals. Studio's terminal close now closes its watcher; the command ends either way |
+| Data contract R1–R4, IPC `stop` as the only graceful stop, 10 s / 15 s budgets | Unchanged | — |
+| Spines DS-002 / DS-006, lifecycle, contract validation row, file map, tests, risk note | Pass | Consistent across sections. The test list includes a pseudo-terminal close and a unit check for a write error during close |
+| Windows console close | Pass, by rule | Node emits SIGHUP, then Windows ends the process about 10 s later. That fits the runner's 10 s close budget, and Windows ends the attached engine process as well. Covered by DEC-006, unit tests only |
+| Probe runtime | Accepted | Measured with system Node 22; signal and TTY-write behavior come from Node/libuv and the kernel, which Electron's Node shares. Earlier SIGINT/IPC probes used the released Electron executable |
+| DESIGN.md anti-pattern case | Pass | Records the miss and its lesson. Project-document ownership: Solution Designer |
+
 ## Review Decision
 
-`Pass`. AR-001..AR-006 are resolved (see the revision record). The behavior basis is confirmed, and no in-scope machinery depends on an unsupported premise. The design is ready for implementation.
+`Pass`. The SR-006 delta closes the terminal-close gap that CRR-001 CR-003 found, which REQ-006 names. My round-1 review (AR-001) traced Ctrl-C and Windows but not terminal close, so the stop rule I accepted had the same omission. The design is ready for implementation of CR-003.
 
 ## Findings
 
-None open. AR-006 is resolved in SR-005: `application-sdk:version` computes and writes the minimum and refuses when no `v*` release carries the SDK `src`. `verify` checks the versions and template ranges on every run. `verify --tag` runs on the tag push only and adds the tag version and the minimum. Between releases the constant keeps the last written value; its initial value is `1.5.15-beta.7`, a development value that the first release replaces and `verify --tag` enforces. Tests pass their own minimum to the check. DEC-008, Change Sequence step 1, the release-script row and the RELEASE.md text agree. The round-2 nits are fixed: the parameter is named `installation`, and the workflow uses one `push` key.
+None open. AR-001..AR-006 resolved in earlier rounds; no new finding in round 4.
 
 ## Classification
 
@@ -229,6 +244,9 @@ Implementation Engineer (`/implementation_engineer`); informational notice to th
 
 ## Residual Risks
 
+- SR-006: a devkit write that fails before the terminal's SIGHUP is delivered ends the devkit early. The runner still closes, on its own SIGHUP or on IPC disconnect, so QR-003 holds. Accepted.
+- SR-006: a second Ctrl-C ends the devkit by the default action, as it does today in-process. The runner's close continues through disconnect.
+
 - DEC-006: macOS/Windows discovery and the Windows IPC stop are verified by unit tests only. The stop no longer depends on signal semantics.
 - RSK-002 (autobyteus-39 `config`) as designed.
 - RELEASE.md's new rule, "a devkit change that would alter the generated package without a contracts change is not allowed", is a process rule that no check enforces. Accepted, because the rule is stated and DEC-008 records its reason.
@@ -239,5 +257,5 @@ Implementation Engineer (`/implementation_engineer`); informational notice to th
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
-- Material-Premise Gate: `Pass` (MP-001 and MP-002 handled by the design)
-- Notes: `ARCH-REV-003`; SR-005; AR-001..AR-006 resolved. task_size=Large, architectural_risk=High preserved. Implementation guidance in the design spec stands: do not change the server; R2 is frozen by the DESIGN.md rule 9 third exception.
+- Material-Premise Gate: `Pass` (MP-001, MP-002 handled; terminal close is a requirement-named trigger, REQ-006)
+- Notes: `ARCH-REV-004`; SR-006 delta for CRR-001 CR-003. task_size=Large, architectural_risk=High preserved. R2 unchanged; no server change.

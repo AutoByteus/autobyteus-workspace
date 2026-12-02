@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (SR-003) | SR-001, SR-002, SR-003 | N/A | Fail | AR-001, AR-002, AR-003, AR-004, AR-005 |
 | ARCH-REV-002 | Round 2 / revised design (SR-004) | SR-004 | Fail | Fail | AR-001..AR-005 resolved; AR-006 new |
 | ARCH-REV-003 | Round 3 / revised design (SR-005) | SR-005 | Fail | Pass | AR-006 resolved |
+| ARCH-REV-004 | Round 4 / SR-006 delta for code review CR-003 | SR-006 | Pass | Pass | none |
 
 ## Revision Entries
 
@@ -74,3 +75,22 @@ None.
 - Material classification changes: none; Large / High
 - Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
 - Remaining risks or uncertainty: DEC-006 (macOS/Windows verified by unit tests only); RSK-002 (autobyteus-39 `config`)
+
+### ARCH-REV-004 — Round 4: terminal close added to the stop rule (SR-006); Pass
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/design-review-report.md`
+- Review round and trigger: round 4; Solution Designer SR-006 (commit `7464fe3e40`), triggered by code review CRR-001 CR-003
+- Triggering role, report path, and finding IDs: code reviewer, `code-review-report.md`, CR-003; Solution Designer, `solution-revision-record.md` SR-006
+- Relevant solution revision IDs: SR-006
+- Prior authoritative decision: `Pass` (ARCH-REV-003)
+- Current authoritative decision: `Pass`
+- What changed: the stop rule gains SIGHUP. Both processes keep their SIGHUP listener until exit. The runner ignores stdout/stderr write errors from its start; the devkit ignores them once its stop starts. `development-process-lifetime.ts` is modified. The delta is verified against the code (`FanoutWritable` writes through `process.stdout`; the lifetime helper is shared by three callers) and against the pty probe. Review miss recorded: ARCH-REV-001 traced Ctrl-C and Windows but not terminal close, which REQ-006 names. That rule passed ARCH-REV-001..003 without it.
+
+#### Prior Finding Resolution
+
+None (no open findings at ARCH-REV-003).
+
+- New or remaining finding IDs: none
+- Material classification changes: none; Large / High
+- Recommended recipient: Implementation Engineer (CR-003 code); Solution Designer (informational)
+- Remaining risks or uncertainty: DEC-006 (Windows console close, unit tests only); a devkit write failure before SIGHUP ends the devkit early, while the runner still closes (accepted)
