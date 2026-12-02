@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-19, probes P19) | P19-01..07 | N/A | Ready for Approval | BEH-001..005; REQ-001..008 | DEC-001 and DEC-006 asked of the user |
 | SR-002 | Requirements | User's answer 2026-12-02 | DEC-001, DEC-006 | Ready for Approval | Approved | REQ-005, AC-001, AC-009, QR-001 | B (no HTTPS) and the test-owned live pair chosen; requirements approved |
 | SR-003 | Design | Architecture design on the SR-002 basis | A-1..A-11 | N/A (no design) | Design Ready; Medium / High | REQ-001..008 | Design complete; classified; handed off by the rules |
+| SR-004 | Evidence | ARCH-REV-001 Pass (design-review-report.md), notes N-1, N-3 | N-1, N-3 | Design Ready | Design Ready (factual corrections) | AC-003; R-1 | Two statements corrected; no design or requirement change |
 
 ## Revision Entries
 
@@ -61,3 +62,11 @@
 - Handoff: per the handoff rules (`/architecture_reviewer`, handoff-architecture-review.md)
 - Remaining gaps: AC-002 compaction behavior to be shown live; R-1
 - Next action: the route the rules select
+
+### SR-004 — Architecture review Pass; two factual corrections
+
+- Phase and classification: Evidence, evidence-only clarification
+- Trigger: `/architecture_reviewer` ARCH-REV-001 Pass on SR-003 ([design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md)); Medium / High confirmed; no blocking findings; N-1..N-5 went to implementation
+- Changed: design-spec Data Contract Validation (SCN-003 refusal display: measured only for a refused `codex/responses`; observe once with every path refused, N-1) and Risks R-1 (the unsourced "unknown key fails loudly" sentence replaced, N-3)
+- Intended behavior changed: No. Approval: SR-002 applies. Design/review basis: unchanged decisions; the Pass covers SR-003 and these corrections do not change it
+- Handoff: none (review Pass is informational; the reviewer routed to `/implementation_engineer`)

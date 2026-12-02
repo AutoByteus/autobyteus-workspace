@@ -153,7 +153,7 @@ Example relayed call at the relay node: `POST /rest/remote/provider-relays/opena
 | SCN-003 | C2 off | C2 | refusal + activity | Yes (existing `RELAY_LOGIN_TOKENS_OFF`) |
 | SCN-003 | No Codex login / no `access_token` | login file | refusal `RELAY_LOGIN_TOKEN_NOT_SET` + activity | Yes |
 | SCN-003 | Expired access token (`exp` past) | login file | refusal `RELAY_LOGIN_EXPIRED` + activity | Yes |
-| SCN-003 | Refusal shown to the owner | refusal body | — | Yes (P19-L refused) |
+| SCN-003 | Refusal shown to the owner | refusal body | — | Yes for a refused `codex/responses` (P19-L refused). Not measured when every path is refused (C2 off / missing / expired also refuse `wham/*`, `codex/models` at app-server start): observe once with real Codex (ARCH-REV-001 N-1) |
 | SCN-004 | Sandbox start | C2, login file | start variables | Yes |
 | SCN-005 | API-key Codex launch | `routeFor` → `apiKey` | unchanged args, default home | Yes |
 
@@ -379,7 +379,7 @@ N/A.
 
 ## Risks
 
-- R-1 Codex changes (custom provider ChatGPT use, `capabilities`, `features` keys). Mitigation: live smoke in validation; a config key Codex no longer knows fails the app-server start loudly.
+- R-1 Codex changes (custom provider ChatGPT use, `capabilities`, `features` keys; read in Codex source at `a3bca8a1b5`, not pinned to 0.172/0.173). Mitigation: the live proof on the image's Codex (AC-001, AC-002). An unknown key may be ignored silently (compaction would run locally; `ps/*` calls would return and be refused by the path rules), so the live proof is the check (ARCH-REV-001 N-3).
 - R-2 The relay node's Codex login expires if its owner does not use Codex there for about 10 days; refused with a clear text.
 - Remote compaction over the relay is not measured (AC-002 shows it).
 - The node pass sits in a file the relayed node's agents can read (as it sits in Codex's arguments in API-key mode today); the path rules bound what it reaches.
