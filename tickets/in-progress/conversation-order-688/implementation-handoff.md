@@ -1,5 +1,44 @@
 # Implementation Handoff — autobyteus-688
 
+## Merge of origin/personal f50a80e57e (IR-013), delivery's second base refresh
+
+The base `origin/personal` `f50a80e57e` is merged into `codex/conversation-order-688`: commit `649ed9c482` (parents `96eb0b381f`, `f50a80e57e`; merge base `9a77fba5bc`). The base brings 46 commits: 701, 45 and 697.
+- Evidence: IMP-28, [evidence/IMP-28-merge-personal-f50a80e57e.log](evidence/IMP-28-merge-personal-f50a80e57e.log).
+- Not pushed, not merged into personal (DEC-019), not released.
+
+**The three conflicts (test code only):**
+- `agy-delegated-background-task.e2e.test.ts`: 701's version, per the merge note for delivery (`2065c5d758`). It equals the base's; the gate is not reworked in 688.
+- `message-sender-upgrade.e2e.test.ts`: the base's two lines through `builtFileSetting` (697 I-4). The local `realOrEmpty` is dropped. The import line had merged to the base's, so no `realpathSync` import is left over.
+- `large-runs-load-less-cases.mjs`, LRL-001's "going back": the base's `ownTeam` filter, with Part B's C-6 expectation (the focused member's `MemberStream` and `GetTeamMemberFileChanges`, once each).
+  - `ownTeam` keeps both entries: a MemberStream entry carries `rootRunId`, and the file-change read carries `teamRunId`.
+  - The "another member" count above it already merged in the same form.
+
+**The four-group rerun plan, run once (IMP-28):**
+1. **Whole tree:**
+   - frozen install: OK
+   - server typecheck: PASS. The auto-merged baseline (927 in 292) equals the count, so nothing needs shrinking.
+   - web typecheck: PASS (85 in 35)
+   - server build and `build:mobile-web`: OK
+   - the case-ID guard spec: 4/4
+   - `pnpm test:conversation-order`: 52/52
+   - **Fresh-start build**, since the lockfile, manifests and server baseline moved, and Part B's generated GraphQL is a build input:
+     - a clone (`--no-local`) of `649ed9c482`, then `install --frozen-lockfile` alone;
+     - `build:electron:mac -- --arm64`, personal flavor; its web typecheck passed;
+     - the job's two arm64 verify steps (bundled Prisma; the packaged terminal runtime with its spawn probe);
+     - the server typecheck in the clone: PASS.
+     - All pass.
+   - Not tested: signing, notarization, other operating systems and the server Docker job (runner only). The SDK workflow is the base's: Part B changes no SDK package.
+2. **The resolved files:**
+   - the AGY gate compiles; its own run is 701's evidence;
+   - `message-sender-upgrade` runs skipped with its gate closed, and compiles; the `released-build-gate` unit test passes 3/3;
+   - LRL-001 and LRL-002 (`delegated-launch-defaults-probe`): 2 Pass, 0 Fail.
+3. **Part B's tests on fixtures the base changed:** `message-sender-upgrade` (above). No other ticket test uses the changed helpers.
+4. **Incoming tests on code Part B changed:** none by import.
+
+**What the resolutions touch, for API/E2E:** LRL-001 (its going-back count), `message-sender-upgrade` (its gate setting) and the AGY delegated gate (now 701's). Everything else stands: IMP-25..27, API/E2E rounds 1–7, CRR-016.
+
+Classification: still `Large` / `High`, so the route is code review of the three hunks.
+
 ## Local Fix for CRR-014: F-API-10 (IR-012)
 
 Code review CRR-014 (commit `16253fb806`) classified F-API-10 as an implementation Local Fix: a stopped Org's restore left a gap in the Org root stream's sequence, and the page rejected the restoring send.

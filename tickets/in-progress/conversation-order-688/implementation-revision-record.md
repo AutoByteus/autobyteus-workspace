@@ -10,6 +10,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-013 | Delivery Engineer, merge brief 2 (`/tmp/del688b/merge-brief-2.md`), Local Fix | N/A (merge of origin/personal `f50a80e57e`) | `Local Fix` | CRR-016, DEC-019 | Merged (`649ed9c482`); three test-only conflicts resolved (701's gate, the base's upgrade-gate setting, LRL-001 with `ownTeam` and the C-6 expectation); the four-group plan and the fresh-start build pass (IMP-28) |
 | IR-012 | Code Reviewer, code-review-report.md CRR-014 (failure-origin review of API-REV-007) | F-API-10 | `Local Fix` | CRR-014, API-REV-007 | A root view numbers only the events it sends a frame for: a stopped Org's restore keeps a contiguous sequence; a Team's membership change too |
 | IR-011 | Code Reviewer, code-review-report.md CRR-011 (complete review after the merge) | CR-688-05, CR-688-06, CR-688-07, CR-688-08, CR-688-09 | `Local Fix` | CRR-011, DEC-009 | The pending tray after the rows (a queued message never splits a running turn; A-1 H-queued); test-only exports, dead mocks and stale docs removed; browser focus follows the shown agent only |
 | IR-010 | Delivery Engineer, merge brief (`/tmp/del688b/merge-brief.md`), Local Fix | N/A (merge of origin/personal `9a77fba5bc`) | `Local Fix` | CRR-010 (its commit is the merge), DEC-019 | Merged (`f0011483bd`); 15 conflicts resolved, D1 and D2 carried, Part B's deletions taken, graphql regenerated; the four-group plan run (IMP-25); FU-005 urgent (fails on the base) |
@@ -20,6 +21,16 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-013 — Merge of origin/personal f50a80e57e
+
+- Triggering role and round: the Delivery Engineer's second base refresh (merge base `9a77fba5bc`; Part B at `96eb0b381f`).
+- Finding IDs: N/A. It was a merge with three test-only conflicts.
+- Classification: `Local Fix`. Prior result: IR-012 (`20e6791725`, CRR-015 and CRR-016 Pass). Current: merge commit `649ed9c482`, plus this documents commit.
+- Behavior affected: none of Part B's. LRL-001 keeps C-6's going-back expectation inside the base's own-Team filter.
+- Implementation delta and files: the handoff's "Merge of origin/personal f50a80e57e (IR-013)".
+- Local validation: IMP-28 (the four groups; the fresh-start build).
+- Remaining limitations: the runner-only release steps were not tested. The base will move again before DEC-019's end.
 
 ### IR-012 — CRR-014 Local Fix F-API-10
 
