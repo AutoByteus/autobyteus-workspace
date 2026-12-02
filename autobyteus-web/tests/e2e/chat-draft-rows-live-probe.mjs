@@ -27,6 +27,7 @@ import zlib from 'node:zlib'
 import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess()
@@ -561,7 +562,7 @@ defineCase('D07', 'SCN-003 (AC-005, RU-2): real Team and Agent sends from re-ent
   const afterAgent = await readRows(page)
   assert(afterAgent.length === 0, 'After the Agent send: the row is still there', afterAgent)
   const projection = await waitFor('agent projection', async () => {
-    const p = (await gql('query($runId:String!){getRunProjection(runId:$runId){conversation}}', { runId: agentRunId })).getRunProjection
+    const p = { conversation: historyEntriesOfFrames((await gql('query($runId:String!){getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames }}', { runId: agentRunId })).getRunProjection.conversation) }
     return p.conversation.find((e) => e.role === 'user') ? p : null
   }, 60000)
   const firstUser = projection.conversation.find((e) => e.role === 'user')

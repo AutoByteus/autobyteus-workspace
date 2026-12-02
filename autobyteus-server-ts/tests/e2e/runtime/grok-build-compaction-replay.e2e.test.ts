@@ -12,6 +12,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { createFakeGrokCommand, grokAcpFixturePath, overrideEnv, type FakeGrokCommand } from "../helpers/grok-fake-cli.js";
 import { IN_PROCESS_SERVER_HOOK_TIMEOUT_MS } from "../../helpers/os-latency-under-load.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Zero-cost Grok Build compaction coverage through the real Studio server (GraphQL, agent WebSocket,
 // AgentRunManager, ACP backend, memory recorder, run-history projection). `GROK_BUILD_COMMAND` points at
 // the recorded-fixture fake CLI, which replays real Grok 1.0.46 compaction traffic
@@ -51,9 +52,8 @@ describe("Grok Build compaction over GraphQL/WebSocket (recorded Grok 1.0.46 rep
     ((await memoryView(runId, "files")).rawTraceFiles ?? []).filter((file) => file.kind === "segment").length;
   const markerStatuses = async (runId: string) => ((await memoryView(runId, "corpus")).rawTraces ?? [])
     .filter((trace) => trace.traceType === "provider_compaction_boundary").map((trace) => trace.toolResult?.status);
-  const history = async (runId: string) => (await graphql<{ getRunProjection: {
-    conversation: unknown[]; activities: Array<Record<string, unknown>> } }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const history = async (runId: string) => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
 
   beforeAll(async () => {
     dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "grok-compaction-replay-e2e-"));

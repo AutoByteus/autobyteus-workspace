@@ -31,6 +31,7 @@ import { NativeRuntimeLiveHarness, isRecord, wait, type Json } from "../helpers/
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { resolveClaudeCliExecutableCandidates } from "../../helpers/claude-cli-executable-candidates.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 const ENABLED = process.env.RUN_PLATFORM_NOTICE_IDENTITY_E2E === "1" && process.platform !== "win32";
 const CLAUDE = ENABLED && process.env.RUN_CLAUDE_E2E === "1" && resolveClaudeCliExecutableCandidates().length > 0;
 const EVIDENCE_DIR = process.env.PLATFORM_NOTICE_IDENTITY_E2E_EVIDENCE_DIR?.trim() || null;
@@ -153,8 +154,8 @@ describe.skipIf(!ENABLED)("One identity per platform notice on every route", () 
     const live = await until(() => noticesIn(frames)[0], "the background-task notice on the agent stream", 90_000);
     await until(() => model.of("PNI-01").length >= 3, "the agent's turn on the notice", 60_000);
     await wait(2_000);
-    const stored = storedNotices((await harness.gql<{ getRunProjection: { conversation: unknown } }>(
-      "query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: created.runId })).getRunProjection?.conversation);
+    const stored = storedNotices(historyEntriesOfFrames((await harness.gql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: created.runId })).getRunProjection?.conversation ?? []));
     const reconnect = await open(`/ws/agent/${created.runId}`, "CONNECTED");
     await wait(3_000);
     await record("PNI-01", { runId: created.runId, live: noticesIn(frames), stored, reconnect: noticesIn(reconnect), reconnectTypes: [...new Set(reconnect.map((frame) => frame.type))] });
@@ -166,7 +167,7 @@ describe.skipIf(!ENABLED)("One identity per platform notice on every route", () 
     expect(noticesIn(reconnect).length).toBeLessThanOrEqual(1);
   }, 300_000);
 
-  it("PNI-02: a Team member: the team stream's frame carries its message_id; the member's stored conversation has it once", async () => {
+  it("PNI-02: a Team member: the frame on its own stream carries its message_id; the member's stored conversation has it once", async () => {
     model.script("PNI-02", [{ toolCalls: [background("sleep 3; echo built")] }, { text: "Started." }, { text: "Noted." }]);
     const lead = await definition(["run_bash"]);
     const mate = await definition(["run_bash"]);
@@ -184,23 +185,25 @@ describe.skipIf(!ENABLED)("One identity per platform notice on every route", () 
       "query($id: String!) { getTeamRunResumeConfig(teamRunId: $id) { executionTree } }", { id: created.teamRunId })).getTeamRunResumeConfig.executionTree;
     const leadRunId = String((((tree.root_team as Json).members as Json[]).find((member) => member.address === "/lead") ?? {}).agent_run_id);
     const frames = await open(`/ws/agent-team/${created.teamRunId}`, "CONNECTED");
+    // The lead's conversation is on its own stream, named with its Team (autobyteus-688 C-6); the message goes through the Team.
+    const own = await open(`/ws/agent/${leadRunId}?root_kind=agent_team&root_run_id=${created.teamRunId}`, "CONNECTED");
     sendE2eSendMessageCommand(frames.socket!, { agent_run_id: leadRunId, content: "CASE:PNI-02 Start the build in the background." });
-    const live = await until(() => noticesIn(frames)[0], "the background-task notice on the team stream", 90_000);
+    const live = await until(() => noticesIn(own)[0], "the background-task notice on the lead's own stream", 90_000);
     await until(() => model.of("PNI-02").length >= 3, "the lead's turn on the notice", 60_000);
     await wait(2_000);
-    const stored = storedNotices((await harness.gql<{ getTeamMemberRunProjection: { conversation: unknown } }>(
-      "query($t: String!, $a: String!) { getTeamMemberRunProjection(teamRunId: $t, agentRunId: $a) { conversation } }",
-      { t: created.teamRunId, a: leadRunId })).getTeamMemberRunProjection?.conversation);
-    await record("PNI-02", { teamRunId: created.teamRunId, leadRunId, live: noticesIn(frames), stored });
+    const stored = storedNotices(historyEntriesOfFrames((await harness.gql<{ getTeamMemberRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($t: String!, $a: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $t }) { conversation: frames } }",
+      { t: created.teamRunId, a: leadRunId })).getTeamMemberRunProjection?.conversation ?? []));
+    await record("PNI-02", { teamRunId: created.teamRunId, leadRunId, live: noticesIn(own), teamStream: noticesIn(frames), stored });
     await harness.gql("mutation($id: String!) { terminateAgentTeamRun(teamRunId: $id) { success } }", { id: created.teamRunId }).catch(() => undefined);
 
     expect(typeof live.messageId === "string" && live.messageId.length > 0, JSON.stringify(live)).toBe(true);
-    expect(live.agentRunId).toBe(leadRunId);
-    expect(noticesIn(frames)).toHaveLength(1);
+    expect(noticesIn(own)).toHaveLength(1);
+    expect(noticesIn(frames), "the Team stream carries no member conversation (C-6)").toEqual([]);
     expect(stored).toEqual([{ messageId: live.messageId, content: live.content }]);
   }, 300_000);
 
-  it("PNI-03: an Org member: the Org view's presentation of the notice carries its message_id; the member's stored conversation has it once", async () => {
+  it("PNI-03: an Org member: the frame on its own stream carries its message_id; the member's stored conversation has it once", async () => {
     model.script("PNI-03", [{ toolCalls: [background("sleep 3; echo built")] }, { text: "Started." }, { text: "Noted." }]);
     const worker = await definition(["run_bash"]);
     const org = await harness.gql<{ createAgentOrgDefinition: { id: string } }>(
@@ -217,23 +220,24 @@ describe.skipIf(!ENABLED)("One identity per platform notice on every route", () 
       .match(/"address":"\/worker"[^}]*?"agentRunId":"([^"]+)"/)?.[1] ?? "");
     expect(workerRunId).not.toBe("");
     const frames = await open(`/ws/agent-org/${orgRunId}`, "ROOT_EXECUTION_VIEW_SNAPSHOT");
+    // The worker's conversation is on its own stream, named with its Org (autobyteus-688 C-6); the message goes through the Org.
+    const own = await open(`/ws/agent/${workerRunId}?root_kind=agent_org&root_run_id=${orgRunId}`, "CONNECTED");
     const messageId = `pni-${randomUUID()}`;
     frames.socket!.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: workerRunId,
       command_id: `cmd-${messageId}`, content: "CASE:PNI-03 Start the build in the background.", context_file_paths: [], image_urls: [], message_id: messageId,
       dedupe_key: `agent_run_input:e2e:${messageId}` } }));
-    const live = await until(() => noticesIn(frames)[0], "the background-task notice on the Org view", 90_000);
+    const live = await until(() => noticesIn(own)[0], "the background-task notice on the worker's own stream", 90_000);
     await until(() => model.of("PNI-03").length >= 3, "the worker's turn on the notice", 60_000);
     await wait(2_000);
-    const stored = storedNotices((await harness.gql<{ getAgentOrgMemberRunProjection: { conversation: unknown } }>(
-      "query($id: String!, $a: String!, $m: String!) { getAgentOrgMemberRunProjection(orgRunId: $id, memberAddress: $m, agentRunId: $a) { conversation } }",
-      { id: orgRunId, a: workerRunId, m: "/worker" })).getAgentOrgMemberRunProjection?.conversation);
-    const wrapper = frames.find((frame) => JSON.stringify(frame.payload).includes(String(live.messageId)));
-    await record("PNI-03", { orgRunId, workerRunId, live: noticesIn(frames), stored, wrapper: wrapper ? { type: wrapper.type, payload: JSON.stringify(wrapper.payload).slice(0, 1200) } : null });
+    const stored = storedNotices(historyEntriesOfFrames((await harness.gql<{ getAgentOrgMemberRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($id: String!, $a: String!) { getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_org\", runId: $id }) { conversation: frames } }",
+      { id: orgRunId, a: workerRunId })).getAgentOrgMemberRunProjection?.conversation ?? []));
+    await record("PNI-03", { orgRunId, workerRunId, live: noticesIn(own), orgView: noticesIn(frames), stored });
     await harness.gql("mutation($id: String!) { terminateAgentOrgRun(orgRunId: $id) { success } }", { id: orgRunId }).catch(() => undefined);
 
     expect(typeof live.messageId === "string" && live.messageId.length > 0, JSON.stringify(live)).toBe(true);
-    expect(JSON.stringify(wrapper?.payload ?? {})).toContain(workerRunId);
-    expect(noticesIn(frames)).toHaveLength(1);
+    expect(noticesIn(own)).toHaveLength(1);
+    expect(noticesIn(frames), "the Org view carries no member conversation (C-6)").toEqual([]);
     expect(stored).toEqual([{ messageId: live.messageId, content: live.content }]);
   }, 300_000);
 
@@ -249,8 +253,8 @@ describe.skipIf(!ENABLED)("One identity per platform notice on every route", () 
     const notice = await until(() => frames.flatMap((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION" ? [frame] : [])[0], "Claude's background notice on the agent stream", 180_000);
     await until(() => frames.some((frame) => frame.at > notice.at && frame.type === "AGENT_STATUS" && frame.payload.status === "idle"), "idle after the notice's turn", 180_000).catch(() => undefined);
     await wait(2_000);
-    const conversation = (await harness.gql<{ getRunProjection: { conversation: unknown } }>(
-      "query($id: String!) { getRunProjection(runId: $id) { conversation } }", { id: created.runId })).getRunProjection?.conversation;
+    const conversation = historyEntriesOfFrames((await harness.gql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($id: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames } }", { id: created.runId })).getRunProjection?.conversation ?? []);
     const stored = (Array.isArray(conversation) ? conversation as Json[] : []).filter((item) => item.kind === "system_task_notification")
       .map((item) => ({ messageId: item.messageId ?? null, content: String(item.content ?? "").slice(0, 300) }));
     const liveNotices = frames.filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION").map((frame) => ({ messageId: frame.payload.message_id, content: String(frame.payload.content ?? "").slice(0, 300) }));

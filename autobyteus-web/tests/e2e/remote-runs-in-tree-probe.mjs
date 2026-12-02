@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment } from './fixtures/probe-node-access.mjs';
 import { openRunStatus } from './fixtures/run-status-client.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -177,7 +178,7 @@ try {
   // Standalone delegator → beta's Studio Team.
   const standalone = (await alpha.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}', { i: { agentDefinitionId: delegatorDef, ...runConfig } })).createAgentRun;
   assert(standalone.success, standalone.message);
-  const standaloneConversation = async () => JSON.stringify((await alpha.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: standalone.runId })).getRunProjection?.conversation ?? []);
+  const standaloneConversation = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: standalone.runId })).getRunProjection?.conversation ?? []) ?? []);
   const standaloneCall = async (args) => {
     const before = calledResults(await standaloneConversation()).length;
     await withSocket(`${alpha.baseUrl.replace('http', 'ws')}/ws/agent/${standalone.runId}`, async socket => {
@@ -205,8 +206,8 @@ try {
   const teamTree = (await alpha.gql('query($id:String!){getTeamRunResumeConfig(teamRunId:$id){executionTree}}', { id: team.teamRunId })).getTeamRunResumeConfig.executionTree;
   const leadRun = JSON.stringify(teamTree).match(/"address":"\/lead"[^}]*"agent_run_id":"([^"]+)"/)?.[1]
     ?? JSON.stringify(teamTree).match(/"agent_run_id":"(delegator_[^"]+)"/)?.[1];
-  const leadConversation = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-    { id: team.teamRunId, a: leadRun })).getTeamMemberRunProjection?.conversation ?? []);
+  const leadConversation = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+    { id: team.teamRunId, a: leadRun })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
   const leadCall = async (args) => {
     const before = calledResults(await leadConversation()).length;
     await withSocket(`${alpha.baseUrl.replace('http', 'ws')}/ws/agent-team/${team.teamRunId}`, async socket => {
@@ -230,8 +231,8 @@ try {
   assert(org.success, org.message);
   const orgTree = (await alpha.gql('query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}', { id: org.agentOrgRunId })).getAgentOrgRunConfig.executionTree;
   const orgLead = orgTree.rootOrg.members.find(member => member.address === '/lead').agentRunId;
-  const orgConversation = async () => JSON.stringify((await alpha.gql('query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
-    { id: org.agentOrgRunId, a: orgLead, m: '/lead' })).getAgentOrgMemberRunProjection?.conversation ?? []);
+  const orgConversation = async () => JSON.stringify(historyEntriesOfFrames((await alpha.gql('query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}',
+    { id: org.agentOrgRunId, a: orgLead, m: '/lead' })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? []);
   const orgDelegate = async (args) => {
     const before = calledResults(await orgConversation()).length;
     await withSocket(`${alpha.baseUrl.replace('http', 'ws')}/ws/agent-org/${org.agentOrgRunId}`, async socket => {
@@ -403,7 +404,7 @@ try {
     && view.placeholders.some(text => text?.startsWith('Message ') && text.endsWith(`on ${NODE}…`)) && Boolean(view.filesNote?.includes(NODE))
     && view.contextFiles === 0 && view.uploadButtons === 0 && view.mentionMenu === 0]));
   const textarea = centerPane.locator('textarea:visible').last();
-  const betaRunConversation = async runId => JSON.stringify((await beta.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+  const betaRunConversation = async runId => JSON.stringify(historyEntriesOfFrames((await beta.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
   await textarea.fill('status? Marker OWNER-FROM-WINDOW');
   const send = page.locator('[data-test="workspace-center-pane"] button[aria-label="Send message"]:not([data-test="chat-primary-action"]):visible').last();
   // The composer can re-mount right after the view switches back, emptying the box; type again until Send is enabled.

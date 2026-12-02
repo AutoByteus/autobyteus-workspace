@@ -15,6 +15,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // project-manager-ux at the real server/wire boundary: the per-node `/ws/projects` change feed and the Task root,
 // through the real Studio HTTP/WebSocket server, scoped MCP, Project/Task services, roots and the publisher.
 // Only the external AGY CLI is scripted: a message containing `CALL_TOOL:{...}` makes that agent call the actual
@@ -268,11 +269,11 @@ suite("Projects change feed and Task roots (real HTTP/WS/scoped MCP, scripted AG
     // autobyteus-461 SR-084: the root's delegated runs at every depth, from its tree (its view carries its own parts only).
     const liveTree = async () => delegatedRunsTree(graphql, kind, rootId);
     const managerConversation = async () => {
-      if (kind === "agent") return (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: rootId })).getRunProjection?.conversation;
-      if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-        { id: rootId, a: managerRunId })).getTeamMemberRunProjection?.conversation;
-      return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: managerRunId, m: "/manager" })).getAgentOrgMemberRunProjection?.conversation;
+      if (kind === "agent") return historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: rootId })).getRunProjection?.conversation ?? []);
+      if (kind === "team") return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: managerRunId })).getTeamMemberRunProjection?.conversation ?? []);
+      return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: managerRunId, m: "/manager" })).getAgentOrgMemberRunProjection?.conversation ?? []);
     };
     /** One scripted tool call by the Manager; returns its tool result. */
     const managerCalls = async (content: string) => {

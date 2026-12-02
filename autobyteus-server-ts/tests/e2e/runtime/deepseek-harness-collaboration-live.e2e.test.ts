@@ -17,6 +17,7 @@ import { isE2eTeamCommunicationMessage } from "../helpers/team-communication-mes
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 /**
  * DeepSeek Harness in Teams, Orgs and a runtime switch, live: the real `dsh` (0.2.2-rc.1, `--profile acp`) against the
  * REAL DeepSeek API through the product's provider relay, on the real Studio server (paid inference, flash, low effort).
@@ -274,12 +275,13 @@ describe.runIf(live)("DeepSeek Harness in Teams, Orgs and a runtime switch (real
         && entry.message?.receiverAgentRunId === nested.agentRunId && entry.message?.content === relayContent;
     }, "Org communication to the nested member");
     await until(frames, from, turnCompleted("/team/worker", nested.agentRunId), "nested member answered");
-    const projection = (await graphql<{ getAgentOrgMemberRunProjection: { conversation: unknown[] } }>(
-      `query($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-        getAgentOrgMemberRunProjection(orgRunId: $orgRunId, memberAddress: $memberAddress, agentRunId: $agentRunId) { conversation } }`,
-      { orgRunId, memberAddress: "/team/worker", agentRunId: nested.agentRunId })).getAgentOrgMemberRunProjection;
-    log("ORG", { orgRunId, workerHasRelay: JSON.stringify(projection.conversation).includes(relayContent) });
-    expect(JSON.stringify(projection.conversation)).toContain(relayContent);
+    const projection = (await graphql<{ getAgentOrgMemberRunProjection: { conversation: HistoryFrame[] } }>(
+      `query($orgRunId: String!, $agentRunId: String!) {
+        getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $agentRunId, root: { kind: "agent_org", runId: $orgRunId }) { conversation: frames } }`,
+      { orgRunId, agentRunId: nested.agentRunId })).getAgentOrgMemberRunProjection;
+    const workerRows = historyEntriesOfFrames(projection.conversation);
+    log("ORG", { orgRunId, workerHasRelay: JSON.stringify(workerRows).includes(relayContent) });
+    expect(JSON.stringify(workerRows)).toContain(relayContent);
     socket.close();
   }, 1_200_000);
 

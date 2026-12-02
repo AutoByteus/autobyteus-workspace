@@ -44,6 +44,7 @@ import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { openRunStatus } from './fixtures/run-status-client.mjs';
 import { readRunTree } from './fixtures/run-tree.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 /** autobyteus-461 SR-082: whether a run is active is its own answer (the status poll is gone). */
 const activeOn = (node, runId) => node.gql('query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}', { id: runId }).then((r) => ({ isActive: r.getAgentRunResumeConfig?.isActive ?? null }))
 
@@ -141,8 +142,8 @@ export const runClosedTaskRowsCases = async (probe) => {
       /** One tool call by an agent run (or a Team member), as the agent would make it; returns its result once stored. */
       const callTool = async ({ runId, teamRunId = null }, name, args) => {
         const conversation = async () => JSON.stringify(teamRunId
-          ? (await delta.gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: teamRunId, a: runId })).getTeamMemberRunProjection?.conversation ?? []
-          : (await delta.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+          ? historyEntriesOfFrames((await delta.gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}', { t: teamRunId, a: runId })).getTeamMemberRunProjection?.conversation ?? []) ?? []
+          : historyEntriesOfFrames((await delta.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
         const before = (await conversation()).split('CALLED:').length;
         const content = `CALL_TOOL:${JSON.stringify({ name, arguments: args })}`;
         await (teamRunId ? sendOver(`agent-team/${teamRunId}`, message(runId, content, 'team_member_input')) : sendOver(`agent/${runId}`, message(runId, content, 'agent_run_input')));

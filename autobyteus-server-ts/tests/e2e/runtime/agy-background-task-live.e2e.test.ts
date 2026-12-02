@@ -12,6 +12,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 
+import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // Real AGY background-task liveness through the real server (opt-in; about 10+ minutes; uses the local `agy` login).
 // Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-background-task-live.e2e.test.ts
 const live = process.env["RUN_AGY_BACKGROUND_E2E"] === "1" &&
@@ -79,8 +80,8 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const projection = async (runId: string): Promise<Projection> => (await graphql<{ getRunProjection: Projection }>(
-    "query($runId: String!) { getRunProjection(runId: $runId) { conversation activities } }", { runId })).getRunProjection;
+  const projection = async (runId: string): Promise<Projection> => historyViewOfFrames((await graphql<{ getRunProjection: { frames: HistoryFrame[] } }>(
+    "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { frames } }", { runId })).getRunProjection.frames);
   const terminate = async (runId: string) => (await graphql<{ terminateAgentRun: { success: boolean } }>(
     "mutation($agentRunId: String!) { terminateAgentRun(agentRunId: $agentRunId) { success } }",
     { agentRunId: runId })).terminateAgentRun.success;

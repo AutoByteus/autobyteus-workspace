@@ -11,6 +11,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Live proof of active-run skill update notices (AC-001, AC-002 idle, REQ-011 history, R-1).
  *
@@ -225,8 +226,8 @@ suite("active-run skill update notice (live E2E)", () => {
       expect(textSince(idleStart)).toContain("MANGO-4242");
 
       // 5. History: both notices as system notices; the user's messages as typed.
-      const conversation = (await gql(`query($runId: String!) { getRunProjection(runId: $runId) { conversation } }`, { runId }))
-        .getRunProjection.conversation as Array<Record<string, any>>;
+      const conversation = historyEntriesOfFrames((await gql(`query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }`, { runId }))
+        .getRunProjection.conversation ?? []) as Array<Record<string, any>>;
       const systemNotices = conversation.filter((entry) => entry.kind === "system_task_notification" && entry.senderId === SENDER);
       const userMessages = conversation.filter((entry) => entry.role === "user").map((entry) => String(entry.content ?? ""));
       console.info(`[skill notice ${runtimeKind}]`, JSON.stringify({ notices: systemNotices.length, userMessages }));

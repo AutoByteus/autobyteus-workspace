@@ -23,6 +23,7 @@ import { buildAgentOrgOwnedDefinitionId } from "../../../src/agent-org-definitio
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // agent-package-auto-refresh at the real server/wire boundary: the Studio HTTP/GraphQL server, the
 // `/ws/agent-package-definitions` feed with remote-access auth, the package folder watcher on real temp package folders
 // imported through the real package API, the agent package definitions, admission and their GraphQL surfaces.
@@ -662,8 +663,8 @@ describe("Agent package definitions live refresh at the real server/wire boundar
     await until(() => frames.some((frame) => frame.type === "CONNECTED"), "agent stream ready");
     return socket;
   };
-  const conversation = async (runId: string) => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId }))
-    .getRunProjection?.conversation;
+  const conversation = async (runId: string) => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId }))
+    .getRunProjection?.conversation ?? []);
   /** Sends one message to a standalone run and returns the reply text after `marker`. */
   const ask = async (socket: WebSocket, runId: string, content: string, marker: string) => {
     const before = markerTexts(await conversation(runId), marker).length;

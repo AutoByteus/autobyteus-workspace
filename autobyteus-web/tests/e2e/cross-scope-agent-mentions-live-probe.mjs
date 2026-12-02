@@ -30,6 +30,7 @@ import process from 'node:process'
 import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess()
@@ -457,9 +458,9 @@ const waitDone = (kind, rootId, taskId, runId, label) => waitFor(label, async ()
 }, 300000, 1500)
 /** The stored text of one member's conversation, for the stored-note check (AC-002). */
 const conversationJson = async (kind, rootId, agentRunId, address) => {
-  if (kind === 'agent') return JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: agentRunId })).getRunProjection.conversation)
-  if (kind === 'team') return JSON.stringify((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: rootId, a: agentRunId })).getTeamMemberRunProjection.conversation)
-  return JSON.stringify((await gql('query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}', { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection.conversation)
+  if (kind === 'agent') return JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: agentRunId })).getRunProjection.conversation ?? []))
+  if (kind === 'team') return JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}', { id: rootId, a: agentRunId })).getTeamMemberRunProjection.conversation ?? []))
+  return JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}', { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection.conversation ?? []))
 }
 const NOTE_GUIDANCE_START = ': delegate the task to it with delegate_task; it returns a run id to follow up with.'
 const assertStoredNote = (text, entries) => {
@@ -633,8 +634,8 @@ defineCase('A02', 'SCN-002 / AC-007 / AC-009: the user tells the host the notes 
   await waitHostIdle(page); await delay(1500)
   r.cards = await toolCards(page, RUN_VIEW)
   assert(r.cards.some((c) => /update_task/.test(c.text) && !c.error), 'expected a successful update_task card (AC-009)', r.cards)
-  const kept = await gql('query($r:String!){getRunProjection(runId:$r){conversation}}', { r: state.children.notes })
-  r.closedConversationEntries = kept.getRunProjection?.conversation?.length ?? 0
+  const kept = await gql('query($r:String!){getRunProjection: agentRunHistoryPage(agentRunId: $r) { conversation: frames }}', { r: state.children.notes })
+  r.closedConversationEntries = historyEntriesOfFrames(kept.getRunProjection?.conversation ?? []).length
   assert(r.closedConversationEntries > 0, 'the closed copy\'s conversation must be kept', r)
   assert(collaboratorsOf(await agentRootView(state.agentRunId)).length === 0, 'collaborator entry after DONE')
   await shot(page, 'A02-row-gone-after-done')

@@ -12,6 +12,12 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
+
+/** A member's stored history through its Team or Org (autobyteus-688 C-4, DEC-014): the read by its run and root; its rows. */
+const memberHistory = async (base, kind, rootRunId, agentRunId) => ({ agentRunId, conversation: historyEntriesOfFrames((await gql(base,
+  'query($a:String!,$k:String!,$r:String!){agentRunHistoryPage(agentRunId:$a,root:{kind:$k,runId:$r}){frames}}', { a: agentRunId, k: kind, r: rootRunId })).agentRunHistoryPage.frames) });
+
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -137,7 +143,7 @@ try {
   await wait('Team same member selected',async()=>await memberRow.getAttribute('aria-selected')==='true');
   const teamAfterText=`AFTER-TEAM-${id}`;const teamUi=await sendBrowser(page,`Reply with exactly ${teamAfterText}.`,firstTeam,teamAfterText);
   evidence.cases.teamBrowser={result:'Pass',selectedMemberRunId:second.agentRunId,selectedAddress:'/second',...teamUi};await page.screenshot({path:path.join(outDir,'team-after-restart.png')});
-  const teamProjection=(await gql(base,'query($teamRunId:String!,$agentRunId:String!){getTeamMemberRunProjection(teamRunId:$teamRunId,agentRunId:$agentRunId){agentRunId conversation}}',{teamRunId:teamId,agentRunId:second.agentRunId})).getTeamMemberRunProjection;
+  const teamProjection=(await memberHistory(base,'agent_team',teamId,second.agentRunId));
   assert(teamProjection.agentRunId===second.agentRunId&&JSON.stringify(teamProjection.conversation).includes(firstTeam)&&JSON.stringify(teamProjection.conversation).includes(teamAfterText),'Team old/new persisted projection missing after browser continuation');
   evidence.cases.teamPersistence={result:'Pass',oldAndNewMarkers:true};
   // Org: click persisted direct member, then send a new turn after backend restart.
@@ -150,10 +156,9 @@ try {
   if(await nestedTeamRow.getAttribute('aria-expanded')!=='true')await nestedTeamRow.click();
   const workerRow=page.locator(`[data-test="agent-org-agent-row-${nodes.worker.agentRunId}"]`);await workerRow.waitFor();await workerRow.click();await wait('Org same nested worker selected',async()=>await workerRow.getAttribute('aria-selected')==='true');
   const workerAfterText=`AFTER-WORKER-${id}`;const workerUi=await sendBrowser(page,`Reply with exactly ${workerAfterText}.`,firstWorker,workerAfterText);evidence.cases.orgNestedBrowser={result:'Pass',selectedMemberRunId:nodes.worker.agentRunId,selectedAddress:'/team/worker',...workerUi};await page.screenshot({path:path.join(outDir,'org-worker-after-restart.png')});
-  const orgProjectionQuery='query($orgRunId:String!,$memberAddress:String!,$agentRunId:String!){getAgentOrgMemberRunProjection(orgRunId:$orgRunId,memberAddress:$memberAddress,agentRunId:$agentRunId){agentRunId memberAddress conversation}}';
-  const orgProjection=(await gql(base,orgProjectionQuery,{orgRunId:orgId,memberAddress:'/director',agentRunId:nodes.direct.agentRunId})).getAgentOrgMemberRunProjection;
+    const orgProjection=(await memberHistory(base,'agent_org',orgId,nodes.direct.agentRunId));
   assert(orgProjection.agentRunId===nodes.direct.agentRunId,'Org projection member ID mismatch');assert(JSON.stringify(orgProjection.conversation).includes(firstOrg)&&JSON.stringify(orgProjection.conversation).includes(orgAfterText),'Org old/new turns missing after browser continuation');
-  const workerProjection=(await gql(base,orgProjectionQuery,{orgRunId:orgId,memberAddress:'/team/worker',agentRunId:nodes.worker.agentRunId})).getAgentOrgMemberRunProjection;
+  const workerProjection=(await memberHistory(base,'agent_org',orgId,nodes.worker.agentRunId));
   assert(workerProjection.agentRunId===nodes.worker.agentRunId&&JSON.stringify(workerProjection.conversation).includes(firstWorker)&&JSON.stringify(workerProjection.conversation).includes(workerAfterText),'Nested Org old/new turns missing after browser continuation');
   evidence.cases.orgPersistence={result:'Pass',directAndNestedOldAndNewMarkers:true};
   evidence.result='Pass';

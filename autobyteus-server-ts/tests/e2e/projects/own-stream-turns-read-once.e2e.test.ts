@@ -9,6 +9,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { readRunTree } from "../helpers/run-tree-delegated.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // autobyteus-461 CRR-052 item 2 (SR-087, SR-089; design 3b): a run's own stream opens with its snapshot (the stored part read
 // by exclusion, then the unconfirmed turn's frames) and every turn shows once, whichever part carries it. Through the real
 // Studio HTTP/WebSocket/GraphQL server, the agents' scoped MCP tools and the scripted AGY CLI:
@@ -71,15 +72,16 @@ suite("A run's own stream shows each turn once: delegated, reconnected, stopped,
     socket.on("message", (raw: unknown) => frames.push(JSON.parse(String(raw))));
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "AGENT_STREAM_SNAPSHOT"), `${agentRunId}'s snapshot`, 60_000);
-    const deltasOf = (frame: Rec): string[] => frame.type === "SEGMENT_CONTENT" ? [String(frame.payload?.delta ?? "")]
-      : frame.type === "SEGMENT_CONTENT_BATCH" ? ((frame.payload?.items ?? []) as Rec[]).map((item) => String(item.delta ?? "")) : [];
     const latest = () => frames.map((frame) => frame.type).lastIndexOf("AGENT_STREAM_SNAPSHOT");
     /** The text the session shows: its latest snapshot's stored entries and turn frames, then every frame after it. */
     const shownText = () => {
       const at = latest();
       const snapshot = frames[at]!.payload;
-      const stored = ((snapshot.stored?.conversation ?? []) as Rec[]).map((entry) => String(entry.content ?? "")).join("\n");
-      return `${stored}\n${[...((snapshot.turn_frames ?? []) as Rec[]), ...frames.slice(at + 1)].flatMap(deltasOf).join("")}`;
+      // autobyteus-688 C-1: the snapshot is frames (the stored window's rows, then the unconfirmed turn's frames): its rows' text.
+      // Its frames and every frame after it, folded as one sequence (stored and live frames have one shape, C-2).
+      const live = frames.slice(at + 1).flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH"
+        ? ((frame.payload?.items ?? []) as Rec[]).map((item) => ({ type: "SEGMENT_CONTENT", payload: item })) : [frame]);
+      return historyEntriesOfFrames([...((snapshot.frames ?? []) as HistoryFrame[]), ...(live as HistoryFrame[])]).map((entry) => String(entry.content ?? "")).join("\n");
     };
     /** Everything the session holds as data (its latest snapshot and every frame after it), for markers outside text. */
     const shownData = () => JSON.stringify([frames[latest()]!.payload, ...frames.slice(latest() + 1)]);
@@ -161,7 +163,7 @@ suite("A run's own stream shows each turn once: delegated, reconnected, stopped,
     await settle(2_000);
     const afterInterrupt = await openOwn(target);
     out.interruptedLive = { holdData: afterInterrupt.countData("sleep 600 # HOLD_TURN"), holdText: afterInterrupt.count("OST-HOLD"),
-      turnFrames: ((afterInterrupt.snapshot().turn_frames ?? []) as Rec[]).length };
+      liveSequenceId: afterInterrupt.snapshot().live_sequence_id ?? null };
     afterInterrupt.socket.close();
     // A turn after the interrupt, so the interrupted one is an earlier turn of the run.
     expect((await own.send(replyWith("ost-after", "OST-AFTER-INTERRUPT"))).accepted).toBe(true);
@@ -176,9 +178,9 @@ suite("A run's own stream shows each turn once: delegated, reconnected, stopped,
     await stop(child);
     const stopped = await openOwn(target);
     out.stopped = { packet: stopped.count("OST-PACKET"), live: stopped.count("OST-LIVE-ANSWER"), holdData: stopped.countData("sleep 600 # HOLD_TURN"),
-      holdText: stopped.count("OST-HOLD"), after: stopped.count("OST-AFTER-INTERRUPT"), turnFrames: ((stopped.snapshot().turn_frames ?? []) as Rec[]).length };
+      holdText: stopped.count("OST-HOLD"), after: stopped.count("OST-AFTER-INTERRUPT"), liveSequenceId: stopped.snapshot().live_sequence_id ?? null };
     stopped.socket.close();
-    expect(out.stopped.turnFrames, "a stopped run's snapshot has no live part").toBe(0);
+    expect(out.stopped.liveSequenceId, "a stopped run's snapshot has no live part").toBeNull();
     expect(out.stopped, JSON.stringify(out.stopped)).toMatchObject({ packet: 1, live: 1, holdText: 1, after: 1 });
     expect(out.stopped.holdData, "the interrupted tool step is stored").toBeGreaterThan(0);
     // The interrupted turn reads the same live (reconnects after the interrupt and after a later turn) as in the full stored read.
@@ -222,7 +224,7 @@ suite("A run's own stream shows each turn once: delegated, reconnected, stopped,
       expect(out.live.partial, "the partial work once, live").toBe(1);
       const again = await openOwn(runId);
       out.reconnect = { partial: again.count("PARTIAL_WORK_PRESERVED"), tool: again.countData("COMPLETED_WORK_PRESERVED"), error: again.countData("Individual quota reached"),
-        turnFrames: ((again.snapshot().turn_frames ?? []) as Rec[]).length };
+        liveSequenceId: again.snapshot().live_sequence_id ?? null };
       again.socket.close();
       own.socket.close();
     } finally {

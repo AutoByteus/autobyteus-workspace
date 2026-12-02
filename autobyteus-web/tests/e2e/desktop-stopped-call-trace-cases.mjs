@@ -25,6 +25,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { attachToBrowserContext } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
+import { historyEntriesOfFrames, storedWindowEntries } from './history-entries.mjs';
 
 const STOP = 'Stop generation';
 const TOOLS = ['send_message_to', 'get_project_task', 'run_command', 'view_file'];
@@ -54,7 +55,8 @@ export const runStoppedCallTraceCases = async (probe) => {
     const desk = await context.newPage();
     const pageRequests = [];
     desk.on('request', (request) => {
-      if (request.method() === 'POST' && /GetRunEventMonitorActiveTracePage/.test(request.postData() ?? '')) pageRequests.push({ at: Date.now(), body: request.postData()?.slice(0, 300) });
+      // The view's earlier-history read (autobyteus-688 C-4): the history page query with a cursor.
+      if (request.method() === 'POST' && /AgentRunHistoryPage/.test(request.postData() ?? '') && /"before":"/.test(request.postData() ?? '')) pageRequests.push({ at: Date.now(), body: request.postData()?.slice(0, 300) });
     });
     try {
       await waitForDevServerReady(stack.frontendUrl, { timeoutMs: 120_000 });
@@ -123,19 +125,25 @@ export const runStoppedCallTraceCases = async (probe) => {
       await shot(page, 'MSP-102-phone-detail-stopped');
       await page.goBack().catch(() => undefined);
 
-      // 3. More than 100 events, so the conversation opened again reads its cards from the earlier-trace page.
-      const pageQuery = async () => (await alpha.gql(`query($id:String!){getRunEventMonitorActiveTracePage(runId:$id){hasEarlier loadedEarlierCount events{eventId visuals{
-        ... on EventMonitorToolCardVisual { kind toolName statusKey summaryArgs } }}}}`, { id: run })).getRunEventMonitorActiveTracePage;
-      let latest = await pageQuery();
+      // 3. A history longer than its window (autobyteus-688 C-5: the newest whole turns holding 100 rows), so the conversation
+      // opened again reads its cards from an earlier page (C-4).
+      const windowQuery = async () => (await alpha.gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames earlier}}', { id: run })).agentRunHistoryPage;
+      let latest = await windowQuery();
       let fillers = 0;
-      while (latest.loadedEarlierCount === 0 && fillers < 80) {
+      while (latest.earlier === null && fillers < 80) {
         fillers += 1;
         await stack.agentSay(run, `ECHO_INPUT FILLER-609-${fillers}`);
         await waitFor(`filler ${fillers}`, async () => (await stack.projection(run)).includes(`FILLER-609-${fillers}\\"`), 60_000);
-        if (fillers % 5 === 0) latest = await pageQuery();
+        if (fillers % 5 === 0) latest = await windowQuery();
       }
-      latest = await pageQuery();
-      const pageCards = latest.events.flatMap((event) => event.visuals.filter((visual) => visual.kind === 'tool_card'));
+      latest = await windowQuery();
+      // The earlier page: the whole turns before the window's first turn, as the view reads it.
+      const firstTurn = historyEntriesOfFrames(latest.frames).find((entry) => entry.turnId)?.turnId ?? null;
+      const earlierPage = latest.earlier && firstTurn
+        ? (await alpha.gql('query($id:String!,$b:String!,$t:String!){agentRunHistoryPage(agentRunId:$id,before:$b,beforeTurnId:$t){frames earlier}}',
+          { id: run, b: latest.earlier, t: firstTurn })).agentRunHistoryPage : { frames: [], earlier: null };
+      const pageCards = historyEntriesOfFrames(earlierPage.frames).filter((entry) => entry.kind === 'tool_call')
+        .map((entry) => ({ toolName: entry.toolName, statusKey: entry.toolStatus, summaryArgs: entry.toolArgs }));
       const apiCard = (tool, match = () => true) => pageCards.find((card) => (card.toolName === tool || card.toolName?.endsWith(`__${tool}`)) && match(card)) ?? null;
       const api = { ...Object.fromEntries(TOOLS.map((tool) => [tool, apiCard(tool, (card) => !JSON.stringify(card.summaryArgs ?? {}).includes('HOLD_TURN'))])),
         held: apiCard('run_command', (card) => JSON.stringify(card.summaryArgs ?? {}).includes('HOLD_TURN')) };
@@ -159,7 +167,7 @@ export const runStoppedCallTraceCases = async (probe) => {
       const browse = Object.fromEntries(TOOLS.map((tool) => [tool, named(browsed, tool).find((card) => !card.summary?.includes('HOLD_TURN')) ?? null]));
       const browseHeld = named(browsed, 'run_command').find((card) => card.summary?.includes('HOLD_TURN')) ?? null;
 
-      const details = { run, fillers, pageEvents: latest.events.length, loadedEarlierCount: latest.loadedEarlierCount, pageRequests: pageRequests.length - requestsBefore,
+      const details = { run, fillers, earlierPageRows: historyEntriesOfFrames(earlierPage.frames).length, pageRequests: pageRequests.length - requestsBefore,
         live, heldCard, deskActivity: deskActivity.filter((item) => item.name === 'run_command'), phoneRow, phoneDetail, phoneDetailSections, api, browse, browseHeld };
       const sameSummary = TOOLS.filter((tool) => !(live[tool]?.summary && browse[tool]?.summary === live[tool].summary));
       const failures = [
@@ -170,9 +178,9 @@ export const runStoppedCallTraceCases = async (probe) => {
         [deskActivity.some((item) => item.name === 'run_command' && item.note === INTERRUPTED_NOTE && !item.error)
           && phoneDetailSections.note === INTERRUPTED_NOTE && !phoneDetailSections.error,
           'autobyteus-654 L7 live: "Tool execution interrupted." is a neutral note on the desktop Activity card and the phone detail, no error section'],
-        [latest.loadedEarlierCount > 0 && details.pageRequests > 0, 'the reopened conversation read the node\'s earlier-trace page (the setup)'],
+        [details.earlierPageRows > 0 && details.pageRequests > 0, 'the reopened conversation read the node\'s earlier history page (the setup)'],
         [sameSummary.length === 0, `AC-E each page card shows the same summary as its live card (differs: ${sameSummary.join(', ') || 'none'})`],
-        [browseHeld?.stopped === true && api.held?.statusKey === 'interrupted', 'AC-D the stopped call\'s earlier-trace card shows the stop icon (the page answers statusKey interrupted)'],
+        [browseHeld?.stopped === true && api.held?.statusKey === 'interrupted', 'AC-D the stopped call\'s earlier-page card shows the stop icon (the page stores it interrupted)'],
       ].filter(([ok]) => !ok).map(([, text]) => text);
       assert(failures.length === 0, failures.join('; '), details);
       return details;
@@ -192,8 +200,11 @@ export const runStoppedCallTraceCases = async (probe) => {
     assert(lead && mate, 'the Team\'s members', tree);
     const say = (agentRunId, content) => sendOver(stack.wsUrl(`agent-team/${team.teamRunId}`), { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
       context_file_paths: [], image_urls: [], agent_run_id: agentRunId, content });
-    const memberProjection = async (agentRunId, field = 'conversation') => JSON.stringify((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){${field}}}`,
-      { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.[field] ?? []);
+    // autobyteus-688 DEC-014: the member's stored history through its Team; its "activities" are its stored tool calls with their status.
+    const memberProjection = async (agentRunId, field = 'conversation') => {
+      const entries = await storedWindowEntries(alpha.gql, agentRunId, { kind: 'agent_team', runId: team.teamRunId });
+      return JSON.stringify(field === 'activities' ? entries.filter((entry) => entry.kind === 'tool_call').map((entry) => ({ ...entry, status: entry.toolStatus })) : entries);
+    };
     await say(lead, 'Lead ready. Marker TEAM-STOP-609-LEAD.');
     await waitFor('the lead\'s reply', async () => (await memberProjection(lead)).includes('TEAM-STOP-609-LEAD'), 60_000);
 

@@ -32,6 +32,7 @@
 //                  API/E2E (autobyteus-458 round 1, F-1).
 import { randomUUID } from 'node:crypto';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 /**
  * @param probe `runCase`, `page` (the paired phone), `stack`, `alpha`, `sel`, `toList`, `openRow`, `ensureUnfolded`,
  *   `rowsOf`, `childRow`, `menuOpen`, `runScreen`, `shot`, `sendOver`, `waitFor`, `sleep`, `assert`, `selected`, `phoneNet` (the
@@ -68,8 +69,8 @@ export const runRunSettingsCases = async (probe) => {
   const teamWs = stack.wsUrl(`agent-team/${team.teamRunId}`);
   const teamSay = (content) => sendOver(teamWs, { message_id: randomUUID(), dedupe_key: `team_member_input:probe:${randomUUID()}`,
     context_file_paths: [], image_urls: [], agent_run_id: lead, content });
-  const memberProjection = async (agentRunId) => JSON.stringify((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-    { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+  const memberProjection = async (agentRunId) => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+    { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
   const leadProjection = () => memberProjection(lead);
   for (const marker of ['SETTINGS-458-ONE', 'SETTINGS-458-TWO']) {
     await teamSay(`${marker} Please summarize the plan in two short paragraphs for the readable phone conversation.`);

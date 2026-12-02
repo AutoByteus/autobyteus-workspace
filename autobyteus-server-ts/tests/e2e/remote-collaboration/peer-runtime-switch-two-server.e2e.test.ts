@@ -46,6 +46,7 @@ import { pairNodes } from "../helpers/pair-nodes.js";
 import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.js";
 import { shownText } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 const SERVER_DIR = path.resolve(__dirname, "../../..");
 const AGY_CLI = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const ENABLED = process.env.RUN_AGY_FAILURE_E2E === "1" && path.isAbsolute(AGY_CLI) && existsSync(AGY_CLI)
@@ -189,7 +190,7 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
     socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: runId, content } }));
     return frames;
   };
-  const conversation = async (node: NodeServer, runId: string) => (await node.gql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: runId })).getRunProjection?.conversation;
+  const conversation = async (node: NodeServer, runId: string) => historyEntriesOfFrames((await node.gql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: runId })).getRunProjection?.conversation ?? []);
   /** The run's user asks its agent to call one real agent tool; returns the tool result the agent reports. */
   const calls = async (node: NodeServer, runId: string, name: string, args: Json, ms = 120_000): Promise<Json> => {
     const called = (value: unknown) => (Array.isArray(value) ? value : []).filter((entry) => stringsOf(entry).some((text) => text.includes("CALLED:"))).map((entry) => JSON.stringify(entry));
@@ -202,6 +203,18 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
   /** The run's conversation shows a received message with this marker (not the sender's own tool call). */
   const receives = async (node: NodeServer, runId: string, marker: string, ms = 120_000) =>
     until(async () => stringsOf(await conversation(node, runId)).find((value) => value.includes(marker) && !value.includes("CALL_TOOL")), `${node.name} ${runId} receives ${marker}`, ms);
+
+  /**
+   * What an agent read when the message holding `marker` reached it: its stored trace record's text (autobyteus-688: the
+   * row shows the sender apart from the text; the delivery header the agent read, with the sender's node, is in its input).
+   */
+  const readBy = async (node: NodeServer, runId: string, marker: string) => {
+    const dir = path.join(node.memory, "agents", runId);
+    const files = (await fs.readdir(dir).catch(() => [] as string[])).filter((name) => /^raw_traces.*\.jsonl$/.test(name));
+    const records = (await Promise.all(files.map((name) => fs.readFile(path.join(dir, name), "utf8"))))
+      .flatMap((text) => text.split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json));
+    return records.filter((record) => record.trace_type === "user" && String(record.content ?? "").includes(marker)).map((record) => String(record.content)).join("\n");
+  };
 
   const runDir = (runId: string) => path.join(beta.memory, "agents", runId);
   const metadata = async (runId: string) => JSON.parse(await fs.readFile(path.join(runDir(runId), "run_metadata.json"), "utf8")) as Json;
@@ -334,8 +347,8 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
     const sent = await calls(alpha, delegator, "send_message_to", { node: "beta", target_agent_run_id: runId,
       content: `Answer me. ${callTool("send_message_to", { node: "alpha", target_agent_run_id: delegator, content: reply })}` });
     expect(sent, JSON.stringify(sent)).toMatchObject({ accepted: true });
-    const atAlpha = await receives(alpha, delegator, reply);
-    expect(atAlpha, "the reply reaches alpha's agent from the run on node beta").toContain(`You received a message from the agent with sender run id "${runId}" on node "beta".`);
+    await receives(alpha, delegator, reply);
+    expect(await readBy(alpha, delegator, reply), "the reply reaches alpha's agent from the run on node beta").toContain(`You received a message from the agent with sender run id "${runId}" on node "beta".`);
 
     // The run answered on Antigravity, in the same run: a fresh Antigravity session in the run's folder, the native era archived,
     // the marker first in the new file, the notice before alpha's message in one input.
@@ -425,8 +438,8 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
     const reply = "PRS-02-REPLY-AFTER-USER-SWITCH";
     const answered = await calls(beta, runId, "send_message_to", { node: "alpha", target_agent_run_id: delegator, content: reply });
     expect(answered, JSON.stringify(answered)).toMatchObject({ accepted: true });
-    const atAlpha = await receives(alpha, delegator, reply);
-    expect(atAlpha).toContain(`You received a message from the agent with sender run id "${runId}" on node "beta".`);
+    await receives(alpha, delegator, reply);
+    expect(await readBy(alpha, delegator, reply)).toContain(`You received a message from the agent with sender run id "${runId}" on node "beta".`);
     const again = await metadata(runId);
     expect(again).toMatchObject({ runtimeKind: AGY, startedAt: before.startedAt, delegatedFrom: before.delegatedFrom });
     expect(Object.hasOwn(again, "pendingRuntimeSwitch")).toBe(false);
@@ -441,8 +454,8 @@ describe.runIf(ENABLED)("a run a peer node delegated here switches its agent run
     const requestsBeforeAlpha = lm.requests.length;
     const followUp = await calls(alpha, delegator, "send_message_to", { node: "beta", target_agent_run_id: runId, content: "PRS-02-FOLLOWUP-FROM-ALPHA" });
     expect(followUp, JSON.stringify(followUp)).toMatchObject({ accepted: true });
-    const atBeta = await receives(beta, runId, "PRS-02-FOLLOWUP-FROM-ALPHA");
-    expect(atBeta).toContain(`You received a message from the agent with sender run id "${delegator}" on node "alpha".`);
+    await receives(beta, runId, "PRS-02-FOLLOWUP-FROM-ALPHA");
+    expect(await readBy(beta, runId, "PRS-02-FOLLOWUP-FROM-ALPHA")).toContain(`You received a message from the agent with sender run id "${delegator}" on node "alpha".`);
     const alphaInput = await until(() => lm.requests.slice(requestsBeforeAlpha).map((request) => JSON.stringify(request.messages ?? []))
       .find((text) => text.includes("PRS-02-FOLLOWUP-FROM-ALPHA")), "the native runtime received alpha's message", 90_000);
     expect(alphaInput.indexOf("[System: runtime hand-over]"), "the native input carries the notice").toBeGreaterThan(-1);

@@ -12,6 +12,7 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // AGY compaction detection gate (REQ-A04, AC-A04) through the real server. The fake AGY CLI
 // (tests/fixtures/agy-failure-cli.mjs, case auto_compaction) streams the same checkpoint DONE step as the
 // compaction transport test, but reports CLI version 1.2.15 (AGY_FAKE_VERSION), below the proven 1.2.16.
@@ -119,8 +120,8 @@ suite("AGY compaction detection stays off below CLI 1.2.16", () => {
     const traces = JSON.stringify(view.rawTraces);
     expect(traces).toContain("BEFORE_COMPACTION_REPLY");
     expect(traces).toContain("AFTER_COMPACTION_REPLY");
-    const history = JSON.stringify((await graphql<{ getRunProjection: { conversation: unknown[] } }>(
-      "query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection);
+    const history = JSON.stringify(historyEntriesOfFrames((await graphql<{ getRunProjection: { conversation: HistoryFrame[] } }>(
+      "query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection.conversation));
     expect(history).toContain("BEFORE_COMPACTION_REPLY");
     expect(history).toContain("AFTER_COMPACTION_REPLY");
   }, 60_000);

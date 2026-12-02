@@ -28,6 +28,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -105,7 +106,7 @@ const sendToRun = async (server, runId, content) => {
   await sleep(800);
   socket.close();
 };
-const conversationText = async (server, runId) => JSON.stringify((await server.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+const conversationText = async (server, runId) => JSON.stringify(historyEntriesOfFrames((await server.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
 
 let frontend, browser;
 await fs.mkdir(outputDir, { recursive: true });
@@ -287,8 +288,8 @@ try {
   };
   await ownerSendsSampled();
   await sampling;
-  await waitFor('the owner message reached the coordinator', async () => JSON.stringify((await beta.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-    { id: peerTeamRun, a: peerCoordinator })).getTeamMemberRunProjection?.conversation ?? []).includes('OWNER-TEAM'), 60_000);
+  await waitFor('the owner message reached the coordinator', async () => JSON.stringify(historyEntriesOfFrames((await beta.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+    { id: peerTeamRun, a: peerCoordinator })).getTeamMemberRunProjection?.conversation ?? []) ?? []).includes('OWNER-TEAM'), 60_000);
   await sleep(2_000);
   const afterOwnerTeam = await readRows();
   await page.screenshot({ path: path.join(outputDir, 'RRT-05-after-owner-message-team.png'), fullPage: true });

@@ -12,6 +12,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { pairNodes } from "../helpers/pair-nodes.js";
 import { findAgyRunCapsule } from "../helpers/agy-run-capsule.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // autobyteus-461 acceptance test (design DS-10 "Validation": the contract's stories, run against the server). The contract's
 // executable model (`target-collaboration-contract.md` revision 8, `evidence/collaboration-model/`) generates the expected
 // state after every step of its three stories; `tests/fixtures/collaboration-contract/contract-states.json` holds them
@@ -341,10 +342,27 @@ suite("The collaboration contract's stories, run against the built server (autob
     }
     async conversation(agentModelId: string, run = this.runOf(agentModelId)) {
       const node = this.nodes[run.node]!; const runId = this.real(run.runId); const agent = this.real(agentModelId);
-      if (run.kind === "agent") return (await node.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
-      if (run.kind === "agent_team") return (await node.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`, { id: runId, a: agent })).getTeamMemberRunProjection?.conversation;
-      return (await node.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: runId, a: agent, m: run.address })).getAgentOrgMemberRunProjection?.conversation;
+      if (run.kind === "agent") return historyEntriesOfFrames((await node.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
+      if (run.kind === "agent_team") return historyEntriesOfFrames((await node.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id: runId, a: agent })).getTeamMemberRunProjection?.conversation ?? []);
+      return historyEntriesOfFrames((await node.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: runId, a: agent, m: run.address })).getAgentOrgMemberRunProjection?.conversation ?? []);
+    }
+    /**
+     * What an agent read: its stored raw traces on its node, as text (autobyteus-688: a delivered message's row shows its
+     * sender and text apart; the delivery header the agent read is in its input, the trace).
+     */
+    async input(agentModelId: string, run = this.runOf(agentModelId)): Promise<string> {
+      const agent = this.real(agentModelId);
+      const files: string[] = [];
+      const walk = async (dir: string): Promise<void> => {
+        for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) await walk(full);
+          else if (path.basename(dir) === agent && /^raw_traces.*\.jsonl$/.test(entry.name)) files.push(full);
+        }
+      };
+      await walk(path.join(this.nodes[run.node]!.dataDir, "memory"));
+      return (await Promise.all(files.map((file) => fsp.readFile(file, "utf8")))).join("\n");
     }
     /** The user's message to an agent of a run, on that run's view stream (a stopped run starts on it). */
     async tell(agentModelId: string, content: string) {
@@ -569,8 +587,8 @@ suite("The collaboration contract's stories, run against the built server (autob
         }
         for (const agent of agents) {
           if (!this.bindings.toReal.has(agent)) continue;
-          const conversation = JSON.stringify(await this.conversation(agent).catch(() => null) ?? "");
-          if (conversation.includes(JSON.stringify(text).slice(1, -1))) return true;
+          const input = await this.input(agent).catch(() => "");
+          if (input.includes(JSON.stringify(text).slice(1, -1))) return true;
         }
         await sleep(500);
       }
@@ -852,19 +870,25 @@ suite("The collaboration contract's stories, run against the built server (autob
     const O = "company_org_9d00", CEO = "ceo_agent_1f2e", DL = "dev_lead_4c3d", COPY = "dev_team_9a9a", COPY_DL = "dev_lead_9a01";
     const delivered = (ctx: Ctx, address: string, receiver: string) => ({ accepted: true, code: "DELIVERED", message: `Delivered message to ${address}.`, target_agent_run_id: ctx.real(receiver) });
     /**
-     * The named receiver's own conversation holds the header (O1 and O2, and O6 and O7, send the same header to different
-     * receivers, so a search of every agent would pass on the earlier step's message).
+     * The named receiver read the header (its input, the stored trace), and its conversation shows an agent's message from
+     * that sender (autobyteus-688: the row carries its sender apart from its text). O1 and O2, and O6 and O7, send the same
+     * header to different receivers, so a search of every agent would pass on the earlier step's message.
      */
     const sees = async (ctx: Ctx, receiver: string, header: string) => {
       const text = JSON.stringify(header).slice(1, -1);
+      const senderRunId = /sender run id "([^"]+)"/.exec(header)?.[1];
       const deadline = Date.now() + 20_000;
-      let conversation = "";
+      let input = "";
+      let fromSender = false;
       while (Date.now() < deadline) {
-        conversation = JSON.stringify(await ctx.conversation(receiver).catch(() => null) ?? "");
-        if (conversation.includes(text)) break;
+        input = await ctx.input(receiver).catch(() => "");
+        fromSender = (await ctx.conversation(receiver).catch(() => []) ?? [])
+          .some((entry) => entry.kind === "inter_agent_message" && entry.senderAgentRunId === senderRunId);
+        if (input.includes(text) && fromSender) break;
         await sleep(500);
       }
-      expect(conversation.includes(text), `${receiver} sees: ${header}`).toBe(true);
+      expect(input.includes(text), `${receiver} read: ${header}`).toBe(true);
+      expect(fromSender, `${receiver}'s conversation shows a message from ${senderRunId}`).toBe(true);
     };
     const fromAddress = (ctx: Ctx, address: string, sender: string) => `You received a message from the agent with sender address "${address}" and sender run id "${ctx.real(sender)}".`;
     const fromRun = (ctx: Ctx, sender: string) => `You received a message from the agent with sender run id "${ctx.real(sender)}".`;

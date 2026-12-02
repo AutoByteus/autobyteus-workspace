@@ -41,6 +41,7 @@ import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocket
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 attachToProbeProcess();
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
@@ -196,8 +197,8 @@ const channel = async (route) => {
     if (route.startsWith('agent-org/')) {
       // An Org member's turn: the message is stored in the member's projection (what its "You" row is drawn from).
       // Each stored entry's own content (a JSON text of the whole conversation would escape the content's quotes).
-      const stored = async () => ((await gql('query($id:String!,$m:String!,$a:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
-        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? [])
+      const stored = async () => (historyEntriesOfFrames((await gql('query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}',
+        { id: route.slice('agent-org/'.length), m: orgMemberAddress, a: agentRunId }).catch(() => ({})))?.getAgentOrgMemberRunProjection?.conversation ?? []) ?? [])
         .some((entry) => String(entry?.content ?? '').includes(content));
       await waitFor(`${route}: "${content}" stored (frames: ${[...new Set(frames.slice(mark).map((f) => f?.type))].join(', ')})`, stored, 90_000);
     } else {

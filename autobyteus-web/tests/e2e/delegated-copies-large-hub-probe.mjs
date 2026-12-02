@@ -47,6 +47,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { asTaskExecutions, readRunTree } from './fixtures/run-tree.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -249,8 +250,8 @@ const hostMessagesFor = async (id) => {
 };
 // autobyteus-461 rule 2: a delegated run is read by its own path (the member query serves peer runs only).
 const childProjection = async (_host, _address, run, teamRunId = null) => teamRunId
-  ? (await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}', { t: teamRunId, a: run })).getTeamMemberRunProjection?.conversation
-  : (await gql('query($run:String!){getRunProjection(runId:$run){conversation}}', { run })).getRunProjection.conversation;
+  ? historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}', { t: teamRunId, a: run })).getTeamMemberRunProjection?.conversation ?? [])
+  : historyEntriesOfFrames((await gql('query($run:String!){getRunProjection: agentRunHistoryPage(agentRunId: $run) { conversation: frames }}', { run })).getRunProjection.conversation ?? []);
 const tasksFor = async (id) => (await gql('query($id:String!){projectTasks(projectId:$id){taskId status root {kind teamRunId ingressAgentRunId start status closed}}}', { id })).projectTasks;
 const terminateAgent = async (id) => {
   const r = (await gql('mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}', { id })).terminateAgentRun;
@@ -308,8 +309,8 @@ const seed = async () => {
     const member = teamRows[index].members[2];
     send(callTool('send_message_to', { target_agent_run_id: member.agentRunId, content: `Persisted marker for copy ${index}` }));
     // autobyteus-461 rule 2: a delegated team's member is read through its own team.
-    await until(`copy ${index} marker persisted`, async () => JSON.stringify((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}',
-      { t: teamRows[index].teamRunId, a: member.agentRunId })).getTeamMemberRunProjection?.conversation ?? null).includes(`Persisted marker for copy ${index}`), 120000);
+    await until(`copy ${index} marker persisted`, async () => JSON.stringify(historyEntriesOfFrames((await gql('query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}',
+      { t: teamRows[index].teamRunId, a: member.agentRunId })).getTeamMemberRunProjection?.conversation ?? []) ?? null).includes(`Persisted marker for copy ${index}`), 120000);
     markers.push({ index, teamRunId: teamRows[index].teamRunId, taskId: teamRows[index].taskId, ...member, marker: `Persisted marker for copy ${index}` });
   }
 
@@ -531,7 +532,7 @@ const apiTimings = async () => {
   const marker = setup.markers[0];
   const query = {
     hubView: ['query($id:String!){agentRunCollaboration(runId:$id)}', { id: setup.hostId }],
-    hubConversation: ['query($id:String!){getRunProjection(runId:$id){conversation}}', { id: setup.hostId }],
+    hubConversation: ['query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: setup.hostId }],
     copyProjection: marker.teamRunId ? ['query($t:String!,$r:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$r){conversation activities}}', { t: marker.teamRunId, r: marker.agentRunId }]
       : ['query($r:String!){getRunProjection(runId:$r){conversation activities}}', { r: marker.agentRunId }],
     copyArtifactsGeneric: ['query($r:String!){getRunFileChanges(runId:$r){id}}', { r: marker.agentRunId }],

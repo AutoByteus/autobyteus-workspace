@@ -205,10 +205,11 @@ suite("Team and org member file changes are read through their owner (real HTTP/
       ],
     }); };
     // The member conversation lookup uses the named team only (REQ-004, AC-011): served in its team, an error in another.
-    const conversation = (teamRunId: string, agentRunId: string) => query(`query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){agentRunId}}`, { t: teamRunId, a: agentRunId });
+    // autobyteus-688 DEC-014: the member's history read through its Team (`agentRunHistoryPage` with the root).
+    const conversation = (teamRunId: string, agentRunId: string) => query(`query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId:$a,root:{kind:"agent_team",runId:$t}){frames}}`, { t: teamRunId, a: agentRunId });
     const expectConversationLookup = async () => {
       for (const member of members) {
-        expect((await conversation(root.rootId, member.agentRunId)).data?.getTeamMemberRunProjection?.agentRunId, member.label).toBe(member.agentRunId);
+        expect(Array.isArray((await conversation(root.rootId, member.agentRunId)).data?.getTeamMemberRunProjection?.frames), member.label).toBe(true);
         expect((await conversation(other.rootId, member.agentRunId)).error, member.label).toContain(`AgentRun '${member.agentRunId}' was not found in root TeamRun '${other.rootId}'.`);
       }
       // The task agent is not a member of the team that delegated to it (CR-461-014): read by its own run.

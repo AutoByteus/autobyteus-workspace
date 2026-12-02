@@ -18,6 +18,7 @@ import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * Skills added to or removed from a running agent's definition on Antigravity (autobyteus-460), through the real Studio
  * server (GraphQL saves, agent package folder feed, agent/team WebSockets, scoped agent-tools MCP, run manager, AGY
@@ -195,7 +196,7 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
     const runId = created.runId as string;
     active.push({ kind: "agent", id: runId });
     const { socket, frames } = await connect("agent", runId, (f) => f.some((frame) => frame.type === "CONNECTED"));
-    const conversation = async () => (await graphql("query($id:String!){getRunProjection(runId:$id){conversation}}", { id: runId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await graphql("query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: runId })).getRunProjection?.conversation ?? []);
     const turn = async <T>(content: string, read: (conversation: unknown) => T[]): Promise<T> => {
       const before = read(await conversation()).length;
       sendE2eSendMessageCommand(socket, { agent_run_id: runId, content });
@@ -365,8 +366,8 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
     const member = (address: string) => flattenE2eConfiguredAgentExecutions(tree).find((entry: any) => entry.memberAddress === address)!.agentRunId as string;
     const members = { worker: member("/worker"), plain: member("/plain") };
     const teamEcho = async (agentRunId: string, content: string) => {
-      const conversation = async () => (await graphql("query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}",
-        { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
+      const conversation = async () => historyEntriesOfFrames((await graphql("query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $id }) { conversation: frames }}",
+        { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
       const before = echoes(await conversation()).length;
       sendE2eSendMessageCommand(teamView.socket, { agent_run_id: agentRunId, content });
       let all: string[] = [];
@@ -379,8 +380,8 @@ suite("Skills added to or removed from a running agent's definition on Antigravi
     // autobyteus-461 SR-084: the delegated runs come from the run's tree (its view carries its own parts only).
     const collaboration = async () => delegatedRunsTree(graphql, "agent", manager.runId);
     // autobyteus-461 rule 2: a delegated run is read by its own run (the delegator's member read serves peer runs only).
-    const copyConversation = async (copy: { agentRunId: string; address: string }) => (await graphql(
-      "query($id:String!){getRunProjection(runId:$id){conversation}}", { id: copy.agentRunId })).getRunProjection?.conversation;
+    const copyConversation = async (copy: { agentRunId: string; address: string }) => historyEntriesOfFrames((await graphql(
+      "query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}", { id: copy.agentRunId })).getRunProjection?.conversation ?? []);
     await manager.call(callTool("delegate_task", { recipient_address: `/${segment(workerName)}`, description: "ECHO_INPUT first task" }));
     let copy: { agentRunId: string; address: string } | undefined;
     await until(async () => {

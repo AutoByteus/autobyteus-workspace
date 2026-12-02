@@ -18,6 +18,7 @@ import { ORG_UNITS_FOLLOW_UPS } from "../../../src/app-data-migrations/migration
 import { BETA7, ORG, SET, writeBeta7CrossNodeOrg } from "../../fixtures/app-data-migrations/released-org-tree-v1-fixtures.js";
 import { readRootMessages, agentRunIdsOfViewTree } from "../../helpers/collaboration-participant-messages.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * org-teams-follow-definition (Task autobyteus-29), API/E2E round 1: an Org of a local agent package, run by the built server
  * (`dist/app.js`) in its own process on a test-owned data root, whose `team-config.json` and `org-config.json` are edited on
@@ -188,9 +189,9 @@ const orgHarness = (root: string, getServer: () => Server, orgRunId: string, wor
     if (!found) throw new Error(`no Org member at ${address}`);
     return found.agentRunId;
   };
-  const conversationOf = async (address: string, agentRunId: string) => (await getServer().graphql(
-    `query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+  const conversationOf = async (address: string, agentRunId: string) => historyEntriesOfFrames((await getServer().graphql(
+    `query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+    { id: orgRunId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
   const rows = async () => (await readRunTree(getServer().graphql, "agent_org", orgRunId)).rows as Rec[];
   const leavingRows = async () => (await rows()).filter((row) => row.leaving === true)
     .map((row) => ({ kind: row.kind, address: row.address, agentRunId: row.openTarget?.agentRunId as string | undefined, teamRunId: row.openTarget?.teamRunId as string | undefined }));
@@ -469,7 +470,7 @@ suite("An Org of a package is a container whose units follow their definitions (
     expect(delegated.delegated, JSON.stringify(delegated)).toBe(true);
     const copy = String(delegated.target_agent_run_id);
     const taskId = String(delegated.task_id);
-    const copyConversation = async () => (await server.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: copy })).getRunProjection?.conversation;
+    const copyConversation = async () => historyEntriesOfFrames((await server.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: copy })).getRunProjection?.conversation ?? []);
     await until(async () => okCount(await copyConversation()) >= 1, "the copy answered its Task", 90_000);
     const done = await org.calls("/team/lead", callTool("update_task", { task_id: taskId, status: "DONE" }));
     const otherWhileClosed = await org.calls("/concierge", callTool("send_message_to", { target_agent_run_id: copy, content: "Are you there?" }));

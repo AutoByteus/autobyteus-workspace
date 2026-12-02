@@ -18,6 +18,7 @@ import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadat
 import { grokAcpFixturePath } from "../helpers/grok-fake-cli.js";
 import { delegatedRunsTree, withRecordedSources } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Delegated copies honor agent and team launch defaults (delegated-launch-config-defaults SR-002:
 // REQ-001..REQ-008, AC-001..AC-009, AC-015 shape) through the real Studio HTTP/GraphQL/WebSocket server, scoped MCP
 // agent tools, the real runtime availability and model-catalog probes, run history and root
@@ -301,14 +302,14 @@ suite("Delegated copies honor agent and team launch defaults in every root (real
       // A run this root (or one of its runs) delegated to is read by its own run (autobyteus-461 rule 2).
       const ownRead = await delegatedConversation(graphql, path.join(dataDir, "memory"), rootId, agentRunId);
       if (ownRead) return ownRead;
-      if (kind === "agent" && agentRunId === rootId) return (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`,
-        { id: agentRunId })).getRunProjection?.conversation;
+      if (kind === "agent" && agentRunId === rootId) return historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`,
+        { id: agentRunId })).getRunProjection?.conversation ?? []);
       // An agent root has no other agent of its own: the runs it delegated to are read by their own run (above).
       if (kind === "agent") throw new Error(`agent root ${rootId}: ${agentRunId} is neither the root nor a run it delegated to`);
-      if (kind === "team") return (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
-      return (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation;
+      if (kind === "team") return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
+      return historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: rootId, a: agentRunId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []);
     };
     const managerAddress = kind === "agent" ? "/" : "/manager";
     const callsFrom = async (agentRunId: string, address: string, send: () => unknown) => {

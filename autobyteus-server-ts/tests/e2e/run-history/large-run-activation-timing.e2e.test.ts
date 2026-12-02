@@ -16,7 +16,7 @@ import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 //   - restoreMs: the restore of the stopped run (`AgentRunService.restoreAgentRun`, through `restoreStoppedAgentRun`), which activates it;
 //   - openMs: opening its own stream (`/ws/agent/<id>`) until its first frame that carries the conversation (the snapshot;
 //     a build without one: CONNECTED), and that frame's size;
-//   - projectionMs: the run's stored conversation read (`getRunProjection`), as a build without the snapshot loads it;
+//   - projectionMs: the run's stored history read (`agentRunHistoryPage`, its window; autobyteus-688 DEC-014);
 //   - firstTurnMs: a message to the restored run until its turn completes;
 //   The several MB are the user's own messages (each CHUNK_MB), which the run stores as sent.
 //   - stoppedOpenMs: opening the stopped run's stream (the full stored read, no live part).
@@ -137,7 +137,7 @@ suite("C35-04: activating a run with a large stored conversation (measurement; s
         const live = await openStream(runId);
         // The stored read the window makes where its build has no snapshot (both builds serve it).
         const projectionStarted = performance.now();
-        await h.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId });
+        await h.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId });
         const projectionMs = Math.round(performance.now() - projectionStarted);
         const firstTurnMs = await turn(live, runId, `Sample ${sample + 1}. Marker ACTIVATION-${sample + 1}.`);
         live.socket.close();

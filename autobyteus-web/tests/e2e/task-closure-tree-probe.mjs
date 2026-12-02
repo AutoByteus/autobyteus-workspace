@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 import { readRunTree, delegatedNodes } from './fixtures/run-tree.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -856,7 +857,7 @@ const watchPresence = (page, selectors) => page.evaluate((sels) => {
   check();
 }, selectors);
 /** The Manager's own conversation of a standalone Agent root (the scripted actor replies `CALLED:<tool result>`). */
-const managerConversation = async (root) => JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: root.rootId })).getRunProjection?.conversation ?? []);
+const managerConversation = async (root) => JSON.stringify(historyEntriesOfFrames((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: root.rootId })).getRunProjection?.conversation ?? []) ?? []);
 /**
  * REQ-008 / AC-002 / AC-003 / AC-004 / AC-005 in the tree and on the board. The Task Team copy finishes Task B (its row
  * leaves), then the Manager gives it follow-up Task B2 by its team run ID: the row comes back live without reload, the

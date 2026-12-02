@@ -7,6 +7,7 @@ import { startCollaborationHarness, type CollaborationHarness, type Frame, type 
 import { until } from "../helpers/agy-runtime-error-fixture.js";
 import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // autobyteus-461 AC-001 (REQ-001, REQ-002) on a real runtime (live, paid inference): a standalone agent delegated a long task
 // to an Agent, and to a Team; the user stops the delegating agent. The delegating agent is stopped; the delegated run's turn
 // is not interrupted; it keeps running under the stopped run and finishes.
@@ -95,7 +96,9 @@ suite("A delegated run outlives its delegator's Stop on a real runtime (AC-001; 
     return match ? [match[1]!] : [];
   });
   const agentActive = async (runId: string) => Boolean((await h.graphql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}`, { id: runId })).getAgentRunResumeConfig?.isActive);
-  const conversationText = async (query: string, vars: Rec) => JSON.stringify(Object.values(await h.graphql(query, vars))[0] ?? null);
+  /** A run's stored rows as text: its history read (autobyteus-688 DEC-014), as entries. */
+  const conversationText = async (query: string, vars: Rec) =>
+    JSON.stringify(historyEntriesOfFrames(((Object.values(await h.graphql(query, vars))[0] as Rec | undefined)?.conversation ?? []) as HistoryFrame[]));
 
   const journey = async (kind: "agent" | "team") => {
     const root = await h.startRoot("agent", ids);
@@ -117,8 +120,8 @@ suite("A delegated run outlives its delegator's Stop on a real runtime (AC-001; 
     const stoppedAt = Date.now();
     // The child's turn is not interrupted: it finishes with the codeword.
     const read = kind === "agent"
-      ? () => conversationText(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: worker })
-      : () => conversationText(`query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}`, { t: delegated.target_team_run_id, a: worker });
+      ? () => conversationText(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: worker })
+      : () => conversationText(`query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}`, { t: delegated.target_team_run_id, a: worker });
     let text = "";
     await until(async () => (text = await read()).split(codeword).length > 2, `${kind}: the child's turn finished with the codeword`, 300_000);
     const finishedAfterMs = Date.now() - stoppedAt;

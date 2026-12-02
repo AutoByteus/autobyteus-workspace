@@ -13,6 +13,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 import { faithfulUpgradeLedger, migrationsFrom } from "./helpers/faithful-upgrade-ledger.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // The startup migration `20261017_task_agent_own_run_v1` through the BUILT Studio server (`dist/app.js`) on a FAITHFUL
 // upgrade: the app-data folder of an install where every earlier released migration already completed and this one never
 // ran. The ledger is made by a first start of this build on an empty folder (every migration records itself) and then
@@ -256,10 +257,10 @@ describe("task agent own run: the built server upgrades a faithful released inst
       const file = own.find(([, value]) => value.runId === id || value.rootTeam?.teamRunId === id);
       expect(file?.[1].delegatedFrom?.delegatingRun, `${id} is a run of its own with its delegating run`).toBeTruthy();
     }
-    // autobyteus-461 rule 2: a delegated run is read by its own path (`getRunProjection`), from its own folder.
-    const c1 = (await first.gql(`query($id:String!){getRunProjection(runId:$id){runId conversation}}`, { id: "c1-reviewer" })).getRunProjection;
-    expect(c1.runId).toBe("c1-reviewer");
-    expect(JSON.stringify(c1.conversation), "the conversation is read from the task agent's own folder").toContain("work of c1");
+    // autobyteus-461 rule 2: a delegated run is read by its own path (its history read, `agentRunHistoryPage`), from its own folder.
+    const c1Read = (await first.gql(`query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}`, { id: "c1-reviewer" })).agentRunHistoryPage;
+    expect(Array.isArray(c1Read?.frames), "the task agent's history reads").toBe(true);
+    expect(JSON.stringify(historyEntriesOfFrames(c1Read.frames)), "the conversation is read from the task agent's own folder").toContain("work of c1");
     // Its context file is served by its own run's route with the moved file's bytes (REQ-008; 461 rule 2: the path the web uses).
     // The former hub link's answer is recorded only: the design names the web's path, not a refusal of the older route.
     const contextFile = await fetch(`${first.origin}/rest/runs/c1-reviewer/context-files/ctx_notes__notes.txt`);
@@ -340,8 +341,8 @@ describe("task agent own run: the built server upgrades a faithful released inst
     // SR-078 c: the predecessor's follow-up converted the preserved copy in this start; it is a run of its own: read by its own
     // path, listed in its hub's tree (an open Task), and its own save works.
     for (const id of WAITING_FOLLOW_UPS) expect((await second.migration(id))?.status, `${id} done after the retry`).toMatch(/^SUCCEEDED/);
-    const ownRead = (await second.gql(`query($id:String!){getRunProjection(runId:$id){runId}}`, { id: "c1-reviewer" })).getRunProjection;
-    expect(ownRead?.runId, "the converted copy is read by its own path").toBe("c1-reviewer");
+    const ownRead = (await second.gql(`query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}`, { id: "c1-reviewer" })).agentRunHistoryPage;
+    expect(Array.isArray(ownRead?.frames), "the converted copy is read by its own path").toBe(true);
     // (Its released model maps to ALT here, so the edit chooses MODEL: a change, not UNCHANGED.)
     const savedNow = await ownSave(second, "c1-reviewer", MODEL);
     const ours461 = await second.migration(DELEGATED_RUNS_OWN_RUNS_V1_MIGRATION_ID);

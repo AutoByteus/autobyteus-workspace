@@ -62,6 +62,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 const ENABLED = process.env.RUN_RESTART_REMINDER_E2E === "1" && process.platform !== "win32";
 const LIVE = ENABLED && process.env.RUN_RESTART_REMINDER_LIVE_E2E === "1";
 const SERVER_DIR = path.resolve(process.env.RESTART_REMINDER_SERVER_DIR ?? path.resolve(__dirname, "../../.."));
@@ -226,7 +227,7 @@ const previousReleaseOf = async (serverDir: string): Promise<string> => {
   return dir;
 };
 
-/** One item of the conversation the app loads (`getRunProjection`). */
+/** One item of the conversation the app loads (its history read, `agentRunHistoryPage`; autobyteus-688 DEC-014). */
 type ConversationItem = { kind: string; role: string | null; turnId: string | null; content: string };
 type Channel = { frames: Array<{ type: string; payload: Json; at: number }>; send: (content: string) => void; close: () => void };
 const channelOf = async (session: Session, runId: string): Promise<Channel> => {
@@ -358,7 +359,7 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const quietReply = await until(() => model.of("RR-01C")[1], "the control run's input", 60_000);
     const remindersAfter = await readJson(node.reminders);
     // Recorded, not asserted: the conversation as the app reloads it, and the turn ids the run recorded across the restart.
-    const conversation = ((await session.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? [])
+    const conversation = (historyEntriesOfFrames((await session.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? [])
       .map((item: Json) => ({ kind: item.kind, role: item.role ?? null, turnId: item.turnId ?? null, content: String(item.content ?? "").slice(0, 80) }));
     const traceFile = execFileSync("find", [node.root, "-path", `*${runId}/raw_traces_active.jsonl`], { encoding: "utf8" }).trim().split("\n")[0] ?? "";
     const traces = traceFile ? (await fs.readFile(traceFile, "utf8")).split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json)
@@ -507,8 +508,8 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
       await idleAfter(next, 0);
       const followUp = model.of("RR-04").find((request) => request.lastUser.includes("Continue after the update."));
       expect(followUp?.lastUser).toBe("CASE:RR-04 Continue after the update.");
-      const projection = await session.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: result.runId });
-      expect(projection.getRunProjection.conversation).toEqual(expect.arrayContaining([
+      const projection = await session.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: result.runId });
+      expect(historyEntriesOfFrames(projection.getRunProjection.conversation)).toEqual(expect.arrayContaining([
         expect.objectContaining({ role: "assistant", content: reply }),
       ]));
       await record("RR-04", { ...result, followUp: followUp?.lastUser, reply });
@@ -594,8 +595,8 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     const next = await teamChannelOf(session, teamRunId, memberRunId);
     next.send("CASE:RR-12 And now?");
     const after = await until(() => model.of("RR-12").find((request) => request.lastUser.includes("And now?")), "the member's next input", 60_000);
-    const conversation = ((await session.gql(`query($t:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$a){conversation}}`,
-      { t: teamRunId, a: memberRunId })).getTeamMemberRunProjection?.conversation ?? []) as Json[];
+    const conversation = (historyEntriesOfFrames((await session.gql(`query($t:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $t }) { conversation: frames }}`,
+      { t: teamRunId, a: memberRunId })).getTeamMemberRunProjection?.conversation ?? []) ?? []) as Json[];
     const noticesShown = conversation.filter((item) => String(item.content ?? "").includes(HEADER)).length;
     await record("RR-12", { teamRunId, memberRunId, entry, stopped, reminders, version, noticesShown, requests: digest("RR-12") });
     next.close();
@@ -636,7 +637,7 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
     next.send("ECHO_INPUT what is the status?");
     // The scripted AGY answers `ECHO:<the exact input it received>`; read it where the app reads the conversation.
     const echoed = await until(async () => {
-      const conversation = JSON.stringify((await session.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []);
+      const conversation = JSON.stringify(historyEntriesOfFrames((await session.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []);
       const at = conversation.indexOf("ECHO:");
       return at >= 0 ? conversation.slice(at, at + 3000) : null;
     }, "the echoed input", 90_000);
@@ -662,8 +663,8 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
       traces: lines.map((line) => JSON.parse(line) as Json).map((trace) => ({ turnId: (trace.turn_id ?? null) as string | null, type: String(trace.trace_type ?? ""), content: String(trace.content ?? "").slice(0, 80) })) };
   };
   /** The conversation as the app loads it (a reload, the phone opening the run). */
-  const conversationOf = async (session: Session, runId: string): Promise<ConversationItem[]> => ((await session.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId }))
-    .getRunProjection?.conversation ?? []).map((item: Json) => ({ kind: String(item.kind ?? ""), role: (item.role ?? null) as string | null, turnId: (item.turnId ?? null) as string | null,
+  const conversationOf = async (session: Session, runId: string): Promise<ConversationItem[]> => (historyEntriesOfFrames((await session.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId }))
+    .getRunProjection?.conversation ?? []) ?? []).map((item: Json) => ({ kind: String(item.kind ?? ""), role: (item.role ?? null) as string | null, turnId: (item.turnId ?? null) as string | null,
     content: String(item.content ?? "") }));
   /** The conversation as a reader sees it: inputs, reminders and the agent's text replies (with their turn), in order. */
   const shownOf = (conversation: ConversationItem[]) => conversation.flatMap((item) =>
@@ -770,7 +771,7 @@ describe.skipIf(!ENABLED)("Restart reminder across real restarts of the built se
   };
   /** What the run answered after `question`, read where the app reads the conversation. */
   const replyAfter = async (session: Session, runId: string, question: string): Promise<string> => {
-    const conversation = JSON.stringify((await session.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []);
+    const conversation = JSON.stringify(historyEntriesOfFrames((await session.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []);
     return conversation.slice(conversation.lastIndexOf(question) + question.length);
   };
   /** Starts the run's background command, restarts the node gracefully, and sends the next input. */

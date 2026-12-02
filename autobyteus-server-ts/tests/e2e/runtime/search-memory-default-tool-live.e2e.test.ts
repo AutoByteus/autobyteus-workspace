@@ -17,6 +17,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 import { restoreStoppedAgentRun } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 /**
  * `search_memory` is given to every agent run (autobyteus-496: REQ-001..003, AC-001, AC-003, AC-004), through the real
  * Studio server (GraphQL definitions and runs, the agent WebSocket, the run's Agent Tools MCP endpoint), on a test-owned
@@ -112,7 +113,7 @@ suite(`search_memory given to every agent run, on ${runtime || "<runtime>"} (rea
     return body.data;
   };
   const conversation = async (runId: string): Promise<Entry[]> =>
-    ((await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []) as Entry[];
+    (historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []) as Entry[];
   const until = async (check: () => boolean | Promise<boolean>, label: string, ms = STEP_TIMEOUT_MS) => {
     const deadline = Date.now() + ms;
     while (!(await check())) {

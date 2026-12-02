@@ -70,6 +70,7 @@ import { randomUUID } from 'node:crypto';
 import { attachToBrowserContext, ownerSocketUrl, pairNodes } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const PHONE_HOST = '192.168.77.40';
 const MODEL = 'gemini-3.8-flash-low';
 const PEER = 'zeta-node';
@@ -186,7 +187,7 @@ export const runFileOpenCases = async (probe) => {
         await sleep(600);
         socket.close();
       };
-      const conversationOf = async (node, runId) => JSON.stringify((await node.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+      const conversationOf = async (node, runId) => JSON.stringify(historyEntriesOfFrames((await node.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
       const linkMessage = async (marker, links) => {
         await sendOver(epsilon, run, `ECHO_INPUT ${marker} ${links.map(([name, target]) => `[${name}](${target})`).join(' ')}`);
         await waitFor(`the echo of ${marker}`, async () => { const text = await conversationOf(epsilon, run); return text.includes('ECHO:') && text.includes(marker); }, 60_000);
@@ -727,7 +728,7 @@ export const runFileOpenCases = async (probe) => {
         const lead = tree.root_team.members.find((m) => m.address === '/lead').agent_run_id;
         const clip = path.join(workspace, 'media', 'ref-572.mp4');
         const size = await makeMedia('big', clip);
-        const leadProjection = async () => JSON.stringify((await epsilon.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}', { id: team.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []);
+        const leadProjection = async () => JSON.stringify(historyEntriesOfFrames((await epsilon.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}', { id: team.teamRunId, a: lead })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
         const socket = new WebSocket(ownerSocketUrl(`${epsilon.baseUrl.replace(/^http/, 'ws')}/ws/agent-team/${team.teamRunId}`));
         await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
         await sleep(1_000);

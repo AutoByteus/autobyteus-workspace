@@ -41,6 +41,7 @@ import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { ownerSocketUrl } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const require = createRequire(import.meta.url);
 const NodeWebSocket = require('ws');
 const PHONE_HOST = '192.168.77.20';
@@ -159,8 +160,8 @@ export const runLiveReconnectCases = async (probe) => {
         command_id: randomUUID(), message_id: randomUUID(), dedupe_key: randomUUID(), content, context_file_paths: [], image_urls: [] } })),
     };
     /** The Org member's reply as stored on the node (the Org stream's client side needs its own handshake; the projection does not). */
-    const orgStoredReply = async id => JSON.stringify((await gamma.gql('query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}',
-      { id: orgRun, a: orgPlanner, m: '/planner' }).catch(() => ({}))).getAgentOrgMemberRunProjection?.conversation ?? []).includes(`REPLY:${id}`);
+    const orgStoredReply = async id => JSON.stringify(historyEntriesOfFrames((await gamma.gql('query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}',
+      { id: orgRun, a: orgPlanner, m: '/planner' }).catch(() => ({}))).getAgentOrgMemberRunProjection?.conversation ?? []) ?? []).includes(`REPLY:${id}`);
     const markerNo = { team: 0, agent: 0, org: 0 };
     const letter = { team: 'T', agent: 'A', org: 'O' };
     /** Sends a marker to one run; returns its id. */
@@ -176,9 +177,9 @@ export const runLiveReconnectCases = async (probe) => {
     };
     for (const kind of ['team', 'agent', 'org']) sendTo[kind](`Start ${kind}.`);
     await waitFor('the warm-up replies stored on the node', async () => {
-      const agentText = JSON.stringify((await gamma.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: agentRun })).getRunProjection?.conversation ?? []);
-      const leadText = JSON.stringify((await gamma.gql('query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}',
-        { id: team.teamRunId, a: leadRun })).getTeamMemberRunProjection?.conversation ?? []);
+      const agentText = JSON.stringify(historyEntriesOfFrames((await gamma.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: agentRun })).getRunProjection?.conversation ?? []) ?? []);
+      const leadText = JSON.stringify(historyEntriesOfFrames((await gamma.gql('query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}',
+        { id: team.teamRunId, a: leadRun })).getTeamMemberRunProjection?.conversation ?? []) ?? []);
       return agentText.includes('REPLY:Start agent.') && leadText.includes('REPLY:Start team.') && await orgStoredReply('Start org.');
     }, 60_000);
     await sleep(1_000);

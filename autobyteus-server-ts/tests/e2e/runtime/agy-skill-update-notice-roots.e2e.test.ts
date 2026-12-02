@@ -17,6 +17,7 @@ import { headReadRepository, headReadResponse } from "../helpers/github-head-rea
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // Skill update notices across run roots at the real server/wire boundary (Studio HTTP/GraphQL/WebSocket, scoped MCP
 // agent tools, run supervisor, idle shutdown, skill catalog and GitHub skill sources). Only the AGY CLI is scripted
 // (tests/fixtures/agy-failure-cli.mjs, case linked_skills): `CALL_TOOL:{...}` calls a real agent tool;
@@ -214,7 +215,7 @@ suite("Skill update notices across run roots (real HTTP/WS/scoped MCP, idle shut
     active.push({ kind: "agent", id: runId });
     const input = await connect("agent", runId, (frames) => frames.some((f) => f.type === "CONNECTED"));
     const view = await connect("agent-collaboration", runId, (frames) => frames.some((f) => f.type === "ROOT_EXECUTION_VIEW_SNAPSHOT"));
-    const conversation = async () => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
     const call = async (content: string) => {
       const before = markerTexts(await conversation(), "CALLED:").length;
       sendE2eSendMessageCommand(input.socket, { agent_run_id: runId, content });
@@ -263,8 +264,8 @@ suite("Skill update notices across run roots (real HTTP/WS/scoped MCP, idle shut
     const member = (address: string) => flattenE2eConfiguredAgentExecutions(teamTree).find((entry: any) => entry.memberAddress === address)!.agentRunId as string;
     const teamMembers = { user: member("/user"), plain: member("/plain") };
     const teamEcho = async (agentRunId: string, content: string) => {
-      const conversation = async () => (await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-        { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation;
+      const conversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+        { id: team.teamRunId, a: agentRunId })).getTeamMemberRunProjection?.conversation ?? []);
       const before = echoes(await conversation()).length;
       sendE2eSendMessageCommand(teamView.socket, { agent_run_id: agentRunId, content });
       let all: string[] = [];
@@ -280,8 +281,8 @@ suite("Skill update notices across run roots (real HTTP/WS/scoped MCP, idle shut
     const orgTree = (await graphql(`query($id:String!){getAgentOrgRunConfig(orgRunId:$id){executionTree}}`, { id: org.agentOrgRunId })).getAgentOrgRunConfig.executionTree;
     const orgMember = orgTree.rootOrg.members.find((entry: any) => entry.address === "/user").agentRunId as string;
     const orgEcho = async (content: string) => {
-      const conversation = async () => (await graphql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-        { id: org.agentOrgRunId, a: orgMember, m: "/user" })).getAgentOrgMemberRunProjection?.conversation;
+      const conversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+        { id: org.agentOrgRunId, a: orgMember, m: "/user" })).getAgentOrgMemberRunProjection?.conversation ?? []);
       const before = echoes(await conversation()).length;
       orgView.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: org.agentOrgRunId,
         target_agent_run_id: orgMember, command_id: randomUUID(), message_id: randomUUID(), dedupe_key: randomUUID(), content, context_file_paths: [], image_urls: [] } }));
@@ -381,7 +382,7 @@ suite("Skill update notices across run roots (real HTTP/WS/scoped MCP, idle shut
     expect(created.success, created.message).toBe(true);
     active.push({ kind: "agent", id: created.runId });
     const input = await connect("agent", created.runId, (frames) => frames.some((f) => f.type === "CONNECTED"));
-    const conversation = async () => (await graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: created.runId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: created.runId })).getRunProjection?.conversation ?? []);
     const echo = async (content: string) => {
       const before = echoes(await conversation()).length;
       sendE2eSendMessageCommand(input.socket, { agent_run_id: created.runId, content });

@@ -57,7 +57,7 @@ run("Scoped historical attachment recovery through actual startup entrypoints", 
   }
   async function unavailable(id: string) {
     expect((await fetch(f.origin + locator(id))).status).toBe(404);
-    await expect(f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$agent){conversation}}`, { id, agent: `${id}-agent` })).rejects.toThrow();
+    await expect(f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $agent, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id, agent: `${id}-agent` })).rejects.toThrow();
     // The user's message to its member on its view does not restore it (autobyteus-461 CR-461-008: the product's only restore).
     await expect(restoreByMemberMessage({ url: f.origin, gql: (query, variables) => f.gql(query, variables), kind: "team", runId: id, memberRunId: `${id}-agent`, timeoutMs: 15_000 })).rejects.toThrow();
     expect((await f.gql(`query($id:String!){getTeamRunResumeConfig(teamRunId:$id){isActive}}`, { id }).catch(() => null))?.getTeamRunResumeConfig?.isActive ?? false).toBe(false);
@@ -65,7 +65,7 @@ run("Scoped historical attachment recovery through actual startup entrypoints", 
 
   async function readableHistory(id: string) {
     expect(await (await fetch(f.origin + locator(id))).text()).toBe(`${id} original bytes`);
-    const projection = await f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$agent){conversation}}`, { id, agent: `${id}-agent` });
+    const projection = await f.gql(`query($id:String!,$agent:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $agent, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`, { id, agent: `${id}-agent` });
     expect(JSON.stringify(projection)).toContain("Retained history");
     expect((await fetch(f.origin + locator("incomplete"))).status).toBe(404);
     expect((await fetch(f.origin + "/rest/team-runs/incomplete/members/worker/context-files/ctx_file__notes.txt")).status).toBe(404);

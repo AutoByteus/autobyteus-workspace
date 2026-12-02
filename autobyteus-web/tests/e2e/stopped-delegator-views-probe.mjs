@@ -331,7 +331,7 @@ const childWhileStopped = async (s, page, out) => {
   await send(page, `Status of the notes? Marker STOPPED-${root.kind}`);
   await until('worker reply live', async () => { const t = await centerText(page); return t.includes(`STOPPED-${root.kind}`) && okCount(t) > before; }, 60000)
     .catch(async (error) => {
-      const workerConv = JSON.stringify(await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: s.worker }).catch((e) => ({ error: String(e) })));
+      const workerConv = JSON.stringify(await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: s.worker }).catch((e) => ({ error: String(e) })));
       error.details = { sentMessages: s.sentMessages?.slice(-3) ?? null, markerInWorkerRun: workerConv.includes(`STOPPED-${root.kind}`),
         pageErrors: s.errors?.slice(-10) ?? null, sockets: s.viewSockets?.map((w) => ({ url: w.url.replace(/^.*\/ws\//, '/ws/'), closed: w.closedAt !== null, frames: w.frames })) ?? null,
         rootActive: await isActive(root), center: (await centerText(page)).slice(-600) };
@@ -359,7 +359,7 @@ const childWhileStopped = async (s, page, out) => {
   } else out.workerTeamTab = 'no Team tab for the selected worker';
   if (await isActive(root)) {
     // Which run received the marker (the worker's own run and the root's agent that should stay stopped).
-    const workerConv = JSON.stringify((await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: s.worker }).catch((e) => ({ error: String(e) }))));
+    const workerConv = JSON.stringify((await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: s.worker }).catch((e) => ({ error: String(e) }))));
     out.markerInWorkerRun = workerConv.includes(`STOPPED-${root.kind}`);
   }
   assert(!(await isActive(root)), `${root.kind}: the stopped root was started by a message to its worker`, out);
@@ -375,7 +375,7 @@ const childWhileStopped = async (s, page, out) => {
   out.helperRunId = helperId;
   if (!helperId) {
     // The worker's delegation must happen: a missing helper fails the case with what the worker received.
-    const workerConv = (await gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: s.worker }).catch((e) => ({ error: String(e) })));
+    const workerConv = (await gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: s.worker }).catch((e) => ({ error: String(e) })));
     out.workerConversationTail = JSON.stringify(workerConv).slice(-1500);
     out.sentMessages = s.sentMessages?.slice(-3) ?? null;
     await shot(page, `sdv-${root.kind}-helper-not-delegated`);

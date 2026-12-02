@@ -14,6 +14,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
 
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // The upgrade of real data (autobyteus-677 REQ-004, AC-004; API/E2E). A RELEASED build writes the runs: two paired nodes,
 // each `dist/app.js` of the released build as a child process on its own data root, the model scripted (a test-owned LM
 // Studio stand-in, as message-sender-built-server.e2e.test.ts). On "beta" (the upgraded node):
@@ -42,7 +43,8 @@ import { pairNodes } from "../helpers/pair-nodes.js";
 
 // Real paths: a build's app.js starts only when its `import.meta.url` equals `process.argv[1]` (on macOS `/tmp` is
 // `/private/tmp`), so the path given to node must be the file's real path.
-const realOrEmpty = (file: string) => { try { return realpathSync(file); } catch { return ""; } };
+// An empty path is no build: `realpathSync("")` is the working directory, which would open the gate with no released build.
+const realOrEmpty = (file: string) => { if (!file) return ""; try { return realpathSync(file); } catch { return ""; } };
 const BASE_APP = realOrEmpty(process.env.MESSAGE_SENDER_UPGRADE_BASE_APP?.trim() || "");
 const THIS_APP = realOrEmpty(path.resolve("dist/app.js"));
 const ENABLED = Boolean(BASE_APP) && Boolean(THIS_APP);
@@ -249,10 +251,10 @@ describe.runIf(ENABLED)("an upgrade of runs a released build stored (autobyteus-
     await until(() => stream.frames.slice(mark).some((frame) => frame.type === "TURN_COMPLETED" || frame.type === "ERROR"), `turn: ${content.slice(0, 50)}`, 120_000);
   };
   const conversation = async (node: Node, runId: string) =>
-    (await node.gql<{ getRunProjection: { conversation: Json[] } }>("query($runId: String!) { getRunProjection(runId: $runId) { conversation } }", { runId })).getRunProjection.conversation;
+    historyEntriesOfFrames((await node.gql<{ getRunProjection: { conversation: HistoryFrame[] } }>("query($runId: String!) { getRunProjection: agentRunHistoryPage(agentRunId: $runId) { conversation: frames } }", { runId })).getRunProjection.conversation ?? []);
   const memberConversation = async (node: Node, teamRunId: string, agentRunId: string) =>
-    (await node.gql<{ getTeamMemberRunProjection: { conversation: Json[] } }>("query($t: String!, $a: String!) { getTeamMemberRunProjection(teamRunId: $t, agentRunId: $a) { conversation } }",
-      { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection.conversation;
+    historyEntriesOfFrames((await node.gql<{ getTeamMemberRunProjection: { conversation: HistoryFrame[] } }>("query($t: String!, $a: String!) { getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: \"agent_team\", runId: $t }) { conversation: frames } }",
+      { t: teamRunId, a: agentRunId })).getTeamMemberRunProjection.conversation ?? []);
   /** The trace file holding `marker`, apart from the delegator's own. */
   const delegatedTrace = async (node: Node, marker: string, exclude: string) => {
     await until(() => traceFilesHolding(node.memory, marker).some((file) => !file.includes(exclude)), `the run holding ${marker}`, 120_000);
@@ -403,7 +405,7 @@ describe.runIf(ENABLED)("an upgrade of runs a released build stored (autobyteus-
     }
     const alphaAfter = snapshot(path.join(alphaCopy, "memory"));
     const alphaChanged = [...alphaBefore].filter(([relative, bytes]) => !alphaAfter.get(relative)?.equals(bytes)).map(([relative]) => relative);
-    const readBack = {
+    const readBack: Record<string, Json[]> = {
       agent: await conversation(beta, path.basename(path.dirname(ids.agentTrace))),
       teamCoordinator: await memberConversation(beta, path.basename(path.dirname(path.dirname(ids.teamTrace))), path.basename(path.dirname(ids.teamTrace))),
       orgTaskAgent: await conversation(beta, path.basename(path.dirname(ids.orgTrace))).catch((error: Error) => [{ error: error.message }]),

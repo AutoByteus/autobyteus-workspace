@@ -34,6 +34,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { historyEntriesOfFrames } from './history-entries.mjs'
 
 const MIGRATION_ID = '20261020_remove_skill_improvement_data'
 /** autobyteus-491: removes the retired built-in Skill Self-Evolver (and Memory Compactor) on the same start. */
@@ -106,7 +107,8 @@ export function registerSkillImprovementRemovalCases(h) {
     }
     return grep(path.join(dataRoot, 'memory'), 5)
   }, 60000, 1000)
-  const runProjection = async (runId) => JSON.stringify((await gql('query($r:String!){getRunProjection(runId:$r){runId conversation}}', { r: runId })).getRunProjection)
+  // autobyteus-688 DEC-014: the run's stored rows (its history read).
+  const runProjection = async (runId) => JSON.stringify({ runId, conversation: historyEntriesOfFrames((await gql('query($r:String!){agentRunHistoryPage(agentRunId:$r){frames}}', { r: runId })).agentRunHistoryPage.frames) })
   const migrationRecord = async () => (await gql('{getAppDataMigrations{migrationId status attempts summary errorMessage}}'))
     .getAppDataMigrations.find((m) => m.migrationId === MIGRATION_ID)
   /** Text a user sees in the main area, plus any test hook that still names the removed feature. */

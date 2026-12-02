@@ -26,6 +26,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { prepareOutputDir, probeOutputDir } from './fixtures/probe-output-dir.mjs';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -115,7 +116,7 @@ const recordRun = async (agentDefinitionId, content) => {
   const messageId = `probe-${randomUUID()}`;
   socket.send(JSON.stringify({ type: 'SEND_MESSAGE', payload: { agent_run_id: created.runId, content, message_id: messageId, dedupe_key: `agent_run_input:e2e:${messageId}`, context_file_paths: [], image_urls: [] } }));
   await waitFor('the agent replied', async () => {
-    const conversation = (await gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: created.runId })).getRunProjection?.conversation;
+    const conversation = historyEntriesOfFrames((await gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: created.runId })).getRunProjection?.conversation ?? []);
     return JSON.stringify(conversation ?? []).includes('"role":"assistant"');
   }, 60000);
   socket.close();

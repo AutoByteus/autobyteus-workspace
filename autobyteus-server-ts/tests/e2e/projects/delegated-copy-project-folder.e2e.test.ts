@@ -16,6 +16,7 @@ import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-cre
 import { delegatedRunsTree } from "../helpers/run-tree-delegated.js";
 import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 // delegated-copy-project-workspace (autobyteus-97): a new local copy runs in its Task's Project's first linked folder.
 // Real Studio HTTP/WebSocket/GraphQL server, scoped MCP agent tools, Project/Task services, AGY backend. The external AGY CLI
 // is scripted (tests/fixtures/agy-failure-cli.mjs, `linked_skills`): `CALL_TOOL:{...}` makes an agent call the real tool; a
@@ -282,7 +283,7 @@ suite("Copies keep their folders across a real process restart (built server, sc
   };
   /** One scripted tool call, as a user message to the manager; returns the tool's result. */
   const managerCalls = async (server: Server, runId: string, content: string): Promise<Rec> => {
-    const conversation = async () => (await server.graphql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation;
+    const conversation = async () => historyEntriesOfFrames((await server.graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []);
     const before = calledResults(await conversation()).length;
     const socket = new WebSocket(`ws://${new URL(server.url).host}/ws/agent/${runId}`);
     sockets.push(socket);

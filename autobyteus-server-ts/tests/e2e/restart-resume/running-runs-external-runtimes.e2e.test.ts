@@ -46,6 +46,7 @@ import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.
 import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
 import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 
+import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
 type Json = Record<string, any>;
 type Wire = { type: string; payload: Json };
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -137,7 +138,7 @@ const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<R
   };
   const isActive = async (runId: string) =>
     (await gql(`query($id:String!){getAgentRunResumeConfig(runId:$id){isActive}}`, { id: runId })).getAgentRunResumeConfig.isActive === true;
-  const conversation = async (runId: string) => JSON.stringify((await gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? null);
+  const conversation = async (runId: string) => JSON.stringify(historyEntriesOfFrames((await gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? null);
   const metadataOf = async (runId: string): Promise<Json> => JSON.parse(await fs.readFile(path.join(runtimeRoot, "memory", "agents", runId, "run_metadata.json"), "utf8")) as Json;
   const runningRecord = async (): Promise<Json | null> => JSON.parse(await fs.readFile(path.join(runtimeRoot, "restart-resume", "running-runs.json"), "utf8").catch(() => "null")) as Json | null;
   const keep = async (name: string, value: unknown) => {

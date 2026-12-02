@@ -36,6 +36,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, ownerHeaders, ownerSocketUrl, pairNodes, probeNodeEnvironment } from './fixtures/probe-node-access.mjs';
 
+import { historyEntriesOfFrames } from './history-entries.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core');
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -128,7 +129,7 @@ try {
     assert(r.success, r.message);
     return r.runId;
   };
-  const conversation = async (node, runId) => JSON.stringify((await node.gql('query($id:String!){getRunProjection(runId:$id){conversation}}', { id: runId })).getRunProjection?.conversation ?? []);
+  const conversation = async (node, runId) => JSON.stringify(historyEntriesOfFrames((await node.gql('query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: runId })).getRunProjection?.conversation ?? []) ?? []);
   /** The owner's message to a run (a second window's socket); waits until the run's answer count grows. */
   const say = async (node, runId, content, marker = 'CALLED') => {
     const count = async () => (await conversation(node, runId)).split(marker).length;

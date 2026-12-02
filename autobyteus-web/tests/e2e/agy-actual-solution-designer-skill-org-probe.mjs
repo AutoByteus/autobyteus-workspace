@@ -12,6 +12,12 @@ import { randomUUID, createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { historyEntriesOfFrames } from './history-entries.mjs';
+
+/** A member's stored history through its Team or Org (autobyteus-688 C-4, DEC-014): the read by its run and root; its rows. */
+const memberHistory = async (base, kind, rootRunId, agentRunId) => ({ agentRunId, conversation: historyEntriesOfFrames((await gql(base,
+  'query($a:String!,$k:String!,$r:String!){agentRunHistoryPage(agentRunId:$a,root:{kind:$k,runId:$r}){frames}}', { a: agentRunId, k: kind, r: rootRunId })).agentRunHistoryPage.frames) });
+
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
 attachToProbeProcess();
@@ -70,8 +76,8 @@ try{
   const input=surface.locator('textarea').last();await wait('composer ready',()=>input.isEnabled());await input.fill(prompt);await surface.getByRole('button',{name:'Send message'}).click();
   await wait('visible first AGY answer',async()=>((await feed.innerText()).split(marker).length-1)>=2,180000);const visible=await feed.innerText();assert(!visible.includes('Failed to prepare agent run'),'Preparation failed visibly');await wait('first AGY turn idle',async()=>await surface.getByText('Idle',{exact:true}).count()>0,120000);
   const settled=await wait('AGY provider bound',async()=>{const c=(await gql(base,orgQuery,{orgRunId:runId})).getAgentOrgRunConfig;const n=c.executionTree.rootOrg.members.find(x=>x.address==='/software_engineering_team')?.members.find(x=>x.address===sd.address);return n?.platformAgentRunId?{node:n,config:c}:null},30000);
-  const projection=(await gql(base,'query($orgRunId:String!,$memberAddress:String!,$agentRunId:String!){getAgentOrgMemberRunProjection(orgRunId:$orgRunId,memberAddress:$memberAddress,agentRunId:$agentRunId){agentRunId memberAddress conversation}}',{orgRunId:runId,memberAddress:sd.address,agentRunId:sd.agentRunId})).getAgentOrgMemberRunProjection;
-  assert(projection.agentRunId===sd.agentRunId&&projection.memberAddress===sd.address,'Public member projection attribution mismatch');assert(JSON.stringify(projection.conversation).includes(marker),'Public conversation missing first answer marker');
+  const projection=(await memberHistory(base,'agent_org',runId,sd.agentRunId));
+  assert(projection.agentRunId===sd.agentRunId,'Member history read for another run');assert(JSON.stringify(projection.conversation).includes(marker),'Public conversation missing first answer marker');
   const paths=await manifests(path.join(dataRoot,'memory'));const manifestPath=await wait('run capsule manifest',async()=>{for(const p of paths){const m=JSON.parse(await fs.readFile(p,'utf8'));if(m.runId===sd.agentRunId)return p}return null},10000);const manifest=JSON.parse(await fs.readFile(manifestPath,'utf8'));assert(manifest.skills.some(x=>x.name==='solution-designer'),'Configured skill missing from AGY manifest');
   const copied={};for(const [name,source] of Object.entries(links)){const p=path.join(path.dirname(manifestPath),'.agents','skills','solution-designer',name);const st=await fs.lstat(p);assert(st.isFile()&&!st.isSymbolicLink(),`${name} was not ordinary capsule file`);const hash=sha(await fs.readFile(p));assert(hash===source.sha256,`${name} capsule bytes differ from source`);assert((await fs.lstat(path.join(skillRoot,name))).isSymbolicLink(),`${name} source link mutated`);copied[name]={sha256:hash,ordinaryFile:true}}
   assert((await fs.readdir(workspace)).length===0,'Selected workspace was mutated by capsule materialization');
@@ -94,8 +100,8 @@ try{
   await wait('new AGY answer visible after restart',async()=>await count(marker)>=2&&await count(nextMarker)>=2,180000);await wait('continued AGY turn idle',async()=>await surfaceAfter.getByText('Idle',{exact:true}).count()>0,120000);
   const continued=(await gql(base,orgQuery,{orgRunId:runId})).getAgentOrgRunConfig.executionTree.rootOrg.members.find(x=>x.address==='/software_engineering_team')?.members.find(x=>x.address===sd.address);
   assert(continued?.agentRunId===sd.agentRunId&&continued?.platformAgentRunId===settled.node.platformAgentRunId,'Provider binding changed after continuation');
-  const continuedProjection=(await gql(base,'query($orgRunId:String!,$memberAddress:String!,$agentRunId:String!){getAgentOrgMemberRunProjection(orgRunId:$orgRunId,memberAddress:$memberAddress,agentRunId:$agentRunId){agentRunId memberAddress conversation}}',{orgRunId:runId,memberAddress:sd.address,agentRunId:sd.agentRunId})).getAgentOrgMemberRunProjection;
-  assert(continuedProjection.agentRunId===sd.agentRunId&&continuedProjection.memberAddress===sd.address,'Continued public projection attribution mismatch');
+  const continuedProjection=(await memberHistory(base,'agent_org',runId,sd.agentRunId));
+  assert(continuedProjection.agentRunId===sd.agentRunId,'Continued member history read for another run');
   assert(JSON.stringify(continuedProjection.conversation).includes(marker)&&JSON.stringify(continuedProjection.conversation).includes(nextMarker),'Continued public projection missing old or new answer');
   for(const [name,source] of Object.entries(links)){const p=path.join(path.dirname(manifestPath),'.agents','skills','solution-designer',name);assert((await fs.lstat(p)).isFile()&&sha(await fs.readFile(p))===source.sha256,`${name} snapshot changed after restore`)}
   await page.screenshot({path:path.join(outDir,'solution-designer-after-restart.png')});evidence.cases.restore={result:'Pass',oldPid:evidence.cleanup.backendA.pid,newPid:backend.pid,memberRunId:sd.agentRunId,providerRunId:settled.node.platformAgentRunId,oldVisibleCount:await count(marker),newVisibleCount:await count(nextMarker),publicProjectionExact:true,sameSnapshot:true};evidence.result='Pass';

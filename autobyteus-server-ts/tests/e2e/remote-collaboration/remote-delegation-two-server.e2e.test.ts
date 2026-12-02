@@ -15,6 +15,7 @@ import { signPeerRequest } from "../../../src/remote-collaboration/channel/peer-
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
 import { LIST_RUNNING_AGENTS_TOOL_DESCRIPTION } from "../../../src/agent-tools/agent-discovery/list-running-agents-contract.js";
+import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 import { SEND_MESSAGE_TO_LLM_DESCRIPTION, SEND_MESSAGE_TO_NODE_DESCRIPTION, targetAgentNotRunningText }
   from "../../../src/agent-collaboration/domain/agent-team-collaboration-llm-contract.js";
 
@@ -161,7 +162,7 @@ const MODEL = "gemini-3.8-flash-low";
 const LABEL = { alpha: "alpha-node", beta: "beta-node" } as const;
 const PATHS = { runs: "/rest/remote/delegated-runs", messages: "/rest/remote/messages", status: "/rest/remote-access/status",
   availability: "/rest/remote/availability", availableAgents: "/rest/remote/available-agents",
-  runSummaries: "/rest/remote/run-summaries", agentProjection: "/rest/remote/agent-projection", ownerCommands: "/rest/remote/owner-commands",
+  runSummaries: "/rest/remote/run-summaries", ownerCommands: "/rest/remote/owner-commands",
   runObservations: "/rest/remote/run-observations", agentStreamSnapshot: "/rest/remote/agent-stream-snapshot",
   // autobyteus-492: a message to a running agent by its run ID only, and the running runs a person started.
   runMessages: "/rest/remote/run-messages", runningAgents: "/rest/remote/running-agents",
@@ -510,7 +511,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   type Actor = { node: NodeServer; label: string; runId: string; conversation(): Promise<unknown>; send(content: string): Promise<void> };
   const standaloneActor = (node: NodeServer, runId: string, label: string): Actor => ({
     node, label, runId,
-    conversation: async () => (await node.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation,
+    conversation: async () => historyEntriesOfFrames((await node.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []),
     send: async (content) => {
       const channel = await connect(node, "agent", runId, (frames) => frames.some((frame) => frame.type === "CONNECTED"));
       channel.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: runId, content } }));
@@ -518,8 +519,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   });
   const teamActor = (node: NodeServer, teamRunId: string, runId: string, label: string): Actor => ({
     node, label, runId,
-    conversation: async () => (await node.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-      { id: teamRunId, a: runId })).getTeamMemberRunProjection?.conversation,
+    conversation: async () => historyEntriesOfFrames((await node.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+      { id: teamRunId, a: runId })).getTeamMemberRunProjection?.conversation ?? []),
     send: async (content) => {
       const view = await connect(node, "agent-team", teamRunId, (frames) => frames.some((frame) => frame.type === "TEAM_EXECUTION_VIEW_SNAPSHOT"));
       view.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: runId, content } }));
@@ -527,8 +528,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   });
   const orgActor = (node: NodeServer, orgRunId: string, address: string, runId: string, label: string): Actor => ({
     node, label, runId,
-    conversation: async () => (await node.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-      { id: orgRunId, a: runId, m: address })).getAgentOrgMemberRunProjection?.conversation,
+    conversation: async () => historyEntriesOfFrames((await node.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+      { id: orgRunId, a: runId, m: address })).getAgentOrgMemberRunProjection?.conversation ?? []),
     send: async (content) => {
       const view = await connect(node, "agent-org", orgRunId, (frames) => frames.some((frame) => frame.type === "ROOT_EXECUTION_VIEW_SNAPSHOT"));
       view.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: runId,
@@ -631,14 +632,14 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     socket.on("message", (raw: unknown) => frames.push({ ...JSON.parse(String(raw)), at: Date.now() }));
     await new Promise<void>((resolve, reject) => { socket.once("open", () => resolve()); socket.once("error", reject); });
     await until(() => frames.some((frame) => frame.type === "AGENT_STREAM_SNAPSHOT"), `${agentRunId}'s snapshot on /ws/peer-run`, 30_000);
-    const deltasOf = (frame: Rec): string[] => frame.type === "SEGMENT_CONTENT" ? [String(frame.payload?.delta ?? "")]
-      : frame.type === "SEGMENT_CONTENT_BATCH" ? (frame.payload?.items as Rec[] ?? []).map((item) => String(item.delta ?? "")) : [];
-    /** What the session shows now: its latest snapshot's stored entries and turn frames, then every frame after it. */
+    /** What the session shows now: its latest snapshot's rows (autobyteus-688 C-1: the snapshot is frames), then every frame after it. */
     const shown = () => {
       const at = frames.map((frame) => frame.type).lastIndexOf("AGENT_STREAM_SNAPSHOT");
       const snapshot = frames[at]!.payload;
-      const stored = (snapshot.stored.conversation as Rec[]).map((entry) => String(entry.content ?? "")).join("\n");
-      return `${stored}\n${[...(snapshot.turn_frames as Rec[]), ...frames.slice(at + 1)].flatMap(deltasOf).join("")}`;
+      // Its frames and every frame after it, folded as one sequence (stored and live frames have one shape, C-2).
+      const live = frames.slice(at + 1).flatMap((frame) => frame.type === "SEGMENT_CONTENT_BATCH"
+        ? ((frame.payload?.items ?? []) as Rec[]).map((item) => ({ type: "SEGMENT_CONTENT", payload: item })) : [frame]);
+      return historyEntriesOfFrames([...((snapshot.frames ?? []) as HistoryFrame[]), ...(live as HistoryFrame[])]).map((entry) => String(entry.content ?? "")).join("\n");
     };
     const count = (marker: string) => shown().split(marker).length - 1;
     /** Whether a frame after `since` (a live frame, not a snapshot) carries `marker`. */
@@ -656,7 +657,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   const storedThroughAlpha = async (runId: string): Promise<string> => {
     const session = await peerRun("agent", runId, runId);
     try {
-      return JSON.stringify((session.frames.find((frame) => frame.type === "AGENT_STREAM_SNAPSHOT")!.payload as Rec).stored?.conversation ?? null);
+      return JSON.stringify(historyEntriesOfFrames(((session.frames.find((frame) => frame.type === "AGENT_STREAM_SNAPSHOT")!.payload as Rec).frames ?? []) as HistoryFrame[]));
     } finally {
       session.socket.close();
     }
@@ -681,7 +682,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     return ack!;
   };
   /** 278: beta's own stored conversation of one of its runs (its window's read). */
-  const betaConversation = async (runId: string) => JSON.stringify((await beta.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: runId })).getRunProjection?.conversation ?? []);
+  const betaConversation = async (runId: string) => JSON.stringify(historyEntriesOfFrames((await beta.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: runId })).getRunProjection?.conversation ?? []) ?? []);
   /** 278: a forged request to beta's peer routes as another registered node would send it. */
   const asPeerTo = (node: NodeServer, route: string, body: Rec) => node.post(route, body);
   /** 267: the window's query for one peer's offer (GraphQL on this node's own server), as the Nodes page sends it. */
@@ -1456,7 +1457,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const workerRunId = assigned.target_agent_run_id as string;
     const worker: Actor = { node: alpha, label: "alpha task agent", runId: workerRunId,
       // The worker is a run of its own (autobyteus-461 rule 2): read by its own run ID.
-      conversation: async () => (await alpha.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: workerRunId })).getRunProjection?.conversation,
+      conversation: async () => historyEntriesOfFrames((await alpha.gql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: workerRunId })).getRunProjection?.conversation ?? []),
       send: async () => { throw new Error("not used"); } };
     // The worker's Task work makes it delegate to beta. Its delegate_task result returns only after the work packet was
     // accepted (RemoteTaskActivation.acceptSeed), so the remote run is taken from that result: a run that beta has only
@@ -2991,16 +2992,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     await until(() => coordinator.liveSince(beforeLive, "RC33-LIVE-ANSWER"), "a peer Team member's live output on alpha's /ws/peer-run", 30_000);
     const liveSeen = coordinator.liveSince(beforeLive, "RC33-LIVE-ANSWER");
     // A member's stored conversation through alpha.
-    const checkerProjection = JSON.stringify((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-      { id: ids.team.teamRunId, a: ids.studio.checker })).getTeamMemberRunProjection?.conversation ?? null);
+    const checkerProjection = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+      { id: ids.team.teamRunId, a: ids.studio.checker })).getTeamMemberRunProjection?.conversation ?? []) ?? null);
     expect(checkerProjection, "the remote member's conversation, read through alpha").toContain("TO-CHECKER-1");
     // The owner messages the checker (a member) from the window: its row opened by its own identity.
     const checkerRow = await peerRun("agent_team", ids.studio.teamRunId, ids.studio.checker);
     expect(await checkerRow.send("Owner of alpha here. Marker OWNER-TO-CHECKER."), "the member message's ack").toMatchObject({ accepted: true });
     const atChecker = await receives(teamActor(beta, ids.studio.teamRunId, ids.studio.checker, "beta studio checker"), "OWNER-TO-CHECKER");
     // The remote Agent's projection through the Team delegator.
-    const agentProjection = JSON.stringify((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-      { id: ids.team.teamRunId, a: ids.team.r2 })).getTeamMemberRunProjection?.conversation ?? null);
+    const agentProjection = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+      { id: ids.team.teamRunId, a: ids.team.r2 })).getTeamMemberRunProjection?.conversation ?? []) ?? null);
     expect(agentProjection).toContain("TEAM-PACKET");
     for (const socket of [studioStatus.socket, r2Status.socket, coordinator.socket, checkerRow.socket]) socket.close();
     record("RC-33", { agentRow, teamRow, memberRows, liveSeen, atChecker: atChecker.slice(0, 300) });
@@ -3014,8 +3015,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       peer: { nodeId: beta.nodeId, nodeName: LABEL.beta, reachable: true, title: expect.stringContaining("ORG-PACKET") } });
     expect((tree.rows.find((parent) => parent.key === row.parentKey)?.openTarget as Rec | undefined)?.agentRunId, "under the Org's lead").toBe(ids.org.lead);
     expect(r5Status.agents().map((agent) => agent.agentRunId), "its statuses by its run ID").toEqual([ids.org.r5]);
-    const projection = JSON.stringify((await alpha.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-      { id: ids.org.orgRunId, a: ids.org.r5, m: row.address })).getAgentOrgMemberRunProjection?.conversation ?? null);
+    const projection = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+      { id: ids.org.orgRunId, a: ids.org.r5, m: row.address })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? null);
     expect(projection).toContain("ORG-PACKET");
     // The owner's message from the Org view (base's command shape, kept: the server finds the run's handle), and its answer
     // live on the row opened by its own identity (G-D1).
@@ -3103,8 +3104,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     teamView.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: a2,
       content: "Owner of alpha here. Marker A16-OWNER-TEAMVIEW." } }));
     await receives(composeOnBeta(a2), "A16-OWNER-TEAMVIEW");
-    const teamStored = JSON.stringify((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-      { id: teamRunId, a: a2 })).getTeamMemberRunProjection?.conversation ?? null);
+    const teamStored = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
+      { id: teamRunId, a: a2 })).getTeamMemberRunProjection?.conversation ?? []) ?? null);
     expect(teamStored).toContain("A16-OWNER-TEAMVIEW");
     expect((await alpha.gql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}`, { id: a2 })).terminateAgentRun).toMatchObject({ success: true });
     await until(async () => !(await processLive(a2)), "a2's CLI gone on beta", 20_000);
@@ -3130,8 +3131,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const orgSent = await ackOf(orgView, rootCommand(orgView, orgRoot, "SEND_MESSAGE", a3, ownerText("status? Marker A16-OWNER-ORG")));
     expect(orgSent, JSON.stringify(orgSent)).toMatchObject({ state: "accepted" });
     await receives(composeOnBeta(a3), "A16-OWNER-ORG");
-    const orgStored = JSON.stringify((await alpha.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-      { id: orgRunId, a: a3, m: "/publisher" })).getAgentOrgMemberRunProjection?.conversation ?? null);
+    const orgStored = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
+      { id: orgRunId, a: a3, m: "/publisher" })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? null);
     expect(orgStored).toContain("A16-OWNER-ORG");
     expect((await alpha.gql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}`, { id: a3 })).terminateAgentRun).toMatchObject({ success: true });
     await until(async () => !(await processLive(a3)), "a3's CLI gone on beta", 20_000);
@@ -3161,7 +3162,6 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       // gamma (registered on beta) asks about alpha's run.
       const fromGamma = {
         summaries: await asPeerTo(beta, PATHS.runSummaries, { ...envelopeOf(gamma), runs: [{ kind: "agent", runId: r9 }] }),
-        projection: await asPeerTo(beta, PATHS.agentProjection, { ...envelopeOf(gamma), targetRoot: root9, agentRunId: r9 }),
         command: await asPeerTo(beta, PATHS.ownerCommands, { ...envelopeOf(gamma), targetRoot: root9, agentRunId: r9, command: { kind: "interrupt" } }),
         // 461 SR-088: one agent's own stream snapshot.
         streamSnapshot: await asPeerTo(beta, PATHS.agentStreamSnapshot, { ...envelopeOf(gamma), targetRoot: root9, agentRunId: r9 }),
@@ -3184,17 +3184,15 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       // 461 SR-088: one agent's own numbered frames, on the observation route opened for the agent.
       const agentStreamFromGamma = await observationAnswer(gamma, root9, r9);
       expect(fromGamma.summaries.answer, JSON.stringify(fromGamma.summaries)).toMatchObject({ accepted: true, runs: [] });
-      for (const answer of [fromGamma.projection.answer, fromGamma.command.answer, fromGamma.streamSnapshot.answer, observationFromGamma.first as Rec, agentStreamFromGamma.first as Rec]) {
+      for (const answer of [fromGamma.command.answer, fromGamma.streamSnapshot.answer, observationFromGamma.first as Rec, agentStreamFromGamma.first as Rec]) {
         expect(answer, JSON.stringify(answer)).toMatchObject({ accepted: false, code: "REMOTE_TARGET_NOT_PERMITTED" });
       }
       // alpha asks about beta's own run (not started by alpha), and names an agent outside its own run.
       const betaRoot = { kind: "agent", runId: beltaLocal.runId };
       const fromAlpha = {
         summaries: await asPeerTo(beta, PATHS.runSummaries, { ...envelopeOf(alpha), runs: [{ kind: "agent", runId: r9 }, { kind: "agent", runId: beltaLocal.runId }] }),
-        projection: await asPeerTo(beta, PATHS.agentProjection, { ...envelopeOf(alpha), targetRoot: betaRoot, agentRunId: beltaLocal.runId }),
         command: await asPeerTo(beta, PATHS.ownerCommands, { ...envelopeOf(alpha), targetRoot: betaRoot, agentRunId: beltaLocal.runId,
           command: { kind: "post_message", content: "INTRUDER", messageId: randomUUID(), dedupeKey: randomUUID() } }),
-        unpairedProjection: await asPeerTo(beta, PATHS.agentProjection, { ...envelopeOf(alpha), targetRoot: root9, agentRunId: beltaLocal.runId }),
         unpairedCommand: await asPeerTo(beta, PATHS.ownerCommands, { ...envelopeOf(alpha), targetRoot: root9, agentRunId: beltaLocal.runId, command: { kind: "interrupt" } }),
         streamSnapshot: await asPeerTo(beta, PATHS.agentStreamSnapshot, { ...envelopeOf(alpha), targetRoot: betaRoot, agentRunId: beltaLocal.runId }),
         unpairedStreamSnapshot: await asPeerTo(beta, PATHS.agentStreamSnapshot, { ...envelopeOf(alpha), targetRoot: root9, agentRunId: beltaLocal.runId }),
@@ -3203,13 +3201,19 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       const agentStreamOfBetaRun = await observationAnswer(alpha, betaRoot, beltaLocal.runId);
       const unpairedAgentStream = await observationAnswer(alpha, root9, beltaLocal.runId);
       expect((fromAlpha.summaries.answer.runs as Rec[]).map((run) => run.runId), "only the run alpha started").toEqual([r9]);
-      for (const answer of [fromAlpha.projection.answer, fromAlpha.command.answer, fromAlpha.streamSnapshot.answer, observationOfBetaRun.first as Rec, agentStreamOfBetaRun.first as Rec]) {
+      for (const answer of [fromAlpha.command.answer, fromAlpha.streamSnapshot.answer, observationOfBetaRun.first as Rec, agentStreamOfBetaRun.first as Rec]) {
         expect(answer, JSON.stringify(answer)).toMatchObject({ accepted: false, code: "REMOTE_TARGET_NOT_PERMITTED" });
       }
-      for (const answer of [fromAlpha.unpairedProjection.answer, fromAlpha.unpairedCommand.answer, fromAlpha.unpairedStreamSnapshot.answer, unpairedAgentStream.first as Rec]) {
+      for (const answer of [fromAlpha.unpairedCommand.answer, fromAlpha.unpairedStreamSnapshot.answer, unpairedAgentStream.first as Rec]) {
         expect(answer, JSON.stringify(answer)).toMatchObject({ accepted: false });
       }
       expect(await betaConversation(beltaLocal.runId), "nothing reached beta's own run").not.toContain("INTRUDER");
+      // autobyteus-688 C-4 (DEC-014): the peer agent projection route is gone (a peer's run is read from its stream snapshot):
+      // beta serves nothing there, to a paired node or another.
+      for (const from of [alpha, gamma]) {
+        const removed = await asPeerTo(beta, "/rest/remote/agent-projection", { ...envelopeOf(from), targetRoot: root9, agentRunId: r9 });
+        expect(removed.status, JSON.stringify(removed.answer)).toBe(404);
+      }
       // 591 AC-005 (REQ-003): "closed" for alpha's run from gamma, and for beta's own run from alpha: refused; nothing is
       // recorded, stopped or dropped from beta's list.
       const runningBefore = await processLive(beltaLocal.runId);
@@ -3226,10 +3230,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       expect((await closedOnBeta()).filter((entry) => entry.runId === r9 || entry.runId === beltaLocal.runId), "nothing recorded").toEqual([]);
       expect(await processLive(beltaLocal.runId), "beta's own run keeps running").toBe(true);
       expect({ r9: await betaListed(r9), betaLocal: await betaListed(beltaLocal.runId) }, "beta's list unchanged").toEqual(listedBefore);
-      record("RC-35", { runStates: { fromGamma: runStates.fromGamma.answer, ofBetaRun: runStates.ofBetaRun.answer }, fromGamma: { summaries: fromGamma.summaries.answer, projection: fromGamma.projection.answer, command: fromGamma.command.answer, observation: observationFromGamma,
+      record("RC-35", { runStates: { fromGamma: runStates.fromGamma.answer, ofBetaRun: runStates.ofBetaRun.answer }, fromGamma: { summaries: fromGamma.summaries.answer, command: fromGamma.command.answer, observation: observationFromGamma,
         streamSnapshot: fromGamma.streamSnapshot.answer, agentStream: agentStreamFromGamma },
         fromAlphaAgentStreams: { snapshot: fromAlpha.streamSnapshot.answer, unpairedSnapshot: fromAlpha.unpairedStreamSnapshot.answer, observation: agentStreamOfBetaRun, unpaired: unpairedAgentStream },
-        fromAlpha: { summaries: fromAlpha.summaries.answer, projection: fromAlpha.projection.answer, command: fromAlpha.command.answer, unpairedProjection: fromAlpha.unpairedProjection.answer,
+        fromAlpha: { summaries: fromAlpha.summaries.answer, command: fromAlpha.command.answer,
           unpairedCommand: fromAlpha.unpairedCommand.answer, observation: observationOfBetaRun } });
     } finally {
       await beta.gql(`mutation($id:String!){removePeerNode(nodeId:$id)}`, { id: gamma.nodeId }).catch(() => undefined);
@@ -4506,7 +4510,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
 
   it("RC-20 AC-111/REQ-113/REQ-114, 437 NAS-20: every captured request between the nodes carries only its peer signature (never the secret, no other credential) and only the contract's fields", () => {
     const allowed = new Set([PATHS.runs, PATHS.messages, PATHS.status, PATHS.availability, PATHS.availableAgents,
-      PATHS.runSummaries, PATHS.agentProjection, PATHS.ownerCommands, PATHS.runObservations, PATHS.agentStreamSnapshot,
+      PATHS.runSummaries, PATHS.ownerCommands, PATHS.runObservations, PATHS.agentStreamSnapshot,
       PATHS.runMessages, PATHS.runningAgents, PATHS.receivedFilesStatus, PATHS.runStates, PATHS.peerRunMembers]);
     // autobyteus-587: a file piece's path carries its SHA-256 and its envelope in the (signed) query.
     const isPiece = (entry: Captured) => entry.method === "PUT" && /^\/rest\/remote\/received-files\/[0-9a-f]{64}\?/.test(entry.path);
@@ -4518,7 +4522,6 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       [PATHS.availableAgents]: ["fromNodeId", "toNodeId"],
       // 278: the run-tree requests.
       [PATHS.runSummaries]: ["fromNodeId", "runs", "toNodeId"],
-      [PATHS.agentProjection]: ["agentRunId", "fromNodeId", "targetRoot", "toNodeId"],
       [PATHS.ownerCommands]: ["agentRunId", "command", "fromNodeId", "targetRoot", "toNodeId"],
       // 461 G-D1 (SR-088): one agent's own snapshot, by its run and agent.
       [PATHS.agentStreamSnapshot]: ["agentRunId", "fromNodeId", "targetRoot", "toNodeId"],
@@ -4565,7 +4568,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       }
       const body = entry.body as Rec;
       expect(secretLike(JSON.stringify(body)), `secret-like text in request ${entry.seq}: ${JSON.stringify(body).slice(0, 300)}`).toBe(false);
-      const kind = [PATHS.runs, PATHS.availability, PATHS.availableAgents, PATHS.runSummaries, PATHS.agentProjection, PATHS.ownerCommands,
+      const kind = [PATHS.runs, PATHS.availability, PATHS.availableAgents, PATHS.runSummaries, PATHS.ownerCommands,
         PATHS.agentStreamSnapshot, PATHS.runMessages, PATHS.runningAgents, PATHS.receivedFilesStatus, PATHS.runStates, PATHS.peerRunMembers].includes(entry.path as never) ? entry.path
         : body.kind === "work_packet" ? "work_packet" : entry.via;
       // 261 REQ-403: an accepted discovery answer carries only the contract's fields.
