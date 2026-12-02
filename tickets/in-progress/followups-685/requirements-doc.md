@@ -146,6 +146,8 @@
 | REQ-E2-3 | Each `mobile-shell-probe.mjs` case starts from a known page state (the run list, or a reload), so a case passes in any selection and order. MSP-688-1 followed by MSP-124, MSP-685-2 and MSP-685-3 passes | 661 FU-15 |
 | REQ-E2-4 | `autobyteus-server-ts/docs/modules/private_network.md` says, in one paragraph, what the Private Network program opens, and why that meets "nothing exposed to the public internet". The facts are those of the Task comment (2026-12-02), checked against the program's code:<br>(a) one TCP listener, on 127.0.0.1 only;<br>(b) two UDP sockets on all interfaces (magicsock, WireGuard's transport), accepting only authenticated peer packets, sealed disco messages and replies to its own STUN requests;<br>(c) outbound HTTPS to Tailscale's control plane and DERP, with no listener; the node's API reachable only through the authenticated tunnel.<br>autobyteus-661's archived REQ-014 gains a dated clarification (not a silent edit): the rule applies to listening services, and WireGuard's UDP transport is inherent | 661 / 692 docs item |
 
+| REQ-E2-5 | `tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts` "AC-009 …" builds its synthetic later entries **relative to the newest released date** (computed from `RELEASED`), not hard-coded dates. Today it fails on `origin/personal` since v1.5.15-beta.7 released `20261201_peers_to_node_keys`. The rule it tests is unchanged (SR-015) | API/E2E, Round E validation |
+
 ## Acceptance Criteria: Round E2
 
 | AC | REQ | Expected | Verification |
@@ -154,4 +156,5 @@
 | AC-E2-2 | E2-2 | The file passes under `env -i` with a minimal PATH. With `lsof` unavailable, the check fails with the tool named | Run logs |
 | AC-E2-3 | E2-3 | The probe passes with the order-dependent selection that failed (`m4-05-phone.log`'s set) and with each case alone | Probe logs |
 | AC-E2-4 | E2-4 | The paragraph and the clarification are present; each fact cites its code or source | Diff; citations |
+| AC-E2-6 | E2-5 | The test passes on the merged branch; it would still pass after a further released entry (a spec case or a reasoned check); the order rule's assertions are unchanged | Run log; code |
 | AC-E2-5 | all | No product code. No project rule file. Runs follow the current load rule (no wait loops) | Diff; logs |

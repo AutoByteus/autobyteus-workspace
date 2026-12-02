@@ -376,9 +376,12 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - Write the paragraph in `private_network.md` from the Task comment's facts. Check each against the network program's code or its pinned dependency (listener addresses, the magicsock sockets, the control and DERP URLs), and cite them.
   - In `tickets/done/autobyteus-661-private-network/requirements-doc.md` REQ-014, add a dated clarification line: "Clarified 2026-12-02 (autobyteus-685): applies to listening services; WireGuard's UDP transport (magicsock) is inherent and accepts only authenticated peer packets." Do not rewrite the original text. This is a record clarification asked by the Task, not a project rule file.
 
+- **E2-5 (SR-015).** In the registry-order test, derive the synthetic dates from the newest entry of `RELEASED`: for the "later" entries, the day after and two days after; for "dated earlier", the day before. Keep every assertion. Test code only.
+
 ### Change Scope
 
 - **Changed:**
+  - `autobyteus-server-ts/tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts` (E2-5);
   - `autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts`;
   - `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (its liveness helper);
   - `autobyteus-web/tests/e2e/mobile-shell-probe.mjs`;

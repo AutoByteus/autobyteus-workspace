@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-015 | API/E2E: a base unit test fails since beta.7 (2026-12-02) | SR-014 | REQ-E2-5 / AC-E2-6 in Round E2: the registry-order test derives its synthetic dates from the newest released entry | `requirements-doc.md`, `design-spec.md` |
 | SR-014 | API/E2E reproduces FU-A4 (API-F03) (2026-12-02) | SR-013 | REQ-E4's outcome: direct peer requests without keep-alive, owned by `PeerConnector`; AC-E10. E-4's branch 3 withdrawn. Round E stays Medium / Low | `requirements-doc.md`, `design-spec.md` |
 | SR-013 | The PM adds 661 FU-04, FU-11, FU-15 and the Private Network docs item (2026-12-01/02) | SR-012 | Round E2 (REQ-E2-1…4, AC-E2-1…5) approved within the direction; Small / Low, direct, after Round E | `requirements-doc.md`, `design-spec.md` |
 | SR-012 | Implementation's Round E findings (2026-12-02) | SR-011 | REQ-E7 (one retry of a timed-out `ps` read in the AGY stop) and REQ-E8 (the RC proxy forwards without keep-alive) added to Round E; FU-A4's product candidate closed as not reproduced | `requirements-doc.md`, `design-spec.md` |
@@ -129,3 +130,9 @@
   - Option (b), a follow-up, was rejected: it is a user-visible failure, and the fix is small.
 - **Classification:** Round E stays Medium / Low. The change is the transport option of one existing owner, with no change to request semantics, proven by the trace, a spec and the RC file.
 - **Lesson:** a trace that finds nothing at low load does not close a load-dependent candidate. The second run at a different load found it.
+
+### SR-015 — A stale synthetic date in the migration-order test
+
+- `app-data-migration-registry-order.test.ts:57` hard-codes "later" dates. v1.5.15-beta.7 released `20261201_peers_to_node_keys`, so `20261130_a` now dates before the newest released entry and the case fails on `origin/personal` itself.
+- **Decision:** fix it here, in Round E2. It needs E2's base merge, it is test code only, and the one-ticket rule applies. Dates are derived from `RELEASED`, so the next release does not break it again.
+- Round E is reported with this as a named base failure, fixed by E2.
