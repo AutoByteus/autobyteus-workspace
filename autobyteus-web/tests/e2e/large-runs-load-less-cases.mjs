@@ -199,9 +199,10 @@ export function registerLargeRunsLoadLessCases(h) {
       await memberRowOf(cold, r.teamRunId, Object.keys(r.members).find((k) => r.members[k] === r.focused)).click()
       await quiet(watch)
       r.backOps = countBy(watch.since(backMark, TEAM_OPS))
-      // C-6: the view keeps one member stream; going back opens that member's stream again (its snapshot is the view),
-      // and loads nothing else: no file-change request, nothing for another member.
-      assert(JSON.stringify(r.backOps) === JSON.stringify({ [`MemberStream:${r.focused}`]: 1 }), 'going back to a member opens its stream once and loads nothing else', r.backOps)
+      // C-6: the view keeps one member stream; going back opens that member's stream again, and its snapshot reads the
+      // member's file changes by its kind (design C-6: as a run's snapshot does); nothing is loaded for another member.
+      assert(JSON.stringify(r.backOps) === JSON.stringify({ [`MemberStream:${r.focused}`]: 1, [`GetTeamMemberFileChanges:${r.focused}`]: 1 }),
+        'going back to a member opens its stream and reads its file changes once, and loads nothing else', r.backOps)
 
       // The Team tab: one participant request for the focused member; the stored messages listed.
       const tabMark = watch.mark()

@@ -211,13 +211,14 @@ const copyInputFor = async (hostId) => {
   const teams = asTaskExecutions(await readRunTree(gql, 'agent', hostId)).taskExecutions.filter((t) => t.teamRunId);
   const frames = [];
   const teamOf = new Map();
+  const teamRunOf = new Map();
   for (const team of teams) {
     const socket = new WebSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent-team/${team.teamRunId}`); sockets.push(socket);
     const own = []; socket.on('message', (raw) => { const frame = JSON.parse(String(raw)); own.push(frame); frames.push(frame); });
     await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
     // Commands wait for the session, which CONNECTED announces (a send before it is refused SESSION_NOT_READY).
     await until(`Team ${team.teamRunId} stream connected`, () => own.some((f) => f.type === 'CONNECTED'), 120000);
-    for (const member of team.members) teamOf.set(member.agentRunId, socket);
+    for (const member of team.members) { teamOf.set(member.agentRunId, socket); teamRunOf.set(member.agentRunId, team.teamRunId); }
   }
   const sendToCopy = (target, content) => {
     const socket = teamOf.get(target);
@@ -229,8 +230,19 @@ const copyInputFor = async (hostId) => {
   sendToCopy.problems = () => frames.filter((f) => f.type === 'ERROR' || (f.payload && ['rejected', 'failed'].includes(f.payload.state)))
     .map((f) => JSON.stringify(f).slice(0, 400));
   sendToCopy.acks = () => frames.filter((f) => /ACK/i.test(f.type)).map((f) => JSON.stringify(f).slice(0, 300));
-  /** Every frame the copies' Team streams sent (their input states, statuses), as the server announced them. */
+  /** Every frame the copies' Team streams and the watched members' own streams sent, as the server announced them. */
   sendToCopy.frames = () => frames;
+  /**
+   * A copy member's own stream (autobyteus-688 C-6): its conversation and input state are there; its Team's stream carries
+   * its status, token usage and errors only.
+   */
+  sendToCopy.watchMember = async (agentRunId) => {
+    const teamRunId = teamRunOf.get(agentRunId);
+    const socket = new WebSocket(`${stack.backendUrl.replace(/^http/, 'ws')}/ws/agent/${agentRunId}?root_kind=agent_team&root_run_id=${encodeURIComponent(teamRunId)}`); sockets.push(socket);
+    const own = []; socket.on('message', (raw) => { const frame = JSON.parse(String(raw)); own.push(frame); frames.push(frame); });
+    await new Promise((resolve, reject) => { socket.once('open', resolve); socket.once('error', reject); });
+    await until(`member ${agentRunId} stream snapshot`, () => own.some((f) => f.type === 'AGENT_STREAM_SNAPSHOT'), 120000);
+  };
   return sendToCopy;
 };
 const viewFor = async (id) => (await gql('query($id:String!){agentRunCollaboration(runId:$id)}', { id })).agentRunCollaboration.root_agent;
@@ -660,13 +672,14 @@ const liveJourneys = async () => {
   await runCase('L-004', 'Queued input of a busy copy (sent by a second client) survives a reload and shows when the copy is opened (AC-006, Assumption 2)', async () => {
     await ensureHubRunning();
     const toCopy = await copyInputFor(setup.hostId);
+    await toCopy.watchMember(queuedTarget.agentRunId);
     toCopy(queuedTarget.agentRunId, 'HOLD_TURN keep working');
     await until('copy busy (server)', async () => ['running', 'RUNNING'].includes(String(await serverStatusOf(queuedTarget.agentRunId))), 60000).catch(() => {});
     await sleep(1500);
     const queuedText = `Queued while busy ${randomUUID().slice(0, 8)}`;
     toCopy(queuedTarget.agentRunId, queuedText);
-    // The copy's input state is its own Team run's, announced on that Team's stream (autobyteus-461; the hub's view no
-    // longer carries its copies' states, autobyteus-546 A12).
+    // The copy's input state is its own run's, announced on its own stream (autobyteus-688 C-6; before, on its Team's
+    // stream, autobyteus-461; the hub's view no longer carries its copies' states, autobyteus-546 A12).
     const queuedFrames = () => toCopy.frames().filter((f) => f.type === 'AGENT_INPUT_STATE' && JSON.stringify(f).includes(queuedText));
     await until('queued input state on the server', async () => queuedFrames().length > 0, 30000);
     const serverInputStates = queuedFrames();
