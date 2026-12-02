@@ -27,6 +27,8 @@ const shown = new Map<string, Entry>();
 /** Each root's member being opened, with how its open ends: before its first snapshot only. */
 const opening = new Map<string, Entry & Readonly<{ end: (failure: Error | null) => void; outcome: Promise<void> }>>();
 const keyOf = (root: MemberStreamRoot): string => `${root.kind}:${root.runId}`;
+/** The page's session ended (its credential is gone): no member stream opens until it pairs again (F-API-9). */
+let sessionEnded = false;
 
 /** A member's open that failed before its first snapshot (DEC-016): the selection fails, the shown member stays. */
 export class MemberOpenFailedError extends Error {
@@ -63,6 +65,7 @@ export const showMemberStream = (
   const root = memberRootOf(subject);
   const agentRunId = subject.agentRunId;
   const key = keyOf(root);
+  if (sessionEnded) return Promise.reject(new MemberOpenFailedError(agentRunId, 'the session ended'));
   const pending = opening.get(key);
   if (pending && pending.agentRunId === agentRunId && pending.context === context) {
     return pending.outcome.then(() => { options.commit?.(); });
@@ -125,6 +128,20 @@ export const releaseMemberStream = (root: MemberStreamRoot): void => {
   shown.delete(key);
   close(current);
 };
+
+/**
+ * The page's session ended (autobyteus-435 REQ-010 (b), autobyteus-688 F-API-9): every member stream closes, a member being
+ * opened is dropped, and no member stream opens again until `resumeMemberStreams` (a new pairing).
+ */
+export const releaseAllMemberStreams = (): void => {
+  sessionEnded = true;
+  for (const pending of [...opening.values()]) pending.end(new MemberOpenSupersededError(pending.agentRunId));
+  for (const entry of [...shown.values()]) close(entry);
+  shown.clear();
+};
+
+/** The page is paired again: member streams may open. */
+export const resumeMemberStreams = (): void => { sessionEnded = false; };
 
 /** The member `root`'s view shows from its own stream now, if any. */
 export const shownMemberOf = (root: MemberStreamRoot): string | null => shown.get(keyOf(root))?.agentRunId ?? null;

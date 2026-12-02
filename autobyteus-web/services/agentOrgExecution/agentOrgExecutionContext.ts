@@ -159,10 +159,15 @@ export class AgentOrgExecutionContext {
       }
       return [{ entry, old }]
     })
-    // All candidate projections and exact correlations have passed before mutation.
+    // All candidate projections and exact correlations have passed before mutation. A retained agent keeps its context and
+    // its state: its conversation, input projection, history cursor and pages are its own stream's (autobyteus-688 C-6;
+    // F-API-8). The rebuild gives it only what the Org's view owns: its configuration and its status (the Org's
+    // AGENT_STATUS).
     for (const { entry, old } of matches) {
       old.config = entry.context.config
-      old.state = entry.context.state
+      old.state.currentStatus = entry.context.state.currentStatus
+      old.state.backgroundTasksRunning = entry.context.state.backgroundTasksRunning
+      old.state.recoverableBlock = entry.context.state.recoverableBlock
       this.contexts.set(entry.agentRunId, old)
     }
     this.select(previous.selection)

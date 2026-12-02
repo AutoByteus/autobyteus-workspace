@@ -6,7 +6,9 @@ import { FakeSocketClient } from './fakeSocketClient';
 import {
   MemberOpenFailedError,
   MemberOpenSupersededError,
+  releaseAllMemberStreams,
   releaseMemberStream,
+  resumeMemberStreams,
   showMemberStream,
   shownMemberOf,
   type MemberReadSubject,
@@ -51,6 +53,7 @@ const flush = async () => { for (let i = 0; i < 4; i += 1) await Promise.resolve
 
 beforeEach(() => {
   setActivePinia(createPinia());
+  resumeMemberStreams();
   releaseMemberStream({ kind: 'agent_team', runId: ROOT_RUN });
   io.sockets.length = 0;
   io.fileChangeReads.length = 0;
@@ -146,5 +149,63 @@ describe('a member\'s file changes (F-API-7)', () => {
     await orgOpen;
     expect(io.fileChangeReads).toEqual([lead, org]);
     expect(io.fileChangeReads.some((subject) => (subject as { kind: string }).kind === 'run')).toBe(false);
+  });
+});
+
+/**
+ * autobyteus-688 F-API-9 (autobyteus-435 REQ-010): a revoked page sends nothing more. A member stream the node closed for
+ * its credential (4401) stays closed, whoever shows the member again; the session's end closes every member stream, and
+ * none opens until the page pairs again.
+ */
+describe('a member stream after its credential is refused (F-API-9)', () => {
+  const opens = () => io.sockets.reduce<number>((sum, ws) => sum + (ws as FakeSocketClient).connects, 0);
+
+  it('a 4401 close stays closed: neither its scheduler nor a same-member show opens it again', async () => {
+    vi.useFakeTimers();
+    try {
+      const subject = member('lead');
+      const context = contextOf('lead');
+      const open = showMemberStream(subject, context);
+      snapshot(socket(0));
+      await open;
+      expect(opens()).toBe(1);
+      socket(0).refuseCredential();
+      await vi.advanceTimersByTimeAsync(60_000);
+      // Every re-show path (a rebuilt view's focus, a delegated row, a recovery) ends in a same-member show.
+      for (let i = 0; i < 5; i += 1) await showMemberStream(subject, context);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(opens()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('the session\'s end closes every member stream; none opens again until the page pairs again', async () => {
+    vi.useFakeTimers();
+    try {
+      const team = showMemberStream(member('lead'), contextOf('lead'));
+      snapshot(socket(0));
+      await team;
+      const org = showMemberStream({ kind: 'agentOrgMember', orgRunId: 'org-1', memberAddress: '/director', agentRunId: 'director' },
+        contextOf('director'));
+      snapshot(socket(1));
+      await org;
+      const waiting = showMemberStream(member('worker'), contextOf('worker'));
+      releaseAllMemberStreams();
+      await expect(waiting).rejects.toBeInstanceOf(MemberOpenSupersededError);
+      expect(io.sockets.every((ws) => (ws as FakeSocketClient).state === 'disconnected')).toBe(true);
+      const before = opens();
+      // A handshake the node refuses reaches the page as a retryable loss: a released stream's scheduler does nothing.
+      await vi.advanceTimersByTimeAsync(120_000);
+      await expect(showMemberStream(member('lead'), contextOf('lead'))).rejects.toBeInstanceOf(MemberOpenFailedError);
+      expect(opens()).toBe(before);
+      resumeMemberStreams();
+      const again = showMemberStream(member('lead'), contextOf('lead'));
+      expect(opens()).toBe(before + 1);
+      snapshot(io.sockets.at(-1) as FakeSocketClient);
+      await again;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

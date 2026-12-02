@@ -80,7 +80,7 @@ export type AgentStreamConnectionEvent =
   | Readonly<{ kind: 'bound' }>
   | Readonly<{ kind: 'snapshot' }>
   | Readonly<{ kind: 'snapshot_failed'; error: Error }>
-  | Readonly<{ kind: 'lost'; retryable: boolean }>;
+  | Readonly<{ kind: 'lost'; retryable: boolean; credentialRefused?: boolean }>;
 
 /** Whether a raw stream message is a snapshot, whatever its payload. */
 const isSnapshotMessage = (raw: string): boolean => {
@@ -377,11 +377,11 @@ export class AgentStreamingService {
     this.notifyConnection({ kind: 'opened' });
   };
 
-  private handleDisconnect = (reason: string | undefined, retryable: boolean): void => {
+  private handleDisconnect = (reason: string | undefined, retryable: boolean, credentialRefused = false): void => {
     console.log('Agent WebSocket disconnected:', reason);
     this.sequencing.clear();
     this.rejectInFlight(retryable);
-    this.notifyConnection({ kind: 'lost', retryable });
+    this.notifyConnection({ kind: 'lost', retryable, credentialRefused });
   };
 
   /** The node's `CONNECTED`: the stream is bound; sends waiting for it may leave. */

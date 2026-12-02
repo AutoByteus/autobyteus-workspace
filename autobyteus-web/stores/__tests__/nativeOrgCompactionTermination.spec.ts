@@ -77,7 +77,8 @@ it('Org success reconciles every own Agent and Team member before real empty-nat
   await store.stopAndInspect('org-run');await nextTick()
   for(const [i,e] of entries.entries()) {
     const current=store.contextFor('org-run')!.getAgentContext(e.agentRunId)!
-    expect(current).toBe(e.context);expect(current.state).not.toBe(beforeStates[i]);expect(current.state.currentStatus).toBe('offline')
+    // The agent keeps its state (its own stream's, autobyteus-688 F-API-8); the rebuild gives it the Org's status.
+    expect(current).toBe(e.context);expect(current.state).toBe(beforeStates[i]);expect(current.state.currentStatus).toBe('offline')
     expect(activities.getCompactionActivities(e.agentRunId)).toEqual([expect.objectContaining({phase:'stopped',message:'Stopped',rawTraceCount:9,compactionModelIdentifier:'native-model'})])
     // No agent's stored Activity is read with the Org's view: the shown one's comes from its own stream (autobyteus-688 C-6).
     expect(activities.getActivities(e.agentRunId)).toHaveLength(1)

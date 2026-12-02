@@ -21,6 +21,8 @@ export class AgentRunStreamReconnection {
   private readonly reconnect: LiveStreamReconnectScheduler;
   private readonly stopListening: () => void;
   private disposed = false;
+  /** The node refused this page's credential on this stream (autobyteus-688 F-API-9): it is closed for good. */
+  private credentialRefused = false;
 
   constructor(
     private readonly runId: string,
@@ -37,12 +39,17 @@ export class AgentRunStreamReconnection {
       if (event.kind === 'opened') this.reconnect.connected();
       else if (event.kind !== 'lost') return;
       else if (event.retryable) this.reconnect.connectionLost();
-      else this.reconnect.startOver();
+      else {
+        // A credential the node refuses (4401) stays refused: no later connect request opens this stream again.
+        if (event.credentialRefused) this.credentialRefused = true;
+        this.reconnect.startOver();
+      }
     });
   }
 
-  /** The store's connect request, decided by the stream's reconnection state. */
+  /** The store's connect request, decided by the stream's reconnection state. A credential refusal ends it for good. */
   requestConnect(): void {
+    if (this.credentialRefused) return;
     switch (this.reconnect.state) {
       case 'waiting':
         // Lost with a wait pending: open now (its snapshot catches up).

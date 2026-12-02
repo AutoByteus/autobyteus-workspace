@@ -339,7 +339,9 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
     expect(replacement.getAgentContext('agent-director')!.contextFilePaths).toEqual([attachment('next')])
     expect(replacement.getAgentContext('agent-director')!.submissionPending).toBe(false)
     expect(replacement.getAgentContext('agent-director')!.messageNotDelivered).toBe('unknown')
-    expect(replacement.getAgentContext('agent-director')!.conversation.messages).toEqual([])
+    // The conversation is the agent's own stream's (autobyteus-688 C-6, F-API-8): the Org's rebuild keeps it, with the
+    // undecided send's row, until that stream's next snapshot decides it.
+    expect(replacement.getAgentContext('agent-director')!.conversation.messages).toEqual([expect.objectContaining({ type: 'user' })])
     expect(socket.sent).toEqual([])
     expect(mocks.historyRefresh).toHaveBeenCalledOnce() // Accepted recovery snapshot, not an input-frame refresh.
   })

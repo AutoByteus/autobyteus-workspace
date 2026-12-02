@@ -10,12 +10,25 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-009 | Code Reviewer, code-review-report.md CRR-007 (failure-origin review of API-REV-004) | F-API-8, F-API-9 | `Local Fix` | CRR-007 | An Org rebuild keeps the agent's stream-owned state; member streams stay closed after a credential refusal and at the session's end |
 | IR-008 | Code Reviewer, code-review-report.md CRR-005 (failure-origin review of API-REV-003, interim) | F-API-6, F-API-7 | `Local Fix` | CRR-005, DEC-016, SR-019 | A member's open succeeds at its first snapshot (DEC-016); a member's file changes are read by its kind |
 | IR-007 | Code Reviewer, code-review-report.md CRR-003 (failure-origin review of API-REV-002); Solution Designer DEC-018 | F-API-2, F-API-3, F-API-4; F-API-5 (DEC-018) | `Local Fix` + design decision | CRR-003, SR-020, ARCH-REV-004 | Markers are rows of no turn; a Team member is followed through its Team; stored outcomes keep their result; a member's failed start reaches its own stream |
 | IR-006 | Code Reviewer, code-review-report.md CRR-001 (Fail, Local Fixes) | CR-688-01, CR-688-02, CR-688-03, CR-688-04 | `Local Fix` | CRR-001 | An expired cursor renews the view's snapshot (C-4); dead spec mocks removed; the AGY e2e on the API/E2E list; the trim comment corrected |
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-009 — CRR-007 Local Fixes
+
+- Triggering role and round: Code Reviewer CRR-007 (commit `e3c49f22dc`).
+- Triggering finding IDs: F-API-8 (an Org agent's view lost its conversation at each Org rebuild); F-API-9 (a Team member's stream kept reopening after a 4401).
+- Classification: `Local Fix`. Prior result: IR-008 (`c9572600a4`). Current: this round's commit, after the nine cherry-picked API/E2E test commits.
+- Behavior affected:
+  - C-6: an Org's rebuild and its agents' own streams.
+  - autobyteus-435 REQ-010: a revoked page sends nothing.
+- Implementation delta and files: the handoff's "Local Fixes for CRR-007".
+- Local validation: IMP-24.
+- Remaining limitations: the caller that re-showed members about once a second is not pinned; both reopen paths are closed regardless of the caller.
 
 ### IR-008 — CRR-005 Local Fixes
 

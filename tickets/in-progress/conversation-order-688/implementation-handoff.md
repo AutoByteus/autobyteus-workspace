@@ -1,5 +1,27 @@
 # Implementation Handoff — autobyteus-688
 
+## Local Fixes for CRR-007 (IR-009)
+
+Code review CRR-007 (failure-origin review of API-REV-004, commit `e3c49f22dc`) found two implementation Local Fixes. Both are done, on top of the nine API/E2E test commits, cherry-picked first and cleanly (`b7a81a256e`..`610b6647ea`). Merge hold: DEC-019.
+
+- **F-API-8: an Org rebuild keeps what an agent's own stream gave its view.**
+  - `adoptLocalContexts` (`agentOrgExecutionContext.ts`) keeps a retained agent's context and its state: its conversation, input projection, history cursor and pages, and its pending send's row. It adopts only what the Org view owns: the configuration and the status (current status, background tasks, recoverable block, from the Org's AGENT_STATUS).
+  - So the same-member show after a rebuild keeps folding into a view that still holds its turns.
+  - Spec: `agentOrgContextHydration.spec.ts` (an Org rebuild during an agent's live turn keeps the earlier turn and the pending send; an edited, restored Org gives the new config and status). It fails without the fix.
+- **F-API-9: a member stream stays closed after a credential refusal and at the session's end.**
+  - The socket reports a credential refusal (4401, or a credential-ending 4403) on its `onDisconnect`, and the stream's `lost` event carries it. `AgentRunStreamReconnection` then ignores every later `requestConnect`. Every re-show path (a rebuilt view's focus, a delegated row's `loadMember`, a recovery) ends in the same-member branch's `requestConnect`, so none reopens it. This holds for every agent run stream, as `isCredentialRefusalClose` says for all stream owners.
+  - `closeAllLiveStreams` now calls `releaseAllMemberStreams()`. It closes every member stream (Team, Org, delegated Teams' members) and drops a waiting open. No member stream opens until the page pairs again (`MobileRemoteAccessShell` calls `resumeMemberStreams()` when it is paired after a session end).
+  - Which caller re-showed the two members about once a second: not pinned. The scheduler's backoff (1 s up to 30 s) rules it out as the steady 1/s source. The unreleased streams plus a same-member `requestConnect` from any re-show path is the mechanism the spec shows, and both doors are now closed whatever the caller. The 26-minute phone probe was not rerun here: it is API/E2E's MSP-32.
+  - Specs: `memberAgentStreams.spec.ts` (a 4401 close stays at one open through repeated same-member shows and 60 s of timers, failing without the guard; the session's end closes every member stream, with no open for 120 s or on a re-show until the page pairs again), `closeAllLiveStreams.spec.ts`.
+- Specs updated for F-API-8: `nativeOrgCompactionTermination.spec.ts` (the state is kept, its status is offline), `agentOrgComposerSubmission.spec.ts` (an undecided send's row stays until the agent's own stream decides it).
+- Docs: `agent_artifacts.md` (member streams).
+- Checks: IMP-24 ([evidence/IMP-24-crr-007-local-fixes.log](evidence/IMP-24-crr-007-local-fixes.log)).
+  - web typecheck PASS
+  - the web areas these fixes reach: 335 of 337 files passed; the 2 failing files are updated for F-API-8 and pass (33 tests)
+  - conversation-order harness: 44/44
+  - Reused: the server (no server file changed since IMP-22).
+- Classification: still `Large` / `High`, so the route is code review (a targeted recheck).
+
 ## Local Fixes for CRR-005 (IR-008)
 
 Code review CRR-005 (failure-origin review of API-REV-003, interim, commit `5360c290a9`) found two implementation Local Fixes. Both are done. Merge hold: DEC-019 (no merge into personal until the PM says stable v1.5.15 is released).
