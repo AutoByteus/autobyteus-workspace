@@ -8,6 +8,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, `design-review-report.md` ARCH-REV-001 (Pass), Round A initial implementation | N/A (notes N-1, N-2, N-3 applied) | `Initial Baseline` | SR-001, SR-002; ARCH-REV-001; CRR `N/A`; API-REV `N/A`; DR `N/A` | Round A (REQ-001…REQ-007) implemented; checks IMP-01…IMP-11; routed to Code Review (Medium / High) |
 | IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail, Local Fix) | CR-001, CR-002 | `Local Fix` | CRR-001; SR/ARCH-REV unchanged | Desktop log redacts the page token; descriptor type defined once; checks IMP-12…IMP-14; back to Code Review |
+| IR-003 | Architecture reviewer, `design-review-report.md` ARCH-REV-003 (Pass), Round B initial implementation | N/A (notes N-B1, N-B2, N-B3 and the host-order, clean-up-position and no-secret notes applied) | `Initial Baseline` (Round B) | SR-004, SR-005; ARCH-REV-002, ARCH-REV-003; CRR `N/A`; API-REV `N/A`; DR `N/A` | Round B (REQ-008…REQ-010, AC-009…AC-013) implemented; REQ-011/AC-014 closed by decision (FU-006), nothing built; checks IMP-15…IMP-20; routed to Code Review (Medium / High) |
 
 ## Revision Entries
 
@@ -49,3 +50,23 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Next recipient or routing: `/code_reviewer` (targeted delta review).
 - Remaining limitations or risks: as in `implementation-handoff.md`.
 
+### IR-003 — Round B: standalone configuration command, secrets of gone applications, setup header
+
+- Triggering role, report path, and round: Architecture reviewer, `design-review-report.md`, ARCH-REV-003 (Pass on SR-005), Round B (items 2, 3, 4).
+- Triggering finding IDs: N/A. Review notes applied: N-B1 (both rollback shapes tested), N-B2 (the `SQLITE_BUSY` line is fixed text), N-B3 (server `console.info`/`console.log` lines go to stderr; stdout carries only the command's lines, tested), host order kept at every position and asserted (design case 37), clean-up positions (after the `try` in `runPackageTransitionExclusive`, directly after `commitAndRecover` in `reloadAndReenter`, never on the restoring commit), no secret in argv, output or logs (QR-003).
+- Classification: `Initial Baseline` for Round B (Round A's IR-001/IR-002 are delivered).
+- Prior authoritative result: IR-002 (Round A, delivered).
+- Current authoritative result: the Round B part of `design-spec.md` (Change Sequence 1-5) is implemented on `codex/application-configuration-follow-ups`, base `9cd1281f13`; `task_size` `Medium`, `architectural_risk` `High` confirmed.
+- Related solution revision IDs: SR-004, SR-005. Architecture review: ARCH-REV-002 (Fail, AR-B01), ARCH-REV-003 (Pass). Code review, API/E2E, delivery: N/A.
+- Why recorded: first implementation round of Round B.
+- Approved behavior or requirement IDs affected: BEH-005…BEH-007; REQ-008…REQ-010; AC-009…AC-013. REQ-011/AC-014 closed by decision (FU-006): nothing built.
+- Implementation delta:
+  1. Server: `standalone-data-dir.ts` (Part 1 `loadStandaloneDataDirConfig`, Part 2 `migrateStandaloneDatabase`, `closeStandaloneDataDir`), called by the host at the old positions; `openStandaloneApplicationConfiguration` with `StandaloneDataDirBusyError` (exported); the plan's `oldInvalidApplicationIds` input and `goneApplicationIds` output; the transition service removes the secrets of gone applications after every committed transition; `removeSecretsOfRemovedApplications` renamed `removeSecretsOfGoneApplications`; `runMigrations` takes `output: "inherit" | "stderr"` (default unchanged), which Part 2 passes through as `migrationOutput` for the command only.
+  2. Devkit: `standalone-application-target.ts` (start and dev switched to it); `config` command (`list`, `set`, `set-secret`, `clear`, `--dev`) and its help line; `tests/application-config-command.test.mjs` in the `test` script.
+  3. Web: `buildApplicationSetupHeader` and the panel's header variants; localization keys in en and zh-CN.
+  4. Tests: plan unit tests; transition unit tests; host order test; transition integration tests with a real vault (both rollback shapes); built-server E2E API-29; devkit CLI tests with the built host running; panel and header specs in both locales.
+  5. Docs: devkit README, `docs/custom-application-development.md`, server `docs/modules/applications.md`, `GLOSSARY.md`.
+- Changed files or areas: see "Key Files Or Areas" in `implementation-handoff.md`.
+- Local validation and result: Checks Run IMP-15…IMP-20 in the handoff.
+- Next recipient or routing: `/code_reviewer` (architectural risk High), per `get_handoff_rules`.
+- Remaining limitations or risks: see "Known Risks" in the handoff.

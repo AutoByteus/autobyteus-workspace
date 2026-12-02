@@ -1,160 +1,145 @@
-# Implementation Handoff — application-configuration-follow-ups (autobyteus-39), Round A
+# Implementation Handoff — application-configuration-follow-ups (autobyteus-39), Round B
 
-Worktree `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups`, branch `codex/application-configuration-follow-ups`, base `origin/personal` @ `a337db18e7`. Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/`. Code commits: `cd18cbb897` (Round A), `ec280a20fb` (an unused re-export removed), `8bc8a19c1f` (IR-002: desktop log redaction, descriptor type in sdk-contracts). The ticket commit that adds this handoff, the revision record, the probe and `evidence/` follows them. Scope: Round A only (item 1, REQ-001…REQ-007). Rounds B and C are not started.
+Worktree `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups`, branch `codex/application-configuration-follow-ups`, Round B base `9cd1281f13` (ARCH-REV-003 recorded; Round A delivered on `origin/personal` @ `fb5ee68322`). Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/`. Code commit: `c675225437`. The ticket commit that adds this handoff, the revision record entry and `evidence/IMP-15…IMP-20` follows it. Scope: Round B only (items 2, 3, 4: REQ-008…REQ-010, AC-009…AC-013). REQ-011/AC-014 is closed by decision (FU-006): nothing built. Round A's handoff content (IR-001, IR-002) is superseded here; its evidence IMP-01…IMP-14 stays in `evidence/`.
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: architecture review selected (architectural risk High) and passed: ARCH-REV-001 on SR-002. `get_handoff_rules` for this result: Large or High → `/code_reviewer`.
-- Requirements doc: `requirements-doc.md` (SR-002; REQ-001…REQ-007 approved for Round A)
+- Upstream review applicability and handoff-rule result: architecture review selected (architectural risk High) and passed: ARCH-REV-003 on SR-005 (after ARCH-REV-002 Fail, AR-B01). `get_handoff_rules` for this result: Large or High → `/code_reviewer`.
+- Requirements doc: `requirements-doc.md` (SR-004; REQ-008…REQ-011, AC-009…AC-014)
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md`
-- Design spec (required on every route): `design-spec.md` (SR-002, Round A)
-- Supplemental task artifacts: `probes/sandbox-origin-probe.mjs`, `probes/sandbox-flags-probe.mjs`, `probes/sandbox-clipboard-probe.mjs`, `evidence/SD-01…`, `evidence/SD-02…`
-- Design review report: `design-review-report.md` (ARCH-REV-001 Pass)
+- Solution revision record: `solution-revision-record.md` (SR-004, SR-005)
+- Design spec (required on every route): `design-spec.md`, part "Design Spec — Round B" (Ownership Map host order and command order, Data Contract, Change Sequence, escalation triggers); design case 37 in `docs/design-cases.md`
+- Design review report: `design-review-report.md` (ARCH-REV-003 Pass)
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report, revision record, or evidence, when applicable: N/A (initial implementation)
+- Triggering rework report: N/A (initial Round B implementation)
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Initial` (Round B)
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (Local Fix for CRR-001 CR-001, CR-002; IR-001 is the baseline)
-- Related solution revision IDs: SR-001, SR-002
-- Related architecture-review revision IDs: ARCH-REV-001
-- Related code-review revision IDs: CRR-001
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: SR-004, SR-005
+- Related architecture-review revision IDs: ARCH-REV-002, ARCH-REV-003
+- Related code-review revision IDs: N/A for Round B
 - Related API/E2E revision IDs: N/A
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-001, CR-002 (IR-002). IR-001 applied review notes N-1, N-2, N-3 and the handshake and `OPTIONS` notes
+- Review notes applied: N-B1 (both rollback shapes, real vault), N-B2 (fixed busy line), N-B3 (stdout carries only the command's lines; tested), host order at every position (asserted), clean-up positions as noted, QR-003 (no secret in argv, output or logs; tested)
 
-An application's page now runs in an opaque origin. Studio loads it in an iframe with `sandbox="allow-scripts allow-forms allow-modals"` and `allow="clipboard-write"`. The node sends `Content-Security-Policy: sandbox allow-scripts allow-forms allow-modals` on page assets, icon assets and the application's `routes/*` responses (set last). The page's only node endpoints live under its application page path `/application-pages/<applicationId>/<pageToken>`: assets, `backend/{queries,commands,graphql,routes/*}`, and the notifications, backend-route and agent-communication WebSockets. Every one checks the page token (HMAC of the application ID with a per-process secret) in an encapsulated `onRequest` hook; a wrong token gets 404 `APPLICATION_PAGE_NOT_FOUND`. The node admits `Origin: null` only on those route patterns, or for `OPTIONS` by the page path. One `isOriginAllowed` function in `node-access-plugin.ts` makes the decision for both the origin hook and the CORS delegator. Studio gets `{ pagePath, entryAssetPath }` (`ApplicationPageDescriptor`, sdk-contracts) from `GET /rest/applications/:id/page`, builds the iframe src and the bootstrap transport from it, and handshakes by window. The old `/rest/applications/:id/backend/{queries,commands,graphql,routes/*}` routes, the old `/ws/applications/...` WebSockets and `entryHtmlAssetPath` are gone (clean cut). `/backend/{status,ensure-ready,reload}` (availability) are unchanged.
+**Item 2 — `autobyteus-app config`.** `list`, `set <key> <value>`, `set-secret <key>` (hidden prompt on a terminal, else piped stdin less one trailing newline; never argv), `clear <key>`, on the `start` data dir (`--project-root`, `--package-root`, `--data-dir` as `start` takes them) or `--dev` (the dev session's package and data dir; refused with `--package-root`/`--data-dir`). The devkit types the value by the field's kind and prints lines; validation, storage and the vault are the server's, through `openStandaloneApplicationConfiguration` (new, exported). It validates the package and derives the application ID as the host does, opens the data dir with the host's own parts (`standalone-data-dir.ts`: Part 1 `loadStandaloneDataDirConfig`, Part 2 `migrateStandaloneDatabase`, then Prisma and the same vault, `closeStandaloneDataDir`), composes `ApplicationConfigurationService`, and builds no platform runtime. Refusals: one `<key>: <message>` line per issue on stderr, exit 1, nothing on stdout, nothing changed. `SQLITE_BUSY` → `The standalone data dir is busy; run the command again.` (`StandaloneDataDirBusyError`, fixed text). A read-only test vault refuses `set-secret` with the existing value-free vault message. The host calls the parts at their old positions (Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data). `start` and the dev session take their paths from one resolver, `standalone-application-target.ts`.
+
+**Item 3 — secrets of gone applications.** `buildApplicationCatalogTransitionPlan` takes `oldInvalidApplicationIds` and returns `goneApplicationIds`: old (valid or invalid) applications that the candidate has neither as valid applications nor as diagnostics. `ApplicationCatalogTransitionService` reads the old invalid IDs from the live snapshot's diagnostics and calls `removeSecretsOfGoneApplications` (renamed from `removeSecretsOfRemovedApplications`) after the `try` in `runPackageTransitionExclusive` (every kind; before `finalizeAfterCommit`) and directly after `commitAndRecover` in `reloadAndReenter`. The restoring commit's plan is never used.
+
+**Item 4 — setup header.** `buildApplicationSetupHeader({ loaded, slotCount, hasSettings })` picks the pill, heading and description keys. Settings only, resources and settings, or resources only (the existing texts). While loading, only the pill (`App setup`). New keys in en and zh-CN with the DEC-006 texts.
 
 ## Routing Classification (Mandatory)
 
-- Task size (`Small`/`Medium`/`Large`): `Medium`
-- Architecture risk (`Low`/`High`): `High`
-- Design classification section / evidence reference: `design-spec.md` "Task Size And Architectural Risk"; ARCH-REV-001 classification confirmed
+- Task size: `Medium`
+- Architecture risk: `High`
+- Design classification section / evidence reference: `design-spec.md` Round B "Task Size And Architectural Risk"; ARCH-REV-003 confirmed
 - Classification confirmed or changed: `Confirmed`
-- Evidence and rationale for confirmation or change: about 20 production files in two packages (server `api/security`, `api/rest`, `api/websocket`, the new `application-platform/page-access` owner, runtime contract, composition; web host components and utils), no new subsystem or persistence. Risk stays High: the node's origin rule, a new URL secret, every application's route family and the host↔page handshake changed. Implementation found nothing that changes either value.
-- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Code Review` (`/code_reviewer`)
+- Evidence and rationale: 3 packages (server, devkit, web), 6 new source files, about 15 changed; a second process now writes a running host's data dir, and committed transitions now delete vault entries. Implementation found nothing that changes either value.
+- Selected route: `Code Review` (`/code_reviewer`)
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `None` found in this environment. Real Chromium (IMP-11) confirms `Origin: null` and the sandbox behaviour. Electron's Chromium and the desktop credential attacher (escalation triggers 1 and 2) are not exercised here; they are the API/E2E desktop run's.
+- New design impact or escalation trigger: `None`. The design's trigger (a second writer unsafe: busy failures in normal use, or vault bootstrap not idempotent for an existing vault) did not fire: the command ran against a running built host on the same data dir (IMP-18 test 2) and repeatedly against one data dir and vault with no failure; busy appears only under a held exclusive lock (IMP-18 test 1).
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| BEH-001 | Opaque page; only its own page-path routes admit `Origin: null`; token checked | DS-002/DS-003: `api/security/application-page-origin.ts` (`admitsApplicationPageOrigin`, `APPLICATION_PAGE_ROUTE_BASE`) → `api/security/node-access-plugin.ts` (`isOriginAllowed` for the origin hook and the CORS delegator) → gate → `api/rest/application-pages.ts` / `api/websocket/application-pages.ts` (`createApplicationPageTokenHook`, `ApplicationPageTokens.verify`) → existing handlers (`application-backends.ts`, the three WS modules, `sendApplicationUiAsset`) → gateway. Sandbox policy: `api/rest/application-page-sandbox-policy.ts`, used by `sendApplicationUiAsset` and the `routes/*` handler | Implemented. IMP-05 (NAS-47, NAS-48, NAS-49, NAS-50; every `Origin: null` case through status and `access-control-allow-origin`), IMP-11 (real Chromium: origin `null`, own query and notifications work; `/graphql`, Studio REST, owner action, Studio WS, another page refused; no `localStorage`, no parent DOM; the node itself answers 403 to `Origin: null` + owner credential on `/graphql`) |
-| BEH-002 | Handshake by window and `"null"` origin; transport values under the page path; built bundles unchanged | DS-001/DS-004: `ApplicationSurface.vue` (`fetchPageDescriptor` → `buildLaunchInputs` → `buildApplicationIframeLaunchDescriptor`, transport from `descriptor.pagePath`, ready accepted only while waiting and for the launch's `iframeLaunchId`) → `ApplicationIframeHost.vue` (sandbox, `event.source === contentWindow && event.origin === "null"`, `postMessage(envelope, "*")`, once per launch) | Implemented. Web specs: ready from the node origin ignored, a second ready after bootstrap ignored, transport under the page path, descriptor failure shows Retry and refetches. IMP-11: the real frontend SDK bootstraps in the sandbox. IMP-07: the Brief Studio package built from source passes the integration suite through the page routes |
-| BEH-003 | Other `Origin: null` content refused everywhere; on page paths the token is required | Same rule; the token hook refuses a guessed or another app's token (404) and gives no upgrade | Implemented. IMP-05 NAS-49, NAS-50; IMP-08 NAS-15/NAS-17 (previewed-file shape on every WS family) still 403 |
-| BEH-004 | Devkit `/graphql` and `/backend/reload` unchanged | Not touched: no Origin on those calls, availability routes unchanged | Preserved. IMP-08 `application-reload-repair` (repair through `/backend/reload`) passes |
+| BEH-005 | Operator configures a standalone app with the host stopped or running | DS-B1: devkit `src/cli.ts` → `src/commands/config.ts` (`runConfigCommand`, `typeConfigValue`, `formatConfigList`, `readSecret`) → `src/standalone/standalone-application-target.ts` → server `openStandaloneApplicationConfiguration` (`standalone-application-configuration.ts`) → `standalone-data-dir.ts` parts → `ApplicationConfigurationService` → `platform.sqlite` rows + vault | Implemented. IMP-18 (4 CLI tests: stopped, running host, `--dev`, read-only test vault); host order IMP-16 §5 |
+| BEH-006 | Gone apps lose their secrets after every committed transition; invalid apps keep them; rollback removes nothing | DS-B2: `application-catalog-transition-plan.ts` (`goneApplicationIds`) → `application-catalog-transition-service.ts` (both clean-up positions) → `ApplicationConfigurationService.removeSecretsOfGoneApplications` | Implemented. Plan unit (6 rows), transition unit (IMP-16 §5), real-vault integration incl. both rollback shapes (IMP-17), built-server E2E API-29 with the real catalog (IMP-20) |
+| BEH-007 | Header names what the page asks for, after load | DS-B3: `utils/application/applicationSetupHeader.ts` → `ApplicationLaunchSetupPanel.vue`; en/zh-CN `applications.ts` | Implemented. IMP-19 (header spec with exact catalog texts in both locales; panel specs: settings only on page and panel, both, slots only, loading) |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
 
 ## Key Files Or Areas
 
-New (server): `src/application-platform/page-access/application-page-tokens.ts`, `src/api/security/application-page-origin.ts`, `src/api/rest/application-pages.ts`, `src/api/rest/application-page-sandbox-policy.ts`, `src/api/websocket/application-pages.ts`.
-
-Changed (server): `src/api/security/node-access-plugin.ts`, `src/api/security/redact-sensitive-url.ts`, `src/api/rest/{application-backends,application-bundles,index}.ts`, `src/api/websocket/{application-backend-notifications,application-backends,application-agent-communication,index}.ts`, `src/compositions/build-studio-server.ts`, `src/application-platform/runtime/{application-platform-runtime-contracts,build-application-platform-runtime}.ts`, `src/application-bundles/{domain/models,services/application-bundle-service,providers/file-application-bundle-provider}.ts`, `src/api/graphql/types/application.ts`.
-
-Changed (web): `components/applications/{ApplicationSurface,ApplicationIframeHost}.vue`, `utils/application/{applicationLaunchDescriptor,applicationHostTransport,applicationAssetUrl}.ts`, `graphql/queries/applicationQueries.ts`, `stores/applicationStore.ts`, `generated/graphql.ts` (the field removed by hand; see Not run).
-
-Tests: new `tests/unit/api/rest/application-pages.test.ts`, `tests/unit/api/security/application-page-origin.test.ts`, a redaction case; moved to page paths: 6 integration suites, 6 E2E suites, the web specs and `autobyteus-web/tests/e2e/application-configuration-probe.mjs`.
-
-Docs: `node_access_model.md` (gate row, Application pages section, NAS-18, NAS-47…NAS-50, NA-8 status, state table), `remote_access.md` (l.78 per N-2), `application_backend_api_gateway.md` (per N-2), server `applications.md`, web `applications.md`, `application-bundle-iframe-contract.md`, `docs/custom-application-development.md` (REQ-007, plus the reviewer's `srcdoc`/rendered-HTML suggestion), `GLOSSARY.md` (Applications).
+New (server): `src/standalone-application-host/standalone-data-dir.ts`, `src/standalone-application-host/standalone-application-configuration.ts`.
+Changed (server): `src/application-orchestration/domain/application-catalog-transition-plan.ts`, `src/application-orchestration/services/application-catalog-transition-service.ts`, `src/application-platform/configuration/application-configuration-service.ts` (rename, doc comment), `src/standalone-application-host/start-standalone-application-host.ts` (uses the parts; order unchanged; unused imports removed), `src/startup/migrations.ts` (`output` option), `src/index.ts` (exports).
+New (devkit): `src/commands/config.ts`, `src/standalone/standalone-application-target.ts`, `tests/application-config-command.test.mjs`. Changed: `src/cli.ts`, `src/commands/start.ts`, `src/development/standalone-development-session.ts`, `package.json` (test script).
+New (web): `utils/application/applicationSetupHeader.ts` and its spec. Changed: `components/applications/ApplicationLaunchSetupPanel.vue` (529 → 527 lines), its configuration spec, `localization/messages/{en,zh-CN}/applications.ts`.
+Server tests: new `tests/unit/application-orchestration/application-catalog-transition-plan.test.ts`, `tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts`; changed transition unit test, host lifecycle test (order case), journal-recovery and configuration-service tests (rename), E2E `application-configuration.e2e.test.ts` (API-29), fixture builder comment.
+Docs: devkit `README.md` (config command, vault note), `docs/custom-application-development.md` (clean-up rule, standalone configuration), server `docs/modules/applications.md` (clean-up rule incl. MP-B01/MP-B02, standalone access), `GLOSSARY.md` (Gone application, Standalone data dir).
 
 ## Important Assumptions
 
-- Route base as one constant. `APPLICATION_PAGE_ROUTE_BASE` lives in `application-page-origin.ts`, and the REST route modules import it. The rule and the routes cannot drift. The design named a "base path parameter" for the handler registrations. With a single value a constant is simpler, and the route modules are registered only by the page plugins. The three WebSocket modules keep their literal patterns, because the `node-access-boundaries` architecture test reads `registerGatedWebSocketRoute(app, "<literal>")`. That test covers the page WebSockets: owner only.
-- Gate before token. For a gated WebSocket the gate records its refusal and lets the upgrade through so the wrapper closes it with 4401/4403. The token hook does not overwrite that refusal with a 404 (`getWebSocketRefusal`, one of the gate imports the architecture test allows). The handler never runs either way. HTTP gate refusals answer before the hook runs. So a client without a credential learns nothing about token validity.
-- Descriptor contract. The design table lists `assets` as `Pick<…, "resolveUiAsset">`. The descriptor route needs the entry file, so `ApplicationAssetRestContract` adds `getEntryHtmlRelativePath(applicationId)` (null for an unknown app → 404). It is built in `build-application-platform-runtime.ts` from the bundle service.
-- `build-studio-server.ts` was 503 lines before this change and still is. Two short property lines were joined to make room for the token owner.
-- The unused `iframeLoad` emit (only a spec listened), `resolveApplicationAssetOrigin` and the `doesApplicationHostOriginMatch` re-export were removed as dead code in touched files (Principle 7, DESIGN rule 11).
-- While the descriptor loads, the surface shows its existing "Initializing application" overlay. A failed fetch uses `failLaunch`; Retry fetches again.
+- **Prisma CLI lines (N-B3).** Part 2 runs `prisma migrate deploy` with inherited stdio, so its migration report went to the command's stdout. `runMigrations` now takes `output: "inherit" | "stderr"` (default `inherit`, every existing caller unchanged); `migrateStandaloneDatabase(appConfig, { migrationOutput })` passes it through, and only `openStandaloneApplicationConfiguration` asks for `stderr`. The host test asserts the host still calls it with `output: undefined`. The design's signature table lists `migrateStandaloneDatabase(appConfig)`; the option is additive.
+- **Server module loaded inside the redirect (N-B3).** `autobyteus-ts` prints `AgentFactory (Singleton) initialized.` with `console.info` when it loads, and the target resolver loads the server through the project state. So the command imports the resolver and `autobyteus-server-ts` dynamically, inside the window where `console.log`/`console.info` go to stderr. Only the command's own `io.stdout.write` reaches stdout.
+- **Order of steps in the command.** Parse arguments → resolve the target (a missing project fails before any prompt) → read the secret → open the data dir → one save → close in `finally`. The secret is read before the data dir opens, so a slow typist never holds it open.
+- **Typing values.** A `number` value that is not numeric text stays text, `boolean` takes only `true`/`false`, `multiChoice` splits on commas. The shared validator then refuses with the field's own message, as Studio does (`Maximum leads must be a number.`).
+- **Busy detection** lives in the server module (`isSqliteBusy`: `errcode` 5, `code` `SQLITE_BUSY`, or the message), wrapping the migration step, the vault initialization and each read/save. No retry (DESIGN.md: no speculative concurrency).
+- **One pill key.** `titleAppSetup` serves both new variants and the loading state; the slots-only variant keeps the existing keys.
+- **Single-application reload failure.** `reloadAndReenter` already catches a failure and quarantines instead of throwing; its clean-up is inside the `try` directly after `commitAndRecover`, so a failure removes nothing. The integration test asserts that shape (quarantine, entries unchanged).
+- **The E2E's invalid manifest** is a secret field with a default (a known diagnostic, AC-001). Gone is tested by removing `application.json` with the folder kept (MP-B02) in the E2E, and by a deleted application in the integration test.
 
 ## Known Risks
 
-- Accepted by the design: no-cors GETs and navigations from the page to node URLs still carry the owner credential (unreadable responses, as NAS-17). Tokens rotate on node restart, so an open app fails until re-entered. Third-party apps that use browser storage or cookies break (documented).
-- An `OPTIONS` preflight to any path under `/rest/application-pages/` gets a CORS grant even with a wrong token. No handler runs, and the actual request then gets 404 (reviewed, harmless). IMP-11 shows it: the page's request to another app's page path reads the 404.
-- Unverified here: Electron's Chromium and the desktop's credential attacher with the sandboxed frame (escalation triggers 1 and 2), and the maintained apps in a real browser (AC-002, AC-005, AC-007). Left to API/E2E.
-- The `generated/graphql.ts` edit is by hand (one field removed in 6 places). `codegen:check` was not run (see below).
+- A second writer to a running host's data dir: a collision fails with the fixed busy line and no retry (accepted by the design).
+- The command needs the server package built (`dist`), as `start` does; it migrates the data dir like the host (first run takes seconds).
+- Secret deletion depends on the catalog's gone-versus-invalid split; an unmounted drive is out of scope (MP-B01). FU-007: drops while the server is stopped are not cleaned.
 
 ## Task Design Health Assessment Implementation Check
 
-- Reviewed change posture: `Behavior Change` (security)
-- Reviewed root-cause classification: `Boundary Or Ownership Issue`
-- Reviewed refactor decision (`Refactor Needed Now`/`No Refactor Needed`/`Deferred`): `Refactor Needed Now` (routes moved under the page path, `entryHtmlAssetPath` removed)
-- Implementation matched the reviewed assessment (`Yes`/`No`): `Yes`
-- If challenged, routed as `Design Impact` (`Yes`/`No`/`N/A`): `N/A`
-- Evidence / notes: one origin decision for both hooks; the token owner is passed only to the REST and WebSocket page plugins (N-1); no token parsing anywhere else.
+- Reviewed change posture: `Feature` (items 2, 4) and `Behavior Change` (item 3)
+- Reviewed root-cause classification: as in the design (the host's data-dir steps had one composition root)
+- Reviewed refactor decision: `Refactor Needed Now` (the data-dir parts extracted; one target resolver)
+- Implementation matched the reviewed assessment: `Yes`
+- If challenged, routed as `Design Impact`: `N/A`
+- Evidence / notes: the host's order is asserted step by step (design case 37); no literal standalone paths remain outside the resolver.
 
 ## Legacy / Compatibility Removal Check
 
-- Backward-compatibility mechanisms introduced: `None` (the old gateway routes and WebSockets are removed, no dual path)
-- Legacy old-behavior retained in scope: `No`
-- Dead code in the touched files and modules removed (Core Principle 7): `Yes` (`iframeLoad` emit, `resolveApplicationAssetOrigin`, a test-only re-export, the null-application branch of `buildApplicationHostTransport`)
+- Backward-compatibility mechanisms introduced: `None` (the rename has no alias)
+- Legacy old-behavior retained in scope: `No` (clean-up on removal only is replaced by clean-up after every committed transition)
+- Dead code in the touched files removed: `Yes` (the host's `closeRepositoryResources` moved to `closeStandaloneDataDir`; unused imports removed)
 - Dead code found elsewhere, added to `follow-ups.md`: None
 - Shared structures remain tight: `Yes`
-- Canonical shared design guidance was reapplied during implementation, and file-level design weaknesses were routed upstream when needed: `Yes`
-- Deviations from a design principle decided during implementation: `None`
-- Changed source implementation files stayed within proactive size-pressure guardrails: `Yes` (largest change: `ApplicationSurface.vue` +47/−13, now 360 lines; `build-studio-server.ts` stays 503)
-- Notes: none
+- Deviations from a design principle decided during implementation: `None` (the `output` option above is additive)
+- Changed source files within size guardrails: `Yes` (largest new: `config.ts` 205 lines; `ApplicationLaunchSetupPanel.vue` shrank to 527; the host file shrank)
 
 ## Persisted Data Transition Check (When Applicable)
 
-- Approved decision: `Not Affected`
-- Design-spec decision reference: "Persisted Data / State Transition Decision"
-- Implementation follows the approved decision: `Yes` (tokens derived per process; nothing stored)
-- Deviation from the reviewed transition decision: `None`
+- Approved decision: no schema change; existing rows and entries are read as they are
+- Implementation follows the approved decision: `Yes`
+- Deviation: `None`
 
 ## Environment Or Dependency Notes
 
-- This shell runs inside a Docker container (`/.dockerenv`) that is itself an AutoByteus node (its environment carries `AUTOBYTEUS_*` settings). The node treats any container as one in which every network is admitted (`network-admission.ts`). That explains two E2E failures (IMP-09).
-- `pnpm` via `corepack`; the server build for integration tests came from `pnpm -C autobyteus-server-ts test:integration:prepare` on this commit.
+- Container (`/.dockerenv`), root user, Node v22.23.5, `pnpm` via a corepack shim dir on `PATH` (`corepack enable --install-directory`). Server `dist` from `pnpm -C autobyteus-server-ts test:integration:prepare` and a `tsc -p tsconfig.build.json` re-emit of the same tree.
+- Tests use dummy values only; the read-only vault case creates a throwaway test vault with the project's own `test-vault setup` from a 0600 source file holding a synthetic key, in a temp `HOME`.
 
 ## Checks Run
 
-Evidence is in `evidence/` of the ticket folder. Code commit `cd18cbb897` unless noted (`ec280a20fb` only removed a re-export in a web util and its spec; IMP-02 and IMP-03 ran after it). Environment: Linux aarch64 container, Node v22.23.5, root.
+Evidence is in `evidence/` of the ticket folder. Environment: Linux aarch64 container, Node v22.23.5, root.
 
-| Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result (`Pass`/`Fail`) | Evidence Files | Look For |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `pnpm -C autobyteus-server-ts typecheck` | cd18cbb897 | as above | server `src` and tests | all server | Pass | `evidence/IMP-01-server-typecheck.log` | `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)` |
-| IMP-02 | `pnpm -C autobyteus-web typecheck` | ec280a20fb | as above | web app, Electron, cross-package tests | all web | Pass | `evidence/IMP-02-web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
-| IMP-03 | `NUXT_TEST=true pnpm exec vitest run components/applications utils/application stores/__tests__/applicationStore.spec.ts pages scripts/__tests__/mobileBuildChecks.spec.ts` (in `autobyteus-web`) | ec280a20fb | as above | iframe host, surface, descriptor, transport, store, pages, demo GraphQL coverage | BEH-002, AC-002 | Pass | `evidence/IMP-03-web-specs.log` | `Test Files  25 passed (25)`, `Tests  137 passed (137)` |
-| IMP-04 | web guards (`guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals`) | cd18cbb897 | as above | web boundary and strings | — | Pass | `evidence/IMP-04-web-guards.log` | `Passed with zero unresolved findings.` |
-| IMP-05 | `vitest run tests/unit/api/rest/application-pages.test.ts tests/unit/api/security tests/unit/remote-access/redact-sensitive-url.test.ts tests/unit/api/rest/application-backends-prefix.test.ts tests/architecture/node-access-boundaries.test.ts --testTimeout=60000` | cd18cbb897 | as above | origin rule, CORS grant, token hook (HTTP and WS), descriptor, redaction, gated page WS | BEH-001, BEH-003, NAS-18, NAS-47…NAS-50, AC-001, AC-003, AC-004 | Pass | `evidence/IMP-05-server-page-access-tests.log` | `Test Files  5 passed (5)`, `Tests  23 passed (23)`; test names `NAS-47`…`NAS-50` |
-| IMP-06 | `pnpm -C autobyteus-server-ts test:unit` (whole suite) | cd18cbb897 | as above | all server unit and architecture tests | all | Fail (8 tests / 6 files; all six files also fail on base, IMP-10) | `evidence/IMP-06-server-unit-suite.log` | `Test Files  6 failed \| 1123 passed`, `Tests  8 failed \| 9387 passed` |
-| IMP-10 | the six failing files of IMP-06, on a detached worktree of base `a337db18e7` | a337db18e7 | as above | folder watcher, unreadable root (root user), app-config read-only (root), Socratic suites, user-file ETag timing | comparison | Pass (same six files fail without this change) | `evidence/IMP-10-base-unit-failures.log` | `Test Files  6 failed (6)` |
-| IMP-07 | `vitest run tests/integration/application-backend tests/integration/application-configuration` after `test:integration:prepare` | cd18cbb897 | as above, server build of this commit | real worker through the page routes: REST, notifications, custom WS, agent communication, mount transport, Brief Studio built package | BEH-001, BEH-002, AC-002 (server side) | Pass | `evidence/IMP-07-server-integration-application-backend.log` | `Test Files  16 passed (16)`, `Tests  48 passed (48)` |
-| IMP-08 | `vitest run` of the five changed E2E suites (request-origin-and-phone-routes, application-configuration, application-reload-repair, agent-runtimes-running-agents, application-import-codex-launch) | cd18cbb897 | as above | real Studio composition: page descriptor, page routes, phone refusal on page WS (NAS-09), null-origin refusal on every WS family (NAS-15/17), reload repair | BEH-001, BEH-003, BEH-004, AC-006, AC-007 (repair) | Pass | `evidence/IMP-08-server-e2e-changed-suites.log` | `Test Files  5 passed (5)`, `Tests  35 passed (35)` |
-| IMP-09 | `pnpm test:e2e` (whole server E2E suite), then the six failing files under `env -i` | cd18cbb897 | as above | everything the request gate touches | regression | Fail (7 tests / 6 files; none from this change, explained in the file) | `evidence/IMP-09-server-e2e-whole-suite.log` | `Test Files  6 failed \| 128 passed \| 182 skipped`; clean rerun `4 failed \| 40 passed`; the "Why" section |
-| IMP-12 | `pnpm -C autobyteus-web test:electron --run` | 8bc8a19c1f | as above | Electron main incl. the window wiring that attaches the diagnostics | CR-001 | Pass for every suite that can start (63 files, 535 tests); 2 real-Electron suites cannot launch Electron as root | `evidence/IMP-12-electron-tests.log` | `Test Files  2 failed \| 63 passed`, `Running as root without --no-sandbox is not supported` |
-| IMP-13 | both typechecks and `pnpm -C autobyteus-application-sdk-contracts test` after IR-002 | 8bc8a19c1f | as above | the shared descriptor type on both sides | CR-002 | Pass | `evidence/IMP-13-typechecks-after-ir-002.log` | both `production errors: 0` at baseline (969 / 85) |
-| IMP-14 | `vitest run --config electron/vitest.config.ts electron/__tests__/rendererConsoleDiagnostics.spec.ts` | 8bc8a19c1f | as above | desktop log redaction of console lines and load failures | CR-001, NA-8 | Pass | `evidence/IMP-14-desktop-log-redaction.log` | `keeps the page token of an application page source out of the desktop log`, `logs a failed load of an application page frame without its page token`, `Tests  6 passed (6)` |
-| IMP-11 | `node tickets/…/probes/IMP-11-isolated-page-probe.mjs --output-dir=/tmp/imp11`: built node + Nuxt dev + headless Chromium, configuration fixture package with a page built on the real frontend SDK | cd18cbb897 | as above, `/usr/bin/chromium` | the whole Studio launch: descriptor, sandboxed iframe, handshake, transport, admission, logging | BEH-001…BEH-003, AC-001, AC-003 (another page path), REQ-001, REQ-005 | Pass | `evidence/IMP-11-isolated-page-result.json`, `IMP-11-01-setup.png`, `IMP-11-02-entered.png`, `IMP-11-node-refusal-lines.log` | `"result": "Pass"`; `"sandbox": "allow-scripts allow-forms allow-modals"`, `"origin": "null"`, `"notifications": "opened"`, `graphql`/`studioRest`/`ownerAction` `"Failed to fetch"`, `"directGraphqlStatus": 403`, `"consoleLinesWithToken": 0`; refusal line `APPLICATION_PAGE_NOT_FOUND /rest/application-pages/other-app/[REDACTED]/backend/graphql` |
+| Check ID | Command Or Steps | Commit Tested | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-15 | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck`; devkit `tsc` build | c675225437 content | all TS | all | Pass | `evidence/IMP-15-typechecks.log` | `production errors: 0` at baseline (969 / 85); `devkit build (tsc) exit 0` |
+| IMP-16 | `pnpm -C autobyteus-server-ts test:unit` (whole), failing files alone on the commit and on base `9cd1281f13`, user-file-routes ×3 on each | c675225437 | all server unit and architecture tests; plan, transition and host-order tests | BEH-005 (host order), BEH-006, AC-010…AC-012 (units) | Pass for this change (no failure from it; see the file) | `evidence/IMP-16-server-unit-suite.log` | §2 and §3 list the same files except the flaky user-file-routes (§4); §5 the three Round B files pass |
+| IMP-17 | `vitest run tests/integration/application-configuration tests/integration/application-backend` | c675225437 | real transition service + real configuration service + real vault; worker integration | BEH-006, AC-010…AC-012, N-B1 | Pass | `evidence/IMP-17-server-integration.log` | `Test Files  17 passed (17)`, `Tests  55 passed (55)`; `AC-012 a removal whose staging throws…`, `AC-012 a reload whose readiness fails after the commit…` |
+| IMP-18 | `pnpm -C autobyteus-application-devkit test` | c675225437 content | `autobyteus-app config` against real data dirs, `start` host running, `--dev`, read-only test vault, busy lock | BEH-005, AC-009, N-B2, N-B3, QR-003 | Pass | `evidence/IMP-18-devkit-tests.log` | `# pass 28`, `# fail 0`; tests 1-4 |
+| IMP-19 | web guards + `vitest run components/applications utils/application localization` | c675225437 content | header variants, panel, catalogs | BEH-007, AC-013 | Pass | `evidence/IMP-19-web-specs-and-guards.log` | `Test Files  33 passed (33)`, `Tests  115 passed (115)` |
+| IMP-20 | `vitest run tests/e2e/applications/application-configuration.e2e.test.ts tests/e2e/applications/standalone-application-configuration.e2e.test.ts` | c675225437 | built Studio server (real catalog, vault, workers), built standalone host | BEH-006, AC-010…AC-012 (API-29); autobyteus-37 regressions (API-20…API-28) | Pass | `evidence/IMP-20-server-e2e.log` | `Test Files  2 passed (2)`, `Tests  14 passed (14)`; `API-29 an invalid application keeps its secret…` |
 
 - Not run, and why:
-  - `pnpm -C autobyteus-web codegen:check` (regenerates `generated/graphql.ts` from a server build and compares). Not run: the hand edit removes only `entryHtmlAssetPath`, the web typecheck passes against it, and the demo GraphQL coverage spec passes. Code review or API/E2E may run it.
-  - The whole `test:integration` suite. I ran the application-backend and application-configuration folders, which hold every integration test that registers the changed routes (search: `registerApplicationBackendRoutes`, the three WS registrations, `entryHtmlAssetPath`).
-  - The desktop proof: Electron's Chromium, the desktop credential attacher with the sandboxed frame, the maintained apps (Brief Studio, Socratic Math Teacher) opened in Studio, a top-level open of the entry URL (AC-005), and re-entry or removal in the UI (AC-007). These are left to API/E2E as the design and the requirements' Verification Intent say.
-  - The gated live suite `deepseek-harness-live.e2e.test.ts` (edited to the descriptor route), and the frontend SDK's own tests (their stand-in URLs were not changed; the SDK is unchanged).
+  - The whole `test:integration` and `test:e2e` suites: the changed paths are covered by the two integration folders and the two E2E files that exercise configuration, transitions and the standalone host. Round A's IMP-09 explains the container-only E2E failures.
+  - A rendered browser check of the header: the change is three text variants of an existing header; specs assert the exact texts in both locales. Left to API/E2E if wanted.
+  - A real terminal for the hidden prompt (raw mode): the tests pipe stdin; the TTY path is not exercised here.
 
 ## Frontend Rendered-Result Check (When Applicable)
 
-- Affected surfaces / journeys: entering an application (`/applications/:id`, Enter → the app surface) and the in-app reload path.
-- Approved UI/UX, interaction, requirement, or design references: requirements "Item 1 has no visible change for working apps"; design DS-001, DS-004.
-- Existing design system, shared components, and adjacent product surfaces reviewed: `ApplicationSurface`'s existing loading and failure overlays (reused for the descriptor fetch and its failure).
-- Testing guideline or development / preview instructions and rendered surface used: a probe-owned built node and Nuxt dev server with headless Chromium, as the repository's browser probes do (IMP-11). The Electron shell was not used.
-- States, layouts, viewports, and interactions inspected: setup page → Enter → initializing overlay → bootstrapped canvas (1280×900). The failure-with-Retry state for a missing descriptor is covered by the spec, not rendered.
-- Visual or interaction issues found and corrected: none; the app renders as before inside the sandbox (IMP-11-02).
-- Check IDs with the supporting evidence, and remaining unverified states or limitations: IMP-11, IMP-03. Not rendered: the maintained apps (their slots need agent runtimes) and the Electron window.
+- Affected surfaces: the setup page and the in-app Configure panel header.
+- References: requirements AC-013, DEC-006 texts; design DS-B3.
+- Rendered surface used: none (component specs only); see Not run.
+- States covered by specs: loading (pill only), settings only, resources and settings, resources only; en and zh-CN.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- Desktop (Electron) run of AC-001…AC-007. Brief Studio, Socratic Math Teacher and the configuration fixture, packaged as built from the base branch. Check: start, backend calls, notifications, backend WebSockets, agent communication. From a script in the page: `/graphql`, `/rest/applications/<id>/configuration`, an owner action (`/rest/node-access`) and a Studio WebSocket all refused. App A calling app B's page path gets 404. A previewed HTML file and an extension page calling an app's page path and node APIs are refused. The entry URL opened top-level still runs as origin `null`. Reload, re-entry and removal behave as AC-007 says. Also confirm the two Electron escalation triggers: `Origin: null` is sent, and the credential is attached to sandboxed-frame requests.
-- Node restart while an app is open: calls fail until re-entry; re-entry works with the new token.
-- Logs: desktop log and server log hold no page token (Studio logs app and launch IDs only; server lines redact the segment).
-- IMP-11's probe can be reused for the browser-level checks; it needs only `dist/` and `/usr/bin/chromium`.
+- `autobyteus-app config set-secret` at a real terminal (hidden prompt, backspace, Ctrl-C → `Cancelled; nothing changed.`).
+- `config` against a host under load (agent runs writing) to watch for busy lines in normal use (the design's escalation trigger).
+- In Studio: delete an application folder from a local package and reload; make a manifest invalid, reload, fix, reload (Settings shows the secret Set again); remove a package with an invalid app.
+- Setup header in both locales in the real UI for a settings-only app (the configuration fixture), a Brief Studio-like app with slots, and one with both.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Required (architectural risk High, owned by `api_e2e_engineer`): the Electron desktop proof above (AC-001…AC-007 with the maintained apps as built), the AC-006 devkit run, the whole `test:integration` suite, and a clean-environment E2E run outside a container for NAS-07/NAS-29 if wanted. This handoff's checks are implementation-scoped.
+Required (architectural risk High, owned by `api_e2e_engineer`): the scenarios above, AC-009 from a packaged devkit outside this repository if wanted, and AC-013 rendered. This handoff's checks are implementation-scoped.

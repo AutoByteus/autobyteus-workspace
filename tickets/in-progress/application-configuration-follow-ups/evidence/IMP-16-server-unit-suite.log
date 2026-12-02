@@ -1,0 +1,57 @@
+# IMP-16
+# command: pnpm -C autobyteus-server-ts test:unit (whole suite, under env -i, temp HOME); then the failing files alone on c675225437 and on base 9cd1281f13 (detached worktree /tmp/acfb-base, node_modules symlinked); user-file-routes x3 on each
+# commit: whole suite on the Round B working tree = c675225437 content before commit (new files untracked); reruns on c675225437
+# environment: Linux aarch64 container, Node v22.23.5, root; the devkit CLI test ran in parallel with the whole suite
+# date: 2026-12-02T08:03:53Z
+
+## 1. Whole suite
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  9 failed | 1133 passed | 5 skipped (1147)
+      Tests  14 failed | 9500 passed | 15 skipped (9529)
+   Duration  1690.18s (transform 45.75s, setup 42.23s, import 933.40s, tests 496.04s, environment 4.21s)
+exit 1
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts
+ FAIL  tests/architecture/agent-provider-composition-boundaries.test.ts
+ FAIL  tests/architecture/application-framework-boundaries.test.ts
+ FAIL  tests/architecture/runtime-labels-source-check.test.ts
+ FAIL  tests/architecture/tracked-imports.test.ts
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+ FAIL  tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+ FAIL  tests/unit/config/app-config.test.ts
+
+Failure causes: tracked-imports = the two new server files were not yet in git (passes after commit, section 2); the other architecture files, definition-nonmutation-startup and the Socratic suites = 5000ms timeouts under load; the rest are the known base failures (section 3).
+
+## 2. The failing files alone, on c675225437
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  6 failed | 6 passed (12)
+      Tests  10 failed | 138 passed | 1 skipped (149)
+exit 1
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts
+ FAIL  tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+ FAIL  tests/unit/config/app-config.test.ts
+
+## 3. The same files on base 9cd1281f13
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  5 failed | 7 passed (12)
+      Tests  8 failed | 140 passed | 1 skipped (149)
+exit 1
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+ FAIL  tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+ FAIL  tests/unit/config/app-config.test.ts
+
+## 4. user-file-routes.test.ts (F10/F15 same-size same-mtime ETag timing), 3 runs each
+c675225437: 4 failed | 20 passed; 1 failed | 23 passed; 1 failed | 23 passed
+9cd1281f13: 1 failed | 23 passed; 24 passed; 1 failed | 23 passed
+
+Result: no failure from this change. Every file failing on c675225437 alone also fails on the base, except user-file-routes, which is flaky on both (section 4).
+
+## 5. Round B unit tests (from the whole suite)
+ ✓ tests/unit/application-orchestration/application-catalog-transition-service.test.ts (18 tests) 69ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts (18 tests) 34ms
+ ✓ tests/unit/application-orchestration/application-catalog-transition-plan.test.ts (6 tests) 4ms

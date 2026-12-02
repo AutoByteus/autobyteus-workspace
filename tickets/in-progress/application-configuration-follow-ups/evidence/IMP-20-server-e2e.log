@@ -1,0 +1,21 @@
+# IMP-20
+# command: env -i PATH HOME=<temp> TMPDIR pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/application-configuration.e2e.test.ts tests/e2e/applications/standalone-application-configuration.e2e.test.ts
+# commit: c675225437
+# environment: Linux aarch64 container, Node v22.23.5, root; built server dist of this tree
+# date: 2026-12-02T08:08:08Z
+
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (13 tests) 116685ms
+     ✓ API-20a refuses invalid declarations with the field named, and imports valid packages (AC-001)  496ms
+     ✓ API-20d takes a secret Not set -> Set -> Set (replaced) -> Not set, and no response or file ever holds the value (AC-003)  388ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  12714ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1646ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  1265ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1415ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  32327ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  33754ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  17917ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 11698ms
+     ✓ API-27 the backend reads declared defaults and every secret Not set, without a gate, a vault entry or a configuration table (AC-009)  810ms
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+exit 0
