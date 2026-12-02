@@ -208,6 +208,15 @@ describe('buildServerProcessEnv — isolated-baseline (e2e)', () => {
     expect(env.Path).toBe('C:\\bin')
     expect(env).not.toHaveProperty('AutoByteus_Memory_Dir')
   })
+
+  it('passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006)', () => {
+    const env = buildServerProcessEnv(input({
+      policy: 'isolated-baseline',
+      callerEnv: { PATH: '/caller/bin', CLAUDE_CONFIG_DIR: '/tmp/c', CODEX_HOME: '/tmp/x' },
+    }))
+    expect(env.CLAUDE_CONFIG_DIR).toBe('/tmp/c')
+    expect(env.CODEX_HOME).toBe('/tmp/x')
+  })
 })
 
 describe('buildServerProcessEnv — development renderer origin (autobyteus-416 D7)', () => {

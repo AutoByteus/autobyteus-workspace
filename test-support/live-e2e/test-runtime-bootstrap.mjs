@@ -2,6 +2,7 @@ import { attachOwnerCredential, createTestOwnerCredential } from '../node-access
 import fs from 'node:fs';
 import fsPromises from 'node:fs/promises';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -53,6 +54,42 @@ const stableError = (code) => {
 const isWithin = (candidate, root) => {
   const relative = path.relative(root, candidate);
   return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
+};
+
+/**
+ * autobyteus-623 (REQ-003, REQ-008): the account's home from the OS account record, which a scratch `HOME` cannot
+ * change; `HOME`'s folder when the OS has no record for this user.
+ */
+export const resolveAccountHome = () => {
+  try {
+    return os.userInfo().homedir;
+  } catch {
+    return os.homedir();
+  }
+};
+
+/** `target` with every existing ancestor resolved through symlinks, without creating anything. */
+const canonicalPath = (target) => {
+  let existing = path.resolve(target);
+  const missing = [];
+  while (!fs.existsSync(existing)) {
+    const parent = path.dirname(existing);
+    if (parent === existing) break;
+    missing.unshift(path.basename(existing));
+    existing = parent;
+  }
+  return path.join(fs.existsSync(existing) ? fs.realpathSync(existing) : existing, ...missing);
+};
+
+/**
+ * Refuses (`TEST_SERVER_LIVE_DATA_REFUSED`) when any of `paths` is inside the AutoByteus app's own data folder
+ * (`<account home>/.autobyteus`). A test runtime is never the user's own data, so there is no exception.
+ */
+export const assertOutsideAccountDataFolder = (paths, { accountHome = resolveAccountHome() } = {}) => {
+  const appFolder = canonicalPath(path.join(accountHome, '.autobyteus'));
+  if (paths.some((candidate) => candidate && isWithin(canonicalPath(candidate), appFolder))) {
+    throw stableError('TEST_SERVER_LIVE_DATA_REFUSED');
+  }
 };
 
 const assertRegularNonSymlink = (candidate, missingCode, unsafeCode) => {
@@ -279,7 +316,20 @@ const waitForServer = async (running, timeoutMs) => {
  * process's requests to that server (node access model NA-1, NA-5); the
  * result's `ownerCredential` is that credential.
  */
+/** The paths a built test server would use from its options: runtime root, database and data-root overrides. */
+const builtTestServerPaths = (options) => {
+  const environment = options.environment ?? {};
+  const databaseUrls = [options.databaseUrlOverride, environment.DATABASE_URL].filter(Boolean);
+  return [
+    options.runtimeRoot ?? persistentTestRuntimeRoot,
+    ...databaseUrls.map((url) => (url.startsWith('file://') ? fileURLToPath(url) : url.replace(/^file:/, ''))),
+    ...['AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR', 'AUTOBYTEUS_TEMP_WORKSPACE_DIR']
+      .map((name) => environment[name]),
+  ].filter(Boolean).map((candidate) => path.resolve(serverRoot, candidate));
+};
+
 export const startBuiltTestServer = async (options = {}) => {
+  assertOutsideAccountDataFolder(builtTestServerPaths(options), { accountHome: options.accountHome });
   if (!fs.existsSync(builtServerEntry)) throw stableError('TEST_SERVER_BUILD_REQUIRED');
   const port = options.port ?? await reserveLoopbackPort();
   const host = '127.0.0.1';

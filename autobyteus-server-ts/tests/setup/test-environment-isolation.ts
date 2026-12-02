@@ -22,8 +22,14 @@ import { captureTestVaultSelection } from "../../../test-support/test-vault/test
  *
  * Tests that need an app variable (for example `AUTOBYTEUS_MEMORY_DIR` or
  * `DATABASE_URL`) set and restore it themselves. When a new opt-in gated test
- * reads its own variable, add that name here. E2E and other test folders keep
- * the inherited environment, except for the two rules below.
+ * reads its own variable, add that name here.
+ *
+ * Every other folder (`tests/e2e`, `tests/real-release`, `tests/release`,
+ * `tests/architecture`, `tests/agent-work-journal`, any later one) keeps the
+ * inherited environment except the live-data variables (autobyteus-623):
+ * `DATABASE_URL`, `DB_TYPE`, `APP_ENV`, every `ENABLE_*` and every
+ * `AUTOBYTEUS_*` that is not a test knob (`TEST_KNOBS`). They name the user's
+ * database, data, memory and package roots, nodes and settings.
  *
  * For every test file (all folders):
  * - credential variables (`*_API_KEY`) are deleted: test keys come only from
@@ -103,6 +109,28 @@ export const TEST_ENVIRONMENT_ALLOWLIST: ReadonlyArray<string | RegExp> = [
   "GOOGLE_REFRESH_TOKEN",
 ];
 
+/**
+ * `AUTOBYTEUS_*` test knobs a person passes in on purpose to a test outside the
+ * isolated folders: gates, a strictness switch, a model choice, a catalog
+ * location and fixture URLs, none of which names the user's data. A new
+ * caller-supplied knob uses a kept prefix or joins this list.
+ */
+export const TEST_KNOBS: ReadonlyArray<string | RegExp> = [
+  /^AUTOBYTEUS_TEST_/,
+  /^AUTOBYTEUS_E2E_/,
+  /^AUTOBYTEUS_LIVE_E2E_/,
+  // Read through LIVE_STRICT_GATE (test-support/test-vault/live-provider-test.ts).
+  "AUTOBYTEUS_LIVE_STRICT",
+  // tests/real-release/voice-input-extension.real-release.test.ts and the catalog it points the server at.
+  "AUTOBYTEUS_VOICE_INPUT_REAL_E2E",
+  "AUTOBYTEUS_EXTENSIONS_CATALOG_URL",
+  "AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY",
+  "AUTOBYTEUS_DOWNLOAD_TEST_URL",
+  "AUTOBYTEUS_GITHUB_AGENT_PACKAGE_TEST_URL",
+];
+
+const LIVE_DATA_VARIABLE = /^(DATABASE_URL|DB_TYPE|APP_ENV|ENABLE_.+|AUTOBYTEUS_.+)$/;
+
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ISOLATED_TEST_ROOTS = [
   path.join(PACKAGE_ROOT, "tests", "unit") + path.sep,
@@ -110,10 +138,15 @@ const ISOLATED_TEST_ROOTS = [
   path.join(PACKAGE_ROOT, "tests", "app-data-migrations") + path.sep,
 ];
 
+const matches = (entries: ReadonlyArray<string | RegExp>, name: string): boolean =>
+  entries.some((entry) => (typeof entry === "string" ? entry === name : entry.test(name)));
+
 export const isAllowedTestEnvironmentVariable = (name: string): boolean =>
-  TEST_ENVIRONMENT_ALLOWLIST.some((entry) =>
-    typeof entry === "string" ? entry === name : entry.test(name),
-  );
+  matches(TEST_ENVIRONMENT_ALLOWLIST, name);
+
+/** A variable outside the isolated folders that names the user's live data, nodes or settings. */
+export const isLiveDataVariable = (name: string): boolean =>
+  LIVE_DATA_VARIABLE.test(name) && !matches(TEST_KNOBS, name);
 
 const isIsolatedTestFile = (testPath: string | undefined): boolean => {
   if (!testPath) {
@@ -123,13 +156,16 @@ const isIsolatedTestFile = (testPath: string | undefined): boolean => {
   return ISOLATED_TEST_ROOTS.some((root) => resolved.startsWith(root));
 };
 
-captureTestVaultSelection();
-stripCredentialEnvironment();
-
-if (isIsolatedTestFile(expect.getState().testPath)) {
-  for (const name of Object.keys(process.env)) {
-    if (!isAllowedTestEnvironmentVariable(name)) {
-      delete process.env[name];
+/** Removes from `env` what a test file at `testPath` must not see (after credentials and the vault selector). */
+export const isolateTestEnvironment = (testPath: string | undefined, env: NodeJS.ProcessEnv = process.env): void => {
+  const keep = isIsolatedTestFile(testPath) ? isAllowedTestEnvironmentVariable : (name: string) => !isLiveDataVariable(name);
+  for (const name of Object.keys(env)) {
+    if (!keep(name)) {
+      delete env[name];
     }
   }
-}
+};
+
+captureTestVaultSelection();
+stripCredentialEnvironment();
+isolateTestEnvironment(expect.getState().testPath);

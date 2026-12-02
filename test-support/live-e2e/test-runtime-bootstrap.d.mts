@@ -40,8 +40,14 @@ export function createSanitizedTestEnvironment(
   extra?: Record<string, string | undefined>,
 ): NodeJS.ProcessEnv;
 export function reserveLoopbackPort(): Promise<number>;
+/** The account's home from the OS account record (not `HOME`); `HOME`'s folder when the OS has no record. */
+export function resolveAccountHome(): string;
+/** Throws `TEST_SERVER_LIVE_DATA_REFUSED` when a path is inside `<account home>/.autobyteus`. */
+export function assertOutsideAccountDataFolder(paths: ReadonlyArray<string | undefined>, options?: { accountHome?: string }): void;
 export function startBuiltTestServer(options?: {
   runtimeRoot?: string;
+  /** Tests of the refusal only: the account home to protect (default: the OS account record's). */
+  accountHome?: string;
   databaseUrlOverride?: string;
   port?: number;
   timeoutMs?: number;

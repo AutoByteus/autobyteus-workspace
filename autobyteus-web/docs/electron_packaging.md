@@ -1186,9 +1186,21 @@ pnpm test:e2e:electron:isolation \
 artifact, chooses or validates a non-default port, and creates a unique safe
 temporary root when the caller does not provide one. It returns one single-use
 prepared resource consumed unchanged by either the direct or Playwright adapter.
-The desktop launch environment starts with the caller environment (plus
-caller-supplied extras), removes an inherited `ELECTRON_RUN_AS_NODE` (which
-would make the binary run as plain Node), and forces the three isolation keys.
+The desktop launch environment (`buildIsolatedLaunchEnvironment`) gives the
+Electron main only the isolated baseline from the caller (the same list as the
+isolated server, `electron/server/isolatedBaselineEnv.json`) and the test-vault
+selector, then caller-supplied extras, then the three isolation keys
+(autobyteus-623). The live app's database, data and memory roots, settings,
+provider keys and an inherited `ELECTRON_RUN_AS_NODE` (which would make the
+binary run as plain Node) never reach it. The protected production paths an e2e
+data root must not overlap are `protectedProductionPaths` (`.autobyteus` and the
+platform's application and log folders) under `HOME` and under the account's
+real home from the OS account record, so a scratch `HOME` does not unprotect the
+real data. Before the app is ready the e2e profile keeps the app away from the
+OS secret store (`applyE2ESecretStoreIsolation`): `use-mock-keychain` on macOS
+(the installed app and a local build share the "Safe Storage" keychain item's
+name), `password-store=basic` on Linux; Windows needs none (DPAPI is bound to the
+user and the data folder).
 The shared launch mechanics (environment overlay, ports, executable resolution,
 process-group control) live in `scripts/electron-launch/` and are used by both
 this harness and the `isolated-app` lifecycle.
@@ -1202,10 +1214,11 @@ maps the launch profile to a policy:
 - `production` → `inherit-caller`: the complete caller environment, exactly as
   before, plus the Electron-owned values below.
 - `e2e` → `isolated-baseline`: only the variables in
-  `ISOLATED_SERVER_BASELINE_ENV_NAMES` plus every `LC_*`. These are OS/user
-  identity, locale, terminal, temp directories, proxies and certificates,
-  display/session buses, `CODEX_HOME`, and Windows system paths, matched
-  case-insensitively.
+  `ISOLATED_SERVER_BASELINE_ENV_NAMES` plus every `LC_*` (one list,
+  `isolatedBaselineEnv.json`). These are OS/user identity, locale, terminal,
+  temp directories, proxies and certificates, display/session buses,
+  `CODEX_HOME` and `CLAUDE_CONFIG_DIR` (so a launcher can point the agent CLIs at
+  scratch folders), and Windows system paths, matched case-insensitively.
 
 Both add the Electron-owned values: login-shell `PATH` when available,
 `ELECTRON_RUN_AS_NODE=1`, `DATABASE_URL` and
