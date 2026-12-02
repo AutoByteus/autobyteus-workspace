@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002` (AC-005 verification sharpened by ARCH-REV-001 AR-001; intended behavior unchanged, approval unchanged)
 - Package identifier: `claude-self-turn-input`
 - Request / ticket: Project Task `autobyteus-695` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's report of 2026-12-02 ("Currently I constantly have this error, can you please create a ticket.")
@@ -91,7 +91,7 @@ None.
 | AC-002 | REQ-001 | BEH-002 / SCN-001 | Claude: a second self-started turn is open when the message arrives | Forwarded into that turn; no failed fact | — | Same |
 | AC-003 | REQ-001 | BEH-003 | Claude: the self-started turn still open | Joins it (as today) | — | Same |
 | AC-004 | REQ-002 | BEH-005 / SCN-003 | Input-caused turn start `A`, backend result `B` | Fails with the conflict error, as today | Two input-caused starts during one claim still fail as today | Admission unit test |
-| AC-005 | REQ-003 | BEH-004 / SCN-002 | ACP: message start refused because a provider turn is running | Input stays queued (no failed fact), is dispatched as a start after that turn ends, and is answered; order with later messages kept; no busy re-dispatch loop | ACP refusal for an unavailable session still fails as today | ACP backend + AgentRun integration test with a scripted ACP session |
+| AC-005 | REQ-003 | BEH-004 / SCN-002 | ACP: message start refused because a provider turn is running | Input stays queued (no failed fact), is dispatched as a start after that turn ends, and is answered; order with later messages kept; it is refused at most once per agent turn (no re-dispatch before the turn ends, also when AgentRun learns of the turn late) | ACP refusal for an unavailable session still fails as today | ACP backend + AgentRun integration test with a scripted ACP session |
 | AC-006 | REQ-001, REQ-004 | SCN-001 | Live: an isolated server, a Claude run that starts a background task (or Monitor) and ends its turn; the completion wakes it; a user message is sent during or right after that turn | The message is answered; no error card or failed input fact | Team member variant | Live e2e, TESTING.md Claude live gate, `env -i` allowlist, test data |
 | AC-007 | REQ-005 | BEH-006 | Existing input, lifecycle and backend specs of all runtimes | Pass, changed only where they assert the old payload | — | Unit/integration suites of the touched layer |
 

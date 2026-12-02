@@ -5,6 +5,7 @@
 | Revision ID | Phase | Trigger | Finding IDs | Prior Status | Current Status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Requirements + Design) | Task autobyteus-695; the founder's screenshot of 2026-12-02 | N/A | N/A | Requirements Approved; Design Ready | BEH-001..006, REQ-001..005, AC-001..007, DEC-001..003 | `Architecture Design Complete`, Medium / High |
+| SR-002 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001 (High); R-1 | Design Ready (SR-001) | Design Ready | BEH-004, REQ-003, AC-005 | `Architecture Design Complete`, Medium / High; back to architecture review |
 
 ## Revision Entries
 
@@ -23,3 +24,18 @@
 - Handoff: Large or High → `/architecture_reviewer` (`handoff-sd-to-architecture-review.md`).
 - No founder data read (DEC-003). No follow-up so far. No test failing on the base was found apart from the ticket's own reproduction.
 - Next action: architecture review.
+
+### SR-002 — A refused ACP start waits for its named turn (ARCH-REV-001)
+
+- Classification: `Design Impact`.
+- Trigger: architecture review ARCH-REV-001, `design-review-report.md` AR-001 (High). SR-001 assumed that ACP's own `TURN_STARTED` reaches AgentRun before the refusal. ACP delivers events through an async chain, so a refused start could be re-dispatched repeatedly before AgentRun learns of the turn.
+- Change:
+  - the undelivered start result names the blocking turn (`blockingTurnId`);
+  - the admission keeps the entry at its FIFO place but not claimable until it has seen that turn's terminal (`waitsForTerminalOf`), or not at all when the terminal was already seen during the claim (`terminalsSeen`);
+  - a start-kind undelivered result without a blocking turn fails loudly;
+  - R-1 taken: the undelivered start path applies only when no input-origin start was observed for the claim.
+  - AC-005 now requires at most one refusal per agent turn.
+- R-2 (origin reaches the single-run web stream; no reader) was already stated in SR-001's Change Scope. R-3 (AC-006 live) stays with API/E2E.
+- Intended behavior: unchanged (AC-005 verification sharpened). Approval: unchanged.
+- Classification: Medium / High, unchanged.
+- Next action: architecture review of SR-002.
