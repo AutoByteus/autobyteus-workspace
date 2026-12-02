@@ -2,19 +2,19 @@
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/claude-self-turn-input/tickets/in-progress/claude-self-turn-input/requirements-doc.md` (Approved, SR-001, Solution Designer within the direction; founder informed 2026-12-02)
+- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/claude-self-turn-input/tickets/in-progress/claude-self-turn-input/requirements-doc.md` (Approved, SR-002: AC-005 verification sharpened; intended behavior and approval unchanged)
 - Upstream Investigation Notes: `.../claude-self-turn-input/investigation-notes.md`
 - Upstream Solution Revision Record: `.../claude-self-turn-input/solution-revision-record.md`
-- Reviewed Design Spec: `.../claude-self-turn-input/design-spec.md` (SR-001, `Ready`)
+- Reviewed Design Spec: `.../claude-self-turn-input/design-spec.md` (SR-002, `Ready`)
 - Supplemental Task Artifacts Reviewed: `probe/claude-self-started-turn-input.repro.test.ts`, `evidence/repro-run-base-45d6be03be.txt`, `handoff-sd-to-architecture-review.md`
-- Relevant Solution Revision IDs: `SR-001`
+- Relevant Solution Revision IDs: `SR-001`, `SR-002`
 - Architecture Review Revision Record: `.../claude-self-turn-input/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: `1`
-- Trigger: Architecture Design Complete, Medium / High, from the Solution Designer, 2026-12-02
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: `1`
-- Current-State Evidence Basis: worktree `codex/claude-self-turn-input` @ `918f44ea07` (base `45d6be03be`). Opened in `autobyteus-server-ts/src`:
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: `2`
+- Trigger: SR-002 revision for ARCH-REV-001 (AR-001), from the Solution Designer, 2026-12-02 (docs at `81a6cfbd7a`)
+- Prior Review Round Reviewed: `1` (ARCH-REV-001, Fail)
+- Latest Authoritative Round: `2`
+- Current-State Evidence Basis: worktree `codex/claude-self-turn-input` @ `81a6cfbd7a` (base `45d6be03be`). Round 2 also opened `input/agent-run-input-lifecycle.ts` L10-50 (completed, interrupted and failed terminals reach the admission with their turn id) and `acp-session-update-converter.ts` L80-200 (ACP `TURN_COMPLETED` and `TURN_INTERRUPTED` carry `turn_id`). Round 1 reads: Opened in `autobyteus-server-ts/src`:
   - `agent-execution/input/agent-run-input-admission-state.ts` L200-350, L459-474 (`applyDispatchResult`, `observeTurnStarted`, `observeTurnTerminal`, `terminalMatchesEntry`);
   - `agent-execution/domain/agent-run.ts` L357-450 (`claimNextInput`, `startInputDispatch`, `executeInputDispatch`, `drainInputAfterLifecycleChange`);
   - `agent-execution/events/dispatch-processed-agent-run-events.ts`;
@@ -48,7 +48,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | BEH-001, BEH-002 | System | Pass | Pass | Pass | Confirmed | — |
 | BEH-003 | System | Pass | Pass | Pass | Confirmed | — |
-| BEH-004 | System | Pass | Pass | Fail | Needs Correction | AR-001 |
+| BEH-004 | System | Pass | Pass | Pass | Confirmed | — (AR-001 resolved) |
 | BEH-005 | Contract | Pass | Pass | Pass | Confirmed | — |
 | BEH-006 | System | Pass | Pass | Pass | Confirmed | — |
 
@@ -72,7 +72,8 @@
 | Record / Message | Fields: Meaning, Writer, Reader | Identities, Relationships, Lifecycle | Flows Walked, Example Per Case | Checked Against Existing Data / Dependencies | Layers Follow Without Mappings | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
 | `TURN_STARTED.origin` (`"input" \| "provider"`, required) | Pass (five writers; reader: the admission) | Pass | Pass (SCN-001 cases 1-3, SCN-002, SCN-003, others) | Pass (repro with the real tracker and admission; live AC-006 planned) | Pass (one domain type replaces `ClaudeTurnOrigin`; the reader throws on missing or unknown values) | Pass |
-| `undeliveredRetryAsStart` for `start_turn` (existing field, wider meaning) | Pass | Pass | Pass | Pass | Pass | Pass |
+| `undeliveredRetryAsStart` for `start_turn` + `blockingTurnId` (new, required for starts; ACP's active turn id) | Pass | Pass | Pass (SCN-002 and the terminal-first variant walked) | Pass | Pass | Pass |
+| Admission entry `waitsForTerminalOf`; active claim `terminalsSeen` (in memory) | Pass (writer and readers named; cleared by completed, interrupted and failed terminals; runtime failure fails the entry) | Pass | Pass | N/A | Pass | Pass |
 
 Producer inventory checked by grep: the Claude, Codex, native, Antigravity and ACP converters are the only `TURN_STARTED` producers, and all five are in the file mapping.
 
@@ -81,7 +82,7 @@ Producer inventory checked by grep: the Claude, Codex, native, Antigravity and A
 | Spine ID | Scope | Readable | Narrative | Facade Vs Owner | Naming | One Owner Per Node | Off-Spine Off Main Line | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DS-001 | Primary | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
-| DS-002 | Primary | Pass | Pass | N/A | Pass | Fail | Pass | Fail (AR-001). "Re-claimed when idle" is decided by AgentRun's lifecycle state, which learns of the agent's turn only when its event arrives. Nothing in the sequence holds the refused message back until then |
+| DS-002 | Primary | Pass | Pass | N/A | Pass | Pass | Pass | Pass (SR-002). The refusal names the blocking turn; the admission keeps the entry at its FIFO place, not claimable until it has seen that turn's terminal (or not at all if the claim already saw it); a waiting head entry stops `claimNext`'s walk. The wait is a decided rule owned by the admission, independent of event timing |
 
 ## Boundary Encapsulation Verdict
 
@@ -89,7 +90,7 @@ Producer inventory checked by grep: the Claude, Codex, native, Antigravity and A
 | --- | --- | --- | --- | --- | --- |
 | Backends (turn identity and origin) | Pass | Pass | Pass | Pass | |
 | `AgentRunInputAdmissionState` (attribution) | Pass | Pass | Pass | Pass | No runtime-kind checks in the admission |
-| `AgentRun` (claim and dispatch) | Pass | Pass | Pass | Pass | Re-claim gating for refused starts: AR-001 |
+| `AgentRun` (claim and dispatch) | Pass | Pass | Pass | Pass | Re-claim gating for a refused start is owned by the admission (`waitsForTerminalOf`) |
 
 ## Dependency Direction / Forbidden Shortcut Verdict
 
@@ -139,7 +140,7 @@ Empty indirection check: `N/A` (no new interface or layer).
 
 ## Change / Refactor Safety Verdict
 
-`Pass` for the sequence. Step 3 needs AR-001's gating.
+`Pass`. Step 3 carries the wait rule, and AC-005's test holds AgentRun's event delivery back.
 
 ## Example Adequacy Verdict
 
@@ -159,7 +160,7 @@ Empty indirection check: `N/A` (no new interface or layer).
   4. With the design, the result is `undeliveredRetryAsStart`, so the entry goes back to queued and `startInputDispatch`'s `settle` calls `drainInputAfterLifecycleChange`. That drain claims again from the same idle lifecycle and is refused again.
   5. This repeats until the provider `TURN_STARTED` batch is enqueued and processed.
 - Consequence: repeated refused dispatches. Each one begins a lifecycle command and dispatches the canonical status ("running"), then rolls it back ("idle"). It also takes and returns a preface and republishes input state, so a brief status flap shows on every surface. The count of iterations depends on the event chain's latency, not on any rule. The design's stated guard ("processed first on the run's queue") does not hold for ACP.
-- Reachability: `Reachable` → AR-001
+- Reachability: `Reachable`. Resolved in SR-002: after one refusal the entry waits for `blockingTurnId`'s terminal, so the drain that follows cannot claim it again. ACP terminals carry `turn_id` (converter L189 and the interrupt branch), and the lifecycle observer passes it (`agent-run-input-lifecycle.ts` L19-45). If the terminal comes first, `terminalsSeen` means no wait.
 
 ### MP-002 — Claude: a provider turn that a racing message joined ends before the message's result is applied, so its terminal is lost (the claim no longer records the provider start)
 
@@ -170,32 +171,15 @@ Empty indirection check: `N/A` (no new interface or layer).
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
-None beyond AR-001.
+None.
 
 ## Review Decision
 
-`Fail`
+`Pass`
 
 ## Findings
 
-### AR-001 — A refused ACP start can be re-dispatched repeatedly before the agent's own turn reaches AgentRun
-
-- Type: Design Impact; Severity: High; Category: 3 (Data-Flow Spine)
-- Protects: REQ-003, AC-005 ("no busy re-dispatch loop"); BEH-004
-- Scope: Within Approved Scope; changes approved behavior: No
-- Problem (MP-001):
-  - DS-002 re-claims the refused message "when idle". Idle is AgentRun's lifecycle state, which learns of the agent's own turn only from its `TURN_STARTED` event.
-  - On ACP that event reaches AgentRun through an async publish chain, while the session's turn is active immediately.
-  - So after an undelivered start, the drain that `startInputDispatch` always runs claims again from an idle lifecycle and is refused again. This repeats, with a running/idle status flap each time, until the event lands.
-  - The design's only guard is the ordering claim in Risks, which the code contradicts.
-- Evidence: `acp-agent-session.ts` L345-366; `acp-agent-run-backend.ts` L107-114, L122-126, L139-145; `agent-run.ts` L357-392 (claim from `lifecycleState` only; drain on every dispatch settle).
-- Required update: make the wait for the agent's turn a decided rule with one owner, not an ordering assumption. Name who holds the message back and in what order. For example:
-  - the undelivered start result names the blocking turn (ACP knows its active turn id), and the admission keeps the entry unclaimable until it has observed that turn's terminal, as `notInto` does for appends;
-  - or the admission keeps a refused start unclaimable until the next turn start or terminal it observes.
-
-  Either way the entry keeps its FIFO position. AC-005's integration test then asserts exactly one refused dispatch per agent turn.
-- Proportionate: one field or one rule in the admission. Without it, the no-loop guarantee rests on timing the design does not control.
-- Recipient: Solution Designer
+None. AR-001 is resolved (ARCH-REV-002).
 
 ## Review Scorecard
 
@@ -203,7 +187,7 @@ None beyond AR-001.
 | --- | --- | --- | --- |
 | 1 | Behavior Basis And Product Reality | 10 | — |
 | 2 | Data Contract And Persisted-Data Transition | 10 | — |
-| 3 | Data-Flow Spine Inventory and Clarity | 7 | AR-001 (High) |
+| 3 | Data-Flow Spine Inventory and Clarity | 10 | — |
 | 4 | Ownership Clarity and Boundary Encapsulation | 10 | — |
 | 5 | API / Interface / Query / Command Clarity | 10 | — |
 | 6 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 10 | — |
@@ -212,25 +196,25 @@ None beyond AR-001.
 | 9 | Cleanup Completeness | 10 | — |
 | 10 | Design Actionability | 10 | — |
 
-- Overall: `9.7/10`. Below the bar: category 3 (7, AR-001).
+- Overall: `10/10` (category 3 re-scored after AR-001 was resolved; the others carried from ARCH-REV-001).
 
 ## Classification
 
-`Design Impact`.
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer.
+Implementation engineer.
 
 ## Residual Risks
 
-- R-1 (for implementation): in `applyDispatchResult`, take the undelivered path for a start only when no input-origin start was observed for the claim. An observed input-origin start plus "undelivered" would contradict itself and should fail as today. It is not reachable on ACP (a refused start opens no turn), but the order of the checks should say so.
+- R-1: taken in SR-002 (the undelivered start path applies only when no input-origin start was observed for the claim).
 - R-2 (suggestion): `origin` reaches the single-run web stream through the mapper's payload spread with no reader there. That is harmless and follows the existing pattern; the Team projector passes only `turn_id`.
 - R-3: the live Claude check (AC-006) waits on API/E2E under the TESTING.md live gate, an `env -i` allowlist and test data.
 - Escalation triggers as the design lists them; a sixth self-starting runtime was not found (producer grep above).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001 reachable; MP-002 not reachable and drives no finding)
-- Notes: the contract and the attribution rule are right. The fact belongs to the backends and rides the event the admission already reads; the identity check stays strict. Only the ACP "stay queued" half needs an explicit wait rule instead of an ordering assumption.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-001 reachable and resolved; MP-002 not reachable)
+- Notes: the contract and the attribution rule stand from round 1. SR-002 replaces the ordering assumption with a rule the admission owns: a refused ACP start names its blocking turn and waits for that turn's terminal at its FIFO place, so it is refused at most once per agent turn. A missing blocking turn fails loudly.
