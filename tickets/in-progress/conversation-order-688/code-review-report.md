@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: 4 (round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: 5 (round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 4
+- Latest Authoritative Round: 5
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -388,13 +388,54 @@ None new. ARCH-REV-003's premises stand; N-2's collaboration adapter move is imp
 
 **Scorecard after round 4:** Runtime Correctness is back to 9.4. Overall 9.5; every category ≥ 9.2.
 
+## Round 5 — Failure-Origin Review of API/E2E Part B Round 2, interim (API-REV-003, `dc76ec37c6`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-003 (interim), findings F-API-6 and F-API-7 (`evidence/API-B2/F-API-6…`, `F-API-7…`).
+- The F-API-2…5 reruns pass. API/E2E continues its other runs in parallel.
+
+| Finding | Origin | Classification | Owner |
+| --- | --- | --- | --- |
+| F-API-6 | Implementation (DEC-016 not implemented) | `Local Fix` | `/implementation_engineer` |
+| F-API-7 | Implementation (design line 287 not met) | `Local Fix` | `/implementation_engineer` |
+
+### F-API-6 — A member's open commits before its first snapshot; a refused open shows no error (`Local Fix`)
+
+- **Mechanism (confirmed):**
+  - `inspectMountedTeamMember` (`services/runOpen/teamMemberInspectionCoordinator.ts:43-53`) focuses the member, calls `showTeamMember`, then commits.
+  - `showMemberStream` (`memberAgentStreams.ts`) opens the stream and returns `void`. No first-snapshot or refusal outcome reaches the selection.
+  - At the base (`fd23fe4326`), the same function awaited the member's read before it focused ("A member is loaded before it is focused"), and a failure rejected the selection.
+- **Rule it breaks:** DEC-016 (SR-019, `requirements-doc.md:156`):
+  - The open succeeds at the first snapshot of the member's own stream.
+  - A failure before that point (a refusal such as `AGENT_NOT_FOUND`/4004, an unavailable stream, a snapshot that cannot be applied) fails the selection as before: an error with Retry, and the earlier focus kept.
+  - After the first snapshot, a lost connection is the stream's reconnection, which already passes (SIBLING-004).
+  - The base behavior is preserved, so this is the ticket's own regression.
+- **Fix expected:**
+  - `showMemberStream` reports the open's outcome: it settles on the first applied snapshot, or fails on a refusal, a close or an apply failure before it. A superseded open is dropped.
+  - The member open awaits that outcome before it focuses and commits, shows a loading state (`aria-busy`) meanwhile, and rejects with Retry on failure.
+  - The earlier shown run and its stream stay until the commit.
+  - The same applies to every caller that opens a member: `teamRunOpenCoordinator.ts`, `agentOrgContextsStore.ts`, `delegatedRunsStore.ts` and `teamMemberStreams.ts`.
+  - Specs: refusal, a held snapshot, superseded, and a reconnect after success.
+- **Design text:** DEC-016 is in the requirements only. The design spec's "A member's open (AR-005)" does not name the success point. This does not block the fix: the decision is exact, and it restores the base's flow. The Solution Designer is told so the design spec can be updated.
+
+### F-API-7 — A member's file changes are read as a standalone run's (`Local Fix`)
+
+- **Mechanism (confirmed):**
+  - `applyAgentStreamSnapshot` (`agentStreamSnapshotApplication.ts:48`) always calls `fetchRunFileChanges({ kind: 'run', runId })`, members included.
+  - The node answers `getRunFileChanges` with nothing for any non-standalone run (`run-file-changes.ts:41`).
+  - The member-kind reads (`teamMember`, `orgMember`) lost their only caller when `memberLoader.ts` was removed (`4deb95fa7e`).
+  - So a member's stored file changes are never shown. Live `FILE_CHANGE` frames still upsert.
+- **Rule it breaks:** design spec line 287, which says the member view reads its file changes "with the existing file-change read for its kind (`fetchRunFileChanges`, `teamMember` or `orgMember`)". It is also preserved behavior (LRL-001/002 counted one member-kind read per open at the base).
+- **Fix expected:**
+  - The snapshot application reads with the view's subject: `teamMember`/`orgMember` from the stream's `memberRoot`, `peerRun` gives none, and a standalone run reads `run`.
+  - Specs: one read of the member's kind per applied member snapshot, and none of `run` kind for a member.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 4)
-- Review Entry Point: `Implementation Review` (recheck after a failure-origin round)
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score Summary: 9.5 / 10; every category ≥ 9.2
-- Failure Origin: N/A (F-API-2…F-API-5 resolved)
-- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
-- Notes: API/E2E reruns the suites behind F-API-2…F-API-5: RS-01, MS-01, PRS-01/02, CF-005, PNI-02, the AGY tool-call suite, and the lazy-member case, its card asserted on the member's own stream for every root kind. It then continues API-REV-002's remaining scope and DEC-017's live suites.
+- Review Decision: `Fail` (round 5, failure-origin review of API-REV-003, interim)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (both are reachable: a refused or slow member open; any stored member's Files tab)
+- Material-Premise Gate: `Pass` (both premises confirmed in code and against the base)
+- Score Summary: N/A for a failure-origin round. Runtime Correctness is below 9.2 until F-API-6 and F-API-7 are fixed; the other categories stand at round 4.
+- Failure Origin: implementation, `Local Fix` (F-API-6, F-API-7)
+- Recommended Recipient: `/implementation_engineer`. The design-spec text for DEC-016 is noted to `/solution_designer` (does not block).
+- Notes: after the fixes, a targeted recheck, then API/E2E reruns SIBLING-001…004, agent-org-draft-retention 003-B and LRL-001/002.

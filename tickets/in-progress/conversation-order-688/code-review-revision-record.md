@@ -8,6 +8,7 @@
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-006 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-688-01…04 resolved |
 | CRR-003 | [code-review-report.md](code-review-report.md) (§ Round 3) | Failure-origin review of API-REV-002 from `/api_e2e_engineer` | Pass | Fail (3 Local Fix, 1 Design Impact) | F-API-2, F-API-3, F-API-4, F-API-5 |
 | CRR-004 | [code-review-report.md](code-review-report.md) (§ Round 4) | Recheck of IR-007 (`dcd3419f89`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-2…F-API-5 resolved |
+| CRR-005 | [code-review-report.md](code-review-report.md) (§ Round 5) | Failure-origin review of API-REV-003 (interim) from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-6, F-API-7 |
 
 ## Revision Entries
 
@@ -149,3 +150,30 @@ None (new findings)
 - Remaining risks or uncertainty:
   - A member run that ends while its Team stays registered keeps the stale binding, which would suppress a later card. This is not reachable today.
   - A member of a released Org run is still followed as a run of its own.
+
+### CRR-005 — Failure-origin review of API/E2E Part B round 2, interim (API-REV-003)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 5)
+- Review entry point and round: API/E2E Failure-Origin Review, round 5
+- Review scope: the code paths of F-API-6 and F-API-7 at `dc76ec37c6`, compared with the base `fd23fe4326`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md), `evidence/API-B2/F-API-6…`, `F-API-7…`
+- Relevant solution revision IDs: SR-019 (DEC-016), SR-020
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-007
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - **F-API-6:** the member open commits before the stream's first snapshot, and `showMemberStream` reports no outcome. This breaks DEC-016 and the base's await-then-focus flow.
+  - **F-API-7:** the snapshot application reads file changes as a `run`, which the node answers with nothing for a member. This breaks design line 287.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (new findings)
+
+- New or remaining finding IDs: F-API-6, F-API-7
+- Material score or classification changes: Runtime Correctness is below 9.2 until they are fixed.
+- Recommended recipient: `/implementation_engineer`; non-blocking design-text note to `/solution_designer` (DEC-016 in the design spec's "A member's open")
+- Remaining risks or uncertainty: other member-open callers (Org, delegated, Team open) must use the same success point.
