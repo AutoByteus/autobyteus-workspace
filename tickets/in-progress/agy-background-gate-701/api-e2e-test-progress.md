@@ -15,3 +15,7 @@ Read this first whenever the run is picked back up. Only add rows.
 | 22:08 | API-02 | Started | | AGY gate, load 36.88 |
 | 22:13 | API-02 | Completed | **Fail** | `expected 164124 to be greater than or equal to 165000` (`:168`, the full-time check); all earlier assertions passed; `taskEndToOfflineMs` 60128 |
 | 22:20 | API-02 | Diagnosed | gate defect | AGY's own conversation: the daemon launched 22:08:53–22:09:01 and exited 22:12:01 (full 180 s); the copy went idle ~16 s after launch (an extra model step), and the check measures from idle; IMP-06 passed it by 1.1 s. Not rerun (DEC-005) |
+| 22:21 | API-02 (round 2) | Started | | AGY gate on 833f8040bb (IR-003: full-time check from the run_command launch), load 16.90 |
+| 22:26 | API-02 (round 2) | Completed | Pass | launchToTaskEndMs 186917 (idleToTaskEndMs 160118 would have failed the old check); offline 60108 ms after task end; same pid; ALIVE |
+| 22:26 | API-02b | Started | | second sample of the fixed AGY gate for repeatability (not a rerun of a failure), load 18.86 |
+| 22:32 | API-02b | Completed | Pass | launchToTaskEndMs 184552 (idle anchor 162125); offline 60144; 94.5%; handoff to /delivery_engineer |

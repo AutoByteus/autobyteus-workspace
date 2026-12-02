@@ -2,3 +2,5 @@ API-01-claude-gate exit=0 start-load 36.59 ::       Tests  1 passed (1)
 API-02-agy-gate REFUSED: 1-minute load 56.83 > 40
 API-02-agy-gate REFUSED: 1-minute load 63.13 > 40
 API-02-agy-gate exit=1 start-load 36.88 ::       Tests  1 failed (1)
+API-02r2-agy-gate exit=0 start-load 16.90 ::       Tests  1 passed (1)
+API-02b-agy-gate exit=0 start-load 18.86 ::       Tests  1 passed (1)
