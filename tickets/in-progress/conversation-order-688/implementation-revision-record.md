@@ -10,10 +10,25 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-007 | Code Reviewer, code-review-report.md CRR-003 (failure-origin review of API-REV-002); Solution Designer DEC-018 | F-API-2, F-API-3, F-API-4; F-API-5 (DEC-018) | `Local Fix` + design decision | CRR-003, SR-020, ARCH-REV-004 | Markers are rows of no turn; a Team member is followed through its Team; stored outcomes keep their result; a member's failed start reaches its own stream |
 | IR-006 | Code Reviewer, code-review-report.md CRR-001 (Fail, Local Fixes) | CR-688-01, CR-688-02, CR-688-03, CR-688-04 | `Local Fix` | CRR-001 | An expired cursor renews the view's snapshot (C-4); dead spec mocks removed; the AGY e2e on the API/E2E list; the trim comment corrected |
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-007 — CRR-003 Local Fixes and DEC-018
+
+- Triggering role and round: Code Reviewer CRR-003 (commit `22ee898215`), and Solution Designer DEC-018 (SR-020, ARCH-REV-004 Pass with N-3 and N-4).
+- Triggering finding IDs: F-API-2, F-API-3, F-API-4 (implementation `Local Fix`); F-API-5 (decided as DEC-018).
+- Classification: `Local Fix` plus a design decision built. Prior result: IR-006 (`6819358de4`). Current: this round's commit.
+- Behavior affected:
+  - C-1, C-4, C-5 (markers)
+  - UC-3 (a member's stream goes live)
+  - C-2 / V-1 (outcome frames)
+  - C-6 / DEC-018 (the failed-start card)
+- Implementation delta and files: the handoff's "Local Fixes for CRR-003, and DEC-018".
+- Local validation: IMP-22.
+- Remaining limitations: a released Org's member is followed as a run of its own; the e2e reruns are API/E2E's.
 
 ### IR-006 — CRR-001 Local Fixes
 

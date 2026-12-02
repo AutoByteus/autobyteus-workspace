@@ -131,6 +131,31 @@ describe("raw trace to historical replay events", () => {
     expect(events[2]).toMatchObject({ kind: "tool", invocationId: "other-error", status: "error" });
   });
 
+  // autobyteus-688 F-API-4 (C-2, V-1): a stored outcome's frame carries what its live frame carried.
+  it("gives a failed or denied call's history frame its arguments, stored result and provider state", () => {
+    const events = buildHistoricalReplayEvents([
+      { traceType: "tool_call", toolCallId: "fails", toolName: "mcp__shape-test__always_fails", toolArgs: { probe: 1 }, turnId: "turn", seq: 1, ts: 1 },
+      { traceType: "tool_result", toolCallId: "fails", toolResult: { provider_state: "ERROR", output: "PROBE-FAILURE: deliberate" },
+        toolError: "PROBE-FAILURE: deliberate", turnId: "turn", seq: 2, ts: 2 },
+      { traceType: "tool_call", toolCallId: "denied", toolName: "run_command", toolArgs: { command: "rm" }, turnId: "turn", seq: 3, ts: 3 },
+      { traceType: "tool_result", toolCallId: "denied", toolResult: { status: "denied", reason: "no", provider_state: "ERROR", output: null },
+        toolError: "no", turnId: "turn", seq: 4, ts: 4 },
+      { traceType: "tool_call", toolCallId: "plain-error", toolName: "run_bash", toolArgs: { command: "x" }, turnId: "turn", seq: 5, ts: 5 },
+      { traceType: "tool_result", toolCallId: "plain-error", toolResult: null, toolError: "failed", turnId: "turn", seq: 6, ts: 6 },
+    ] as never);
+    const outcomes = historyFrames("run-1", events).map((frame) => frame.toJSON() as { type: string; payload: Record<string, unknown> })
+      .filter((frame) => frame.type === "TOOL_EXECUTION_FAILED" || frame.type === "TOOL_DENIED");
+    expect(outcomes).toHaveLength(3);
+    expect(outcomes[0]).toMatchObject({ type: "TOOL_EXECUTION_FAILED", payload: { invocation_id: "fails", arguments: { probe: 1 },
+      error: "PROBE-FAILURE: deliberate", provider_state: "ERROR", result: { provider_state: "ERROR", output: "PROBE-FAILURE: deliberate" } } });
+    expect(outcomes[1]).toMatchObject({ type: "TOOL_DENIED", payload: { invocation_id: "denied", arguments: { command: "rm" },
+      reason: "no", provider_state: "ERROR", result: { status: "denied", provider_state: "ERROR" } } });
+    // A failure with no stored result carries none, and no provider state.
+    expect(outcomes[2]).toMatchObject({ type: "TOOL_EXECUTION_FAILED", payload: { invocation_id: "plain-error", arguments: { command: "x" }, error: "failed" } });
+    expect(outcomes[2]!.payload).not.toHaveProperty("result");
+    expect(outcomes[2]!.payload).not.toHaveProperty("provider_state");
+  });
+
   it("carries collision-safe raw, tool lifecycle, orphan, and legacy identity", () => {
     const equalRaw = buildHistoricalReplayEvents([
       { id: "r17", traceType: "assistant", content: "Done", turnId: "t", seq: 1, ts: 1 },

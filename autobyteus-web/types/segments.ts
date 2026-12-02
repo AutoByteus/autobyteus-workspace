@@ -73,6 +73,11 @@ export interface SystemTaskNotificationSegment {
   content: string;
   /** The notice's one id, the same on every copy (autobyteus-526); null for a notice that has none (older history). */
   messageId: string | null;
+  /**
+   * The turn the notice is a row of, from its frame; null for one of no turn. A notice is counted by its own turn, not
+   * its block's (autobyteus-688 C-5: a notice of no turn is its own unit).
+   */
+  turnId?: string | null;
 }
 
 export interface InterAgentMessageSegment {

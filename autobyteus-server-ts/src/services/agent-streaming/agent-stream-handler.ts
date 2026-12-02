@@ -43,9 +43,7 @@ import { connectToActiveRun, sendStoredSnapshot } from "./agent-stream-connectio
 import type { ReadHistoryWindow } from "./agent-stream-snapshot.js";
 import { nodeAgentStreamMembers, type AgentStreamMember, type AgentStreamMemberRoot, type AgentStreamMembers } from "./agent-stream-members.js";
 import { getAgentRunViewProjectionService } from "../../run-history/services/agent-run-view-projection-service.js";
-import { followAgentRun, type AgentRunFollowSources } from "./agent-run-follower.js";
-import { getActiveCollaborationRootDirectory } from "../../agent-collaboration/execution/services/active-collaboration-root-directory.js";
-import { getStandaloneAgentRunRootManager } from "../../standalone-agent-run-root/services/standalone-agent-run-root-manager.js";
+import { followSessionRun, memberStartFailureMessage, nodeAgentRunFollowSources, type AgentRunFollowSources, type MemberStartFailure } from "./agent-run-follower.js";
 
 export type WebSocketConnection = {
   send: (data: string) => void;
@@ -169,9 +167,10 @@ export class AgentStreamHandler {
         .catch((error: unknown) => this.failSnapshot(sessionId, agentRunId, error));
     }
 
-    if (this.follow) this.followers.set(sessionId, followAgentRun(this.follow, agentRunId, {
+    if (this.follow) this.followers.set(sessionId, followSessionRun(this.follow, member?.host ?? null, agentRunId, {
       ready: (run) => { this.bindSessionToRun(sessionId, run, egress); },
       ended: () => { void this.unbindStoppedRun(sessionId, agentRunId, egress); },
+      failedStart: (failure) => this.relayFailedStart(sessionId, agentRunId, egress, failure),
     }));
     logger.info(`Agent WebSocket connected: session=${sessionId}, run=${agentRunId}`);
     return sessionId;
@@ -246,6 +245,15 @@ export class AgentStreamHandler {
     this.sessionManager.closeSession(sessionId);
 
     logger.info(`Agent WebSocket disconnected: ${sessionId}`);
+  }
+
+  /**
+   * A member's failed start, while no run of it is bound (autobyteus-688 DEC-018): its conversation error card, live only
+   * and unnumbered (N-3), outside the member's sequence. Once a run is bound, the run is the only source.
+   */
+  private relayFailedStart(sessionId: string, agentRunId: string, egress: AgentStreamWebSocketEgress, failure: MemberStartFailure): void {
+    if (this.sessionEgresses.get(sessionId) !== egress || this.subscribedRunsBySessionId.has(sessionId)) return;
+    egress.send(memberStartFailureMessage(agentRunId, failure));
   }
 
   /** The run stopped (its root ended): the session stays open, unbound, with the run's stopped status (SR-064). */
@@ -518,5 +526,5 @@ export const createAgentStreamHandler = (commandCoordinator: AgentRunCommandCoor
     getAgentStreamBroadcaster(),
     commandCoordinator,
     getAgentRunStatusProjectionService(),
-    { registrations: getActiveCollaborationRootDirectory(), roots: { getActive: (agentRunId) => getStandaloneAgentRunRootManager().getActive(agentRunId) } },
+    nodeAgentRunFollowSources(),
   );

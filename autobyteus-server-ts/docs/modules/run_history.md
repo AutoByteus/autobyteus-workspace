@@ -918,7 +918,9 @@ own events (`historyRunEvents`), and the node's one live mapper turns them into 
 folds as it folds live frames. There is no separate conversation or Activity projection.
 
 - **The window (C-5).** A view's window is its newest whole turns holding at least 100 rows (`readHistoryByTurns`,
-  `HISTORY_WINDOW_ROWS`); a row with no turn is its own unit; a run's system instructions are always in it. The agent
+  `HISTORY_WINDOW_ROWS`); a row with no turn is its own unit; a run's system instructions are always in it. A runtime
+  switch's marker is a row of no turn (its recorder's `runtime_switch` turn id names none): each marker is its own unit
+  in its stored place, an active run's snapshot keeps it as a stored row, and a page never anchors at it. The agent
   stream snapshot's `frames` start with it, and its `earlier` is the cursor of what lies before (`null`: nothing).
 - **Earlier pages (C-4, DEC-014, DEC-015).** `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)` returns
   `{ frames, earlier }`. Without `before` it reads the window (the read a test or a tool uses for what a run stored).
@@ -928,7 +930,9 @@ folds as it folds live frames. There is no separate conversation or Activity pro
   was rewritten or compacted (`HISTORY_PAGE_EXPIRED`), and one of another subject is refused.
 - **Owners.** `LocalMemoryRunViewProjectionProvider.readHistory` reads the active trace; `AgentRunViewProjectionService`
   (a standalone or delegated run), `TeamMemberRunViewProjectionService` and `AgentOrgMemberRunViewProjectionService`
-  (a member, found at its location) give it its source and subject. A run a peer started keeps its trace on its node:
+  (a member, found at its location) give it its source and subject. A stored tool outcome's frame carries what its live
+  frame carried: the call's arguments, its result (a failed or denied call's too) and the provider's state where the
+  result holds one. A run a peer started keeps its trace on its node:
   the peer's view gets its window, with no earlier pages.
 
 The replay rules below decide the stored rows; the history frames follow them. Runtime-native history providers are

@@ -6,8 +6,11 @@ import type { ReadHistoryWindow } from "./agent-stream-snapshot.js";
 /** A member's root, as its own stream names it (`?root_kind=…&root_run_id=…`, autobyteus-688 C-6). */
 export type AgentStreamMemberRoot = Readonly<{ kind: "agent_team" | "agent_org"; runId: string }>;
 
-/** A member found in its root: its stored window's read at its location, and its status while its run is not live. */
-export type AgentStreamMember = Readonly<{ readWindow: ReadHistoryWindow; offlineStatus: Record<string, unknown> }>;
+/** Where a member's run lives, so its stream follows it (F-API-3): a Team's root, or an agent run of its own. */
+export type AgentStreamMemberHost = Readonly<{ kind: "team"; teamRunId: string } | { kind: "agent" }>;
+
+/** A member found in its root: its stored window's read at its location, its status while its run is not live, its host. */
+export type AgentStreamMember = Readonly<{ readWindow: ReadHistoryWindow; offlineStatus: Record<string, unknown>; host: AgentStreamMemberHost }>;
 
 /** The node's members, found through their roots (never by a scan): `null` when the root does not hold the run here. */
 export type AgentStreamMembers = Readonly<{
@@ -38,6 +41,8 @@ export const nodeAgentStreamMembers = (): AgentStreamMembers => Object.freeze({
         : getAgentOrgMemberRunViewProjectionService().getHistory(root.runId, agentRunId),
       // A member that is not live has no background tasks running (as a stopped run's stored status).
       offlineStatus: buildAgentStatusPayload({ status: "offline", backgroundTasksRunning: 0, agentId: agentRunId }) as unknown as Record<string, unknown>,
+      host: root.kind === "agent_team" ? { kind: "team", teamRunId: root.runId }
+        : await getAgentOrgMemberRunViewProjectionService().memberHost(root.runId, agentRunId),
     });
   },
 });

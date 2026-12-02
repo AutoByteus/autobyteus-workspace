@@ -12,11 +12,13 @@ type Row = Conversation['messages'][number];
 type Segment = AIMessage['segments'][number];
 
 /**
- * A row's turn, as the node counts it: a user's message by its own, an agent's segment by the turn its frames named
- * (a block can hold several turns when no turn end came between them), else its block's.
+ * A row's turn, as the node counts it: a user's message by its own, a notice by its own (none: its own unit, as a
+ * runtime switch's marker), an agent's segment by the turn its frames named (a block can hold several turns when no turn
+ * end came between them), else its block's.
  */
 const turnOfSegment = (segment: Segment, message: AIMessage): string | null =>
-  getStreamSegmentIdentity(segment)?.turnId ?? message.turnId ?? null;
+  segment.type === 'system_task_notification' && segment.turnId !== undefined ? segment.turnId
+    : getStreamSegmentIdentity(segment)?.turnId ?? message.turnId ?? null;
 const turnOfRow = (message: Row, segment: Segment | null): string | null =>
   message.type === 'user' ? message.turnId ?? null : turnOfSegment(segment!, message);
 

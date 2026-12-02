@@ -69,10 +69,16 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
         const base = { turnId, turn_id: turnId, invocation_id: item.invocationId, tool_name: item.toolName };
         push(AgentRunEventType.TOOL_EXECUTION_STARTED, { ...base, arguments: item.toolArgs ?? {} }, at);
         for (const log of item.logs) push(AgentRunEventType.TOOL_LOG, { ...base, log_entry: log }, at);
-        if (item.status === "success") push(AgentRunEventType.TOOL_EXECUTION_SUCCEEDED, { ...base, result: item.toolResult }, at);
-        else if (item.status === "error") push(AgentRunEventType.TOOL_EXECUTION_FAILED, { ...base, error: item.toolError ?? "" }, at);
-        else if (item.status === "denied") push(AgentRunEventType.TOOL_DENIED, { ...base, reason: item.toolError ?? null }, at);
-        else if (item.status === "interrupted") push(AgentRunEventType.TOOL_EXECUTION_INTERRUPTED, { ...base,
+        // An outcome's frame carries what its live frame carried and the row stored (C-2, V-1): the call's arguments, its
+        // result (a failed or denied call's too) and the provider's state where the result holds one.
+        const providerState = (item.toolResult as { provider_state?: unknown } | null)?.provider_state;
+        const outcome = { ...base, arguments: item.toolArgs ?? {},
+          ...(item.toolResult != null ? { result: item.toolResult } : {}),
+          ...(typeof providerState === "string" ? { provider_state: providerState } : {}) };
+        if (item.status === "success") push(AgentRunEventType.TOOL_EXECUTION_SUCCEEDED, { ...outcome, result: item.toolResult }, at);
+        else if (item.status === "error") push(AgentRunEventType.TOOL_EXECUTION_FAILED, { ...outcome, error: item.toolError ?? "" }, at);
+        else if (item.status === "denied") push(AgentRunEventType.TOOL_DENIED, { ...outcome, reason: item.toolError ?? null }, at);
+        else if (item.status === "interrupted") push(AgentRunEventType.TOOL_EXECUTION_INTERRUPTED, { ...outcome,
           reason: item.toolError ?? TOOL_EXECUTION_INTERRUPTED_TEXT }, at);
         // Any other stored status is a call with no stored outcome (V-6): it shows as it is stored, started.
         break;

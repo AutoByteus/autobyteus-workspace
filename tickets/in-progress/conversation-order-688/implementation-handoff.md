@@ -1,5 +1,39 @@
 # Implementation Handoff — autobyteus-688
 
+## Local Fixes for CRR-003, and DEC-018 (IR-007)
+
+Code review CRR-003 (failure-origin review of API-REV-002, commit `22ee898215`) found three implementation Local Fixes, and the Solution Designer decided F-API-5 as DEC-018 (SR-020, ARCH-REV-004 Pass, N-3 and N-4). All four are done:
+
+- **F-API-2: a runtime switch marker is a row of no turn (C-1, C-4, C-5).**
+  - Fixed at the source: the replay transformer gives a marker (`sourceEvent: "runtime_switch"`) no turn group (`raw-trace-to-historical-replay-events.ts`).
+  - The server window counts each marker as its own unit, in its stored place. The active snapshot's keep rule keeps it, since a row with no turn is always kept. Its history frame carries no `turn_id` and no synthetic turn.
+  - On the web, a notice segment keeps its frame's turn (`SystemTaskNotificationSegment.turnId`; none for a marker). The trim and the page anchor read that turn, not the block's, because the next turn's output can join the marker's block.
+  - Specs: `runtime-switch-marker-units.test.ts` (two switches give two units in order; the window; an active snapshot after a switch holds the marker). All three fail without the fix. On the web: the marker unit and the anchor (`earlierHistory.spec.ts`).
+- **F-API-3: a Team member's stream follows the member through its Team root (UC-3).**
+  - `followTeamMember` (`agent-run-follower.ts`) follows the Team root's registration (idle shutdown, restore, end) and its events for the member. On each, it binds the member's published `AgentRun`, once per run.
+  - Each located member names its host (`AgentStreamMember.host`): an `agent_team` member, its Team; an `agent_org` member of a Team unit, that unit's Team (`AgentOrgMemberRunViewProjectionService.memberHost`); any other member is followed as a run of its own, as before.
+  - `followSessionRun` chooses the follow. `nodeAgentRunFollowSources` composes the node's sources.
+  - Specs: `agent-run-follower.test.ts`, `agent-stream-member-stream.test.ts`.
+- **F-API-4: a stored outcome's frame carries what its live frame carried (C-2, V-1).**
+  - Failed, denied and interrupted history frames carry the call's `arguments`, its stored `result` and `provider_state` where the result holds one (`history-run-events.ts`).
+  - Spec: `raw-trace-to-historical-replay-events.test.ts`.
+- **DEC-018 (F-API-5): a member's failed start reaches its own stream.**
+  - While no run of the member is bound, the Team root's member `ERROR` (the `readiness_failure` card, the only member `ERROR` with no run behind it) is relayed to the member's stream. It is live only and unnumbered (N-3), and mapped by the live mapper as a runtime-wide terminal `ERROR` (`relayFailedStart`, `memberStartFailureMessage`).
+  - Once a run is bound, the run is the only source. The card is not stored.
+  - It covers every delegator root kind, because readiness-failure cards come only from Team-hosted members (`ConfiguredAgentExecutionHandle`): a delegated Team copy, or an Org's Team unit.
+  - Specs (N-4): a failed start then a successful retry, where the card is replaced by the bind's in-band snapshot; and a stopped Team restored, then a failed start, where the card shows. The web folds an unnumbered `ERROR` as before, so it needs no change.
+- Docs: `run_history.md` (marker rows, outcome fields), `agent_websocket_streaming_protocol.md` (the member follow and the card).
+- Checks: IMP-22 ([evidence/IMP-22-crr-003-local-fixes.log](evidence/IMP-22-crr-003-local-fixes.log)).
+  - server typecheck PASS, baseline 932 → 929
+  - server units: 890 pass
+  - server integration: 188 pass, 38 skipped (live gates)
+  - web typecheck PASS
+  - web specs: 562 files, 4613 tests pass
+  - conversation-order harness: 44/44
+- Not run: the e2e cases API/E2E reruns (RS-01, MS-01, PRS-01/02, CF-005, PNI-02, the AGY tool-call suite, the lazy member on every root kind). The lazy-member assertion moves to the member's own stream, which API/E2E owns.
+- Limitation: a member of a released (non-container) Org run is followed as a run of its own, as before. Its Org has no Team unit to follow.
+- Classification: still `Large` / `High`, so the route is code review (a targeted recheck).
+
 ## Local Fixes for CRR-001 (IR-006)
 
 Code review CRR-001 (`code-review-report.md`, commit `73bfe1524c`) found four Local Fixes. All four are done:

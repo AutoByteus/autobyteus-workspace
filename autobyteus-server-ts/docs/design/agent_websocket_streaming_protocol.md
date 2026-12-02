@@ -97,6 +97,10 @@ include:
   payload plus `change_sequence` and the member's `agent_run_id`. A member's
   conversation (turns, segments, tools, notices, input state, background tasks, file
   changes, errors) is its own stream's: `/ws/agent/:agentRunId?root_kind=agent_team&root_run_id=…`.
+  A Team-hosted member's stream follows the member through its Team root (`followTeamMember`): it binds the member's
+  run when one is published, an idle shutdown and a restore follow the root, and while no run of the member is bound
+  its failed start's error card (the root's `readiness_failure` `ERROR`) is relayed to it, live only and unnumbered
+  (DEC-018). Once a run is bound, the run is the only source; the card is not stored, so a reopen does not show it.
   The Team's view stream numbers only the frames it shows (`isTeamRunViewEvent`), so
   its sequence has no gap; the node's own readers of the Team (its lifecycle, idle
   shutdown, run status, an Org holding it, an application's stream) observe every

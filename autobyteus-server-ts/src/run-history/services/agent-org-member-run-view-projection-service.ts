@@ -111,6 +111,15 @@ export class AgentOrgMemberRunViewProjectionService {
   }
 
   /**
+   * Where a member's run lives (autobyteus-688 C-6, F-API-3): a Team unit's member in that Team's root; any other member
+   * as an agent run of its own (an Org agent unit's root, or a released Org run's member).
+   */
+  async memberHost(orgRunId: string, agentRunId: string): Promise<Readonly<{ kind: "team"; teamRunId: string } | { kind: "agent" }>> {
+    const unit = this.units ? await this.units.unitOfAgent(required(orgRunId, "orgRunId"), required(agentRunId, "agentRunId")) : null;
+    return unit?.unit.kind === "agent_team" ? { kind: "team", teamRunId: unit.unit.teamRunId } : { kind: "agent" };
+  }
+
+  /**
    * A local member's history, at its unit or its location (autobyteus-688 C-4, C-6): its window (no `page`), or the
    * whole turns before the page's turn.
    */

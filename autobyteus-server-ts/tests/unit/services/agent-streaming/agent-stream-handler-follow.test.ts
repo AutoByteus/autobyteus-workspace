@@ -98,7 +98,8 @@ const setup = () => {
     // A run still in the run manager answers its live status; a stopped one its stored offline (as the projection does).
     undefined, coordinator as never, { getRunStatusProjection: vi.fn(async () => (live
       ? { ...stopped, status: "idle", statusPayload: { status: "idle", agent_id: RUN } } : stopped)) } as never,
-    { registrations, roots: { getActive: (id: string) => (registered && id === RUN ? root : null) } },
+    { registrations, roots: { getActive: (id: string) => (registered && id === RUN ? root : null) },
+      teams: { getActive: () => null }, runs: { getActive: () => null } },
     sequences, async () => ({ replay: [], earlier: null }));
   const connection = { send: vi.fn(), close: vi.fn() };
   const wire = () => connection.send.mock.calls.map(([raw]) => JSON.parse(raw));

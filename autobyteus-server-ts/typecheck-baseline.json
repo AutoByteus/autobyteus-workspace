@@ -36,7 +36,7 @@
   "tests/e2e/projects/project-change-feed.e2e.test.ts": 1,
   "tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts": 1,
   "tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts": 3,
-  "tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts": 6,
+  "tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts": 3,
   "tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts": 1,
   "tests/e2e/runtime/autobyteus-team-runtime-graphql.e2e.test.ts": 1,
   "tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts": 3,

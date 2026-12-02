@@ -248,6 +248,8 @@ export interface SystemTaskNotificationPayload extends ServerTimed {
   content: string;
   /** The notice's one id (autobyteus-526); null when it has none. */
   message_id: string | null;
+  /** The turn the notice is a row of; absent for one of no turn (a runtime switch's marker, a restart notice). */
+  turn_id?: string | null;
 }
 
 export interface ArtifactPersistedPayload {

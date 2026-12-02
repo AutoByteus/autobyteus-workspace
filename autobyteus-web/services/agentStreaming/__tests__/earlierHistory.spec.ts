@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick, reactive } from 'vue';
 import type { AgentContext } from '~/types/agent/AgentContext';
-import type { Conversation } from '~/types/conversation';
+import type { AIMessage, Conversation } from '~/types/conversation';
 import type { AgentRunReadSubject } from '~/types/agent/agentRunReadSubject';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { commitRecentEventMonitorEffect } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
@@ -68,6 +68,20 @@ describe('the window (C-5)', () => {
     expect(trimToHistoryWindow(context.state.conversation)).toBe(true);
     expect(rowsOf(context.state.conversation)).toBe(100);
     expect(firstShownTurnId(context.state.conversation)).toBe('b');
+  });
+
+  // autobyteus-688 F-API-2: a runtime switch's marker is a notice of no turn, even when the next turn's output joins its block.
+  it('counts a switch marker as its own unit, and a page never anchors at it', () => {
+    const context = foldHistory(RUN, [
+      historyFrame.notice({ messageId: 'marker-1', senderId: 'system.runtime_handover', content: 'Switched runtime.' }),
+      ...Array.from({ length: 100 }, (_, index) => historyFrame.segment({ turnId: 'tb', id: `tb-${index}`, content: `tb ${index}` })).flat(),
+    ]);
+    expect(context.state.conversation.messages).toHaveLength(1);
+    expect(firstShownTurnId(context.state.conversation)).toBe('tb');
+    expect(trimToHistoryWindow(context.state.conversation)).toBe(true);
+    expect(rowsOf(context.state.conversation)).toBe(100);
+    const segments = (context.state.conversation.messages[0] as AIMessage).segments;
+    expect(segments.some((segment) => segment.type === 'system_task_notification')).toBe(false);
   });
 
   it('counts a row with no turn as its own unit', () => {

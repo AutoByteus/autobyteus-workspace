@@ -180,6 +180,7 @@ describe('AgentStreamingService', () => {
             senderId: 'system.other_producer',
             content: 'Another producer finished its work for this run.',
             messageId: 'notice-1',
+            turnId: null,
         });
     });
 
