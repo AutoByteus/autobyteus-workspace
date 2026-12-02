@@ -1,0 +1,26 @@
+== on 705's commit 5f7b4203a9 (after test:integration:prepare)
+start 22:52:40 { 28.90 38.65 38.88 }
+end 23:07:17 exit 1
+Error configuring MCP server 'hdr': SecretVaultError: SECRET_VAULT_UNAVAILABLE
+Error configuring MCP server 'matrix_http': SecretVaultError: SECRET_VAULT_UNAVAILABLE
+ FAIL  tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Error: [{"message":"Failed to configure MCP server: SecretVaultError: SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":37}],"path":["configureMcpServer"]}]
+ FAIL  tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Error: [{"message":"Failed to configure MCP server: SecretVaultError: SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":37}],"path":["configureMcpServer"]}]
+ Test Files  2 failed | 4 passed (6)
+      Tests  73 passed | 14 skipped (87)
+
+== on the base f63dbee98d (my own checkout: frozen install, build, test:integration:prepare)
+cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR USER RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<base>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm exec vitest run tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts --no-watch --maxWorkers=2
+start 23:14:57 { 27.29 28.92 32.76 }
+end 23:15:15 exit 1
+Error configuring MCP server 'matrix_http': SecretVaultError: SECRET_VAULT_UNAVAILABLE
+Error configuring MCP server 'hdr': SecretVaultError: SECRET_VAULT_UNAVAILABLE
+ FAIL  tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts > Agents call tools of credential-protected remote MCP servers
+Error: [{"message":"Failed to configure MCP server: SecretVaultError: SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":37}],"path":["configureMcpServer"]}]
+ FAIL  tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts > Runtime × MCP tool matrix: project tools, external stdio and external HTTP
+Error: [{"message":"Failed to configure MCP server: SecretVaultError: SECRET_VAULT_UNAVAILABLE","locations":[{"line":1,"column":37}],"path":["configureMcpServer"]}]
+ Test Files  2 failed (2)
+      Tests  14 skipped (14)
+
+Both files passed in autobyteus-696's whole server E2E run on 9a77fba5bc + 696 (2026-12-02 14:01-15:43).
