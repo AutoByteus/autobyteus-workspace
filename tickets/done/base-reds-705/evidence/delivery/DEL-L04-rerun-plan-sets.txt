@@ -1,0 +1,81 @@
+# DEL-L04 the merge's rerun plan: the sets and what decides each group (delivery, 2026-12-02 23:22 CET)
+merge commit 7cb870756e = ticket tip e4350c47b1 + origin/personal f50a80e57e68; commit validated before it: 5f7b4203a9 (API/E2E, own checkout); merge-base f63dbee98d
+
+## own set: git diff --name-only f63dbee98d e4350c47b1 -- . ':!tickets'
+autobyteus-server-ts/src/config/environment-assignment-lines.ts
+autobyteus-server-ts/tests/unit/config/environment-assignment-lines.test.ts
+autobyteus-web/tests/e2e/delegated-launch-defaults-probe.mjs
+
+## incoming set: git diff --name-only f63dbee98d origin/personal -- . ':!tickets'  (count, then the areas)
+      51
+   5 autobyteus-application-devkit/src/engine
+   4 autobyteus-application-devkit/tests/helpers
+   3 autobyteus-server-ts/tests/e2e
+   3 autobyteus-application-devkit/templates/basic
+   3 autobyteus-application-devkit/src/commands
+   2 autobyteus-application-devkit/src/development
+   1 scripts/tests/test_application_sdk_release_workflow.py
+   1 scripts/application-sdk/verify-packed-packages.mjs
+   1 scripts/application-sdk/application-sdk-release.test.mjs
+   1 scripts/application-sdk/application-sdk-release.mjs
+   1 pnpm-lock.yaml
+   1 package.json
+   1 docs/custom-application-development.md
+   1 autobyteus-server-ts/typecheck-baseline.json
+
+## both (the intersection of the two sets)
+(none above = none); files resolved by hand:        0
+
+## shared foundations in the incoming set (TESTING.md 'Rerun by impact' step 5 list)
+applications/brief-studio/package.json
+applications/socratic-math-teacher/package.json
+autobyteus-application-backend-sdk/package.json
+autobyteus-application-devkit/package.json
+autobyteus-application-devkit/tests/helpers/engine-host-parent.mjs
+autobyteus-application-devkit/tests/helpers/fake-autobyteus.mjs
+autobyteus-application-devkit/tests/helpers/pty-terminal.py
+autobyteus-application-devkit/tests/helpers/terminal-window.mjs
+autobyteus-application-frontend-sdk/package.json
+autobyteus-application-sdk-contracts/package.json
+autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts
+autobyteus-server-ts/typecheck-baseline.json
+package.json
+pnpm-lock.yaml
+
+## the lockfile change: which importer, which dependencies
+-      autobyteus-server-ts:
+-        specifier: workspace:*
+-        version: link:../autobyteus-server-ts
++      semver:
++        specifier: ^7.7.4
++        version: 7.8.5
++      '@types/semver':
++        specifier: ^7.7.1
++        version: 7.7.1
+-    "autobyteus-server-ts": "workspace:*",
+-    "playwright-core": "^1.48.0"
++    "playwright-core": "^1.48.0",
++    "semver": "^7.7.4"
++    "@types/semver": "^7.7.1",
+importers whose dependencies changed: see the computed comparison below (it replaces the earlier line-count proxy)
+
+## typecheck-baseline.json (server) on the base side
+-  "tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts": 2,
+
+## contract packages the check:contract-dist script builds: changed on either side?
+(none above = none)
+GraphQL operations or generated files changed on either side?
+(none above = none)
+
+## group 4: incoming test files that mention the .env writer's symbols or the settings mutations (whole-word)
+the two incoming live-gate tests that write an .env fixture (skipped unless RUN_*_E2E and a test vault are set):
+77:    await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+67:    await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
+
+## did the base touch the probe, its fixtures or the server source the probe runs?
+(none above = none)
+
+## the lockfile's importers compared section by section (computed)
+importers in the lockfile: 12
+importers whose section changed between f63dbee98d and origin/personal: ['autobyteus-application-devkit']
+packages added to the lockfile: [] | removed: []

@@ -1,0 +1,4 @@
+at 5f7b4203a9 (spec-red: environment-assignment-lines.ts at f63dbee98d, restored)
+start 20:58:29 { 48.31 55.40 62.67 }
+end 20:58:38 exit 0
+      Tests  119 passed | 1 skipped (120)

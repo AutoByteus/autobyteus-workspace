@@ -1,0 +1,6 @@
+at 5f7b4203a9: server test:integration (after test:integration:prepare)
+start 23:07:17 { 33.61 38.20 37.13 }
+end 23:10:56 exit 0
+ Test Files  96 passed | 21 skipped (117)
+      Tests  550 passed | 72 skipped (622)
+   Duration  217.69s (transform 11.87s, setup 4.23s, import 101.56s, tests 100.52s, environment 6ms)
