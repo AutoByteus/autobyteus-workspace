@@ -360,6 +360,10 @@ its left-panel row does:
 - Agent Team run host: the member opens in the Team view.
 - Agent Org run host: the existing Org inspect action for that execution.
 
+The hosting run is the root's `topRun` from the server: the top of the worker's
+delegation tree, and for a worker that an Org's unit delegated (an agent unit or a Team
+unit) the Org run itself, because the Org's view lists its units' rows (autobyteus-696).
+
 ### Temp tasks
 
 Tasks with no Project (made by a description-only `delegate_task`) appear under
