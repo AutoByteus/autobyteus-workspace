@@ -230,7 +230,7 @@ Invariants: one record per `packageId`; `LISTING`/`FILE` root folders are owned 
 
 ## Spine Narratives (Mandatory)
 
-- SP-2: the listing service decides the listing questions, in this order: listing verified → entry listed → entry runnable here (`requires`, rule owned by the entry file) → for Update, listed version higher than the installed one → call the command service. The command service decides everything about install state, under the busy lock, for every kind: busy (`APPLICATION_BUSY`), already installed (`APPLICATION_ALREADY_INSTALLED`), not installed (`APPLICATION_NOT_INSTALLED`); then *how* (stage, validate, commit through the one transition owner, roll back). The listing service reads records and `isBusy` only to build the view, never to allow or refuse an action. The archive installer only turns bytes into a checked staged folder. The transition is unchanged except for the `update` label.
+- SP-2: the listing service decides the listing questions, in this order: listing verified → entry listed → entry runnable here (`requires`, rule owned by the entry file) → for Update, listed version higher than the installed one → call the command service. The command service decides everything about install state, under the busy lock, for every kind: busy (`APPLICATION_BUSY`), already installed (`APPLICATION_ALREADY_INSTALLED`), not installed (`APPLICATION_NOT_INSTALLED`); then *how* (stage, validate, commit through the one transition owner, roll back). The listing service reads `isBusy` only to build the view; it reads records to build the view and, for Update, to compare the listed version with the installed one (refusing when it is not higher). It never refuses an action for install state (AR-010). The archive installer only turns bytes into a checked staged folder. The transition is unchanged except for the `update` label.
 - SP-3: identity is preserved because the package ID and root stay; only the files under the root change, inside the transition, which already drains workers and re-enters the application.
 - SP-5: the file has no signature; its checks are C-2's. Its identity comes from the application ID inside it, so a second file of the same application updates it.
 
@@ -303,7 +303,7 @@ None beyond the GraphQL responses; the web refreshes the Applications catalog st
 
 - Web code talks only to GraphQL/REST.
 - Resolvers call `ApplicationListingService` or `ApplicationPackageCommandService`/queries, never the installer, store or transition.
-- `ApplicationListingService` calls `SignedList`, the registry service (records, for the view only) and the command service; it never stages files, runs transitions or decides install state.
+- `ApplicationListingService` calls `SignedList`, the registry service (records, for the view and the Update version comparison) and the command service; it never stages files, runs transitions or decides install state.
 - Only `ApplicationPackageCommandService` invokes `ApplicationCatalogTransitionService` (AFB-003 unchanged).
 - `src/distribution/*` imports nothing from extensions or application packages.
 
