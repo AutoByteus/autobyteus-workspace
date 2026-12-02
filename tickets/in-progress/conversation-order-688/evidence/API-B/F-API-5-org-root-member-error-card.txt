@@ -1,0 +1,9 @@
+# F-API-5 (API/E2E, autobyteus-688 Part B, 2026-12-02; to confirm by failure-origin review): under an Org root, a delegated Team
+# copy's member that cannot start shows its error status but no error card on the copy's Team stream.
+# Suite: autobyteus-server-ts/tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (first case, three roots).
+# Code: 6819358de4; env -i; scripted AGY CLI; test-owned data root. Failed in the batch run and alone (deterministic).
+# Agent root and Team root: PASS (the writer's ERROR card arrives on the copy's own Team stream, once).
+# Org root: "org: Error: Timed out waiting for org: writer error card on the team's own stream; own-stream frames naming the
+#   writer: [\"TEAM_EXECUTION_VIEW_SNAPSHOT\",\"RUN_TREE_SNAPSHOT\",\"AGENT_STATUS\",\"AGENT_STATUS\"]" (15 s)
+# The Team stream contract after C-6 keeps ERROR as a member frame (with AGENT_STATUS and TOKEN_USAGE_UPDATED); the status
+# reaches the stream (writer: error), the error card does not. SR-004: one error card per failed start, on the copy's stream.

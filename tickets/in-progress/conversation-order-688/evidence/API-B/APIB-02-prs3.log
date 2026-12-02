@@ -1,0 +1,16 @@
+     × PRS-01 (AC-001, AC-002, AC-003): beta's owner switches the peer-delegated run; alpha's agent messages it by run ID; it answers on the new runtime in the same run and its reply reaches alpha 2498ms
+     × PRS-02 (AC-004, REQ-003, Rule 10): back to the native runtime from beta's user after beta restarts, then Antigravity again; the reply reaches alpha and alpha still messages the run by run ID 3463ms
+     × RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own instruction opens the new file after the marker, the reopened chat shows everything 1465ms
+     ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced  4330ms
+     ✓ RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message makes it  2097ms
+     ✓ RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own runtime  2017ms
+     ✓ RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart  8468ms
+     ✓ RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as it was; the retry completes  2253ms
+     ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes  5140ms
+     ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice  14405ms
+     ✓ RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model), and the first message runs on it  1663ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: live: the marker once: expected +0 to be 1 // Object.is equality
+AssertionError: the chat shows the marker once (frames: CONNECTED,AGENT_STATUS,AGENT_STREAM_SNAPSHOT,AGENT_STATUS,AGENT_COMMAND_ACK,AGENT_STREAM_SNAPSHOT,AGENT_STATUS,AGENT_INPUT_STATE,AGENT_STATUS,TURN_STARTED,USER_MESSAGE,AGENT_INPUT_STATE,AGENT_INPUT_STATE,SEGMENT_START,SEGMENT_CONTENT_BATCH,SEGMENT_END,TURN_COMPLETED,AGENT_STATUS,AGENT_INPUT_STATE): expected +0 to be 1 // Object.is equality
+ Test Files  2 failed (2)
+      Tests  3 failed | 8 passed (11)

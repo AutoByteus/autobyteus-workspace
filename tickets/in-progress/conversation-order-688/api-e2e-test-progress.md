@@ -14,3 +14,18 @@
 | 7 | API-04 | Completed | Pass | doc matches `readChatRawTraces` |
 | 8 | API-05 | Completed | Pass | whole phone probe 122/122 (load waited below 40 before) |
 | 9 | API-06 | Completed | Pass | 809 unit tests; started at load 53 (rule slip); hygiene |
+
+## Part B round 1 (API-REV-002)
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | server dist rebuilt at `6819358de4`; codemod over 76+ suites (aliased history read, entries via helpers); hand rewrites |
+| 2 | APIB-01 | Checkpoint | 51/71 files | 76 non-live suites; failures classified one by one |
+| 3 | APIB-07 | Completed | 9/9 | recent-run history read rewritten |
+| 4 | APIB-02 | Checkpoints | stale fixed; F-API-2/3/4/5 found | see the report |
+| 5 | APIB-03 | Completed | Pass | test typecheck 929 (baseline 932) |
+| 6 | APIB-04 | Completed | Pass | MSP-119 on the phone |
+| 7 | APIB-05 | Completed | 132/133 → stale rewritten 4/4 | whole ungated server E2E |
+| 8 | APIB-06 | Completed | 45/62 → 61/62 → 62/62 | two-server suite (`511d082d47`) |
+| 9 | APIB-03 | Recheck | Pass (929) | peer-runtime-switch evidence values restored |
+

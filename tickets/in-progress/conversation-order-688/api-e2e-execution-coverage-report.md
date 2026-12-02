@@ -104,3 +104,58 @@
 - Result: `Pass` (94%). AC-A1, AC-A2, AC-A3 and AC-A5 are proven. AC-A4 is delivery's merge step.
 - Evidence decisions requested: `None`.
 - Next recipient from `get_handoff_rules`: `/delivery_engineer` (direct route, Medium/Low).
+
+---
+
+# Part B — API/E2E Execution Coverage Report, round 1 (API-REV-002)
+
+## Round
+
+- Trigger: CRR-002 Pass for Part B (code `6819358de4`). Route: Large / High (code review); test-code review required.
+- Result: **Fail**. Four product findings (F-API-2 … F-API-5) need failure-origin review; the test rewrites DEC-014 asks for are done for the server and in part for the web (below).
+- Test commits this round: `c335d858bb` (the bulk rewrite: 128 files) and the follow-up commit with this report (the stale suites found after it, the two-server fixes).
+- Evidence folder: `tickets/in-progress/conversation-order-688/evidence/API-B/`.
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform | Runtime / Build | Other Settings |
+| --- | --- | --- | --- | --- |
+| ENV-B1 | code `6819358de4`; tests as committed | macOS 26 (Darwin 25.5.0), arm64; shared machine, load 4–60 | Node 22; server `dist` rebuilt at `6819358de4` (prebuild + build); integration prerequisites prepared (Brief Studio package); phone bundle rebuilt | `env -i` with real-path temp HOMEs; scripted AGY CLI and scripted LM Studio; test-owned data roots; no real provider |
+
+## Cases
+
+| Case ID | Boundary | Command | Result | Evidence | Notes |
+| --- | --- | --- | --- | --- | --- |
+| APIB-01 | 76 non-live suites of IMP-18 (scripted gates on) | `env -i … RUN_AGY_FAILURE_E2E=1 … vitest run <76 files> --maxWorkers=3` | first run: 51 passed, 12 failed, 8 skipped | `APIB-01-batch-76-suites-first-run.log` | every failure then classified: stale test (rewritten, rerun alone, passes) or a product finding |
+| APIB-02 | each failing suite alone, after its rewrite | `vitest run <file>` | see below | `APIB-02-*.log` | collaboration-contract-stories 3/3; internal-agents 5/5; native-model-handover 5/6 (MH-01: F-API-2); runtime-switch-members 3/5 (MS-01: F-API-2, MS-02 cascades); runtime-switch-native 10/11 (RS-01: F-API-2); peer-runtime-switch 0/2 (live marker: F-API-2; header checks fixed); agy-mcp-tool-call 0/1 (F-API-4); agy-context-files 3/4 (CF-005: F-API-3); platform-notice-identity 2/3 (PNI-02: F-API-3); delegated-team-lazy-member-activation 1/2 (Org root: F-API-5) |
+| APIB-03 | test typecheck | `tsc --noEmit -p tsconfig.tests.json`, per-file against `typecheck-baseline.json` | Pass | `APIB-03-tsc-tests.log` | total 929 (baseline 932); no file over its baseline. The first check after `c335d858bb` showed 3 errors in `peer-runtime-switch-two-server` (the rewrite dropped the `atAlpha`/`atBeta` evidence values); restored in the follow-up commit; rechecked 929, none over. In APIB-01 that suite failed earlier, on F-API-2, so no recorded run reached those lines |
+| APIB-04 | phone, a new Team's member opened and its first message sent | `test:e2e:mobile-shell --cases=MSP-119` (bundle rebuilt) | Pass | `APIB-04-phone-msp-119.log` | F-API-3 does not show here (the phone opens the row after the member started) |
+| APIB-05 | whole ungated server E2E | `env -i … pnpm test:e2e` | 132/133 files (596 tests passed); the 1 failing file was stale and is rewritten: 4/4 | `APIB-05-*.log` | `autobyteus-anthropic-stored-config-resume` was not on IMP-18 |
+| APIB-06 | two built nodes (`remote-delegation-two-server`, 62 cases) | `env -i … RUN_AGY_FAILURE_E2E=1 … vitest run …` | run 1: 45/62; run 2 (receives reads the agent's input, peer reads through `/ws/peer-run`): 61/62; run 3 (RC-42: the agent's own CALL_TOOL text is no delivered message): **62/62** | `APIB-06-two-server-{first,second,third}-run.log` | test commit `511d082d47`; the peer projection route now answers 404 (asserted) |
+| APIB-07 | recent-run history read (in-process GraphQL) | `vitest run tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts` | 9/9 | `APIB-02-recent.log` | rewritten: window, whole-turn pages, subject-bound cursor, expiry; metric: a 4.8 MB tool result makes a 4.86 MB window (DEC-004) |
+
+## Product Findings (for failure-origin review)
+
+| ID | Finding | Evidence | Affects |
+| --- | --- | --- | --- |
+| F-API-2 | An active run's view never shows a runtime-switch or model hand-over marker: its synthetic turn (`runtime_switch`) is neither in the activation's snapshot nor in the live frames (its echo is suppressed, CR-461-116); only a stopped run's snapshot or a page shows it | `F-API-2-runtime-switch-marker-live.txt` | RS-01, PRS-01/02, MS-01, MH-01 |
+| F-API-3 | A Team member's own stream opened before that member's run starts never binds when it starts (an Org member's does); opened while active, it carries every frame | `F-API-3-team-member-stream-opened-before-start.txt` | CF-005, PNI-02 |
+| F-API-4 | A stored failed tool call loses `result`, `arguments` and `provider_state` (its live frame carries them; the stored succeeded frame carries its result) | `F-API-4-stored-failed-tool-call-result.txt` | agy-mcp-tool-call-transport |
+| F-API-5 | Under an Org root, a delegated Team copy's member that cannot start shows its error status but no error card on the copy's Team stream (Agent and Team roots: it does) | `F-API-5-org-root-member-error-card.txt` | delegated-team-lazy-member-activation (Org root) |
+
+Closed: F-API-1 (a stored tool call's media and result summary are no rows): no recorder stores media on tool traces (`memory-recording-models.ts`: `media?: never`); the pre-688 page drew them from fixture fields only.
+
+## Questions And Decisions Requested
+
+- **Q-1 (upstream):** `task-agent-sibling-sidebar-probe` asserts that a failed member open shows an error with Retry and keeps the earlier focus. After Part B a member's view comes from its own stream (hydration reads no member). Is a member open's failure still a selection failure with Retry, or the stream's reconnection? The probe's emulated backend is reworked to the answer.
+- **Evidence decision:** the live-provider suites (18 using the test vault: Codex, Claude, DeepSeek, LM Studio, live AGY) are rewritten and typecheck at baseline but are not run. The server's history read is runtime-independent (frames from the stored replay); the scripted AGY and native runtimes exercise it end to end. Running the live ones costs credits.
+
+## Not Run This Round
+
+- `message-sender-upgrade` (needs a released build's `dist`; its gate now stays closed without one).
+- The live-provider suites (above).
+- Web: the rewritten probes are not yet run as a set; the four mocked probes (`agent-org-draft-retention`, `event-monitor-file-preview`, `interrupt-result-presentation`, `task-agent-sibling-sidebar`) and `delegated-copies-large-hub` (its member-open request counts become stream counts) are reworked next round.
+
+## Latest Authoritative Result
+
+- Result: `Fail` (product findings F-API-2 … F-API-5). Next: `/code_reviewer` (failure-origin review). Test-rewrite work continues in round 2 with the fixes.

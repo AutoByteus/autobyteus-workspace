@@ -65,3 +65,42 @@
 ## Investigation Decision
 
 - Proceed: `Yes`. Durable coverage added: `Yes` (MS-E2E-005). Reroute: `No`.
+
+---
+
+# Part B — API/E2E round 1 (API-REV-002)
+
+## Investigation Meta
+
+- Trigger: the code reviewer's CRR-002 Pass for Part B (round 2, 9.5/10). Code `6819358de4`; review documents `74b996efa5`.
+- Classification: Large / High (code review route); test-code review required.
+- DEC-014: the ticket cannot pass until the server E2E suites (`evidence/IMP-18-e2e-suites-for-api-e2e.txt`, 94 files) and the web probes (`evidence/IMP-19-web-e2e-probes-for-api-e2e.txt`, 43 files) read stored history through `agentRunHistoryPage`.
+
+## Current Behavior Basis (Part B)
+
+- Every agent conversation is its own run's events folded once by the web (C-1, C-2): stored history becomes frames through the one live mapper; the `/ws/agent` snapshot carries frames.
+- A Team or Org member has its own stream (`/ws/agent/<run>?root_kind=…&root_run_id=…`); root streams carry members' status, token usage and errors only (C-6); `/ws/run-status` carries `lastActivityAt` (C-8).
+- The window and earlier pages are whole turns (C-5); `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)` is the one read of stored history (C-4, DEC-014, DEC-015); an expired cursor renews the view's snapshot.
+
+## Changed Surface And Boundary Classification
+
+| Surface | Affected | Existing evidence | Gap | This round |
+| --- | --- | --- | --- | --- |
+| Server: history read, snapshot, member streams, root streams | Yes | unit/integration (IMP-16/18) | built servers with real clients | the IMP-18 suites rewritten and run; the whole ungated server E2E |
+| Peer reads (`/ws/peer-run`) | Yes | — | the removed peer projection route | two-server suite rewritten |
+| Web views (desktop, phone) | Yes | IMP-20 (MSP-688-1/2) | every other probe still on removed queries | the IMP-19 probes rewritten (in part this round) |
+| Live providers (Codex, Claude, DeepSeek, Grok live, live AGY) | Yes (recorders feed the one read) | — | real runtimes | rewritten; running them needs an evidence decision |
+
+## Coverage Changes (Durable)
+
+- Shared helpers: `tests/e2e/helpers/agent-stream-frames.ts` (`shownText` folds the snapshot's frames and the live frames as one sequence).
+- Server suites: the projection reads become the history read (a member with its root); member conversations are read on members' own streams; member turn ends from their status on the root stream; snapshot readers use `frames`; the delivery header is checked in what the receiving agent read.
+- Suites found affected that were not on IMP-18: `own-stream-turns-read-once`, `agy-linked-skills-transport`, `autobyteus-anthropic-stored-config-resume` (and the shared `agent-stream-frames.ts`).
+
+## Not Tested / Deferred (this round)
+
+| Behavior | Reason |
+| --- | --- |
+| The live-provider suites (18 using the vault, the live AGY suites) | Real providers; an evidence decision is asked (scripted runtimes cover the server's read path) |
+| `message-sender-upgrade` (UP-001/002) | Needs a released build's `dist`; its gate is fixed so it no longer runs without one |
+| Four mocked web probes and the large-hub probe | Their emulated backends need the new protocol; reworked next round (Q-1 open for the sidebar's failure path) |
