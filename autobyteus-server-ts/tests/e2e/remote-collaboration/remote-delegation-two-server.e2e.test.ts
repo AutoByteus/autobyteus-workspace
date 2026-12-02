@@ -5,8 +5,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, sign, type KeyObject } from "node:crypto";
-import { execFile, spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { promisify } from "node:util";
+import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from "node:child_process";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
@@ -14,6 +13,7 @@ import { buildE2eClientCommandIds } from "../helpers/websocket-command-helpers.j
 import { PeerRequestSigner } from "../../../src/remote-collaboration/channel/peer-request-signer.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
 import { pairNodes } from "../helpers/pair-nodes.js";
+import { liveProcessCwds } from "../helpers/process-liveness.js";
 import { LIST_RUNNING_AGENTS_TOOL_DESCRIPTION } from "../../../src/agent-tools/agent-discovery/list-running-agents-contract.js";
 import { SEND_MESSAGE_TO_LLM_DESCRIPTION, SEND_MESSAGE_TO_NODE_DESCRIPTION, targetAgentNotRunningText }
   from "../../../src/agent-collaboration/domain/agent-team-collaboration-llm-contract.js";
@@ -244,15 +244,9 @@ const getFreePort = async (): Promise<number> => new Promise((resolve, reject) =
     server.close(() => typeof address === "object" && address ? resolve(address.port) : reject(new Error("no port")));
   });
 });
-const execFileAsync = promisify(execFile);
 /** Working directories of every live scripted AGY process (each agent's capsule; the path contains its run ID). */
-const liveAgyCwds = async (): Promise<string[]> => {
-  const pids = (await execFileAsync("pgrep", ["-f", "agy-failure-cli"]).catch(() => ({ stdout: "" }))).stdout.trim().split("\n").filter(Boolean);
-  if (pids.length === 0) return [];
-  const { stdout } = await execFileAsync("lsof", ["-a", "-d", "cwd", "-p", pids.join(","), "-Fn"])
-    .catch((error: { stdout?: string }) => ({ stdout: error.stdout ?? "" }));
-  return stdout.split("\n").filter((line) => line.startsWith("n")).map((line) => line.slice(1));
-};
+/** The scripted AGY processes' working folders: `pgrep` and `lsof` by absolute path; a missing tool fails, naming it (E2-2). */
+const liveAgyCwds = (): Promise<string[]> => liveProcessCwds("agy-failure-cli");
 const processLive = async (runId: string) => (await liveAgyCwds()).some((cwd) => cwd.includes(runId));
 const walkFiles = async (dir: string): Promise<string[]> => (await fsp.readdir(dir, { withFileTypes: true }).catch(() => []))
   .reduce<Promise<string[]>>(async (acc, entry) => {
