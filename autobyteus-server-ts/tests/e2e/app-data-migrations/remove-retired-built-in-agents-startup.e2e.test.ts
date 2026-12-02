@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -76,7 +77,7 @@ const setupRoot = async () => {
  */
 const writeRetiredBuiltInsRoot = async () => {
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "test.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio();
       const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);

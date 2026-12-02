@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -91,7 +92,7 @@ const setupRoot = async () => {
   // The ledger of an install of the release before this migration (TESTING.md, autobyteus-619; autobyteus-546 A10): every
   // earlier migration recorded, this one and every later one not. The released data is placed after it.
   install = await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "test.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => { const fresh = await studio(); const ids = await fresh.migrationIds(); await stop(fresh.child); return ids; },
     neverRan: migrationsFrom(MIGRATION_ID),
   });

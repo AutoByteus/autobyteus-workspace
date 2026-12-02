@@ -19,6 +19,7 @@ import {
   ApplicationDatabaseLocation,
   toPrismaSqliteUrl,
 } from "./application-database-location.js";
+import { serverDatabasePath } from "./server-database-location.js";
 import {
   removeEnvironmentAssignmentFromFile,
   replaceEnvironmentAssignmentFileDurably,
@@ -199,9 +200,8 @@ export class AppConfig {
   }
 
   private getSqlitePath(): string {
-    const env = this.get("APP_ENV", "production");
-    const dbName = env === "development" || env === "test" ? `${env}.db` : "production.db";
-    return path.resolve(this.getDbDir(), dbName);
+    this.getDbDir(); // creates the folder
+    return serverDatabasePath(this.dataDir, this.get("APP_ENV", "production"));
   }
 
   private configureLogger(): void {

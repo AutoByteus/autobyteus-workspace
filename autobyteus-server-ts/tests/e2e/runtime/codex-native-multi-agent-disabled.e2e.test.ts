@@ -4,6 +4,7 @@ import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
 import { spawn, execFile, type ChildProcess } from "node:child_process";
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
@@ -60,7 +61,8 @@ enabled = false
 `);
     await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: home, CODEX_HOME: codexHome, TMPDIR: root, LANG: "en_US.UTF-8", APP_ENV: "test",
-      DATABASE_URL: `file:${path.join(root, "db", "test.db")}`, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(root, "temp_workspace"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+      // Prisma's input for `migrate deploy` below (the server itself opens the same file from its data folder).
+      DATABASE_URL: `file:${serverDatabasePath(root, "test")}`, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(root, "temp_workspace"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
       CODEX_APP_SERVER_COMMAND: process.env.CODEX_NATIVE_POLICY_BINARY || "codex", CODEX_APP_SERVER_SANDBOX: "read-only",
       // The fixture child composes the node and calls it; it attaches this launch owner credential itself.
       ...builtServerLaunchEnvironment() };

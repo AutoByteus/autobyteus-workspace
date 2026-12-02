@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -115,7 +116,7 @@ describe("released Project Tasks get titles at the actual startup (autobyteus-26
     // The ledger of an install of the release before keys-v1 (TESTING.md, autobyteus-619; autobyteus-546 A10): every earlier
     // migration recorded; keys-v1, the titles migration and every later one run on the start under test.
     const install = await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "test.db"),
+      databaseFile: serverDatabasePath(root, "test"),
       firstStart: async () => {
         const fresh = await studio();
         const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);

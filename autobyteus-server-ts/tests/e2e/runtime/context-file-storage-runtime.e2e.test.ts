@@ -3,7 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ContextFileProcessFixture, PNG, type Attachment } from "../helpers/context-file-process-fixture.js";
+import { ContextFileProcessFixture, contextFileFixtureDatabasePath, PNG, type Attachment } from "../helpers/context-file-process-fixture.js";
 
 // Run after `pnpm -C autobyteus-server-ts build` with RUN_CONTEXT_FILE_PROCESS_E2E=1.
 // External inference is deterministic; HTTP, WS, provider normalization, traces,
@@ -151,7 +151,7 @@ run("Context-file built-process runtime and upgrade", () => {
     await fs.writeFile(tracePath, original);
     // Simulate an upgrade from a version before these migrations in the stopped copy only: the retained task above is
     // in that version's shape (a full record, its files in the Team's folder), so they run on start.
-    const db = new PrismaClient({ datasources: { db: { url: `file:${path.join(copyRoot, "db", "production.db")}` } } });
+    const db = new PrismaClient({ datasources: { db: { url: `file:${contextFileFixtureDatabasePath(copyRoot)}` } } });
     try {
       await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${migrationId}`;
       for (const id of taskAgentMigrationIds) await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${id}`;
@@ -195,7 +195,7 @@ run("Context-file built-process runtime and upgrade", () => {
     const old = files[0]!.locator.replace(`/agent-runs/${owner.runId}/`, "/members/%2Fworker/");
     const original = JSON.stringify({ id: "retained", trace_type: "user", content: "Preserved", media: { images: [old] } }) + "\n";
     await fs.writeFile(tracePath, original);
-    const databaseUrl = `file:${path.join(f.root, "db", "production.db")}`;
+    const databaseUrl = `file:${contextFileFixtureDatabasePath(f.root)}`;
     const db = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
     try { await db.$executeRaw`DELETE FROM app_data_migration_records WHERE migration_id = ${migrationId}`; }
     finally { await db.$disconnect(); }
