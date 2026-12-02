@@ -1,0 +1,10 @@
+# IMP-01 server typecheck
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: ccc09d2282 (working tree clean for source)
+# Environment: Linux x86_64, Node v22.23.2, pnpm 10.28.2
+# Date: 2026-12-02T09:13Z
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.6s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 50.6s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS

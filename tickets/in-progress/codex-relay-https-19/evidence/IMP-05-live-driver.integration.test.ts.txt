@@ -1,0 +1,258 @@
+// IMP-05/06/07 driver (autobyteus-19 implementation live check), final revision. Not committed as a suite.
+// Run: copy to autobyteus-server-ts/tests/integration/credential-proxy/zz-ie19-live.integration.test.ts, set RUN_IE19_LIVE=1 and the TEST_IE19_* knobs.
+/**
+ * autobyteus-19 implementation live check (IMP-05/IMP-06; not committed as a suite): real Codex app-server, launched
+ * with the product's `resolveCodexAppServerLaunch` on a relayed node's node pass, through the product's relayed-node
+ * local relay, the signed peer channel and the relay node's `ProviderRelayPeerHandler` with the real
+ * `RelayLoginTokenReader` to the real https://chatgpt.com. Gate: RUN_IE19_LIVE=1. Knobs:
+ *   TEST_IE19_CODEX_BIN   codex binary (default `codex`)
+ *   TEST_IE19_MODE        answer | c2-off | login-missing
+ *   TEST_IE19_OUT         where to write the value-free result JSON
+ * Reads the relay node's Codex login (~/.codex/auth.json) read only; never prints a token, account or pass.
+ */
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import type { AddressInfo } from "node:net";
+import fastify, { type FastifyInstance } from "fastify";
+import { describe, expect, it } from "vitest";
+import { registerRemoteCollaborationRoutes } from "../../../src/api/rest/remote.js";
+import { createCredentialProxyHost } from "../../../src/credential-proxy/credential-proxy-host.js";
+import { CredentialProxyForwarder } from "../../../src/credential-proxy/credential-proxy-forwarder.js";
+import { ProviderRelayActivityLog } from "../../../src/credential-proxy/provider-relay-peer/provider-relay-activity-log.js";
+import { ProviderRelayPeerHandler } from "../../../src/credential-proxy/provider-relay-peer/provider-relay-peer-handler.js";
+import { RelayLoginTokenReader } from "../../../src/credential-proxy/provider-relay-peer/relay-login-token-reader.js";
+import { createProviderRelayTable, ProviderRelays } from "../../../src/credential-proxy/provider-relays/provider-relays.js";
+import { PeerRelayClient } from "../../../src/remote-collaboration/channel/peer-relay-client.js";
+import { resolveCodexAppServerLaunch } from "../../../src/runtime-management/codex/client/codex-app-server-launch-config.js";
+import { registerTestNodeAccess } from "../../helpers/node-access-test-gate.js";
+import { testConnector, testNodeKey, testSigner } from "../../helpers/peer-node-keys.js";
+
+const RELAYED = "srv_relayed_00000000000000000000000000000";
+const RELAY = "srv_relaynode_000000000000000000000000000";
+const KEY = testNodeKey();
+const MODE = process.env.TEST_IE19_MODE ?? "answer";
+const KEEP_APPS = process.env.TEST_IE19_KEEP_APPS === "1";
+const CODEX = process.env.TEST_IE19_CODEX_BIN ?? "codex";
+const OWN_CODEX_HOME = path.join(os.homedir(), ".codex");
+
+type Rpc = {
+  request: (method: string, params: unknown, timeoutMs?: number) => Promise<{ result?: any; error?: any }>;
+  notifications: Array<{ method: string; params: any; at: number }>;
+  waitFor: (predicate: (n: { method: string; params: any }) => boolean, timeoutMs: number) => Promise<{ method: string; params: any } | null>;
+  child: ChildProcessWithoutNullStreams;
+};
+
+const startRpc = (args: string[], env: NodeJS.ProcessEnv, cwd: string, stderrFile: string): Rpc => {
+  const child = spawn(CODEX, args.slice(0), { env, cwd });
+  const stderr = fs.createWriteStream(stderrFile);
+  child.stderr.pipe(stderr);
+  let buffer = "";
+  let nextId = 1;
+  const pending = new Map<number, (value: any) => void>();
+  const notifications: Rpc["notifications"] = [];
+  const waiters: Array<{ predicate: (n: any) => boolean; resolve: (n: any) => void }> = [];
+  child.stdout.on("data", (chunk: Buffer) => {
+    buffer += chunk.toString("utf8");
+    let index;
+    while ((index = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, index).trim();
+      buffer = buffer.slice(index + 1);
+      if (!line) continue;
+      const message = JSON.parse(line);
+      if (message.id !== undefined && message.method === undefined) {
+        pending.get(message.id)?.(message);
+        pending.delete(message.id);
+      } else if (message.id !== undefined && message.method) {
+        // A server request (approval and the like): refuse it; this check runs with approvals off.
+        notifications.push({ method: `server-request:${message.method}`, params: null, at: Date.now() });
+        child.stdin.write(`${JSON.stringify({ id: message.id, error: { code: -32601, message: "not supported by the live check" } })}\n`);
+      } else if (message.method) {
+        const entry = { method: message.method, params: message.params, at: Date.now() };
+        notifications.push(entry);
+        for (const waiter of [...waiters]) if (waiter.predicate(entry)) { waiters.splice(waiters.indexOf(waiter), 1); waiter.resolve(entry); }
+      }
+    }
+  });
+  return {
+    child,
+    notifications,
+    request: (method, params, timeoutMs = 120_000) => new Promise((resolve) => {
+      const id = nextId++;
+      const timer = setTimeout(() => { pending.delete(id); resolve({ error: { message: `timeout after ${timeoutMs} ms` } }); }, timeoutMs);
+      pending.set(id, (value) => { clearTimeout(timer); resolve(value); });
+      child.stdin.write(`${JSON.stringify({ id, method, params })}\n`);
+    }),
+    waitFor: (predicate, timeoutMs) => new Promise((resolve) => {
+      const found = notifications.find(predicate);
+      if (found) { resolve(found); return; }
+      const waiter = { predicate, resolve };
+      waiters.push(waiter);
+      setTimeout(() => { const at = waiters.indexOf(waiter); if (at >= 0) { waiters.splice(at, 1); resolve(null); } }, timeoutMs);
+    }),
+  };
+};
+
+const countBy = (values: string[]) => Object.entries(values.reduce<Record<string, number>>((acc, v) => { acc[v] = (acc[v] ?? 0) + 1; return acc; }, {}))
+  .map(([message, count]) => ({ message, count }));
+
+const fingerprint = (file: string) => (fs.existsSync(file)
+  ? { sha256: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), mtimeMs: fs.statSync(file).mtimeMs }
+  : null);
+
+describe.runIf(process.env.RUN_IE19_LIVE === "1")("IE19 live: real Codex through the product's relays", () => {
+  it(`mode ${MODE}`, async () => {
+    const started = Date.now();
+    const at = () => `${((Date.now() - started) / 1000).toFixed(1)}s`;
+    const out: Record<string, unknown> = { mode: MODE, control_appsAndPluginsLeftOn: KEEP_APPS, codexVersion: "", steps: [] as unknown[] };
+    const step = (name: string, value: unknown) => { (out.steps as unknown[]).push({ at: at(), name, ...((value ?? {}) as object) }); };
+    const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "ie19-live-"));
+    const activityDir = path.join(scratch, "relay-node");
+    const appData = path.join(scratch, "relayed-node");
+    const workDir = path.join(scratch, "work");
+    for (const dir of [activityDir, appData, workDir]) fs.mkdirSync(dir, { recursive: true });
+    const emptyCodexHome = path.join(scratch, "no-codex-login");
+    fs.mkdirSync(emptyCodexHome);
+    const ownLogin = path.join(OWN_CODEX_HOME, "auth.json");
+    const loginBefore = fingerprint(ownLogin);
+    const realAccess = MODE === "answer" ? (JSON.parse(fs.readFileSync(ownLogin, "utf8")).tokens.access_token as string) : null;
+
+    // The relay node: real gate, real remote routes, real handler, real Codex login reader, real chatgpt.com.
+    const relayApp: FastifyInstance = fastify();
+    await registerTestNodeAccess(relayApp, { ownNodeId: RELAY, peerKeys: { [RELAYED]: KEY.publicKeyText } });
+    const handler = new ProviderRelayPeerHandler({
+      relays: new ProviderRelays(createProviderRelayTable()),
+      forwarder: new CredentialProxyForwarder(),
+      management: () => { throw new Error("no vault on this relay node"); },
+      logins: new RelayLoginTokenReader({ codexHome: () => (MODE === "login-missing" ? emptyCodexHome : OWN_CODEX_HOME) }),
+      activity: new ProviderRelayActivityLog(activityDir),
+      loginTokensEnabled: () => MODE !== "c2-off",
+    });
+    await relayApp.register(async (rest) => registerRemoteCollaborationRoutes(rest, { gateway: {}, pairing: {} } as never, handler), { prefix: "/rest" });
+    await relayApp.listen({ host: "127.0.0.1", port: 0 });
+    const relayAddress = `http://127.0.0.1:${(relayApp.server.address() as AddressInfo).port}`;
+
+    // The relayed node: real credential proxy host with C1 listing Codex for the login token. The openai login-token
+    // route's path check is wrapped only to record every path Codex sends to the local relay (allowed or refused).
+    const localCalls: string[] = [];
+    const table = createProviderRelayTable(() => "http://127.0.0.1:9").map((relay) => {
+      if (relay.id !== "openai" || !relay.routes.loginToken) return relay;
+      const login = relay.routes.loginToken;
+      const allows = (method: string, pathname: string) => {
+        const allowed = login.route.allows(method, pathname);
+        localCalls.push(`${method} ${pathname.replace(/\/[0-9a-f-]{20,}/g, "/<id>")} ${allowed ? "allowed" : "PATH_NOT_ALLOWED"}`);
+        return allowed;
+      };
+      return Object.freeze({ ...relay, routes: Object.freeze({ ...relay.routes, loginToken: Object.freeze({ ...login, route: Object.freeze({ ...login.route, allows }) }) }) });
+    });
+    const host = createCredentialProxyHost({
+      relays: new ProviderRelays(table),
+      relayed: { relayPeerNodeId: RELAY, relays: new Set(), loginTokenRuntimes: new Set(["codex_app_server"]) },
+      access: { grantsForAgent: async () => [], allowsCall: async () => false },
+      catalog: { entries: () => [], isSourceRegistered: () => true, describe: () => null,
+        sourceRemoving: async () => undefined, sourceChanging: async () => undefined } as never,
+      skillSources: null,
+      management: () => { throw new Error("the relayed node read its vault"); },
+      appDataDir: appData,
+      peerRelayClient: () => new PeerRelayClient({
+        peers: { findByNodeId: async (nodeId) => (nodeId === RELAY
+          ? { nodeId: RELAY, name: "relay", address: relayAddress, addedAt: "2026-12-02T00:00:00.000Z", paired: true, machine: null, account: null, relation: "own" as const, sandbox: false }
+          : null) },
+        signer: { headers: (input) => testSigner(KEY).headers(input) },
+        connector: testConnector(),
+        ownNodeId: async () => RELAYED,
+      }),
+    });
+    await host.listen();
+    let rpc: Rpc | null = null;
+    try {
+      const access = host.providerRelayAccess.prepareForNode("openai", "codex_app_server");
+      const resolved = resolveCodexAppServerLaunch(access, () => appData);
+      // Control only (TEST_IE19_KEEP_APPS=1): the same launch without the apps/plugins overrides.
+      const launch = process.env.TEST_IE19_KEEP_APPS === "1"
+        ? { ...resolved, args: resolved.args.filter((arg, i, all) => !(arg.startsWith("features.") || (arg === "-c" && all[i + 1]?.startsWith("features.")))) }
+        : resolved;
+      out.launchArgs = launch.args;
+      out.relayBaseUrlIsLoopbackHttp = access.baseUrl.startsWith("http://127.0.0.1:");
+      const placeholder = fs.readFileSync(path.join(appData, "codex-relay-home", "auth.json"), "utf8");
+      out.placeholderHasRealToken = realAccess ? placeholder.includes(realAccess) : "n/a";
+      out.relayedEnvHasOpenAiKeys = ["OPENAI_API_KEY", "CODEX_API_KEY"].filter((key) => launch.env[key] !== undefined);
+      out.codexHomeIsRelayHome = launch.env.CODEX_HOME === path.join(appData, "codex-relay-home");
+      out.relayedAppDataFiles = fs.readdirSync(appData, { recursive: true }).map(String).filter((f) => !f.startsWith("codex-relay-home/") || f === "codex-relay-home/auth.json").sort();
+
+      const version = spawn(CODEX, ["--version"]);
+      out.codexVersion = await new Promise((resolve) => { let text = ""; version.stdout.on("data", (c) => { text += c; }); version.on("close", () => resolve(text.trim())); });
+
+      rpc = startRpc(launch.args, launch.env, workDir, path.join(os.tmpdir(), `ie19-${MODE}-${path.basename(CODEX)}-${String(out.codexVersion).replace(/\s+/g, "_")}.stderr.log`));
+      const init = await rpc.request("initialize", { clientInfo: { name: "autobyteus-server-ts", version: "0.1.1" }, capabilities: { experimentalApi: true } }, 60_000);
+      step("initialize", { ok: !init.error, error: init.error?.message });
+      rpc.child.stdin.write(`${JSON.stringify({ method: "initialized", params: {} })}\n`);
+      const account = await rpc.request("account/read", { refreshToken: false }, 60_000);
+      step("account/read", { ok: !account.error, accountType: account.result?.account?.type ?? null, requiresOpenaiAuth: account.result?.requiresOpenaiAuth, error: account.error?.message });
+      const models = await rpc.request("model/list", {}, 90_000);
+      step("model/list", { ok: !models.error, count: Array.isArray(models.result?.data) ? models.result.data.length : null, error: models.error?.message });
+      const limits = await rpc.request("account/rateLimits/read", {}, 90_000);
+      step("account/rateLimits/read", { ok: !limits.error, resultKeys: limits.result ? Object.keys(limits.result) : null, error: limits.error?.message });
+      const thread = await rpc.request("thread/start", { cwd: workDir, approvalPolicy: "never", sandbox: "workspace-write" }, 90_000);
+      const threadId: string | undefined = thread.result?.thread?.id;
+      step("thread/start", { ok: !thread.error && !!threadId, model: thread.result?.model ?? null, error: thread.error?.message });
+
+      const turn = async (name: string, text: string, timeoutMs = 240_000) => {
+        const before = rpc!.notifications.length;
+        const started = await rpc!.request("turn/start", { threadId, input: [{ type: "text", text, text_elements: [] }] }, 60_000);
+        const turnId: string | undefined = started.result?.turn?.id;
+        const done = await rpc!.waitFor((n) => n.method === "turn/completed" && n.params?.turn?.id === turnId, timeoutMs);
+        const mine = rpc!.notifications.slice(before);
+        const items = mine.filter((n) => n.method === "item/completed").map((n) => n.params?.item);
+        step(name, {
+          turnStartError: started.error?.message,
+          status: done?.params?.turn?.status ?? "no turn/completed",
+          turnError: done?.params?.turn?.error?.message ?? null,
+          errorNotifications: countBy(mine.filter((n) => n.method === "error").map((n) => `${n.params?.error?.message ?? JSON.stringify(n.params)} (willRetry ${n.params?.willRetry})`)),
+          agentText: items.filter((i) => i?.type === "agentMessage").map((i) => i.text),
+          commands: items.filter((i) => i?.type === "commandExecution").map((i) => ({ command: i.command, exitCode: i.exitCode, output: String(i.aggregatedOutput ?? "").trim() })),
+          itemTypes: items.map((i) => i?.type),
+        });
+        return done;
+      };
+
+      if (threadId) {
+        await turn("turn-1", "Reply with exactly: RELAY19-OK");
+        if (MODE === "answer") {
+          await turn("turn-2-shell", "Run the shell command `echo relay19-shell` and then reply with only its output.");
+          const before = rpc.notifications.length;
+          const compact = await rpc.request("thread/compact/start", { threadId }, 60_000);
+          const compacted = await rpc.waitFor((n) => n.method === "thread/compacted" || (n.method === "turn/completed" && rpc!.notifications.indexOf(n as never) >= before), 240_000);
+          const mine = rpc.notifications.slice(before);
+          step("compact", {
+            requestError: compact.error?.message ?? null,
+            firstEnd: compacted?.method ?? "none",
+            sawThreadCompacted: mine.some((n) => n.method === "thread/compacted"),
+            itemTypes: mine.filter((n) => n.method === "item/completed").map((n) => n.params?.item?.type),
+            turnStatus: mine.find((n) => n.method === "turn/completed")?.params?.turn?.status ?? null,
+            errorNotifications: countBy(mine.filter((n) => n.method === "error").map((n) => String(n.params?.error?.message))),
+          });
+          await rpc.waitFor((n) => n.method === "turn/completed" && rpc!.notifications.indexOf(n as never) >= before, 60_000);
+          await turn("turn-3-after-compaction", "What exactly did the shell command print earlier in this conversation? Reply with only that text.");
+        }
+      }
+    } finally {
+      rpc?.child.kill("SIGTERM");
+      await host.close();
+      await relayApp.close();
+    }
+    const file = path.join(activityDir, "provider-relays", "activity.jsonl");
+    out.relayNodeActivity = fs.existsSync(file) ? fs.readFileSync(file, "utf8").trim().split("\n").map((line) => {
+      const { at: _at, peerNodeId: _peer, ...rest } = JSON.parse(line); return rest;
+    }) : [];
+    out.relayedNodeLocalCalls = countBy(localCalls);
+    out.relayNodeLoginUnchanged = JSON.stringify(fingerprint(ownLogin)) === JSON.stringify(loginBefore);
+    out.durationS = (Date.now() - started) / 1000;
+    const text = JSON.stringify(out, null, 2);
+    if (realAccess) expect(text).not.toContain(realAccess);
+    if (process.env.TEST_IE19_OUT) fs.writeFileSync(process.env.TEST_IE19_OUT, `${text}\n`);
+    fs.rmSync(scratch, { recursive: true, force: true });
+  }, 900_000);
+});
