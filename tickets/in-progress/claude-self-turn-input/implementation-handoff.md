@@ -3,20 +3,20 @@
 - Folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/claude-self-turn-input/tickets/in-progress/claude-self-turn-input/`
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/claude-self-turn-input`
 - Branch: `codex/claude-self-turn-input`, base `origin/personal` @ `45d6be03be` (the design documents are at `81a6cfbd7a` / `cc7f17cfce`)
-- Commits: the fix `4ee91427f6`; the test-event fix `9974d1381a` (`live-e2e-harness.test.ts`); then the ticket documents and evidence.
+- Commits: IR-001 the fix `4ee91427f6` and the test-event fix `9974d1381a`; IR-002 (SR-003: the wait removed) `1c5bb8da07`; then the ticket documents and evidence.
 - Not pushed. No release.
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: architecture review selected and passed: ARCH-REV-002 at SR-002, 10/10, no open findings; `Medium`/`High`.
+- Upstream review applicability and handoff-rule result: architecture review selected and passed: ARCH-REV-002 at SR-002, then ARCH-REV-003 at SR-003, 10/10, no open findings; `Medium`/`High`.
 - Requirements doc: `requirements-doc.md` (SR-002)
 - Investigation notes: `investigation-notes.md`
 - Solution revision record: `solution-revision-record.md`
-- Design spec: `design-spec.md` (SR-002: Data Contract, DS-001/DS-002, Final File Responsibility Mapping)
+- Design spec: `design-spec.md` (SR-003: Data Contract, DS-001/DS-002, Removal plan, Final File Responsibility Mapping)
 - Supplemental task artifacts: `probe/claude-self-started-turn-input.repro.test.ts`, `evidence/repro-run-base-45d6be03be.txt`
-- Design review report: `design-review-report.md` (ARCH-REV-002)
+- Design review report: `design-review-report.md` (ARCH-REV-003)
 - Architecture review revision record: `architecture-review-revision-record.md`
-- Triggering rework report: N/A
+- Triggering rework report: `code-review-report.md` CRR-001 (round 1, Fail: `Design Impact` CR-001), resolved by SR-003 / ARCH-REV-003
 
 ## Current Implementation Summary
 
@@ -31,18 +31,15 @@
   - `observeTurnStarted(turnId, origin)` returns at once for `provider`; the rest is unchanged. The lifecycle observer passes the origin.
   - `applyDispatchResult`:
     - the undelivered path covers both kinds; append keeps `notInto`;
-    - a start is taken only when `observedTurnId === null` (R-1) and needs `blockingTurnId`; without it the message fails loudly with `AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION` "Runtime refused a turn start without naming the turn it waits for.";
-    - the entry is requeued at its place with `waitsForTerminalOf = blockingTurnId`, unless the claim's `claimTerminalsSeen` already has that turn.
-  - `claimNext`: a queued entry with a wait stops the walk, so FIFO holds.
-  - `observeTurnTerminal` and `observeTurnFailure` call `observeTurnEnd`, which records the end for the active claim and clears waits on that turn.
-  - Runtime failure and the root-shutdown fence treat a waiting entry like any queued one (failed / cancelled).
+    - an undelivered start is requeued at its FIFO place only when `observedTurnId === null` (R-1); otherwise the existing protocol-violation failure applies.
+  - IR-002 (SR-003) removed SR-002's wait: `blockingTurnId`, `waitsForTerminalOf`, `claimTerminalsSeen`, `observeTurnEnd`, the head-of-line stop in `claimNext`, and the missing-field failure. What holds a refused start until the agent's turn ends is AgentRun's lifecycle: `claimNextInput` reconciles it from the backend's snapshot before every claim, and the ACP snapshot reports the session's active turn. The file is at 480 non-empty lines.
 - **ACP backend** (`acp-agent-run-backend.ts`):
-  - when the run is active and the session's active turn has `activeTurnOrigin === "provider"`, the start is refused with `{forwarded:false, code:"AGENT_RUN_NOT_ACCEPTING_INPUT", message:"The agent is running a turn it started on its own.", turnId:null, undeliveredRetryAsStart:true, blockingTurnId}`;
+  - when the run is active and the session's active turn has `activeTurnOrigin === "provider"`, the start is refused with `{forwarded:false, code:"AGENT_RUN_NOT_ACCEPTING_INPUT", message:"The agent is running a turn it started on its own.", turnId:null, undeliveredRetryAsStart:true}`;
   - every other refusal is as before;
   - the session exposes `activeTurnOrigin`.
-- **Contract doc** (`agent-run-input-contract.ts`): `blockingTurnId?: string`, and `undeliveredRetryAsStart` documented for both kinds.
-- **Docs:** `docs/modules/agent_execution.md` (input admission: the origin rule, the refused-start wait; the Claude turn tracker's origin) and `docs/modules/grok_build_runtime.md` (provider turn origin; held input refused undelivered).
-- Implementation cycle: `Initial`. Revision record: `implementation-revision-record.md`. Current revision: `IR-001`. Solution: `SR-001`, `SR-002`. Architecture review: `ARCH-REV-001`, `ARCH-REV-002`. CRR, API-REV, DR: `N/A`. Triggering findings: `N/A`.
+- **Contract doc** (`agent-run-input-contract.ts`): `undeliveredRetryAsStart` documented for both kinds (no `blockingTurnId`).
+- **Docs:** `docs/modules/agent_execution.md` (input admission: the origin rule, the refused start held by the lifecycle; the Claude turn tracker's origin) and `docs/modules/grok_build_runtime.md` (provider turn origin; held input refused undelivered).
+- Implementation cycle: `Rework`. Revision record: `implementation-revision-record.md`. Current revision: `IR-002`. Solution: `SR-003`. Architecture review: `ARCH-REV-003`. Code review: `CRR-001`. API-REV, DR: `N/A`. Triggering findings: CR-001.
 
 ## Routing Classification (Mandatory)
 
@@ -51,12 +48,12 @@
 - Design classification reference: `design-spec.md` "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
 - Evidence:
-  - 13 source files, +112/−31, all within the existing owners.
+  - 13 source files, all within the existing owners. IR-002 made the change smaller.
   - The change is the shared event contract plus the admission's concurrency, as the design classified it.
   - No escalation trigger fired: no other runtime starts turns on its own, and no other reader needed `origin`. The AC-005 test shows no re-dispatch loop.
 - Selected route: `Code Review`
 - Lightweight implementation self-review completed for the direct route: `Not Applicable`. Code review follows. I still read the full diff against the Data Contract rules and the Examples.
-- New design impact or escalation trigger: `None`. See Important Assumptions on the AC-005 finding, which is not a design change.
+- New design impact or escalation trigger: `None`. IR-001's AC-005 finding became CR-001 and is resolved by SR-003.
 
 ## Reviewed Behavior Implementation Trace
 
@@ -65,7 +62,7 @@
 | BEH-001 | Claude self-started turn ended before the message arrives: delivered into the backend's new turn | Tracker origin → Claude converter `origin` → `observeAgentRunInputEvents` → `observeTurnStarted(.., "provider")` ignored → result `turnId` decides | Repro case 1: red on the base, green now (IMP-01, IMP-02) |
 | BEH-002 | A second self-started turn open: delivered into it | Same | Repro case 3: red on the base, green now |
 | BEH-003 | Self-started turn still open: joins it (preserved) | Same | Repro case 2: green on the base and now |
-| BEH-004 | Grok: a refused start waits and starts after the agent's turn; FIFO kept | ACP session `activeTurnOrigin` → backend refusal with `blockingTurnId` → admission `waitsForTerminalOf` / `claimNext` / `observeTurnEnd` → AgentRun drain | AC-005 integration over the fake Grok agent, both variants (IMP-05); admission unit cases |
+| BEH-004 | Grok: a refused start waits and starts after the agent's turn; FIFO kept | ACP session `activeTurnOrigin` → backend refusal (`undeliveredRetryAsStart`) → admission requeue (R-1) → AgentRun lifecycle reconciled from the snapshot holds it → drain after the turn's terminal | AC-005 integration over the fake Grok agent, both variants (IMP-09); the requeue's mutation fails it (IMP-11) |
 | BEH-005 | Input-caused start ≠ result still fails (preserved) | Unchanged branch, now reached only by input-origin starts | AC-004 unit cases: mismatch, two input starts |
 | BEH-006 | Codex, agy, native as today | Converters set `origin: "input"` | Converter cases; the existing suites pass (IMP-04, IMP-07, IMP-08) |
 
@@ -86,11 +83,7 @@
 ## Important Assumptions
 
 - **The reproduction's wiring.** The ticket's probe passed only `turnId` to `observeTurnStarted`. The copy passes the tracker listener's `(turnId, origin)`, as `ClaudeSession` emits it and the converter now carries it. Its assertions are unchanged.
-- **Finding for code review: the AC-005 integration test alone does not prove the wait** (mutation evidence, `IMP-05b`).
-  - With `claimNext` ignoring `waitsForTerminalOf`, the AgentRun + ACP test still passes. Before every claim, AgentRun reconciles its lifecycle from the backend's snapshot (`reconcileRecovery` → `reconcileRuntimeSnapshot`), which already shows the agent's turn as `IDENTIFIED`. So no second start is claimed even when AgentRun's event delivery is held back.
-  - The wait is the admission's own guarantee, which SR-002 and AR-001 decided, independent of that reconcile. The admission unit cases prove it: two fail without it.
-  - Removing the refusal fails the integration test (mutation A). Restoring the base attribution rule fails five cases (mutation C).
-  - I kept the design as reviewed. Whether the wait could rely on the snapshot instead is the design owner's call, not an implementation change.
+- **The AC-005 finding of IR-001 (now CR-001), resolved by SR-003.** The AC-005 integration test passed with the wait disabled, because AgentRun reconciles its lifecycle from the backend's snapshot before every claim. SR-003 therefore removed the wait. The test now proves the hold that remains: without the start requeue it fails (IMP-11).
 - **The integration test's timing.** The agent's own turn is opened inside the wrapped `dispatchUserInput`, after AgentRun claimed the message and before the backend sees it: the window in which Grok wakes while AgentRun awaits the message's preface. The fake agent opens and ends that turn only on `_test/*` requests, so the test needs no timers. The recorded `load` fixture is cut before its own prompt exchange.
 - **Hand-built test events.** `TURN_STARTED` events built by hand in tests that feed AgentRun gain `origin: "input"`, since every producer must set it (AC-007): in `agent-run.test.ts`, `secret-management/live-e2e-harness.test.ts`, four integration tests, one e2e test and the `session-renewal-wiring` helper. Those that only record events (run history) are unchanged.
 - **Recovery dispatch (not changed).** AgentRun treats an unforwarded result of a compaction-recovery dispatch as uncertain, before the admission's undelivered path. Recovery dispatch is native-only as far as I can tell, so the ACP refusal does not reach it.
@@ -130,7 +123,7 @@
 
 - Fresh worktree setup: `pnpm install --frozen-lockfile`, then `pnpm -C autobyteus-server-ts prepare:source`.
 - `autobyteus-application-backend-sdk/dist/` and `autobyteus-application-sdk-contracts/dist/` are untracked build leftovers, not staged.
-- From 13:25 CET on 2026-12-02 the PM set a quiet window on this machine (688's API/E2E timing probes). Every check below finished before it.
+- From 13:25 CET on 2026-12-02 the PM set a quiet window on this machine (688's API/E2E timing probes). Every check below, IR-002's included (last at 13:16), finished before it.
 
 ## Checks Run
 
@@ -141,13 +134,20 @@ Evidence is in `evidence/impl/`. Environment: macOS arm64, Node, on 2026-12-02. 
 | IMP-01 | The reproduction copied to `tests/unit/agent-execution/input/`, on the base source | base `45d6be03be` + the test | Real `ClaudeTurnTracker` + admission | AC-001..AC-003 | Fails as expected, 2 of 3 | `IMP-01-repro-base.txt` | `Tests  2 failed \| 1 passed (3)` |
 | IMP-02 | The same test, wired with `(turnId, origin)` | `4ee91427f6` | Same, with origin | AC-001..AC-003 | Pass | `IMP-02-repro-green.txt` | `Tests  3 passed (3)` |
 | IMP-04 | `vitest run tests/unit/agent-execution tests/unit/agent-team-execution tests/unit/agent-collaboration tests/unit/services/agent-streaming tests/unit/agent-memory tests/unit/restart-resume tests/unit/application-agent-streaming` | `4ee91427f6` (same source) | Every `TURN_STARTED` reader and producer unit | AC-007 | Pass | `IMP-04-unit-affected.txt` | `Test Files  350 passed`, `Tests  3300 passed`, no "has no valid turn origin" |
-| IMP-05 | `vitest run …/acp/acp-self-started-turn-input.test.ts …/input/agent-run-input-admission-state.test.ts` | `4ee91427f6` | AgentRun + ACP backend + session over the fake Grok agent; admission | AC-005, AC-004, R-1, waits, `terminalsSeen` | Pass | `IMP-05-ac005-and-admission.txt` | `Tests  24 passed (24)` |
-| IMP-05b | Mutations, each restored afterwards: (A) ACP refusal back to a failure; (B) `claimNext` ignores the wait; (C) provider starts attributed again | `4ee91427f6` source, mutated in place | The tests' power | AC-001, AC-002, AC-005 | As expected | `IMP-05b-ac005-mutations.txt` | A: AC-005 `2 failed`; B: AC-005 passes, admission `2 failed`; C: `5 failed` (incl. the reproduction) |
+| IMP-05 | (IR-001, superseded by IMP-09) `vitest run …/acp/acp-self-started-turn-input.test.ts …/input/agent-run-input-admission-state.test.ts` | `4ee91427f6` | AgentRun + ACP backend + session over the fake Grok agent; admission (with the wait) | AC-005, AC-004, R-1 | Pass | `IMP-05-ac005-and-admission.txt` | `Tests  24 passed (24)` |
+| IMP-05b | (IR-001; mutation B's finding became CR-001) Mutations, each restored afterwards: (A) ACP refusal back to a failure; (B) `claimNext` ignores the wait; (C) provider starts attributed again | `4ee91427f6` source, mutated in place | The tests' power | AC-001, AC-002, AC-005 | As expected | `IMP-05b-ac005-mutations.txt` | A: AC-005 `2 failed`; B: AC-005 passes, admission `2 failed`; C: `5 failed` (incl. the reproduction) |
 | IMP-06 | `pnpm -C autobyteus-server-ts typecheck` | `4ee91427f6` | All server source and tests | AC-007 | Pass | `IMP-06-server-typecheck.txt` | `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`, `PASS` |
 | IMP-07 | The integration and e2e tests whose hand-built `TURN_STARTED` feeds AgentRun, plus the users of `session-renewal-wiring` | `4ee91427f6` | AgentRun with fake backends | AC-007 | Pass | `IMP-07-integration-turn-started.txt` | `Test Files  8 passed (8)`, `Tests  31 passed (31)` |
 | IMP-08 | Full server unit suite `vitest run tests/unit` (the shared runtime event contract changed) | `4ee91427f6` | All server unit tests | AC-007 | Pass after one test fix: the first run found `live-e2e-harness.test.ts` hand-building a `TURN_STARTED` for AgentRun without `origin` (2 cases timed out; "TURN_STARTED has no valid turn origin"). It gained `origin: 'input'` (`9974d1381a`) and passes on rerun; the server typecheck reran too | `IMP-08-server-unit-full.txt`, `IMP-08b-live-e2e-harness-rerun.txt`, `IMP-06-server-typecheck.txt` | First run: `Test Files  1 failed \| 1038 passed \| 4 skipped (1043)`, `Tests  2 failed \| 8564 passed`; rerun: `Tests  17 passed (17)`, 0 "has no valid turn origin" |
+| IMP-09 | IR-002: `vitest run tests/unit/agent-execution/input tests/unit/agent-execution/backends/acp tests/unit/agent-execution/agent-run.test.ts` | `1c5bb8da07` | The reproduction, admission, AC-005 (both variants), ACP backend, session and converter, AgentRun | AC-001..AC-005, R-1 | Pass | `IMP-09-ir002-targeted.txt` | `Test Files  14 passed (14)`, `Tests  163 passed (163)` |
+| IMP-10 | IR-002: `pnpm -C autobyteus-server-ts typecheck` | `1c5bb8da07` (same source) | All server source and tests | AC-007 | Pass | `IMP-10-ir002-typecheck.txt` | `test-file errors: 969 in 298 files (baseline 969 in 298 files)`, `PASS` |
+| IMP-11 | IR-002 mutation: an undelivered start not requeued (restored afterwards) | `1c5bb8da07` source, mutated in place | AC-005's power over the kept requeue | AC-005 | As expected: AC-005 fails | `IMP-11-ir002-mutation.txt` | `Tests  2 failed (2)` |
+| IMP-12 | IR-002: `vitest run tests/unit/agent-execution tests/unit/agent-team-execution tests/unit/agent-collaboration` | `1c5bb8da07` (same source) | Every unit test of AgentRun, the admission and the backends | AC-007 | Pass | `IMP-12-ir002-unit-affected.txt` | `Test Files  288 passed \| 4 skipped (292)`, `Tests  2761 passed \| 6 skipped` |
 
 - Base merged this round: `No`.
+- IR-002 rerun plan (reusing-test-results.md): IR-002 changed `agent-run-input-admission-state.ts`, `agent-run-input-contract.ts` and `acp-agent-run-backend.ts`, plus the two tests and docs.
+  - Rerun: IMP-09 (supersedes IMP-01..02 green and IMP-05), IMP-10 (supersedes IMP-06), IMP-12 (the AgentRun, admission and backend units of IMP-04), and IMP-07 (integration tests through AgentRun's admission; rerun at `1c5bb8da07`: `Test Files  8 passed (8)`, `Tests  31 passed (31)`, `IMP-07b-ir002-integration.txt`).
+  - Stand: IMP-08 (the full unit run; the one later test fix it led to is unaffected by IR-002) and the converter cases (no converter changed).
 - Not run:
   - AC-006, the live Claude run with a background-task or Monitor wake, then a message, plus the Team member variant. This is API/E2E's (ARCH-REV-002 R-3).
   - The live Grok run.
