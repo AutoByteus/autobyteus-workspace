@@ -246,11 +246,25 @@ test('Ctrl-C on dev and on start force-stops an engine whose close never yields,
   // can end it. The controller's 15 s wait then force-kills it, inside the command's budget.
   const runOne = async (command, port) => {
     const project = await createStarter(`wedge-${command}`);
-    const fake = await createFakeInstallation(path.join(tempRoot, `wedge-${command}-install`), { behavior: { blockOnClose: true } });
+    const wedged = { blockOnClose: true };
+    // `dev` registers its Ctrl-C handler only after its file watcher is up, a moment after it
+    // prints "ready". So `dev` starts with a normal engine, and a source change restarts it into
+    // a wedged one; once that restart is ready, the watcher and the handler are in place.
+    const fake = await createFakeInstallation(path.join(tempRoot, `wedge-${command}-install`), {
+      behavior: command === 'dev' ? {} : wedged,
+    });
     const extra = command === 'dev' ? ['--no-open'] : [];
     const { child, exited, output } = spawnCli([command, ...extra, '--autobyteus', fake.location, '--port', String(port)], project);
-    await waitUntil(() => output().includes(`Standalone application ready: http://127.0.0.1:${port}`), `${command} ready (${output()})`);
-    const enginePid = pidFromLog(await readEngineLog(fake.logPath), 'start');
+    const readyLine = `Standalone application ready: http://127.0.0.1:${port}`;
+    const readyCount = () => output().split(readyLine).length - 1;
+    await waitUntil(() => readyCount() === 1, `${command} ready (${output()})`);
+    if (command === 'dev') {
+      await fs.writeFile(path.join(fake.serverRoot, 'behavior.json'), JSON.stringify(wedged));
+      await fs.appendFile(path.join(project, 'src/frontend/app.ts'), '\n// edited\n');
+      await waitUntil(() => readyCount() === 2, `dev restarted into the wedged engine (${output()})`, 60_000);
+    }
+    const starts = (await readEngineLog(fake.logPath)).filter((line) => line.startsWith('start'));
+    const enginePid = Number(starts.at(-1).match(/pid=(\d+)/)[1]);
     assert.equal(isProcessAlive(enginePid), true);
 
     process.kill(-child.pid, 'SIGINT');
