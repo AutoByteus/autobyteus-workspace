@@ -20,15 +20,16 @@ import {
 
 /**
  * autobyteus-695 AC-005 (REQ-003, BEH-004): Grok Build (ACP) cannot take a message into a running turn. A message
- * whose turn start meets a turn the agent started on its own is refused undelivered, naming that turn; it keeps its
- * FIFO place, is refused at most once per agent turn, and starts its own turn once that turn has ended.
+ * whose turn start meets a turn the agent started on its own is refused undelivered; it keeps its FIFO place, is
+ * refused at most once per agent turn, and starts its own turn once that turn has ended. What holds it meanwhile is
+ * AgentRun's lifecycle, reconciled from the backend's snapshot before every claim (SR-003, CRR-001 CR-001).
  *
  * Real AgentRun + real AcpAgentRunBackend + AcpAgentSession over the fake ACP agent, which replays the recorded
  * `load` handshake and then a script. The agent's own turn opens and ends only when the test asks for it
  * (`_test/*` requests), so the race is placed exactly: the agent's turn opens after AgentRun claimed the message as
  * a turn start and before the backend receives it (as when Grok wakes while AgentRun awaits the message's preface).
  * AgentRun's event delivery can be held back (a source listener ahead of AgentRun's), so AgentRun may learn of the
- * agent's turn only after the refusal (ARCH-REV-001 AR-001).
+ * agent's turn from its events only after the refusal (ARCH-REV-001 AR-001).
  */
 const SID = fixtureSessionId("load");
 const WAKE = "task-completed-695";
@@ -142,19 +143,19 @@ const textOf = (events: AgentRunEvent[], turnId: string) => events
 describe("ACP: a message meeting a turn the agent started on its own (autobyteus-695, AC-005)", () => {
   it("is refused once, keeps its place before a later message, and starts its turn after the agent's turn ends", async () => {
     const t = await startRun([...ownTurn(), ...inputTurn(99, "p-one", "ANSWER-ONE"), ...inputTurn(100, "p-two", "ANSWER-TWO")]);
-    let blockingTurn = "";
+    let agentTurnId = "";
     t.setBeforeFirstDispatch(async () => {
       t.holdDelivery(); // AgentRun learns of the agent's turn only later (AR-001)
       await t.connection().extension("_test/begin_own_turn", {});
       await waitFor(() => t.ownTurnId() !== "");
-      blockingTurn = t.ownTurnId();
+      agentTurnId = t.ownTurnId();
     });
 
     const first = await t.post("first message");
     await waitFor(() => t.dispatches.length === 1);
     expect(t.dispatches[0]).toEqual({ kind: "start_turn", result: {
       forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The agent is running a turn it started on its own.",
-      turnId: null, undeliveredRetryAsStart: true, blockingTurnId: blockingTurn } });
+      turnId: null, undeliveredRetryAsStart: true } });
     const second = await t.post("second message");
     await new Promise((resolve) => setTimeout(resolve, 300));
     // Refused once: nothing is dispatched again, and the later message does not overtake, while the agent's turn runs.
@@ -163,8 +164,8 @@ describe("ACP: a message meeting a turn the agent started on its own (autobyteus
     expect(t.run.getInputStateSnapshot().entries.map((entry) => entry.state)).toEqual(["queued", "queued"]);
 
     t.releaseDelivery();
-    await waitFor(() => t.delivered.some((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === blockingTurn));
-    expect(t.delivered.find((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === blockingTurn)?.payload.origin).toBe("provider");
+    await waitFor(() => t.delivered.some((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === agentTurnId));
+    expect(t.delivered.find((event) => event.eventType === AgentRunEventType.TURN_STARTED && event.payload.turn_id === agentTurnId)?.payload.origin).toBe("provider");
     expect(t.dispatches).toHaveLength(1);
 
     await t.connection().extension("_test/end_own_turn", {});
@@ -173,7 +174,7 @@ describe("ACP: a message meeting a turn the agent started on its own (autobyteus
       .toEqual([["start_turn", false], ["start_turn", true], ["start_turn", true]]);
     const firstTurn = forwardedTurnOf(first)!;
     const secondTurn = forwardedTurnOf(second)!;
-    expect(new Set([firstTurn, secondTurn, blockingTurn]).size).toBe(3);
+    expect(new Set([firstTurn, secondTurn, agentTurnId]).size).toBe(3);
     expect(textOf(t.delivered, firstTurn)).toContain("ANSWER-ONE");
     expect(textOf(t.delivered, secondTurn)).toContain("ANSWER-TWO");
     // FIFO: the first message's turn started before the second's.
@@ -184,23 +185,23 @@ describe("ACP: a message meeting a turn the agent started on its own (autobyteus
 
   it("does not wait when the agent's turn has already ended by the time the refusal is applied", async () => {
     const t = await startRun([...ownTurn(), ...inputTurn(99, "p-one", "ANSWER-ONE")]);
-    let blockingTurn = "";
+    let agentTurnId = "";
     t.setBeforeFirstDispatch(async () => {
       await t.connection().extension("_test/begin_own_turn", {});
       await waitFor(() => t.ownTurnId() !== "");
-      blockingTurn = t.ownTurnId();
+      agentTurnId = t.ownTurnId();
     });
     // The refusal is decided while the agent's turn runs; AgentRun sees that turn end before it applies the refusal.
     t.setAfterFirstDispatch(async () => {
       await t.connection().extension("_test/end_own_turn", {});
-      await waitFor(() => t.delivered.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED && event.payload.turn_id === blockingTurn));
+      await waitFor(() => t.delivered.some((event) => event.eventType === AgentRunEventType.TURN_COMPLETED && event.payload.turn_id === agentTurnId));
     });
 
     const first = await t.post("first message");
     await waitFor(() => first.some((fact) => fact.kind === "completed"), 10_000);
     expect(t.dispatches.map((entry) => [entry.kind, (entry.result as { forwarded: boolean }).forwarded]))
       .toEqual([["start_turn", false], ["start_turn", true]]);
-    expect((t.dispatches[0]!.result as { blockingTurnId?: string }).blockingTurnId).toBe(blockingTurn);
+    expect(t.dispatches[0]!.result).toMatchObject({ forwarded: false, undeliveredRetryAsStart: true });
     expect(textOf(t.delivered, forwardedTurnOf(first)!)).toContain("ANSWER-ONE");
     expect(first.some((fact) => fact.kind === "failed")).toBe(false);
   }, 30_000);

@@ -542,9 +542,7 @@ The first queued entry is the candidate; any other non-queued entry ahead
 stops the walk. With no active turn the candidate becomes `start_turn`. With an
 IDENTIFIED active turn and `activeTurnAppend: "supported"` it becomes
 `append_to_active_turn(T)`. Otherwise it waits. So a message posted while an
-earlier message's turn is still running is delivered into that turn. A queued
-entry that waits for a runtime turn's end (below) also stops the walk, so
-nothing behind it overtakes it.
+earlier message's turn is still running is delivered into that turn.
 
 Which turn a message belongs to (autobyteus-695). Every `TURN_STARTED` carries a
 required `origin`: `"input"`, the turn was opened for a message the platform
@@ -578,16 +576,16 @@ waits for the canonical terminal and becomes one later `start_turn`.
 
 A runtime that cannot take a message into a running turn (ACP, Grok Build)
 refuses a `start_turn` that meets a turn it started on its own as undelivered:
-`undeliveredRetryAsStart` with `blockingTurnId`, the turn that refused it
-(autobyteus-695). The entry returns to its FIFO place and waits
-(`waitsForTerminalOf`) until the admission has seen that turn end (completed,
-interrupted or failed); then the drain claims it as a start. The wait does not
-depend on when AgentRun learns that the turn started, so the message is refused
-at most once per such turn. If the turn already ended while the claim was in
-flight, there is no wait. The path applies only when the claim saw no
-input-origin start of its own; a start-kind refusal without `blockingTurnId` is
-a backend bug and fails the message loudly. Any other ACP refusal (an inactive
-session, a running input turn) fails as before. The
+`undeliveredRetryAsStart` (autobyteus-695). The entry returns to its FIFO place,
+only when the claim saw no input-origin start of its own (otherwise the input
+fails as a protocol violation). What holds it until that turn ends is AgentRun's
+lifecycle: `claimNextInput` reconciles it from the backend's live snapshot before
+every claim, the ACP snapshot reports the session's active turn (the same fact
+that caused the refusal), and the lifecycle keeps that turn running until its
+terminal, so `claimNext` claims nothing on a runtime without append. The message
+is therefore refused at most once per such turn, whenever AgentRun learns of the
+turn from its events, and starts its turn once it has ended. Any other ACP
+refusal (an inactive session, a running input turn) fails as before. The
 `turnId` returned by `postUserMessage` for an append is only a claim-time hint;
 consumers observe input lifecycle facts instead. Provider I/O stays outside
 the serialized critical section, while admission, claims, result application,

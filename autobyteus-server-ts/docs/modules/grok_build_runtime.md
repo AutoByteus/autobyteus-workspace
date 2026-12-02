@@ -236,9 +236,10 @@ turn"):
   of `session/load` still opens no turn: the session is `opening`, not `ready`.
 - **Held input.** A message sent during the turn waits for its end and is sent
   after it (the session stays `prompting`). When the message's start was already
-  on its way as the turn opened, the backend refuses it undelivered, naming the
-  turn (`undeliveredRetryAsStart`, `blockingTurnId`; autobyteus-695): the message
-  keeps its place and is sent once AgentRun has seen that turn end, never failed.
+  on its way as the turn opened, the backend refuses it undelivered
+  (`undeliveredRetryAsStart`; autobyteus-695): the message keeps its place, the
+  run's lifecycle (reconciled from the session's active turn) holds it, and it is
+  sent once that turn has ended, never failed.
   See [Agent Execution](agent_execution.md) (input admission). Stop sends
   `session/cancel` and ends the turn interrupted.
 - **A job that ends during an input turn.** Grok then ends the input prompt
