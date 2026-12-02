@@ -387,23 +387,27 @@ async function assertRootLayout(dataRoot) {
   return { expected, exists, registry }
 }
 
-async function assertPreparedEnvironment(prepared, expectedMarkers) {
+async function assertPreparedEnvironment(prepared, expectedMarkers, mainDroppedKeys = []) {
   for (const [key, value] of Object.entries(expectedMarkers)) {
     assert(prepared.env[key] === value, `Prepared environment did not preserve ${key}`)
   }
+  // autobyteus-623 REQ-004: the Electron main gets only the isolated baseline, never the caller's other values.
+  const leaked = mainDroppedKeys.filter((key) => key in prepared.env)
+  assert(leaked.length === 0, `Prepared environment kept caller values outside the isolated baseline: ${leaked.join(', ')}`)
   assert(prepared.env.AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE === 'e2e', 'Prepared profile was not forced to e2e')
   assert(prepared.env.AUTOBYTEUS_ELECTRON_SERVER_PORT === String(prepared.port), 'Prepared port was not forced')
   assert(prepared.env.AUTOBYTEUS_ELECTRON_DATA_ROOT === prepared.dataRoot, 'Prepared root was not forced')
   assert(!('ELECTRON_RUN_AS_NODE' in prepared.env), 'Prepared environment kept the inherited ELECTRON_RUN_AS_NODE')
   return {
     preservedMarkerKeys: Object.keys(expectedMarkers),
+    droppedCallerKeys: mainDroppedKeys,
     isolationKeysForced: true,
     inheritedRunAsNodeRemoved: true,
   }
 }
 
-async function mainProcessSnapshot(electronApplication, expectedMarkers) {
-  return electronApplication.evaluate(({ app }, expected) => ({
+async function mainProcessSnapshot(electronApplication, expectedMarkers, mainDroppedKeys = []) {
+  return electronApplication.evaluate(({ app }, { expected, dropped }) => ({
     isPackaged: app.isPackaged,
     paths: {
       userData: app.getPath('userData'),
@@ -415,7 +419,8 @@ async function mainProcessSnapshot(electronApplication, expectedMarkers) {
     environmentMatches: Object.fromEntries(
       Object.entries(expected).map(([key, value]) => [key, process.env[key] === value]),
     ),
-  }), expectedMarkers)
+    droppedPresent: dropped.filter((key) => key in process.env),
+  }), { expected: expectedMarkers, dropped: mainDroppedKeys })
 }
 
 async function waitForWindowReady(page) {
@@ -469,7 +474,7 @@ function captureRendererTraffic(page, selectedBaseUrl) {
   }
 }
 
-async function exerciseRendererJourney(session, expectedMarkers) {
+async function exerciseRendererJourney(session, expectedMarkers, mainDroppedKeys = []) {
   const page = await session.firstWindow()
   const capture = captureRendererTraffic(page, session.metadata.clientBaseUrl)
   await waitForWindowReady(page)
@@ -567,11 +572,12 @@ async function exerciseRendererJourney(session, expectedMarkers) {
   const updateAfterDelay = await readDisabledUpdater()
   assertDisabledUpdater(updateAfterDelay, 'after the production auto-check delay')
 
-  const mainSnapshot = await mainProcessSnapshot(session.electronApplication, expectedMarkers)
+  const mainSnapshot = await mainProcessSnapshot(session.electronApplication, expectedMarkers, mainDroppedKeys)
   assert(mainSnapshot.isPackaged, 'Playwright did not launch a packaged Electron application')
   for (const [key, matches] of Object.entries(mainSnapshot.environmentMatches)) {
     assert(matches, `Electron main process did not preserve caller sentinel ${key}`)
   }
+  assert(mainSnapshot.droppedPresent.length === 0, `Electron main process holds caller values outside the isolated baseline: ${mainSnapshot.droppedPresent.join(', ')}`)
   const expectedPaths = expectedProfilePaths(session.metadata.dataRoot)
   for (const [name, actualPath] of Object.entries(mainSnapshot.paths)) {
     assert(actualPath === expectedPaths[name], `Electron path ${name} was not isolated`, { actualPath, expected: expectedPaths[name] })
@@ -745,14 +751,12 @@ async function createControlledEnvironment(runRoot) {
     ELECTRON_RUN_AS_NODE: '1',
     NO_PROXY: '127.0.0.1,localhost',
   })
-  // Electron main still receives the caller environment (minus ELECTRON_RUN_AS_NODE).
+  // autobyteus-623 REQ-004: the Electron main receives only the isolated baseline (here CODEX_HOME), never the
+  // caller's provider keys, settings or data locations (`isolatedBaselineEnv.json`).
   const expectedMarkers = {
     CODEX_HOME: sourceEnv.CODEX_HOME,
-    OPENAI_API_KEY: sourceEnv.OPENAI_API_KEY,
-    GOOGLE_API_KEY: sourceEnv.GOOGLE_API_KEY,
-    SERPER_API_KEY: sourceEnv.SERPER_API_KEY,
-    AUTOBYTEUS_E2E_CALLER_SENTINEL: sourceEnv.AUTOBYTEUS_E2E_CALLER_SENTINEL,
   }
+  const mainDroppedKeys = Object.keys(droppedSentinels)
   // The isolated server child inherits only allowlisted variables.
   const backendMarkers = {
     inherited: { HOME: controlledHome, CODEX_HOME: codexHome },
@@ -768,6 +772,7 @@ async function createControlledEnvironment(runRoot) {
     sentinelBefore,
     sourceEnv,
     expectedMarkers,
+    mainDroppedKeys,
   }
 }
 
@@ -817,7 +822,7 @@ async function execute() {
     artifactPath = prepared.executablePath
     usedArtifactPaths.add(artifactPath)
     assert(prepared.ownsDataRoot === false, 'Caller-supplied direct root was incorrectly marked preparation-owned')
-    const preparedEnvironment = await assertPreparedEnvironment(prepared, controlled.expectedMarkers)
+    const preparedEnvironment = await assertPreparedEnvironment(prepared, controlled.expectedMarkers, controlled.mainDroppedKeys)
     let session
     let sessionCleanup
     try {
@@ -872,14 +877,14 @@ async function execute() {
     })
     usedArtifactPaths.add(prepared.executablePath)
     const ownedRoot = prepared.dataRoot
-    const preparedEnvironment = await assertPreparedEnvironment(prepared, controlled.expectedMarkers)
+    const preparedEnvironment = await assertPreparedEnvironment(prepared, controlled.expectedMarkers, controlled.mainDroppedKeys)
     let session
     let sessionCleanup
     try {
       session = await launchPreparedElectronWithPlaywright(prepared, _electron)
       sessionCleanup = registerCleanup('Playwright Electron session', () => session.cleanup())
       await session.waitUntilReady(timeoutMs)
-      const journey = await exerciseRendererJourney(session, controlled.expectedMarkers)
+      const journey = await exerciseRendererJourney(session, controlled.expectedMarkers, controlled.mainDroppedKeys)
       const processTree = await inspectReadyProcessTree(session, ownedRoot, controlled.backendMarkers)
       const layout = await assertRootLayout(ownedRoot)
       const cleanupResult = await runCleanup(sessionCleanup)
@@ -933,8 +938,9 @@ async function execute() {
         () => localStorage.getItem('electron-e2e-isolation-marker'),
       )))
       assert(observed[0] === markers[0] && observed[1] === markers[1], 'Parallel renderer localStorage state crossed profiles', { observed })
-      const snapshots = await Promise.all(sessions.map((session) => mainProcessSnapshot(session.electronApplication, controlled.expectedMarkers)))
+      const snapshots = await Promise.all(sessions.map((session) => mainProcessSnapshot(session.electronApplication, controlled.expectedMarkers, controlled.mainDroppedKeys)))
       assert(snapshots[0].paths.userData !== snapshots[1].paths.userData, 'Parallel Electron instances shared userData')
+      assert(snapshots.every((snapshot) => snapshot.droppedPresent.length === 0), 'A parallel Electron main holds caller values outside the isolated baseline', snapshots.map((snapshot) => snapshot.droppedPresent))
       const health = await Promise.all(sessions.map((session) => fetchHealth(session.metadata.clientBaseUrl)))
       assert(health.every(({ ok }) => ok), 'A parallel selected backend was not healthy', health)
       const ordinaryDuring = await ordinaryCheckpoint('during parallel E2E', ordinaryListenerPids)

@@ -1,0 +1,17 @@
+## 1. the released image writes the data, with DB_TYPE=sqlite as the released launcher passed it (11:31:48)
+healthy after 8 s
+container env names: APP_ENV AUTOBYTEUS_DATA_DIR DB_TYPE 
+data .env keys: APP_ENV AUTOBYTEUS_SERVER_HOST DB_TYPE LOG_LEVEL DB_TYPE DATABASE_URL AUTOBYTEUS_MEMORY_DIR AUTOBYTEUS_LOG_DIR 
+db folder: production.db production.db.secret.key 
+production.db: 629401 inode, 270336 bytes
+marker: [{"note":"written while the released server ran"}]
+## 2. this branch's image on the same volume, without DB_TYPE (11:31:57)
+healthy after 6 s
+container env names: APP_ENV AUTOBYTEUS_DATA_DIR 
+data .env keys: APP_ENV AUTOBYTEUS_SERVER_HOST LOG_LEVEL AUTOBYTEUS_MEMORY_DIR 
+db folder: production.db production.db.secret.key 
+production.db: 629401 inode, 270336 bytes
+marker: [{"note":"written while the released server ran"}]
+starter/server lines: {"time":"2026-12-02T10:31:58.536Z","starter":"server-started","pid":103,"version":"1.5.15-beta.7","source":"builtIn"}|
+## done 11:32:01
+cleanup: api623 containers and volume removed

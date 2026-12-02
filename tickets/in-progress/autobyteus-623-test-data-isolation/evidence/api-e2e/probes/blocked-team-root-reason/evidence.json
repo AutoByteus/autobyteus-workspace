@@ -1,0 +1,88 @@
+{
+  "startedAt": "2026-12-02T08:50:39.794Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "BTR-01": {
+      "description": "the token-blocked team root's reason, at the connect and in the page",
+      "details": {
+        "expectedCode": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED",
+        "connect": {
+          "closeCode": 4004,
+          "frames": [
+            {
+              "type": "ERROR",
+              "code": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED",
+              "message": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED: The token-usage history migration has not succeeded yet. Settings → Migrations shows its status and log."
+            }
+          ]
+        },
+        "listed": {
+          "data": {
+            "listWorkspaceRunHistory": [
+              {
+                "workspaceRootPath": "/private/tmp/623-api/clone/autobyteus-server-ts/tests/.tmp/token-consolidation-retry-startup-14614-1796201402467-204d100f2e6e8/degraded-current-workspace",
+                "teamDefinitions": []
+              }
+            ]
+          }
+        },
+        "rowOffered": false,
+        "teamRowsShown": []
+      },
+      "result": "Fail"
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 15921,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 15870,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [
+    {
+      "id": "BTR-01",
+      "message": "the run list does not offer the blocked root",
+      "details": {
+        "expectedCode": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED",
+        "connect": {
+          "closeCode": 4004,
+          "frames": [
+            {
+              "type": "ERROR",
+              "code": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED",
+              "message": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED: The token-usage history migration has not succeeded yet. Settings → Migrations shows its status and log."
+            }
+          ]
+        },
+        "listed": {
+          "data": {
+            "listWorkspaceRunHistory": [
+              {
+                "workspaceRootPath": "/private/tmp/623-api/clone/autobyteus-server-ts/tests/.tmp/token-consolidation-retry-startup-14614-1796201402467-204d100f2e6e8/degraded-current-workspace",
+                "teamDefinitions": []
+              }
+            ]
+          }
+        },
+        "rowOffered": false,
+        "teamRowsShown": []
+      }
+    }
+  ],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:59511",
+    "frontendUrl": "http://127.0.0.1:59512",
+    "rootTeamRunId": "team-v1-supported-root"
+  },
+  "browserVersion": "158.0.8127.89",
+  "result": "Fail",
+  "finishedAt": "2026-12-02T08:51:12.041Z"
+}

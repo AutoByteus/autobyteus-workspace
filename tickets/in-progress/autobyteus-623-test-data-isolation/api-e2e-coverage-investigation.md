@@ -56,3 +56,27 @@
 - **DEC-007 (Solution Designer) for API-623-08:** option (b), a local Linux container with `xvfb-run` (an X authorization file), dbus and gnome-keyring; the lightest run that executes this branch's Electron main (unpackaged `electron .`, the e2e launch profile, scratch HOME). Evidence: the backend without the switch (`gnome_libsecret`) and with it (`basic_text`); the window opened; no keyring item created.
 - Finding while planning API-623-08: the isolated baseline passes `DBUS_SESSION_BUS_ADDRESS` but not `XDG_CURRENT_DESKTOP` / `DESKTOP_SESSION`, from which Chromium picks libsecret. Through either launcher (`isolated-app`, the Electron e2e preparation, both use `buildIsolatedLaunchEnvironment`) the desktop variables are stripped, so `basic_text` also follows from the strip; the switch decides it only for a launch that keeps the desktop variables. The container run therefore has four variants: `isolated` (the branch's launcher env from a polluted caller with `XDG_CURRENT_DESKTOP=GNOME`), `isolated-no-xauth` (CR-001 red), `direct-e2e` (desktop variables kept: the switch alone), `direct-production` (no switch: `gnome_libsecret` and a keyring item, what the switch prevents).
 - macOS launches (API-623-05/06): IMP-08/09 already ran the isolated app on macOS with a scratch HOME (main env, mock keychain); the app code is unchanged since. The Electron e2e launch (`test:e2e:electron:isolation`) has not run; it starts the embedded server, so it is deferred with the server-side runs to the revised package.
+
+---
+
+# Round 1 (executed) — the revised package: IR-003 + IR-004 (CRR-003, CRR-004)
+
+- Code under test: **a28445e787** (IR-003 1b7be45124 + IR-004 a28445e787 on ec52666872, 85c55fe2de); docs to 8c96d0cbc9. Large / High. Revision `API-REV-001` (the first API/E2E result of this ticket).
+- Basis: SR-004 (DEC-008: the data folder is the server's one source of its database, memory and logs), CRR-003/004's list.
+
+## What the implementation already ran (reused) and what is needed here
+
+| Area | Already run (implementation, clean env -i) | Needed here, and why |
+| --- | --- | --- |
+| Server unit, integration, migrations | IMP-12 (full), IMP-11/22 config | — |
+| Server e2e / real-release / release, ungated | IMP-13 + IMP-14/15 (fixed or explained; FU-623-02/03), AC-010 `ls db` absent | Only the **polluted-shell** difference: the strip proven at its real entry (a probe file in `tests/e2e` and `tests/real-release`), and a representative polluted set (the AC-002 built-server test, a built-server suite, an in-process suite, a gated scripted suite for gate selection), with the made-up folders untouched and AC-010 after. A full polluted rerun adds nothing the clean run lacks: every file goes through the same setup, which is what the probe proves |
+| AC-002 built-server test | IMP-16 (clean env) | Run once more from the polluted shell (in the set above) |
+| Red on the base | IMP-18 | — |
+| Typechecks, server build | IMP-19/20/23 | — |
+| Desktop unit tests, launch env, CR-001 | IMP-02/03/10/17 | — |
+| **Web probes after IR-004** | none (IMP-21 is `node --check` only) | `test:e2e:electron:isolation` (asserts no location setting reaches the backend and `<serverData>/db/production.db` exists), `test:e2e:isolated-app`, `token-statistics-ui`, `blocked-team-root-reason`, `delegated-launch-defaults`, and of the 26 pre-migrations removed: `chat-entry-live`, `run-settings-live`, `cross-scope-agent-mentions-live`, `agent-runtimes-settings` |
+| **Docker image start** | none | The released image writes a data volume (old launcher with `DB_TYPE`); this commit's image starts on it: same `production.db`, no `DB_TYPE`, `.env` location lines retired |
+| **PowerShell launcher on the Windows runner** | none | Needs a push or PR to trigger the workflow: evidence decision requested from the Solution Designer |
+| **Linux isolated launch (DEC-007)** | none | Rebuild the container image at a28445e787 (the embedded server the e2e window waits for changed), then the four variants |
+
+- Order (one heavy run at a time): clone + builds → polluted server set → web probes (one at a time) → macOS desktop build → the two desktop probes → Docker → Linux image → Linux variants.

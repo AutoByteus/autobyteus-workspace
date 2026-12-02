@@ -1,0 +1,49 @@
+[AutoByteus Docker] Checking image autobyteus/autobyteus-server:beta
+beta: Pulling from autobyteus/autobyteus-server
+Digest: sha256:6afd5fcec1835c0414787f13baf59f0626ae10a7458a7d69624b44c62eaaddc3
+Status: Downloaded newer image for autobyteus/autobyteus-server:beta
+docker.io/autobyteus/autobyteus-server:beta
+[AutoByteus Docker] Image changed for autobyteus-server-0; recreating the managed container while keeping named volumes.
+[AutoByteus Docker] Started autobyteus-server-0.
+AutoByteus Docker node: autobyteus-server-0
+Container: autobyteus-server-0
+Image: autobyteus/autobyteus-server:beta
+Backend: http://localhost:8001
+GraphQL: http://localhost:8001/graphql
+Workspace: /home/autobyteus/workspace -> /Users/normy/.autobyteus/docker-server/shared-workspace/nodes/autobyteus-server-0
+Shared folder: /home/autobyteus/shared -> /Users/normy/.autobyteus/docker-server/shared-workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-0-data (Docker named volume)
+Next step: paste Backend into Add Remote Node in AutoByteus and connect it with a setup code (autobyteus-docker setup-code).
+[AutoByteus Docker] Checking image autobyteus/autobyteus-server:beta
+beta: Pulling from autobyteus/autobyteus-server
+Digest: sha256:6afd5fcec1835c0414787f13baf59f0626ae10a7458a7d69624b44c62eaaddc3
+Status: Image is up to date for autobyteus/autobyteus-server:beta
+docker.io/autobyteus/autobyteus-server:beta
+[AutoByteus Docker] Image changed for autobyteus-server-1; recreating the managed container while keeping named volumes.
+[AutoByteus Docker] Started autobyteus-server-1.
+AutoByteus Docker node: autobyteus-server-1
+Container: autobyteus-server-1
+Image: autobyteus/autobyteus-server:beta
+Backend: http://localhost:50433
+GraphQL: http://localhost:50433/graphql
+Workspace: /home/autobyteus/workspace -> /Users/normy/.autobyteus/docker-server/shared-workspace/nodes/autobyteus-server-1
+Shared folder: /home/autobyteus/shared -> /Users/normy/.autobyteus/docker-server/shared-workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-1-data (Docker named volume)
+Next step: paste Backend into Add Remote Node in AutoByteus and connect it with a setup code (autobyteus-docker setup-code).
+[AutoByteus Docker] Checking image autobyteus/autobyteus-server:beta
+beta: Pulling from autobyteus/autobyteus-server
+Digest: sha256:6afd5fcec1835c0414787f13baf59f0626ae10a7458a7d69624b44c62eaaddc3
+Status: Image is up to date for autobyteus/autobyteus-server:beta
+docker.io/autobyteus/autobyteus-server:beta
+[AutoByteus Docker] Image changed for autobyteus-server-2; recreating the managed container while keeping named volumes.
+[AutoByteus Docker] Started autobyteus-server-2.
+AutoByteus Docker node: autobyteus-server-2
+Container: autobyteus-server-2
+Image: autobyteus/autobyteus-server:beta
+Backend: http://localhost:8003
+GraphQL: http://localhost:8003/graphql
+Workspace: /home/autobyteus/workspace -> /Users/normy/.autobyteus/docker-server/shared-workspace/nodes/autobyteus-server-2
+Shared folder: /home/autobyteus/shared -> /Users/normy/.autobyteus/docker-server/shared-workspace/shared
+Private app data: /home/autobyteus/data -> autobyteus-server-2-data (Docker named volume)
+Next step: paste Backend into Add Remote Node in AutoByteus and connect it with a setup code (autobyteus-docker setup-code).
+[AutoByteus Docker] Removed unused AutoByteus server image sha256:53bbe2b7c405f2a7265003aa83288d634b518fabe0e745773562aaba6fe588d2.
