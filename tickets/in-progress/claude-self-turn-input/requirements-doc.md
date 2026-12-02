@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002` (AC-005 verification sharpened by ARCH-REV-001 AR-001; intended behavior unchanged, approval unchanged)
+- Current solution revision ID: `SR-003` (no requirement change since SR-002; approval unchanged)
 - Package identifier: `claude-self-turn-input`
 - Request / ticket: Project Task `autobyteus-695` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's report of 2026-12-02 ("Currently I constantly have this error, can you please create a ticket.")

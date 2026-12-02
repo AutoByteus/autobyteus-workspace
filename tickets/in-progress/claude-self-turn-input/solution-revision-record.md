@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Requirements + Design) | Task autobyteus-695; the founder's screenshot of 2026-12-02 | N/A | N/A | Requirements Approved; Design Ready | BEH-001..006, REQ-001..005, AC-001..007, DEC-001..003 | `Architecture Design Complete`, Medium / High |
 | SR-002 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001 (High); R-1 | Design Ready (SR-001) | Design Ready | BEH-004, REQ-003, AC-005 | `Architecture Design Complete`, Medium / High; back to architecture review |
+| SR-003 | Design | CRR-001 (code review of IR-001, Design Impact) | CR-001 | Design Ready (SR-002), implemented as IR-001 | Design Ready | BEH-004, REQ-003, AC-005 | `Architecture Design Complete`, Medium / High; architecture review |
 
 ## Revision Entries
 
@@ -40,3 +41,27 @@
 - Classification: Medium / High, unchanged.
 - Next action: architecture review of SR-002.
 - Review outcome (2026-12-02): ARCH-REV-002 **Pass** for SR-002 (10/10, AR-001 resolved), `design-review-report.md`; the reviewer handed off to `/implementation_engineer`.
+
+### SR-003 — Remove the refused-start wait: the lifecycle reconcile already holds it (CRR-001)
+
+- Classification: `Design Impact` (removal).
+- Trigger: code review CRR-001 CR-001, `code-review-report.md`, IR-001 at `9974d1381a`.
+- Evidence (verified by the Solution Designer on base `45d6be03be`):
+  - `AgentRun.claimNextInput` (L357-360) calls `reconcileRecovery()` → `lifecycleState.reconcileRuntimeSnapshot(backend.getLifecycleSnapshot())` (L470-471) before `claimNext`;
+  - the ACP snapshot reports the session's active turn synchronously (`acp-agent-run-backend.ts` L107-113);
+  - `reconcileRuntimeSnapshot` opens it (`agent-turn-lifecycle-state.ts` L131-135) and keeps it until its terminal;
+  - a runtime without append gets no claim while a turn is active.
+  - SR-002 rested on ARCH-REV-001's premise that `claimNextInput` reads only `lifecycleState`. That premise does not hold, and the SR-002 data-contract walk missed the reconcile.
+  - Implementation mutation B (`evidence/impl/IMP-05b-ac005-mutations.txt`): the AgentRun + ACP integration test passes with the wait disabled.
+- Decision: option (a). Keep the undelivered-start requeue and R-1. Remove:
+  - `blockingTurnId`;
+  - `waitsForTerminalOf`;
+  - `claimTerminalsSeen`;
+  - `observeTurnEnd`;
+  - the head-of-line stop;
+  - the missing-field failure.
+
+  AC-005's integration test (at most one refusal per agent turn, both variants) is the behavioral proof. Everything else in IR-001 carries forward.
+- Intended behavior: unchanged. Approval: unchanged.
+- Lesson for the design case list: before adding a guard against a race, trace every path into the guarded decision. Here a reconcile already called on the claim path removed the race. Candidate design case once finalized.
+- Classification: Medium / High, unchanged. Route: architecture review (rule for High).

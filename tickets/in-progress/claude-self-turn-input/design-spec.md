@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (ARCH-REV-001 AR-001: the refused ACP start waits for a named turn, not for event order)
+- Current solution revision ID: `SR-003` (CRR-001 CR-001: the SR-002 wait is removed; AgentRun's existing reconcile already holds a refused start)
 - Approved requirements baseline: `requirements-doc.md` at `SR-001` (Solution Designer within the direction; founder informed 2026-12-02)
 - Behavior-defining supplements: None
 - User approval of the design: `Not required`
-- Design status: `Ready` (revised for AR-001; R-1 taken)
+- Design status: `Ready` (SR-003; R-1 kept)
 - Canonical investigation notes: `/Users/normy/autobyteus_org/autobyteus-worktrees/claude-self-turn-input/tickets/in-progress/claude-self-turn-input/investigation-notes.md`
 - Authorities read (2026-12-02): `references/architecture-design.md`; `references/design-principles.md` (incl. Principle 17, The Approach: Data And Spine First); `templates/design-spec-template.md`; project `DESIGN.md` (rules 1, 5, 6, 9: clean cut, no version compatibility; 11)
 - Conflicts or discrepancies: None
@@ -133,9 +133,7 @@ Both converters drop that origin (`claude-session-event-converter.ts` L231-234; 
 | `AgentRunEvent` `TURN_STARTED` payload | Backend → AgentRun (and its listeners) | `turn_id` / `turnId` (existing) | The canonical turn id | Each backend | Many (unchanged) |
 | same | same | `origin` (new, required) | `"input"`: the turn was opened for a message the platform sent. `"provider"`: the runtime started it on its own. | Claude converter (from the tracker's origin), ACP converter (from the session's prompt origin), Codex, Antigravity and native AutoByteus converters (`"input"`: they never start turns themselves) | `agent-run-input-lifecycle.ts` → `AgentRunInputAdmissionState.observeTurnStarted` |
 | `AgentRunBackendInputDispatchResult` (`agent-run-input-contract.ts`) | Backend → AgentRun | `undeliveredRetryAsStart: true` (existing) | Nothing reached the provider; keep the message queued and deliver it later. Now valid for `start_turn` too. | Claude (append mismatch, as today); ACP (start refused because the agent runs its own turn, new) | Admission `applyDispatchResult` |
-| same | same | `blockingTurnId: string` (new; required when `undeliveredRetryAsStart` answers a `start_turn`, absent for appends) | The runtime's turn that refused the start: the message may not be dispatched again before AgentRun has seen this turn end | ACP backend: the session's active turn id (`acp-agent-session.ts` L117) | Admission `applyDispatchResult`, then `claimNext` |
-| Admission entry (in memory) | — | `waitsForTerminalOf: string \| null` (new) | The entry keeps its FIFO place but is not claimable until a terminal (completed, interrupted, failed) of this turn is observed | Admission (from `blockingTurnId`) | Admission `claimNext`; cleared by `observeTurnTerminal` / `observeTurnFailure` / runtime failure |
-| Active claim (in memory) | — | `terminalsSeen: Set<string>` (new) | Turn ids whose terminal the admission observed while this claim was in flight | Admission `observeTurnTerminal` / `observeTurnFailure` | Admission `applyDispatchResult`: a blocking turn already ended means no wait |
+
 
 - A domain reader next to `resolveAgentRunEventTurnId`, e.g. `resolveAgentRunTurnStartOrigin(event): "input" | "provider"`, throws on a missing or unknown value: a producer bug fails loudly.
 - Invariants:
@@ -147,13 +145,17 @@ Both converters drop that origin (`claude-session-event-converter.ts` L231-234; 
   - Claude self-started: `{eventType:"TURN_STARTED", payload:{turnId:"r:turn:1", origin:"provider"}}`
   - Claude message: `{…, payload:{turnId:"r:turn:2", origin:"input"}}`
   - Codex: `{…, payload:{turnId:"t-9", origin:"input"}}`
-  - ACP refusal while its own turn runs: `{forwarded:false, code:"AGENT_RUN_NOT_ACCEPTING_INPUT", message:"…", turnId:null, undeliveredRetryAsStart:true, blockingTurnId:"acp-turn-7"}`
-- Rules for an undelivered start (SR-002, AR-001, R-1):
+  - ACP refusal while its own turn runs: `{forwarded:false, code:"AGENT_RUN_NOT_ACCEPTING_INPUT", message:"…", turnId:null, undeliveredRetryAsStart:true}`
+- Rules for an undelivered start (SR-003; R-1 kept):
   - it is taken only when no input-origin start was observed for the claim (`observedTurnId === null`); otherwise the existing protocol-violation failure applies;
-  - a start-kind undelivered result without `blockingTurnId` is a backend bug and fails the message loudly;
-  - the entry goes back to `queued` at its place with `waitsForTerminalOf = blockingTurnId`, unless that terminal is already in the claim's `terminalsSeen`;
-  - `claimNext` treats a queued head entry with `waitsForTerminalOf` set as not claimable and stops the walk, so FIFO is kept and nothing behind it overtakes;
-  - the next terminal of that turn clears the wait, and AgentRun's existing drain after the lifecycle change claims it as a start.
+  - the entry goes back to `queued` at its FIFO place.
+- What holds the message until the agent's turn ends is the existing lifecycle, not the admission (CR-001, verified on base `45d6be03be`):
+  - `AgentRun.claimNextInput` (`agent-run.ts` L357-360) calls `reconcileRecovery()` → `lifecycleState.reconcileRuntimeSnapshot(backend.getLifecycleSnapshot())` (L470-471) before `claimNext`;
+  - the ACP snapshot reports the session's active turn synchronously (`acp-agent-run-backend.ts` L107-113), the same fact that caused the refusal;
+  - the lifecycle opens that turn (`agent-turn-lifecycle-state.ts` L131-135) and keeps it until its terminal (L138-141);
+  - `claimNext` returns null on a runtime without append while a turn is active.
+
+  So the refused start cannot be claimed again before the turn ends, whatever the order of events. SR-002's MP-001 premise (claimNext ignores the snapshot) was wrong, and the implementer's mutation B confirmed the integration test passes without the wait.
 
 ### Data Contract Validation
 
@@ -163,8 +165,8 @@ Both converters drop that origin (`claude-session-event-converter.ts` L231-234; 
 | SCN-001 case 2 | message joins open self-started turn 1 | `origin`, result | turn 1 `provider` (ignored); observed null; result turn 1 → associated turn 1 | Yes |
 | SCN-001 case 3 | turn 1 ends, turn 2 `provider` open; message joins turn 2 | same | observed null; result turn 2 | Yes |
 | SCN-003 | input start A, result B | `origin` `input` | fails (REQ-002) | Yes |
-| SCN-002 | ACP provider turn T running; start refused (`undeliveredRetryAsStart`, `blockingTurnId: T`), possibly before AgentRun saw T start | result | entry queued at its place, `waitsForTerminalOf: T`; drain finds it not claimable (no second dispatch); T's terminal clears it; claimed as start | Yes |
-| SCN-002 variant | T ends before the refusal result is applied | `terminalsSeen` | no wait; claimed at the next drain | Yes |
+| SCN-002 | ACP provider turn T running; start refused (`undeliveredRetryAsStart`), possibly before AgentRun saw T start | result | entry queued at its place; the next claim reconciles the backend snapshot (T active) → not claimable; after T's terminal it is claimed as a start | Yes |
+| SCN-002 variant | T ends before the refusal result is applied | snapshot | claimed at the next drain | Yes |
 | Codex/agy/native | start on message | `origin` `input` | as today | Yes |
 
 - Checks run: the reproduction with the real tracker and admission (`evidence/repro-run-base-45d6be03be.txt`). A walk with the intended rule: in all three cases the observed turn is null or input-caused, so the result decides. Live check: AC-006 (API/E2E).
@@ -184,14 +186,14 @@ Both converters drop that origin (`claude-session-event-converter.ts` L231-234; 
 ## Primary Execution Spine(s)
 
 - DS-001: `runtime opens turn (Claude tracker / ACP session / others) → converter TURN_STARTED{turnId, origin} → AgentRun event batch → observeAgentRunInputEvents → admission.observeTurnStarted(turnId, origin) → backend.dispatchUserInput result{turnId} → admission.applyDispatchResult`
-- DS-002: `AgentRun claim start_turn → ACP backend: own turn T running → {forwarded:false, undeliveredRetryAsStart:true, blockingTurnId:T} → admission: entry queued, waitsForTerminalOf T (not claimable) → T's TURN_COMPLETED/INTERRUPTED/failure observed → wait cleared → drain → claim start_turn → delivered`
+- DS-002: `AgentRun claim start_turn → ACP backend: own turn T running → {forwarded:false, undeliveredRetryAsStart:true} → admission: entry queued at its place → drain: claimNextInput reconciles the backend snapshot (T active) → no claim → T ends → drain → claim start_turn → delivered`
 
 ## Spine Narratives (Mandatory)
 
 | Spine | Narrative | Owner |
 | --- | --- | --- |
 | DS-001 | The backend decides which turn a message enters, and says who opened each turn. The admission takes a start as the message's turn only if the message opened it, and then requires it to equal the backend's answer. Otherwise the backend's answer is the message's turn. | Backend; admission |
-| DS-002 | ACP cannot add a message to a running turn. When the running turn is the agent's own, the backend says nothing was delivered and names that turn. The admission puts the message back at its place and holds it until it has seen that turn end. The hold does not depend on when AgentRun learns that the turn started, so there is no re-dispatch loop (AR-001). | ACP backend; admission |
+| DS-002 | ACP cannot add a message to a running turn. When the running turn is the agent's own, the backend says nothing was delivered. The admission puts the message back at its place. AgentRun's lifecycle is the one owner of "a turn is running": before every claim it reconciles the backend's snapshot, so it holds the message until the turn ends (CR-001). | ACP backend; admission; AgentRun lifecycle |
 
 ## Spine Actors / Main-Line Nodes
 
@@ -213,6 +215,7 @@ N/A.
 | --- | --- | --- |
 | Attribution of any start to a `start_turn` claim (L292-304) | Wrong for self-started turns | Origin-aware rule |
 | `claim.dispatch.kind === "append_to_active_turn"` condition on the undelivered path (L214) | Starts can be undelivered too | Kind-independent undelivered path; `notInto` stays append-only |
+| SR-002's refused-start wait in IR-001: `blockingTurnId` on the result, the entry's `waitsForTerminalOf`, the claim's `claimTerminalsSeen`, `observeTurnEnd`, the head-of-line stop in `claimNext`, and the missing-`blockingTurnId` failure | Dead in every reachable sequence (CR-001): the lifecycle reconcile before each claim already holds the entry; mutation B shows the integration test passes without it | AgentRun lifecycle reconcile (existing) | Remove from code, tests and docs |
 
 ## Return Or Event Spine(s)
 
@@ -266,7 +269,8 @@ All singular and explicit; low risk.
 | Need | Existing | Decision |
 | --- | --- | --- |
 | Who started a turn | Claude tracker origin; ACP prompt origin | Reuse |
-| Keep a message queued when undelivered | `undeliveredRetryAsStart` path; `notInto` (the append twin of the wait) | Extend to starts, with the named blocking turn |
+| Keep a message queued when undelivered | `undeliveredRetryAsStart` path | Extend to starts |
+| Hold it while the agent's turn runs | AgentRun lifecycle reconcile before each claim | Reuse (CR-001) |
 
 ## Subsystem / Capability-Area Allocation
 
@@ -294,12 +298,12 @@ The origin type: one exported type in the domain (`AgentRunTurnStartOrigin = "in
 | `src/agent-execution/backends/claude/events/claude-session-event-converter.ts` L231-234 | `TURN_STARTED` payload adds `origin` from params |
 | `src/agent-execution/backends/claude/session/claude-turn-tracker.ts`, `claude-session.ts` | `ClaudeTurnOrigin` → the domain type (no behavior change) |
 | `src/agent-execution/backends/acp/events/acp-session-update-converter.ts` L80-87; `session/acp-agent-session.ts` L341-367 | `startTurn(turnId, origin)`; the session passes its prompt origin |
-| `src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts` L139-145 | When the session's active turn is the agent's own (provider origin): `{forwarded:false, code:"AGENT_RUN_NOT_ACCEPTING_INPUT", …, undeliveredRetryAsStart:true, blockingTurnId: session.activeTurnId}`. Inactive session and other cases fail as today. The session exposes its active turn's origin. |
+| `src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts` L139-145 | When the session's active turn is the agent's own (provider origin): `{forwarded:false, code:"AGENT_RUN_NOT_ACCEPTING_INPUT", …, undeliveredRetryAsStart:true}`. Inactive session and other cases fail as today. The session exposes its active turn's origin. |
 | `src/agent-execution/backends/codex/events/codex-turn-event-converter.ts` L53; `antigravity/stream/agy-stream-event-converter.ts` L63; `autobyteus/events/autobyteus-stream-event-converter.ts` (the TURN_STARTED payload build) | `origin: "input"` |
 | `src/agent-execution/input/agent-run-input-lifecycle.ts` L15 | Pass the origin |
-| `src/agent-execution/input/agent-run-input-admission-state.ts` | `observeTurnStarted(turnId, origin)` (rule above). `applyDispatchResult`: the undelivered path for both kinds; `notInto` for appends; for starts, the rules above (`blockingTurnId`, `waitsForTerminalOf`, the claim's `terminalsSeen`, R-1). `claimNext`: a waiting head entry stops the walk. Terminal and failure observers clear waits and record `terminalsSeen` for the active claim. Runtime failure fails waiting entries as today. |
-| `src/agent-execution/input/agent-run-input-contract.ts` | `blockingTurnId?: string` on the result, with its doc; doc of `undeliveredRetryAsStart` for both kinds |
-| Tests | Repro → `tests/unit/agent-execution/input/` (AC-001..003); admission unit (AC-004; undelivered start keeps FIFO); ACP backend + AgentRun integration with a scripted session (AC-005): the session's own turn opens and AgentRun's event delivery is held back; the message is refused **exactly once** per agent turn, keeps its FIFO place before a later message, and is delivered as a start after the turn ends; the variant where the turn ends before the refusal is applied is delivered without a wait. Admission unit tests for `waitsForTerminalOf`, `terminalsSeen`, a missing `blockingTurnId` (loud failure) and R-1; converter tests of the five runtimes (origin); live Claude e2e (AC-006, background task or Monitor wake, then a message; Team member variant) |
+| `src/agent-execution/input/agent-run-input-admission-state.ts` | `observeTurnStarted(turnId, origin)` (rule above). `applyDispatchResult`: the undelivered path for both kinds; `notInto` for appends only; for starts, R-1. SR-003 removes SR-002's `blockingTurnId` handling, `waitsForTerminalOf`, `claimTerminalsSeen`, `observeTurnEnd`, the head-of-line stop in `claimNext` and the missing-field failure. |
+| `src/agent-execution/input/agent-run-input-contract.ts` | Doc of `undeliveredRetryAsStart` for both kinds. No `blockingTurnId` (removed in SR-003). |
+| Tests | Repro → `tests/unit/agent-execution/input/` (AC-001..003); admission unit (AC-004; undelivered start keeps FIFO); ACP backend + AgentRun integration with a scripted session (AC-005, the behavioral proof): the session's own turn opens and AgentRun's event delivery is held back; the message is refused **exactly once** per agent turn, keeps its FIFO place before a later message, and is delivered as a start after the turn ends; the terminal-first variant too. Admission unit tests for the undelivered start requeue (FIFO) and R-1; converter tests of the five runtimes (origin); live Claude e2e (AC-006, background task or Monitor wake, then a message; Team member variant) |
 | `autobyteus-server-ts/docs/modules/agent_execution.md` | Input admission: origin rule; ACP self-started turn queueing |
 
 ## Applied Patterns
@@ -350,7 +354,7 @@ N/A.
 
 ## Risks
 
-- (SR-001's ordering assumption was wrong, AR-001: ACP delivers events to AgentRun through an async chain, so the refusal can come first.) Resolved by the named wait. Residual: if a runtime ever refused with a turn that never ends, the message would wait until that turn ends or the runtime fails. That is the same lifetime as the turn itself, so there is no extra risk.
+- The refusal can reach AgentRun before the agent's own `TURN_STARTED` (AR-001). The hold does not depend on that order, because `claimNextInput` reconciles the backend's snapshot before every claim (CR-001). AC-005 proves at most one refusal per agent turn.
 
 ## Guidance For Implementation
 
