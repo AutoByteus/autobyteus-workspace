@@ -1,0 +1,138 @@
+# API-10b: 'pnpm install' of the freshly created starter on pnpm 10.28.2, 11.29.0 and 12.25.1, without and with candidate settings (a probe; the product is not changed)
+# Command / steps: scripts/api10b-pnpm-matrix.sh (kept as API-10b-pnpm-matrix.script.sh)
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, autobyteus-application-devkit-0.1.0.tgz sha256 23e3efb5d3e705e1…)
+# Environment: Linux aarch64 root container, Node v22.23.5, npm 10.9.9; the 'pnpm' on PATH is a corepack shim: with an empty HOME and a folder that pins no pnpm version, corepack chose pnpm 12.25.1; throwaway HOME whose only file is .npmrc (@autobyteus:registry=http://127.0.0.1:18874, a scoped local registry serving the four API-01 tarballs; everything else from registry.npmjs.org); no AutoByteus installation, no checkout on the path; each row copies the starter files (application.json, autobyteus-app.config.mjs, package.json, README.md, src) created in API-10 into a new folder and runs corepack pnpm@<version> install
+# Date: 2026-12-02
+starter under test: files copied from a starter created by the packed devkit 0.1.0 (templates/basic): application.json autobyteus-app.config.mjs dist node_modules package.json pnpm-lock.yaml README.md src 
+starter package.json has a pnpm/packageManager setting: 0 lines (0 = none)
+
+---- pnpm 10.28.2, starter variant: none
+$ pnpm install   (pnpm 10.28.2)
+dependencies:
+devDependencies:
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: esbuild@0.27.7.                                     │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.2s using pnpm v10.28.2
+exit 0
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-10.28.2/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-10.28.2/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 11.29.0, starter variant: none
+$ pnpm install   (pnpm 11.29.0)
+dependencies:
+devDependencies:
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.0
+  @autobyteus/application-devkit@0.1.0
+  @autobyteus/application-frontend-sdk@0.1.0
+  @autobyteus/application-sdk-contracts@0.1.0
+[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild@0.27.7
+Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+exit 1
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-11.29.0/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-11.29.0/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 12.25.1, starter variant: none
+$ pnpm install   (pnpm 12.25.1)
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.0
+  @autobyteus/application-devkit@0.1.0
+  @autobyteus/application-frontend-sdk@0.1.0
+  @autobyteus/application-sdk-contracts@0.1.0
+Error: ERR_PNPM_IGNORED_BUILDS
+  × installing dependencies
+  ╰─▶ Ignored build scripts: esbuild@0.27.7
+  help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+exit 1
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-12.25.1/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-12.25.1/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 11.29.0, starter variant: packageJsonField
+$ pnpm install   (pnpm 11.29.0)
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+dependencies:
+devDependencies:
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.0
+  @autobyteus/application-devkit@0.1.0
+  @autobyteus/application-frontend-sdk@0.1.0
+  @autobyteus/application-sdk-contracts@0.1.0
+[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild@0.27.7
+Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+exit 1
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-11.29.0/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-11.29.0/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 11.29.0, starter variant: allowBuilds
+$ pnpm install   (pnpm 11.29.0)
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.0
+  @autobyteus/application-devkit@0.1.0
+  @autobyteus/application-frontend-sdk@0.1.0
+  @autobyteus/application-sdk-contracts@0.1.0
+dependencies:
+devDependencies:
+Done in 731ms using pnpm v11.29.0
+exit 0
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-11.29.0/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-11.29.0/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 12.25.1, starter variant: packageJsonField
+$ pnpm install   (pnpm 12.25.1)
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.onlyBuiltDependencies". See https://pnpm.io/settings for the new home of each setting.
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.0
+  @autobyteus/application-devkit@0.1.0
+  @autobyteus/application-frontend-sdk@0.1.0
+  @autobyteus/application-sdk-contracts@0.1.0
+Error: ERR_PNPM_IGNORED_BUILDS
+  × installing dependencies
+  ╰─▶ Ignored build scripts: esbuild@0.27.7
+  help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts.
+exit 1
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-12.25.1/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-12.25.1/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 12.25.1, starter variant: allowBuilds
+$ pnpm install   (pnpm 12.25.1)
+Added 4 entries to minimumReleaseAgeExclude in pnpm-workspace.yaml (set minimumReleaseAgeStrict to true to gate these updates with a prompt):
+  @autobyteus/application-backend-sdk@0.1.0
+  @autobyteus/application-devkit@0.1.0
+  @autobyteus/application-frontend-sdk@0.1.0
+  @autobyteus/application-sdk-contracts@0.1.0
+✓ 1 dependency build came from the side-effects cache: esbuild@0.27.7
+· 1 dependency has a newer version: typescript (see "pnpm outdated")
+Done in 98ms using pnpm v12.25.1
+exit 0
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-12.25.1/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-12.25.1/dist/importable-package/applications/smoke-app
+exit 0
+
+---- pnpm 10.28.2, starter variant: allowBuilds
+$ pnpm install   (pnpm 10.28.2)
+dependencies:
+devDependencies:
+Done in 1.2s using pnpm v10.28.2
+exit 0
+$ pnpm build
+Generated importable package at /root/.autobyteus-e2e/ab45-api/final/matrix-m-10.28.2/dist/importable-package
+Generated application root at /root/.autobyteus-e2e/ab45-api/final/matrix-m-10.28.2/dist/importable-package/applications/smoke-app
+exit 0

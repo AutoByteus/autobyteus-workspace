@@ -1,0 +1,40 @@
+# API-14: the engine process's own observations (test-only NODE_OPTIONS hook; run-as-node honors it). Lines for child processes the engine itself spawns (prisma migrate workers) appear as their own pids.
+# Date: 2026-12-02; engine v1.5.15-beta.7
+2026-12-02T17:57:03.448Z engine-pid=20435 preload loaded
+2026-12-02T17:57:03.486Z engine-pid=20435 IPC message "run"
+2026-12-02T17:57:06.524Z engine-pid=20468 preload loaded
+2026-12-02T17:57:08.155Z engine-pid=20537 preload loaded
+2026-12-02T17:57:08.196Z engine-pid=20537 IPC disconnect
+2026-12-02T17:57:08.200Z engine-pid=20468 exit event code=0
+2026-12-02T17:57:08.712Z engine-pid=20537 exit event code=0
+2026-12-02T17:57:12.815Z engine-pid=20885 preload loaded
+2026-12-02T17:57:13.015Z engine-pid=20435 IPC message "stop"
+2026-12-02T17:57:13.016Z engine-pid=20435 net.Server.close called (listening on 18970)
+2026-12-02T17:57:13.017Z engine-pid=20885 exit event code=0
+2026-12-02T17:57:13.023Z engine-pid=20435 net.Server.close called (listening on 40193)
+2026-12-02T17:57:13.029Z engine-pid=20435 exit event code=0
+2026-12-02T17:57:13.130Z engine-pid=20909 preload loaded
+2026-12-02T17:57:13.166Z engine-pid=20909 IPC message "run"
+2026-12-02T17:57:14.672Z engine-pid=20935 preload loaded
+2026-12-02T17:57:14.914Z engine-pid=20935 exit event code=0
+2026-12-02T17:57:14.926Z engine-pid=20973 preload loaded
+2026-12-02T17:57:14.942Z engine-pid=20973 IPC disconnect
+2026-12-02T17:57:15.453Z engine-pid=20973 exit event code=0
+2026-12-02T17:57:18.181Z engine-pid=21313 preload loaded
+2026-12-02T17:57:18.566Z engine-pid=20909 IPC message "stop"
+2026-12-02T17:57:18.568Z engine-pid=20909 net.Server.close called (listening on 18970)
+2026-12-02T17:57:18.570Z engine-pid=21313 exit event code=0
+2026-12-02T17:57:18.579Z engine-pid=20909 net.Server.close called (listening on 35655)
+2026-12-02T17:57:18.587Z engine-pid=20909 exit event code=0
+2026-12-02T17:57:21.229Z engine-pid=21382 preload loaded
+2026-12-02T17:57:21.273Z engine-pid=21382 IPC message "run"
+2026-12-02T17:57:22.876Z engine-pid=21406 preload loaded
+2026-12-02T17:57:23.221Z engine-pid=21406 exit event code=0
+2026-12-02T17:57:23.245Z engine-pid=21446 preload loaded
+2026-12-02T17:57:23.265Z engine-pid=21446 IPC disconnect
+2026-12-02T17:57:23.757Z engine-pid=21446 exit event code=0
+2026-12-02T17:57:24.704Z engine-pid=21382 received SIGINT
+2026-12-02T17:57:24.706Z engine-pid=21382 net.Server.close called (listening on 18970)
+2026-12-02T17:57:24.708Z engine-pid=21382 net.Server.close called (listening on 34467)
+2026-12-02T17:57:24.708Z engine-pid=21382 IPC message "stop"
+2026-12-02T17:57:24.714Z engine-pid=21382 exit event code=0
