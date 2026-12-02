@@ -917,6 +917,13 @@ the opt-in agent tool
 
 Server side: [Agent Runtimes](../../autobyteus-server-ts/docs/modules/agent_runtimes.md#available-agent-runtimes).
 
+## Settings: Applications
+
+Settings → **Applications** installs, updates and removes the applications of a node from AutoByteus's signed list, and
+installs one from a folder or a file; the owner of the node does it, and nothing else in Settings changes
+(autobyteus-46). It replaced the old *Application Packages* box and its GitHub link import. See
+[Applications](./applications.md#settings--applications).
+
 ## Settings: Agent Packages And Private GitHub Repositories
 
 The import box takes a local package path or a GitHub repository URL. Under it,

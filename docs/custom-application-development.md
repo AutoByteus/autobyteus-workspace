@@ -91,6 +91,35 @@ autobyteus-app validate --package-root dist/importable-package
 
 The devkit validator checks package-root shape, application manifest v5 fields, generated UI files, the backend bundle manifest v1 seven-flag exposure authority, backend entry file presence, v6 frontend-SDK and v7 backend-definition versions, application-owned agent-tool declarations, and manifest path containment. It is a preflight tool for developers and CI; the server import/discovery validation remains the authoritative production gate.
 
+## Release it, share it, list it
+
+A packed application reaches other people in three ways. None needs a GitHub link: AutoByteus no longer imports an
+application from a repository URL.
+
+1. **Release the package file.** From the validated package root, pack one file named after the application and its version:
+
+   ```bash
+   tar -C dist/importable-package -czf <app-id>-<version>.tar.gz .
+   ```
+
+   The file holds exactly one folder, `applications/<app-id>/`, and only files and folders (no links); at most 100 MiB.
+   Publish it where anyone can download it without signing in, for example as a release asset of your repository.
+2. **Share the file.** Send the `.tar.gz` to a person. They install it in **Settings → Applications → Install it
+   yourself → From a file**: AutoByteus warns that it has not checked the application, then runs the package checks
+   (everything except the listing's checksum). A second file of the same application asks to replace the first and keeps the
+   application's data and configuration.
+3. **Ask for a listing entry.** Applications in AutoByteus's signed list appear as cards in Settings → Applications, with
+   one-step Install and Update. Open a pull request on `AutoByteus/autobyteus-applications` that adds an entry
+   (`id` as `<publisher>/<app-id>`, `version`, `icon`, `requires`, `packageUrl`, `sha256`; the fields are in
+   [Application Listing](../autobyteus-server-ts/docs/modules/application_listing.md)). The repository's checks download
+   your file and prove its checksum, its layout and that `requires` equal what your manifest declares; a maintainer then
+   signs and releases the list. Release a new package file and add its entry with a higher `version` to offer an update.
+
+To try an entry before it is released, point a development node at a listing you signed with your own key
+(`AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`, read at start); the repository's
+README shows how. To install your own build on a node you control, use **From a folder** with the path of
+`dist/importable-package`.
+
 ## Develop in either real host
 
 ```bash
@@ -361,5 +390,7 @@ no launch-time way to widen or suppress skills. Configure the skills an agent
 may use on its agent definition instead.
 
 ## Trust and safety boundary
+
+Where an application came from decides what AutoByteus has checked. From the signed listing: the list is signed by AutoByteus and the package's SHA-256 must equal the entry's. From a file: nothing about its origin; the owner is warned, and installing is an owner action. Either way the package checks of the next paragraph run, and installing, updating or removing an application is allowed only to the node's owner.
 
 AutoByteus user import of a generated package is prebuilt-only: import validation reads files and does not run app-owned `npm install`, build scripts, or package lifecycle scripts. This is not a sandbox guarantee. Application backend code is still executed later by the existing application worker runtime when the user launches the application.

@@ -287,9 +287,41 @@ The application backend owns:
 
 This separation is the core architectural change: the Applications page launches applications, not platform-owned application executions.
 
+## Settings → Applications
+
+`components/settings/ApplicationsManager.vue` (Settings → **Applications**, `pages/settings.vue` section `applications`;
+autobyteus-46) is where the owner of a node installs applications. It replaces the old Application Packages box: there is
+no GitHub link field any more. Server side: [`application_listing.md`](../../autobyteus-server-ts/docs/modules/application_listing.md).
+
+- **Cards of the signed listing** (`applications/ApplicationListingCard.vue`): icon, name, version, publisher and
+  description in the app's language (`types/applicationListing.ts`, `applicationListingTextOf`: the listing's
+  translation for the resolved locale, else the entry's own text), a state pill and the one action of that state:
+  *Not installed* → **Install**; *Installed* → **Remove**; *Update available* (`1.1.0 available`) → **Update to 1.1.0**
+  (a narrow window shows the same button under the description); *Needs a newer AutoByteus* → no action and a sentence;
+  working (*Installing…*, *Updating…*, *Removing…*, or *Working…* when the node says another window holds the application);
+  *Failed* → the node's reason beside the card, and for an installed application that the installed version still works.
+- **Banners:** a listing that cannot be reached, or does not verify, shows a banner with **Try again**, no Install and
+  no Update; the installed applications stay with their Remove. An empty verified listing says there is nothing to offer yet.
+- **Install it yourself** (`applications/ApplicationSelfInstallPanel.vue`): *From a folder* (a path on the node; rows of a
+  folder install have **Reload** and **Remove**; the folder is never changed) and *From a file* (a `.tar.gz` chosen on the
+  computer; a warning that AutoByteus has not checked it, then Install; a second file of the same application asks to
+  **Replace**; the node's reason is shown when a file is refused). The file goes to the node whatever node the window uses:
+  `services/applications/applicationPackageFileClient.ts` posts it to `POST /rest/application-package-files`.
+- **Remove** always asks (`applications/ApplicationRemoveDialog.vue`): the secrets saved for the application are removed,
+  its data is kept (and a folder install says its folder is not changed).
+- **Owner only.** When the window's node still needs connecting, the section sends nothing and shows the owner note
+  ("This AutoByteus does not control this node yet. Connect this node in Nodes…"); a node that refuses a request as
+  not-owner (`utils/ownerRefusal.ts` recognises `NODE_ROUTE_NOT_PERMITTED`) gets the same note. When Applications is off
+  on the node, a note says so and its link opens Server Settings → Basics.
+- **State:** `stores/applicationListingStore.ts` (the listing view, per-card pending action and failure reason; it polls
+  the listing once a second while a card is busy) and `stores/applicationPackagesStore.ts` (the packages of the node; folder
+  and file installs, reload, remove). Text: `localization/messages/{en,zh-CN}/applicationsSettings.ts`.
+- **Browser probe:** `pnpm -C autobyteus-web test:e2e:application-listing -- --output-dir=<new folder>` drives every state
+  above on a probe-owned node, a loopback signed listing and real package files.
+
 ## Package Refresh Behavior
 
-`applicationPackagesStore` invalidates and reloads Applications, Agents, and Agent Teams together after application-package import or removal so bundle-owned apps and definitions refresh in the same session without a manual reload.
+`applicationPackagesStore` invalidates and reloads Applications, Agents, and Agent Teams together after an application-package import, install, update, reload or removal (the listing store asks it to after Install, Update and Remove) so bundle-owned apps and definitions refresh in the same session without a manual reload.
 
 ## Related Docs
 
@@ -299,6 +331,7 @@ This separation is the core architectural change: the Applications page launches
 - `settings.md`
 - `../../autobyteus-server-ts/docs/modules/application_capability.md`
 - `../../autobyteus-server-ts/docs/modules/applications.md`
+- `../../autobyteus-server-ts/docs/modules/application_listing.md`
 - `../../autobyteus-server-ts/docs/modules/application_backend_api_gateway.md`
 - `../../autobyteus-server-ts/docs/modules/application_engine.md`
 - `../../autobyteus-server-ts/docs/modules/application_storage.md`

@@ -155,10 +155,11 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 
 ## Package Source Presentation
 
-- `ApplicationPackageRegistryService` owns package-root and registry-record state plus settings-facing source summaries and debug details.
-- `ApplicationPackageCommandService` owns import, reload, remove, validation, managed-install cleanup, and rollback.
+- A package comes from one of four sources (`ApplicationPackageSourceKind`): `BUILT_IN` (the platform's own applications), `LOCAL_PATH` (a folder on the node a developer installs and reloads), `LISTING` (installed from the signed application listing) and `FILE` (installed from a released package file). There is no install from a repository link. See [`application_listing.md`](./application_listing.md).
+- `ApplicationPackageRegistryService` owns package-root and registry-record state plus settings-facing source summaries and debug details. A registry record is one of three kinds (`LOCAL_PATH`, `LISTING`, `FILE`); a row it cannot read is skipped with `APPLICATION_PACKAGE_RECORD_NOT_READ`.
+- `ApplicationPackageCommandService` owns the whole package lifecycle: folder import, listing install and update, file install and replace, reload, remove, validation, staging, managed-install cleanup, and rollback. It is the only caller of the catalog transition for packages.
 - `ApplicationCatalogTransitionService` is the only live package/application
-  catalog commit owner. It serializes import, reload, removal, and exact-app
+  catalog commit owner. It serializes import, update, reload, removal, and exact-app
   re-entry; closes and drains affected application-tool calls; stops affected
   workers; stages the target bundle slice and matching application-tool delta;
   commits those validated in-memory assignments together; prepares each
@@ -168,10 +169,11 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   startup does, before launch readiness runs, so a readiness probe that starts
   a runtime in that folder (Codex) works for an application imported or
   reloaded while the server runs; and then reconciles, recovers, or quarantines
-  only the affected applications.
+  only the affected applications. An `update` swaps the files of an installed listing or file package under the same
+  package ID (the application keeps its identity, data and configuration) and swaps them back if the commit fails.
+- Every operation that installs, updates, reloads or removes a package is an owner action (`requireOwner` in GraphQL, the route table for the upload route): installing runs code on the node.
 - Default list rows hide empty platform-owned built-in packages, show non-empty built-ins as `Platform Applications`, and keep raw internal built-in paths behind explicit details.
-- Linked local package rows may show the user-chosen root path directly.
-- GitHub-installed package rows use repository identity by default; managed install paths stay in details/debug-only surfaces.
+- Linked local package rows may show the user-chosen root path directly; `LISTING` rows are named by the listing, `FILE` rows by the application and the file name; the managed folders AutoByteus owns for them (`<data>/application-packages/{listing,file}/…`) stay in details/debug-only surfaces.
 
 ## Runtime Availability Boundary
 
