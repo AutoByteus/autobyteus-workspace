@@ -152,7 +152,7 @@ describe('one-database live E2E runtime and evidence boundary', () => {
           {
             eventType: AgentRunEventType.TURN_STARTED,
             runId,
-            payload: { turn_id: 'turn-1' },
+            payload: { turn_id: 'turn-1', origin: 'input' },
             statusHint: 'RUNNING',
           },
           {
