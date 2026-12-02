@@ -1,0 +1,5 @@
+start 06:26:32 { 39.20 32.16 30.54 }
+end 06:26:35 exit 0
+ ✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts (7 tests) 5ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)

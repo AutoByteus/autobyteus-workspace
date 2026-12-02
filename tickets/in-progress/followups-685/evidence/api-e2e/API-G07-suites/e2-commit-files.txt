@@ -1,0 +1,17 @@
+== c66b5f09a2 test: the sandbox expiry waits on its removal; the two-server liveness check by 
+autobyteus-server-ts/tests/e2e/helpers/process-liveness.ts
+autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+autobyteus-server-ts/tests/unit/e2e-helpers/process-liveness.test.ts
+autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts
+== a6ce3141e1 test, docs: mobile-shell cases start from the run list; what the Private Network
+autobyteus-server-ts/docs/modules/private_network.md
+autobyteus-web/tests/e2e/mobile-person-avatar-cases.mjs
+autobyteus-web/tests/e2e/mobile-shell-probe.mjs
+== 1d7b13c589 test: the registry-order case dates its synthetic entries from the newest releas
+autobyteus-server-ts/tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts
+== fe3f7a5c1f test: strict live mode reaches the server's live suites (autobyteus-685 Round E2
+autobyteus-server-ts/tests/helpers/live-claude-home.ts
+autobyteus-server-ts/tests/setup/test-environment-isolation.ts
+autobyteus-server-ts/tests/unit/test-setup/test-environment-isolation.test.ts
+== 770cc00f6f test: the registry-order rule cases use a released list defined in the test (aut
+autobyteus-server-ts/tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts

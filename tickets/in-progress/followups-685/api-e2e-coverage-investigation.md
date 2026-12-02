@@ -126,3 +126,25 @@ Round E, Medium / Low, direct. REQ-E1…E8 and REQ-E4's outcome; AC-E1…E10; de
 | E-6 SGD-05/06 (b) | the wire spec; the desktop stop probe three times; the judge on real and hand-mutated recordings |
 | E-9 connector | its spec red/green; the trace with the built connector's dispatcher, 12 rounds (24 blocked trials); the RC file |
 | Regression | the whole server unit suite and both typechecks at `c4fbff6be3` |
+
+# API/E2E Coverage Investigation — Round E2 (E2-1…E2-6)
+
+Round E2, Small / Low, direct, test code and one product doc. Commits:
+- `c66b5f09a2`: E2-1, E2-2;
+- `a6ce3141e1`: E2-3, E2-4;
+- `1d7b13c589`: E2-5;
+- `fe3f7a5c1f`: E2-6;
+- `770cc00f6f`: E2-5 refined.
+
+The head `770cc00f6f` contains `fb2e509887`, a merge of `origin/personal` `9c8ed2856e` (ticket documents only).
+REQ-E2-1…E2-6, AC-E2-1…AC-E2-7; design SR-013, SR-015, SR-016, SR-017. Testing guideline: `TESTING.md` (root).
+
+| Item | Existing coverage | Plan |
+| --- | --- | --- |
+| E2-1 sandbox expiry | the case itself | run the file 5× at the head; the code waits on the record (`vi.waitFor`), no tick count |
+| E2-2 liveness helper | new spec; the RC file | the spec under `env -i PATH=<node dir>:/usr/bin:/bin` (`lsof` is only at `/usr/sbin`); the RC file under that PATH: **Reused** IMP-E2-2-02 (61/61 at `c66b5f09a2`; since then nothing the RC file runs changed, only `live-claude-home.ts`); my own RC run at `c4fbff6be3` (API-F02) passed with the full PATH |
+| E2-3 probe start | IMP-E2-3-01 (the selection and each case alone) | 661's failing selection myself at the head; each case alone **Reused** from IMP-E2-3-01 (no web change since `a6ce3141e1`) |
+| E2-4 docs | — | the paragraph and the dated REQ-014 clarification; each of the 18 cited lines fetched at `AutoByteus/autobyteus-network@25f22aa` and `tailscale/tailscale@v1.106.1` |
+| E2-5 registry order | the test | green at the head; the old version red on the merged branch (BASE-E1); a further released entry appended to a temporary copy of the order file; the assertions compared |
+| E2-6 strict live mode | new spec | the three live suites with a key-less vault: strict, not strict, and strict with the allowlist line undone; the spec |
+| Regression | — | the whole server unit suite and server typecheck at the head |

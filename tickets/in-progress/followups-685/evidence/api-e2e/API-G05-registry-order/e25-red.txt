@@ -1,0 +1,10 @@
+start 06:26:35 { 41.59 32.77 30.76 }
+end 06:26:39 exit 1
+     ✓ the released order is recorded (a release writes it) and is not empty 1ms
+     ✓ the released migrations come first, in their released order 1ms
+     ✓ every later migration runs after them, in date order, none dated before the newest released one 0ms
+     ✓ the registry meets the rule 0ms
+     × AC-009: moving a released entry, inserting one before it, or appending one dated earlier breaks the rule 4ms
+     ✓ autobyteus-461's migration runs after the Skill Improvement removal, which deletes the improver's helper runs first 0ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)

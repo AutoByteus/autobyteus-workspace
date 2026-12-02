@@ -1,0 +1,8 @@
+at 770cc00f6f (phone bundle built at 1d7b13c589; no web change since)
+start 07:05:46 { 28.09 35.55 34.02 }
+end 07:11:53 exit 0
+[mobile-shell] MSP-105 Pass
+[mobile-shell] MSP-688-1 Pass
+[mobile-shell] MSP-124 Pass
+[mobile-shell] MSP-685-2 Pass
+[mobile-shell] MSP-685-3 Pass
