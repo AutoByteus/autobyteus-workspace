@@ -245,6 +245,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             self.assertIn("--security-opt", run_args)
             self.assertIn("seccomp=unconfined", run_args)
             assert_publishes_only_backend(self, run_args)
+            assert_no_database_env(self, run_args)
             self.assertFalse(any(arg.startswith(f"{REMOVED_NODE_PROFILE_ENV}=") for arg in run_args), run_args)
             self.assertFalse(any(arg.startswith(f"{REMOVED_PROFILE_LABEL}=") for arg in run_args), run_args)
             self.assertIn(
@@ -297,6 +298,8 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             run_launcher(env, "upgrade", "--all", "--image", "autobyteus/test", "--tag", "v2")
             recreated = read_run_arg_records(env)[created:]
             published = {record[record.index("--name") + 1]: published_ports(record) for record in recreated}
+            for record in recreated:
+                assert_no_database_env(self, record)
             self.assertEqual(["8001:8000"], published["autobyteus-server-0"])
             self.assertEqual(["127.0.0.1:8002:8000", "100.88.1.2:8002:8000"], published["autobyteus-server-1"])
             state = state_path(env, "autobyteus-server-0").read_text(encoding="utf-8")
@@ -351,6 +354,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             run_args = records[0]
             self.assertEqual(["127.0.0.1:8001:8000"], published_ports(run_args))
             self.assertFalse(any(arg.startswith("AUTOBYTEUS_VNC_SERVER_HOSTS=") for arg in run_args), run_args)
+            assert_no_database_env(self, run_args)
             for volume in ("workspace:/app/autobyteus-server-ts/workspace", "data:/home/autobyteus/data",
                            "root-home:/root", "chromium-profile:/home/vncuser/.config/chromium",
                            "server-packages:/home/autobyteus/server-packages"):
@@ -1057,6 +1061,31 @@ def assert_no_volume_or_prune_calls(test_case: unittest.TestCase, env: dict[str,
 
 def assert_no_rm_calls(test_case: unittest.TestCase, env: dict[str, str]) -> None:
     test_case.assertFalse(any(record[:1] == ["rm"] for record in read_call_records_or_empty(env)))
+
+
+# autobyteus-697 I-7 (FU-623-07): a node's server picks its own database. A public launcher's `docker run` never sets
+# DB_TYPE or DATABASE_URL, in any form Docker takes (`-e NAME=…`, `-e NAME`, `--env NAME=…`, `--env=NAME=…`, `-eNAME=…`).
+DATABASE_ENV_NAMES = ("DB_TYPE", "DATABASE_URL")
+
+
+def database_env_in(run_args: list[str]) -> list[str]:
+    found = []
+    for index, arg in enumerate(run_args):
+        if arg in ("-e", "--env") and index + 1 < len(run_args):
+            value = run_args[index + 1]
+        elif arg.startswith("--env="):
+            value = arg[len("--env="):]
+        elif arg.startswith("-e") and len(arg) > 2 and not arg.startswith("--"):
+            value = arg[2:]
+        else:
+            continue
+        if value.split("=", 1)[0] in DATABASE_ENV_NAMES:
+            found.append(value)
+    return found
+
+
+def assert_no_database_env(test_case: unittest.TestCase, run_args: list[str]) -> None:
+    test_case.assertEqual([], database_env_in(run_args), f"docker run sets a database variable: {run_args}")
 
 
 def read_last_run_args(env: dict[str, str]) -> list[str]:

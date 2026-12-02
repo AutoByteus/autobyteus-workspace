@@ -1,0 +1,24 @@
+# IMP-I7-01 no DB_TYPE / DATABASE_URL in a public launcher's docker run (autobyteus-697 I-7), against the fake Docker only (fake_docker_environment: an unreachable DOCKER_HOST, no DOCKER_CONTEXT, a temporary DOCKER_CONFIG)
+# cd scripts/tests && env -i PATH HOME=<temp> TMPDIR USER python3 -m unittest -k <the three tests> test_public_docker_launcher_shared_workspace
+# (the whole file: the same without -k); tree 9a77fba5bc + this round's changes; macOS Darwin 25.5, Python 3; 2026-12-02
+## the head
+Ran 3 tests in 5.424s
+OK
+## mutation: '-e DB_TYPE=sqlite' re-added to the bash launcher's docker run
+    test_case.assertEqual([], database_env_in(run_args), f"docker run sets a database variable: {run_args}")
+AssertionError: Lists differ: [] != ['DB_TYPE=sqlite']
++ ['DB_TYPE=sqlite'] : docker run sets a database variable: ['run', '-d', '--name', 'autobyteus-server-0', '--restart', 'unless-stopped', '--label', 'com.autobyteus.launcher=server-docker', '--label', 'com.autobyteus.nodeName=autobyteus-server-0', '--label', 'com.autobyteus.launcher.state=default', '--label', 'com.autobyteus.configHash=d04e29b9a017ff356de8ff7e16512ce6e7d9137bc59804dc8190b7cd3dc0d832', '-e', 'AUTOBYTEUS_DATA_DIR=/home/autobyteus/data', '-e', 'AUTOBYTEUS_BIND_HOST=0.0.0.0', '-e', 'AUTOBYTEUS_SERVER_PORT=8000', '-e', 'AUTOBYTEUS_SERVER_HOST=http://localhost:51380', '-e', 'APP_ENV=production', '-e', 'LOG_LEVEL=INFO', '-e', 'DB_TYPE=sqlite', '-e', 'AUTOBYTEUS_TEMP_WORKSPACE_DIR=/home/autobyteus/workspace', '-v', 'autobyteus-server-0-workspace:/app/autobyteus-server-ts/workspace', '-v', 'autobyteus-server-0-data:/home/autobyteus/data', '-v', 'autobyteus-server-0-root-home:/root', '-v', 'autobyteus-server-0-chromium-profile:/home/vncuser/.config/chromium', '-v', 'autobyteus-server-0-server-packages:/home/autobyteus/server-packages', '--cap-add', 'SYS_ADMIN', '--security-opt', 'seccomp=unconfined', '-p', '127.0.0.1:51380:8000', '--mount', 'type=bind,source=<tmp>/autobyteus-launcher-test/shared workspace/nodes/autobyteus-server-0,target=/home/autobyteus/workspace', '--mount', 'type=bind,source=<tmp>/autobyteus-launcher-test/shared workspace/shared,target=/home/autobyteus/shared', 'autobyteus/test:v1']
+    test_case.assertEqual([], database_env_in(run_args), f"docker run sets a database variable: {run_args}")
+AssertionError: Lists differ: [] != ['DB_TYPE=sqlite']
++ ['DB_TYPE=sqlite'] : docker run sets a database variable: ['run', '-d', '--name', 'autobyteus-server-0', '--restart', 'unless-stopped', '--label', 'com.autobyteus.launcher=server-docker', '--label', 'com.autobyteus.nodeName=autobyteus-server-0', '--label', 'com.autobyteus.launcher.state=default', '--label', 'com.autobyteus.configHash=22cb1fbff88913a03e6a2486f18bae259d8e75dbffa158098aac9493d25ee637', '-e', 'AUTOBYTEUS_DATA_DIR=/home/autobyteus/data', '-e', 'AUTOBYTEUS_BIND_HOST=0.0.0.0', '-e', 'AUTOBYTEUS_SERVER_PORT=8000', '-e', 'AUTOBYTEUS_SERVER_HOST=http://localhost:8001', '-e', 'APP_ENV=production', '-e', 'LOG_LEVEL=INFO', '-e', 'DB_TYPE=sqlite', '-e', 'AUTOBYTEUS_TEMP_WORKSPACE_DIR=/home/autobyteus/workspace', '-v', 'autobyteus-server-0-workspace:/app/autobyteus-server-ts/workspace', '-v', 'autobyteus-server-0-data:/home/autobyteus/data', '-v', 'autobyteus-server-0-root-home:/root', '-v', 'autobyteus-server-0-chromium-profile:/home/vncuser/.config/chromium', '-v', 'autobyteus-server-0-server-packages:/home/autobyteus/server-packages', '--cap-add', 'SYS_ADMIN', '--security-opt', 'seccomp=unconfined', '-p', '127.0.0.1:8001:8000', '--mount', 'type=bind,source=<tmp>/autobyteus-launcher-test/shared workspace/nodes/autobyteus-server-0,target=/home/autobyteus/workspace', '--mount', 'type=bind,source=<tmp>/autobyteus-launcher-test/shared workspace/shared,target=/home/autobyteus/shared', 'autobyteus/test:v1']
+## restored (no diff in container-config.sh)
+## the head again
+Ran 3 tests in 4.846s
+OK
+## the whole launcher test file on the head
+Ran 42 tests in 52.183s
+OK (skipped=2)
+## after the comment's follow-up ID was corrected (FU-623-07): -k test_new_container_adds_bind_mounts_without_removing_named_volumes
+## -k test_upgrade_recreates_a_v8_node_once_with_its_backend_port_and_volumes -k test_upgrade
+Ran 6 tests in 19.013s
+OK

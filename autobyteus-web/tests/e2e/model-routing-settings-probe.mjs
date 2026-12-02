@@ -153,6 +153,9 @@ const createNode = async (ownedRoot, fakes, { name, grokInstalled }) => {
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     CODEX_APP_SERVER_COMMAND: path.join(fakes.binDir, 'codex'), CLAUDE_CODE_EXECUTABLE_PATH: path.join(fakes.binDir, 'claude'),
     ANTIGRAVITY_CLI_COMMAND: path.join(fakes.binDir, 'agy'), GROK_BUILD_COMMAND: grokInstalled ? path.join(fakes.binDir, 'grok') : path.join(ownedRoot, 'not-installed', 'grok'),
+    // DeepSeek Harness (autobyteus-387) is not installed for the node: its command is pinned, so a `dsh` on this computer's
+    // PATH (one installed here on 2026-11-19) never adds a row the cases do not set up (autobyteus-697 I-3).
+    DEEPSEEK_HARNESS_COMMAND: path.join(ownedRoot, 'not-installed', 'dsh'),
     FAKE_RUNTIME_STATE_DIR: fakes.stateDir, CLAUDE_CONFIG_DIR: path.join(fakes.stateDir, 'claude-config'), FAKE_PROVIDER_USAGE_FILE: fakes.providerFile,
     // Ollama never answers; LM Studio only while the probe switches it on.
     // LM Studio is answered by the provider stub only while the probe lists its URL (refused otherwise).
