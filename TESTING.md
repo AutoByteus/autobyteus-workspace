@@ -455,10 +455,10 @@ or because Gradle's cache already holds a dependency the runner must download.
     `DOCKER_CONTEXT`, a temporary `DOCKER_CONFIG`) and on the Windows runner. A launcher change
     is never tried on the real daemon.
   - To try an image on the real daemon, start it with plain `docker run` on test-owned volumes
-    and a free port bound to `127.0.0.1`, as under Docker server nodes. Name every container,
-    volume and image the run creates after the run and remove them afterwards; record
-    `docker ps -a` and `docker volume ls` before and after. No `--all`, label filters or prune
-    commands.
+    and a free port bound to `127.0.0.1`, as under Docker server nodes. Give every container,
+    volume and image the run creates a name of its own, and remove each by that name when the
+    run ends; record `docker ps -a` and `docker volume ls` before and after. No `--all`, label
+    filters or prune commands.
   - A test script with several steps stops at the first step that fails (`set -e`, or check
     each exit). A failed setup step must never let a later step run on whatever the machine
     already holds.
