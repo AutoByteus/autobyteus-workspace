@@ -47,11 +47,16 @@ export type TeamRunEvent =
 export const TEAM_MEMBERSHIP_CHANGED_EVENT: TeamRunEvent = Object.freeze({ eventSourceType: TeamRunEventSourceType.MEMBERSHIP });
 
 /**
- * The events a Team's view numbers and sends (autobyteus-688 C-6): all but a member's conversation, which its own stream
- * sends (`/ws/agent/:agentRunId` with its root). A member's status and token usage (the Team meter) stay.
+ * The events a Team's view numbers and sends (autobyteus-688 C-6): only those it sends a frame for, so its sequence has no
+ * gap (F-API-10). Not a member's conversation, which its own stream sends (`/ws/agent/:agentRunId` with its root); a
+ * member's status and token usage (the Team meter) stay. Not a membership change: it has no frame; the view session
+ * observes it and answers with a new live snapshot.
  */
-export const isTeamRunViewEvent = (event: TeamRunEvent): boolean => event.eventSourceType !== TeamRunEventSourceType.AGENT
-  || event.payload.eventType === "AGENT_STATUS" || event.payload.eventType === "TOKEN_USAGE_UPDATED";
+export const isTeamRunViewEvent = (event: TeamRunEvent): boolean => {
+  if (event.eventSourceType === TeamRunEventSourceType.MEMBERSHIP) return false;
+  return event.eventSourceType !== TeamRunEventSourceType.AGENT
+    || event.payload.eventType === "AGENT_STATUS" || event.payload.eventType === "TOKEN_USAGE_UPDATED";
+};
 
 /** The Team's message events: the ones the client adds to the Team tab's lists (autobyteus-358, SR-008). */
 export const isTeamRunMessageEvent = (event: TeamRunEvent): boolean =>

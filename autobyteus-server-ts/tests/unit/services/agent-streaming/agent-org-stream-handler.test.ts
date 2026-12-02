@@ -420,6 +420,60 @@ describe("AgentOrgStreamHandler", () => {
       test.handler.disconnect(sessionId!);
     });
 
+    /** Each snapshot's base, then each numbered frame: the numbers a page would find missing (autobyteus-688 F-API-10). */
+    const gapsOf = (client: ReturnType<typeof connection>) => {
+      let held: number | null = null;
+      const gaps: string[] = [];
+      for (const message of parse(client)) {
+        if (message.type === "ROOT_EXECUTION_VIEW_SNAPSHOT") { held = (message.payload as { root_org: { base_change_sequence: number } }).root_org.base_change_sequence; continue; }
+        if (message.type !== "ROOT_EXECUTION_EVENT" || held === null) continue;
+        const sequence = (message.payload as { change_sequence: number }).change_sequence;
+        if (sequence > held + 1) gaps.push(`${held} then ${sequence}`);
+        held = Math.max(held, sequence);
+      }
+      return { gaps, held };
+    };
+    const agentStatus = (status: "running" | "idle"): AgentOrgRunEvent => ({ kind: "agent_presentation", execution, message: { type: "AGENT_STATUS", payload: {
+      status, background_tasks_running: 0, trigger: null, tool_name: null, error_message: null, error_details: null, recoverableBlock: null } } } as AgentOrgRunEvent);
+
+    it("F-API-10: a stopped Org restored by a send keeps a contiguous sequence from its stored snapshot to the in-band live snapshot", async () => {
+      const test = harness(undefined, { stopped: true }); const client = connection();
+      // The restore, as the Org's: registered, its lifecycle (no frame), then its manager's status (a frame) while the send runs.
+      test.service.restoreForInput.mockImplementation(async () => {
+        test.registrations.register(createAgentOrgRootExecutionIdentity(orgRunId));
+        test.publisher.publish({ kind: "lifecycle", isActive: true });
+        test.publisher.publish(agentStatus("running"));
+        return test.run as unknown;
+      });
+      test.service.getActive.mockImplementation((id: string) => id === orgRunId && test.service.restoreForInput.mock.calls.length > 0 ? test.run : null);
+      const sessionId = await test.handler.connect(client.socket, orgRunId);
+      await test.handler.handleMessage(sessionId!, JSON.stringify({ type: "SEND_MESSAGE", payload: {
+        root_subject_kind: "agent_org", root_run_id: orgRunId, target_agent_run_id: agent.agentRunId, command_id: "c-restore",
+        content: "Start please", context_file_paths: [], image_urls: [], message_id: "m-r", dedupe_key: "d-r" } }));
+      await flush();
+      test.publisher.publish(agentStatus("idle"));
+      await flush();
+      const snapshots = parse(client).filter((message) => message.type === "ROOT_EXECUTION_VIEW_SNAPSHOT");
+      expect(snapshots.map((message) => (message.payload as { root_org: { is_active: boolean } }).root_org.is_active)).toEqual([false, true]);
+      expect(gapsOf(client)).toEqual({ gaps: [], held: 2 });
+      expect(parse(client).find((message) => message.type === "AGENT_COMMAND_ACK")).toMatchObject({ payload: { command_id: "c-restore", state: "accepted" } });
+      test.handler.disconnect(sessionId!);
+    });
+
+    it("F-API-10: a live Org's composition change, observed, gives an in-band snapshot; the frames around it stay contiguous", async () => {
+      const test = harness(); const client = connection();
+      const sessionId = await test.handler.connect(client.socket, orgRunId);
+      test.publisher.publish(agentStatus("running"));
+      test.publisher.publish({ kind: "composition_changed" });
+      test.publisher.publish(agentStatus("idle"));
+      await flush();
+      test.publisher.publish(agentStatus("running"));
+      await flush();
+      expect(parse(client).filter((message) => message.type === "ROOT_EXECUTION_VIEW_SNAPSHOT")).toHaveLength(2);
+      expect(gapsOf(client)).toEqual({ gaps: [], held: 3 });
+      test.handler.disconnect(sessionId!);
+    });
+
     it("a Stop for an agent of the stopped Org finds nothing to stop and an approval is refused, restoring nothing; a message to it restores the Org, then one live snapshot", async () => {
       const test = harness(undefined, { stopped: true }); const client = connection();
       const sessionId = await test.handler.connect(client.socket, orgRunId);

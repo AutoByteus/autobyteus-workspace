@@ -1,5 +1,43 @@
 # Implementation Handoff — autobyteus-688
 
+## Local Fix for CRR-014: F-API-10 (IR-012)
+
+Code review CRR-014 (commit `16253fb806`) classified F-API-10 as an implementation Local Fix: a stopped Org's restore left a gap in the Org root stream's sequence, and the page rejected the restoring send.
+- First, API/E2E's five commits were cherry-picked, cleanly and in order (`61e2317c00`, `30cd4287ed`, `3bf14ecfd5`, `ce2d0b4bce`, `220d1853fd`; now `e68aae8e43`..`3ac2830a79`).
+- Evidence: IMP-27, [evidence/IMP-27-crr-014-f-api-10.log](evidence/IMP-27-crr-014-f-api-10.log).
+- Merge hold: DEC-019.
+
+**The fix: a root view numbers only the events it sends a frame for (C-6).**
+- **The view rules:**
+  - `isAgentOrgViewEvent` (`agent-org-run-event.ts`) leaves out the Org's `lifecycle` and `composition_changed`.
+  - `isTeamRunViewEvent` (`team-run-event.ts`) leaves out `MEMBERSHIP`.
+  - None of these has a frame. Numbered, each left a hole in the view's sequence. A stopped Org's restore made the hole visible: the stored-mode subscription still forwarded the manager's status (42) after the dropped `lifecycle` (41).
+- **The sessions** learn of these events through the run stream's unnumbered `observe`, subscribed once in their constructor and released in `close()`:
+  - `OrgViewSession`: a composition change sets `recompose` and switches mode, as before, through `switchMode`. So `whileRestoring` still defers it.
+  - `TeamViewSession`: a membership change while live takes a new live snapshot (`reenterLive`), in the session's order, as before.
+  - Their numbered subscriptions no longer special-case these events.
+- **Same stream:** it is the run's `streamOf(identity)`, which the live Team root (`team-root-materializer`) and the Org container (`agent-org-containers`) publish into.
+- **The projectors' `null` branches for these kinds stay**, for the switch's exhaustiveness, with a note that the view never numbers them.
+- **Docs:** `agent_websocket_streaming_protocol.md`, `agent_streaming.md`, `agent_team_execution.md`.
+
+**Specs:**
+- `agent-org-stream-handler.test.ts`:
+  - a stopped Org restored by a send keeps a contiguous sequence from its stored snapshot to the in-band live snapshot. The restore publishes the Org's `lifecycle`, then its manager's status, while the send runs.
+  - a live Org's composition change, observed, gives an in-band snapshot, and the frames around it stay contiguous.
+- `agent-team-stream-handler.test.ts`: a membership change followed at once by a member's status keeps the view's sequence contiguous. The live view reads the real stream's base.
+- `run-view-stream-shown-events.test.ts`: the rules leave these events unnumbered, and observed.
+- With the six production files stashed, all five fail. The Org restore case gives `0 then 2`, the shape of API/E2E's "Expected change sequence 41, received 42".
+
+**Checks (IMP-27):**
+- the three specs: 60/60;
+- server typecheck: PASS (929, at the baseline);
+- the server tests the change reaches: 177 files, 1288 tests passed;
+- server build: OK.
+- Not run here: DCR-002 + LRL-002 under load, which API/E2E reruns.
+- Reused: the web (no web file changed), IMP-26.
+
+Classification: still `Large` / `High`, so the route is code review (a targeted recheck).
+
 ## Local Fixes for CRR-011 (IR-011)
 
 Code review CRR-011 (complete review after the merge, commit `d9d81fc629`) found five implementation Local Fixes. All five are done. Evidence: IMP-26, [evidence/IMP-26-crr-011-local-fixes.log](evidence/IMP-26-crr-011-local-fixes.log). Merge hold: DEC-019.

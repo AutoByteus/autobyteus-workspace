@@ -1,0 +1,32 @@
+# IMP-27 CRR-014 Local Fix F-API-10: a root view numbers only the events it sends a frame for
+# commit: 3ac2830a79 (16253fb806 CRR-014 + API/E2E's 61e2317c00 30cd4287ed 3bf14ecfd5 ce2d0b4bce 220d1853fd, cherry-picked clean) + the fix (committed right after)
+# environment: env -i HOME PATH TMPDIR USER; --maxWorkers=2; synthesized data only; load 30-45
+# date: 2026-12-02
+
+## the new specs and the view rules' spec (agent-org-stream-handler, agent-team-stream-handler, run-view-stream-shown-events): 60 passed
+## with the six production files stashed (the two view rules, the two sessions, the two projector notes): the new cases fail
+       × F-API-10: a stopped Org restored by a send keeps a contiguous sequence from its stored snapshot to the in-band live snapshot 30ms
+       × F-API-10: a live Org's composition change, observed, gives an in-band snapshot; the frames around it stay contiguous 26ms
+     × F-API-10: a membership change followed at once by a member's status keeps the view's sequence contiguous 71ms
+     × a Team: a member's status and token usage, and the Team's own events; a member's conversation and a membership change are observed only 5ms
+     × an Org: an agent's status and token usage, and the Org's own messages; its lifecycle and a composition change are observed only 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  5 failed | 55 passed (60)
+AssertionError: expected { gaps: [ '0 then 2' ], held: 3 } to deeply equal { gaps: [], held: 2 }
+AssertionError: expected { gaps: [ '1 then 3' ], held: 4 } to deeply equal { gaps: [], held: 3 }
+
+## server typecheck
+[typecheck] production errors: 0; test-file errors: 929 in 293 files (baseline 929 in 293 files)
+[typecheck] PASS
+
+## server tests the change reaches: tests/unit/{services/agent-streaming,agent-org-execution,agent-team-execution,agent-collaboration}
+## and every unit/integration test naming the rules, the sessions, the stream handlers, the membership committer or the view stream helpers
+ Test Files  177 passed (177)
+      Tests  1288 passed (1288)
+
+## server build
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+## not run here: DCR-002 + LRL-002 (delegated-launch-defaults-probe) under load: API/E2E reruns them (CRR-014)
+## reused: the web (no web file changed), IMP-26

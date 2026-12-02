@@ -51,6 +51,7 @@ export const projectAgentOrgExecutionEvent = (
   const source = sequenced.event;
   let event;
   switch (source.kind) {
+    // No frame: the view does not number them (`isAgentOrgViewEvent`, autobyteus-688 F-API-10).
     case "lifecycle":
     case "composition_changed":
       return null;

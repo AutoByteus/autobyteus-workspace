@@ -68,6 +68,7 @@ export const projectSequencedTeamRunEvent = (
         parent_communication_message_id: event.payload.parentCommunicationMessageId,
         sender_peer_node: event.payload.senderPeerNode,
       } });
+    // No frame: the view does not number it (`isTeamRunViewEvent`, autobyteus-688 F-API-10).
     case TeamRunEventSourceType.MEMBERSHIP:
       return null;
   }

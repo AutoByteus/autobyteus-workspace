@@ -10,11 +10,15 @@ export type AgentOrgRunEvent =
   | Readonly<{ kind: "composition_changed" }>;
 
 /**
- * The events an Org's view numbers and sends (autobyteus-688 C-6): all but an agent's conversation, which its own stream
- * sends (`/ws/agent/:agentRunId` with its root). An agent's status and token usage stay.
+ * The events an Org's view numbers and sends (autobyteus-688 C-6): only those it sends a frame for, so its sequence has no
+ * gap (F-API-10). Not an agent's conversation, which its own stream sends (`/ws/agent/:agentRunId` with its root); an
+ * agent's status and token usage stay. Not the Org's lifecycle or a composition change: they have no frame. The view
+ * session observes a composition change and answers it with an in-band snapshot; its lifecycle comes with each snapshot.
  */
-export const isAgentOrgViewEvent = (event: AgentOrgRunEvent): boolean => event.kind !== "agent_presentation"
-  || event.message.type === "AGENT_STATUS" || event.message.type === "TOKEN_USAGE_UPDATED";
+export const isAgentOrgViewEvent = (event: AgentOrgRunEvent): boolean => {
+  if (event.kind === "lifecycle" || event.kind === "composition_changed") return false;
+  return event.kind !== "agent_presentation" || event.message.type === "AGENT_STATUS" || event.message.type === "TOKEN_USAGE_UPDATED";
+};
 
 /** The Org's message events: the ones the client adds to the Team tab's lists (autobyteus-358, SR-008). */
 export const isAgentOrgMessageEvent = (event: AgentOrgRunEvent): boolean => event.kind === "communication";

@@ -79,11 +79,14 @@ Team). A member's frames on the Team's view are its `AGENT_STATUS` and its
 `TOKEN_USAGE_UPDATED` only (autobyteus-688 C-6), each the root-neutral Agent payload
 plus the root's `change_sequence` and the member's `agent_run_id`; the member's
 conversation is its own stream's (`/ws/agent/:agentRunId` with its root). The view
-stream numbers only the events the view shows (`RunViewStream` with
+stream numbers only the events the view sends a frame for (`RunViewStream` with
 `isTeamRunViewEvent`; the Org's `isAgentOrgViewEvent`), so its sequence has no gap,
 and the node's own readers of the run observe every event (`RunViewStream.observe`:
 the Team's lifecycle and idle shutdown, its workers' status notice, an Org holding it,
-an application's stream). A member's
+an application's stream). A membership change, an Org's lifecycle and a composition
+change have no frame: the view sessions observe the first and the last and answer each
+with an in-band snapshot (autobyteus-688 F-API-10: numbered, they left a gap that a
+stopped Org's restore made visible, and the page rejected the restoring send). A member's
 placement (rooted address, task-Team chain) lives in the snapshot's
 `execution_tree`, not on each message. Team-only messages name runs the same way:
 `TEAM_COMMUNICATION_MESSAGE` by sender and receiver run IDs, `MEMBER_INPUT_MESSAGE`

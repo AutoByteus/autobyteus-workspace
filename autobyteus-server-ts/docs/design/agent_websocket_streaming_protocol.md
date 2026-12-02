@@ -104,8 +104,12 @@ include:
   The Team's view stream numbers only the frames it shows (`isTeamRunViewEvent`), so
   its sequence has no gap; the node's own readers of the Team (its lifecycle, idle
   shutdown, run status, an Org holding it, an application's stream) observe every
-  event (`RunViewStream.observe`). The Org's view does the same (`isAgentOrgViewEvent`:
-  an agent's `agent_presentation` is its status or its token usage only);
+  event (`RunViewStream.observe`). An event with no frame is not numbered either
+  (autobyteus-688 F-API-10): a membership change, which the view session observes and
+  answers with a new live snapshot. The Org's view does the same (`isAgentOrgViewEvent`:
+  an agent's `agent_presentation` is its status or its token usage only; the Org's
+  `lifecycle` and a `composition_changed` are not numbered, and the session observes a
+  composition change and answers with an in-band snapshot);
 - Team-only events: `TEAM_COMMUNICATION_MESSAGE` (a message between members, by
   `sender_agent_run_id` and `receiver_agent_run_id`) and `MEMBER_INPUT_MESSAGE` (an
   input a member received, by `recipient_agent_run_id` and nullable
