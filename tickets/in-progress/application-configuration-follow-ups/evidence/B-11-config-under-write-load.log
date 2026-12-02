@@ -1,0 +1,355 @@
+# autobyteus-app config under write load: probes/API-B-config-load-probe.mjs (the built devkit CLI against a host started by startStandaloneApplicationHost; the host runs agent turns streamed by a fake LM Studio model back to back)
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-02T09:45:20Z; case API-B11
+# three samples: A = 3 agent runs (idle 12, load 30 with a person's pauses, 15 back to back, 4 at once); B = 1 run (idle 1, load 40, 1, 4); C = 1 run (idle 4, load 40, 8, 4) with the vault orphan check
+
+===== sample A =====
+{
+  "result": "Pass",
+  "phases": {
+    "idle": {
+      "commands": 12,
+      "ok": 12,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 11164,
+      "msMedian": 14559,
+      "msMax": 16324,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 30,
+      "ok": 29,
+      "busy": 1,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 4655,
+      "msMedian": 8768,
+      "msMax": 14983,
+      "failures": [
+        {
+          "args": "list",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        }
+      ],
+      "hostWritesDuring": {
+        "chatCalls": 772,
+        "chunksStreamed": 92793
+      }
+    },
+    "loadNoGap": {
+      "commands": 15,
+      "ok": 15,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 4355,
+      "msMedian": 4729,
+      "msMax": 5298,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 176,
+        "chunksStreamed": 21115
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 10805,
+      "msMedian": 11144,
+      "msMax": 11191,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 3,
+    "inputsSent": 984,
+    "chatCalls": 979,
+    "chunksStreamed": 117341,
+    "turnsAnswered": 977,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-3"
+  },
+  "overall": {
+    "commands": 61,
+    "ok": 60,
+    "busy": 1,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 4355,
+    "msMedian": 8768,
+    "msMax": 16324,
+    "failures": [
+      {
+        "args": "list",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      }
+    ]
+  },
+  "error": null
+}
+===== sample B =====
+{
+  "result": "Pass",
+  "phases": {
+    "idle": {
+      "commands": 1,
+      "ok": 1,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 7240,
+      "msMedian": 7240,
+      "msMax": 7240,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 38,
+      "busy": 2,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3819,
+      "msMedian": 4278,
+      "msMax": 7566,
+      "failures": [
+        {
+          "args": "set-secret apiKey",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        },
+        {
+          "args": "set greeting hello-20",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        }
+      ],
+      "hostWritesDuring": {
+        "chatCalls": 180,
+        "chunksStreamed": 21613
+      }
+    },
+    "loadNoGap": {
+      "commands": 1,
+      "ok": 1,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3822,
+      "msMedian": 3822,
+      "msMax": 3822,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 3,
+        "chunksStreamed": 375
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 8897,
+      "msMedian": 9117,
+      "msMax": 9182,
+      "failures": []
+    }
+  },
+  "host": {
+    "runs": 1,
+    "inputsSent": 193,
+    "chatCalls": 192,
+    "chunksStreamed": 22956,
+    "turnsAnswered": 191,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-2"
+  },
+  "overall": {
+    "commands": 46,
+    "ok": 44,
+    "busy": 2,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3819,
+    "msMedian": 4353,
+    "msMax": 9182,
+    "failures": [
+      {
+        "args": "set-secret apiKey",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      },
+      {
+        "args": "set greeting hello-20",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      }
+    ]
+  },
+  "error": null
+}
+===== sample C =====
+{
+  "result": "Pass",
+  "phases": {
+    "idle": {
+      "commands": 4,
+      "ok": 4,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 4311,
+      "msMedian": 4604,
+      "msMax": 4922,
+      "failures": []
+    },
+    "loadWithPersonGaps": {
+      "commands": 40,
+      "ok": 36,
+      "busy": 4,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 3846,
+      "msMedian": 4632,
+      "msMax": 18191,
+      "failures": [
+        {
+          "args": "set maxLeads 3",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        },
+        {
+          "args": "set-secret apiKey",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        },
+        {
+          "args": "set-secret apiKey",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        },
+        {
+          "args": "set greeting hello-32",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        }
+      ],
+      "hostWritesDuring": {
+        "chatCalls": 205,
+        "chunksStreamed": 24653
+      }
+    },
+    "loadNoGap": {
+      "commands": 8,
+      "ok": 8,
+      "busy": 0,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 4193,
+      "msMedian": 4398,
+      "msMax": 17084,
+      "failures": [],
+      "hostWritesDuring": {
+        "chatCalls": 39,
+        "chunksStreamed": 4707
+      }
+    },
+    "loadParallel4": {
+      "commands": 4,
+      "ok": 3,
+      "busy": 1,
+      "other": 0,
+      "secretInOutput": 0,
+      "msMin": 11895,
+      "msMedian": 12047,
+      "msMax": 12074,
+      "failures": [
+        {
+          "args": "set greeting parallel-3",
+          "code": 1,
+          "kind": "busy",
+          "lastStderr": "The standalone data dir is busy; run the command again."
+        }
+      ]
+    }
+  },
+  "host": {
+    "runs": 1,
+    "inputsSent": 256,
+    "chatCalls": 255,
+    "chunksStreamed": 30588,
+    "turnsAnswered": 254,
+    "healthStatus": 200,
+    "hostLogLinesBusy": 0,
+    "hostLogLinesWithSecret": 0,
+    "hostReadsLastGreeting": "parallel-1"
+  },
+  "vault": {
+    "appConfigEntries": 1,
+    "referencedByRows": 1,
+    "orphanEntries": 0
+  },
+  "overall": {
+    "commands": 56,
+    "ok": 51,
+    "busy": 5,
+    "other": 0,
+    "secretInOutput": 0,
+    "msMin": 3846,
+    "msMedian": 4632,
+    "msMax": 18191,
+    "failures": [
+      {
+        "args": "set maxLeads 3",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      },
+      {
+        "args": "set-secret apiKey",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      },
+      {
+        "args": "set-secret apiKey",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      },
+      {
+        "args": "set greeting hello-32",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      },
+      {
+        "args": "set greeting parallel-3",
+        "code": 1,
+        "kind": "busy",
+        "lastStderr": "The standalone data dir is busy; run the command again."
+      }
+    ]
+  },
+  "error": null
+}

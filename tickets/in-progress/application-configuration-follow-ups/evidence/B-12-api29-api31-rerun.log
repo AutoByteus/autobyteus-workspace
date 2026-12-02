@@ -1,0 +1,24 @@
+# cd autobyteus-server-ts && env -i … APP_CONFIG_E2E_EVIDENCE_DIR=<dir> vitest run tests/e2e/applications/application-configuration.e2e.test.ts --no-watch (API-29, API-31 and the autobyteus-37 cases)
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-02T09:45:11Z; case API-B12
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+(node:42645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (14 tests) 50931ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  5268ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1601ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  342ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1028ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  10031ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  14666ms
+     ✓ API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)  6471ms
+     ✓ API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)  4930ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  09:15:06
+   Duration  51.83s (transform 135ms, setup 81ms, import 128ms, tests 50.93s, environment 0ms)

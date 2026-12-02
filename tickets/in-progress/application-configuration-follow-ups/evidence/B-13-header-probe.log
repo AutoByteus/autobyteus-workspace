@@ -1,0 +1,87 @@
+# pnpm -C autobyteus-web test:e2e:application-setup-header -- --output-dir=<new folder>
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-02T09:45:11Z; case API-B13
+
+> autobyteus@1.5.15-beta.7 test:e2e:application-setup-header /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-web
+> node tests/e2e/application-setup-header-probe.mjs -- --output-dir=/root/.autobyteus-e2e/a39/logsb/probe-header
+{
+  "result": "Pass",
+  "cases": {
+    "en": {
+      "settings-setup-page": [
+        "App setup",
+        "Before you start",
+        "Enter the settings this application needs. Saving never starts a run."
+      ],
+      "settings-configure-panel": [
+        "App setup",
+        "Before you start",
+        "Enter the settings this application needs. Saving never starts a run."
+      ],
+      "both-setup-page": [
+        "App setup",
+        "Resources and settings",
+        "Choose the agents or teams this application runs, with any runtime, model or workspace defaults, and enter its settings. Saving never starts a run."
+      ],
+      "both-configure-panel": [
+        "App setup",
+        "Resources and settings",
+        "Choose the agents or teams this application runs, with any runtime, model or workspace defaults, and enter its settings. Saving never starts a run."
+      ],
+      "slots-setup-page": [
+        "Launch setup",
+        "Saved resource and launch defaults",
+        "Choose app-declared execution resources plus any supported runtime, model, or workspace defaults for later app-owned runs. Saving this form never starts a run."
+      ],
+      "slots-configure-panel": [
+        "Launch setup",
+        "Saved resource and launch defaults",
+        "Choose app-declared execution resources plus any supported runtime, model, or workspace defaults for later app-owned runs. Saving this form never starts a run."
+      ],
+      "both-while-loading": [
+        "App setup",
+        null,
+        null
+      ],
+      "pageErrors": []
+    },
+    "zh-CN": {
+      "settings-setup-page": [
+        "应用准备",
+        "开始之前",
+        "填写此应用所需的设置。保存不会启动运行。"
+      ],
+      "settings-configure-panel": [
+        "应用准备",
+        "开始之前",
+        "填写此应用所需的设置。保存不会启动运行。"
+      ],
+      "both-setup-page": [
+        "应用准备",
+        "资源与设置",
+        "选择此应用运行的智能体或团队，以及运行时、模型或工作区默认值，并填写其设置。保存不会启动运行。"
+      ],
+      "both-configure-panel": [
+        "应用准备",
+        "资源与设置",
+        "选择此应用运行的智能体或团队，以及运行时、模型或工作区默认值，并填写其设置。保存不会启动运行。"
+      ],
+      "slots-setup-page": [
+        "启动设置",
+        "已保存的资源与启动默认值",
+        "为应用声明的运行时资源槽选择资源，并按声明可选地保存运行时、模型或工作区默认值，供之后由应用自身启动运行时使用。保存此表单不会启动运行。"
+      ],
+      "slots-configure-panel": [
+        "启动设置",
+        "已保存的资源与启动默认值",
+        "为应用声明的运行时资源槽选择资源，并按声明可选地保存运行时、模型或工作区默认值，供之后由应用自身启动运行时使用。保存此表单不会启动运行。"
+      ],
+      "both-while-loading": [
+        "应用准备",
+        null,
+        null
+      ],
+      "pageErrors": []
+    }
+  },
+  "error": null
+}

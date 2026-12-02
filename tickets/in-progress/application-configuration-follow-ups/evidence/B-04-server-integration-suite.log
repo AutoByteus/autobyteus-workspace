@@ -1,0 +1,7 @@
+# pnpm -C autobyteus-server-ts test:integration (after test:integration:prepare), whole suite
+# commit: 1bb7f5ec3b (product code c68b3b2a75) + the new test files in the working tree; Linux aarch64 container, Node v22.23.5, root; 2026-12-02T09:45:11Z; case API-B04
+
+ Test Files  97 passed | 21 skipped (118)
+      Tests  556 passed | 73 skipped (629)
+   Start at  09:02:38
+   Duration  300.80s (transform 15.02s, setup 3.76s, import 170.91s, tests 107.92s, environment 7ms)

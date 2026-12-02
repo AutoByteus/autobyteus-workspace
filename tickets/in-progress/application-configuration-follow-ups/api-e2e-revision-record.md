@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Related Upstream Revision IDs | Prior Result / Confidence | Current Result / Confidence |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Code Reviewer / `code-review-report.md` (CRR-002) / Round A, round 1 | SR-001, SR-002, ARCH-REV-001, IR-001, IR-002, CRR-001, CRR-002 | N/A | Pass / 95% |
+| API-REV-002 | Code Reviewer / `code-review-report.md` (CRR-005) / Round B, round 1 | SR-004, SR-005, ARCH-REV-002, ARCH-REV-003, IR-003, IR-004, CRR-004, CRR-005 | N/A (first Round B result; Round A was `Pass` / 95%) | Fail / 89% |
 
 ## Revision Entries
 
@@ -32,5 +33,30 @@ None
 - New or remaining failure IDs: none. Pre-existing, out of scope, recorded: FU-001 (quarantined app, unreachable setup page), FU-002 (the devkit cannot authenticate), FU-003 (Electron's stderr names a failed frame URL); `NAS-07` and `NAS-29` (container)
 - Recommended owner: `/code_reviewer` for proportional test-code review of the two new durable files; the Solution Designer for the follow-ups
 - Remaining risks, blocked evidence, or untested scope: only Linux arm64 Electron was run; the model is emulated; the devkit's credential is attached by preload; the extension page was planted rather than installed from the signed catalog; the stderr line of FU-003
+
+### API-REV-002 — Round B baseline: `autobyteus-app config`, secrets of gone applications, setup header (real terminal, host under write load, built Studio, rendered probe, whole integration suite)
+
+- Triggering role, report path, and round: `/code_reviewer`, `tickets/in-progress/application-configuration-follow-ups/code-review-report.md` (CRR-005 Pass), Round B, round 1
+- Triggering finding or case IDs: CRR-005 Pass; the implementation handoff's "Downstream Coverage Hints" and "Still Required": the TTY path, `config` under write load (the design's escalation trigger), AC-010…AC-012 in Studio, AC-013 rendered, the whole `test:integration`
+- Related architecture-design, architecture-review, implementation, code-review, or delivery revision IDs: SR-004, SR-005, ARCH-REV-002, ARCH-REV-003, IR-003, IR-004, CRR-004, CRR-005
+- Why this baseline or coverage/execution revision was recorded: first API/E2E validation of Round B
+- Coverage decisions or durable test paths changed:
+  - Added `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` (real pseudo-terminal, 8 cases; 4 red until F-1 is fixed) and its name in the devkit `test` script
+  - Added `API-31` to `autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts` (a deleted application folder, a single-application reload of a deleted app, a deleted package folder)
+  - Added `autobyteus-web/tests/e2e/application-setup-header-probe.mjs` and the script `test:e2e:application-setup-header`
+  - Ticket-owned: `probes/API-B-config-load-probe.mjs` (a timing measurement, not a durable test)
+- Cases added, changed, removed, or rechecked: planned `API-B01…API-B16`; `API-B15` (packaged devkit outside the repository, optional) `Not Tested`; the gated real-host shutdown E2E added to `API-B05`
+- Commands, environment, fixture, or broader-validation delta: Round A's Electron build was not repeated (no shell change); my Round A build output under `autobyteus-web/resources/` and `electron-dist` was removed because the demo-coverage web spec reads it (FU-005)
+
+#### Prior Failure Resolution
+
+None (Round A had no open failure).
+
+- Canonical artifacts and sections updated: `api-e2e-coverage-investigation.md` (Round B part), `api-e2e-execution-coverage-report.md` (Round B part above Round A's record), `api-e2e-test-progress.md`, `follow-ups.md` (FU-008, FU-009), `evidence/B-*`
+- Prior result and confidence: N/A for Round B (Round A: Pass, 95%)
+- Current result and confidence: `Fail`, overall final confidence 89% (requirement proof 85%, failure and edge-case evidence 80%)
+- New or remaining failure IDs: F-1 (hidden prompt puts arrow keys, Delete, Ctrl-D and Ctrl-U into the secret; `Local Fix`), F-2 (busy lines while the host's agents work: 8 of 146 commands; the design's trigger; `Design Impact` for the Solution Designer)
+- Recommended owner: F-1 implementation engineer; F-2 Solution Designer
+- Remaining risks, blocked evidence, or untested scope: only Linux; the terminal was a pseudo-terminal in a container; the model of the load probe is fake; the packaged devkit outside the repository not run; the gated shutdown E2E cannot pass in this container (FU-009)
 
 Keep prior entries. Add a new entry for later rework instead of rewriting history, except to correct a factual error.

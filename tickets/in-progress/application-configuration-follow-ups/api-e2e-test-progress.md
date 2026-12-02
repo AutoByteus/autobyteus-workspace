@@ -26,3 +26,10 @@ Your own progress log while tests run. Read it first whenever you pick the run b
 | 23:16 | API-11 | Completed | Pass | durable web probe passed |
 | 23:16 | API-02..06, API-12 | Completed | Pass | unit/arch 92, web specs 137, guards, electron spec 6, codegen current, server E2E 57 passed + NAS-07/29 container failures, configuration probe |
 | 23:16 | ROUND | Completed | Pass | report, revision record, follow-ups written; test-owned data and display removed |
+| 08:59 | ROUND B | Started | | Round B (API-REV-002): investigation updated; builds done (server test:integration:prepare, devkit); repository runner repo-suite-b.sh running (typecheck, devkit tests, unit subset, web, whole integration, server E2E subset); new tests written: devkit terminal test, API-31 E2E case, header probe; load probe written |
+| 09:51 | API-B01..B05 | Completed | Pass | typechecks (969/85 = baseline), devkit 28/28, server unit+arch 51 files/305, web specs 45 files/201 (after removing my stale Round A build output, FU-005), guards, whole integration 97 files/556 tests, E2E subset (3 failures: API-31 test count fixed; E-002/E-004 container; gated shutdown E2E zombie, FU-009) |
+| 09:51 | API-B12 | Completed | Pass | API-29 + new API-31 (14/14) |
+| 09:51 | API-B13 | Completed | Pass | header probe, 3 apps x en/zh-CN x 2 surfaces + loading, no page errors |
+| 09:51 | API-B10 | Completed | Fail | pseudo-terminal: typing/Backspace/Ctrl-C/empty pass; arrow, Delete, Ctrl-D, Ctrl-U corrupt the secret (F-1) |
+| 09:51 | API-B11 | Completed | Fail | host under write load: busy 8/146 under load (7/110 with a person's pauses), idle 0/17, no orphan vault entry, host unaffected (F-2) |
+| 09:51 | ROUND B | Completed | Fail | F-1 Local Fix, F-2 Design Impact for the Solution Designer; reports, revision record API-REV-002, follow-ups FU-008/FU-009 written |

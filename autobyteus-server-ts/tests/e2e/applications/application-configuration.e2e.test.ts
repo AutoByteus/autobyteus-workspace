@@ -805,4 +805,50 @@ describe("secrets of gone applications (autobyteus-39 AC-010…AC-012)", () => {
     await studio.stop();
     expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath), packageRoot], SECRET)).toEqual([]);
   }, 900_000);
+
+  it("API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02)", async () => {
+    const packageRoot = path.join(tempFolder("gone-folders"), "package");
+    for (const id of ["gone-c", "gone-d", "gone-e"]) buildConfigurationProbePackage({ destination: packageRoot, applicationId: id });
+    const studio = await startStudio(runtime);
+    const imported = await studio.importPackage(packageRoot);
+    expect(imported.ok, imported.error).toBe(true);
+    const packageId = imported.packageId!;
+    const [c, d, e] = await Promise.all(["gone-c", "gone-d", "gone-e"].map(async (id) => (await studio.applicationIdOf(id))!));
+    expect(c && d && e).toBeTruthy();
+    for (const [id, secret] of [[c, SECRET], [d, SECRET_2], [e, `${SECRET}-e`]] as const) {
+      expect((await studio.save(id, [{ key: "greeting", action: "SET_VALUE", value: `kept-${secret.slice(-3)}` }, { key: "apiKey", action: "SET_SECRET", secret }])).status).toBe(200);
+    }
+    expect(studio.vaultEntryIds()).toHaveLength(3);
+    const reloadPackage = () => studio.graphql("mutation($id: String!) { reloadApplicationPackage(packageId: $id) { packageId } }", { id: packageId });
+    // (the storage of API-29's applications stays on this runtime, so the value rows are compared with their count now)
+    const greetingRows = () => configurationRows(studio).filter((row) => row.field_key === "greeting").length;
+    const greetingRowsBefore = greetingRows();
+
+    // The whole folder of C is deleted from the local package and the package is reloaded: C is gone, B's and E's secrets stay.
+    fs.rmSync(path.join(packageRoot, "applications", "gone-c"), { recursive: true });
+    const reloaded = await reloadPackage();
+    expect(reloaded.errors, json(reloaded.errors)).toBeUndefined();
+    expect(await studio.applicationIdOf("gone-c")).toBeUndefined();
+    expect(studio.vaultEntryIds(), "C's entry is gone").toHaveLength(2);
+    expect(greetingRows(), "the value rows stay").toBe(greetingRowsBefore);
+    expect((await studio.query(d, "resolveOutcome", { key: "apiKey" })).body.result).toEqual({ resolved: true, length: SECRET_2.length });
+    expect((await studio.query(e, "resolveOutcome", { key: "apiKey" })).body.result).toEqual({ resolved: true, length: `${SECRET}-e`.length });
+
+    // D's folder is deleted and only D is reloaded (the in-app "Reload application" path): D is gone, E's secret stays.
+    fs.rmSync(path.join(packageRoot, "applications", "gone-d"), { recursive: true });
+    const single = await studio.rest("POST", `/applications/${encodeURIComponent(d)}/backend/reload`);
+    note("API-31a", { singleReloadOfADeletedApplicationStatus: single.status });
+    expect(studio.vaultEntryIds(), `a single-application reload of a deleted application: ${single.status} ${json(single.body)}`).toHaveLength(1);
+    expect((await studio.query(e, "resolveOutcome", { key: "apiKey" })).body.result).toEqual({ resolved: true, length: `${SECRET}-e`.length });
+
+    // The package folder itself is gone (the approved rule MP-B01: a deleted root is gone, an unmounted drive is out of scope).
+    fs.rmSync(packageRoot, { recursive: true, force: true });
+    const rootGone = await reloadPackage();
+    note("API-31b", { reloadOfADeletedPackageRoot: rootGone.errors ? rootGone.errors.map((entry) => entry.message).join(" | ").slice(0, 200) : "reloaded" });
+    expect(studio.vaultEntryIds(), `a reload of a deleted package root: ${json(rootGone.errors)}`).toEqual([]);
+
+    const output = studio.server.output();
+    for (const value of [SECRET, SECRET_2, `${SECRET}-e`]) expect(occurrences(output, value)).toBe(0);
+    await studio.stop();
+  }, 900_000);
 });

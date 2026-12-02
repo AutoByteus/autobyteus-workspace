@@ -1,8 +1,176 @@
-# API/E2E Execution Coverage Report — application-configuration-follow-ups (autobyteus-39), Round A
+# API/E2E Execution Coverage Report — application-configuration-follow-ups (autobyteus-39)
+
+The run record and the result: what ran, what it proves, how confident I am, and the outcome. This file holds Round B (the current round, `API-REV-002`) first and Round A (delivered, `API-REV-001`) below it. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
+
+# Round B — standalone configuration command, secrets of gone applications, setup header
+
+## Round
+
+- Coverage investigation: `tickets/in-progress/application-configuration-follow-ups/api-e2e-coverage-investigation.md` (Round B part)
+- API/E2E revision record and current revision ID: `tickets/in-progress/application-configuration-follow-ups/api-e2e-revision-record.md` / `API-REV-002`
+- Test progress log: `tickets/in-progress/application-configuration-follow-ups/api-e2e-test-progress.md` (Round B rows)
+- Round and trigger: Round 2 (Round B), triggered by code review CRR-005 Pass (`/code_reviewer`): REQ-008…REQ-010, AC-009…AC-013 (AC-014 / REQ-011 closed by decision, nothing built)
+- Prior round reviewed: Round A (API-REV-001, Pass, delivered); its cases are not repeated
+- Deviations from the investigation's plan, and why:
+  - `API-B15` (AC-009 from a packaged devkit outside the repository) is `Not Tested`: the devkit depends on the server package, which has no published build to install offline here. It was optional in the handoff.
+  - The header (AC-013) was rendered in headless Chromium, not in an Electron window: no shell behavior changed in Round B (stated in the plan).
+  - `API-B05` also ran the gated real-host shutdown E2E (`RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1`) because Round B changed how the host opens and closes its data dir; it fails here for a container reason (below, FU-009).
+  - The first web-spec run failed once on the demo-coverage spec because of the stale desktop build output of my own Round A build under `autobyteus-web/resources/` (the known FU-005). I removed that ignored output (`resources/server`, `electron-dist`) and the spec passes.
+- Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/evidence` (files `B-*`)
+
+## Routing Classification
+
+- Task size (`Small`/`Medium`/`Large`): `Medium` (carried; confirmed by CRR-005)
+- Architectural risk (`Low`/`High`): `High` (carried; confirmed by CRR-005)
+- Input route (`Reviewed`/`Direct Low-Risk`): `Reviewed`
+- Successful-output route (`Code Review`/`Delivery`): `Code Review`
+- Proportional test-code review decision: `Required` (not reached: the result is `Fail`; failure-origin review comes first)
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-1 | `1bb7f5ec3b` (product code `c68b3b2a75`; later commits add ticket documents only) + the new test files in the working tree | Linux aarch64 Docker container (`/.dockerenv`), root | Node v22.23.5; server and devkit built from this commit (`test:integration:prepare`, devkit `build`); Vitest 4; `node --test` | E2E under `env -i` with a resolved temp HOME; `NUXT_TEST=true` for web specs; python 3.13 for the pseudo-terminal |
+| ENV-2 | same | same | the built devkit CLI (`autobyteus-application-devkit/dist/cli.js`) and the built standalone host (`autobyteus-app start`, or `startStandaloneApplicationHost` in a child process) on test-owned data dirs; a real pseudo-terminal (`pty.fork()`) | own data dir and vault (the data dir's database vault); synthetic secrets; a fake LM Studio server for the load probe's agent runs (inference only) |
+| ENV-3 | same | same | headless Chromium `/usr/bin/chromium` (`--no-sandbox`, as the repository probes launch it); probe-owned built node and Nuxt dev server; owner credential on the browser context | viewport 1280×1000; English and Chinese |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-B01 | REQ-008…REQ-010 | typecheck (server, web) | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | ENV-1 | Pass | `B-01-server-typecheck.log`, `B-01-web-typecheck.log` | `[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`; web `85 in 35 files (baseline 85 in 35 files)` | the new E2E case adds no type error. The devkit build ran in the build step and in `pnpm test` |
+| API-B02 | AC-009…AC-012 | devkit tests; server unit + architecture + standalone host + orchestration + platform + storage | `pnpm -C autobyteus-application-devkit test`; `cd autobyteus-server-ts && vitest run tests/architecture tests/unit/standalone-application-host tests/unit/application-orchestration tests/unit/application-platform tests/unit/application-storage --testTimeout=60000 --no-watch` | ENV-1/2 | Pass | `B-02-devkit-tests.log`, `B-02-server-unit-and-architecture.log` | `# pass 28`, `# fail 0`; `Test Files  51 passed (51)`, `Tests  305 passed (305)` | the whole server `test:unit` is Reused `IMP-16` (c675225437): `git diff c675225437 c68b3b2a75` touches only the devkit and the server's `src/index.ts` export list, both covered by the rerun above |
+| API-B03 | AC-013 | web specs and guards | `cd autobyteus-web && NUXT_TEST=true vitest run components/applications utils/application localization stores/__tests__/applicationStore.spec.ts pages scripts/__tests__/mobileBuildChecks.spec.ts`; the three guards | ENV-1 | Pass (after the stale build output was removed) | `B-03a-web-specs-first-run.log`, `B-03b-web-specs-rerun.log`, `B-03c-web-guards.log` | rerun: `Test Files  45 passed (45)`, `Tests  201 passed (201)`; guards `Passed` | the first run's one failure is the demo-coverage spec reading my Round A desktop build under `autobyteus-web/resources/server` (FU-005 of this ticket) |
+| API-B04 | all (the transition service now deletes vault entries after every committed transition) | whole `test:integration` | `pnpm -C autobyteus-server-ts test:integration` | ENV-1 | Pass | `B-04-server-integration-suite.log` | `Test Files  97 passed \| 21 skipped (118)`, `Tests  556 passed \| 73 skipped (629)` | the skipped files are gated live suites |
+| API-B05 | AC-010…AC-012; the standalone host's startup and close | built-server E2E: every suite that imports, reloads or removes a package or starts the standalone host; the gated real-host shutdown E2E | `env -i … vitest run tests/e2e/applications tests/e2e/runtime/application-import-codex-launch… application-reload-repair… agent-runtimes-running-agents… tests/e2e/shutdown tests/e2e/remote-collaboration/list-running-agents-native-and-mcp… tests/e2e/projects/projects-startup-migration… tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup… --no-watch`; `RUN_NATIVE_STANDALONE_SHUTDOWN_E2E=1 vitest run tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts` | ENV-1 | Pass for everything Round B changes; 3 failures outside it (explained) | `B-05-server-e2e-subset.log`, `B-05-gated-shutdown-e2e.log` | `Test Files  2 failed \| 6 passed \| 3 skipped (11)`, `Tests  3 failed \| 42 passed \| 5 skipped (50)`; the 3: `remove-built-in-project-task-manager-startup` E-002 and E-004 (a blocked removal by file permissions; root ignores them; the same two lines fail in Round A's baseline, IMP-09), and `API-31` of my new case on its first run (a test over-count, fixed: `B-12`). The gated shutdown E2E fails in this container (FU-009): every command was stopped, one stays a zombie of PID 1 for a moment and the fixture counts it | `projects-startup-migration` (two standalone-host cases), `standalone-application-configuration`, `application-reload-repair`, `application-import-codex-launch`, `agent-runtimes-running-agents` pass |
+| API-B10 | AC-009; REQ-008 "hidden prompt"; QR-003 | **new durable** `config set-secret` at a real pseudo-terminal, the built host running on the same data dir | `cd autobyteus-application-devkit && node --test tests/application-config-terminal.test.mjs` | ENV-2 | **Fail** (4 of 8 pass) | `B-10-terminal-test.log` | pass: typing with Backspace (more than there is) and Enter saves exactly what is left, nothing is echoed, `argv` holds no secret; Ctrl-C prints `Cancelled; nothing changed.` exit 1 and the saved secret is unchanged; Enter on nothing is refused (`a secret value is required; nothing changed.`); `list` at a terminal prints only its lines. **Fail:** tests 5-8 `the left arrow / the Delete key / Ctrl-D / Ctrl-U at the hidden prompt does not put control characters into the secret`: `the saved secret holds a control character (the backend could not use it: {"detail":"fetch failed"})` | The raw-mode prompt appends every character it does not know (an arrow key sends `ESC [ D`, Delete `ESC [ 3 ~`, Ctrl-D `0x04`, Ctrl-U `0x15`) to the secret. The operator sees nothing (the prompt is hidden), the command prints `Set`, and the backend then cannot use the secret (an HTTP header may not hold a control character). Finding F-1 |
+| API-B11 | AC-009; the design's escalation trigger (second writer on a running host's data dir) | the built devkit CLI against a standalone host whose agents are working | `node probes/API-B-config-load-probe.mjs --output-dir=<dir> [--idle --load --burst --runs]`, three samples | ENV-2 | **Fail** (the trigger's measure: busy failures while the host works) | `B-11-config-under-write-load.log` | idle host: 0 of 17 commands busy; a host whose agent runs back to back (A: 3 runs, B and C: 1 run; 192 to 979 model turns, 23 to 117 thousand streamed chunks per sample): with a person's pauses **7 of 110** commands got `The standalone data dir is busy; run the command again.`, back to back 0 of 24, four at once 1 of 12, so 8 of 146 (5.5%) under load; no `other` failure; secret in output 0; the host's own logs: 0 busy lines, `healthStatus` 200, every turn answered; the last written value is what the host reads; `vault`: `"orphanEntries": 0` | Safe: no corruption, no orphan vault entry, the host unaffected, the fixed value-free line, nothing changed. Whether this is "busy failures in normal use" is the design's call: Finding F-2 |
+| API-B12 | AC-010, AC-011, AC-012; MP-B01, MP-B02 | built Studio server, real vault and workers; `API-29` rerun + **new durable** `API-31` | `cd autobyteus-server-ts && env -i … vitest run tests/e2e/applications/application-configuration.e2e.test.ts --no-watch` | ENV-1 | Pass | `B-12-api29-api31-rerun.log`, `B-12-api31-receipt.log` | `Tests  14 passed (14)`; `API-29` (invalid keeps its secret, gone loses it, removal takes both); `API-31`: the whole folder of an app deleted then a package reload removes its vault entry and keeps its value row and the others' secrets; a single-application reload of a deleted app answers 200 and removes its entry; a reload after the package folder itself is deleted removes the rest (MP-B01) | the Studio Settings page can import and remove a package (`ApplicationPackagesManager.vue`: `importApplicationPackage`, `removeApplicationPackage`); package reload and the in-app reload are the devkit's and the availability route's calls: the test sends the same GraphQL and REST calls |
+| API-B13 | AC-013; REQ-010 | **new durable** real Chromium + Nuxt dev + built node, owner credential on every request | `pnpm -C autobyteus-web test:e2e:application-setup-header -- --output-dir=<new folder>` | ENV-3 | Pass | `B-13-header-probe.log`, `B-13-header-probe-result.log`, `B-13-header-*.png` (8 screenshots) | `"result": "Pass"`; for each of settings-only, slots-only and both, in `en` and `zh-CN`, on the setup page and in the Configure panel: the exact DEC-006 texts (slots-only: the pre-Round-B texts); `both-while-loading`: `["App setup", null, null]` / `["应用准备", null, null]`; `pageErrors` `[]` | the expected texts are written in the probe from the requirements, not read from the catalogs. Observation FU-008: the application card's pill and the pre-entry gate beside Enter still say "launch setup" for a settings-only app |
+| API-B14 | AC-009 "Documented"; REQ-008 | docs | read the devkit README (the `config` command), `docs/custom-application-development.md` ("Standalone configuration", the clean-up rule), the server `docs/modules/applications.md`, `GLOSSARY.md` against the observed behavior | — | Pass | the files themselves | the README and the custom-application guide document `list/set/set-secret/clear`, `--dev`, `--package-root`/`--data-dir`, the hidden prompt and piped stdin, the busy line and the vault note; the clean-up rule says folder deleted or manifest missing is gone and an invalid manifest keeps its secrets | the docs do not mention that a deleted package folder removes the package's secrets on reload (MP-B01, approved); the server module doc does |
+| API-B15 | AC-009 from a packaged devkit outside the repository | `npm pack` of the devkit | — | — | Not Tested | — | — | optional in the handoff; the packed devkit needs the server package, which cannot be installed offline here |
+| API-B16 | AC-014; REQ-011 | docs review | `follow-ups.md` FU-006 | — | Pass | `follow-ups.md` | FU-006 lists (a), (b), (c) with their sizes; nothing of them is in the diff (`git diff 9cd1281f13 HEAD --stat -- . ':!tickets'` has no hook, capability or OAuth file) | — |
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
+| --- | --- | --- | --- | --- |
+| AC-009 | Yes | API-B02 (devkit tests 1-4: stopped host, running host, `--dev`, read-only vault, busy lock, refusals, no secret in argv or output), API-B10, API-B11, API-B14 | **Not Proven** for the hidden prompt (F-1) and not settled for the busy trigger (F-2). Proven: list, typed set, set-secret from stdin, clear, refusals, `--dev`, the running host reading the new value and resolving the new secret, nothing in argv, output or logs | the typing path is proven (Backspace, Enter, Ctrl-C, no echo); the keys a person presses by habit (arrows, Delete, Ctrl-D, Ctrl-U) corrupt the secret; busy lines appear in a host whose agents work |
+| AC-010 | Yes | API-B12 (`API-29`, `API-31`), API-B02 (plan and service units), API-B04 (real-vault integration) | Proven | a deleted application folder, a missing manifest and a deleted package folder all remove the secrets; non-secret rows and the other apps' secrets stay |
+| AC-011 | Yes | API-B12 (`API-29`), API-B04 | Proven | invalid keeps the entry through a package reload and a single-application reload; after the fix the secret reads `Set` and resolves |
+| AC-012 | Yes | API-B12 (`API-29`), API-B04 (both rollback shapes) | Proven | removal with an invalid app removes both apps' secrets; a failed transition removes nothing (integration) |
+| AC-013 | No | API-B13, API-B03 | Proven | rendered in both locales, on both surfaces, with the loading moment |
+| AC-014 | No | API-B16 | Proven | |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 85% | 85% | API-B02, B10, B11, B12, B13 | AC-009's hidden prompt fails on common keys (F-1); the busy trigger is undecided (F-2) | the fix of F-1; the Solution Designer's decision on F-2 |
+| Changed-boundary execution directness | 90% | 94% | real built CLI, real built host, real vault, real terminal, built Studio, real browser | none material | — |
+| Cross-boundary integration realism and mock gap | 88% | 92% | API-B10 (real pty + running host), API-B11 (a host with working agents), API-B12 | the agent runs' model is a fake streaming server (inference only) | a real model run under `config` |
+| Environment, configuration, identity, and fixture fidelity | 85% | 90% | ENV-1/2/3 | a Linux container (PID 1 reaps late: FU-009); no macOS/Windows terminal; Electron not run for the header (no shell change) | a macOS terminal run of `API-B10` |
+| Failure, edge-case, lifecycle, and recovery evidence | 80% | 80% | API-B12 (rollbacks, invalid-vs-gone, deleted folders), API-B11 (busy handled safely) | two real findings on edge behavior | F-1 and F-2 resolved |
+| User-surface, browser, and desktop-shell confidence | 85% | 90% | API-B13 (rendered, two locales, loading), API-B10 (a real terminal) | the Electron window not run; FU-008 (surrounding page text) | — |
+| Durable regression coverage quality and relevance | 85% | 92% | API-B10 (4 durable terminal cases, 4 of them red until F-1 is fixed), API-B12 `API-31`, API-B13 | the load measurement stays ticket-owned (timing-dependent) | a bounded-wait test if F-2 leads to a change |
+
+- Overall post-repository confidence: 85%
+- Overall final confidence: 89% (simple average of 85, 94, 92, 90, 80, 90, 92 = 89.0)
+- Calculation method: simple average of the seven categories
+- Every critical acceptance criterion directly proven, apart from parts only the user can check or accepted as unverified risk: `No` (AC-009: the hidden prompt)
+- Any final applicable category below `90%`: `Yes` — requirement and acceptance-criteria proof (85%), failure and edge-case evidence (80%)
+- Default final confidence target of `95%` met: `No`
+- Confidence-limiting residual risks: F-1, F-2; Linux container only for the terminal; the gated host-shutdown E2E cannot pass in this container (FU-009)
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Required` — executed
+- Execution mode: `CLI` (real terminal and host under load), `Browser` (rendered header), `Live API` (built Studio)
+- Confidence gap or residual risk it addresses, and the expected gain: the implementation's checks piped stdin and held a lock; they could not show the raw-mode prompt, the collision rate against a host that is actually working, or the rendered header. All three were run, and two of them found something
+- Browser validation needed, and why or why not: yes for AC-013 (rendered in two locales and two surfaces); done in headless Chromium. The Electron window was not needed: no shell code changed
+
+## Desktop Application Validation (When Applicable)
+
+- Approach executed, and any deviation from the investigation's plan: not run in Electron (the plan says why); the header is rendered in headless Chromium by the repository's probe layer
+- Effect on any already-running desktop application: `None`
+- Behavior not directly proven and its confidence consequence: the header in the real Electron window (the same Vue component and catalogs; low)
+
+## Persisted-Data Transition Checks (When Applicable)
+
+- Approved persisted-data decision: no schema change; secrets of gone applications are deleted by an approved rule (DEC-005)
+- Representative existing data used: secrets and value rows saved through Studio and through the command
+- Approved transition followed without an unnecessary migration: `Yes`
+- Cases proving the outcome: `API-B12` (`API-29`, `API-31`), `API-B04` (both rollback shapes), `API-B11` (`orphanEntries: 0` after many busy and successful saves)
+- Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No`
+- Residual untested persisted-data risk: FU-007 (drops while the server is stopped; out of scope by design); MP-B01 (a package whose folder is gone at reload loses its secrets: tested and as approved)
+
+## Compatibility / Legacy Scope Check
+
+- Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
+- Compatibility-only or legacy-retention behavior observed in implementation: `No`
+- Durable coverage added or retained only for compatibility-only behavior: `No`
+- If compatibility-related invalid scope was observed, reroute classification used: N/A
+- Upstream recipient notified: N/A
+
+## Durable Coverage Changed In The Codebase
+
+- Repository-resident durable coverage added, updated, or removed this round: `Yes`
+
+| Path / Test | Change | Case IDs | For A Removal: Obsolete Assertion, Upstream Evidence, And Replacement Or No-Replacement Rationale |
+| --- | --- | --- | --- |
+| `autobyteus-application-devkit/tests/application-config-terminal.test.mjs` (8 cases; 4 fail until F-1 is fixed) and the name in the devkit's `test` script (`autobyteus-application-devkit/package.json`) | Added | API-B10 | — |
+| `autobyteus-server-ts/tests/e2e/applications/application-configuration.e2e.test.ts` (`API-31`) | Updated | API-B12 | — |
+| `autobyteus-web/tests/e2e/application-setup-header-probe.mjs` and the script `test:e2e:application-setup-header` in `autobyteus-web/package.json` | Added | API-B13 | — |
+
+- Added or updated paths attached for proportional test-code review: `Yes`
+- Diff or repository evidence supplied for removed paths: not applicable
+- Ticket-owned automation (not repository coverage): `probes/API-B-config-load-probe.mjs`
+
+## Dependencies Mocked Or Emulated
+
+| Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
+| --- | --- | --- | --- |
+| Model inference of the host's agent runs (load probe) | a fake LM Studio server streaming many chunks | the runs only need to write the data dir; a real model adds cost and nondeterminism | the write pattern of real streaming is similar in kind, not identical in rate |
+| The typist | a pseudo-terminal driven by `python3 pty` | a real keyboard is not available; the terminal driver, raw mode and line discipline are the real ones | none for the prompt logic |
+| Packages | the configuration fixture package (`buildConfigurationProbePackage`) | it declares every field kind | none |
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| Hosts, fake models, Nuxt dev servers, probe nodes, test data dirs, temp projects | Yes | each test's or probe's own `finally`; temp folders removed | no leftover process of mine (checked with `ps`) |
+| Mutated or debug copies (`tests/e2e/shutdown/zz-debug-fixture.mjs`, `/tmp/a39-fixture-debug.mjs`) | Yes | deleted | removed |
+| `autobyteus-web/resources/server` and `electron-dist` (my Round A desktop build, git-ignored, 2 GB) | Yes | removed (the demo-coverage spec read it) | removed |
+| `*/dist` build outputs and `autobyteus-application-devkit/.tmp-tests/` | Yes | left untracked, never staged | `git status` shows them as untracked only |
+| `autobyteus-web/docker-compose.yml` modified in `git status` | No | untouched; a symlink-type change since the worktree was created | not staged |
+
+## Preliminary Classification (On `Fail`)
+
+- **F-1 — `Local Fix`** (owner: implementation engineer). The hidden prompt (`readHiddenLine` in `autobyteus-application-devkit/src/commands/config.ts`) handles Enter, Ctrl-C and Backspace, and appends every other character to the secret. Terminal escape sequences (an arrow key, Delete, Home/End), Ctrl-D, Ctrl-U and Ctrl-W therefore end up inside a secret the typist cannot see, and the command prints `Set`. Evidence: `B-10-terminal-test.log` tests 5-8 (red). Suggested fix: ignore escape sequences and other control characters (or refuse the secret with one fixed line and change nothing), keep the printable characters, and keep `B-10`'s four cases green. The four failing cases are committed as the regression check.
+- **F-2 — `Design Impact` (the design's own escalation trigger, for the Solution Designer to judge).** A second writer on a running host's data dir is safe (no corruption, no orphan vault entry, the host unaffected, the fixed line, nothing changed), but with one or more agents working the host writes constantly and about 1 command in 18 (8 of 146; 7 of 110 with a person's pauses) answers `The standalone data dir is busy; run the command again.`; with the host idle: 0 of 17. The design accepted a rare collision with no retry and named "busy failures in normal use" as the trigger. API/E2E cannot decide what the product calls normal use; the measurement says a host whose agents are working is not rare for this line. Options for the Solution Designer: accept it as documented, or give the command's data-dir opener (and the host's stores that share the files) a bounded wait on a locked database.
+
+This is the API/E2E engineer's evidence-based recommendation. The failure-origin review confirms the origin and final owner before rework begins.
+
+## Latest Authoritative Result
+
+- Result: `Fail` (API-REV-002)
+- Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): AC-009 (hidden prompt: F-1; busy trigger: F-2). AC-010…AC-014 are proven
+- Evidence decisions requested (criterion, date sent, `DEC-*` once decided): `None`
+- Preliminary classification and recommended owner (on `Fail`): F-1 `Local Fix` → implementation engineer; F-2 `Design Impact` → Solution Designer
+- Next recipient from `get_handoff_rules` (`Blocked`: none): `/code_reviewer` (failure-origin review)
+- Notes:
+  - Everything else the round was asked to run passed: the gone-versus-invalid rule on a real vault and a built Studio (a deleted folder, a missing manifest, a deleted package folder, a single-application reload, invalid keeps, both rollback shapes), the rendered header in both locales on both surfaces, the whole `test:integration` suite, the standalone host's startup and the devkit's 28 tests.
+  - Follow-ups found (not this ticket, none urgent): FU-008 (the application card pill and the pre-entry gate still say "launch setup" for a settings-only app), FU-009 (the gated shutdown fixture counts a zombie as a survivor in a container).
+  - Round A's record follows unchanged.
+
+---
+
+# Round A (API-REV-001) — the record, unchanged (delivered)
+
 
 The run record and the result: what ran, what it proves, how confident I am, and the outcome. The coverage investigation (`api-e2e-coverage-investigation.md`) is the plan; `api-e2e-revision-record.md` is the history across rounds.
 
-## Round
+### Round
 
 - Coverage investigation: `tickets/in-progress/application-configuration-follow-ups/api-e2e-coverage-investigation.md`
 - API/E2E revision record and current revision ID: `tickets/in-progress/application-configuration-follow-ups/api-e2e-revision-record.md` / `API-REV-001`
@@ -17,7 +185,7 @@ The run record and the result: what ran, what it proves, how confident I am, and
   - Added `API-10m` (negative controls), `API-23-extension` and `API-24-failload` (CR-001's second site, a failed frame load, in the real desktop).
 - Evidence folder (absolute path; the handoff message gives the commit that holds it): `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups/evidence`
 
-## Routing Classification
+### Routing Classification
 
 - Task size (`Small`/`Medium`/`Large`): `Medium` (carried; confirmed by CRR-002)
 - Architectural risk (`Low`/`High`): `High` (carried; confirmed by CRR-002)
@@ -25,7 +193,7 @@ The run record and the result: what ran, what it proves, how confident I am, and
 - Successful-output route (`Code Review`/`Delivery`): `Code Review` (High → proportional test-code review of the durable test code I added)
 - Proportional test-code review decision: `Required`
 
-## Tested Builds And Environments
+### Tested Builds And Environments
 
 Each case names the environment it ran in.
 
@@ -35,7 +203,7 @@ Each case names the environment it ran in.
 | ENV-2 | `578523e59c` | same container | Real Electron 42.11.16 (Chrome 148) `linux-arm64-unpacked` built from this commit by the release build command (`build:electron:linux`, build-only trust, Go 1.27.4); launched by `isolated-app start --from-worktree` as unprivileged **uid 20391** (Chromium sandbox on, no `--no-sandbox`), own Xvnc display `:187`, private HOME/TMPDIR/runtime, own data root, own control/server ports; driven through Chromium remote debugging (`playwright-core`) | embedded node with its own database vault; no provider key; model = a fake LM Studio server (only inference emulated); English locale; window about 1200×770 |
 | ENV-3 | `578523e59c` + the new probe | same container, root | headless Chromium `/usr/bin/chromium` (`--no-sandbox`, as the repository probes launch it), probe-owned built node + Nuxt dev server + own data root, owner credential attached to the browser context as the desktop does | viewport 1280×900 |
 
-## Cases
+### Cases
 
 | Case ID | Criteria (AC / Requirement IDs) | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,7 +228,7 @@ Each case names the environment it ran in.
 | API-25 | AC-006; REQ-006 | the devkit's Studio mode against the real embedded node | same run: `autobyteus-app dev --host studio --studio-url <node> --project-root <test copy>` for Brief Studio and Socratic, once without and once with the owner credential attached below the devkit (`probes/devkit-owner-credential-preload.mjs`) | ENV-2 | Pass for REQ-006 (unchanged owner access); the shipped devkit cannot authenticate: `follow-ups.md` FU-002 | `API-20-24-desktop-result.log` | `devkit.withoutCredential`: `"exitCode": 1`, `"Studio GraphQL request failed with HTTP 401."`; `devkit.<app>.output`: `Studio package ready: application-local:…`; both apps then ran in Studio (`API-22`) | the devkit's import, `/graphql` and `/backend/reload` calls (no `Origin`, owner credential) work with this change; unmodified, the devkit has no credential option and any node refuses it (pre-existing, outside this ticket) |
 | API-26 | AC-008; REQ-007 | docs | read `autobyteus-web/docs/application-bundle-iframe-contract.md`, `docs/custom-application-development.md`, `autobyteus-server-ts/docs/design/node_access_model.md`, `GLOSSARY.md` against the observed behavior | — | Pass | the files themselves | both app-author docs hold "Isolation of the application page" / "Application page isolation": opaque origin and sandbox flags, no browser storage or cookies, no node API access (token in the page path), traffic only through the SDK transport, page path changes on node restart; `node_access_model.md` holds NAS-18, NAS-47…NAS-50 | the observed behavior (no storage, no cookies, page path changes on restart) matches the text |
 
-## Acceptance-Criteria Proof
+### Acceptance-Criteria Proof
 
 | Acceptance-Criteria ID | Critical (`Yes`/`No`) | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part: What You Tried And Why It Could Not Be Proven Here |
 | --- | --- | --- | --- | --- |
@@ -73,7 +241,7 @@ Each case names the environment it ran in.
 | AC-007 | Yes | API-24, API-10, API-11 | Proven | reload, in-app reload, re-entry, removal, node restart |
 | AC-008 | No | API-26 | Proven | |
 
-## Validation Confidence Scorecard (Mandatory)
+### Validation Confidence Scorecard (Mandatory)
 
 | Confidence Category | Post-Repository Score | Final Score | What Supports It (Case IDs) | Residual Uncertainty | What Could Improve It |
 | --- | --- | --- | --- | --- | --- |
@@ -93,7 +261,7 @@ Each case names the environment it ran in.
 - Default final confidence target of `95%` met: `Yes`
 - Confidence-limiting residual risks: only Linux arm64 Electron was run; two container-limited node-access cases (`NAS-07`, `NAS-29`) cannot pass here and are unrelated to this change; the model is emulated; Electron's own stderr line (FU-003); the devkit's missing credential option (FU-002); an unavailable default runtime quarantines an app with an unreachable setup page (FU-001)
 
-## Broader Validation Decision (Mandatory)
+### Broader Validation Decision (Mandatory)
 
 - Decision: `Required` — executed and passed
 - Execution mode: `Project Desktop Validation` (real Electron) + `Browser` (headless Chromium probe) + `Live API` (built-server E2E)
@@ -101,14 +269,14 @@ Each case names the environment it ran in.
 - Browser validation needed, and why or why not: yes, and done in two forms (headless Chromium `API-11`, real Electron `API-20…24`)
 - If `Not Required`: n/a
 
-## Desktop Application Validation (When Applicable)
+### Desktop Application Validation (When Applicable)
 
 - Approach executed, and any deviation from the investigation's plan: as planned (ticket-owned automation in an owned display as an unprivileged UID); deviations listed under Round
 - Cases proving web-equivalent behavior, and cases proving shell-specific or lifecycle behavior: web-equivalent `API-22`, `API-23`, `API-21`; shell-specific `API-20` (origin and credential attacher), `API-24` (node restart through the desktop's own restart action, desktop log redaction), `API-24-failload`
 - Effect on any already-running desktop application: `None` (own data root, ports, HOME, display; the existing Xvnc `:99` and other processes untouched; stop through the canonical launcher, list and ports checked)
 - Behavior not directly proven and its confidence consequence: other desktop platforms (macOS, Windows: only Linux arm64 Electron was run, same Chromium family), and Electron's own stderr line for a failed frame load (a residual risk below); each lowers the relevant score by a few points only
 
-## Persisted-Data Transition Checks (When Applicable)
+### Persisted-Data Transition Checks (When Applicable)
 
 - Approved persisted-data decision: `Not Affected` (design spec; implementation handoff)
 - Representative existing data used: none needed
@@ -117,7 +285,7 @@ Each case names the environment it ran in.
 - Version-specific runtime branch, dual read/write, or compatibility fallback observed: `No` (the old routes answer 404 / are refused; the old GraphQL field is gone: `API-10e`)
 - Residual untested persisted-data risk: none
 
-## Compatibility / Legacy Scope Check
+### Compatibility / Legacy Scope Check
 
 - Reviewed requirements/design introduce, tolerate, or ambiguously describe backward compatibility in scope: `No`
 - Compatibility-only or legacy-retention behavior observed in implementation: `No`
@@ -125,7 +293,7 @@ Each case names the environment it ran in.
 - If compatibility-related invalid scope was observed, reroute classification used: N/A
 - Upstream recipient notified: N/A
 
-## Durable Coverage Changed In The Codebase
+### Durable Coverage Changed In The Codebase
 
 - Repository-resident durable coverage added, updated, or removed this round: `Yes`
 
@@ -140,7 +308,7 @@ Each case names the environment it ran in.
 - Diff or repository evidence supplied for removed paths: not applicable (nothing removed)
 - Ticket-owned automation, not repository coverage (kept in the ticket folder): `probes/API-desktop-probe.mjs`, `probes/API-desktop-lib.mjs`, `probes/devkit-owner-credential-preload.mjs`
 
-## Dependencies Mocked Or Emulated
+### Dependencies Mocked Or Emulated
 
 | Dependency | Method | Why Real Dependency Was Not Used | Confidence Limitation |
 | --- | --- | --- | --- |
@@ -149,7 +317,7 @@ Each case names the environment it ran in.
 | Owner credential for the devkit | a preload that attaches the desktop's owner credential to the devkit process's loopback requests | the devkit has no credential option (FU-002) | the credential path of the devkit is not the shipped one |
 | Extension page | a test-owned extension planted in the instance's data folder instead of a signed-catalog install | an extension installs from the project's signed catalog only | The page, its route and its CSP are the node's own; the install path is not exercised |
 
-## Temporary Methods And Cleanup
+### Temporary Methods And Cleanup
 
 | Item | Owned By This Run (`Yes`/`No`) | Cleanup Action | Result |
 | --- | --- | --- | --- |
@@ -162,11 +330,11 @@ Each case names the environment it ran in.
 | The test vault | not used | — | no key was read or copied |
 | `autobyteus-web/docker-compose.yml` shows as modified in `git status` | No | untouched; it is a symlink-type change present since the worktree was created at 16:41 | not staged |
 
-## Preliminary Classification (On `Fail`)
+### Preliminary Classification (On `Fail`)
 
 Not applicable: the result is `Pass`.
 
-## Latest Authoritative Result
+### Latest Authoritative Result
 
 - Result: `Pass` (API-REV-001)
 - Criteria not proven, parts only the user can check, or accepted as unverified risk (IDs, with `DEC-*`): `None`
