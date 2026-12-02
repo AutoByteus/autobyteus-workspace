@@ -34,7 +34,7 @@ design-spec.md **Part B**:
 
 - **Data and servers:** synthesized data only; test servers under `env -i` with an allowlist.
 - **Machine load:** one heavy run at a time with capped workers; check `uptime` first and wait while the load is above 40 (the PM's rule, 2026-12-01).
-- **Merging:** Part A merges first, after its own validation. Part B's steps build on it.
+- **Merging:** Part A is merged (`4b36098b6c`). **Part B's merge into `personal` is held until the PM says the stable v1.5.15 is released (DEC-019).** When B is verified and ready, delivery reports to the Solution Designer, which tells the PM; the merge waits for the PM's word.
 
 ## Documents
 
