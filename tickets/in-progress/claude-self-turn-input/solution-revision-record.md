@@ -39,3 +39,4 @@
 - Intended behavior: unchanged (AC-005 verification sharpened). Approval: unchanged.
 - Classification: Medium / High, unchanged.
 - Next action: architecture review of SR-002.
+- Review outcome (2026-12-02): ARCH-REV-002 **Pass** for SR-002 (10/10, AR-001 resolved), `design-review-report.md`; the reviewer handed off to `/implementation_engineer`.
