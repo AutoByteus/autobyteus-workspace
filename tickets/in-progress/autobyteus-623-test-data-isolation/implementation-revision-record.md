@@ -127,7 +127,7 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Triggering finding IDs: `tests/unit/setup/test-environment-isolation.test.ts` > "a unit file keeps only its allowlist, as before" (expected 7 names, received 8).
 - Classification: Local Fix, test code only (task_size Large, architectural_risk High, unchanged).
 - Prior authoritative result: IR-005 (`294ded8254`; CRR-006 Pass; API-REV-002 Pass).
-- Current authoritative result: the IR-006 commit after `0628e046ee` (handoff → Commits).
+- Current authoritative result: `2874c86f79` (after `0628e046ee`).
 - Related solution revision IDs: N/A. Architecture review: N/A. Code review: CRR-006 (prior). API/E2E: API-REV-002 (prior). Delivery: the base refresh.
 - Why recorded: autobyteus-685 Round E2 (E2-6) added `AUTOBYTEUS_LIVE_STRICT` to the test setup's allowlist on purpose; 623's TEST_KNOBS already lists it, so a unit file now keeps it and only this ticket's expectation was stale.
 - Approved behavior or requirement IDs affected: none changed (REQ-001, AC-001 as before).
