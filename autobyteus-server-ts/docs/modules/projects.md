@@ -1172,8 +1172,12 @@ and committed `TaskExecutionResourceService` writes publish; `load()` never does
 A Task's **root** is its latest `assigned` entry: the one agent or team the
 Task was handed to. Each Task view has `root` (null when never assigned):
 `kind` (agent|team), `recipientAddress` (null for older entries),
-`ingressAgentRunId` (the agent, or the team's coordinator), `teamRunId`,
-`delegatingRun {kind, runId}`, `start`, `startError`, `closed`, and `status`.
+`displayName` (its slot's name, as its row and its own view name it; null when its
+address was not kept), `ingressAgentRunId` (the agent, or the team's coordinator),
+`teamRunId`, `delegatingRun {kind, runId}`, `openTarget {runKind, runId, agentRunId,
+nodeId?}` (where the worker opens, as its row does: its agent run, or its team run at
+its coordinator; a peer's run names its node; null is a row error, no coordinator
+known), `start`, `startError`, `closed`, and `status`.
 
 The root also carries `topRun {kind, runId}`: the run whose view lists the worker's
 row, which is where the Task card opens it. It is the top of the worker's delegation

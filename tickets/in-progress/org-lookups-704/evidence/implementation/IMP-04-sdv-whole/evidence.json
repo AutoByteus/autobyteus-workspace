@@ -1,0 +1,306 @@
+{
+  "startedAt": "2026-12-02T22:59:47.999Z",
+  "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "cases": {
+    "SDV-01": {
+      "result": "Pass",
+      "description": "Agent-run view: Stop with the view open reconnects (C3-06); the worker answers live; the Manager stays stopped; its message starts it",
+      "details": {
+        "streams": [
+          {
+            "closed": true,
+            "frames": 5
+          },
+          {
+            "closed": false,
+            "frames": 4
+          }
+        ],
+        "workerRowKept": true,
+        "renderedRootStatus": {
+          "view open after Stop": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"
+            ]
+          },
+          "after a child command": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796252416982,
+            "socket": "/ws/agent/worker_sdvagent_951f_90491f7b2edf4de9b8e5204f3132091f",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvagent_951f_90491f7b2edf4de9b8e5204f3132091f"
+        ],
+        "workerTeamTab": "no Team tab for the selected worker",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvagent_951f_7f1002c70fbd491799e5e03f2145e190",
+        "helperRowLive": true,
+        "managerStarted": true,
+        "streamsAfterStart": 0
+      }
+    },
+    "SDV-02": {
+      "result": "Pass",
+      "description": "Team view: stored mode while stopped; the worker answers live; the team stays stopped; a message to its own member restores it live (SR-048)",
+      "details": {
+        "renderedRootStatus": {
+          "view open while stopped": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400"
+            ]
+          },
+          "after a child command": {
+            "settled": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+            "samples": [
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400",
+              "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796252444440,
+            "socket": "/ws/agent/worker_sdvteam_11fa_a64f8b41db5742fcb2cc2f9c18e9f9d7",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvteam_11fa_a64f8b41db5742fcb2cc2f9c18e9f9d7"
+        ],
+        "workerTeamTab": "Messages\n0 Messages\nSelect a team member to view communication.",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvteam_11fa_cfe8cc8d7ff24787a472be95110dfb0f",
+        "helperRowLive": true,
+        "composerPendingIndicators": 0,
+        "restoredLive": true
+      }
+    },
+    "SDV-03": {
+      "result": "Pass",
+      "description": "Org view: stored mode while stopped; the worker answers live; the org stays stopped; it starts on its first input",
+      "details": {
+        "renderedRootStatus": {
+          "view open while stopped": {
+            "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+            "samples": [
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+            ]
+          },
+          "after a child command": {
+            "settled": "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+            "samples": [
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300",
+              "mr-1.5 h-2 w-2 flex-none rounded-full bg-gray-300"
+            ]
+          }
+        },
+        "workerAnsweredLive": true,
+        "sentMessages": [
+          {
+            "at": 1796252473459,
+            "socket": "/ws/agent/worker_sdvorg_1a9e_eb88b318907b4dfe96e1a8eed4e83e5b",
+            "target": null
+          }
+        ],
+        "workerMessageSockets": [
+          "/ws/agent/worker_sdvorg_1a9e_eb88b318907b4dfe96e1a8eed4e83e5b"
+        ],
+        "workerTeamTab": "no Team tab for the selected worker",
+        "rootStayedStopped": true,
+        "helperRunId": "helper_sdvorg_1a9e_b547b24d0261412387a498e0780dd68d",
+        "helperRowLive": true,
+        "composerPendingIndicators": 0,
+        "restoredLive": true
+      }
+    },
+    "SDV-04": {
+      "result": "Pass",
+      "description": "Agent-run view: the worker's row leaves at DONE and is listed again, live, after the Manager reopens and continues it (CR-461-042)",
+      "details": {
+        "root": "manager_sdvreopen_c686_6dd6252abef5441b8c347aa4818a8e53",
+        "worker": "worker_sdvreopen_c686_ac2d09e848084dcba6922981282cc654",
+        "leftAfterDone": true,
+        "backAfterReopen": true
+      }
+    },
+    "SDV-05": {
+      "result": "Pass",
+      "description": "C15-03: with the closed run's view open when its Task closes, the view returns to the delegator as at base (no rendered path to message a closed run); its row stays gone and the delegator's row keeps its status",
+      "details": {
+        "root": "manager_sdvclosed_a10a_19fb6b9731fb4179a1a94d9b86e991fa",
+        "worker": "worker_sdvclosed_a10a_14934ab9c19e483a806b7a5bc3919c24",
+        "workerOpenBeforeClosure": true,
+        "pageBReturnedToDelegator": true,
+        "samples": [
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          },
+          {
+            "workerRowInA": 0,
+            "rootDot": "inline-block h-2 w-2 flex-shrink-0 rounded-full bg-green-500 mr-2",
+            "workerActive": false
+          }
+        ]
+      }
+    },
+    "SDV-06": {
+      "result": "Pass",
+      "description": "CR-461-076 / SR-080: a worker opens from its Task's card for every delegator kind × worker kind",
+      "details": {
+        "agent": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        },
+        "team": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        },
+        "org": {
+          "workspace: agent worker": "opened",
+          "workspace: team worker": "opened",
+          "projects: agent worker": "opened",
+          "projects: team worker": "opened"
+        }
+      }
+    },
+    "SDV-07": {
+      "result": "Pass",
+      "description": "CR-461-076, SR-083 (FU-031): a running delegated Team opens from its own row, at its coordinator, in Agent, Team and Org delegators",
+      "details": {
+        "agent": "opened",
+        "team": "opened",
+        "org": "opened"
+      }
+    },
+    "SDV-08": {
+      "result": "Fail",
+      "description": "autobyteus-704: an Org's lookups (L-2 no stray top-level row, L-3 Show Task in Projects, L-1 Projects after the Org stops and is deleted)",
+      "message": "browser errors",
+      "details": [
+        "Failed to fetch server settings: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:3321:26)\n    at http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=b6135ec1:5504:66\n    at both (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2801:17)\n    at http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2789:16)\n    at Object.error (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2803:39)\n    at notifySubscription (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:1743:18)\n    at onNotify (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:1817:5)",
+        "Workspace.vue: Failed to fetch server settings on mount: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:3321:26)\n    at http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=b6135ec1:5504:66\n    at both (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2801:17)\n    at http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2789:16)\n    at Object.error (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:2803:39)\n    at notifySubscription (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:1743:18)\n    at onNotify (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:50373/_nuxt/node_modules/.cache/vite/client/deps/chunk-OVNGC2RF.js?v=b6135ec1:1817:5)"
+      ]
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": {
+      "pid": 70905,
+      "status": "terminated",
+      "exit": "SIGTERM"
+    },
+    "backend": {
+      "pid": 70740,
+      "status": "terminated",
+      "exit": 0
+    },
+    "dataRootRemoved": true
+  },
+  "failures": [
+    {
+      "id": "SDV-08",
+      "message": "browser errors"
+    }
+  ],
+  "stack": {
+    "backendUrl": "http://127.0.0.1:50372",
+    "frontendUrl": "http://127.0.0.1:50373",
+    "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/stopped-delegator-views-SpUOS4"
+  },
+  "browserVersion": "158.0.8127.89",
+  "result": "Fail",
+  "finishedAt": "2026-12-02T23:04:13.616Z"
+}
