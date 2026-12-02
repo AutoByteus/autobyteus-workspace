@@ -1,0 +1,21 @@
+Check: IMP-12 the iOS demo's operation coverage on the source, and the demo build
+Command: NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts; autobyteus-ios/scripts/prepare-demo-web.sh --build
+Commit: 406726eca5 (branch autobyteus-46-applications-catalog; SR-005 code)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: the four listing operations are listed in autobyteus-web/demo/graphql/unreachable-operations.json with their reason, the stale GetApplicationPackageDetails entry is removed; the demo build answers all 276 compiled operations.
+------------------------------------------------------------------------
+== mobileBuildChecks.spec.ts
+ ✓ scripts/__tests__/mobileBuildChecks.spec.ts (8 tests) 471ms
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else  461ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit=0
+
+== prepare-demo-web.sh --build (tail)
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The demo answers all 276 compiled operations (handled or listed as unreachable).
+Demo web assets written to /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /home/autobyteus/workspace/.codex/worktrees/applications-catalog/autobyteus-ios/DemoWeb (13M).
+exit=0
