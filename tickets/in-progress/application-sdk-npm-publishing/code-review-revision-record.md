@@ -9,6 +9,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, code `70ff73b05e`) | N/A | Fail | CR-001, CR-002, CR-003, CR-004 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, targeted delta (IR-002, code `9214f64a94`, SR-006) | Fail | Pass | CR-001, CR-002, CR-003, CR-004 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001: API-10, API-20) | Pass | Fail (origin confirmed) | CR-005, CR-006 |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4, targeted delta (IR-003, code `469f029b11`) | Fail (origin confirmed) | Pass | CR-005, CR-006 (resolved) |
 
 ## Revision Entries
 
@@ -96,3 +97,34 @@ None.
 - Material score or classification changes: N/A (failure-origin round). Both are `Local Fix`, owner implementation.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: API-23 (live Codex on terminal close), DEC-006, the publish job and AC-011 remain as recorded by API/E2E.
+
+### CRR-004 — Targeted delta review of the starter fixes: Pass
+
+- Canonical review report updated: `code-review-report.md` (the CRR-003 report is at commit `f10291d2b6`)
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review`. The code delta `469f029b11` stays in the files and behavior of CR-005/CR-006: the materializer, `templates/basic`, verify-packed, the devkit test and the docs. No shared interface or data shape changed; the engine, release script and workflow are untouched.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-003), CR-005, CR-006
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-001`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Fail, failure origin confirmed (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: both findings are resolved in their owning places. Each check that would catch them is proven by a mutation (IMP-28 M1..M3; M1c shows the IR-002 script missed CR-005). No recorded check was rerun: IMP-26..IMP-31 ran on `469f029b11`, and `ddcae88267` holds only ticket files.
+- Supported product scenario / material-premise basis changes: none new. SCN-001a and SCN-001b are now handled. The candidates C-20..C-26 were rejected; among them, `dlx` on pnpm 11+ does not fail, as API-20 observed directly.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-005 | Open (Local Fix) | Resolved | IR-003 | `templates/basic/pnpm-workspace.yaml` (`packages: ["."]`, `allowBuilds: esbuild: true`). verify-packed on npm and pnpm 10.28.2/11.29.0/12.25.1 (IMP-27). IMP-31 install/build/add on the three lines. M1 fails without `allowBuilds`. The docs now cover `--no-open` and `GH_TOKEN` |
+| CR-006 | Open (Local Fix) | Resolved | IR-003 | Template file `gitignore`, which `TEMPLATE_FILE_NAMES` renames to `.gitignore`. A devkit test (IMP-26 72/72). verify-packed asserts the tarball entry and the starter's three entries. M2 and M3 fail |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: every category ≥ 9.4 (average 9.49). Runtime Correctness 9.4 → 9.5.
+- Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - still to run: the registry reruns of API-10/10b/20 and the GitHub `verify` run (it also exercises corepack on the runner);
+  - the `latest` pnpm leg (intended);
+  - DEC-006, FU-003, API-23, the publish job and AC-011.

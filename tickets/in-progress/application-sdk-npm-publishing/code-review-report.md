@@ -1,112 +1,194 @@
 # Code Review Report — application-sdk-npm-publishing (autobyteus-45)
 
-Latest result: round 3 (`CRR-003`), the **API/E2E failure-origin review** of API-REV-001. The last implementation-review result (`CRR-002`, Pass, full scorecard) is the report at commit `e994f45b01`. Its structural checks and scorecard stand, except where this round says otherwise. As this entry point requires, this round repeats neither the source audit nor the scorecard.
+Latest result: round 4 (`CRR-004`), a targeted delta review of IR-003, which fixes CR-005 and CR-006 from the round-3 failure-origin review. Earlier reports are in git:
+- round 1 (`CRR-001`, Fail): commit `feb098e3c2`;
+- round 2 (`CRR-002`, Pass): commit `e994f45b01`;
+- round 3 (`CRR-003`, failure origin confirmed): commit `f10291d2b6`.
+
+Every section this delta does not touch carries the round-2 evidence forward unchanged.
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (REQ-001, REQ-010; AC-001, AC-010; BEH-002 preserved "Starter layout and files")
-- Investigation Notes / Solution Revision Record: unchanged since CRR-002 (SR-006)
-- Design Spec Reviewed As Context: `design-spec.md` SR-006 (Ownership Map: packed-package check "installs them in an empty temp folder, creates a starter"; file mapping for `templates/basic`, docs)
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-002; IMP-05/IMP-15 ran `verify-packed` with the repository's pnpm 10.28.2)
-- Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: `3`
-- Review Scope: `N/A` (failure-origin round)
-- Trigger: API/E2E result `API-REV-001` (Fail), commit `00891adc10` (code `9214f64a94`)
-- Prior Review Round Reviewed: round 2, `CRR-002` (Pass)
-- Latest Authoritative Round: 3
-- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`; `TESTING.md` at `dad90d19e6` (rule 12: outside-repository install paths are proven with the package managers users have, pnpm 11+ included)
-- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
-- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md`
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (AC-001, AC-002, AC-010 for this round)
+- Investigation Notes Reviewed As Context: `investigation-notes.md` (unchanged this round)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-006; no new revision: both findings are implementation-owned)
+- Design Spec Reviewed As Context: `design-spec.md` at SR-006 (starter template, `verify-packed-packages.mjs`, docs)
+- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001..FU-004), `api-e2e-execution-coverage-report.md` (API-REV-001: API-10, API-10b, API-20)
+- Relevant Solution Revision IDs: `SR-006`
+- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-004 Pass)
+- Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
+- Relevant Architecture Review Revision IDs: `ARCH-REV-004`
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-003, Checks Run IMP-26..IMP-31)
+- Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
+- Relevant Implementation Revision IDs: `IR-003`
 - Relevant API/E2E Revision IDs: `API-REV-001`
-- Failing Scenario IDs: API-10 (AC-001), API-20 (AC-010)
-- Exact Failing Commands / Execution Mode: in an empty folder, `autobyteus-app create my-app --id my-app --name "My App"` with the packed devkit, or `pnpm dlx --package @autobyteus/application-devkit autobyteus-app create …` as the devkit README and the docs write it; then `pnpm install` on pnpm 11.29.0 and 12.25.1 (12.25.1 is corepack's default today)
-- Failure Evidence Paths: `evidence/API-10-starter-from-packed-packages-npm-and-pnpm.log`, `evidence/API-10b-pnpm-install-version-matrix.log`, `evidence/API-20-docs-walkthrough.log`
+- Code Review Revision Record: `code-review-revision-record.md`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: `4`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: the code delta is `git show 469f029b11`, nine files. `ddcae88267` holds only ticket documents and evidence.
+  - Source: `template-materializer.ts` (+7/-3); `templates/basic/` (rename `.gitignore` → `gitignore`, new `pnpm-workspace.yaml`, two README lines).
+  - Tests and scripts: `application-devkit.test.mjs` (two tests); `verify-packed-packages.mjs` (pnpm lines through corepack, starter file checks, tarball entries).
+  - Docs: `RELEASE.md`, the devkit README, `docs/custom-application-development.md`.
+  - Everything stays within CR-005/CR-006 and the docs observations that CRR-003 folded into CR-005. The engine and its stop rule are untouched. So are R1..R4, the release script and the workflow.
+- Trigger: implementation rework IR-003 for CRR-003
+- Prior Review Round Reviewed: round 3, `CRR-003` (commit `f10291d2b6`)
+- Latest Authoritative Round: 4
 
 ## Routing Classification Review
 
-- Task size `Large`, architectural risk `High` (unchanged); selected route `API/E2E Failure-Origin Review`; classification confirmed.
+- Task size: `Large`; Architectural risk: `High`; route `Implementation Review`; independent source review required: `Yes`. The delta changes neither.
 
 ## Review Scope
 
-- Failure-origin scope: the starter that `create` writes from the **packed** devkit, and its first install, as AC-001 and AC-010 run it. Read: `templates/basic/*`, `src/template/template-materializer.ts`, `scripts/application-sdk/verify-packed-packages.mjs`, the devkit `package.json` (esbuild dependency), the docs install lines, and the API-10, API-10b and API-20 evidence.
-- Explicit exclusions: every passed case (API-01..API-22, other than API-10/API-20) stands. No general test-suite review.
+- Changed implementation and behavior reviewed:
+  - CR-005: the starter's esbuild build approval; verify-packed's pnpm lines.
+  - CR-006: the `.gitignore` survives packing.
+  - The `--no-open` and `GH_TOKEN` docs.
+- Files / areas reviewed: those in Review Scope Evidence, plus:
+  - the workflow's `verify` job (Node 22 with corepack, `pnpm/action-setup`);
+  - the repository `pnpm-workspace.yaml` (the template is not one of its packages);
+  - the template `package.json` (no `packageManager` or `pnpm` field).
+- Explicit exclusions: the engine, stop rule, release script and workflow are unchanged since round 2, and their evidence stands.
+- Checks reused: IMP-26..IMP-31 all ran on `469f029b11`, and no code changed after them (`ddcae88267` is ticket files only). I reran nothing.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
+- Approved requirements basis understood: `Yes`
+- Design-spec behavior map verified against the implementation: `Yes` (`create` from the packed devkit → materializer → starter files → `pnpm install` / `build` / `validate`)
+- Design review report and round confirmed: ARCH-REV-004 Pass on SR-006
+- Behavior-basis status: `Confirmed`
+- Changed or newly discovered behavior: none. The fixes make the existing AC-001/AC-002 true on pnpm 11+. They also make the published starter carry the `.gitignore` the design already intended.
+
 | Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
-| BEH-001, BEH-002 (AC-001, AC-010) | `Contradicted` for pnpm 11+ | `create` copies `templates/basic` from the installed devkit. The starter's dev dependency `@autobyteus/application-devkit` depends on `esbuild` (`^0.27.3`), which has an install script. pnpm 10 skips unapproved build scripts with a warning (exit 0); pnpm 11 and 12 fail the install (`ERR_PNPM_IGNORED_BUILDS`, exit 1) | API-10b matrix: no setting gives 10.28.2 exit 0, 11.29.0 exit 1, 12.25.1 exit 1. A `pnpm.onlyBuiltDependencies` field gives exit 1 on 11 and 12 ("The pnpm field in package.json is no longer read"). A starter `pnpm-workspace.yaml` with `allowBuilds` for esbuild gives exit 0 on 10.28.2, 11.29.0 and 12.25.1, and `pnpm build` passes |
-| BEH-002 preserved "Starter layout and files" | `Contradicted` (found in this review) | The template's `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) is in `templates/basic` and the materializer handles it (`template-materializer.ts` l.38-39), but packing drops it | `npm pack --dry-run` and `pnpm pack` of the devkit at `9214f64a94` list every `templates/basic` file except `.gitignore`. npm and pnpm never include a file named `.gitignore` in a package. A starter created from the published devkit has no `.gitignore` |
-
-The failing scenarios represent approved behavior: AC-001 names `pnpm install`, and AC-010 follows the docs, which say `pnpm install`. Package-manager majors that users have today are a supported condition (TESTING.md rule 12; corepack picks pnpm 12 by default).
+| BEH-001, BEH-002 (starter from the packed devkit) | Confirmed | `pnpm dlx … create` → the materializer copies `templates/basic` and renames `gitignore` → `.gitignore` (map `TEMPLATE_FILE_NAMES`, files only, directory path kept) → the starter has `.gitignore` and `pnpm-workspace.yaml` (`packages: ["."]`, `allowBuilds: esbuild: true`) → `pnpm install` passes on 10.28.2, 11.29.0 and 12.25.1 (IMP-27, IMP-31) | — |
+| AC-010 (docs read literally) | Confirmed in source | The devkit README, the docs and the starter README state `pnpm dev --no-open` (npm: `npm run dev -- --no-open`) for a machine without Chrome or Edge. The CI recipe shows `env: GH_TOKEN: ${{ github.token }}` | Rerunning API-20 is API/E2E's |
+| Other behaviors | Confirmed (round 2, unchanged code) | — | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
-| Scenario ID | Related IDs | Kind | Actor | Goal | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
+SCN-001a and SCN-001b (CRR-003) are the scenarios this round reviews.
+
+| Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCN-001a | REQ-001, AC-001, AC-010 | User | Application developer | Start a project outside the repository with pnpm | `pnpm dlx … autobyteus-app create`, then `pnpm install` with the pnpm their machine resolves (11/12 by default today) | Normal | create → starter `package.json` → pnpm resolves devkit → esbuild install script unapproved → pnpm 11+ fails | install fails with exit 1 | API-10, API-10b, API-20 | Supported Normal Scenario | Use |
-| SCN-001b | REQ-001, BEH-002 | User | Application developer | Commit the new project | `create` from the published devkit, then `git init && git add .` | Normal | no `.gitignore` → `node_modules/`, `dist/` and `.autobyteus/` (standalone data: database, vault, logs) are staged | build output, dependencies and local application data end up in the developer's repository | pack listings above; template `.gitignore` content | Supported Normal Scenario | Use |
+| SCN-001a | AC-001, CR-005 | User | Developer on pnpm 11 or later | Create and install a starter from the published devkit | `pnpm dlx --package @autobyteus/application-devkit autobyteus-app create …`, then `pnpm install` | Normal | the starter's own `pnpm-workspace.yaml` approves esbuild; pnpm 11+ read only that file (not `package.json#pnpm`) | install, build and `pnpm add` pass on 10.28.2/11.29.0/12.25.1 | IMP-27, IMP-31; M1 (IMP-28) fails without `allowBuilds` | Supported Normal Scenario | Use |
+| SCN-001b | AC-001, CR-006 | User | Developer | Commit a starter made from the published devkit | `create`, then `git add .` | Normal | the tarball carries `templates/basic/gitignore`; `create` writes `.gitignore` | `node_modules/`, `dist/`, `.autobyteus/` are ignored | IMP-26 test; IMP-27 tarball listing; M2/M3 (IMP-28) | Supported Normal Scenario | Use |
 
 ### Candidate Finding And Mechanism Gate
 
-| Candidate ID | Observation | Scenario | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason / Response |
+| Candidate ID | Observation Or Mechanism | Scenario / Contract | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-20 | The starter has no pnpm build approval for esbuild, so `pnpm install` fails on pnpm 11+ | SCN-001a | `pnpm install` | install exit 1 | API-10b | Promote | This ticket (the outside-repository install path is new in this ticket) | CR-005 |
-| C-21 | `verify-packed` and the workflow prove the pnpm leg only with the repository's pnpm 10.28.2 | SCN-001a | — | the regression passes CI | `verify-packed-packages.mjs` l.241-243 runs `pnpm` from PATH; workflow `pnpm/action-setup` 10.28.2; API-19 log "pnpm 10.28.2 (12.25.1 is available)" | Promote | This ticket | Part of CR-005 (the check is implementation's script, design Ownership Map) |
-| C-22 | The packed devkit drops `templates/basic/.gitignore` | SCN-001b | `create` from the published devkit | no `.gitignore` in the starter | pack listings | Promote | This ticket (BEH-002 preserved; the published-devkit path is new here) | CR-006 |
-| C-23 | Literal `pnpm dev` without a controllable Chrome/Edge ends with exit 1 after the host is ready; the message names `--no-open`, the docs do not | AC-010 (not failed by it) | `pnpm dev` on a machine without such a browser | exit 1 after ready (the existing browser-session behavior) | API-20 literal-dev log | Promote (docs only) | This ticket (REQ-010 docs written here) | Fold into the CR-005 round: the docs say when to use `--no-open` |
-| C-24 | The CI recipe's `gh release download` needs `GH_TOKEN` in GitHub Actions, and the docs do not say so | AC-010 (not failed by it) | following the CI recipe in Actions | `gh` refuses without a token | API-20 observation | Promote (docs only) | This ticket | Fold into the same round |
-| C-25 | `dev --host studio` → HTTP 401 without the node's credential | AC-006 | — | same at the base | API-17, FU-004 | Reject (for this ticket) | Follow-up (FU-004, already recorded by API/E2E) | Pre-existing, unrelated to this change |
+| C-20 | verify-packed puts `allowBuilds: esbuild: true` in its own tools folder, so it never checks whether `pnpm dlx create` passes on pnpm 11+ | SCN-001a | `pnpm dlx … create` on pnpm 11+ | if dlx refused esbuild, the user's first command would fail while verify passes | API-20 (API-REV-001) ran the literal `pnpm dlx … create` on the current pnpm: `create` succeeded and only `pnpm install` failed. The script comment records the reason | Reject | — | The real trigger, observed independently, does not fail. API/E2E's registry rerun (API-10) runs `dlx` literally again |
+| C-21 | The `latest` pnpm leg tracks upstream, so a future pnpm can fail `verify` with no change here | AC-009, AC-001 | a new pnpm major | `verify` fails before publishing | handoff risk note; `--installed-pnpm-only` exists for runs without network | Reject | — | Intended: a starter that breaks on the newest pnpm should block a release. The failure is loud and names the pnpm version |
+| C-22 | `addPnpmOverride` appends an `overrides:` block to the starter's `pnpm-workspace.yaml` with no merge for a duplicate key | verify-packed contract | — | only a starter that already has `overrides` would get a duplicate key | the template has none; this is verify-only scaffolding | Reject | — | Contrived for this template |
+| C-23 | The nested `templates/basic/pnpm-workspace.yaml` could change how the repository workspace resolves | repository workspace | `pnpm install` at the root | the root `pnpm-workspace.yaml` does not list the template, and pnpm walks up from cwd, not down | root `pnpm-workspace.yaml`; IMP-29 20/20; IMP-26 72/72 in the repository | Reject | — | No path reaches it |
+| C-24 | Corepack on the GitHub runner: `verify` now downloads pnpm 11 and the latest through corepack | AC-009 | the tag or PR `verify` run | Node 22 ships corepack. `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` and `COREPACK_ENABLE_AUTO_PIN=0` are set. A missing corepack fails loudly with the `--installed-pnpm-only` hint | workflow l.47-54; script l.180-195 | Reject (residual) | — | Correct in source. The GitHub `verify` run that API/E2E plans confirms it on the real runner |
+| C-25 | `isTextTemplateFile` treats the extensionless `gitignore` as text (token replacement) | materializer | `create` | its contents have no tokens and stay unchanged | the IMP-26 test reads the three entries | Reject | — | Harmless |
+| C-26 | pnpm 9 (no `allowBuilds`) | AC-001 | `pnpm install` on pnpm 9 | the file has `packages`, so pnpm 9 accepts it; pnpm 9 does not fail on an unapproved build | IMP-31 (pnpm 9 rejects only a file without `packages`) | Reject | — | Handled by `packages: ["."]` |
+
+## Structural / Design Checks
+
+Rows the delta does not touch carry the round-2 result (`Pass`) forward.
+
+| Check | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Implementation matches approved behavior-defining supplemental artifacts | Pass | The starter template stays owned by `templates/basic`. The materializer does the one rename that the packaging rule forces | — |
+| Ownership boundary preservation and clarity | Pass | The approval lives in the user's project file, the only file pnpm 11+ read. The verify script checks it and does not supply it for the starter (the tools folder stands for `dlx`, C-20) | — |
+| Existing capability/subsystem reuse check | Pass | The rename is added to the existing materializer walk through one map. No second copy step | — |
+| Interface/API boundary clarity | Pass | `packageManager` is now one object (`name`, `label`, `command`, `prefix`, `version`) that every install step uses | — |
+| Naming quality | Pass | `TEMPLATE_FILE_NAMES`, `NEWER_PNPM_SPECS`, `checkStarterFiles` and `resolvePnpmRuns` say what they do. Comments give the npm/pnpm packing reason | — |
+| No unjustified duplication | Pass | The tarball entry list and the starter checks each live in one place | — |
+| Patch-on-patch complexity control | Pass | The fixes are in the owning places. The old `.gitignore` branches, dead after the rename, are removed | — |
+| Dead code removed in the touched files | Pass | — | — |
+| Relevant test scenarios and assertions are clear and requirement-aligned | Pass | Two devkit tests: `.gitignore` with three entries and no stray `gitignore`; `pnpm-workspace.yaml` with `allowBuilds` and `packages`. verify-packed asserts the tarball entries and the starter files on npm and three pnpm lines. M1..M3 each fail their check, and M1c shows the IR-002 script missed CR-005 (IMP-28) | — |
+| API/E2E readiness for the next workflow stage | Pass | The handoff lists the registry reruns of API-10/10b/20 and the GitHub `verify` run | — |
+
+## Source File Size And Structure Audit (If Applicable)
+
+| Source File | Before (raw) | After (raw) | `>500` | `>220` Delta Check | SoC | Placement | Classification | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `devkit/src/template/template-materializer.ts` | 133 | 137 | Pass | Pass | Pass | Pass | OK | — |
+| `scripts/application-sdk/verify-packed-packages.mjs` (release tooling) | 263 | 343 | Pass | Assessed: one concern (prove the packed packages install and work). The growth is the pnpm-line matrix and the starter file checks | Pass | Pass | OK | — |
+
+## Legacy / Backward-Compatibility Verdict
+
+`Pass`. No compatibility path is added. The template file is renamed, not duplicated.
+
+## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
+
+None.
+
+## Docs-Impact Verdict
+
+- Docs impact: `Yes`, done in this delta:
+  - `--no-open` for a machine without Chrome or Edge, in the devkit README, the docs and the starter README;
+  - `GH_TOKEN: ${{ github.token }}` in the CI recipe;
+  - why the starter keeps `pnpm-workspace.yaml`;
+  - the RELEASE.md check list, which now names the three pnpm lines and the starter file checks.
+- The Minimum-AutoByteus table cell remains a placeholder by design until the release.
+
+## Additional Material Premise Validation (When Required)
+
+| Premise ID | Current Status | Changed Evidence / Reason |
+| --- | --- | --- |
+| pnpm 11+ fail `pnpm install` on an unapproved build script and ignore `package.json#pnpm` | Confirmed; now handled | API-10b probe; IMP-31; M1a `ERR_PNPM_IGNORED_BUILDS` without `allowBuilds` |
+| npm and pnpm never pack a `.gitignore` | Confirmed; now handled | M3: with the file named `.gitignore`, the tarball has no `templates/basic/gitignore` |
+
+## Review Scorecard (Mandatory)
+
+| Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.6 | The `create` → materializer → starter → install spine keeps its shape. The one rename sits where files are written | — | — |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | The build approval is the user project's file. The tooling checks it rather than providing it | — | — |
+| 3 | API / Interface / Query / Command Clarity | 9.4 | The `packageManager` object makes the install steps uniform | `exited` never settles on a requested stop (documented, unchanged) | — |
+| 4 | Separation of Concerns and File Placement | 9.4 | verify-packed is still one concern, at 343 lines | — | — |
+| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.5 | R1..R4 untouched. One rename map | — | — |
+| 6 | Naming Quality and Local Readability | 9.5 | Names and comments carry the packing and pnpm reasons | — | — |
+| 7 | API/E2E Readiness | 9.4 | 72/72 devkit tests. verify-packed passes on npm and pnpm 10.28.2/11.29.0/12.25.1. A mutation proves each new check | The registry runs and the GitHub runner's corepack are still to run (API/E2E, planned) | — |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.5 | The starter installs, builds and validates on npm and the three pnpm lines, with `.gitignore` present | FU-003 (unchanged) | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | Rename, no shim | — | — |
+| 10 | Cleanup Completeness | 9.5 | Dead `.gitignore` branches removed. Mutations restored (the IMP-28 diff is empty) | — | — |
 
 ## Findings
 
-### CR-005 — A starter created outside the repository does not install with pnpm 11 or 12 (Local Fix, implementation)
-
-- Approved behavior: AC-001 ("`npm install` and `pnpm install` succeed"), AC-010 (the docs' `pnpm install`), REQ-001.
-- Where: `autobyteus-application-devkit/templates/basic/` (no pnpm build approval for `esbuild`, the devkit's dependency with an install script); `scripts/application-sdk/verify-packed-packages.mjs` (its pnpm leg uses whatever pnpm is on PATH: 10.28.2 locally and in the workflow).
-- Failure origin: `Implementation defect` (packaging of the outside-repository starter), together with a check that missed it because it covers only the repository's pnpm major. This was not reasonably detectable in source review: pnpm 11 turned a warning into an install failure, and the recorded checks (IMP-05, IMP-15) ran pnpm 10.28.2, where it is a warning. A review round could have asked which package-manager majors the install path must work with. TESTING.md rule 12 now says it.
-- Required action (the remedy is the owner's choice; API-10b measured one that works on 10, 11 and 12):
-  1. Give the starter a build approval for `esbuild` that pnpm 10, 11 and 12 all read. API-10b measured a starter `pnpm-workspace.yaml` with `allowBuilds` for esbuild as working on all three. `pnpm.onlyBuiltDependencies` in `package.json` does not work on 11+.
-  2. Make `verify-packed-packages.mjs` install the starter with the current pnpm major(s) as well as the repository's (for example through `corepack pnpm@<major>`, or `npx pnpm@<major>`), so the workflow's `verify` job proves it.
-  3. Docs (C-23, C-24): in `docs/custom-application-development.md` and the devkit README, say when to use `dev --no-open` (no Chrome or Edge to drive), and say that the CI recipe's `gh release download` needs `GH_TOKEN` in GitHub Actions.
-- After the fix: source review of the delta, then API/E2E reruns API-10, API-10b and API-20.
-
-### CR-006 — The published devkit's starter has no `.gitignore` (Local Fix, implementation; earlier review gap)
-
-- Approved behavior: BEH-002 preserved column "Starter layout and files"; REQ-001 (the starter from the published devkit).
-- Where: `autobyteus-application-devkit/templates/basic/.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`). npm and pnpm never pack a file named `.gitignore`. Evidence: `npm pack --dry-run` and `pnpm pack` at `9214f64a94` list the other 13 template files and not this one.
-- Consequence: a developer who creates a project with the published devkit and commits it stages `node_modules/`, `dist/` and `.autobyteus/`. The last holds the standalone data: database, vault and logs.
-- Failure origin: `Earlier review gap` (CRR-001/CRR-002). Packing drops `.gitignore`, which is well known and visible from the template folder and the packed-file check. I did not check what `create` writes from the *packed* devkit. API-10 did not catch it because it lists files without dotfiles.
-- Required action: ship the ignore rules in a form that survives packing. The common pattern is to store it as `gitignore` and have the materializer write `.gitignore`. Then assert in `verify-packed-packages.mjs` that the starter created from the tarball contains `.gitignore` with these three entries.
+None open:
+- CR-005 is resolved. The starter's `pnpm-workspace.yaml` approves esbuild, and verify-packed covers pnpm 11 and the latest through corepack (IMP-27, IMP-31). M1 fails the current script on every line; M1c passes the IR-002 script, which was the gap.
+- CR-006 is resolved. The template stores `gitignore`, `create` writes `.gitignore`, and both the tarball and the starter are asserted (IMP-26, IMP-27). M2 and M3 each fail a check.
+- The docs observations (folded into CR-005) are resolved: `--no-open` and `GH_TOKEN` are documented.
 
 ## Follow-ups
 
-- Follow-ups this review added: None. FU-004 (Studio 401 without the node credential, pre-existing) was added by API/E2E; I agree it is out of this ticket.
+- Follow-ups this review added: None. FU-003 and FU-004 stand as recorded.
 
 ## Classification
 
-- CR-005: `Local Fix`, owner implementation (implementation defect: starter packaging and its packed-package check).
-- CR-006: `Local Fix`, owner implementation (packaging defect; earlier review gap).
-- No `Design Impact` or `Requirement Gap`. The design already requires the packed-package check to install with pnpm and to create a starter; these fixes make that hold for the pnpm users have, and for the files `create` writes.
+- N/A (Pass).
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (rule: failure-origin review confirms an implementation defect). After the fix: targeted source review, then API/E2E reruns API-10, API-10b and API-20, and adds its durable check.
+- `/api_e2e_engineer` (primary pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- Every other AC passed in API-REV-001 against the released v1.5.15-beta.7 and v1.5.14 engines.
-- Still open as before: API-23 (terminal close with a live Codex run), macOS and Windows (DEC-006), the publish job and AC-011 (after the first publish).
+- Still to run: the registry reruns of API-10, API-10b and API-20, and the AC-009 GitHub `verify` run, which also exercises the runner's corepack downloads (C-24).
+- The `latest` pnpm leg can fail `verify` on a future pnpm (C-21; intended).
+- pnpm 11+ add `minimumReleaseAgeExclude` entries to the starter's workspace file when installing newly published `@autobyteus` packages. This is harmless (handoff).
+- Unchanged from round 2:
+  - DEC-006;
+  - FU-003;
+  - the pseudo-terminal tests need python3/bash;
+  - API-23 (live Codex on terminal close);
+  - the publish job and AC-011.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failure origin confirmed)
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: `Pass`
+- Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: N/A (failure-origin round; CRR-002 scorecard stands. CR-006 is a review gap in Runtime Correctness / Cleanup that the fix closes)
-- Failure Origin: CR-005 implementation defect (not reasonably detectable in source review); CR-006 earlier review gap
-- Recommended Recipient: `/implementation_engineer`
-- Notes: one fix round in the starter template, `verify-packed-packages.mjs` and the docs covers CR-005 and CR-006.
+- Score Summary: 9.49 average; every category ≥ 9.4
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-005 and CR-006 are resolved in the starter template and the materializer. verify-packed now catches both on every pnpm line it runs, and the mutations prove it.
