@@ -65,7 +65,7 @@
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue';
 import { useOncePerFrame } from '~/composables/useOncePerFrame';
 import { Icon } from '@iconify/vue';
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
 import { getRecentEventMonitorTotalUsageText } from '~/services/eventMonitor/recentEventMonitorUsagePresentation';
@@ -76,6 +76,8 @@ import { useOwnSendFollow } from '~/composables/workspace/useOwnSendFollow';
 
 const props = withDefaults(defineProps<{
   conversation: Conversation;
+  /** The run's pending tray (autobyteus-688 C-3): shown after the rows, never among them. */
+  pendingMessages?: readonly UserMessage[];
   runId?: string;
   agentName?: string;
   agentAvatarUrl?: string | null;
@@ -96,6 +98,7 @@ const props = withDefaults(defineProps<{
   earlierPagesLoaded?: boolean;
 }>(), {
   compactionActivities: () => [],
+  pendingMessages: () => [],
   showTokenCosts: true,
   showTotalUsage: true,
   presentationRevision: 0,
@@ -144,7 +147,7 @@ const showLoadingDots = ref(false);
 const loadingDotDelays = ['0ms', '120ms', '240ms'];
 // An earlier page is being read, or the view is taking a new snapshot after its cursor expired (C-4): the same dots.
 const readingHistory = computed(() => props.historyState === 'loading' || props.historyState === 'renewing');
-const feedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities));
+const feedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities, props.pendingMessages));
 // For unseen new rows, and to leave the earlier pages read while away from the latest (DEC-006).
 const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !shouldStickToBottom.value));
 const totalUsageText = computed(() => getRecentEventMonitorTotalUsageText(feedItems.value));
@@ -463,7 +466,7 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.conversation.id, props.runId], resetForSubject);
-useOwnSendFollow(() => props.conversation.messages, followLatest); // DC-007
+useOwnSendFollow(() => [...props.conversation.messages, ...props.pendingMessages], followLatest); // DC-007
 watch(() => props.presentationRevision, revision => {
   if (revision <= revisionBaseline.value) {
     revisionBaseline.value = revision;

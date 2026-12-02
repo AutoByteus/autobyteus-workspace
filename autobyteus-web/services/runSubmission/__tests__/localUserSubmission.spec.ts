@@ -32,6 +32,7 @@ const buildContext = () => ({
       messages: [] as any[],
       updatedAt: '2026-05-17T00:00:00.000Z',
     },
+    pendingMessages: [] as any[],
   },
   requirement: 'draft text',
   contextFilePaths: [{ kind: 'workspace_path', id: 'draft', locator: '/tmp/draft.txt', displayName: 'draft.txt', type: 'Text' }],
@@ -46,7 +47,7 @@ describe('localUserSubmission', () => {
     vi.clearAllMocks();
   });
 
-  it('appends the local user message and leaves canonical runtime status to backend events', () => {
+  it('shows the local user message in the pending tray (autobyteus-688 C-3) and leaves canonical runtime status to backend events', () => {
     const context = buildContext();
     const draftAttachments = [...context.contextFilePaths];
 
@@ -56,13 +57,15 @@ describe('localUserSubmission', () => {
       navigationTarget: { kind: 'standalone', runId: 'run-1' },
     });
 
-    expect(context.state.conversation.messages).toHaveLength(1);
-    expect(context.state.conversation.messages[0]).toMatchObject({
+    // After the rows, never among them: its row comes with its turn.
+    expect(context.state.conversation.messages).toHaveLength(0);
+    expect(context.state.pendingMessages).toHaveLength(1);
+    expect(context.state.pendingMessages[0]).toMatchObject({
       type: 'user',
       text: 'hello runtime',
       contextFilePaths: draftAttachments,
     });
-    expect(handle.message).toBe(context.state.conversation.messages[0]);
+    expect(handle.message).toBe(context.state.pendingMessages[0]);
     expect(context.requirement).toBe('');
     expect(context.contextFilePaths).toEqual([]);
     expect(context.submissionPending).toBe(true);
@@ -137,8 +140,8 @@ describe('localUserSubmission', () => {
 
     finalizeLocalSubmissionAttachments(handle, finalized as any);
 
-    expect(context.state.conversation.messages).toHaveLength(1);
-    expect(context.state.conversation.messages[0]).toBe(handle.message);
+    expect(context.state.pendingMessages).toHaveLength(1);
+    expect(context.state.pendingMessages[0]).toBe(handle.message);
     expect(handle.message.contextFilePaths).toEqual(finalized);
     expect(context.state.eventMonitorPresentationRevision).toBe(2);
     expect(applyRunNavigationEffectMock).toHaveBeenCalledTimes(2);
@@ -158,7 +161,7 @@ describe('localUserSubmission', () => {
     expect(applyRunNavigationEffectMock).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the submitted message visible and appends system error feedback on failure', () => {
+  it('keeps the submitted message visible and appends system error feedback on failure: no turn takes it, so it becomes a row', () => {
     const context = buildContext();
     const handle = beginLocalUserSubmission(context, {
       text: 'will fail',
@@ -173,6 +176,7 @@ describe('localUserSubmission', () => {
     failLocalSubmission(handle, new Error('backend unavailable'));
 
     expect(context.submissionPending).toBe(false);
+    expect(context.state.pendingMessages).toHaveLength(0);
     expect(context.state.conversation.messages).toHaveLength(2);
     expect(context.state.conversation.messages[0]).toBe(handle.message);
     expect(context.state.conversation.messages[1]).toMatchObject({
@@ -205,7 +209,7 @@ describe('localUserSubmission', () => {
         text: 'Ask @Product Team', attachments: [], navigationTarget: { kind: 'standalone', runId: 'run-1' }, mentions: [mention],
       });
       expect(handle.held).toBe(true);
-      expect(context.state.conversation.messages).toHaveLength(0);
+      expect(context.state.pendingMessages).toHaveLength(0);
       expect(context.requirement).toBe('draft text');
       expect(context.submissionPending).toBe(true);
       // The next send replaces the previous notice.
@@ -215,7 +219,7 @@ describe('localUserSubmission', () => {
       handle.message.messageId = 'm-1';
       acceptLocalSubmission(handle);
       acceptLocalSubmission(handle);
-      expect(context.state.conversation.messages).toEqual([expect.objectContaining({ type: 'user', text: 'Ask @Product Team', mentionNames: ['Product Team'] })]);
+      expect(context.state.pendingMessages).toEqual([expect.objectContaining({ type: 'user', text: 'Ask @Product Team', mentionNames: ['Product Team'] })]);
       expect(context.requirement).toBe('');
       expect(applyRunNavigationEffectMock).toHaveBeenCalledTimes(1);
     });
@@ -228,6 +232,7 @@ describe('localUserSubmission', () => {
       handle.message.messageId = 'm-1';
       context.state.conversation.messages.push({ type: 'user', text: 'Ask @Product Team\n\n[Mentioned collaborators]…', messageId: 'm-1', timestamp: new Date() });
       acceptLocalSubmission(handle);
+      expect(context.state.pendingMessages).toHaveLength(0);
       expect(context.state.conversation.messages).toHaveLength(1);
       expect(context.state.conversation.messages[0]).toMatchObject({ messageId: 'm-1', mentionNames: ['Product Team'] });
     });
@@ -239,6 +244,7 @@ describe('localUserSubmission', () => {
       });
       expect(failLocalSubmission(handle, new CollaboratorAddRejection('Marketing Team', 'Its model is not available.'))).toBe('kept_draft');
       expect(context.state.conversation.messages).toHaveLength(0);
+      expect(context.state.pendingMessages).toHaveLength(0);
       expect(context.requirement).toBe('draft text');
       expect(context.submissionPending).toBe(false);
       expect(context.collaboratorAddFailure).toEqual({ name: 'Marketing Team', reason: 'Its model is not available.' });
@@ -270,11 +276,12 @@ describe('localUserSubmission', () => {
 
       retargetLocalUserSubmissionContext(handle, next);
       expect(handle.context).toBe(next);
-      expect(next.state.conversation.messages).toEqual([expect.objectContaining({ type: 'user', text: 'hello', messageId: 'msg-1' })]);
+      expect(next.state.pendingMessages).toEqual([expect.objectContaining({ type: 'user', text: 'hello', messageId: 'msg-1' })]);
+      expect(old.state.pendingMessages).toEqual([expect.objectContaining({ messageId: 'msg-1' })]);
 
-      // Not sent: the draft and its notice come back on the new member, and its row goes.
+      // Not sent: the draft and its notice come back on the new member, and its entry leaves the tray.
       expect(failLocalSubmission(handle, new MessageNotDeliveredError('not_sent', 'timed out'))).toBe('returned_draft');
-      expect(next.state.conversation.messages).toHaveLength(0);
+      expect(next.state.pendingMessages).toHaveLength(0);
       expect(next.requirement).toBe('hello');
       expect(next.messageNotDelivered).toBe('not_sent');
     });
@@ -287,6 +294,7 @@ describe('localUserSubmission', () => {
 
       retargetLocalUserSubmissionContext(handle, next);
       expect(next.state.conversation.messages).toHaveLength(1);
+      expect(next.state.pendingMessages).toHaveLength(0);
     });
 
     it('moves a held send without a row; its acceptance shows it on the new member', () => {
@@ -297,20 +305,20 @@ describe('localUserSubmission', () => {
         mentions: [{ kind: 'agent', definitionId: 'def', name: 'Tester' }] });
 
       retargetLocalUserSubmissionContext(handle, next);
-      expect(old.state.conversation.messages).toHaveLength(0);
-      expect(next.state.conversation.messages).toHaveLength(0);
+      expect(old.state.pendingMessages).toHaveLength(0);
+      expect(next.state.pendingMessages).toHaveLength(0);
 
       acceptLocalSubmission(handle);
-      expect(next.state.conversation.messages).toEqual([expect.objectContaining({ text: 'ask @Tester', mentionNames: ['Tester'] })]);
+      expect(next.state.pendingMessages).toEqual([expect.objectContaining({ text: 'ask @Tester', mentionNames: ['Tester'] })]);
       expect(next.requirement).toBe('');
-      expect(old.state.conversation.messages).toHaveLength(0);
+      expect(old.state.pendingMessages).toHaveLength(0);
     });
 
     it('does nothing for the context it already names', () => {
       const context = buildContext();
       const handle = beginLocalUserSubmission(context, { text: 'hello', attachments: [], identity, navigationTarget: target });
       retargetLocalUserSubmissionContext(handle, context);
-      expect(context.state.conversation.messages).toHaveLength(1);
+      expect(context.state.pendingMessages).toHaveLength(1);
     });
   });
 });

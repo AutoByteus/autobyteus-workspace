@@ -559,7 +559,8 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(contextFileUploadStoreMock.finalizeDraftAttachments).toHaveBeenCalledWith(expect.objectContaining({
       attachments: [retainedImage],
     }))
-    expect(worker.state.conversation.messages).toEqual([
+    // The local submission waits in the member's pending tray until its row comes (autobyteus-688 C-3).
+    expect(worker.state.pendingMessages).toEqual([
       expect.objectContaining({
         type: 'user', text: 'inspect exact identity', contextFilePaths: [retainedImage],
       }),
@@ -711,7 +712,8 @@ describe('agentTeamRunStore current rooted execution contract', () => {
     expect(worker.messageNotDelivered).toBe(certainty)
     expect(worker.submissionPending).toBe(false)
     expect(worker.state.currentStatus).toBe(statusBefore)
-    expect(worker.state.conversation.messages).toEqual(shown)
+    // The pending tray (autobyteus-688 C-3): an unknown send stays shown until the next snapshot decides it.
+    expect(worker.state.pendingMessages).toEqual(shown)
   })
 
   it('a Team stream not ready within 10 s: nothing is sent; the draft is back with the not-sent notice (autobyteus-540 D-5)', async () => {
@@ -989,7 +991,7 @@ describe('agentTeamRunStore current rooted execution contract', () => {
       [],
       expect.objectContaining({ dedupeKey: expect.stringContaining('team-flat-live') }),
     )
-    expect(hydrated.view.getAgentContext(target)?.state.conversation.messages).toEqual([
+    expect(hydrated.view.getAgentContext(target)?.state.pendingMessages).toEqual([
       expect.objectContaining({ type: 'user', text: 'FIRST_SEND_EXACT' }),
     ])
     expect(hydrated.view.getAgentContext(target)?.requirement).toBe('')

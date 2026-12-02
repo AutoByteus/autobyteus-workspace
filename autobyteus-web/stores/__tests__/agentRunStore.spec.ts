@@ -183,7 +183,8 @@ describe('agentRunStore', () => {
                     messages: [],
                     agentDefinitionId: 'def-1',
                     updatedAt: new Date().toISOString()
-                }
+                },
+                pendingMessages: [],
             },
             requirement: 'do something',
             contextFilePaths: [],
@@ -214,8 +215,9 @@ describe('agentRunStore', () => {
         await store.sendUserInputAndSubscribe();
 
         // 1. Should add user message to state
-        expect(mockAgentContext.state.conversation.messages).toHaveLength(1);
-        expect(mockAgentContext.state.conversation.messages[0].text).toBe('do something');
+        // The pending tray, until its row comes (autobyteus-688 C-3).
+        expect(mockAgentContext.state.pendingMessages).toHaveLength(1);
+        expect(mockAgentContext.state.pendingMessages[0].text).toBe('do something');
         
         // 2. Should prepare the exact edited launch configuration without starting/restoring runtime on the frontend
         expect(mutateMock).toHaveBeenCalledWith(
@@ -265,7 +267,7 @@ describe('agentRunStore', () => {
         await store.sendUserInputAndSubscribe();
 
         const composed = 'Use these skills for this request: skill-optimizer, writer.\n\ndo something';
-        expect(mockAgentContext.state.conversation.messages[0].text).toBe(composed);
+        expect(mockAgentContext.state.pendingMessages[0].text).toBe(composed);
         expect(mutateMock).toHaveBeenCalledWith(expect.objectContaining({
           variables: { input: expect.objectContaining({ initialSummary: 'do something' }) },
         }));
@@ -341,7 +343,7 @@ describe('agentRunStore', () => {
 
         await store.sendUserInputAndSubscribe();
 
-        expect(mockAgentContext.state.conversation.messages[0].contextFilePaths).toEqual([
+        expect(mockAgentContext.state.pendingMessages[0].contextFilePaths).toEqual([
           validFile,
           unsupportedImage,
           validImage,
@@ -364,8 +366,9 @@ describe('agentRunStore', () => {
 
         const sendPromise = store.sendUserInputAndSubscribe();
 
-        expect(mockAgentContext.state.conversation.messages).toHaveLength(1);
-        expect(mockAgentContext.state.conversation.messages[0]).toMatchObject({
+        // The own send shows in the pending tray until its row comes (autobyteus-688 C-3).
+        expect(mockAgentContext.state.pendingMessages).toHaveLength(1);
+        expect(mockAgentContext.state.pendingMessages[0]).toMatchObject({
           type: 'user',
           text: 'do something',
         });

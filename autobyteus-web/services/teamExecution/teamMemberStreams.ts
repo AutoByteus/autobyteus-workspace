@@ -1,5 +1,5 @@
 import type { AgentTeamContext } from '~/types/agent/AgentTeamContext';
-import { MemberOpenSupersededError, releaseMemberStream, showMemberStream, shownMemberOf } from '~/services/agentStreaming/memberAgentStreams';
+import { MemberOpenSupersededError, releaseMemberStream, showMemberStream } from '~/services/agentStreaming/memberAgentStreams';
 
 const rootOf = (teamRunId: string) => ({ kind: 'agent_team' as const, runId: teamRunId });
 
@@ -31,9 +31,6 @@ export const showFocusedTeamMember = (team: AgentTeamContext): void => {
     if (!(error instanceof MemberOpenSupersededError)) console.warn(`Team '${team.view.getRootTeamRunId()}': its focused member did not open.`, error);
   });
 };
-
-/** The member the Team's view shows from its own stream, if any. */
-export const shownTeamMemberOf = (teamRunId: string): string | null => shownMemberOf(rootOf(teamRunId));
 
 /** The Team's view is gone: its member's stream closes. */
 export const releaseTeamMemberStream = (teamRunId: string): void => releaseMemberStream(rootOf(teamRunId));

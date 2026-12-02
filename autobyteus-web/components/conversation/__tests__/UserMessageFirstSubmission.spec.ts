@@ -31,7 +31,8 @@ describe('canonical first-submission chip through actual Pinia promotion', () =>
     const navigationTarget = kind === 'org' ? null : kind === 'standalone'
       ? { kind, runId: temporary } : { kind, teamRunId: 'team-1', agentRunId: temporary };
     const handle = beginLocalUserSubmission(context, { text: context.requirement, attachments: context.contextFilePaths, navigationTarget });
-    const rendered = context.conversation.messages[0] as UserMessage;
+    // The own send shows in the pending tray until its row comes (autobyteus-688 C-3).
+    const rendered = context.state.pendingMessages[0] as UserMessage;
     const wrapper = mount(UserMessageComponent, { props: { message: rendered } });
     expect(wrapper.get('button').attributes('aria-label')).toBe('Open note.txt');
     contexts.promoteTemporaryId(temporary, 'permanent-agent');
@@ -44,10 +45,12 @@ describe('canonical first-submission chip through actual Pinia promotion', () =>
     expect(handle.message).toBe(rendered);
     expect(isReactive(handle.message)).toBe(true);
     expect(contexts.getRun('permanent-agent')).toBe(context);
-    expect(context.conversation.messages).toHaveLength(1);
-    expect(context.conversation.messages[0]).toBe(handle.message);
+    expect(context.state.pendingMessages).toHaveLength(1);
+    expect(context.state.pendingMessages[0]).toBe(handle.message);
     expect(finalizeLocalSubmissionAttachments(handle, [attachment('final')])).toBe(false);
+    // A failed send: no turn takes it, so it becomes a row, with its error after it.
     failLocalSubmission(handle, new Error('send rejected'));
+    expect(context.state.pendingMessages).toHaveLength(0);
     expect(context.conversation.messages[0]).toBe(handle.message);
     expect(context.conversation.messages).toHaveLength(2);
     wrapper.unmount();

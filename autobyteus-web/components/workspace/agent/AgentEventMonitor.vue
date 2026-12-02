@@ -9,6 +9,7 @@
     <AgentConversationFeed
       class="min-h-0 flex-1"
       :conversation="conversation"
+      :pending-messages="historyContext?.state.pendingMessages ?? []"
       :run-id="effectiveRunId"
       :agent-name="agentName"
       :agent-avatar-url="agentAvatarUrl"

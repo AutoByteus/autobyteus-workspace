@@ -503,6 +503,19 @@ notice above the box (`MessageNotDeliveredNotice.vue`, desktop and phone), which
 the next send or its dismiss clears; the run's status is left alone. A first
 message of a new run keeps its prepared run, so it can be sent again on it.
 
+A message not yet in a turn is not a row of the conversation (autobyteus-688
+C-3): it waits in the run's pending tray (`AgentRunState.pendingMessages`,
+`services/agentStreaming/pendingTray.ts`), which every feed shows after the rows
+(`buildRecentEventMonitorPresentation`), never among them. The tray holds the
+run's input state (queued, held, forwarded entries, each labelled) and this
+page's own sends the node has not shown yet. An input's `USER_MESSAGE` row takes
+its entry out (keeping what only the page knew, its mentions) and goes where the
+fold reaches it, at its turn's start. So a message typed while a turn runs never
+splits that turn's output, live as on a reload. A snapshot drops the own sends
+the node has not shown (the snapshot is the truth the held sends are decided
+from); its input state, when it has one, replaces the tray's entries. A failed
+send no turn takes becomes a row, with its error after it.
+
 ### Runtime Status And Interrupt Authority
 
 The frontend lifecycle model deliberately separates leaf status, root liveness,
@@ -1906,7 +1919,7 @@ decides how it connects, what counts as success, and how it catches up.
 
   | Stream | An attempt | Success | Re-synchronize |
   | --- | --- | --- | --- |
-  | Agent run (`AgentRunStreamReconnection`) | Reads the run's stored state (`runHydration/runStoredStateLoader.ts`), commits it into the live context while the socket is closed, then opens the socket | The socket is open | `dropConnection()`, then attempt |
+  | Agent run (`AgentRunStreamReconnection`) | Opens the socket; its snapshot is the catch-up (autobyteus-688 C-1), nothing is read beside it | The socket is open | `dropConnection()`, then attempt |
   | Team (`TeamStreamingService`) | Reconnects the transport | The snapshot is accepted | Quiet close, then attempt |
   | Org (`AgentOrgStreamingService`) | Transparent recovery | The snapshot is accepted | Retires the generation (pending commands are rejected with "re-synchronizing"), then attempt |
   | Collaboration (`AgentRunCollaborationStreamingService`) | Opens the socket | The snapshot is accepted | Closes the socket, then attempt |
@@ -2206,7 +2219,7 @@ A key architectural pattern is the **Sidecar Store Pattern** for runtime data. I
       - `components/workspace/agent/CompactionStatusRow.vue` renders compact compaction rows inside the event monitor feed.
       - `components/progress/ToolActivityItem.vue` renders the right-side tool activity row, including the textual status chip and short invocation id.
       - `components/progress/CompactionActivityItem.vue` renders the right-side compaction activity row without pretending it is a tool invocation.
-      - `components/mobile/views/MobileRunActivityItem.vue` renders the phone's Activity rows (a tool row's name, shared summary and status; a compaction row) and `MobileActivityDetail.vue` one row's details, full screen over the list, read live from the run's activities (autobyteus-590). The phone and the desktop read the same builders, one owner per derived fact: `utils/toolDisplaySummary.ts` (the one-line summary of a call's arguments: the phone's rows and details, and the inline `ToolCallIndicator.vue` through `utils/toolCardPresentation.ts`; it reads the summary argument keys from `TOOL_SUMMARY_ARGUMENT_KEYS` in `@autobyteus/agent-presentation-contracts`, the one list the node's earlier-trace page cards also read, so a page card and a live card show the same summary, autobyteus-609), `utils/activity/toolActivityPresentation.ts` (the status label, tone and icon, and the details sections Arguments, Logs, Result and Error: the phone's rows and details and the right-side `ToolActivityItem.vue`; a call the user stopped has the status `interrupted`, "Stopped" with a stop icon, which the conversation card shows too) and `utils/compactionActivityPresentation.ts` (a compaction's phase and detail rows: the phone and `CompactionActivityItem.vue`). Each surface maps the tone to its own classes and derives none of these facts itself; the right-side `ToolActivityItem.vue` shows no summary line (name, status and the sections), and the activity row carries no precomputed `contextText`. A stopped call reads "Stopped" live and after the run is read back from the node: the node decides it from what its writers stored (`isInterruptedToolResult`, [Run History](../../autobyteus-server-ts/docs/modules/run_history.md)) and sends it as the Activity entry's `status`, the conversation tool entry's `toolStatus` (`runProjectionConversation.ts` takes the card's status from it) and the earlier-trace page card's `statusKey`; a Team member's tool state is reconciled with the stored one (`teamMemberToolStateReconciliation.ts`).
+      - `components/mobile/views/MobileRunActivityItem.vue` renders the phone's Activity rows (a tool row's name, shared summary and status; a compaction row) and `MobileActivityDetail.vue` one row's details, full screen over the list, read live from the run's activities (autobyteus-590). The phone and the desktop read the same builders, one owner per derived fact: `utils/toolDisplaySummary.ts` (the one-line summary of a call's arguments: the phone's rows and details, and the inline `ToolCallIndicator.vue` through `utils/toolCardPresentation.ts`; it reads the summary argument keys from `TOOL_SUMMARY_ARGUMENT_KEYS` in `@autobyteus/agent-presentation-contracts`, the one list the node's earlier-trace page cards also read, so a page card and a live card show the same summary, autobyteus-609), `utils/activity/toolActivityPresentation.ts` (the status label, tone and icon, and the details sections Arguments, Logs, Result and Error: the phone's rows and details and the right-side `ToolActivityItem.vue`; a call the user stopped has the status `interrupted`, "Stopped" with a stop icon, which the conversation card shows too) and `utils/compactionActivityPresentation.ts` (a compaction's phase and detail rows: the phone and `CompactionActivityItem.vue`). Each surface maps the tone to its own classes and derives none of these facts itself; the right-side `ToolActivityItem.vue` shows no summary line (name, status and the sections), and the activity row carries no precomputed `contextText`. A stopped call reads "Stopped" live and after the run is read back from the node: the node decides it from what its writers stored (`isInterruptedToolResult`, [Run History](../../autobyteus-server-ts/docs/modules/run_history.md)) and sends it as the outcome of the call's history frame (autobyteus-688 C-2: a stopped call's `TOOL_EXECUTION_INTERRUPTED`), which the one fold shows as the card's status, live, on a reload and on an earlier page alike; a Team member's view is folded from its own stream (C-6), so no stored tool state is reconciled into it.
     - Failed-tool `error` is already the canonical diagnostic string, but the
       two UI surfaces intentionally use progressive disclosure. The inline
       `ToolCallIndicator` renders only the compact failed state, tool name, and

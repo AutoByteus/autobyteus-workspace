@@ -262,7 +262,7 @@ const {
         }
         const context = {
           config: { ...options.config },
-          state: {
+          state: { pendingMessages: [],
             runId: options.runId,
             agentRunId: options.runId,
             conversation: options.conversation,
@@ -347,7 +347,7 @@ const {
 
 // A shown member's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
 const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('~/utils/apolloClient', () => ({
   getApolloClient: () => ({
     query: queryMock,
@@ -1108,7 +1108,7 @@ describe('runHistoryStore', () => {
 
     const activeAgentContext = {
       config: { workspaceId: 'ws-b', agentDefinitionId: 'agent-def-1' },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'running',
         conversation: { messages: [] },
       },
@@ -1170,7 +1170,7 @@ describe('runHistoryStore', () => {
         workspaceId: 'temp_ws_default',
         workspaceMetadata: { workspaceRootPath: '/tmp/autobyteus-temp' },
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: {
           id: 'temp-123',
@@ -1259,7 +1259,7 @@ describe('runHistoryStore', () => {
         workspaceId: 'ws-1',
         workspaceMetadata: { workspaceRootPath: '/ws/a' },
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'running',
         conversation: {
           id: 'run-permanent',
@@ -1466,7 +1466,7 @@ describe('runHistoryStore', () => {
     });
     agentContextsStoreMock.runs.set('run-live-1', {
       config: { isLocked: false },
-      state: {
+      state: { pendingMessages: [],
         runId: 'run-live-1',
         conversation: { id: 'run-live-1', messages: [] },
         currentStatus: 'running',
@@ -1505,7 +1505,7 @@ describe('runHistoryStore', () => {
   const existingRun = (runId: string, currentStatus: string) => {
     agentContextsStoreMock.runs.set(runId, {
       config: { isLocked: false },
-      state: { runId, conversation: { id: runId, messages: [] }, currentStatus },
+      state: { pendingMessages: [], runId, conversation: { id: runId, messages: [] }, currentStatus },
     });
     return agentContextsStoreMock.runs.get(runId);
   };
@@ -1916,7 +1916,7 @@ describe('runHistoryStore', () => {
         llmConfig: null,
         isLocked: false,
       },
-      state: {
+      state: { pendingMessages: [],
         agentRunId: 'run-1',
         currentStatus: 'idle',
         conversation: {
@@ -2018,7 +2018,7 @@ describe('runHistoryStore', () => {
         agentDefinitionId: 'agent-def-1',
         agentDefinitionName: 'SuperAgent',
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: {
           id: 'temp-1',
@@ -2169,7 +2169,7 @@ describe('runHistoryStore', () => {
         agentDefinitionId: 'agent-def-1',
         agentDefinitionName: 'SuperAgent',
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'running',
         conversation: {
           id: 'run-b',
@@ -2197,7 +2197,7 @@ describe('runHistoryStore', () => {
     workspaceStoreMock.workspaces = { 'ws-1': { workspaceId: 'ws-1', absolutePath: '/ws/a', name: 'Alpha', workspaceConfig: {} } };
     const draft = {
       config: { workspaceId: 'ws-1', agentDefinitionId: 'agent-def-1', agentDefinitionName: 'SuperAgent' },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: { id: 'temp-1', messages: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' },
       },
@@ -2239,7 +2239,7 @@ describe('runHistoryStore', () => {
         agentDefinitionId: 'agent-def-1',
         agentDefinitionName: 'SuperAgent',
       },
-      state: {
+      state: { pendingMessages: [],
         currentStatus: 'offline',
         conversation: {
           id: 'temp-1',
@@ -2281,7 +2281,7 @@ describe('runHistoryStore', () => {
     const store = useRunHistoryStore();
     agentContextsStoreMock.runs.set('temp-1', {
       config: { workspaceId: 'ws-1' },
-      state: { conversation: { messages: [] } },
+      state: { pendingMessages: [], conversation: { messages: [] } },
     });
 
     await store.selectTreeRun(asRunTreeRow({
@@ -2359,7 +2359,7 @@ describe('runHistoryStore', () => {
     selectionStoreMock.selectedRunId = 'run-1';
     agentContextsStoreMock.runs.set('run-1', {
       config: { workspaceId: 'ws-1' },
-      state: { conversation: { messages: [] } },
+      state: { pendingMessages: [], conversation: { messages: [] } },
     });
 
     const refreshSpy = vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
@@ -2477,7 +2477,7 @@ describe('runHistoryStore', () => {
     selectionStoreMock.selectedRunId = 'run-1';
     agentContextsStoreMock.runs.set('run-1', {
       config: { workspaceId: 'ws-1' },
-      state: { conversation: { messages: [] } },
+      state: { pendingMessages: [], conversation: { messages: [] } },
     });
 
     const refreshSpy = vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
@@ -2733,7 +2733,7 @@ describe('runHistoryStore', () => {
     /** A run this session opened (from a history row or newly created): its context is held whatever the server lists. */
     const holdAgentContext = (runId: string) => agentContextsStoreMock.runs.set(runId, {
       config: { agentDefinitionId: 'agent-def-1', agentDefinitionName: 'SuperAgent', workspaceId: null, workspaceMetadata: { workspaceRootPath: WS } },
-      state: { runId, currentStatus: 'idle', conversation: { id: runId, messages: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' } },
+      state: { pendingMessages: [], runId, currentStatus: 'idle', conversation: { id: runId, messages: [], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' } },
     });
     const holdTeamContext = (teamRunId: string) => teamContextsStoreMock.teams.set(teamRunId, buildTestTeamContext({
       teamRunId, teamDefinitionId: 'team-def-1', teamDefinitionName: 'Team Alpha', workspaceRootPath: WS,
@@ -2861,7 +2861,7 @@ describe('runHistoryStore', () => {
       store.selectedRunId = 'run-1';
       selectionStoreMock.selectedType = 'agent';
       selectionStoreMock.selectedRunId = 'run-1';
-      agentContextsStoreMock.runs.set('run-1', { config: { workspaceId: 'ws-1' }, state: { conversation: { messages: [] } } });
+      agentContextsStoreMock.runs.set('run-1', { config: { workspaceId: 'ws-1' }, state: { pendingMessages: [], conversation: { messages: [] } } });
       const refreshSpy = vi.spyOn(store, 'refreshTreeQuietly').mockResolvedValue(undefined);
       const topologySpy = vi.spyOn(store, 'refreshRunNavigationTopology');
 

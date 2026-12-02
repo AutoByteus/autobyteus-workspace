@@ -1,5 +1,5 @@
 import { isCompleteCompactionPhase } from '~/types/activity/compactionPhase';
-import type { AIMessage, Conversation } from '~/types/conversation';
+import type { AIMessage, Conversation, UserMessage } from '~/types/conversation';
 import type { AIResponseSegment, SystemTaskNotificationSegment } from '~/types/segments';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import { getStreamSegmentIdentity } from '~/services/agentStreaming/handlers/segmentIdentity';
@@ -145,11 +145,13 @@ const mergeCompactionsIntoConversation = (
 
 /**
  * The rows a view shows, in its order: every row it holds (its window, or its window and the earlier pages it loaded;
- * autobyteus-688 C-5 decides what it holds), with each compaction placed by its time.
+ * autobyteus-688 C-5 decides what it holds), with each compaction placed by its time; then its pending tray (C-3), the
+ * input not yet in a turn, after the rows and never among them.
  */
 export const buildRecentEventMonitorPresentation = (
   conversation: Conversation,
   compactions: readonly CompactionActivity[],
+  pending: readonly UserMessage[] = [],
 ): RecentEventMonitorPresentationItem[] => {
   const conversationDescriptors = flattenConversation(conversation);
   const compactionDescriptors: CompactionDescriptor[] = compactions
@@ -204,5 +206,10 @@ export const buildRecentEventMonitorPresentation = (
       showsUsage: true,
     });
   }
-  return markUsageRows(items);
+  const shown = markUsageRows(items);
+  pending.forEach((message, index) => shown.push({
+    kind: 'message', key: keyOf(userMessageIdentity(message), `pending-${index}`), message,
+    messageIndex: conversation.messages.length + index, showsUsage: false,
+  }));
+  return shown;
 };

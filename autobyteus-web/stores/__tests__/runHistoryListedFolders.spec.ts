@@ -38,7 +38,7 @@ const agentGroup = (root: string, runId: string): RunHistoryWorkspaceGroup => ({
 
 const context = (runId: string, root: string, status: AgentStatus) => [runId, {
   config: { agentDefinitionId: 'writer', agentDefinitionName: 'Writer', workspaceId: null, workspaceMetadata: { workspaceRootPath: root } },
-  state: { runId, currentStatus: status, conversation: { id: runId, messages: [], createdAt: timestamp, updatedAt: timestamp } },
+  state: { runId, currentStatus: status, conversation: { id: runId, messages: [], createdAt: timestamp, updatedAt: timestamp }, pendingMessages: [] },
 }] as const;
 
 const teamContext = (root: string) => {

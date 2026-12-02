@@ -19,7 +19,7 @@ const mocks = vi.hoisted(() => ({
 }))
 // A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
 const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('vue-router', async (original) => ({ ...await original<typeof import('vue-router')>(), useRoute: () => reactive(mocks.route), useRouter: () => ({ replace: mocks.routeReplace, push: mocks.navigation }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }) }),
@@ -178,8 +178,9 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
       expect(context.requirement).toBe('')
       expect(context.contextFilePaths).toEqual([])
       expect(context.submissionPending).toBe(true)
-      expect(context.conversation.messages).toHaveLength(1)
-      expect(context.conversation.messages[0]).toMatchObject({ messageId: socket.sent[0].payload.message_id,
+      // The own send waits in the pending tray until its row comes (autobyteus-688 C-3).
+      expect(context.state.pendingMessages).toHaveLength(1)
+      expect(context.state.pendingMessages[0]).toMatchObject({ messageId: socket.sent[0].payload.message_id,
         dedupeKey: socket.sent[0].payload.dedupe_key, contextFilePaths: [attachment()] })
       expect(mocks.navigation).not.toHaveBeenCalled()
       expect(mocks.historyRefresh).not.toHaveBeenCalled()
@@ -339,9 +340,9 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
     expect(replacement.getAgentContext('agent-director')!.contextFilePaths).toEqual([attachment('next')])
     expect(replacement.getAgentContext('agent-director')!.submissionPending).toBe(false)
     expect(replacement.getAgentContext('agent-director')!.messageNotDelivered).toBe('unknown')
-    // The conversation is the agent's own stream's (autobyteus-688 C-6, F-API-8): the Org's rebuild keeps it, with the
-    // undecided send's row, until that stream's next snapshot decides it.
-    expect(replacement.getAgentContext('agent-director')!.conversation.messages).toEqual([expect.objectContaining({ type: 'user' })])
+    // The conversation is the agent's own stream's (autobyteus-688 C-6, F-API-8): the Org's rebuild keeps it, and the
+    // undecided send in its pending tray (C-3), until that stream's next snapshot decides it.
+    expect(replacement.getAgentContext('agent-director')!.state.pendingMessages).toEqual([expect.objectContaining({ type: 'user' })])
     expect(socket.sent).toEqual([])
     expect(mocks.historyRefresh).toHaveBeenCalledOnce() // Accepted recovery snapshot, not an input-frame refresh.
   })

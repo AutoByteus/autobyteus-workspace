@@ -68,6 +68,9 @@ class HistoryBuilder {
 
   private inputRevision = 0;
 
+  /** The next input, queued while a turn's output streams (CR-688-05): its entry stays in the run's input state. */
+  private queuedNext: Readonly<{ text: string; entry: Record<string, unknown> }> | null = null;
+
   /** The run's runtime switch: the marker the next agent reads first (the founder's hand-over shape). */
   runtimeSwitch(markerText: string): this {
     const key = `${this.runId}:switch:${this.turns}`;
@@ -94,8 +97,11 @@ class HistoryBuilder {
     sender?: Readonly<{ runId: string; name: string }>;
     /** A platform notice the input carries (`combinePreface`), published as the run's notice once forwarded. */
     preface?: Readonly<{ senderId: string; content: string }>;
-    parts: readonly (Readonly<{ tool: string; command: string; result: string }> | Readonly<{ text: string }>)[];
+    /** `queue`: the person sends the next input here, while this turn runs; it waits in the input state for its turn. */
+    parts: readonly (Readonly<{ tool: string; command: string; result: string }> | Readonly<{ text: string }> | Readonly<{ queue: string }>)[];
   }>): this {
+    const queued = this.queuedNext?.text === input.text ? this.queuedNext : null;
+    this.queuedNext = null;
     const turnId = `turn-${++this.turns}`;
     this.tick(60_000);
     this.turnBoundaries.push(this.steps.length);
@@ -108,9 +114,10 @@ class HistoryBuilder {
     const message = delivery
       ? buildDirectAgentRunInputMessage(delivery)
       : new AgentInputUserMessage(input.text, SenderType.USER, null, { message_id: messageId, dedupe_key: `input:${messageId}` });
-    const acceptedAt = this.tick();
     // Queued (the pending tray), then forwarded into its turn: its row is the run's row event right after the turn's start.
-    this.steps.push({ kind: 'event', at: acceptedAt, event: { eventType: AgentRunEventType.AGENT_INPUT_STATE, runId: this.runId,
+    // An input queued during the turn before was admitted then, and is in the input state already.
+    const acceptedAt = queued ? Date.parse(String(queued.entry.accepted_at)) : this.tick();
+    if (!queued) this.steps.push({ kind: 'event', at: acceptedAt, event: { eventType: AgentRunEventType.AGENT_INPUT_STATE, runId: this.runId,
       statusHint: null, occurredAt: acceptedAt, payload: { run_instance_id: `${this.runId}-instance`, revision: ++this.inputRevision,
         entries: [this.entry(sequence, message, null, 'queued', acceptedAt)], recoverableBlock: null } } });
     this.steps.push({ kind: 'input', at: this.tick(), turnId, message, text: input.text, sequence });
@@ -119,8 +126,17 @@ class HistoryBuilder {
     // The run's row step (autobyteus-688 C-3): the input's row, then the notice it carried, before the turn's output.
     const preface = input.preface ? { id: `notice-${messageId}`, text: input.preface.content, presentation: input.preface } : null;
     for (const row of inputRowEvents(this.runId, { message, turnId, preface })) this.event(row.eventType, row.payload);
-    this.inputState([this.entry(sequence, message, turnId, 'forwarded', acceptedAt)]);
+    const forwarded = this.entry(sequence, message, turnId, 'forwarded', acceptedAt);
+    this.inputState([forwarded]);
     input.parts.forEach((part, index) => {
+      if ('queue' in part) {
+        const id = `message-${this.inputs + 1}`;
+        const entry = { sequence: this.inputs + 1, message_id: id, dedupe_key: `input:${id}`, turn_id: null, state: 'queued',
+          content: part.queue, sender_type: 'user', file_attachments: [], accepted_at: new Date(this.tick()).toISOString() };
+        this.queuedNext = { text: part.queue, entry };
+        this.inputState([forwarded, entry]);
+        return;
+      }
       if ('tool' in part) {
         const invocationId = `${turnId}-call-${index + 1}`;
         this.event(AgentRunEventType.TOOL_EXECUTION_STARTED, { turnId, turn_id: turnId, invocation_id: invocationId,
@@ -137,7 +153,7 @@ class HistoryBuilder {
       this.event(AgentRunEventType.SEGMENT_END, { id, turn_id: turnId });
     });
     this.event(AgentRunEventType.TURN_COMPLETED, { turnId, turn_id: turnId });
-    this.inputState([]);
+    this.inputState(this.queuedNext ? [this.queuedNext.entry] : []);
     this.status('idle');
     return this;
   }
@@ -226,4 +242,20 @@ export const hMixed = (): SyntheticHistory => {
   return b.build('H-mixed', { boundary: b.turnBoundaries[3]!, midTurn: b.midTurns[2]! });
 };
 
-export const HISTORIES = { hLong, hHandover, hToolHeavy, hMixed } as const;
+/**
+ * H-queued (CR-688-05): the person sends the next input while a turn's output streams. It waits in the pending tray
+ * until its own turn; the running turn's output stays one block, and its row comes with its turn.
+ */
+export const hQueued = (): SyntheticHistory => {
+  const b = new HistoryBuilder('run-queued');
+  ordinaryTurn(b, 1);
+  b.turn({ text: 'Draft the summary.', parts: [
+    { text: 'Summary, part one.' }, call(2, 1), { queue: 'Also list the open risks.' }, { text: 'Summary, part two.' }, call(2, 2),
+    { text: 'The summary is drafted.' },
+  ] });
+  b.turn({ text: 'Also list the open risks.', parts: [{ text: 'The open risks are listed.' }] });
+  // Opened while the queued input waits: mid-turn (after it was queued), and at its own turn's start.
+  return b.build('H-queued', { boundary: b.turnBoundaries[2]!, midTurn: b.midTurns[1]! });
+};
+
+export const HISTORIES = { hLong, hHandover, hToolHeavy, hMixed, hQueued } as const;

@@ -1,5 +1,5 @@
 import type { CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
-import type { Conversation, Message, AIMessage } from '~/types/conversation';
+import type { Conversation, Message, AIMessage, UserMessage } from '~/types/conversation';
 import { generateBaseInvocationId } from '~/utils/toolUtils';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 
@@ -48,6 +48,12 @@ export class AgentRunState {
   public agent_tool_invocation_counts = new Map<string, number>();
   public recoverableBlock: CompactionRecoveryBlockDto | null = null;
   public inputProjection: { runInstanceId: string; revision: number } | null = null;
+  /**
+   * The pending tray (autobyteus-688 C-3): the input not yet in a turn, shown after the rows and never among them. It
+   * holds the run's queued, held and forwarded input from its input state, and this page's own sends until the input
+   * state or their row shows them. An input's `USER_MESSAGE` row takes its entry out.
+   */
+  public pendingMessages: UserMessage[] = [];
   public compactionStatus: AgentCompactionStatus | null = null;
   public eventMonitorPresentationRevision = 0;
   /**

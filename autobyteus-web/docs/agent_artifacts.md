@@ -169,10 +169,10 @@ flowchart LR
   G --> H[Desktop ArtifactsTab: Agent Artifacts]
   G --> U[Phone MobileArtifacts: the open agent's Agent Artifacts]
 
-  I[Accepted team-route INTER_AGENT_MESSAGE] --> J[TeamCommunicationMessageProcessor]
-  J --> K[TEAM_COMMUNICATION_MESSAGE]
-  K --> L[RootCommunicationEngine: Team root port]
+  I[send_message_to between a Team's runs] --> L[RootCommunicationEngine: Team root port]
   L --> N[agent_teams/<teamRunId>/team_communication_messages_*.jsonl]
+  L --> J[RunMessagesFeed, at the message's commit]
+  J --> K[TEAM_COMMUNICATION_MESSAGE]
   K --> M[team websocket]
   M --> P[CollaborationParticipantMessages]
   N --> O[GraphQL: collaborationParticipantMessages, per participant when the Team tab is shown]

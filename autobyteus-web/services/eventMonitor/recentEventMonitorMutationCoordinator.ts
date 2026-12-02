@@ -25,7 +25,7 @@ const capturePresentationWitness = (
     context.state.runId ?? conversation.id,
   );
   return buildRecentEventMonitorPresentationWitness(
-    buildRecentEventMonitorPresentation(conversation, compactions),
+    buildRecentEventMonitorPresentation(conversation, compactions, context.state.pendingMessages),
   );
 };
 

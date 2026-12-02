@@ -19,7 +19,7 @@ import { rebuildOfView, useCollaborationParticipantMessagesStore } from '~/servi
 import { AgentOrgStreamingService } from '~/services/agentOrgExecution/agentOrgStreamingService'
 import { orgInterruptOutcome } from '~/services/runInterrupt/orgInterruptOutcome'
 import { acceptLocalSubmission, beginLocalUserSubmission, failLocalSubmission, finalizeLocalSubmissionAttachments, type LocalUserSubmissionHandle } from '~/services/runSubmission/localUserSubmission'
-import { upsertUserMessageByIdentity } from '~/services/agentStreaming/handlers/userMessageProjection'
+import { showOwnSend } from '~/services/agentStreaming/pendingTray'
 import { readAgentOrgRunInspection } from '~/services/agentOrgExecution/agentOrgRunInspection'
 import { useRunHistoryStore } from '~/stores/runHistoryStore'
 import { useContextFileUploadStore } from '~/stores/contextFileUploadStore'
@@ -75,10 +75,8 @@ export const useAgentOrgContextsStore = defineStore('agentOrgContexts', () => {
       const old = previous?.index.addressOf(entry.agentRunId)
       if (old && old !== entry.memberAddress) throw new Error('AgentOrg candidate retained address mismatch.')
       const submission = submissions.get(keyFor(id, entry.agentRunId))
-      if (submission && !entry.context.conversation.messages.some((message) => message.type === 'user'
-        && (message.messageId === submission.message.messageId || message.dedupeKey === submission.message.dedupeKey))) {
-        upsertUserMessageByIdentity({ context: entry.context, userMessage: submission.message })
-      }
+      // A send in flight stays shown on the rebuilt view: in its tray, unless its row or entry is there (C-3).
+      if (submission) showOwnSend(entry.context.state, submission.message)
     }
     // Every publication is a rebuilt view: its shown member opens on it from its own stream (autobyteus-688 C-6), and
     // the Team tab's lists load again when a message could have been missed (autobyteus-358).

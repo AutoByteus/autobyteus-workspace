@@ -1,5 +1,83 @@
 # Implementation Handoff — autobyteus-688
 
+## Local Fixes for CRR-011 (IR-011)
+
+Code review CRR-011 (complete review after the merge, commit `d9d81fc629`) found five implementation Local Fixes. All five are done. Evidence: IMP-26, [evidence/IMP-26-crr-011-local-fixes.log](evidence/IMP-26-crr-011-local-fixes.log). Merge hold: DEC-019.
+
+**CR-688-05: the pending tray (the design's ownership map, C-3's readers, the walk "Pending input").**
+- Pending input is no longer a row of the conversation. It is `AgentRunState.pendingMessages`, owned by `services/agentStreaming/pendingTray.ts`. Every feed shows it after the rows, through `buildRecentEventMonitorPresentation(conversation, compactions, pending)`, never among them.
+  - The tray holds the run's input state: queued, held and forwarded entries, each with its label.
+  - It also holds this page's own sends the node has not shown yet.
+- **The row.** An input's `USER_MESSAGE` row (`handleUserMessageRow`) takes its entry out of the tray and keeps what only the page knew (mentions). The row goes where the fold reaches it, at its turn's start. So the running turn's next segment joins its own block, and a queued message never splits it.
+- **The input state.** `handleAgentInputState` → `applyInputStateToTray` replaces the input state's entries, in the input state's order. An own send it shows merges into its entry (`mergeEntry`, the old merge rules). Own sends it does not show yet stay, after it. An input whose row is shown is not in the tray.
+- **Snapshots.**
+  - The tray is not the conversation's, so a snapshot keeps it, and the fold's rows take their entries out.
+  - With an input state, the snapshot replaces the entries.
+  - Either way, an own send the node has not shown leaves the tray. This is the old fold's behavior (it rebuilt the rows and carried only the input state's entries). A send lost with its connection is decided from what the node shows (540 D-3).
+  - The first web run found the difference: when this rule applied only to snapshots with an input state, an "unknown" send read as delivered.
+- **Removed:** `liesBeforeShownWindow`, `earliestRowTime`, `overlayPendingUserMessages`, `upsertPendingUserMessage`, and the pending flag cleanup on rows.
+  - 681 S-6 (a running turn's input never after its output) holds without placing by time. Both windows keep the newest turn whole (web `trimToHistoryWindow`, server `history-window.ts`), and the input's row carries its turn id, so the running turn's input row is always shown.
+  - Its spec (`forwardedInputPlacement.spec.ts`), which asserted the placement by time, is replaced by `pendingTray.spec.ts`.
+- **The tray's readers:**
+  - `AgentConversationFeed` (prop `pendingMessages`, from `AgentEventMonitor`'s context: desktop, Team, Org, phone);
+  - the own-send follow (rows, then tray);
+  - the presentation witness;
+  - the held-send decision (`isInputShown`);
+  - the Org rebuild (`showOwnSend`);
+  - the run titles (`resolveRunTitleSummary`, `localRunSummary`, `summarizeTeamDraft`: the rows' first message, else the tray's);
+  - the terminal cleanups (`clearInputStateEntries`: the input state's entries leave, own sends stay).
+- **Own sends** (`localUserSubmission.ts`):
+  - shown in the tray (`showOwnSend`);
+  - a not-sent send leaves it (`withdrawOwnSend`);
+  - a retargeted send moves to the new context's tray;
+  - a failed send that no turn takes becomes a row, with its error after it, as before.
+- **The A-1 case:** H-queued, a new history in the harness. The next input is queued while turn 2's output streams, and the rows of every way of opening equal the stopped run's.
+  - With the production fix stashed, it fails in E1, E3, E4 and E5 opened mid-turn. The received order is the reviewer's: the queued input lands inside turn 2's output.
+  - With the fix, it passes 52/52.
+- **Rendered:** MSP-685-3 shows the held turn's running tool card, then both queued messages after it, with their writers and "Queued" ([evidence/IMP-26-MSP-685-3-queued.png](evidence/IMP-26-MSP-685-3-queued.png)). MSP-85..88 (own sends lost and returned) and MSP-688-1/2 pass.
+- **Specs:** the specs that asserted a pending input or an own send as a row now read the tray. These are `localUserSubmission`, `agentInputStateHandler`, `acceptedInputIdentity` (rewritten: an entry is the tray's, never merged onto a row) and `messageSenderMarks`, plus:
+  - `AgentEventMonitor.messageSender`, `serverRowTimes`, `UserMessageFirstSubmission`, `recentEventMonitorWindow.clockOrder`, `agentStreamSendDelivery`;
+  - the run, Team and Org store specs.
+
+  About a dozen fake run states gained `pendingMessages: []`.
+- **Documented** in `agent_execution_architecture.md`, after the send-delivery paragraph.
+
+**CR-688-06:** `shownMemberOf` and `shownTeamMemberOf` are removed.
+- `memberAgentStreams.spec` now observes the streams: which socket is open, and that a same-member show opens no new stream.
+- The 13 spec mocks that listed `shownMemberOf` no longer do.
+- The sibling-sidebar fixture page dropped its `shown` field, which its probe never read.
+- The large-hub probe's `copyLoaded` reads the workspace's shown member (`activeWorkspaceTarget.agentRunId`) and the member stream's snapshot frame.
+
+**CR-688-07:** the mocks of the removed `teamMemberProjectionHydrationService` and their state are removed from `ActivityFeed.spec` and `AgentTeamEventMonitor.spec`.
+
+**CR-688-08:** four doc passages are corrected:
+- the agent run's attempt opens the socket, and its snapshot is the catch-up;
+- a stopped call reads "Stopped" from its history frame's `TOOL_EXECUTION_INTERRUPTED`, and a member's view is folded from its own stream;
+- `agent_artifacts.md`'s flow and the server's `artifact_file_serving_design.md`: the root's communication engine saves the message, and `RunMessagesFeed` publishes `TEAM_COMMUNICATION_MESSAGE` at its commit. No run event carries the delivery.
+
+**CR-688-09:** browser focus on an `open_tab` success follows the shown agent only (DEC-009, as written).
+- `applyLiveAgentFrame` focuses only when the frame's context is the workspace's active agent context, comparing raw objects.
+- `AgentStreamingService.spec` covers both cases: the shown run focuses; a run working unseen does not. The unseen case fails with the fix stashed.
+
+**Checks (IMP-26):**
+- harness: 52/52 (the H-queued cases fail without the fix)
+- web typecheck: PASS (85 in 35, at the baseline)
+- the web areas this round reaches: 493 files, 4256 tests passed
+- `build:mobile-web` and the probe cases above: Pass
+- Reused: the server. No server source changed this round (two docs only).
+
+**For API/E2E, what this round touches:**
+- every view of a run with a queued, held or forwarded input, or an own send in flight: desktop, Team, Org and phone;
+- the probes on own sends (MSP-85..88) and queued messages (MSP-685-3);
+- the large-hub probe (`copyLoaded` rewritten);
+- run titles of a new run before its first row.
+
+**Known behavior change:** an input-state entry that leaves the input state without a row (a queued input cancelled by a Stop or failed by its runtime) now leaves the view. Before, it stayed as a plain row. The reload never showed it, so the live view now equals the reload.
+
+**Probe note:** MSP-685-3 failed with "Timed out waiting for the peer Team row" when run after MSP-85..88, and passes in its own group (MSP-124, MSP-685-2, MSP-685-3). The case reads the phone's run list as the cases before it left it (as 685's 661 FU-15 found). This round changes no run list row or key.
+
+Classification: still `Large` / `High`, so the route is code review (a targeted recheck).
+
 ## Merge of origin/personal 9a77fba5bc (IR-010), the delivery engineer's Local Fix
 
 `origin/personal` `9a77fba5bc` (merge base `fd23fe4326`) is merged into `codex/conversation-order-688`. Validated before it: `0a8228a463`. Not pushed, not merged into personal (DEC-019), not released.

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), activity: vi.
 // Member artifacts are not under test here: answered empty without reaching the scenario's query mock.
 // A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
 const memberStreams = vi.hoisted(() => ({ show: vi.fn((_subject: unknown, _context: unknown, options?: { commit?: () => void }) => { options?.commit?.(); return Promise.resolve() }), release: vi.fn() }))
-vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release, shownMemberOf: () => null }))
+vi.mock('~/services/agentStreaming/memberAgentStreams', () => ({ MemberOpenSupersededError: class extends Error {}, showMemberStream: memberStreams.show, releaseMemberStream: memberStreams.release }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => ({ query: (options: any) => options.query?.definitions?.[0]?.name?.value === 'GetAgentOrgMemberFileChanges' ? Promise.resolve({ data: { getAgentOrgMemberFileChanges: [] } }) : mocks.query(options), mutate: mocks.mutate }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ waitForBoundBackendReady: async () => true, getBoundEndpoints: () => ({ orgWs: 'ws://example.test/org' }) }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
@@ -270,7 +270,8 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
     command_type: 'SEND_MESSAGE', target_agent_run_id: retained.state.runId, state: 'accepted', code: null, message: null } })
   expect(await outcome).toBeUndefined()
   expect(store.activeTargetFor('org-run')!.access).toBe('continuable')
-  const users = retained.conversation.messages.filter(m => m.type === 'user')
+  // Its rows, then its pending tray (autobyteus-688 C-3).
+  const users = [...retained.conversation.messages, ...retained.state.pendingMessages].filter(m => m.type === 'user')
   expect(users).toHaveLength(1)
   expect(users[0]!.contextFilePaths).toEqual(finalFiles)
   expect(retained.requirement).toBe('newer draft')

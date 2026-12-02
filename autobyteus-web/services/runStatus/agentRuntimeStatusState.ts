@@ -4,6 +4,7 @@ import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentStatusPayload } from '~/services/agentStreaming/protocol/messageTypes';
 import { normalizeAgentRuntimeStatus } from '~/services/runHydration/runtimeStatusNormalization';
 import { useAgentBackgroundTaskStore } from '~/stores/agentBackgroundTaskStore';
+import { clearInputStateEntries } from '~/services/agentStreaming/pendingTray';
 
 type RuntimeStatusTarget = AgentContext | AgentRunState;
 
@@ -83,7 +84,7 @@ export const applyOfflineOrTerminalCleanup = (
   resolveState(target).backgroundTasksRunning = 0;
   resolveState(target).recoverableBlock = null;
   resolveState(target).inputProjection = null;
-  for (const message of resolveState(target).conversation.messages) if (message.type === "user") delete message.pendingInput;
+  clearInputStateEntries(resolveState(target));
   if (isAgentContext(target)) {
     target.submissionPending = false;
   }

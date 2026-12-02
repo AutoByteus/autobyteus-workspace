@@ -142,6 +142,3 @@ export const releaseAllMemberStreams = (): void => {
 
 /** The page is paired again: member streams may open. */
 export const resumeMemberStreams = (): void => { sessionEnded = false; };
-
-/** The member `root`'s view shows from its own stream now, if any. */
-export const shownMemberOf = (root: MemberStreamRoot): string | null => shown.get(keyOf(root))?.agentRunId ?? null;

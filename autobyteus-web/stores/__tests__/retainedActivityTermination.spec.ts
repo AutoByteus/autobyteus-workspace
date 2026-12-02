@@ -164,7 +164,9 @@ it('BEH-003: a later Send goes over the kept stream; the Team starts on it and c
   expect(useAgentActivityStore().getActivities('lead')).toHaveLength(2)
   expect(useAgentActivityStore().getToolActivities('lead').map(a => a.invocationId)).toEqual(['lead-invocation'])
   expect(wrapper!.text()).toContain('2 Events'); expect(wrapper!.text()).toContain('delivered-lead')
-  const messages = adopted.view.getAgentContext('lead')!.conversation.messages
+  // Its rows, then its pending tray (autobyteus-688 C-3).
+  const lead = adopted.view.getAgentContext('lead')!
+  const messages = [...lead.conversation.messages, ...lead.state.pendingMessages]
   expect(messages.filter(m => m.text === 'deliberate next work')).toHaveLength(1)
   // No rehydration: the retained conversation is the same one, with the new input once.
   expect(adopted.view.getAgentContext('lead')!.conversation).toBe(conversation)

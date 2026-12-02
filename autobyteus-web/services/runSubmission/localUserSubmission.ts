@@ -7,7 +7,8 @@ import {
   commitRecentEventMonitorEffect,
 } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
-import { resolveFirstUserMessageSummary } from '~/utils/runTreeSummary';
+import { resolveRunTitleSummary } from '~/utils/runTreeSummary';
+import { showOwnSend, withdrawOwnSend } from '~/services/agentStreaming/pendingTray';
 import { CollaboratorAddRejection } from '~/services/collaborators/collaboratorAddFailures';
 import { MessageNotDeliveredError, type MessageNotDeliveredCertainty } from './messageNotDelivered';
 import { applyOfflineOrTerminalCleanup } from '~/services/runStatus/agentRuntimeStatusState';
@@ -72,7 +73,7 @@ const applyLocalSubmissionNavigation = (
 ): void => {
   if (!target) return;
   const currentStatus = context.state.currentStatus;
-  const summary = resolveFirstUserMessageSummary(context.state.conversation) ?? undefined;
+  const summary = resolveRunTitleSummary(context.state) ?? undefined;
   useRunHistoryStore().applyRunNavigationEffect(
     { ...target, currentStatus, summary },
     { kind: 'PRESENTATION' },
@@ -116,19 +117,15 @@ export const beginLocalUserSubmission = (
   return handle;
 };
 
-/** Shows the submitted message and clears the composer (immediately, or on acceptance when held). */
+/**
+ * Shows the submitted message in the pending tray, after the rows (autobyteus-688 C-3), and clears the composer
+ * (immediately, or on acceptance when held). Its row comes with its turn.
+ */
 const showSubmittedMessage = (handle: LocalUserSubmissionHandle): void => {
   const { context } = handle;
-  const messages = context.state.conversation.messages;
-  // The accepted echo of a held send may already be in the conversation (same identity).
-  const echoed = handle.message.messageId
-    ? messages.find((message) => message.type === 'user' && message.messageId === handle.message.messageId)
-    : undefined;
-  if (echoed && echoed.type === 'user') {
-    if (handle.message.mentionNames) echoed.mentionNames = handle.message.mentionNames;
-  } else {
-    messages.push(handle.message);
-  }
+  // The accepted echo of a held send may already be shown (same identity): it takes the send's mentions.
+  const shown = showOwnSend(context.state, handle.message);
+  if (shown !== handle.message && handle.message.mentionNames) shown.mentionNames = handle.message.mentionNames;
   commitRecentEventMonitorEffect(context, 'STRUCTURAL');
   refreshConversationUpdatedAt(context.state.conversation);
   context.requirement = '';
@@ -161,10 +158,7 @@ export const retargetLocalUserSubmissionContext = (handle: LocalUserSubmissionHa
   if (handle.context === context) return;
   handle.context = context;
   if (handle.held) return;
-  const messages = context.state.conversation.messages;
-  const id = handle.message.messageId;
-  if (id && messages.some((message) => message.type === 'user' && message.messageId === id)) return;
-  messages.push(handle.message);
+  if (showOwnSend(context.state, handle.message) !== handle.message) return;
   commitRecentEventMonitorEffect(context, 'STRUCTURAL');
   refreshConversationUpdatedAt(context.state.conversation);
 };
@@ -187,7 +181,7 @@ export const showMessageNotDelivered = (context: AgentContext, certainty: Messag
 };
 
 /**
- * A message that did not reach the node, or may not have: the shown message is removed when the node does not have it
+ * A message that did not reach the node, or may not have: the shown message leaves the tray when the node does not have it
  * (`not_sent`; for `unknown` the next snapshot shows the truth), the draft comes back when the message box is empty
  * (a draft typed meanwhile is kept), the notice shows, and the run's status is left alone.
  */
@@ -195,13 +189,8 @@ const returnDraft = (handle: LocalUserSubmissionHandle, error: MessageNotDeliver
   const { context, message, draft } = handle;
   console.warn(`Message not delivered (${error.certainty}): ${error.message}`);
   context.submissionPending = false;
-  if (!handle.held && error.certainty === 'not_sent') {
-    const at = context.state.conversation.messages.indexOf(message);
-    if (at >= 0) {
-      context.state.conversation.messages.splice(at, 1);
-      commitRecentEventMonitorEffect(context, 'STRUCTURAL');
-      refreshConversationUpdatedAt(context.state.conversation);
-    }
+  if (!handle.held && error.certainty === 'not_sent' && withdrawOwnSend(context.state, message)) {
+    commitRecentEventMonitorEffect(context, 'STRUCTURAL');
   }
   // A held send never cleared the box; any other: only an empty box takes the draft back.
   if (!handle.held && !context.requirement.trim() && !context.contextFilePaths.length && !context.requestedSkillNames.length) {
@@ -238,7 +227,10 @@ export const failLocalSubmission = (
   acceptLocalSubmission(handle);
   const message = toErrorMessage(error);
   handle.context.submissionPending = false;
-  handle.context.state.conversation.messages.push({
+  // No turn takes it: the message becomes a row of the conversation, with its error after it.
+  const { state } = handle.context;
+  if (withdrawOwnSend(state, handle.message)) state.conversation.messages.push(handle.message);
+  state.conversation.messages.push({
     type: 'ai',
     text: 'Error Occurred',
     // A failure the node never saw: it has no recorded time (autobyteus-628 D-3).

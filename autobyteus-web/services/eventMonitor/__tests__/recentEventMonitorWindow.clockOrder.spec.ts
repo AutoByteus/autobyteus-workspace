@@ -8,6 +8,7 @@ import { setActivePinia, createPinia } from 'pinia';
 import { handleSystemTaskNotification } from '~/services/agentStreaming/handlers/systemTaskNotificationHandler';
 import { handleUserMessageRow } from '~/services/agentStreaming/handlers/userMessageProjection';
 import { buildRecentEventMonitorPresentation } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { showOwnSend } from '~/services/agentStreaming/pendingTray';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import type { Conversation } from '~/types/conversation';
@@ -28,13 +29,15 @@ const rows = (conversation: Conversation, compactions: CompactionActivity[] = []
  * receives the node's echo (another window, or a Team member's conversation it watches).
  */
 const liveTurn = (viewerOffsetMs: number, sender: boolean) => {
-  const context = { state: { runId: 'r' }, conversation: { messages: [
+  const state = { runId: 'r', pendingMessages: [], conversation: { messages: [
     { type: 'ai', text: 'please confirm', timestamp: new Date('2026-11-23T16:54:00Z'), isComplete: true,
       segments: [{ type: 'text', content: 'please confirm: go back to ACP?' }] },
-  ], updatedAt: '' } } as unknown as AgentContext;
+  ], updatedAt: '' } };
+  const context = { state, get conversation() { return state.conversation; } } as unknown as AgentContext;
   vi.setSystemTime(new Date(nodeMs + viewerOffsetMs));
   if (sender) {
-    context.conversation.messages.push({ type: 'user', text: 'You mean …?', timestamp: new Date(), messageId: 'client_b', contextFilePaths: [] } as never);
+    // The own send waits in the pending tray until its row comes (autobyteus-688 C-3).
+    showOwnSend(context.state, { type: 'user', text: 'You mean …?', timestamp: null, messageId: 'client_b', contextFilePaths: [] });
   }
   // The node's user row (`USER_MESSAGE`, autobyteus-688 C-3), on the run's own stream: a member's too (C-6).
   handleUserMessageRow({ turn_id: 't1', message_id: 'client_b', dedupe_key: 'member_input:x', content: 'You mean …?', context_file_paths: [],

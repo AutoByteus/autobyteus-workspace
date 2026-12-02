@@ -96,7 +96,7 @@ describe.each(Object.values(HISTORIES).map((build) => [build().name, build] as c
     const scrolled = opened.scrolled.rows;
     // A history longer than its window is read in pages; one that fits has none.
     expect(opened.pageCount > 0).toBe(opened.hadEarlier);
-    expect(opened.hadEarlier).toBe(name !== 'H-mixed');
+    expect(opened.hadEarlier).toBe(name !== 'H-mixed' && name !== 'H-queued');
     expect(show(scrolled.slice(scrolled.length - opened.view.rows.length))).toEqual(show(opened.view.rows));
     // And it holds the whole history: every input, tool call and notice of the history, once each, in its order.
     expect(scrolled.filter((row) => row[0] === 'user' || row[0] === 'inter_agent').map((row) => row[2]))

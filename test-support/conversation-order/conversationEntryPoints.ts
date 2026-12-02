@@ -23,7 +23,7 @@ import { applyEarlierHistoryPage } from '~/services/agentStreaming/earlierHistor
 import { firstShownTurnId } from '~/services/agentStreaming/historyWindow';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import type { ServerMessage } from '~/services/agentStreaming/protocol';
-import type { Conversation } from '~/types/conversation';
+import type { Conversation, UserMessage } from '~/types/conversation';
 import type { AIResponseSegment } from '~/types/segments';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import type { HistoryStep, SyntheticHistory } from './syntheticRunHistory';
@@ -66,10 +66,14 @@ const segmentRow = (segment: AIResponseSegment, turn: string | null): Row | null
   }
 };
 
-/** The rows of the conversation feed (`AgentConversationFeed`: the conversation and the run's compaction rows). */
-export const feedRows = (conversation: Conversation, compactions: readonly CompactionActivity[]): Row[] => {
+/**
+ * The rows of the conversation feed (`AgentConversationFeed`: the conversation and the run's compaction rows, then its
+ * pending tray, autobyteus-688 C-3).
+ */
+export const feedRows = (conversation: Conversation, compactions: readonly CompactionActivity[],
+  pending: readonly UserMessage[] = []): Row[] => {
   const rows: Row[] = [];
-  for (const item of buildRecentEventMonitorPresentation(conversation, compactions)) {
+  for (const item of buildRecentEventMonitorPresentation(conversation, compactions, pending)) {
     if (item.kind === 'compaction') { rows.push(['compaction', null, item.activity.phase, null, item.activity.turnId ?? null]); continue; }
     if (item.kind === 'notice') { const row = segmentRow(item.segment, null); if (row) rows.push(row); continue; }
     const message = item.message;
@@ -160,7 +164,7 @@ const newContext = (runId: string): AgentContext => new AgentContext({
 export type View = Readonly<{ rows: Row[]; context: AgentContext; windowAtOpen?: HistoryRead }>;
 
 const viewOf = (runId: string, context: AgentContext): View => ({ context,
-  rows: feedRows(context.state.conversation, useAgentActivityStore().getCompactionActivities(runId)) });
+  rows: feedRows(context.state.conversation, useAgentActivityStore().getCompactionActivities(runId), context.state.pendingMessages) });
 
 /**
  * E1 and E3, a page on the run's own stream (`/ws/agent`): it connects at step `openAt` (a snapshot: the stored part, the

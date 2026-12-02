@@ -10,7 +10,6 @@ import {
   releaseMemberStream,
   resumeMemberStreams,
   showMemberStream,
-  shownMemberOf,
   type MemberReadSubject,
 } from '../memberAgentStreams';
 
@@ -64,19 +63,19 @@ describe('a member\'s open (DEC-016)', () => {
     const first = showMemberStream(member('lead'), contextOf('lead'));
     snapshot(socket(0));
     await first;
-    expect(shownMemberOf({ kind: 'agent_team', runId: ROOT_RUN })).toBe('lead');
+    expect(socket(0).state).toBe('connected');
 
     const commit = vi.fn();
     const second = showMemberStream(member('worker'), contextOf('worker'), { commit });
     await flush();
     // Until its first snapshot, the shown member and its stream stay.
     expect(commit).not.toHaveBeenCalled();
-    expect(shownMemberOf({ kind: 'agent_team', runId: ROOT_RUN })).toBe('lead');
-    expect(socket(0).state).not.toBe('disconnected');
+    expect(socket(0).state).toBe('connected');
     snapshot(socket(1));
     await second;
     expect(commit).toHaveBeenCalledTimes(1);
-    expect(shownMemberOf({ kind: 'agent_team', runId: ROOT_RUN })).toBe('worker');
+    // The new member's stream replaced the shown one's.
+    expect(socket(1).state).toBe('connected');
     expect(socket(0).state).toBe('disconnected');
   });
 
@@ -92,8 +91,8 @@ describe('a member\'s open (DEC-016)', () => {
     socket(1).lose(false);
     await expect(refused).rejects.toBeInstanceOf(MemberOpenFailedError);
     expect(commit).not.toHaveBeenCalled();
-    expect(shownMemberOf({ kind: 'agent_team', runId: ROOT_RUN })).toBe('lead');
-    expect(socket(0).state).not.toBe('disconnected');
+    expect(socket(1).state).toBe('disconnected');
+    expect(socket(0).state).toBe('connected');
   });
 
   it('a stream lost before its first snapshot fails the open; a snapshot that cannot be applied fails it too', async () => {
@@ -108,7 +107,7 @@ describe('a member\'s open (DEC-016)', () => {
     socket(1).message('AGENT_STREAM_SNAPSHOT', { frames: [{ type: 'SEGMENT_START', payload: {} }], earlier: null, input_state: null,
       base_sequence: 0, live_sequence_id: null });
     await expect(broken).rejects.toBeInstanceOf(MemberOpenFailedError);
-    expect(shownMemberOf({ kind: 'agent_team', runId: ROOT_RUN })).toBeNull();
+    expect(io.sockets.every((ws) => (ws as FakeSocketClient).state === 'disconnected')).toBe(true);
   });
 
   it('another member\'s open supersedes one still waiting; the same member\'s open joins it', async () => {
@@ -128,12 +127,15 @@ describe('a member\'s open (DEC-016)', () => {
   });
 
   it('after its first snapshot a lost connection is the stream\'s own reconnection: the member stays shown', async () => {
-    const open = showMemberStream(member('lead'), contextOf('lead'));
+    const context = contextOf('lead');
+    const open = showMemberStream(member('lead'), context);
     snapshot(socket(0));
     await open;
     socket(0).lose(true);
     await flush();
-    expect(shownMemberOf({ kind: 'agent_team', runId: ROOT_RUN })).toBe('lead');
+    // Still the shown member: showing it again keeps its stream, and opens none.
+    await showMemberStream(member('lead'), context);
+    expect(io.sockets).toHaveLength(1);
   });
 });
 

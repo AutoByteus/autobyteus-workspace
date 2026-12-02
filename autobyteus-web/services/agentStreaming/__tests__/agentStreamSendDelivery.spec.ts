@@ -84,7 +84,9 @@ describe('agent stream send delivery (autobyteus-540)', () => {
     const sent = sentMessages().at(-1)!;
     return { sending, messageId: sent.payload.message_id as string };
   };
-  const userTexts = () => context.state.conversation.messages.filter((m) => m.type === 'user').map((m) => (m as { text: string }).text);
+  // What the view shows of the person's messages: its rows, then its pending tray (autobyteus-688 C-3).
+  const userTexts = () => [...context.state.conversation.messages, ...context.state.pendingMessages]
+    .filter((m) => m.type === 'user').map((m) => (m as { text: string }).text);
 
   describe('ready means bound (D-1, AC-001)', () => {
     it('a send on an open socket waits for CONNECTED, then exactly one SEND_MESSAGE leaves; the message shows at once', async () => {

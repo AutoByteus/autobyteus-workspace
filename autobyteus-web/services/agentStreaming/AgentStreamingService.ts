@@ -25,6 +25,7 @@ import { applyLiveAgentFrame } from './agentStreamMessageProjector';
 import { parseAgentStreamMessage } from './protocol/agentStreamEnvelope';
 import { AgentStreamSequencing } from './agentStreamSequencing';
 import { applyAgentStreamSnapshot } from './agentStreamSnapshotApplication';
+import { isInputShown } from './pendingTray';
 import {
   admitInterruptCommand,
   holdPendingInterrupts,
@@ -322,7 +323,7 @@ export class AgentStreamingService {
         // Sends lost with the previous connection: the node's view is on the context now (autobyteus-540 D-3).
         this.sends.decideHeld({
           inputStateKnown: wire.payload.input_state !== null,
-          has: (messageId) => context.state.conversation.messages.some((entry) => entry.type === 'user' && entry.messageId === messageId),
+          has: (messageId) => isInputShown(context.state, messageId),
         });
         this.notifyConnection({ kind: 'snapshot' });
         return;

@@ -36,6 +36,7 @@ const buildAgentContext = (runId: string, workspaceRootPath: string, status = Ag
     runId,
     currentStatus: status,
     conversation: { id: runId, messages: [], createdAt: timestamp, updatedAt: timestamp },
+    pendingMessages: [],
   },
 });
 

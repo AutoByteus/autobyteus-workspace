@@ -20,6 +20,7 @@ import type {
 } from './teamExecutionViewModels';
 import { rebuildOfView } from '~/services/collaborationMessages/collaborationParticipantMessages';
 import { sameJsonValue } from '~/utils/sameJsonValue';
+import { clearInputStateEntries } from '~/services/agentStreaming/pendingTray';
 
 type MutationResult = Readonly<{ disposition: 'applied' | 'unchanged' }>
   | Readonly<{ disposition: 'rejected'; code: string; message: string }>;
@@ -276,7 +277,7 @@ export const createTeamExecutionViewState = (
         context.state.backgroundTasksRunning = backgroundTasksRunning;
         if (!inputIds.has(context.state.runId)) {
           context.state.inputProjection = null;
-          for (const message of context.conversation.messages) if (message.type === 'user') delete message.pendingInput;
+          clearInputStateEntries(context.state);
         }
       });
       for (const entry of payload.agent_input_states) handleAgentInputState(entry.state, publication.value.contexts.get(entry.agent_run_id)!);

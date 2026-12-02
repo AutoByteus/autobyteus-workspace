@@ -17,7 +17,7 @@ vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ applyR
  */
 const context = () => ({
   state: { runId: 'run', currentStatus: AgentStatus.Idle, recoverableBlock: null, inputProjection: null,
-    conversation: { messages: [], updatedAt: '' }, markEventMonitorPresentationChanged() {} },
+    conversation: { messages: [], updatedAt: '' }, pendingMessages: [], markEventMonitorPresentationChanged() {} },
   contextFilePaths: [], requestedSkillNames: [], submissionPending: false,
   get conversation() { return this.state.conversation; },
 }) as any;
@@ -35,7 +35,8 @@ describe('who wrote a user message, on every path to the window (autobyteus-677)
     expect(parseServerMessage(JSON.stringify({ type: 'AGENT_INPUT_STATE', payload }))).toEqual({ type: 'AGENT_INPUT_STATE', payload });
     const c = context();
     handleAgentInputState(payload, c);
-    expect(c.conversation.messages.map((message: any) => [message.messageId, message.peerOwnerNode ?? null]))
+    // The pending tray (autobyteus-688 C-3).
+    expect(c.state.pendingMessages.map((message: any) => [message.messageId, message.peerOwnerNode ?? null]))
       .toEqual([['m-peer', 'studio'], ['m-own', null]]);
   });
 

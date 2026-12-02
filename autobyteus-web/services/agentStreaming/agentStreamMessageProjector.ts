@@ -40,6 +40,8 @@ import {
 } from './agentStreamMutationEffects';
 import { commitRecentEventMonitorEffect } from '~/services/eventMonitor/recentEventMonitorMutationCoordinator';
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
+import { useActiveContextStore } from '~/stores/activeContextStore';
+import { toRaw } from 'vue';
 
 export type AgentStreamProjectionTarget =
   | { kind: 'standalone'; context: AgentContext; runId: string }
@@ -219,17 +221,21 @@ export const foldAgentFrames = (context: AgentContext, frames: readonly ServerMe
   if (changed) refreshConversationUpdatedAt(context.conversation);
 };
 
+/** DEC-009: browser focus on an `open_tab` success follows the shown agent only; a run working unseen keeps the panel. */
+const isShownAgent = (context: AgentContext): boolean => toRaw(useActiveContextStore().activeAgentContext) === toRaw(context);
+
 /**
  * A live frame (numbered, after the snapshot's base): the fold, then the effects that reach outside the run's view: the
- * browser focus on an `open_tab` success, the conversation view's render bookkeeping, and the run list row's status. The
- * run list's time is the node's (`lastActivityAt` on `/ws/run-status`, autobyteus-688 C-8), never a frame's.
+ * browser focus on the shown agent's `open_tab` success, the conversation view's render bookkeeping, and the run list
+ * row's status. The run list's time is the node's (`lastActivityAt` on `/ws/run-status`, autobyteus-688 C-8), never a
+ * frame's.
  */
 export const applyLiveAgentFrame = (
   message: ServerMessage,
   target: AgentStreamProjectionTarget,
 ): AgentStreamMutationEffects => {
   const effects = foldAgentFrame(message, target.context);
-  if (message.type === 'TOOL_EXECUTION_SUCCEEDED') void handleBrowserToolExecutionSucceeded(message.payload);
+  if (message.type === 'TOOL_EXECUTION_SUCCEEDED' && isShownAgent(target.context)) void handleBrowserToolExecutionSucceeded(message.payload);
   // The conversation's time is its latest row's server time (autobyteus-628 D-3), never the viewer's clock.
   if (effects.conversationChanged) refreshConversationUpdatedAt(target.context.conversation);
   commitRecentEventMonitorEffect(target.context, effects.eventMonitor);

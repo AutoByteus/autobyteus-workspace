@@ -13,6 +13,7 @@ const buildContext = (status: AgentStatus = AgentStatus.Offline) => ({
     runId: 'run-1',
     currentStatus: status,
     conversation: { messages: [], updatedAt: '' },
+    pendingMessages: [],
   },
   submissionPending: false,
   requirement: '',

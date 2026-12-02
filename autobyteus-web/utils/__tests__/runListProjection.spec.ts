@@ -11,7 +11,7 @@ const folder = (workspaceRootPath: string, agents: Array<{ id: string; name: str
 });
 const localContext = (status: AgentStatus, updatedAt: string, rootPath = '/ws/a') => ({
   config: { agentDefinitionId: 'agent-one', agentDefinitionName: 'Agent One', workspaceMetadata: { workspaceRootPath: rootPath } },
-  state: { currentStatus: status, conversation: { messages: [], createdAt: updatedAt, updatedAt } },
+  state: { currentStatus: status, conversation: { messages: [], createdAt: updatedAt, updatedAt }, pendingMessages: [] },
 });
 const team = (teamRunId: string, lastActivityAt: string, isActive = false) => ({
   teamRunId, teamDefinitionId: 'team-def', teamDefinitionName: 'Video Team', workspaceRootPath: '/ws/b', summary: 'Edit',
@@ -85,7 +85,7 @@ describe('buildRunListEntries (the Runs view, workspace-tree-vs-chooser DS-003, 
     const entries = build({
       workspaceGroups: [folder('/ws/a', [{ id: 'agent-one', name: 'Agent One', runs: [storedRun('a', '2026-09-05T00:00:00.000Z')] }])] as never,
       agentContexts: new Map([['run-local', { ...localContext(AgentStatus.Running, '2026-09-04T00:00:00.000Z'),
-        state: { currentStatus: AgentStatus.Running, conversation: { messages: [], createdAt: '2026-09-04T00:00:00.000Z', updatedAt: '2026-09-09T00:00:00.000Z' } } }]]) as never,
+        state: { currentStatus: AgentStatus.Running, conversation: { messages: [], createdAt: '2026-09-04T00:00:00.000Z', updatedAt: '2026-09-09T00:00:00.000Z' }, pendingMessages: [] } }]]) as never,
     });
     expect(entries.map((entry) => [entry.runId, entry.lastActivityAt])).toEqual([['a', '2026-09-05T00:00:00.000Z'], ['run-local', '2026-09-04T00:00:00.000Z']]);
   });

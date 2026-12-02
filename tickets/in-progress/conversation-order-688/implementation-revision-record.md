@@ -10,6 +10,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-011 | Code Reviewer, code-review-report.md CRR-011 (complete review after the merge) | CR-688-05, CR-688-06, CR-688-07, CR-688-08, CR-688-09 | `Local Fix` | CRR-011, DEC-009 | The pending tray after the rows (a queued message never splits a running turn; A-1 H-queued); test-only exports, dead mocks and stale docs removed; browser focus follows the shown agent only |
 | IR-010 | Delivery Engineer, merge brief (`/tmp/del688b/merge-brief.md`), Local Fix | N/A (merge of origin/personal `9a77fba5bc`) | `Local Fix` | CRR-010 (its commit is the merge), DEC-019 | Merged (`f0011483bd`); 15 conflicts resolved, D1 and D2 carried, Part B's deletions taken, graphql regenerated; the four-group plan run (IMP-25); FU-005 urgent (fails on the base) |
 | IR-009 | Code Reviewer, code-review-report.md CRR-007 (failure-origin review of API-REV-004) | F-API-8, F-API-9 | `Local Fix` | CRR-007 | An Org rebuild keeps the agent's stream-owned state; member streams stay closed after a credential refusal and at the session's end |
 | IR-008 | Code Reviewer, code-review-report.md CRR-005 (failure-origin review of API-REV-003, interim) | F-API-6, F-API-7 | `Local Fix` | CRR-005, DEC-016, SR-019 | A member's open succeeds at its first snapshot (DEC-016); a member's file changes are read by its kind |
@@ -18,6 +19,24 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-011 — CRR-011 Local Fixes
+
+- Triggering role and round: Code Reviewer CRR-011 (complete review after the merge; commit `d9d81fc629`).
+- Triggering finding IDs:
+  - CR-688-05: a message queued while a turn runs split that turn live, unlike the reload.
+  - CR-688-06: two exports were read only by tests.
+  - CR-688-07: two specs kept dead mocks.
+  - CR-688-08: four doc passages were stale.
+  - CR-688-09: a background run's `open_tab` moved the browser panel.
+- Classification: `Local Fix`. Prior result: IR-010 (`1cd9e9122d`). Current: this round's commit.
+- Behavior affected:
+  - C-3: the pending tray, after the rows;
+  - A-1 (REQ-A1): live equals reload for a message queued during a running turn;
+  - DEC-009: browser focus.
+- Implementation delta and files: the handoff's "Local Fixes for CRR-011".
+- Local validation: IMP-26. The harness, including H-queued, fails without the fix and passes with it.
+- Remaining limitations: an input-state entry that leaves without a row (a cancelled or failed queued input) now leaves the view, as the reload shows it. MSP-685-3 passes in its own group, and failed after MSP-85..88: it reads the run list the cases before it left.
 
 ### IR-010 — Merge of origin/personal 9a77fba5bc
 

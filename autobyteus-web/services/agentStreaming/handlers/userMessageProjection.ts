@@ -1,9 +1,9 @@
 import { acceptedInputIdentityKey, normalizeAcceptedInputIdentity, type AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 import type { AgentContext } from '~/types/agent/AgentContext';
-import type { Conversation, UserMessage } from '~/types/conversation';
+import type { UserMessage } from '~/types/conversation';
 import type { UserMessageProjectionPayload, UserMessageRowPayload } from '../protocol/messageTypes';
 import { hydrateContextAttachment } from '~/utils/contextFiles/contextAttachmentModel';
-import { isExecutableContextAttachment } from '~/utils/contextFiles/contextAttachmentSend';
+import { takePendingEntry } from '../pendingTray';
 
 /** A user message's time, as the node recorded it (autobyteus-628 D-3); null when it has none yet, never the viewer's clock. */
 const toServerTime = (value?: string | null): Date | null => {
@@ -80,8 +80,8 @@ export const upsertUserMessageByIdentity = (input: {
 };
 
 /**
- * autobyteus-688 C-3: the input's row event. It upserts the row by the input's identity, so a row the input state already
- * showed keeps its place, and the row is no longer pending: the input has entered its turn.
+ * autobyteus-688 C-3: the input's row event. The row goes where the fold reaches it (its turn's start), never where a
+ * pending entry showed it: the entry leaves the tray, and the row keeps what only the page knew of it (its mentions).
  */
 export const handleUserMessageRow = (payload: UserMessageRowPayload, context: AgentContext): boolean => {
   const message = buildUserMessageFromProjectionPayload({
@@ -92,20 +92,19 @@ export const handleUserMessageRow = (payload: UserMessageRowPayload, context: Ag
   message.contextFilePaths = payload.context_file_paths.map((file) => hydrateContextAttachment({
     locator: file.uri, type: file.file_type, displayName: file.file_name,
   }));
-  const changed = upsertUserMessageByIdentity({ context, userMessage: message });
-  const key = acceptedInputIdentityKey(message);
-  const row = context.conversation.messages.find((entry) => entry.type === 'user' && acceptedInputIdentityKey(entry) === key);
-  if (row?.type !== 'user' || !row.pendingInput) return changed;
-  delete row.pendingInput;
+  const entry = takePendingEntry(context.state, message);
+  if (!entry) return upsertUserMessageByIdentity({ context, userMessage: message });
+  const { pendingInput: _pending, ...local } = entry;
+  upsertUserMessageByIdentity({ context, userMessage: { ...local, ...message } });
   return true;
 };
 
-/** Live pending state overlays saved presentation, not an accepted-echo attachment replacement. */
-export const upsertPendingUserMessage = (
-  context: AgentContext, entry: AgentInputStateDto['entries'][number], runInstanceId: string,
-): void => {
+/** An entry of the run's input state as the tray shows it (autobyteus-540 D-8); null for an input no person wrote. */
+export const pendingEntryMessage = (
+  entry: AgentInputStateDto['entries'][number], runInstanceId: string,
+): UserMessage | null => {
   const identity = normalizeAcceptedInputIdentity({ messageId: entry.message_id, dedupeKey: entry.dedupe_key });
-  if (entry.sender_type !== 'user' || acceptedInputIdentityKey(identity) === null) return;
+  if (entry.sender_type !== 'user' || acceptedInputIdentityKey(identity) === null) return null;
   const message = buildUserMessageFromProjectionPayload({
     content: entry.content, message_id: identity.messageId, dedupe_key: identity.dedupeKey,
     // When the node admitted the input: the message's time on a stream with no echo of it (`/ws/agent`).
@@ -116,70 +115,5 @@ export const upsertPendingUserMessage = (
     locator: file.uri, type: file.file_type, displayName: file.file_name,
   }));
   message.pendingInput = { runInstanceId, state: entry.state };
-  applyPendingUserMessage(context.conversation.messages, message);
-};
-
-/**
- * Carries the pending (held or queued) user messages shown in `source` onto `target`, exactly as the
- * input state that produced them would: used when a stored conversation replaces a shown one.
- */
-export const overlayPendingUserMessages = (target: Conversation, source: Conversation): void => {
-  for (const message of source.messages) {
-    if (message.type === 'user' && message.pendingInput) applyPendingUserMessage(target.messages, { ...message });
-  }
-};
-
-/** The node time of the earliest row the conversation holds, or null when no row has one. */
-const earliestRowTime = (messages: Conversation['messages']): number | null => messages.reduce<number | null>((min, row) => {
-  const time = row.timestamp instanceof Date ? row.timestamp.getTime() : null;
-  return time !== null && !Number.isNaN(time) && (min === null || time < min) ? time : min;
-}, null);
-
-/**
- * A forwarded input (its turn is running) that the rows do not hold and whose node time is before every row's lies
- * before the shown window: the stored history and its earlier pages keep it, so it is not placed after the turn's
- * output (autobyteus-681 S-6, DEC-005). Memory is written in order, so a later stored row means it is stored too.
- */
-const liesBeforeShownWindow = (messages: Conversation['messages'], message: UserMessage): boolean => {
-  if (message.pendingInput?.state !== 'forwarded' || !(message.timestamp instanceof Date)) return false;
-  const earliest = earliestRowTime(messages);
-  return earliest !== null && message.timestamp.getTime() < earliest;
-};
-
-const applyPendingUserMessage = (messages: Conversation['messages'], message: UserMessage): void => {
-  const identity = normalizeAcceptedInputIdentity(message);
-  const index = findExistingMessageIndex(messages, message);
-  const existing = messages[index];
-  if (existing?.type !== 'user') {
-    if (!liesBeforeShownWindow(messages, message)) messages.push(message);
-    return;
-  }
-  messages[index] = {
-    ...existing, ...message,
-    ...normalizeAcceptedInputIdentity({
-      messageId: identity.messageId ?? existing.messageId,
-      dedupeKey: identity.dedupeKey ?? existing.dedupeKey,
-    }),
-    // A time already shown stays; an own send not yet confirmed (null) takes the node's (ARCH-REV-002 N-1).
-    timestamp: existing.timestamp ?? message.timestamp,
-    contextFilePaths: mergePendingContextFiles(existing.contextFilePaths ?? [], message.contextFilePaths ?? []),
-  };
-};
-
-const mergePendingContextFiles = (
-  existing: NonNullable<UserMessage['contextFilePaths']>, incoming: NonNullable<UserMessage['contextFilePaths']>,
-): NonNullable<UserMessage['contextFilePaths']> => {
-  const merged: NonNullable<UserMessage['contextFilePaths']> = [];
-  for (const attachment of [...existing, ...incoming]) {
-    const index = merged.findIndex(saved => saved.locator.trim() === attachment.locator.trim() && saved.type === attachment.type);
-    if (index < 0) merged.push(attachment);
-    else {
-      const saved = merged[index];
-      const generatedName = hydrateContextAttachment({ locator: saved.locator, type: saved.type }).displayName;
-      if (!saved.displayName || saved.displayName === generatedName) {
-        merged[index] = { ...saved, displayName: attachment.displayName || saved.displayName };
-      }
-    }
-  }
-  return merged;
+  return message;
 };

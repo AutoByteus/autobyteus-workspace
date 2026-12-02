@@ -490,13 +490,13 @@ const CHILD_READY = `const t = p._s.get('activeContext')?.activeWorkspaceTarget;
  * state from the hub context to the shared MemberLoader). Read through the Nuxt dev server's module, the instance the app
  * uses; a --desktop-instance build has no such module. */
 /** A copy's member conversation is loaded under its own Team run since autobyteus-461 (autobyteus-546 A12); since
- * autobyteus-688 C-6 from the member's own stream: its Team's view shows it from that stream, and the stream's snapshot
- * arrived (the member loader is gone). */
+ * autobyteus-688 C-6 from the member's own stream: the workspace shows the member (its open committed at its first
+ * snapshot, DEC-016), and that stream's snapshot, named with its Team, arrived (the member loader is gone). */
 const copyLoaded = async ({ teamRunId, id }) => {
-  const shown = await page.evaluate(async ({ teamRunId, id }) => {
-    const { shownMemberOf } = await import('/_nuxt/services/agentStreaming/memberAgentStreams.ts');
-    return shownMemberOf({ kind: 'agent_team', runId: teamRunId }) === id;
-  }, { teamRunId, id });
+  const shown = await page.evaluate((id) => {
+    const p = document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia;
+    return p._s.get('activeContext')?.activeWorkspaceTarget?.agentRunId === id;
+  }, id);
   return shown && frames.some((f) => f.type === 'AGENT_STREAM_SNAPSHOT' && f.url.includes(`/ws/agent/${id}?`)
     && f.url.includes(`root_run_id=${encodeURIComponent(teamRunId)}`));
 };
