@@ -455,9 +455,6 @@ export class AppConfig {
   }
 
   get(key: string, defaultValue?: string): string | undefined {
-    if (key === "DATABASE_URL" && this.operationalDatabaseLocation) {
-      return this.operationalDatabaseLocation.databaseUrl;
-    }
     return process.env[key] ?? this.configData[key] ?? defaultValue;
   }
 

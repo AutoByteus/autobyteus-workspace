@@ -299,8 +299,13 @@ async function inspectBackendEnvironment(pid, backendMarkers, serverDataPath) {
   const dropped = Object.fromEntries(
     Object.entries(backendMarkers.dropped).map(([key, value]) => [key, !stdout.includes(value)]),
   )
-  const ownDatabaseUrl = stdout.includes(`DATABASE_URL=file:${path.join(serverDataPath, 'db', 'production.db')}`)
-  return { supported: true, inherited, dropped, ownDatabaseUrl }
+  // autobyteus-623 REQ-010: the server's state locations are its --data-dir's own; no location setting reaches it.
+  const locationSettings = Object.fromEntries(
+    ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR']
+      .map((key) => [key, new RegExp(`(^|\\s)${key}=`).test(stdout)]),
+  )
+  const ownDatabase = existsSync(path.join(serverDataPath, 'db', 'production.db'))
+  return { supported: true, inherited, dropped, locationSettings, ownDatabase }
 }
 
 function expectedProfilePaths(rootPath) {
@@ -343,7 +348,10 @@ async function inspectReadyProcessTree(session, dataRoot, backendMarkers) {
     for (const [key, absent] of Object.entries(backendEnvironment.dropped)) {
       assert(absent, `Backend child inherited non-allowlisted caller variable ${key}`)
     }
-    assert(backendEnvironment.ownDatabaseUrl, 'Backend child DATABASE_URL does not point at the isolated server-data database')
+    for (const [key, present] of Object.entries(backendEnvironment.locationSettings)) {
+      assert(!present, `Backend child received the location setting ${key} (the server derives it from --data-dir)`)
+    }
+    assert(backendEnvironment.ownDatabase, 'The server did not open its own <server-data>/db/production.db')
   }
   return {
     supported: true,
@@ -728,7 +736,6 @@ async function createControlledEnvironment(runRoot) {
     AUTOBYTEUS_SKILLS_PATHS: path.join(productionRoot, 'skills-sentinel'),
     AUTOBYTEUS_FEATURED_CATALOG_ITEMS: '{"version":1,"items":[],"sentinel":"electron-e2e-catalog"}',
     DB_NAME: productionDatabase,
-    DATABASE_URL: `file:${productionDatabase}`,
     APP_ENV: 'electron-e2e-app-env-sentinel',
   }
   Object.assign(sourceEnv, {

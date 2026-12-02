@@ -117,7 +117,7 @@ try {
   owned = await fs.mkdtemp(path.join(os.tmpdir(), 'search-pdf-preview-'));
   const root = path.join(owned, 'workspace'), data = path.join(owned, 'data'), home = path.join(owned, 'home');
   await fs.mkdir(path.join(root, 'applications/nested'), { recursive: true });
-  await fs.mkdir(path.join(owned, 'workspace-sibling')); await fs.mkdir(path.join(data, 'db'), { recursive: true }); await fs.mkdir(home);
+  await fs.mkdir(path.join(owned, 'workspace-sibling')); await fs.mkdir(home);
   const pdf = await fs.readFile(fixturePdf);
   await fs.writeFile(path.join(root, pdfPath), pdf); await fs.writeFile(path.join(root, textPath), text);
   await fs.writeFile(path.join(owned, 'outside.txt'), sentinel); await fs.writeFile(path.join(owned, 'workspace-sibling/leak.txt'), sentinel);
@@ -125,13 +125,10 @@ try {
   base = `http://127.0.0.1:${backendPort}`; front = `http://127.0.0.1:${frontendPort}`;
   ev.fixture = { owned, root, pdfPath, textPath, pdfSha256: hash(pdf) }; ev.endpoints = { base, front };
   const clean = { PATH: process.env.PATH, HOME: home, TMPDIR: owned, LANG: 'C.UTF-8', TZ: 'UTC' };
-  const db = `file:${path.join(data, 'db/probe.db')}`;
   await fs.writeFile(path.join(data, '.env'), `APP_ENV=development
-DB_TYPE=sqlite
-DATABASE_URL=${db}
 AUTOBYTEUS_SERVER_HOST=${base}
 `);
-  const backend = start('backend', process.execPath, [path.join(server, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', data], server, withNodeCredential({ ...clean, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: db, AUTOBYTEUS_SERVER_HOST: base, AUTOBYTEUS_ALLOWED_ORIGINS: front }));
+  const backend = start('backend', process.execPath, [path.join(server, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', data], server, withNodeCredential({ ...clean, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: base, AUTOBYTEUS_ALLOWED_ORIGINS: front }));
   await until('backend ready', async () => { assert.equal(backend.exitCode, null); return (await fetch(`${base}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok; });
   const created = await gql('mutation($input:CreateWorkspaceInput!){createWorkspace(input:$input){workspaceId}}', { input: { rootPath: root } }); id = created.createWorkspace.workspaceId; ev.workspaceId = id;
   await run('API-002', async () => {

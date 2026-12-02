@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -302,8 +302,6 @@ export const materializeDevelopmentRuntime = () => {
   assertManagedFileTarget(developmentDatabasePath, developmentDataRoot);
   assertManagedFileTarget(`${developmentDatabasePath}.secret.key`, developmentDataRoot);
 
-  // The backend derives this from its data folder and APP_ENV=development (autobyteus-623); reported, never passed.
-  const databaseUrl = pathToFileURL(developmentDatabasePath).href;
   const childEnvironment = buildChildEnvironment();
   const retainedLines = readExistingRuntimeEnvironment()
     .filter((line) => !launcherOwnedBackendKeySet.has(assignmentName(line)));
@@ -322,8 +320,8 @@ export const materializeDevelopmentRuntime = () => {
     webRoot,
     dataRoot: developmentDataRoot,
     runtimeEnvironmentPath: developmentRuntimeEnvironmentPath,
+    // The backend derives this from its data folder and APP_ENV=development (autobyteus-623); never passed.
     databasePath: developmentDatabasePath,
-    databaseUrl,
     backendUrl: developmentBackendUrl,
     frontendUrl: developmentFrontendUrl,
     backendEnvironment: childEnvironment.backendEnvironment,

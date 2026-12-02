@@ -79,3 +79,21 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Next recipient or routing: `/code_reviewer`.
 - Remaining limitations or risks: handoff → Known Risks; FU-623-02, FU-623-03.
 
+### IR-004 — CRR-003 Local Fixes (CR-002, CR-003, CR-004)
+
+- Triggering role, report path, and round: `/code_reviewer`, `code-review-report.md` Round 3 (CRR-003, Fail: Local Fix), 2026-12-02.
+- Triggering finding IDs: CR-002, CR-003, CR-004.
+- Classification: Local Fix (task_size Large, architectural_risk High, unchanged).
+- Prior authoritative result: IR-003 (`1b7be45124`, docs `324059a9df`).
+- Current authoritative result: the IR-004 commit after `324059a9df` (handoff → Commits).
+- Related solution revision IDs: SR-004. Related architecture-review revision IDs: ARCH-REV-005. Related code-review revision IDs: CRR-003. API/E2E, delivery: N/A.
+- Why recorded: CRR-003's three Local Fixes.
+- Approved behavior or requirement IDs affected: BEH-002; REQ-002, REQ-010, REQ-012; AC-003, AC-010.
+- Implementation delta:
+  - CR-002: `electron-launch-profile-probe.mjs` `inspectBackendEnvironment` reports which of `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_DATA_DIR`, `AUTOBYTEUS_MEMORY_DIR`, `AUTOBYTEUS_LOG_DIR` the backend child's environment holds and whether `<serverData>/db/production.db` exists; the scenario asserts none and that it does.
+  - CR-003: the 51 web probes write no `DATABASE_URL`/`DB_TYPE` (child env, `.env`, key lists) and run no pre-migration of a file the server does not open (26 removed); variables, `mkdir`s and `pathToFileURL` imports left unused went with them. Probes that read, copy or seed their database use `<data dir>/db/<APP_ENV>.db` (`delegated-launch-defaults`, `token-statistics-ui` with Prisma's `DATABASE_URL` on its migrate child only, `blocked-team-root-reason` pinning `APP_ENV=production`, `application-configuration`, `response-blocks`' refusal). `isolated-app-lifecycle` asserts no location setting reaches the server, its `--data-dir` and the reported database on disk. The `AUTOBYTEUS_LOG_DIR`/`AUTOBYTEUS_MEMORY_DIR` entries naming the data folder's own folders were removed from 25 probes (handoff → Deviation 5).
+  - CR-004: (a) `AppConfig.get` lost its `DATABASE_URL` branch; `app-config.test.ts` reads `getOperationalDatabaseUrl()`, and the inherited-value case now expects `get("DATABASE_URL")` to answer the environment's value. (b) `materializeDevelopmentRuntime()` no longer returns `databaseUrl` (and `pathToFileURL` left its imports).
+- Changed files or areas: `autobyteus-server-ts/src/config/app-config.ts`, `tests/unit/config/app-config.test.ts`, `scripts/development/development-runtime.mjs`, 51 files in `autobyteus-web/tests/e2e/`.
+- Local validation and result: handoff → Checks Run IMP-21 (probe syntax, `git grep`), IMP-22 (config, standalone host, run-dev, isolated-app), IMP-23 (server typecheck): all Pass. Evidence `evidence/implementation/ir-004-*.log`.
+- Next recipient or routing: `/code_reviewer` (targeted re-review), then API/E2E with the probe runs CRR-003 names.
+- Remaining limitations or risks: the probes were not run here (handoff → Known Risks).

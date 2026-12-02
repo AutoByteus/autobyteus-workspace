@@ -5,6 +5,8 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1, Full Review (IR-001, 78c968b28a) | N/A | Fail — Local Fix | CR-001 |
+| CRR-002 | `code-review-report.md` § Round 2 | Targeted Delta Review of CR-001 (IR-002, 85c55fe2de, originally 374783f33c) | Fail — Local Fix | Pass | CR-001 (resolved) |
+| CRR-003 | `code-review-report.md` § Round 3 | Full Review of IR-003, the revised design (SR-004, DEC-008; 1b7be45124) | Pass (CRR-002) | Fail — Local Fix | CR-002, CR-003, CR-004 |
 
 ### CRR-001 — Implementation Review, round 1
 
@@ -16,4 +18,27 @@
   - No dead code; files within limits (`app-config.ts` 499).
 - **CR-001:** `XAUTHORITY` is missing from the isolated baseline, which now also sets the Electron main's environment. A Linux X11 or XWayland isolated launch, with a scratch HOME or a GDM or `xvfb-run` cookie outside HOME, cannot open its display. Fix: add it to `isolatedBaselineEnv.json`, a spec case, and the planned Linux launch check.
 - Ran: server tests 69/69; web launchEnvironment 2/2 (env -i); the compiler unused-code checks.
+- Recipient: `/implementation_engineer`.
+
+### CRR-002 — Targeted review of CR-001
+
+(Restored on 2026-12-02; lost in the SR-004 rebase.)
+
+- Result: **Pass**. `XAUTHORITY` is in the one baseline list, with spec cases for the server env and the Electron main (red then green), and the docs line. I reran `launchEnvironment` 2/2.
+
+### CRR-003 — IR-003, the revised design
+
+- Scope: Full Review of the new settings contract and its writers and tests. REQ-001 and REQ-003…009 carry forward. Large / High.
+- The core is correct:
+  - the data folder is the only source;
+  - `.env` lines are retired file-only;
+  - the memory output is assigned;
+  - Prisma is bound explicitly before any repository use (`repository_prisma`'s lazy fallback is checked);
+  - AC-002 is proven on a built server;
+  - deviations 2–4 are accepted.
+- **CR-002:** `electron-launch-profile-probe.mjs:302/346` asserts the removed backend `DATABASE_URL`, so it fails after REQ-010. Rewrite it as REQ-010's proof.
+- **CR-003:** about 50 web probes still write `DATABASE_URL`/`DB_TYPE`, and some pre-migrate a file the server no longer opens (AC-010; the design's "a launcher writing DATABASE_URL… is removed").
+- **CR-004:** `AppConfig.get`'s `DATABASE_URL` branch is now test-only; the dev runtime's `databaseUrl` result has no reader.
+- Ran: server tests 127 passed / 1 skipped; run-dev 4/4; `<server>/db` absent; no unused code in config.
+- Docs-impact list for delivery.
 - Recipient: `/implementation_engineer`.

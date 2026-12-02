@@ -10,7 +10,7 @@ import process from 'node:process';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
@@ -78,13 +78,12 @@ try {
   await fs.mkdir(outDir,{recursive:true});
   ownedRoot=await fs.mkdtemp(path.join(os.tmpdir(),'agy-r5-process-browser-'));
   const dataRoot=path.join(ownedRoot,'server-data'),workspace=path.join(ownedRoot,'workspace');
-  await fs.mkdir(path.join(dataRoot,'db'),{recursive:true});await fs.mkdir(workspace,{recursive:true});
-  const db=path.join(dataRoot,'db','r5.db'),dbUrl=pathToFileURL(db).href;
+  await fs.mkdir(workspace,{recursive:true});
   const backendPort=await port(),frontendPort=await port();
   const base=`http://127.0.0.1:${backendPort}`,front=`http://127.0.0.1:${frontendPort}`;
   evidence.runtime={dataRoot,workspace,backendUrl:base,frontendUrl:front};
-  const env={...process.env,APP_ENV:'development',DB_TYPE:'sqlite',DATABASE_URL:dbUrl,AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true'};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
+  const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,DISABLE_HTTP_REQUEST_LOGS:'true'};
+  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
   const startBackend=async label=>{const child=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(backendPort),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,`${label}.log`));await wait(`${label} health`,async()=>{assert(child.exitCode===null&&child.signalCode===null,`${label} exited before ready`);try{return (await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok;}catch{return false;}},90000);evidence.processes.push({label,pid:child.pid,readyAt:new Date().toISOString()});return child;};
   backend=await startBackend('backend-A');

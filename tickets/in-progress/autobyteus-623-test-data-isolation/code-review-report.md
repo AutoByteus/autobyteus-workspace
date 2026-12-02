@@ -126,3 +126,108 @@
 
 - **Fail — Local Fix (CR-001)** → `/implementation_engineer`. Medium / High.
 - Everything else passes. After the fix: a targeted review, then API/E2E (QR-002 suites; the Linux launch).
+
+---
+
+## Round 2 — Targeted Delta Review of CR-001 (CRR-002)
+
+(Restored on 2026-12-02: this section and its revision-record entry were lost when the branch was rebased for SR-004.)
+
+- Commits: fix 85c55fe2de (originally 374783f33c) plus its docs (IR-002). Scope: the CR-001 files only.
+- `isolatedBaselineEnv.json` gains `"XAUTHORITY"` after `WAYLAND_DISPLAY`. It is the one list, so both the Electron main and the embedded server get it.
+- Spec cases: `serverRuntimeEnv.spec.ts` (`DISPLAY` and `XAUTHORITY` reach the isolated server env); `launchEnvironment.node-test.mjs` (exact equality includes both). Red with the IR-001 list, green with the fix (IMP-10). I reran `launchEnvironment` 2/2 under env -i.
+- Docs: `electron_packaging.md` names `XAUTHORITY` beside the display buses.
+- **Result: Pass.** CR-001 resolved.
+
+---
+
+# Round 3 — IR-003, the revised design (SR-004, DEC-008): Full Review of the new contract (CRR-003)
+
+## Meta
+
+- Implementation **1b7be45124**; docs 324059a9df. Earlier commits ec52666872 / 85c55fe2de carry CRR-001/002's review; they are unchanged, except that `serverRuntimeEnv.ts` was reviewed again here. The guard commit b79ce6a949 is dropped: `live-data-folder-guard.ts` exists nowhere in the tree.
+- Basis: `requirements-doc.md` SR-004 (REQ-002 replaced, REQ-010…012, AC-002/003/010; DEC-008/009); `design-spec.md` (the Data Contract = the settings contract; DS-1…4; Removal Plan); ARCH-REV-005; the handoff (IR-003, deviations 2–4, IMP-11…20).
+- Scope: **Full Review** of the new contract (server config, desktop, release gate, dev launcher, Docker and the public launcher, test setup, the helper and its callers). REQ-001 and REQ-003…009 carry forward from CRR-001/002.
+- Size / risk: **Large / High**, confirmed.
+
+## DS-1, traced in code
+
+1. `app.ts startServer → initializeConfig → AppConfig.initialize()`.
+2. dotenv load → `discardRetiredSettings()`: `retiredLocationSettingNames` (`DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_LOG_DIR`) is removed from `configData` and the `.env` file. `process.env` is not touched, as the design says.
+3. `initSqlitePath()`: `<dataDir>/db/<development|test|production>.db` from `APP_ENV`, with no `get("DATABASE_URL")`; the `DB_TYPE` branches are gone.
+4. `initMemoryPath()`: `setRuntimeValue` assigns `process.env.AUTOBYTEUS_MEMORY_DIR`, the output; `setCustomAppDataDir` also assigns it.
+5. `getLogsDir()` = `<dataDir>/logs`.
+6. `server-runtime.ts`: logs → `runMigrations({ databaseUrl })`. The child gets `DATABASE_URL` explicitly (`buildPrismaCommandEnv` overrides an inherited one; its Docker probe asserts that) → `initializePrisma({ datasourceUrl })` before any repository use.
+
+Checked against `repository_prisma` 1.0.10:
+- Its lazy fallback binds to `process.env.DATABASE_URL` only when a repository runs before `initializePrisma`. On the startup path nothing does, and a later explicit bind to another target is rejected as a conflict, which fails loudly. `createConfiguredPrismaClient` (app-data migrations) passes the derived URL explicitly.
+- Its provider detection now reads "unknown" without a `DATABASE_URL`, which affects only `buildContainsFilter`, and the server never uses that.
+
+## Supported Product Scenario Gate and candidates
+
+| ID | Observation | Basis | Disposition | Scope | Response |
+| --- | --- | --- | --- | --- | --- |
+| CR-002 | `autobyteus-web/tests/e2e/electron-launch-profile-probe.mjs` (`pnpm test:e2e:electron:isolation`) still asserts the removed behavior. `inspectBackendEnvironment` sets `ownDatabaseUrl = stdout.includes("DATABASE_URL=file:<serverData>/db/production.db")` (`:302`), and `:346` asserts it. After REQ-010 the desktop passes no `DATABASE_URL`, so the probe fails. | REQ-010, AC-003 ("the desktop's server environment holds no `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_DATA_DIR`"); Removal Plan ("tests of removed behavior, rewritten") | **Promote** | This ticket: **Local Fix** | Turn it into REQ-010's proof: assert that the backend child's environment holds none of `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_DATA_DIR`, `AUTOBYTEUS_MEMORY_DIR`, `AUTOBYTEUS_LOG_DIR`, and that the server opened `<serverData>/db/production.db`, which it already locates. |
+| CR-003 | **About 50 web probes still write a database location to the servers they start.** They put `DATABASE_URL`/`DB_TYPE` in the child env and/or the data folder's `.env`. Many name a file the server no longer opens (`probe.db`, `node.db`, `r5.db`, `token-statistics-e2e.db`, …), and several pre-migrate that file with `prisma migrate deploy` (`chat-draft-rows-live`, `chat-entry-live`, `cross-scope-agent-mentions-live`, `run-settings-live`, …). The server now ignores both and migrates its own `<data dir>/db/<APP_ENV>.db`, so they still run, but they pass a second, false source and do wasted work. | **AC-010**: "no test or launcher passes a database location to a server". The design's own rule: "Wrong: a launcher writing `DATABASE_URL=…` 'to be safe'. It is a second source that can drift; the server ignores it, and it is removed." The Change Scope's "75 spawns left alone" (F-04) dates from SR-001 and was about inheriting the environment, not about writing a location. | **Promote** | This ticket: **Local Fix**, mechanical | Remove the `DATABASE_URL`/`DB_TYPE` writes (env and `.env`) and the pre-migration of a file the server does not open. Where a probe reads or copies its database, it uses the derived `<data dir>/db/<APP_ENV>.db`, as you did in `delegated-launch-defaults-probe.mjs`. Proof: `git grep` shows no `DATABASE_URL`/`DB_TYPE` written by a web probe, plus API/E2E runs a representative set. If the Solution Designer reads the Change Scope as excluding probes, narrowing AC-010 is their call (a Requirement Gap), but the contract's own rule argues for removal. |
+| CR-004 | Members only tests read, or nothing reads, in files this ticket edits (DESIGN.md rule 11; Principle 7). (a) `AppConfig.get`'s `key === "DATABASE_URL"` branch: no production caller reads `get("DATABASE_URL")` (`git grep`), the settings list no longer contains the key (`configData` lost it, and it is not a described setting), and only `app-config.test.ts:81,103` reads it. The branch predates this ticket, but this change made it test-only. (b) `materializeDevelopmentRuntime()`'s returned `databaseUrl` ("reported, never passed"): nothing reads it (`run-dev.mjs` reads `dataRoot`, `serverRoot`, `backendEnvironment`, `webRoot`, `frontendEnvironment`). | rule 11; P7 | **Promote** | This ticket: **Local Fix** | Remove both. The tests read `getOperationalDatabaseUrl()` and `databasePath`, or the file on disk. |
+| C-5 | An inherited `APP_ENV` now picks the desktop's database file under the `inherit-caller` policy (the desktop used to pin `DATABASE_URL`). | DEC-008 ("`APP_ENV` … names the database file") | Reject | — | It needs the installed app started from a shell that exports a non-production `APP_ENV`: no supported workflow does that. Isolated launches drop `APP_ENV` (baseline), and the live app's agent shells carry `APP_ENV=production`. Noted for the Solution Designer only; no finding. |
+| C-6 | Deviation 3: test setup replaces `AppConfigProvider.initialize`/`getConfig` | rule 11 | Reject (accepted) | — | Test code only; production `app-config-provider.ts` is unchanged (`git diff` empty). A config without a folder lands on `tests/.tmp/server-data`; a test that names a folder gets exactly that. AC-010 check: `autobyteus-server-ts/db` is absent (IMP-12/13; also after my runs). |
+| C-7 | Deviation 4: `prisma-env.ts` sets no `APP_ENV` | DS-2 | Reject (accepted) | — | The shared folder's `.env` holds `APP_ENV=test`, and a process value would override every test's own `.env`. Same database, fewer side effects. |
+| C-8 | Deviation 2: the desktop and the release gate drop inherited location names | REQ-010, AC-003 | Reject (accepted) | — | AC-003 demands it. The server ignores them anyway, and passing them on would only reach agent shells. |
+
+## Structural checks (the new parts)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| One source of the state locations (DEC-008) | Pass | No production reader of `DATABASE_URL`/`DB_TYPE`/`AUTOBYTEUS_LOG_DIR`/`AUTOBYTEUS_MEMORY_DIR` as an input (`git grep` over `autobyteus-server-ts/src`; the remaining hits are the retired list, the explicit Prisma child, and autobyteus-ts reading the published memory output) |
+| Writers removed (contract table) | Pass, except CR-003 | Desktop env and template, `prismaSqliteUrl.ts` removed, release gate, dev launcher (it still deletes the inherited names, `AUTOBYTEUS_TEMP_WORKSPACE_DIR` included), Docker entrypoint/compose/example, public launcher (bash, PowerShell), Android, starter self-check, standalone host, `.env.*` templates, helper (`databaseUrlOverride`, `resolveTestDatabaseLocation`, `testDatabaseRoot` removed; 46 callers) |
+| Persisted data | Pass | The derived files equal today's (desktop and Docker `production.db`, dev `development.db`). `.env` lines are retired through the existing `discardRetiredSettings` (file and `configData`), and `set()` refuses them. AC-002 proves byte-identical other lines on a built server. |
+| Rule 11 (production code only for tests) | Fail: CR-004(a) | Otherwise Pass: no production option was added; the test hook lives in `tests/setup` |
+| Dead code | Fail: CR-004(b) | `tsc --noUnusedLocals --noUnusedParameters` on server `src/config` and the standalone host: nothing |
+| Tests | Pass | AC-002 built-server e2e (red on base), AppConfig cases (retirement file-only, `APP_ENV` naming, memory output beats inherited), desktop env/template specs, dev launcher, harness; red-on-old in IMP-18 |
+| Size | Pass | `app-config.ts` 499 → 478 |
+| API/E2E readiness | Blocked by CR-002 / CR-003 | |
+
+## Docs-Impact Verdict (delivery's sync)
+
+These still describe the removed contract:
+- `autobyteus-server-ts/docs/ARCHITECTURE.md:100`: "`DB_TYPE=sqlite` with optional `DATABASE_URL` override".
+- `docs/modules/secret_management.md:20, 30, 62, 344`: "A running application uses `DATABASE_URL` as its only physical database…", "obtain and canonicalize `DATABASE_URL`".
+- `docs/modules/codex_integration.md:741` is still accurate (a sanitized environment).
+
+The README and the startup doc were updated in this change.
+
+## Checks I Ran
+
+- Under `env -i` with a resolved temp HOME:
+  - server `tests/unit/config`, `tests/unit/setup`, `live-e2e-harness.test.ts` and `built-test-server-live-data.test.ts`: **10 files, 127 passed, 1 skipped**;
+  - `node --test scripts/development/run-dev.test.mjs`: **4/4**;
+  - afterwards `autobyteus-server-ts/db` was absent.
+- `tsc --noUnusedLocals --noUnusedParameters` (server build config), filtered to the changed config files: nothing.
+- Read `repository_prisma` 1.0.10's datasource selection, lazy binding and provider detection.
+- `git grep` sweeps: location-setting readers and writers across server, web probes, scripts and test-support; assertions on the removed settings; `get(...)` callers; stale docs.
+- I did not rerun the handoff's suites (IMP-11…20) or the AC-002 built-server test; their code is unchanged since.
+
+## Scorecard (IR-003)
+
+| # | Category | Score | Note |
+| --- | --- | --- | --- |
+| 1 | Data-Flow Spine | 9.5 | One source; Prisma bound explicitly before any repository use |
+| 2 | Ownership | 9.4 | AppConfig derives; launchers only pass `--data-dir` |
+| 3 | Interface | 9.3 | Public getters kept; only inputs changed |
+| 4 | Separation / Placement | 9.3 | `app-config.ts` shrank to 478 |
+| 5 | Data-Model Tightness | 9.0 | CR-004(a) leftover branch |
+| 6 | Naming | 9.3 | |
+| 7 | API/E2E Readiness | 8.4 | CR-002 breaks a durable probe; CR-003 |
+| 8 | Runtime Correctness | 9.2 | AC-002 proves it on a built server |
+| 9 | No Legacy / Dead Code | 8.8 | CR-003, CR-004 |
+
+## Latest Authoritative Result (CRR-003)
+
+- **Fail — Local Fix (CR-002, CR-003, CR-004)** → `/implementation_engineer`. Large / High.
+- The core contract (DEC-008) is correct and well proven. All three findings are mechanical cleanups of things that still name or assert the old contract.
+- After the fix: a targeted review, then API/E2E. Their list:
+  - the web probes, including `test:e2e:electron:isolation` after CR-002;
+  - the PowerShell launcher on the Windows runner (TESTING.md rule);
+  - the Docker start;
+  - the Linux isolated launch (DEC-007).

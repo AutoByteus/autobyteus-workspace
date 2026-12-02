@@ -78,7 +78,7 @@ describe("AppConfig", () => {
     expect(config.getBaseUrl()).toBe("http://localhost:8000");
     const expectedDbPath = path.resolve(configDir, "db", "test.db");
     const expectedDatabaseUrl = toPrismaSqliteUrl(expectedDbPath);
-    expect(config.get("DATABASE_URL")).toBe(expectedDatabaseUrl);
+    expect(config.getOperationalDatabaseUrl()).toBe(expectedDatabaseUrl);
     expect(config.getOperationalDatabaseLocation()).toEqual({
       databaseUrl: expectedDatabaseUrl,
       databasePath: expectedDbPath,
@@ -100,7 +100,8 @@ describe("AppConfig", () => {
 
     const expectedDbPath = path.resolve(configDir, "db", "test.db");
     expect(config.getOperationalDatabaseUrl()).toBe(toPrismaSqliteUrl(expectedDbPath));
-    expect(config.get("DATABASE_URL")).toBe(toPrismaSqliteUrl(expectedDbPath));
+    // A DATABASE_URL is not a setting: get() answers only what the environment or .env holds.
+    expect(config.get("DATABASE_URL")).toBe("file:/tmp/made-up-elsewhere/production.db");
     expect(process.env.DATABASE_URL).toBe("file:/tmp/made-up-elsewhere/production.db");
 
     await fsPromises.rm(configDir, { recursive: true, force: true });
