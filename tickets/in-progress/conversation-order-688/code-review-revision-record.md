@@ -22,6 +22,7 @@
 | CRR-016 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 3) | Post-API/E2E test review after API-REV-008 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 | CRR-017 | [code-review-report.md](code-review-report.md) (§ Round 14) | Merge of origin/personal `f50a80e57e` (IR-013) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 | CRR-018 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 4) | Post-API/E2E test review after API-REV-009 Pass from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
+| CRR-019 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 5) | Test review after API-REV-010 Pass (the base's browser probes) from `/api_e2e_engineer` | Pass | Pass | none |
 
 ## Revision Entries
 
@@ -544,3 +545,22 @@ None open
 - New or remaining finding IDs: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: FU-003, FU-005 outside the ticket; DEC-019 holds the merge
+
+### CRR-019 — Test review after API/E2E round 9 (API-REV-010)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 5)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 5
+- Review scope: `runtime-switch-members-probe.mjs` (`3bc865078f`)
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-010; RSM-01, RSM-05
+- Prior authoritative result: Pass (cumulative)
+- Current authoritative result: Pass
+- What changed in the review result and why: the probe waits for the member's status (running, then idle) on the Team stream, which is what that stream carries under C-6.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: FU-005, FU-006 outside the ticket

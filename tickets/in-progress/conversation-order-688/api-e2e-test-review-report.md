@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 4 (round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 5 (round 5: API-REV-010, CRR-019; round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-018`
+- Current Code Review Revision ID: `CRR-019`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -113,16 +113,33 @@ Findings: none.
   - the AGY delegated gate in 701's version, with a live Claude delegator on the test vault and an AGY worker (the gate FU-004 named).
 - Result: `Not Applicable` (no durable test changed). No findings.
 
+## Round 5 — The base's browser probes on the merged tree (API-REV-010 Pass, `649ed9c482`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-010, delivery's request (`/tmp/del688b/probe-gap.md`). The round is finished, and nothing of API/E2E's is running.
+- Changed durable test: `autobyteus-web/tests/e2e/runtime-switch-members-probe.mjs` (`3bc865078f`, +10/−2).
+  - `talkTeam` waited for a member's turn end on the Team stream. Since C-6, that stream carries only the member's status.
+  - It now waits, in frame order, for the member's `AGENT_STATUS` `running` followed by `idle` (`memberTurnEnded`). An idle from before the run does not count.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Assertions prove the requirement | Pass | The wait follows what the Team stream carries under C-6. The cases' own assertions (RSM-01, RSM-05) are unchanged. |
+| Real trigger | Pass | The same Team-stream sends |
+| Determinism | Pass | Ordered over recorded frames; bounded by `WS_TIMEOUT` |
+| Readability | Pass | `ended` is a function carrying an `overFrames` property so that `socketSend` takes either form. That is unusual but local and commented. |
+
+- RSM-02, RSM-03 and RSM-07 fail on the base, for a tree-file shape change (`1c77d18f56`). They are recorded as urgent FU-006, already sent, and not this ticket's (the Solution Designer).
+- SDV-06 passes now that 696 has landed (FU-003 closes).
+- Findings: none.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (cumulative). The round 4 entry is `Not Applicable`: no durable test changed.
+- Result: `Pass` (round 5)
 - Changed durable test paths reviewed:
-  - rounds 1-3 as listed;
-  - the merge's three resolved test files in source review round 14.
+  - rounds 1-4 as listed;
+  - round 5: `runtime-switch-members-probe.mjs` (`3bc865078f`).
 - Unresolved finding IDs: none
-- Recommended Recipient: `delivery_engineer`
+- Recommended Recipient: `delivery_engineer` (who asked for this round)
 - Notes:
-  - Code: `649ed9c482` (+ documents). Source review round 14 Pass (CRR-017, 9.4). API/E2E round 8 Pass.
-  - Cherry-pick `b7119a0f35` (round 7 report) and `47ea375c53` (round 8 report, evidence/API-B8) from `codex/conversation-order-688-api-e2e`.
+  - Cherry-pick, in order: `3bc865078f`, `abae7d4ffd`, `deeb8054b3`.
+  - Open outside the ticket: FU-005 and FU-006, urgent and sent. FU-003 closes.
   - DEC-019 holds the merge until stable v1.5.15.
-  - FU-003 and FU-005 are open outside the ticket. FU-004's gate passes in 701's version.
