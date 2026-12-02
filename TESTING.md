@@ -40,8 +40,8 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Server unit / integration | Backend logic and in-process integration | `pnpm -C autobyteus-server-ts test:unit`; `test:integration:prepare` once, then `test:integration`; one file: `pnpm -C autobyteus-server-ts exec vitest run <path> --no-watch` |
 | Server typecheck | `src` and the test files (`tests/`, `../test-support/`) under the build type policy, so a test that calls a removed or renamed API fails it. Production files must have no errors; test files may not exceed `typecheck-baseline.json`. A lower count also fails until `pnpm -C autobyteus-server-ts typecheck:update-baseline` shrinks the baseline; the update refuses growth. It builds the shared packages first | `pnpm -C autobyteus-server-ts typecheck` |
 | Docker starter | The starter in the server image (`autobyteus-server-ts/docker/starter/`): package selection, supervision, its socket and command, with fake server packages | `pnpm -C autobyteus-server-ts test:starter` |
-| Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
-| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`; no daemon | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` and `codex/autobyteus-661-**` touching the launcher); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
+| Docker launcher (offline) | `scripts/public/docker/` bash launcher commands against a fake Docker, with a real `node` client against a real Unix socket where a case needs it; no daemon. The helper (`fake_docker_environment`) puts the fake first on `PATH`, sets `DOCKER_HOST` to a socket that does not exist in the test folder, unsets `DOCKER_CONTEXT` and sets `DOCKER_CONFIG` to the test folder, so a real `docker` that runs anyway finds no daemon. Its default state is the scratch home's, through a fake `id` that names an account without an OS record; no launcher test reads or writes the real `~/.autobyteus/docker-server`. The PowerShell launcher is only parsed (when `pwsh` is installed) and text-checked here | `python3 -m unittest discover -s scripts/tests -p 'test_public_docker_launcher_*.py'` |
+| Docker launcher on Windows | The PowerShell launcher executed on a Windows runner against a PowerShell fake Docker (`scripts/tests/windows/`): parse, `new-container` with no, one and two existing nodes, `access-code`, the real `Get-NetIPConfiguration`, and state ownership from a temporary state directory; no daemon (`DOCKER_HOST` an unused pipe, no `DOCKER_CONTEXT`, `DOCKER_CONFIG` in the work folder). Everything but the `Get-NetIPConfiguration` step also runs in `pwsh` on macOS or Linux | Workflow `.github/workflows/docker-launcher-windows.yml` (pushes to `personal` and `codex/autobyteus-661-**` touching the launcher); locally `pwsh -File scripts/tests/windows/launcher-access-code-smoke.ps1` |
 | Server Docker Release workflow steps | The workflow's job graph and the `run:` blocks of its steps (publish metadata, disk guard, multi-arch index check, package extraction by digest, wait, upload, `Move beta tag`), run with bash against a fake `docker`, `gh` and `df`; no daemon, network or registry. Timing, native arm64 and the registry are proven only by the build-only run (RELEASE.md) | `python3 -m unittest scripts/tests/test_server_package_release.py scripts/tests/test_release_channel_workflow_steps.py scripts/tests/test_server_docker_cli_latest_defaults.py scripts/tests/test_docker_build_context_sources.py` |
 | Server E2E | Real HTTP/GraphQL/WebSocket boundaries on a test-owned server and database (`tests/e2e/`). A suite that needs a prepared build output names it when it is missing | `pnpm test:e2e`, or one file with `vitest run` as above |
 | Gated runtime suites | Real or scripted runtimes and providers (gates, usually `RUN_*`, in `autobyteus-server-ts/tests/e2e/`) | The gate and command are in the test file |
@@ -357,6 +357,34 @@ or because Gradle's cache already holds a dependency the runner must download.
   stream only its credential file from a node container into the test container without
   writing it to the host, e.g. `docker exec <node> tar -C <dir> -cf - <file> | docker exec -i
   <test> tar -C <dir> -xf -`. Remove the container with `docker rm -f -v` afterwards.
+- **The public Docker launcher can reach the user's nodes.** Launchers before autobyteus-623
+  find the nodes they manage through Docker, by the container label
+  `com.autobyteus.launcher=server-docker`, not through their state folder:
+  `AUTOBYTEUS_DOCKER_STATE_DIR`, a scratch `HOME` or a test image do not narrow them, and an
+  installed `autobyteus-docker` may be one of them. From autobyteus-623 on, a state folder
+  manages only its own nodes (its node files, its `com.autobyteus.launcher.state` label), but
+  the default state folder, under the account's home from the OS account record, still owns
+  every node without that label: run as the user, without an override, it is the user's
+  launcher. So never run the launcher (`scripts/public/docker/autobyteus-docker.sh`,
+  `.ps1`, or the installed `autobyteus-docker`) against the real Docker daemon with a command
+  that acts on several nodes (`upgrade --all`, `update --all`, `stop --all`, `destroy --all`,
+  workspace apply to all): it recreates, retargets or stops the user's own nodes and removes
+  their image. In autobyteus-623's API/E2E (2026-12-02) one `upgrade --all --image <test
+  image>` with its own state folder recreated the user's three nodes on the test image, moved
+  their workspaces to the test folder, changed two ports and deleted their `:beta` image.
+  - Test launcher commands offline against the fake Docker (the Docker launcher rows above).
+  - To try an image or a launcher change on the real daemon, first run
+    `docker ps -a --filter label=com.autobyteus.launcher=server-docker`. If it lists any node
+    your run did not create, use no launcher command at all: start the image with plain
+    `docker run` on test-owned volumes and a free port bound to `127.0.0.1`, as under Docker
+    server nodes. If it lists none, you may run single-node launcher commands on the node your
+    run created, addressed by its name, and remove that node and its volumes afterwards.
+  - A test script with several steps stops at the first step that fails (`set -e`, or check
+    each exit). A failed setup step must never let a later step run on whatever the machine
+    already holds.
+  - If a run touched a user's node anyway, stop at once, tell the user, and restore it only
+    with their OK, with their own launcher and saved state (`autobyteus-docker upgrade --all`
+    in their own shell recreates each node from its saved image, port and workspace).
 - **Sandbox nodes.** A test that creates sandboxes (`create_sandbox`) does it from a test-owned host node, never the
   user's AutoByteus, with `AUTOBYTEUS_SANDBOX_IMAGE` set to an image that runs this worktree's server package (the
   published image of the base release with the worktree's server package copied over

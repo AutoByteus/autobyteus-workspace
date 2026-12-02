@@ -4,7 +4,7 @@ $Script:LauncherLabelKey = 'com.autobyteus.launcher'
 $Script:LauncherLabelValue = 'server-docker'
 $Script:NodeLabelKey = 'com.autobyteus.nodeName'
 $Script:ConfigLabelKey = 'com.autobyteus.configHash'
-$Script:ConfigHashVersion = 'v10'
+$Script:ConfigHashVersion = 'v11'
 $Script:NodeNamePrefix = 'autobyteus-server'
 $Script:DefaultNodeName = "$($Script:NodeNamePrefix)-0"
 $Script:DefaultImage = 'autobyteus/autobyteus-server'
@@ -90,6 +90,8 @@ State:
   Default state directory: %LOCALAPPDATA%\AutoByteus\docker-server
   AUTOBYTEUS_DOCKER_SHARED_WORKSPACE_DIR overrides the shared workspace root.
   Default shared workspace: %LOCALAPPDATA%\AutoByteus\docker-server\shared-workspace
+  A state directory manages only its own nodes. Nodes a state directory other than the default one creates are named
+  autobyteus-server-<state id>-<n>, and so are their volumes.
 "@
 }
 
@@ -147,6 +149,7 @@ function Read-NodeState([string]$NodeName) {
 function Save-NodeState($State) {
   $path = Get-StatePath $State.nodeName
   $State.updatedAt = Get-NowUtc
+  $volumePrefix = Get-VolumePrefix $State.nodeName
   [pscustomobject][ordered]@{
     nodeName = $State.nodeName
     containerName = $State.containerName
@@ -154,6 +157,7 @@ function Save-NodeState($State) {
     imageRef = $State.imageRef
     configHash = $State.configHash
     allowLocalNetwork = [bool]$State.allowLocalNetwork
+    volumePrefix = $volumePrefix
     createdAt = $State.createdAt
     updatedAt = $State.updatedAt
   } | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 -Path $path

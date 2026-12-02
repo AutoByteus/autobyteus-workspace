@@ -7,6 +7,8 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1, Full Review (IR-001, 78c968b28a) | N/A | Fail — Local Fix | CR-001 |
 | CRR-002 | `code-review-report.md` § Round 2 | Targeted Delta Review of CR-001 (IR-002, 85c55fe2de, originally 374783f33c) | Fail — Local Fix | Pass | CR-001 (resolved) |
 | CRR-003 | `code-review-report.md` § Round 3 | Full Review of IR-003, the revised design (SR-004, DEC-008; 1b7be45124) | Pass (CRR-002) | Fail — Local Fix | CR-002, CR-003, CR-004 |
+| CRR-004 | `code-review-report.md` § Round 4 | Targeted Delta Review of CR-002…004 (IR-004, a28445e787) | Fail — Local Fix | Pass | CR-002, CR-003, CR-004 (resolved) |
+| CRR-005 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E round 1 (API-REV-001, f1f229d24d) | Pass (CRR-004) | Pass | None |
 
 ### CRR-001 — Implementation Review, round 1
 
@@ -42,3 +44,18 @@
 - Ran: server tests 127 passed / 1 skipped; run-dev 4/4; `<server>/db` absent; no unused code in config.
 - Docs-impact list for delivery.
 - Recipient: `/implementation_engineer`.
+
+### CRR-004 — Targeted review of IR-004
+
+- Result: **Pass**.
+  - CR-002: the electron probe now proves REQ-010.
+  - CR-003: no web probe writes a database location to a server; the remaining 4 lines are absence checks or Prisma's migrate input. Deviation 5 is accepted.
+  - CR-004: both leftovers are removed.
+- oxlint `no-undef` over the 51 probes: 0. Config tests 100 passed / 1 skipped; run-dev 4/4.
+- Recipient: `/api_e2e_engineer`; `/implementation_engineer` informational.
+
+### CRR-005 — Test-code review after API/E2E round 1
+
+- Result: **Pass**. `electron-launch-profile-probe.mjs`: the stale pre-623 main-environment expectation is rewritten to REQ-004. Caller sentinels outside the baseline are asserted absent in the prepared env, the running main and the parallel mains; no sentinel is a baseline name. Red on the base launch environment, green on the change.
+- Not yet delivery: SR-005/006's REQ-013 and REQ-014 are unimplemented, and REQ-012's Windows half is pending.
+- Recipient: `/api_e2e_engineer` (the requester; no delivery rule fits yet).

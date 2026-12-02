@@ -7,13 +7,13 @@
 - Upstream Solution Revision Record: `…/solution-revision-record.md`
 - Reviewed Design Spec: `…/design-spec.md` (SR-001)
 - Supplemental Task Artifacts Reviewed: `handoff.md`, `follow-ups.md` (FU-623-01)
-- Relevant Solution Revision IDs: SR-001…SR-004
+- Relevant Solution Revision IDs: SR-001…SR-007
 - Architecture Review Revision Record: `…/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: 5
+- Current Architecture Review Revision ID: `ARCH-REV-008`
+- Current Review Round: 8
 - Trigger: Solution Designer message 2026-12-02: SR-003, the founder's scope change (the data folder is the single source of a server's state locations), now Large / High
-- Prior Review Round Reviewed: 4 (ARCH-REV-004, Fail)
-- Latest Authoritative Round: 5
+- Prior Review Round Reviewed: 7 (ARCH-REV-007, Fail)
+- Latest Authoritative Round: 8
 - Current-State Evidence Basis: worktree at `origin/personal` @ `fb5ee68322`, 0 commits behind on 2026-12-02. Every file below was read in the worktree. Nothing under `~/.autobyteus`, no keychain and no `.env` of the founder was read.
 
 ## Routing Classification Review
@@ -261,13 +261,107 @@ AR-003 is resolved:
 - The dev-launcher note is in the design's Guidance (`design-spec.md:200`).
 - The target is unchanged (0 commits behind).
 
+## Round 6 (ARCH-REV-006, 2026-12-02): SR-005 (after INC-4)
+
+### Basis and verified points
+
+- Trigger: INC-4. 623's API/E2E ran the public launcher's `upgrade --all` from a temporary state folder against the real daemon, and it recreated the founder's three nodes. Cause: `managed_node_names` / `managed_container_names` (`docker-runtime.sh:67-99`) take the union of the state folder's node files and **every** container labelled `com.autobyteus.launcher=server-docker`. Container and volume names are global, and volumes are derived from the node name (`volume_prefix_for` `:210`, `container-config.sh:65-69`).
+- DEC-011 (fix in 623), DEC-012 (Docker only for three named uses, under rules) and DEC-013 (FU-623-01 becomes its own urgent Task) were delegated by the founder. All three are within the approved direction.
+- **REQ-013 / AC-011 is accepted.** The fake-docker helpers set an unreachable `DOCKER_HOST`, unset `DOCKER_CONTEXT` and set a temp `DOCKER_CONFIG`, so a real `docker` that runs anyway fails. A test of the helper proves it. The TESTING.md rule is in this branch (`TESTING.md:360-372`).
+- **REQ-014 direction is accepted:**
+  - a state identity, with a `com.autobyteus.launcher.state` label;
+  - one ownership function per twin, used by every daemon lookup;
+  - identity in names for new non-default resources;
+  - `next_node_name` counting names globally;
+  - refusals in start, destroy, stop and update;
+  - image removal already global-usage safe;
+  - C1–C4 untouched.
+- Target drift: `origin/personal` is 39 commits ahead, but none of them touches `scripts/public`, `test-support`, the server config or the desktop server env. The diff in those paths is 623's own.
+
+### AR-004 — Design Impact — High — existing nodes of a non-default state folder lose their volumes on their next upgrade, and the refusal rule disowns them
+
+- Protects:
+  - REQ-014: "Every command acts only on its own state folder's containers: **nodes in its saved node files**, plus labelled containers of its state identity…";
+  - Principle 5: persisted data, here Docker volumes, needs a transition decision.
+- Supported scenario: `AUTOBYTEUS_DOCKER_STATE_DIR` is a documented user override (`autobyteus-server-ts/docker/README.md:270`, the usage text `core.sh:89`, `Core.ps1:89`). A user who runs with it today has nodes that are labelled only `com.autobyteus.launcher`, with volumes `autobyteus-server-<n>-data` etc. derived from the node name. The node files store `NODE_NAME` and `CONTAINER_NAME`, never a volume prefix (`core.sh:140-147`).
+- Problem:
+  1. **Volume names:** "Under a non-default identity, container names and the volume prefix carry the identity". `run_container` derives the prefix on every recreate (`upgrade`, `update`, a config change). The user's first `upgrade` would therefore mount new, empty `autobyteus-server-<identity>-<n>-*` volumes. The node would come back empty and the real data volume would be orphaned.
+  2. **Ownership versus refusal:** the ownership rule is "own label, plus, for `default` only, unlabelled launcher containers; saved node files are managed as today". The refusal rule is "start, destroy, stop and update refuse a container … that exists but is not this state's". For such a user's unlabelled container named in their own node file, the label rule says "not ours", yet REQ-014 and the design's own "A second folder's older, unlabelled containers stay managed through that folder's saved node files" say ours. Today's `resolve_destroy_target` already fails in exactly that shape (`docker-runtime.sh:51-57`: state present, no labelled candidate, container exists).
+- Required update:
+  - The one ownership function includes "a container named in this state's node files" (unlabelled ones get this state's label at their next recreate).
+  - The identity naming applies only to containers and volumes created after the change. An existing node keeps its container name and its volume prefix: record the prefix in the node file when it is written; when absent, use today's derivation from the node name.
+  - Add AC-012 cases:
+    - a non-default folder with an existing unlabelled node: `upgrade` keeps its volumes and gains the label, and `destroy` works;
+    - after that labelling, the default folder no longer claims it.
+- Proportionate: one predicate and one recorded field; it avoids user data loss.
+- Recipient: Solution Designer.
+
+### AR-005 — Design Impact — High — a scratch `HOME` still yields the `default` identity, which claims the founder's nodes
+
+- Protects: REQ-014's purpose (INC-4: "a launcher run with a test state folder recreated the founder's nodes"; DEC-011: "test rules alone leave any second launcher state able to hit his nodes") and REQ-008's rule that the account comes from the OS record, not `HOME`.
+- Problem:
+  - The design defines `default` as "the default state root (`~/.autobyteus/docker-server`, `core.sh:97`)", and `core.sh:97` resolves it from `${HOME}`.
+  - A launcher run with a scratch `HOME` and no override has the root `<scratch>/.autobyteus/docker-server`. Whether `default` means "override unset" or "equals `$HOME/.autobyteus/docker-server`", that run is `default`.
+  - So it owns every unlabelled launcher container on the daemon: the founder's nodes until their next upgrade.
+  - TESTING.md (`:361-362`) names a scratch `HOME` as a way engineers already try to isolate the launcher. This is the very path REQ-014 is meant to close.
+  - The PowerShell twin's default root is `%LOCALAPPDATA%\AutoByteus\docker-server` (README `:269`), which the identity rule does not mention.
+- Required update:
+  - Decide `default` from the OS account, not the environment: `default` only when the canonical state root equals the default root under the account's home from the OS record. Examples: `id -un` with `dscl`/`getent`, or `eval echo ~"$(id -un)"`, with REQ-008's fallback rule when there is no record. On Windows, the profile's local-app-data folder from the shell API, not `%LOCALAPPDATA%`.
+  - Name the Windows twin's default root.
+  - Add an AC-012 case: scratch `HOME`, no override, three unlabelled containers → none touched.
+- Proportionate: one function per twin.
+- Recipient: Solution Designer.
+
+## Round 7 (ARCH-REV-007, 2026-12-02): SR-006
+
+**AR-004 is resolved** (design-spec `:218-227`, REQ-014, AC-012(d)):
+
+- Ownership is any of three: named in this state's node files, the state label equals this identity, or (default only) unlabelled.
+- Refusals act through that same rule.
+- `VOLUME_PREFIX` is recorded for new nodes; when it is absent, the prefix is derived as today. Existing nodes keep their names and volumes on every recreate.
+- Identity names apply only to new nodes.
+- The transitional double claim matches today's behavior and ends at the first recreate.
+
+**AR-005 is resolved in direction** (`default` decided from the OS account record; the Windows shell API; both roots named; AC-012(b) for a scratch HOME). Two concrete gaps remain, and AR-005 stays open for them:
+
+1. **The bash lookup does not work as written.** design-spec `:211` prescribes "`~$(id -un)` tilde expansion". Bash performs tilde expansion before command substitution, so `~$(id -un)` is not expanded. Checked on this Mac: `echo ~$(id -un)` prints `~normy`.
+   - Used literally, the "account home" is the relative text `~<user>`, so no state root ever equals the default.
+   - Every run, the founder's included, becomes non-default, against REQ-014's "users of the default state folder notice no change".
+   - A working form, checked: `eval echo "~$(id -un)"` prints `/Users/normy` even with `HOME=/tmp/scratch`. Quote the user name safely (for example `printf -v`/`%q`), or use `getent passwd`, or `dscl . -read /Users/<u> NFSHomeDirectory` on macOS.
+2. **AC-012(c) as written touches the founder's real launcher state.** design-spec `:235` says "from the real default folder". On the founder's Mac, the Python launcher tests would then read and write the real `~/.autobyteus/docker-server/nodes`. That breaks REQ-009 (synthesized paths only; never the user's real data), the kind of incident this ticket exists to stop.
+   - The design must say how the test obtains the `default` identity without the real home, and with no production option (rule 11).
+   - One way that follows from DEC-006: put a fake `id` first on `PATH` that prints a user with no account record. The lookup fails, `HOME` (the scratch folder) is used as the account home, and the scratch `default` root becomes the default folder.
+   - The Windows smoke runs on CI only, so the real profile path there is acceptable.
+
+Required update:
+- Replace the bash expression with a working account lookup.
+- State AC-012(c)'s test seam (a scratch account home through the DEC-006 fallback, never the real home), and say that the default-folder case runs on the founder's machine only that way.
+
+## Round 8 (ARCH-REV-008, 2026-12-02): SR-007
+
+**AR-005 is resolved.**
+
+- **The account lookup.** design-spec `:211-215` defines one `account_home()`:
+  - it takes `u="$(id -un)"`;
+  - on macOS it reads `dscl . -read "/Users/$u" NFSHomeDirectory` with the prefix stripped; elsewhere it reads `getent passwd "$u" | cut -d: -f6`;
+  - the name is quoted, nothing is `eval`'d, and no tilde expansion is used;
+  - `HOME` is used only when the lookup returns nothing (DEC-006).
+
+  Checked on this Mac: with `HOME=/tmp/scratch`, `dscl` prints `NFSHomeDirectory: /Users/normy`. For an unknown user, stdout is empty and the error goes to stderr, so the function must discard stderr. That is an implementation detail.
+- **The test seam.** design-spec `:241-243`, AC-012(c):
+  - a fake `id` first on `PATH` prints a user with no record, so `account_home()` falls back to the scratch `HOME`, and case (c)'s default folder is `<scratch HOME>/.autobyteus/docker-server`;
+  - case (b) uses the real `id`, and only computes the real default path, never reads it;
+  - no launcher test touches the real `~/.autobyteus/docker-server`;
+  - there is no production option (rule 11);
+  - the Windows smoke stays CI-only.
+
 ## Review Decision
 
 `Pass`.
 
 ## Findings
 
-None open. AR-001 (ARCH-REV-002), AR-002 (ARCH-REV-004) and AR-003 (ARCH-REV-005) are resolved.
+None open. AR-001…AR-005 are resolved.
 
 ## Classification
 
@@ -279,13 +373,14 @@ N/A (Pass).
 
 ## Residual Risks
 
-- `resetForTests` (79 calls) must land on `tests/.tmp/server-data`. AC-010 checks that no test run creates or opens `<server>/db/*.db`.
-- The volume of mechanical test-infrastructure work: about 50 built-server callers, plus the in-process tests with their own data folder.
-- `use-mock-keychain` with `appendSwitch` must be proved on this Mac; there is a stated fallback.
-- FU-623-01 (agent shells inherit the live server's settings, including the published `AUTOBYTEUS_MEMORY_DIR`) is open with the founder.
+- `account_home()` must discard `dscl`/`getent` stderr and treat empty output as "no record".
+- A non-default folder's unlabelled nodes stay claimed by both that folder and the default folder until their first recreate (today's behavior; stated in the design).
+- DEC-010: the Windows launcher run happens on the ticket branch before the merge.
+- `resetForTests` (AC-010) and `use-mock-keychain` (with its fallback).
+- FU-623-01 is its own urgent Task (DEC-013).
 
 ## Latest Authoritative Result
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Notes: Large / High confirmed. DEC-008, the data folder as the single source, is a ruling.
+- Notes: Large / High confirmed. DEC-008 and REQ-013/014 (SR-005…SR-007) are rulings.

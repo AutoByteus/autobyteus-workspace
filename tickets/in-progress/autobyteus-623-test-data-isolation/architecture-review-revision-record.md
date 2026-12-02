@@ -9,6 +9,9 @@
 | ARCH-REV-003 | Round 3 / SR-003 scope change, 2026-12-02 | SR-001…SR-003 | Pass | Fail (Design Impact) | AR-002, AR-003 new |
 | ARCH-REV-004 | Round 4 / SR-004, 2026-12-02 | SR-001…SR-004 | Fail | Fail (Design Impact) | AR-002 resolved; AR-003 narrowed to two requirement lines |
 | ARCH-REV-005 | Round 5 / two requirement lines, 2026-12-02 | SR-001…SR-004 (round-5 update) | Fail | Pass | AR-003 resolved |
+| ARCH-REV-006 | Round 6 / SR-005 after INC-4, 2026-12-02 | SR-001…SR-005 | Pass | Fail (Design Impact) | AR-004, AR-005 new |
+| ARCH-REV-007 | Round 7 / SR-006, 2026-12-02 | SR-001…SR-006 | Fail | Fail (Design Impact) | AR-004 resolved; AR-005 narrowed |
+| ARCH-REV-008 | Round 8 / SR-007, 2026-12-02 | SR-001…SR-007 | Fail | Pass | AR-005 resolved |
 
 ## Revision Entries
 
@@ -100,5 +103,48 @@ None.
 | Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
 | --- | --- | --- | --- | --- |
 | AR-003 | Open (two lines) | Resolved | solution-revision-record round-5 update | SCN-002 (`:106`) states REQ-002's outcome; DEC-006 (`:148`) is scoped to the helper and the e2e profile; BEH-002 is restored; every row is present once |
+
+- Recommended recipient: `/implementation_engineer`; `/solution_designer` informational.
+
+### ARCH-REV-006 — Round 6: SR-005 (launcher ownership after INC-4)
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/tickets/in-progress/autobyteus-623-test-data-isolation/design-review-report.md`
+- Prior authoritative decision: Pass (ARCH-REV-005). Current: Fail.
+- Accepted:
+  - REQ-013 (fake docker that cannot reach the daemon) and the TESTING.md rule;
+  - REQ-014's direction (state identity label, one ownership function, global name counting, refusals);
+  - DEC-011, DEC-012, DEC-013.
+- New findings:
+  - AR-004: identity names and the label-only ownership break existing nodes of the documented `AUTOBYTEUS_DOCKER_STATE_DIR` override. Their volumes are renamed on the next upgrade, and their own containers are refused.
+  - AR-005: `default` is decided from `HOME`, so a scratch-HOME launcher run claims the founder's unlabelled nodes. The Windows default root is not named.
+
+#### Prior Finding Resolution
+
+None open from earlier rounds (AR-001…AR-003 resolved).
+
+- Recommended recipient: `/solution_designer`.
+
+### ARCH-REV-007 — Round 7: SR-006
+
+- Prior: Fail. Current: Fail (AR-005 narrowed).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-004 | Open | Resolved | SR-006; design-spec `:218-227`; REQ-014; AC-012(d) | Ownership includes node files; `VOLUME_PREFIX` is recorded or derived as today; identity names only for new nodes; refusals use the same rule |
+| AR-005 | Open | Partly resolved; still open | SR-006; design-spec `:211`, `:235` | The OS-record direction and the Windows API are accepted. Still open: `~$(id -un)` does not expand in bash (checked: it prints `~normy`); AC-012(c) "from the real default folder" would make the tests use the founder's real `~/.autobyteus/docker-server` |
+
+- Recommended recipient: `/solution_designer`.
+
+### ARCH-REV-008 — Round 8: Pass
+
+- Prior: Fail. Current: Pass.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-005 | Open (narrowed) | Resolved | SR-007; design-spec `:211-215`, `:241-243`; AC-012(c) | `account_home()` uses dscl/getent with a quoted name (checked: the real home with a scratch HOME, empty stdout for an unknown user); a fake `id` falls back to the scratch HOME for case (c); no test touches the real launcher state |
 
 - Recommended recipient: `/implementation_engineer`; `/solution_designer` informational.

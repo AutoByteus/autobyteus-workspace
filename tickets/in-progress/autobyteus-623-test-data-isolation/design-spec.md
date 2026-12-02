@@ -198,3 +198,49 @@ The stored shape that changes is the data folder's `.env` and the environment a 
 - AC-010: the server suites pass, and a check that no test run creates or opens `<server>/db/*.db` (e.g. the folder is absent or unchanged after the suites).
 - Every server or app a test starts runs under `env -i` with an allowlist (Task constraint). The PowerShell launcher change runs on the Windows runner (TESTING.md).
 - The dev launcher, when it stops writing the derived locations, keeps deleting inherited values of the names it owned before starting the backend: `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_LOG_DIR`, `AUTOBYTEUS_MEMORY_DIR` and especially `AUTOBYTEUS_TEMP_WORKSPACE_DIR`, which stays an input (ARCH-REV-004 note).
+
+## SR-005 addition (INC-4): launcher tests cannot reach the real Docker daemon (REQ-013)
+
+- The shared fake-docker helpers (`scripts/tests` Python `fake_docker_environment`, `scripts/tests/windows/docker.ps1` smoke) put the fake first on `PATH`, set `DOCKER_HOST=unix://<test temp>/no-docker.sock` (unreachable), unset `DOCKER_CONTEXT` and set `DOCKER_CONFIG=<test temp>/docker-config`. A real `docker` that runs anyway then fails instead of reaching the daemon. A helper test proves it (AC-011).
+- TESTING.md: the founder-requested rule (written by API/E2E, moved from his checkout into this branch) ships here. Wording adjusted to the final launcher decision.
+- **Launcher ownership (REQ-014, DEC-011; revised for ARCH-REV-006 AR-004, AR-005).** Owners:
+  - the launcher's node and container lookups in `scripts/public/docker/autobyteus-docker.d/bash/docker-runtime.sh`: `managed_node_names` :67, `managed_container_names` :87, `container_for_node` :18, `resolve_destroy_target` :22-63, `managed_container_image_ids`, `next_node_name` :200, `volume_prefix_for` :210;
+  - `container-config.sh` (labels :54-56, volumes :65) and the node file (`core.sh:127-147`);
+  - the PowerShell twins in `autobyteus-docker.d/powershell/`.
+  - **The default state folder** is the default root under the **account home from the OS account record**, not under `HOME` (REQ-008):
+    - bash (revised SR-007): one function `account_home()`.
+      - Take `u="$(id -un)"`. On macOS read `dscl . -read "/Users/$u" NFSHomeDirectory` (strip the `NFSHomeDirectory: ` prefix); elsewhere read `getent passwd "$u" | cut -d: -f6`.
+      - The name is always quoted, never `eval`'d. Tilde expansion is not used: `~$(id -un)` does not expand, because tilde expansion runs before command substitution (verified on this Mac: it prints `~normy`).
+      - Use `HOME` only when the lookup returns nothing (no record, or no tool) (DEC-006).
+      - Verified on this Mac: `dscl` gives `/Users/normy` with `HOME=/tmp/scratch`, and nothing for an unknown user;
+    - PowerShell: `[Environment]::GetFolderPath('LocalApplicationData')` (the shell API), not `$env:LOCALAPPDATA`;
+    - the default roots are `<account home>/.autobyteus/docker-server` and `<LocalApplicationData>\AutoByteus\docker-server`.
+  - **State identity:**
+    - `default` when the canonical state root (no override, or an override equal to it) is that default folder;
+    - otherwise `s` plus the first 10 hex characters of the SHA-256 of the canonical state root.
+    - So a launcher run with a scratch HOME and no override is NOT `default`.
+  - **Label:** every container the launcher creates or recreates carries `com.autobyteus.launcher.state=<identity>`.
+  - **Ownership, one function per twin, used by every daemon lookup.** A container is this state's when ANY of these holds:
+    - (1) it is named in one of this state's node files (`CONTAINER_NAME`, else `NODE_NAME`); covers existing nodes of a non-default folder, which are still unlabelled;
+    - (2) its state label equals this state's identity;
+    - (3) for the `default` identity only, it is a launcher-labelled container without a state label (today's nodes of the founder and every default user).
+    - An unlabelled container named in a non-default folder's node files is claimed by both that folder and the default folder until its first recreate. That is today's behaviour for such two-folder users, and it ends at their next `upgrade`: the label then names their folder, and rule 3 no longer applies.
+  - **Names:**
+    - The node file gains `VOLUME_PREFIX`. A node created after the change records it; under a non-default identity, the container name and volume prefix carry the identity (`autobyteus-server-<identity>-<n>`).
+    - A node whose file has no `VOLUME_PREFIX` keeps deriving it as today (`volume_prefix_for` from the node name) and keeps its container name. So existing nodes, default or not, keep their volumes on every recreate.
+    - The default identity creates names exactly as today.
+  - `next_node_name` treats a name as taken when any container on the daemon has it (names are global).
+  - **Refusals:** `start_node` (create/recreate), `destroy`, `stop` and `update` refuse, with a clear error and a non-zero exit, a container or volume that exists but is not this state's by the ownership rule. They never create a volume whose name exists unless this state owns a container using it, or its node file names that prefix.
+  - **Images:** removal stays global-usage safe (`image_id_in_use`, :375).
+  - Frozen contracts C1–C4 are untouched.
+  - **Tests (AC-012), on the fake docker and the Windows runner (DEC-010):**
+    - three unlabelled default-named containers, every command from a temporary state folder: none touched; a new node gets identity names;
+    - **a scratch HOME with no override** and the same three containers: none touched (AR-005);
+    - from the default folder: the three upgrade as today, keep their volumes and gain the `default` label;
+    - **test seam for every case, with no production option (rule 11):**
+      - the Python helper puts a fake `id` first on `PATH` that prints a user with no account record (`autobyteus-launcher-test-no-account`) for `-un`, so `account_home()` falls back to the test's scratch `HOME` (DEC-006); the "default folder" of case (c) is then `<scratch HOME>/.autobyteus/docker-server`;
+      - no launcher test ever reads or writes the founder's real `~/.autobyteus/docker-server` (REQ-009);
+      - case (b) runs with the real `id` and a scratch `HOME`, and proves the scratch root is NOT default while only computing (never reading) the real default path;
+      - the Windows smoke runs only on CI.
+    - **a non-default folder with an existing unlabelled node in its node file:** `upgrade` keeps its container name and volumes and gains its identity label; `destroy` works; afterwards the default folder no longer claims it (AR-004).
+- **Docker use by checks (DEC-012):** only the three listed uses, under the listed rules; never the launcher against the real daemon.

@@ -231,3 +231,30 @@ The README and the startup doc were updated in this change.
   - the PowerShell launcher on the Windows runner (TESTING.md rule);
   - the Docker start;
   - the Linux isolated launch (DEC-007).
+
+---
+
+## Round 4 — Targeted Delta Review of CR-002…CR-004 (CRR-004)
+
+- Commits a28445e787 (the fixes) and 8c96d0cbc9 (docs). Delta: `git diff 324059a9df a28445e787`, 54 files. Round 3's core review carries forward. The worktree's only tracked change is the Solution Designer's ticket document.
+
+| Finding | Result | Evidence |
+| --- | --- | --- |
+| CR-002 | Resolved | `electron-launch-profile-probe.mjs`: `inspectBackendEnvironment` reports `locationSettings` for the five names, matched on whole `KEY=` tokens in `ps eww`, plus `ownDatabase = existsSync(<serverData>/db/production.db)`. The scenario asserts none of the five names is present and that the database exists. That makes it REQ-010's proof. The caller's `DATABASE_URL` sentinel is dropped; `DB_NAME` and the `APP_ENV` sentinels stay as caller variables that must be dropped. |
+| CR-003 | Resolved | `git grep DATABASE_URL\|DB_TYPE` in `autobyteus-web/tests/e2e` leaves 4 lines, none a write to a server: `blocked-team-root-reason` drops an inherited value; electron and isolated-app list names whose absence they assert; `token-statistics-ui` gives `DATABASE_URL` only to its Prisma `migrate deploy` child, because it seeds before the server starts, and its file is now the derived `development.db`. 26 pre-migrations of files the server never opened are removed. `blocked-team-root-reason` pins `APP_ENV=production` for its copied `production.db`. `isolated-app-lifecycle` now asserts no location setting reaches the server, plus `--data-dir` and the database. **Deviation 5 accepted:** removing `AUTOBYTEUS_LOG_DIR`/`AUTOBYTEUS_MEMORY_DIR` entries that named the data folder's own folders is the same second source; the server no longer reads them. |
+| CR-004 | Resolved | (a) `AppConfig.get` has no `DATABASE_URL` branch; the test reads `getOperationalDatabaseUrl()`, and `get` is the plain reader. (b) `materializeDevelopmentRuntime()` returns no `databaseUrl`, and the now-unused `pathToFileURL` import is gone. |
+
+- Static safety of the 51 changed probes:
+  - `oxlint` (Node, browser and ES2024 globals; `no-undef` denied): **0 undefined identifiers**. The only output is style warnings in unchanged lines.
+  - My `git grep` for variables the base declared (`dbUrl`, `databasePath`, `databaseUrl`, `dbPath`, `db`, `database`): none is referenced without a declaration.
+  - IMP-21: `node --check` passes on all 51.
+- Ran, under env -i with a resolved temp HOME: server `tests/unit/config` **7 files, 100 passed / 1 skipped**; `run-dev.test.mjs` **4/4**.
+- **Result: Pass.** CR-002, CR-003 and CR-004 are resolved; no open findings. Large / High.
+- Scorecard update from CRR-003: API/E2E Readiness 8.4 → 9.2; Data-Model Tightness 9.0 → 9.4; No Legacy / Dead Code 8.8 → 9.4.
+- Next: `/api_e2e_engineer`:
+  - the web probes, at least `test:e2e:electron:isolation`, `test:e2e:isolated-app`, `token-statistics-ui`, `blocked-team-root-reason`, `delegated-launch-defaults` and a representative set of the 26 whose pre-migration was removed;
+  - QR-002 server suites;
+  - the PowerShell launcher on the Windows runner;
+  - the Docker start;
+  - the Linux isolated launch (DEC-007).
+- Docs for delivery: `ARCHITECTURE.md:100` and `secret_management.md:20,30,62,344` (also recorded in the handoff).

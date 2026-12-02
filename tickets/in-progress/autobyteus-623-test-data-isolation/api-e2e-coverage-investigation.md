@@ -80,3 +80,8 @@
 | **Linux isolated launch (DEC-007)** | none | Rebuild the container image at a28445e787 (the embedded server the e2e window waits for changed), then the four variants |
 
 - Order (one heavy run at a time): clone + builds → polluted server set → web probes (one at a time) → macOS desktop build → the two desktop probes → Docker → Linux image → Linux variants.
+
+## Carried to the next round (after CRR-005)
+
+- CRR-005 (test-code review of round 1): Pass. Its optional suggestion is taken for the next round: add `DATABASE_URL` (the INC-2 variable) to `droppedSentinels` in `electron-launch-profile-probe.mjs`, and rerun `test:e2e:electron:isolation` on that round's packaged build (no build is kept from round 1).
+- Next round's scope comes with SR-005/SR-006: REQ-013 (launcher tests only against a fake docker that cannot reach the daemon) and REQ-014 (the launcher manages only its own state folder's containers), once implemented and reviewed. Docker on the real daemon only as DEC-012 allows.

@@ -52,3 +52,9 @@
 ## Supplemental Artifact Inventory
 
 None yet.
+
+## Incident INC-4 (2026-12-02, 10:58 CET): 623's own API/E2E recreated the founder's live Docker nodes
+
+- What: an API/E2E docker check (`/tmp/623-api/docker-check.sh`, log `/tmp/623-api/logs/docker-check.log`) ran this commit's public launcher with `upgrade --all` and the test image `api623/autobyteus-server:a28445e787` against the real Docker daemon. The launcher recreated `autobyteus-server-0/1/2` on that image, with other host ports and the test state's shared folder (`/tmp/623-api/docker/shared/shared`), and removed their previous image sha256:8c29c938. Named data volumes were reused. Step 1 (create a throwaway node) had failed, so no test node existed.
+- Cause (same family as INC-2: two sources of truth): `managed_node_names` (`scripts/public/docker/autobyteus-docker.d/bash/docker-runtime.sh:67-85`, PowerShell twin alike) is the union of its state folder's nodes and every launcher-labelled container on the daemon. The test isolated the state folder (`AUTOBYTEUS_DOCKER_STATE_DIR`) but not the daemon.
+- Response: API/E2E stopped all Docker use; evidence copied to `evidence/api-e2e/docker-incident/`; the PM restores the nodes with the real state. A launcher fix and the fake-docker rule are proposed to the founder (SR-005, pending).

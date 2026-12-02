@@ -6,8 +6,8 @@ function Get-ImageRefForNodeOrDefault([string]$NodeName, [string]$FallbackImageR
 
 function Test-NodeKnownForApply([string]$NodeName) {
   if (Test-Path (Get-StatePath $NodeName)) { return $true }
-  if (Get-ContainerForNode $NodeName) { return $true }
-  if ((Test-ContainerExists $NodeName) -and (Test-ManagedContainer $NodeName)) { return $true }
+  if (Get-OwnedContainerForNode $NodeName) { return $true }
+  if ((Test-ContainerExists $NodeName) -and (Test-ManagedContainer $NodeName) -and (Test-ContainerOwned $NodeName)) { return $true }
   $false
 }
 
@@ -215,7 +215,7 @@ function Show-Logs([string]$NodeName, [string[]]$ExtraArgs) {
 
 function Resolve-TargetName([string]$ExplicitName) {
   if ($ExplicitName) { return Normalize-NodeName $ExplicitName }
-  $Script:DefaultNodeName
+  Get-DefaultNodeName
 }
 
 function Get-StrictDestroyNodeName([string]$Raw) {
@@ -271,6 +271,7 @@ function Invoke-AutoByteusDocker {
   }
 
   Ensure-StateDir
+  [void](Get-StateIdentity)
   Assert-Docker
   $nodeName = if ($cmd -eq 'destroy' -and -not $stopAll) { $destroyNodeName } else { Resolve-TargetName $nameArg }
   $imageRef = Get-ImageRef $image $tag
@@ -295,7 +296,7 @@ function Invoke-AutoByteusDocker {
     'reset' {
       if ($extra.Count -gt 0) { Fail-Launcher "Unknown reset option(s): $($extra -join ' ')" }
       if ($stopAll) { Fail-Launcher 'reset already applies to all managed nodes and does not accept --all.' }
-      if ($nameArg) { Fail-Launcher "reset always recreates $Script:DefaultNodeName; do not pass --name." }
+      if ($nameArg) { Fail-Launcher "reset always recreates $(Get-DefaultNodeName); do not pass --name." }
       Reset-Nodes $imageRef
     }
     'workspace' {

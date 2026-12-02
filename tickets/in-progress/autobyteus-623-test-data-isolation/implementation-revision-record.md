@@ -97,3 +97,24 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Local validation and result: handoff → Checks Run IMP-21 (probe syntax, `git grep`), IMP-22 (config, standalone host, run-dev, isolated-app), IMP-23 (server typecheck): all Pass. Evidence `evidence/implementation/ir-004-*.log`.
 - Next recipient or routing: `/code_reviewer` (targeted re-review), then API/E2E with the probe runs CRR-003 names.
 - Remaining limitations or risks: the probes were not run here (handoff → Known Risks).
+
+- Source review: **Pass**, CRR-004, no open findings, for IR-004 (`code-review-report.md`; Deviation 5 accepted). The reviewer forwarded to API/E2E; no duplicate forwarding.
+
+### IR-005 — the launcher manages only its own state directory's nodes; launcher tests cannot reach the real daemon (SR-005…SR-007)
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `design-review-report.md` (ARCH-REV-008, pass) on SR-005…SR-007 after INC-4, 2026-12-02.
+- Triggering finding IDs: N/A (REQ-013, REQ-014, AC-011, AC-012 added upstream; DEC-010…013).
+- Classification: implementation of a revised design (task_size Large, architectural_risk High, unchanged).
+- Prior authoritative result: IR-004 (`a28445e787`; CRR-004 Pass; API-REV-001 Pass on it, `f1f229d24d`).
+- Current authoritative result: the IR-005 commit after `f1f229d24d` (handoff → Commits).
+- Related solution revision IDs: SR-005, SR-006, SR-007. Related architecture-review revision IDs: ARCH-REV-006, 007, 008. Related code-review revision IDs: CRR-004 (prior). API/E2E: API-REV-001 (prior). Delivery: N/A.
+- Why recorded: INC-4 (623's API/E2E recreated the founder's Docker nodes through the launcher's union of state files and every labelled container).
+- Approved behavior or requirement IDs affected: REQ-013, REQ-014; AC-011, AC-012 (a)–(d); REQ-008 (account home from the OS record); DEC-010, DEC-012.
+- Implementation delta:
+  - Launcher (bash and PowerShell): new `state-ownership.sh` / `StateOwnership.ps1` with the account home, the state identity, the one ownership function and the name and volume rules; the daemon lookups, destroy, start, reset and the default node name go through it; the state label on every created or recreated container; `VOLUME_PREFIX` in node files; config hash `v11` with the identity. Handoff → Behavior Trace (REQ-014 row) and Deviations 6–9.
+  - Tests: the fake-docker helper's isolation (REQ-013) and states (`default`, `temporary`, `scratch-home`); the fake docker's volumes and state label (bash and PowerShell); `test_public_docker_launcher_state_ownership.py` (AC-011, AC-012 (a)–(d), the volume and container refusals); the Windows smoke's identity names, isolation and AC-012 (a), (d).
+  - TESTING.md: API/E2E's launcher rule moved into this branch, first sentence adjusted to the final launcher; the two launcher rows.
+- Changed files or areas: handoff → Key Files (public launcher, launcher tests).
+- Local validation and result: handoff → Checks Run IMP-24…IMP-27: launcher suites 71 tests pass; the real CLI finds no daemon with the helper's environment; the PowerShell smoke passes in `pwsh` 7.7 on macOS; red on the base launcher.
+- Next recipient or routing: `/code_reviewer`, then API/E2E; delivery runs the Windows workflow before the merge (DEC-010).
+- Remaining limitations or risks: handoff → Known Risks (Windows run outstanding; every node recreates once; an override user's `reset`; case (b) stats the real default root).

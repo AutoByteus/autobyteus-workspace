@@ -52,3 +52,4 @@ Architecture review of SR-001. Findings return to the Solution Designer.
 - 2026-12-02: ARCH-REV-003 Fail (AR-002, AR-003) → SR-004 sent back to `/architecture_reviewer`.
 - 2026-12-02: ARCH-REV-004 Fail (two rows) → fixed, sent for round 5.
 - 2026-12-02: ARCH-REV-005 Pass → implementation (sent by the reviewer).
+- 2026-12-02: ARCH-REV-008 Pass → implementation (sent by the reviewer).

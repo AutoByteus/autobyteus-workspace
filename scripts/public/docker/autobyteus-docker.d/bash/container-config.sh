@@ -32,8 +32,8 @@ desired_config_hash() {
   workspace_root="$(shared_workspace_root)"
   node_workspace_host="$(node_workspace_host_path "$node_name")"
   shared_host="$(shared_workspace_host_path)"
-  { printf 'version=%s\nnode=%s\nimage=%s\nbackend=%s\nworkspace_volume=%s-workspace\ndata_volume=%s-data\nroot_volume=%s-root-home\nchromium_profile_volume=%s-chromium-profile\nchromium_profile_target=%s\nserver_packages_volume=%s-server-packages\nserver_packages_target=%s\nshared_workspace_root=%s\nnode_workspace_host=%s\nnode_workspace_target=%s\nshared_workspace_host=%s\nshared_workspace_target=%s\ntemp_workspace_env=AUTOBYTEUS_TEMP_WORKSPACE_DIR=%s\nserver_host=http://localhost:%s\npublish=%s\n' \
-    "$CONFIG_HASH_VERSION" "$node_name" "$image_ref" "$BACKEND_PORT" "$volume_prefix" "$volume_prefix" "$volume_prefix" "$volume_prefix" "$CHROMIUM_PROFILE_CONTAINER_PATH" "$volume_prefix" "$SERVER_PACKAGES_CONTAINER_PATH" "$workspace_root" "$node_workspace_host" "$WORKSPACE_CONTAINER_PATH" "$shared_host" "$SHARED_CONTAINER_PATH" "$TEMP_WORKSPACE_ENV_VALUE" "$BACKEND_PORT" "$(publish_text)"
+  { printf 'version=%s\nstate=%s\nnode=%s\nimage=%s\nbackend=%s\nworkspace_volume=%s-workspace\ndata_volume=%s-data\nroot_volume=%s-root-home\nchromium_profile_volume=%s-chromium-profile\nchromium_profile_target=%s\nserver_packages_volume=%s-server-packages\nserver_packages_target=%s\nshared_workspace_root=%s\nnode_workspace_host=%s\nnode_workspace_target=%s\nshared_workspace_host=%s\nshared_workspace_target=%s\ntemp_workspace_env=AUTOBYTEUS_TEMP_WORKSPACE_DIR=%s\nserver_host=http://localhost:%s\npublish=%s\n' \
+    "$CONFIG_HASH_VERSION" "$(state_identity)" "$node_name" "$image_ref" "$BACKEND_PORT" "$volume_prefix" "$volume_prefix" "$volume_prefix" "$volume_prefix" "$CHROMIUM_PROFILE_CONTAINER_PATH" "$volume_prefix" "$SERVER_PACKAGES_CONTAINER_PATH" "$workspace_root" "$node_workspace_host" "$WORKSPACE_CONTAINER_PATH" "$shared_host" "$SHARED_CONTAINER_PATH" "$TEMP_WORKSPACE_ENV_VALUE" "$BACKEND_PORT" "$(publish_text)"
   } | hash_text
 }
 
@@ -53,6 +53,7 @@ run_container() {
     --restart unless-stopped \
     --label "${LAUNCHER_LABEL_KEY}=${LAUNCHER_LABEL_VALUE}" \
     --label "${NODE_LABEL_KEY}=${node_name}" \
+    --label "${STATE_LABEL_KEY}=$(state_identity)" \
     --label "${CONFIG_LABEL_KEY}=${config_hash}" \
     -e AUTOBYTEUS_DATA_DIR=/home/autobyteus/data \
     -e AUTOBYTEUS_BIND_HOST=0.0.0.0 \

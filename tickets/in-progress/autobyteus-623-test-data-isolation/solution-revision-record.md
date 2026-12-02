@@ -59,3 +59,25 @@
 - Classification: Large / High. Next: architecture review round 4 (AR-002, AR-003).
 - Update 2026-12-02: ARCH-REV-004 (Fail, AR-003 narrowed to two rows). My SR-004 edit had overwritten BEH-002 with the new SCN-002 text instead of SCN-002. Fixed: BEH-002 restored (with the `APP_ENV` naming), SCN-002 rewritten (no refusal; ignored settings), DEC-006 now governs only the helper and the e2e profile. The dev-launcher note was added to the design guidance.
 - Update 2026-12-02: ARCH-REV-005 Pass (SR-001…SR-004; AR-003 resolved). The reviewer sent the package to `/implementation_engineer`; no duplicate forwarding. Still open with the founder: FU-623-01 (agent shells) in or out of this ticket.
+- Update 2026-12-02: evidence decision DEC-010: the Windows launcher workflow runs on the ticket branch before the merge (delivery: push, pull request to `personal`, name the passing run; no merge on failure).
+- Update 2026-12-02: urgent follow-ups placed by the PM. FU-623-03 and FU-623-04 → Task autobyteus-697 (not dispatched; keep the API/E2E base clone and head/base probe logs until 697 closes). FU-623-02 is already fixed on personal (685 Round E2, 63ceab0627); the base refresh before delivery brings it in.
+
+### SR-005 (open) — INC-4: launcher tests and the Docker daemon
+
+- Trigger: incident INC-4 (investigation-notes.md); the PM: fake docker required in 623; the launcher root fix needs the founder's word.
+- Added: REQ-013, AC-011 (fake docker cannot reach the daemon); design addition SR-005. Pending: the founder's answer on the launcher root fix (a). Architecture review of SR-005 after that answer, in one round.
+- Update 2026-12-02: the founder delegated the open decisions ("you know the best, you will plan properly"). DEC-011: launcher ownership fix in 623 (REQ-014, AC-012, design SR-005). DEC-012: Docker allowed for three uses under rules. DEC-013: agent shells (FU-623-01) become their own Task, sent as urgent now. Next: architecture review of SR-005.
+- Update 2026-12-02: FU-623-01 placed by the PM in the existing Task autobyteus-219 (retitled "One owner for what an agent process inherits from the server"; with 392, the same family), not dispatched. At 623's exit: tell the PM, and say whether this run should own 219.
+
+### SR-006 — ARCH-REV-006 AR-004/AR-005: existing overridden-folder nodes; the default folder from the account record
+
+- Phase and classification: Design Impact within DEC-011.
+- AR-004 (users of `AUTOBYTEUS_DOCKER_STATE_DIR`): ownership now includes containers named in this state's node files. Identity names apply only to nodes created after the change. The node file gains `VOLUME_PREFIX`; when it is absent, the prefix is derived as today, so existing nodes keep their volumes. A transitional double claim (default and that folder) ends at the first recreate.
+- AR-005 (scratch HOME): the default state folder is the default root under the account home from the OS record (bash `~$(id -un)`, PowerShell `GetFolderPath(LocalApplicationData)`), so a scratch-HOME run is a non-default identity and cannot claim unlabelled nodes.
+- Changed: REQ-014, AC-012 (cases a–d), the design's launcher ownership section. Classification unchanged: Large / High. Next: round 7.
+
+### SR-007 — ARCH-REV-007 (AR-005 narrowed)
+
+- Bash account-home lookup fixed: `dscl` (macOS) / `getent passwd` (elsewhere), with the name quoted and no `eval`; `HOME` when there is no record (verified on this Mac; tilde expansion of `~$(id -un)` does not work).
+- Test seam: a fake `id` with no account record makes the scratch HOME the account home in launcher tests; no test touches the real `~/.autobyteus/docker-server`; case (b) uses the real `id` and only computes the real path. AC-012(c) updated. Next: round 8.
+- Update 2026-12-02: ARCH-REV-008 Pass (SR-001…SR-007). The reviewer sent the package to `/implementation_engineer`; no duplicate forwarding.

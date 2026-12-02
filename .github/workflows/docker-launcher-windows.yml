@@ -3,8 +3,9 @@ name: Docker launcher access code (Windows)
 # autobyteus-661 T-7, evidence decision DEC-661-03; autobyteus-680 FU-001: the PowerShell Docker launcher executed on a
 # Windows runner (nobody on the team has a Windows device). The PowerShell sources must parse, and the real launcher runs
 # against a fake Docker: new-container with no, one and two existing nodes (a returned collection arrives unrolled as
-# $null, an int or an array), access-code, an older node asked to update at once, and --allow-local-network with the
-# address the real Get-NetIPConfiguration reports. macOS and Linux run the bash twin in scripts/tests (TESTING.md).
+# $null, an int or an array), access-code, an older node asked to update at once, --allow-local-network with the
+# address the real Get-NetIPConfiguration reports, and state ownership from a temporary state directory (autobyteus-623
+# AC-012). macOS and Linux run the bash twin in scripts/tests (TESTING.md).
 
 on:
   push:
