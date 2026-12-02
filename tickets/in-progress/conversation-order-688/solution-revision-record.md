@@ -82,3 +82,4 @@
 - 2026-12-02, ARCH-REV-004: Pass (narrow). N-3 (relay exactly the `readiness_failure` `ERROR`, unnumbered; specs per root kind) and N-4 (a later successful start's snapshot drops the card; added to the unsolved list) folded in.
 - 2026-12-02, CRR-005: DEC-016 is added to design-spec.md "A member's open", so the design and the requirements agree (F-API-6). F-API-6 and -7 are implementation Local Fixes.
 - 2026-12-02, DEC-019: the PM, with the founder's delegated decision, holds Part B's merge until the stable v1.5.15 is out (about Dec 7). Build and test go on. FU-003 is autobyteus-696.
+- 2026-12-02, DEC-017 corrected: the live AGY proof is `agy-background-task-live`; the delegated gate cannot pass (FU-004, autobyteus-701). The delegated copy's live case is not covered. FU-004 was sent at once.
