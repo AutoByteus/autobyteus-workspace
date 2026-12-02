@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -125,7 +125,7 @@ const startFakeLmStudio = async () => {
 describe.runIf(ENABLED)("native model hand-over of a stopped run on the built server", () => {
   const suffix = `native-model-handover-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let lm: Awaited<ReturnType<typeof startFakeLmStudio>>;
   const model: Record<string, string> = {};
@@ -245,7 +245,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
 
   const launch = async () => {
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: path.join(runtimeRoot, "isolated-home"), LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills" },
     });
     await reloadCatalog();
@@ -312,7 +312,7 @@ describe.runIf(ENABLED)("native model hand-over of a stopped run on the built se
       if (server) await server.stop();
     } finally {
       if (lm) await lm.close();
-      await removeOwnedTestRuntime(runtimeRoot, database);
+      await removeOwnedTestRuntime(runtimeRoot);
     }
   }, 120_000);
 

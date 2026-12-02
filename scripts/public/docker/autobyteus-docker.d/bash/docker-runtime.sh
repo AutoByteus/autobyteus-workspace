@@ -32,7 +32,7 @@ state_entry_exists() { [[ -e "$1" || -L "$1" ]]; }
 remove_state_file_checked() { local file="$1"; state_entry_exists "$file" || return 0; rm -f -- "$file" 2>/dev/null || return 1; ! state_entry_exists "$file"; }
 
 resolve_destroy_target() {
-  local node_name="$1" state_file state_container state_present=0 candidate_output candidate container
+  local node_name="$1" state_file state_container state_present=0 candidate_output candidate container foreign=0
   local candidates=()
   state_file="$(state_dir)/${node_name}.env"
   DESTROY_TARGET_CONTAINER=""
@@ -46,7 +46,8 @@ resolve_destroy_target() {
 
   candidate_output="$(exact_managed_container_names "$node_name")" || fail "Cannot resolve managed Docker containers for ${node_name}."
   while IFS= read -r candidate; do
-    [[ -n "$candidate" ]] && candidates+=("$candidate")
+    [[ -n "$candidate" ]] || continue
+    if container_owned "$candidate"; then candidates+=("$candidate"); else foreign=1; fi
   done <<< "$candidate_output"
   ((${#candidates[@]} <= 1)) || fail "Cannot destroy ${node_name}: multiple managed containers carry the exact launcher and node labels. Resolve the ambiguity manually; no changes were made."
 
@@ -59,6 +60,7 @@ resolve_destroy_target() {
       fail "Cannot destroy ${node_name}: container ${state_container} exists but is not proven to be launcher-managed; no changes were made."
     fi
   else
+    ((${#candidates[@]} > 0 || foreign == 0)) || fail "Cannot destroy ${node_name}: its container belongs to another launcher state directory than $(state_root); no changes were made."
     ((${#candidates[@]} == 1)) || fail "No uniquely identified AutoByteus-managed Docker node was found for ${node_name}; only managed server nodes can be destroyed."
     DESTROY_TARGET_CONTAINER="${candidates[0]}"
   fi
@@ -75,7 +77,7 @@ managed_node_names() {
     done
     shopt -u nullglob
 
-    docker ps -a --filter "label=${LAUNCHER_LABEL_KEY}=${LAUNCHER_LABEL_VALUE}" --format '{{.Names}}' 2>/dev/null | while IFS= read -r container; do
+    owned_launcher_containers | while IFS= read -r container; do
         [[ -n "$container" ]] || continue
         value="$(docker inspect --format "{{ index .Config.Labels \"${NODE_LABEL_KEY}\" }}" "$container" 2>/dev/null || true)"
         [[ -z "$value" || "$value" == "<no value>" ]] && value="$container"
@@ -94,7 +96,7 @@ managed_container_names() {
       [[ -n "$name" ]] && printf '%s\n' "$name"
     done
     shopt -u nullglob
-    docker ps -a --filter "label=${LAUNCHER_LABEL_KEY}=${LAUNCHER_LABEL_VALUE}" --format '{{.Names}}' 2>/dev/null || true
+    owned_launcher_containers || true
   } | awk 'NF && !seen[$0]++'
 }
 
@@ -201,13 +203,11 @@ next_node_name() {
   local index candidate
   index=0
   while true; do
-    candidate="${NODE_NAME_PREFIX}-${index}"
+    candidate="$(node_name_prefix)-${index}"
     if node_name_available "$candidate"; then printf '%s\n' "$candidate"; return; fi
     index=$((index + 1))
   done
 }
-
-volume_prefix_for() { printf '%s\n' "$(normalize_node_name "$1")"; }
 
 is_bind_failure() {
   printf '%s' "$1" | grep -Eiq 'port is already allocated|bind: address already in use|Ports are not available|address already in use|Bind for'
@@ -280,6 +280,8 @@ start_node() {
   if container_exists "$container_name" && ! managed_container "$container_name"; then
     fail "Container ${container_name} already exists and is not managed by this launcher. Use --name with another friendly name."
   fi
+  assert_container_owned "$container_name"
+  assert_volumes_owned "$node_name" "$container_name"
 
   log "Checking image ${image_ref}"
   docker pull "$image_ref"
@@ -412,7 +414,8 @@ destroy_all_nodes() {
   if [[ "$any" != "1" ]]; then
     log "No managed Docker containers were found."
   fi
-  remove_unused_image_ids "${image_ids[@]}"
+  # An empty array expands under `set -u` only this way in the bash 3.2 macOS ships.
+  remove_unused_image_ids ${image_ids[@]+"${image_ids[@]}"}
 }
 
 destroy_node() {
@@ -468,7 +471,8 @@ upgrade_all_nodes() {
     log "No managed Docker nodes found."
     return
   fi
-  remove_unused_image_ids "${image_ids[@]}"
+  # An empty array expands under `set -u` only this way in the bash 3.2 macOS ships.
+  remove_unused_image_ids ${image_ids[@]+"${image_ids[@]}"}
 }
 
 create_new_container() {
@@ -481,5 +485,5 @@ create_new_container() {
 reset_nodes() {
   local image_ref="$1"
   destroy_all_nodes
-  start_node "$DEFAULT_NODE_NAME" "$image_ref"
+  start_node "$(default_node_name)" "$image_ref"
 }

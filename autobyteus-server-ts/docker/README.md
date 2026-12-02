@@ -269,6 +269,17 @@ Launcher state is stored outside the source tree:
 - Windows default: `%LOCALAPPDATA%\AutoByteus\docker-server`
 - Override: `AUTOBYTEUS_DOCKER_STATE_DIR`
 
+A state directory manages only its own nodes (autobyteus-623). Container and volume names are global on a Docker
+daemon, so every launcher node carries a state label, and `destroy`, `reset`, `storage`, `urls`, `workspace paths`,
+`upgrade --all` and the other all-node commands act only on the nodes whose launcher state or label is this
+directory's. A node another state directory owns is refused ("belongs to another launcher state directory"), and no
+change is made to it. The default state directory keeps the names it always had (`autobyteus-server-<n>`); a node a
+different state directory creates (for example under a scratch `HOME`, or with `AUTOBYTEUS_DOCKER_STATE_DIR` set) is
+named `autobyteus-server-<state id>-<n>`, as are its volumes, so two directories never meet on a name. The default
+directory is the account's own (`~/.autobyteus/docker-server`, read from the operating system's account record, not
+`$HOME`), so a scratch `HOME` never selects it. The first `upgrade` after this change recreates each existing node
+once, keeping its name and named volumes, to give it the label.
+
 ### Source checkout users: developer helper
 
 If you have this repository locally, the `docker-start.sh` source helper remains available for local builds, source-checkout development, and release-image refresh testing:

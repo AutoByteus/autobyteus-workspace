@@ -80,7 +80,6 @@ const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && process.platform === "
 const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const SUFFIX = randomUUID().slice(0, 8);
 const RUNTIME_ROOT = path.join(testRuntimeRoot, `sandbox-live-${SUFFIX}`);
-const DATABASE_URL = `file:./db/sandbox-live-${SUFFIX}.db`;
 const CASE_TIMEOUT = 900_000;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -182,7 +181,7 @@ const hostEnvironment = () => ({
 });
 const startHost = async () => {
   host = await startBuiltTestServer({
-    runtimeRoot: RUNTIME_ROOT, databaseUrlOverride: DATABASE_URL, testVaultSetting: VAULT, environment: hostEnvironment(),
+    runtimeRoot: RUNTIME_ROOT, testVaultSetting: VAULT, environment: hostEnvironment(),
   });
   hostUrl = `http://127.0.0.1:${host.port}`;
 };
@@ -341,7 +340,7 @@ describe.skipIf(!READY)("sandbox nodes end to end (autobyteus-581)", () => {
   afterAll(async () => {
     // Failsafe: only this host's sandboxes (by its label), whatever a failed case left.
     if (hostNodeId) for (const name of await containersOf(`label=autobyteus.sandbox.host=${hostNodeId}`)) await docker("rm", "-f", "-v", name);
-    if (host) { await host.stop().catch(() => undefined); await removeOwnedTestRuntime(host.runtimeRoot, host.database).catch(() => undefined); }
+    if (host) { await host.stop().catch(() => undefined); await removeOwnedTestRuntime(host.runtimeRoot).catch(() => undefined); }
     for (const dir of [home, fixtures]) fs.rmSync(dir, { recursive: true, force: true });
     for (const n of needles) n.bytes.fill(0);
   }, 300_000);

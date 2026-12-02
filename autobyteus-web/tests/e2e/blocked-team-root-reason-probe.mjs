@@ -78,8 +78,9 @@ const startStack = async (kept) => {
   await fsp.copyFile(path.join(keptDir, 'production.db'), dbPath);
   const backendPort = await freePort(); const frontendPort = await freePort();
   stack.backendUrl = `http://127.0.0.1:${backendPort}`; stack.frontendUrl = `http://127.0.0.1:${frontendPort}`;
-  // The kept root's settings, pointed at this copy's database and ports.
-  const fixed = { DATABASE_URL: `file:${dbPath}`, AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl };
+  // The kept root's settings, with this copy's ports. APP_ENV production names the copied database: the server opens
+  // its data folder's own <data dir>/db/<APP_ENV>.db (autobyteus-623).
+  const fixed = { APP_ENV: 'production', AUTOBYTEUS_SERVER_HOST: stack.backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: stack.frontendUrl };
   const lines = (await fsp.readFile(path.join(dataDir, '.env'), 'utf8').catch(() => '')).split('\n')
     .filter((line) => line && !Object.keys(fixed).some((key) => line.startsWith(`${key}=`)));
   await fsp.writeFile(path.join(dataDir, '.env'), `${[...lines, ...Object.entries(fixed).map(([k, v]) => `${k}=${v}`)].join('\n')}\n`, { mode: 0o600 });

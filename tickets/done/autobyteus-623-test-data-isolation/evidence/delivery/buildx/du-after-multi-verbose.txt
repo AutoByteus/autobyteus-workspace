@@ -1,0 +1,525 @@
+ID:           ae7iwevx71a0w9xiqfv2rj57b
+Created at:   2026-11-26 15:44:59.533717554 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         8.192kB
+Description:  local source for context
+Usage count:  2
+Last used:    5 days ago
+Type:         source.local
+
+ID:           eqzr5b9c8a0go7zsxcvk2vf4g
+Parents:
+ - wjy6a03fu02x188n0kzlnd5wp
+Created at:   2026-11-24 20:55:54.450006304 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         8.192kB
+Description:  [builder  2/30] WORKDIR /app
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           t89u007cjwn8k4l2obiskwzja
+Created at:   2026-11-26 15:44:57.575494928 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         16.38kB
+Description:  local source for dockerfile
+Usage count:  2
+Last used:    5 days ago
+Type:         source.local
+
+ID:           vp7tf501zqgbvcsut4j7q7fwc
+Parents:
+ - t6uf33bgdd0qd0ipln5ypijnt
+Created at:   2026-11-26 15:45:02.336305347 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         20.48kB
+Description:  [builder 12/30] COPY autobyteus-server-ts/package.json autobyteus-server-ts/tsconfig.json ./autobyteus-server-ts/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           wjy6a03fu02x188n0kzlnd5wp
+Parents:
+ - giilwu0m140le94m1n18nlu9x
+Created at:   2026-11-24 20:55:12.019981799 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         20.92kB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           4hins3w5zpsa08joq4a489t7i
+Parents:
+ - t0yh8lf884s6gz4s3li5i1vt4
+Created at:   2026-11-26 15:45:02.211270139 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         24.58kB
+Description:  [builder  9/30] COPY autobyteus-agent-presentation-contracts/package.json autobyteus-agent-presentation-contracts/tsconfig.build.json autobyteus-agent-presentation-contracts/tsconfig.json ./autobyteus-agent-presentation-contracts/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           mefmgwaw2sfztwm98tsr1ohg8
+Parents:
+ - wphf4fjn4929lnaqcfg6ltbvi
+Created at:   2026-11-26 15:45:02.116868889 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         24.58kB
+Description:  [builder  7/30] COPY autobyteus-application-sdk-contracts/package.json autobyteus-application-sdk-contracts/tsconfig.build.json autobyteus-application-sdk-contracts/tsconfig.json ./autobyteus-application-sdk-contracts/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           mez1smfc7cv4h8lmnix29ej7c
+Parents:
+ - 4hins3w5zpsa08joq4a489t7i
+Created at:   2026-11-26 15:45:02.251391805 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         24.58kB
+Description:  [builder 10/30] COPY autobyteus-collaboration-stream-contracts/package.json autobyteus-collaboration-stream-contracts/tsconfig.build.json autobyteus-collaboration-stream-contracts/tsconfig.json ./autobyteus-collaboration-stream-contracts/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           oq7xa14mfq1216pqj3itrurn5
+Parents:
+ - z7qc22lidg8xcjka28d0qvgvz
+Created at:   2026-11-26 15:45:02.041146847 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         24.58kB
+Description:  [builder  5/30] COPY autobyteus-ts/package.json autobyteus-ts/tsconfig.build.json autobyteus-ts/tsconfig.json ./autobyteus-ts/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           t0yh8lf884s6gz4s3li5i1vt4
+Parents:
+ - mefmgwaw2sfztwm98tsr1ohg8
+Created at:   2026-11-26 15:45:02.160910014 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         24.58kB
+Description:  [builder  8/30] COPY autobyteus-application-backend-sdk/package.json autobyteus-application-backend-sdk/tsconfig.build.json autobyteus-application-backend-sdk/tsconfig.json ./autobyteus-application-backend-sdk/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           t6uf33bgdd0qd0ipln5ypijnt
+Parents:
+ - mez1smfc7cv4h8lmnix29ej7c
+Created at:   2026-11-26 15:45:02.290316222 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         24.58kB
+Description:  [builder 11/30] COPY autobyteus-team-stream-contracts/package.json autobyteus-team-stream-contracts/tsconfig.build.json autobyteus-team-stream-contracts/tsconfig.json ./autobyteus-team-stream-contracts/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           oeywjr5b5emgu7kmaiyhlg36p
+Parents:
+ - vp7tf501zqgbvcsut4j7q7fwc
+Created at:   2026-11-26 15:45:02.370425889 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         28.67kB
+Description:  [builder 13/30] COPY autobyteus-web/package.json ./autobyteus-web/
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           cs98dii26o5dzl7z5w7s6bgr4
+Parents:
+ - 6uxilky25dy5w8e2nkys94jn6
+Created at:   2026-11-26 16:25:54.028693676 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         36.86kB
+Description:  [builder 29/30] COPY scripts/server-package ./scripts/server-package
+Usage count:  0
+Type:         regular
+
+ID:           wphf4fjn4929lnaqcfg6ltbvi
+Parents:
+ - oq7xa14mfq1216pqj3itrurn5
+Created at:   2026-11-26 15:45:02.073383847 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         36.86kB
+Description:  [builder  6/30] COPY autobyteus-ts/scripts ./autobyteus-ts/scripts
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           i2rxrjywqiu8h5go1owvc00a8
+Parents:
+ - uuru68cd29s7epjvjvj3mm3p4
+Created at:   2026-11-24 20:55:11.923543674 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         72.95kB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           throh0hi4fjkf2lkd3u5n9r5e
+Parents:
+ - jrdeoyztr9jlkm02nyxjwm8nz
+Created at:   2026-11-26 15:46:02.85083325 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         86.02kB
+Description:  [builder 17/30] COPY autobyteus-application-backend-sdk ./autobyteus-application-backend-sdk
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           ddn9jkss2kq671r0d2s141i72
+Parents:
+ - nc0051k102ytgkkaey4xwejqb
+Created at:   2026-11-26 15:46:02.9769865 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         139.3kB
+Description:  [builder 20/30] COPY autobyteus-team-stream-contracts ./autobyteus-team-stream-contracts
+Usage count:  2
+Last used:    5 days ago
+Type:         regular
+
+ID:           xsp5ooqza4ozou4ei2ve1k1z9
+Parents:
+ - eqzr5b9c8a0go7zsxcvk2vf4g
+Created at:   2026-11-24 20:55:54.614549596 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         143.4kB
+Description:  mount / from exec /bin/sh -c corepack enable
+Usage count:  2
+Last used:    5 days ago
+Type:         regular
+
+ID:           wv9zda9lgucei046rbq66cdzi
+Parents:
+ - throh0hi4fjkf2lkd3u5n9r5e
+Created at:   2026-11-26 15:46:02.890227583 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         155.6kB
+Description:  [builder 18/30] COPY autobyteus-agent-presentation-contracts ./autobyteus-agent-presentation-contracts
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           jrdeoyztr9jlkm02nyxjwm8nz
+Parents:
+ - z8swyvqmsl07djgmarrmya1w0
+Created at:   2026-11-26 15:46:02.816773208 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         163.8kB
+Description:  [builder 16/30] COPY autobyteus-application-sdk-contracts ./autobyteus-application-sdk-contracts
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           nc0051k102ytgkkaey4xwejqb
+Parents:
+ - wv9zda9lgucei046rbq66cdzi
+Created at:   2026-11-26 15:46:02.938642958 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         176.1kB
+Description:  [builder 19/30] COPY autobyteus-collaboration-stream-contracts ./autobyteus-collaboration-stream-contracts
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           nue77epmpd62owzmtesdd5igf
+Parents:
+ - j8d021bx6k04pzsugj0tg6yjh
+Created at:   2026-11-26 16:24:29.640807762 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         315.4kB
+Description:  mount / from exec /bin/sh -c pnpm -C autobyteus-team-stream-contracts build
+Usage count:  0
+Type:         regular
+
+ID:           j8d021bx6k04pzsugj0tg6yjh
+Parents:
+ - 1lfpsb2l75d5t8qnscqgqnr2d
+Created at:   2026-11-26 16:24:27.866762636 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         372.7kB
+Description:  mount / from exec /bin/sh -c pnpm -C autobyteus-collaboration-stream-contracts build
+Usage count:  0
+Type:         regular
+
+ID:           z7qc22lidg8xcjka28d0qvgvz
+Parents:
+ - xsp5ooqza4ozou4ei2ve1k1z9
+Created at:   2026-11-26 15:45:01.97000968 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         610.3kB
+Description:  [builder  4/30] COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           1lfpsb2l75d5t8qnscqgqnr2d
+Parents:
+ - udc1jf5s9j0wqve0jutlvtymm
+Created at:   2026-11-26 16:24:26.440255344 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         1.602MB
+Description:  mount / from exec /bin/sh -c pnpm -C autobyteus-agent-presentation-contracts build
+Usage count:  0
+Type:         regular
+
+ID:           giilwu0m140le94m1n18nlu9x
+Parents:
+ - urg369nd4hhb2ru2xpb6ulk0n
+Created at:   2026-11-24 20:55:11.983260674 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         6.657MB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           z8swyvqmsl07djgmarrmya1w0
+Parents:
+ - xwhdoko6ndvqqgtlng0a6f5xu
+Created at:   2026-11-26 15:46:02.75960525 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         9.47MB
+Description:  [builder 15/30] COPY autobyteus-ts ./autobyteus-ts
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+ID:           udc1jf5s9j0wqve0jutlvtymm
+Parents:
+ - pitwbg1e832qo8z8hqng8tivs
+Created at:   2026-11-26 16:24:24.376254385 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         41.25MB
+Description:  [builder 22/30] COPY autobyteus-web ./autobyteus-web
+Usage count:  0
+Type:         regular
+
+ID:           hxjhhss65bnd9j2jws1t5yup4
+Created at:   2026-11-24 06:40:15.040829166 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         41.85MB
+Description:  pulled from docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+Usage count:  6
+Last used:    About an hour ago
+Type:         frontend
+
+ID:           pitwbg1e832qo8z8hqng8tivs
+Parents:
+ - ddn9jkss2kq671r0d2s141i72
+Created at:   2026-11-26 16:24:23.801846343 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         49.8MB
+Description:  [builder 21/30] COPY autobyteus-server-ts ./autobyteus-server-ts
+Usage count:  0
+Type:         regular
+
+ID:           zqvsjimhfmrwbihazoudkf0d4
+Parents:
+ - upu8i5198phm6bwo4k2jrd6j4
+Created at:   2026-11-24 20:55:11.875774257 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         75.08MB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           6uxilky25dy5w8e2nkys94jn6
+Parents:
+ - r95tx8gesn3fx3k6wr7v2ft2a
+Created at:   2026-11-26 16:25:53.967789843 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         81.47MB
+Description:  mount / from exec /bin/sh -c pnpm -C autobyteus-web build:mobile-web
+Usage count:  0
+Type:         regular
+
+ID:           zsb2nx5r5tchmcdyn48f2wxph
+Created at:   2026-11-26 15:44:59.623003387 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         101.8MB
+Description:  local source for context
+Usage count:  2
+Last used:    5 days ago
+Type:         source.local
+
+ID:           r95tx8gesn3fx3k6wr7v2ft2a
+Parents:
+ - x6syopzy1a3zbxopyj3xizbad
+Created at:   2026-11-26 16:25:06.012614959 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         128.7MB
+Description:  mount / from exec /bin/sh -c pnpm -C autobyteus-server-ts build
+Usage count:  0
+Type:         regular
+
+ID:           upu8i5198phm6bwo4k2jrd6j4
+Created at:   2026-11-24 20:55:11.867874548 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         203.8MB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           x6syopzy1a3zbxopyj3xizbad
+Parents:
+ - nue77epmpd62owzmtesdd5igf
+Created at:   2026-11-26 16:24:33.897108875 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         250.2MB
+Description:  mount / from exec /bin/sh -c pnpm -C autobyteus-server-ts exec prisma generate --schema prisma/schema.prisma
+Usage count:  0
+Type:         regular
+
+ID:           vwqpav12ao3ge2syerxo6gg58
+Parents:
+ - zqvsjimhfmrwbihazoudkf0d4
+Created at:   2026-11-24 20:55:11.89151284 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         265MB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           urg369nd4hhb2ru2xpb6ulk0n
+Parents:
+ - i2rxrjywqiu8h5go1owvc00a8
+Created at:   2026-11-24 20:55:11.945777299 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         268.7MB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           km7rsoy3t90r5bnbyinwqqtit
+Created at:   2026-11-26 16:26:16.069615547 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         538.5MB
+Description:  [server-package 1/1] COPY --from=builder /out/server-package /
+Usage count:  0
+Type:         regular
+
+ID:           uuru68cd29s7epjvjvj3mm3p4
+Parents:
+ - vwqpav12ao3ge2syerxo6gg58
+Created at:   2026-11-24 20:55:11.906432382 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         795.6MB
+Description:  pulled from docker.io/library/node:22-bookworm@sha256:7c400d78797d8cbe3f6bb21d2227b86af4cd24b0014cc9f62ff989cc16de988e
+Usage count:  1
+Last used:    7 days ago
+Type:         regular
+
+ID:           jfcbcs3g1jp65j4r26z6d3198
+Parents:
+ - cs98dii26o5dzl7z5w7s6bgr4
+Created at:   2026-11-26 16:25:54.046507134 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         1.083GB
+Description:  mount / from exec /bin/sh -c pnpm --filter autobyteus-server-ts deploy /out/server-package --legacy --prod   && cd /out/server-package   && rm node_modules/.pnpm/node_modules/autobyteus-server-ts   && node_modules/.bin/prisma generate --schema prisma/schema.prisma   && node /app/autobyteus-web/scripts/onnxruntime-web-packaging.mjs /out/server-package   && node /app/autobyteus-web/scripts/claude-agent-sdk-binary-packaging.mjs /out/server-package   && cp -r /app/autobyteus-web/dist-mobile/public /out/server-package/mobile-web   && node /app/scripts/server-package/describe-server-package.mjs package-json     --package-dir /out/server-package     --version "$(node -p "require('/app/autobyteus-web/package.json').version")"     --system-level-file /app/autobyteus-server-ts/docker/system-level.json   && node -p "require('/app/autobyteus-server-ts/docker/system-level.json').level" > /out/system-level
+Usage count:  0
+Type:         regular
+
+ID:           xwhdoko6ndvqqgtlng0a6f5xu
+Parents:
+ - oeywjr5b5emgu7kmaiyhlg36p
+Created at:   2026-11-26 15:46:01.419232888 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         2.007GB
+Description:  mount / from exec /bin/sh -c pnpm install --frozen-lockfile
+Usage count:  1
+Last used:    5 days ago
+Type:         regular
+
+Reclaimable:	5.952GB
+Total:		5.952GB

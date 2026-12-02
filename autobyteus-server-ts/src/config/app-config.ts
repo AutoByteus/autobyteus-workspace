@@ -9,7 +9,11 @@ import {
   normalizeOptionalConfigString,
   resolveConfiguredDirectoryPath,
 } from "./config-value-parsers.js";
-import { forbiddenGenericSettingNames, retiredSettingNames } from "./app-config-setting-policy.js";
+import {
+  forbiddenGenericSettingNames,
+  retiredLocationSettingNames,
+  retiredSettingNames,
+} from "./app-config-setting-policy.js";
 import { migrateRetiredSpeechModelSelection } from "./migrations/retired-speech-model-selection.js";
 import {
   ApplicationDatabaseLocation,
@@ -86,14 +90,12 @@ export class AppConfig {
     this.discardRetiredSettings();
     this.initializeBaseUrl();
 
-    if (this.get("DB_TYPE", "sqlite") === "sqlite") {
-      try {
-        this.initSqlitePath();
-      } catch (error) {
-        const message = `Failed to initialize SQLite path: ${String(error)}`;
-        console.error(`ERROR: ${message}`);
-        throw new AppConfigError(message);
-      }
+    try {
+      this.initSqlitePath();
+    } catch (error) {
+      const message = `Failed to initialize SQLite path: ${String(error)}`;
+      console.error(`ERROR: ${message}`);
+      throw new AppConfigError(message);
     }
 
     try {
@@ -185,34 +187,21 @@ export class AppConfig {
     );
   }
 
+  /**
+   * The database is always the data folder's own (autobyteus-623 DEC-008): `<data dir>/db/<name>.db`, named by
+   * `APP_ENV`. No `DATABASE_URL`, inherited or in the `.env`, is read; Prisma gets this location explicitly.
+   */
   private initSqlitePath(): void {
-    const configuredDatabaseUrl = this.get("DATABASE_URL");
-    if (typeof configuredDatabaseUrl === "string" && configuredDatabaseUrl.trim().length > 0) {
-      this.setOperationalDatabaseLocation(configuredDatabaseUrl);
-      return;
-    }
-    const dbPath = this.getSqlitePath();
-    const expectedUrl = toPrismaSqliteUrl(dbPath);
-    this.setOperationalDatabaseLocation(expectedUrl);
-  }
-
-  private setOperationalDatabaseLocation(databaseUrl: string): void {
-    try {
-      this.operationalDatabaseLocation = ApplicationDatabaseLocation.fromConfiguredFileUrl(
-        databaseUrl,
-        this.getAppRootDir(),
-      );
-      this.configData.DATABASE_URL = this.operationalDatabaseLocation.databaseUrl;
-    } catch {
-      throw new AppConfigError("DATABASE_URL must be a non-empty SQLite file URL.");
-    }
+    this.operationalDatabaseLocation = ApplicationDatabaseLocation.fromConfiguredFileUrl(
+      toPrismaSqliteUrl(this.getSqlitePath()),
+      this.getAppRootDir(),
+    );
   }
 
   private getSqlitePath(): string {
-    const dbDir = this.getDbDir();
     const env = this.get("APP_ENV", "production");
-    const dbName = env === "test" ? "test.db" : "production.db";
-    return path.resolve(dbDir, dbName);
+    const dbName = env === "development" || env === "test" ? `${env}.db` : "production.db";
+    return path.resolve(this.getDbDir(), dbName);
   }
 
   private configureLogger(): void {
@@ -223,12 +212,9 @@ export class AppConfig {
     this.getLogsDir();
   }
 
+  /** Publishes the data folder's memory location to the agent library this server hosts; an inherited value never wins. */
   private initMemoryPath(): void {
-    const memoryDir = this.getMemoryDir();
-    if (!this.get("AUTOBYTEUS_MEMORY_DIR")) {
-      this.setRuntimeValue("AUTOBYTEUS_MEMORY_DIR", memoryDir);
-    }
-    process.env.AUTOBYTEUS_MEMORY_DIR ??= memoryDir;
+    this.setRuntimeValue("AUTOBYTEUS_MEMORY_DIR", this.getMemoryDir());
   }
 
   private loadEnvironmentInternal(): void {
@@ -293,11 +279,8 @@ export class AppConfig {
   }
 
   getOperationalDatabaseLocation(): ApplicationDatabaseLocation {
-    if (this.get("DB_TYPE", "sqlite") !== "sqlite") {
-      throw new AppConfigError("Only the SQLite DATABASE_URL operational configuration is supported.");
-    }
     if (!this.operationalDatabaseLocation) {
-      throw new AppConfigError("DATABASE_URL is not configured.");
+      throw new AppConfigError("The database location is not initialized: call initialize() first.");
     }
     return this.operationalDatabaseLocation;
   }
@@ -317,13 +300,7 @@ export class AppConfig {
   }
 
   getLogsDir(): string {
-    const logsDir = resolveConfiguredDirectoryPath({
-      configuredPath: this.get("AUTOBYTEUS_LOG_DIR"),
-      dataDir: this.dataDir,
-      defaultLeaf: "logs",
-    });
-    fs.mkdirSync(logsDir, { recursive: true });
-    return logsDir;
+    return this.ensureDataSubdirectory("logs");
   }
 
   getDownloadDir(): string {
@@ -478,9 +455,6 @@ export class AppConfig {
   }
 
   get(key: string, defaultValue?: string): string | undefined {
-    if (key === "DATABASE_URL" && this.operationalDatabaseLocation) {
-      return this.operationalDatabaseLocation.databaseUrl;
-    }
     return process.env[key] ?? this.configData[key] ?? defaultValue;
   }
 
@@ -554,10 +528,22 @@ export class AppConfig {
     for (const key of retiredSettingNames) {
       if (process.env[key] !== undefined || this.configData[key] !== undefined) this.delete(key);
     }
+    // The data folder decides the server's state locations (autobyteus-623): their old lines leave the data folder's
+    // `.env` only. A process value is neither read nor deleted (the in-process test setup binds Prisma with one).
+    for (const key of retiredLocationSettingNames) {
+      if (this.configData[key] === undefined) continue;
+      delete this.configData[key];
+      if (!this.configFile) continue;
+      try {
+        removeEnvironmentAssignmentFromFile(this.configFile, key);
+      } catch (error) {
+        console.info(`Could not remove retired setting ${key} from ${this.configFile}: ${String(error)}`);
+      }
+    }
   }
 
   private assertGenericSettingAllowed(key: string, operation: "written" | "removed"): void {
-    if (operation === "written" && retiredSettingNames.has(key)) {
+    if (operation === "written" && (retiredSettingNames.has(key) || retiredLocationSettingNames.has(key))) {
       throw new AppConfigError(`Server setting '${key}' has been retired and cannot be set.`);
     }
     if (forbiddenGenericSettingNames.has(key)) {

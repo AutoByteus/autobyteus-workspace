@@ -17,3 +17,13 @@ export const retiredSettingNames = new Set<string>([
   "AUTOBYTEUS_RETROSPECTIVE_SKILL_IMPROVER_AGENT_DEFINITION_ID",
   "ENABLE_SELF_EVOLUTION",
 ]);
+
+/**
+ * Former settings of the server's state locations (autobyteus-623, DEC-008): the database, its type and the log folder
+ * are always the data folder's own. Their lines are removed from a data folder's `.env` at startup (the file only).
+ */
+export const retiredLocationSettingNames = new Set<string>([
+  "DATABASE_URL",
+  "DB_TYPE",
+  "AUTOBYTEUS_LOG_DIR",
+]);

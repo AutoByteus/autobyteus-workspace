@@ -16,7 +16,7 @@ import {
 } from '../../../src/secret-management/secret-vault-runtime.js';
 import {
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -51,7 +51,7 @@ describe('custom provider metadata GraphQL E2E', () => {
   let schema: GraphQLSchema;
   let graphql: typeof graphqlFn;
   let tempDirectory: string;
-  let database: ReturnType<typeof resolveTestDatabaseLocation>;
+  let database: ReturnType<typeof testRuntimeDatabase>;
   let originalEnvironment: Record<string, string | undefined>;
   let createdProviderId: string | null = null;
 
@@ -113,10 +113,9 @@ describe('custom provider metadata GraphQL E2E', () => {
 
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     tempDirectory = path.join(testRuntimeRoot, `custom-provider-metadata-${suffix}`);
-    database = resolveTestDatabaseLocation(`file:./db/custom-provider-metadata-${suffix}.db`);
+    database = testRuntimeDatabase(tempDirectory);
     const migrationServer = await startBuiltTestServer({
       runtimeRoot: tempDirectory,
-      databaseUrlOverride: database.databaseUrl,
     });
     await migrationServer.stop();
 
@@ -143,7 +142,7 @@ describe('custom provider metadata GraphQL E2E', () => {
     await resetSecretVaultRuntimeForTests();
     await shutdownPrisma();
     appConfigProvider.resetForTests();
-    await removeOwnedTestRuntime(tempDirectory, database);
+    await removeOwnedTestRuntime(tempDirectory);
     LLMFactory.resetForTests();
     for (const [name, value] of Object.entries(originalEnvironment)) {
       if (value === undefined) delete process.env[name];

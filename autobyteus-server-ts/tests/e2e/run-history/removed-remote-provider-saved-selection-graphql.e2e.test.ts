@@ -26,14 +26,14 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
 import { restoreAgentRunByMessage } from "../helpers/restore-agent-run.js";
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
+type DatabaseLocation = ReturnType<typeof testRuntimeDatabase>;
 type RunResult = { success: boolean; message: string; runId: string | null };
 
 const REMOTE_LLM_IDENTIFIER = 'gpt-4o:autobyteus@remote-llm.example.invalid:8000';
@@ -49,14 +49,14 @@ afterEach(async () => {
     ownedServers.delete(server);
   }
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
 const makeTarget = () => {
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const runtimeRoot = path.join(testRuntimeRoot, `removed-remote-selection-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/removed-remote-selection-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const isolatedHome = path.join(runtimeRoot, 'isolated-home');
   fs.mkdirSync(isolatedHome, { recursive: true, mode: 0o700 });
   ownedTargets.push({ runtimeRoot, database });
@@ -66,7 +66,6 @@ const makeTarget = () => {
 const startServer = async (target: ReturnType<typeof makeTarget>): Promise<RunningTestServer> => {
   const server = await startBuiltTestServer({
     runtimeRoot: target.runtimeRoot,
-    databaseUrlOverride: target.database.databaseUrl,
     environment: createSanitizedTestEnvironment({
       HOME: target.isolatedHome,
       OLLAMA_HOSTS: 'http://127.0.0.1:9',

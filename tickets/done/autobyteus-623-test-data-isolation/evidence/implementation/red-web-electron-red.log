@@ -1,0 +1,145 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/electron
+
+ ✓ launch-profile/__tests__/e2eLaunchPreflight.spec.ts (1 test) 7ms
+ ❯ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests | 1 failed) 18ms
+   ✓ Electron launch profile > preserves production defaults only when no E2E-only values are present 2ms
+   ✓ Electron launch profile > requires a non-default port and existing safe root as one E2E contract 2ms
+   ✓ Electron launch profile > creates and applies only verified E2E descendants 4ms
+   ✓ Electron launch profile > keeps app updates disabled in e2e unless a loopback test update feed is given (REQ-019) 2ms
+   ✓ Electron launch profile > rejects the test update feed in the production profile 1ms
+   × Electron launch profile > refuses an e2e data root under the account home's app folders even when HOME is a scratch folder (autobyteus-623 REQ-007) 6ms
+     → expected [Function] to throw an error
+ ❯ launch-profile/__tests__/e2eDataRootSafety.spec.ts (6 tests | 3 failed) 12ms
+   ✓ E2E data-root safety > authorizes an existing canonical directory disjoint from production paths 3ms
+   ✓ E2E data-root safety > rejects missing roots without creating through a symlinked ancestor 2ms
+   ✓ E2E data-root safety > rejects selected-root symlinks and protected ancestors 2ms
+   × protectedProductionPaths > lists the app folder and each platform's application and log folders under the given home 2ms
+     → (0 , protectedProductionPaths) is not a function
+   × resolveAccountHome > takes the home from the OS account record, not HOME 1ms
+     → (0 , resolveAccountHome) is not a function
+   × resolveAccountHome > uses HOME's folder when the OS has no record for the user 0ms
+     → (0 , resolveAccountHome) is not a function
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts (20 tests | 1 failed) 8ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > matches the established production composition exactly 1ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > never sets generic PORT/SERVER_PORT: the server takes its port only from --port, and every agent runtime or tool shell this process spawns would otherwise inherit them (AC-001) 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > keeps the caller PATH when no login-shell PATH is available 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > defaults DB_TYPE to sqlite when the caller does not provide it 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > normalizes windows-style db paths for prisma file URLs 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > merges runtime override values last 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > marks the server as the desktop's own node; no inherited or override value changes it (AR-005) 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > inherits only baseline caller variables plus Electron-owned values 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > never sets generic PORT/SERVER_PORT either, for the same reason as the inherit-caller policy (AC-001) 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > never passes production AutoByteus, database, provider or runtime settings 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > forwards the test-vault selector so an isolated instance uses the test vault 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > does not forward a blank test-vault selector 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > forces sqlite even when the caller sets another DB_TYPE 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > falls back to the caller PATH when no login-shell PATH is available 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > matches baseline names case-insensitively for Windows environments 0ms
+   × buildServerProcessEnv — isolated-baseline (e2e) > passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006) 3ms
+     → expected undefined to be '/tmp/c' // Object.is equality
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > lists the development renderer origin in AUTOBYTEUS_ALLOWED_ORIGINS 0ms
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > appends it after the caller value under inherit-caller 0ms
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > does not inherit the caller value under isolated-baseline 0ms
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > adds nothing when packaged (no development renderer) and the caller lists none 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts [ launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts ]
+Error: Cannot find module '../e2eSecretStoreIsolation' imported from '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/electron/launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts'
+ ❯ launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts:2:1
+      1| import { describe, expect, it, vi } from 'vitest'
+      2| import { applyE2ESecretStoreIsolation } from '../e2eSecretStoreIsolati…
+       | ^
+      3| 
+      4| // autobyteus-623 REQ-005 (AC-006): the switch that keeps an isolated …
+
+Caused by: Error: Failed to load url ../e2eSecretStoreIsolation (resolved id: ../e2eSecretStoreIsolation) in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/electron/launch-profile/__tests__/e2eSecretStoreIsolation.spec.ts. Does the file exist?
+ ❯ loadAndTransform ../../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22907:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  launch-profile/__tests__/e2eDataRootSafety.spec.ts > protectedProductionPaths > lists the app folder and each platform's application and log folders under the given home
+TypeError: (0 , protectedProductionPaths) is not a function
+ ❯ launch-profile/__tests__/e2eDataRootSafety.spec.ts:89:12
+     87| describe('protectedProductionPaths', () => {
+     88|   it('lists the app folder and each platform\'s application and log fo…
+     89|     expect(protectedProductionPaths('/h', 'darwin')).toEqual([path.joi…
+       |            ^
+     90|       path.join('/h', 'Library', 'Application Support', 'autobyteus'),…
+     91|       path.join('/h', 'Library', 'Logs', 'AutoByteus')])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  launch-profile/__tests__/e2eDataRootSafety.spec.ts > resolveAccountHome > takes the home from the OS account record, not HOME
+TypeError: (0 , resolveAccountHome) is not a function
+ ❯ launch-profile/__tests__/e2eDataRootSafety.spec.ts:107:12
+    105|     vi.spyOn(os, 'userInfo').mockReturnValue({ homedir: '/made-up/acco…
+    106|     vi.spyOn(os, 'homedir').mockReturnValue('/made-up/scratch-home')
+    107|     expect(resolveAccountHome()).toBe('/made-up/account-home')
+       |            ^
+    108|   })
+    109| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  launch-profile/__tests__/e2eDataRootSafety.spec.ts > resolveAccountHome > uses HOME's folder when the OS has no record for the user
+TypeError: (0 , resolveAccountHome) is not a function
+ ❯ launch-profile/__tests__/e2eDataRootSafety.spec.ts:113:12
+    111|     vi.spyOn(os, 'userInfo').mockImplementation(() => { throw new Erro…
+    112|     vi.spyOn(os, 'homedir').mockReturnValue('/made-up/scratch-home')
+    113|     expect(resolveAccountHome()).toBe('/made-up/scratch-home')
+       |            ^
+    114|   })
+    115| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  launch-profile/__tests__/electronLaunchProfile.spec.ts > Electron launch profile > refuses an e2e data root under the account home's app folders even when HOME is a scratch folder (autobyteus-623 REQ-007)
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ launch-profile/__tests__/electronLaunchProfile.spec.ts:137:39
+    135|     const underAppFolder = path.join(accountHome, '.autobyteus', 'serv…
+    136|     fs.mkdirSync(underAppFolder, { recursive: true })
+    137|     expect(() => e2e(underAppFolder)).toThrow(`E2E data root overlaps …
+       |                                       ^
+    138| 
+    139|     const fresh = fs.mkdtempSync(path.join(path.dirname(accountHome), …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006)
+AssertionError: expected undefined to be '/tmp/c' // Object.is equality
+
+- Expected: 
+"/tmp/c"
+
++ Received: 
+undefined
+
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:217:35
+    215|       callerEnv: { PATH: '/caller/bin', CLAUDE_CONFIG_DIR: '/tmp/c', C…
+    216|     }))
+    217|     expect(env.CLAUDE_CONFIG_DIR).toBe('/tmp/c')
+       |                                   ^
+    218|     expect(env.CODEX_HOME).toBe('/tmp/x')
+    219|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  5 failed | 28 passed (33)
+   Start at  05:44:28
+   Duration  634ms (transform 81ms, setup 0ms, collect 116ms, tests 45ms, environment 1ms, prepare 242ms)
+

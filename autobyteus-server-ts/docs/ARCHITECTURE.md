@@ -97,7 +97,7 @@ Persistence is subsystem-owned rather than selected through a global mode.
   corpus files are kept under the configured memory root at
   `memory/imports/<memorySyncSourceId>/`; large files being uploaded wait in
   `memory/memory-sync-staging/<memorySyncSourceId>/` until they are verified.
-- SQLite URL derivation is controlled by DB config (`DB_TYPE=sqlite` with optional `DATABASE_URL` override), and startup runs the normal Prisma migration path whenever the Prisma schema exists.
+- The database location is derived from the data folder: `<data folder>/db/<name>.db`, `<name>` being `development`, `test` or `production` by `APP_ENV` (autobyteus-623). No `DATABASE_URL` or `DB_TYPE` is read as an input, whether inherited or in the data folder's `.env` (a retired line is removed from that file at startup), and startup runs the normal Prisma migration path whenever the Prisma schema exists.
 - Required app-data migrations run after Prisma schema migrations so data repair
   can rely on the expanded current shape before runtime/API reads begin. Token
   usage first repairs released source-shaping migrations, then atomically folds

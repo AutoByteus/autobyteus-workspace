@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -65,7 +65,7 @@ const segmentName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, 
 describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () => {
   const suffix = `rsm-live-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let agyModel = "";
   let codexModel = "";
@@ -135,7 +135,7 @@ describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () =
     await fs.mkdir(path.join(runtimeRoot, "workspace"), { recursive: true });
     await fs.writeFile(path.join(runtimeRoot, "workspace", "notes.txt"), "first line\nsecond line\n");
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME },
     });
     agyModel = await pickModel(CLAUDE, ["flash-low", "flash"]);
@@ -144,7 +144,7 @@ describe.runIf(ENABLED)("LIVE switch back to Antigravity on a Team member", () =
 
   afterAll(async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   }, 120_000);
 
   const evidence = async (label: string, dir: string) => {

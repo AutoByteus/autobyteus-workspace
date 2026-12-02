@@ -163,7 +163,7 @@ const until = async (check: () => Promise<boolean> | boolean, label: string, tim
 };
 const environment = (root: string): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}` });
+  return Object.assign(env, { HOME: path.join(root, "home") });
 };
 const studio = async (root: string) => {
   await fs.access(path.resolve("dist/app.js"));
@@ -204,7 +204,7 @@ describe("collaborators → delegated runs: the built server upgrades released a
     // A faithful upgrade (autobyteus-619): the install of the release before this migration has recorded every earlier one;
     // this migration and every later one never ran there.
     const ledger = await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "production.db"),
+      databaseFile: path.join(root, "db", "test.db"),
       firstStart: async () => {
         const fresh = await studio(root);
         const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);

@@ -1,0 +1,55 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/electron
+
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts (21 tests | 1 failed) 9ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > matches the established production composition exactly 1ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > never sets generic PORT/SERVER_PORT: the server takes its port only from --port, and every agent runtime or tool shell this process spawns would otherwise inherit them (AC-001) 1ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > keeps the caller PATH when no login-shell PATH is available 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > defaults DB_TYPE to sqlite when the caller does not provide it 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > normalizes windows-style db paths for prisma file URLs 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > merges runtime override values last 0ms
+   ✓ buildServerProcessEnv — inherit-caller (production) > marks the server as the desktop's own node; no inherited or override value changes it (AR-005) 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > inherits only baseline caller variables plus Electron-owned values 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > never sets generic PORT/SERVER_PORT either, for the same reason as the inherit-caller policy (AC-001) 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > never passes production AutoByteus, database, provider or runtime settings 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > forwards the test-vault selector so an isolated instance uses the test vault 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > does not forward a blank test-vault selector 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > forces sqlite even when the caller sets another DB_TYPE 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > falls back to the caller PATH when no login-shell PATH is available 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > matches baseline names case-insensitively for Windows environments 0ms
+   ✓ buildServerProcessEnv — isolated-baseline (e2e) > passes CLAUDE_CONFIG_DIR, so a launcher can point the Claude CLI at a scratch folder (autobyteus-623 REQ-006) 0ms
+   × buildServerProcessEnv — isolated-baseline (e2e) > passes the X display and its credential (DISPLAY, XAUTHORITY), which an X11 or XWayland window needs (autobyteus-623 CR-001) 4ms
+     → expected undefined to be '/run/user/1000/.mutter-Xwaylandauth.A…' // Object.is equality
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > lists the development renderer origin in AUTOBYTEUS_ALLOWED_ORIGINS 0ms
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > appends it after the caller value under inherit-caller 0ms
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > does not inherit the caller value under isolated-baseline 0ms
+   ✓ buildServerProcessEnv — development renderer origin (autobyteus-416 D7) > adds nothing when packaged (no development renderer) and the caller lists none 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/serverRuntimeEnv.spec.ts > buildServerProcessEnv — isolated-baseline (e2e) > passes the X display and its credential (DISPLAY, XAUTHORITY), which an X11 or XWayland window needs (autobyteus-623 CR-001)
+AssertionError: expected undefined to be '/run/user/1000/.mutter-Xwaylandauth.A…' // Object.is equality
+
+- Expected: 
+"/run/user/1000/.mutter-Xwaylandauth.ABC"
+
++ Received: 
+undefined
+
+ ❯ server/__tests__/serverRuntimeEnv.spec.ts:227:28
+    225|     }))
+    226|     expect(env.DISPLAY).toBe(':0')
+    227|     expect(env.XAUTHORITY).toBe('/run/user/1000/.mutter-Xwaylandauth.A…
+       |                            ^
+    228|   })
+    229| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  05:51:53
+   Duration  243ms (transform 41ms, setup 0ms, collect 33ms, tests 9ms, environment 0ms, prepare 61ms)
+

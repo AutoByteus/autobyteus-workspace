@@ -23,7 +23,7 @@ import process from 'node:process';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { prepareOutputDir, probeOutputDir } from './fixtures/probe-output-dir.mjs';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
@@ -186,7 +186,6 @@ try {
   if (!skipServerBuild) await run('corepack', ['pnpm', '-C', serverDir, 'build'], root, process.env, path.join(outputDir, 'server-build.log'));
   ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-internal-agents-e2e-')));
   const dataRoot = path.join(ownedRoot, 'node');
-  const databasePath = path.join(dataRoot, 'db', 'node.db');
   for (const folder of ['db', 'logs', 'memory', 'temp_workspace', 'home', path.join('agents', INTERNAL_ID)]) await fs.mkdir(path.join(dataRoot, folder), { recursive: true });
   await fs.mkdir(path.join(ownedRoot, 'workspace'), { recursive: true });
   await fs.writeFile(path.join(dataRoot, 'agents', INTERNAL_ID, 'agent.md'), ['---', `name: ${INTERNAL_NAME}`, 'description: The system\'s own helper (probe)', 'role: assistant', '---', '', 'Follow the user\'s request.'].join('\n'));
@@ -195,12 +194,10 @@ try {
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
   const port = await choosePort();
   const url = `http://127.0.0.1:${port}`;
-  const databaseUrl = pathToFileURL(databasePath).href;
-  const env = { ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: databaseUrl, AUTOBYTEUS_SERVER_HOST: url, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
-    AUTOBYTEUS_LOG_DIR: path.join(dataRoot, 'logs'), AUTOBYTEUS_MEMORY_DIR: path.join(dataRoot, 'memory'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
+  const env = { ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl,
+    AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '', ANTIGRAVITY_CLI_COMMAND: agyCli, AGY_FAKE_CASE: 'linked_skills' };
-  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', 'DB_TYPE=sqlite', `DATABASE_URL=${databaseUrl}`, `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
-  await run('corepack', ['pnpm', '-C', serverDir, 'exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], root, env, path.join(outputDir, 'backend-migrate.log'));
+  await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
   node = { url, port, dataRoot, process: null };
   node.process = start(process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(port), '--data-dir', dataRoot], serverDir, withNodeCredential(env), path.join(outputDir, 'backend.log'));
   await waitFor('backend health', async () => { if (exited(node.process)) throw new Error('backend exited'); return fetch(`${url}/rest/health`).then(r => r.ok).catch(() => false); }, 120000);

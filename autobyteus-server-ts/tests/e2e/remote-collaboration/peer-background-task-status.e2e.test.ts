@@ -54,7 +54,7 @@ const startNode = async (name: string, root: string): Promise<Node> => {
   const url = `http://127.0.0.1:${port}`;
   await fs.writeFile(path.join(root, ".env"), `AUTOBYTEUS_SERVER_HOST=${url}\nAPP_ENV=test\n`);
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "TMPDIR", "SHELL"].flatMap((key) => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, AUTOBYTEUS_SERVER_HOST: url,
+  Object.assign(env, { HOME: path.join(root, "home"), AUTOBYTEUS_SERVER_HOST: url,
     ANTIGRAVITY_CLI_COMMAND: AGY_CLI, AGY_FAKE_CASE: "linked_skills", ...builtServerLaunchEnvironment() });
   const child = spawn(process.execPath, [path.join(SERVER_DIR, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", String(port)],
     { cwd: SERVER_DIR, env, stdio: ["ignore", "pipe", "pipe"] });

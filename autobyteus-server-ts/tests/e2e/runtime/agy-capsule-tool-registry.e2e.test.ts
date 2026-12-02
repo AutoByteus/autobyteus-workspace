@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -52,11 +52,11 @@ type Started = Awaited<ReturnType<typeof startBuiltTestServer>>;
 const session = async (environment: Record<string, string | undefined>, label: string, model: (ids: string[]) => string) => {
   const suffix = `agy-capsule-${label}-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const workspace = path.join(runtimeRoot, "workspace");
   await fs.mkdir(path.join(runtimeRoot, "isolated-home"), { recursive: true });
   await fs.mkdir(workspace, { recursive: true });
-  const server: Started = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, environment });
+  const server: Started = await startBuiltTestServer({ runtimeRoot, environment });
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server.serverUrl, query, variables);
   const models = (await gql<{ providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }> }>(
     "query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: AGY }))
@@ -87,7 +87,7 @@ const session = async (environment: Record<string, string | undefined>, label: s
   const warnings = () => (server.output().match(/AGY_CAPSULE_TOOL_NOT_IN_REGISTRY[^\n]*/g) ?? []);
   const stop = async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    try { await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   };
   return { run, turn, warnings, stop, workspace, runtimeRoot };
 };

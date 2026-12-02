@@ -10,7 +10,7 @@ import process from 'node:process';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID, createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
@@ -40,12 +40,12 @@ try{
   assert(existsSync(chrome),`Chrome missing: ${chrome}`);assert(existsSync(path.join(serverDir,'dist/app.js')),'Build current backend first');
   assert(existsSync(path.join(skillRoot,'SKILL.md')),'Actual mounted Solution Designer skill missing');
   const links={};for(const name of ['design-examples.md','design-principles.md']){const p=path.join(skillRoot,name);assert((await fs.lstat(p)).isSymbolicLink(),`${name} source is not a link`);const real=await fs.realpath(p);assert(real.startsWith(`${teamRoot}${path.sep}`),`${name} escapes owning Team`);links[name]={target:real,sha256:sha(await fs.readFile(p))}}
-  await fs.mkdir(outDir,{recursive:true});tmp=await fs.mkdtemp(path.join(os.tmpdir(),'agy-r9-solution-org-'));const dataRoot=path.join(tmp,'server-data'),workspace=path.join(tmp,'workspace'),db=path.join(dataRoot,'db','r9.db');await fs.mkdir(path.dirname(db),{recursive:true});await fs.mkdir(workspace,{recursive:true});
-  const bp=await port(),fp=await port(),base=`http://127.0.0.1:${bp}`,front=`http://127.0.0.1:${fp}`,dbUrl=pathToFileURL(db).href;
+  await fs.mkdir(outDir,{recursive:true});tmp=await fs.mkdtemp(path.join(os.tmpdir(),'agy-r9-solution-org-'));const dataRoot=path.join(tmp,'server-data'),workspace=path.join(tmp,'workspace');await fs.mkdir(workspace,{recursive:true});
+  const bp=await port(),fp=await port(),base=`http://127.0.0.1:${bp}`,front=`http://127.0.0.1:${fp}`;
   evidence.environment={...evidence.environment,dataRoot,workspace,backendUrl:base,frontendUrl:front,sourceLinks:links};
   // Bind the read-only mounted package in both owned backend processes, matching normal startup; never use the user's data root.
-  const env={...process.env,APP_ENV:'development',DB_TYPE:'sqlite',DATABASE_URL:dbUrl,AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,AUTOBYTEUS_AGENT_PACKAGE_ROOTS:packageRoot,DISABLE_HTTP_REQUEST_LOGS:'true'};
-  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${dbUrl}\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
+  const env={...process.env,APP_ENV:'development',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_ALLOWED_ORIGINS:front,AUTOBYTEUS_AGENT_PACKAGE_ROOTS:packageRoot,DISABLE_HTTP_REQUEST_LOGS:'true'};
+  await fs.writeFile(path.join(dataRoot,'.env'),`APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${base}\n`);
   await run('corepack',['pnpm','-C',serverDir,'exec','prisma','migrate','deploy','--schema','./prisma/schema.prisma'],rootDir,env,path.join(outDir,'migrate.log'));
   backend=spawnOwned(process.execPath,[path.join(serverDir,'dist/app.js'),'--host','127.0.0.1','--port',String(bp),'--data-dir',dataRoot],serverDir,withNodeCredential(env),path.join(outDir,'backend.log'));
   await wait('backend health',async()=>{assert(backend.exitCode===null&&backend.signalCode===null,'Backend exited');try{return(await fetch(`${base}/rest/health`,{signal:AbortSignal.timeout(2000)})).ok}catch{return false}},90000);
