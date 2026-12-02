@@ -371,3 +371,51 @@ The whole phone probe was started and stopped (the user asked to finish sooner);
 - Run with `AGY_E2E_MODEL=gemini-4-hydrogen-low` (17:46, load 16): SCN-001, SCN-002 and Stop during a daemon turn: Pass 3/3. Each run's record: `runtimeKind: antigravity_cli`, `llmModelIdentifier: gemini-4-hydrogen-low`, `runtimeReference.runtimeKind: antigravity_cli` (`AGY-run3-*.json`; their `agyProcessesInWorkspace: 0` is a wrong first check: `agy` works in the run's capsule, not its workspace).
 - With the check corrected (the capsule names the run), the Stop case again (17:55, load 76): Pass; its record as above and `agyProcessesForRun: 1` during the live turn (`AGY-stop-rerun-live-bg-003-stop.json`).
 - The AGY proof is done: the runs ran on Antigravity with the model chosen, by their own record and a live `agy` process.
+
+---
+
+# Part B — API/E2E round 5 (API-REV-006)
+
+## Round
+
+- Trigger: CRR-012 Pass (review `f490aef56f`). Code validated: `012a434a38` = IR-010 (merge of `origin/personal` `9a77fba5bc`: `f0011483bd`, `1cd9e9122d`) + IR-011 (CR-688-05 pending tray, CR-688-09 DEC-009 focus, CR-688-06…08 cleanup).
+- Tree: my own worktree, branch `codex/conversation-order-688-api-e2e` reset to `012a434a38`, plus `61e2317c00` (my AGY-proof commit `aa866e1753`, which had not reached the branch, cherry-picked). Fresh `pnpm install --frozen-lockfile` (the merge changed the lockfile), server prebuild + build, `nuxt prepare`, integration prerequisites, phone bundle.
+- Base merged since the prior round: Yes. The rerun plan used is implementation's, recorded in the handoff "Merge of origin/personal 9a77fba5bc (IR-010)" with IMP-25 (its four groups); my layer reruns what it reached (below) and reuses the rest.
+
+## Rerun Plan (reusing-test-results)
+
+- Merge group 2 (files resolved by hand), server e2e: `recent-run-projection-graphql` (with the base's D1 case moved to the one read), `project-change-feed`, `list-running-agents-native-and-mcp`, `remote-delegation-two-server`; phone MSP-685-1, MSP-685-2, MSP-124.
+- Merge groups 1, 3, 4: implementation's IMP-25 on the merged tree stands (typechecks at baseline, server unit and integration, the foundation-changed server e2e and web specs); the server is unchanged after the merge (IR-011 is web only).
+- IR-011 (the pending tray, every surface): desktop standalone and Team member `send-delivery` (SDD-01 … 17: queued, held across a rebind, lost own sends, reopened by a snapshot); forwarded input `message-sender` D-004; the Org agent: MSP-684-1 (desktop Org composer), DCR-002 and LRL-002 (Org composer turns), `agent-org-draft-retention`; the phone: MSP-85 … 88 (own sends lost and returned), MSP-685-3 (queued), MSP-688-1/2, MSP-21 … 23 (reopened views mid-turn), MSP-82.
+- CR-688-06's `copyLoaded`: large-hub L-004, L-005, L-008, L-009, L-011; the sidebar probe (its fixture's `shown` field removed).
+- DEC-009 (CR-688-09): DEC-020, the spec is the evidence (below).
+- Every other round 4 result stands: IR-011 does not reach the server, and the merge's reach is the plan above.
+
+## Cases (round 5)
+
+| Case ID | Boundary | Result | Evidence |
+| --- | --- | --- | --- |
+| APIB-R5-01 | server e2e, merge-resolved: `recent-run-projection-graphql` (10, incl. 685 D1), `project-change-feed` (8), `list-running-agents-native-and-mcp` (2), `remote-delegation-two-server` (61) | Pass 81/81 (start load 48) | `evidence/API-B5/APIB-R5-server-merge.log` |
+| APIB-R5-02 | the pending tray, desktop standalone + Team member: `send-delivery` SDD-01 … 17 (queued SDD-04, held across a rebind SDD-03/11, own sends lost SDD-05 … 10, Team SDD-02/08/09/12 … 17) | 15 Pass; SDD-10 Fail (test: a Team member's own stream counted as the new run's; restated, Pass); SDD-15 Fail once: F-API-11 (Pass when rerun with SDD-10) | `APIB-R5-send-delivery-full.log`, `-sdd10-15-rerun.log` |
+| APIB-R5-03 | forwarded input: `message-sender` (D-004: a peer owner's message pending as queued, then forwarded) | Pass | `APIB-R5-message-sender.log` |
+| APIB-R5-04 | the Org agent: `delegated-launch-defaults` DCR-002, LRL-002; `agent-org-draft-retention` | LRL-002 Pass, draft retention Pass; DCR-002 Fail once: F-API-10 (Pass alone right after) | `APIB-R5-launch-defaults-org.log` |
+| APIB-R5-05 | the phone: MSP-82, MSP-85 … 88, MSP-684-1, MSP-688-1/2, MSP-21 … 23, MSP-685-1; MSP-124, MSP-685-2, MSP-685-3 (own group) | Pass 15/15 | `APIB-R5-mobile-g1.log`, `-g2.log` |
+| APIB-R5-06 | CR-688-06 `copyLoaded`: large-hub L-004, L-005, L-008, L-009, L-011 | first: L-004 Fail (test: read pending input from the rows; the tray holds it, CR-688-05); then Pass 5/5 | `APIB-R5-large-hub.log` |
+| APIB-R5-07 | `task-agent-sibling-sidebar` (fixture's `shown` removed) | Pass | `APIB-R5-run-summary.txt` |
+
+DEC-009 (CR-688-09): **DEC-020** (the Solution Designer's evidence decision): `AgentStreamingService.spec` is the evidence (both cases; the unseen case fails with the fix stashed, IMP-26, CRR-012). Accepted untested scope: a rendered or real check of the right panel and the packaged app's browser bridge.
+
+## Product Findings (round 5, intermittent)
+
+| ID | Finding | Evidence | Affects |
+| --- | --- | --- | --- |
+| F-API-10 | A send to a resumed Org's agent is reported lost ("The connection to the node was lost while sending"), its text back in the box, no turn for it. DCR-002: Fail in the combined run (load 30), Pass alone (load 17); round 3 Fail twice (loads 107, 61), round 4 Pass (41). Cause not found (candidates in the evidence) | `evidence/API-B5/F-API-10-org-send-after-resume-reported-lost.txt`, its screenshot | `delegated-launch-defaults` DCR-002 |
+| F-API-11 | After a Team stream's exhausted recovery succeeds, the member's view lacks another window's message (count 0). SDD-15: Fail in the full run (load 42), Pass rerun (load 20). Cause not found (candidates in the evidence) | `evidence/API-B5/F-API-11-team-recovery-member-view-misses-message.txt` | `send-delivery` SDD-15 |
+
+## Latest Authoritative Result (round 5)
+
+- Result: `Fail` (F-API-10, F-API-11: intermittent, user-visible, each reproduced once on this tree and passing on a rerun; causes not found). Next: `/code_reviewer` (failure-origin review).
+- Passes on `012a434a38`: the merge-resolved server suites (81/81, with 685 D1); the tray on the desktop (agent, Team), forwarded input, the Org's composer turns (LRL-002, draft retention), the phone (15/15, incl. MSP-685-1/2/3, MSP-85 … 88); large-hub's `copyLoaded`; the sidebar.
+- Reused: implementation's IMP-25 groups 1, 3, 4 on the merged tree; every round 4 result IR-011 does not reach.
+- Test commits this round (on my branch, after `012a434a38`): `61e2317c00` (the AGY proof `aa866e1753`, which had not reached the branch), the send-delivery / large-hub fix, and the commit carrying this report.
+- Every run started from my worktree; no background task left running.

@@ -64,3 +64,12 @@
 | 1 | — | Setup | Done | branch reset to `605a13ff9d`; `nuxt prepare`, phone bundle rebuilt; install and server dist stand (no lockfile, manifest or server change) |
 | 2 | APIB-R4-01 … 06 | Completed | Pass (SDV-06: 696) | F-API-8 |
 | 3 | APIB-R4-07 | Completed | Pass 5/5 | F-API-9; the whole phone run stopped at the user's word, its other cases reused from round 3 |
+
+## Part B round 5 (API-REV-006), my worktree on `012a434a38`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | reset, AGY proof cherry-picked, frozen install, builds, phone bundle |
+| 2 | APIB-R5-01 | Completed | 81/81 | merge-resolved server suites |
+| 3 | APIB-R5-02 … 07 | Completed | Pass except F-API-10, F-API-11 (intermittent) | tray, forwarded, Org, phone, large-hub, sidebar |
+| 4 | DEC-009 | Decision | DEC-020 | the spec is the evidence |

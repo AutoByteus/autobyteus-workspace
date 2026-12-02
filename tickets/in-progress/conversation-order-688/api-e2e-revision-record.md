@@ -9,6 +9,7 @@
 | API-REV-003 | Code reviewer, CRR-004 Pass (IR-007), round 2 of Part B | IR-007, CRR-004, DEC-016, DEC-017, DEC-018, SR-019, SR-020 | Fail (F-API-2 … F-API-5) | Fail (F-API-6, F-API-7); interim |
 | API-REV-004 | Code reviewer, CRR-006 Pass (IR-008), round 3 of Part B | IR-008, CRR-005, CRR-006, DEC-016, DEC-017, DEC-019 | Fail (F-API-6, F-API-7) | Fail (F-API-8, F-API-9) |
 | API-REV-005 | Code reviewer, CRR-008 Pass (IR-009), round 4 of Part B | IR-009, CRR-007, CRR-008 | Fail (F-API-8, F-API-9) | Pass |
+| API-REV-006 | Code reviewer, CRR-012 Pass (IR-010 merge, IR-011), round 5 of Part B | IR-010, IR-011, CRR-011, CRR-012, DEC-020 | Pass | Fail (F-API-10, F-API-11, intermittent) |
 
 ## Revision Entries
 
@@ -81,3 +82,11 @@ None.
 | F-API-9 | phone MSP-13, MSP-21 … 23, MSP-32 | Pass (no socket after the revocation) |
 
 - No durable test change this round.
+
+### API-REV-006 — Part B round 5: the merge and the pending tray; two intermittent findings
+
+- Trigger: CRR-012 Pass (code `012a434a38`). My worktree reset to it, the AGY proof cherry-picked (`61e2317c00`), a fresh install and builds.
+- Prior failures: none open (round 4 Pass).
+- New: F-API-10 (DCR-002, Org send after resume reported lost), F-API-11 (SDD-15, member view after an exhausted Team recovery); each failed once and passed on a rerun.
+- Test fixes: SDD-10 (a Team member's own stream), large-hub storeState (pending input in the tray).
+- DEC-020: DEC-009's evidence is the spec.
