@@ -11,7 +11,9 @@ export const LIVE_CLAUDE_CAPABILITY = "provider.anthropic.api-key";
  * A live Claude suite's `beforeEach` (autobyteus-685 E-5, FU-B1): the suite is gated by `RUN_CLAUDE_E2E=1` alone, and each
  * test needs the capability, not just a vault. When the selected vault (the test vault from `AUTOBYTEUS_TEST_VAULT`, else
  * the run database) lacks the Anthropic key, the test is skipped with TESTING.md's reason
- * ("missing capability provider.anthropic.api-key (test vault <dir>)"); `AUTOBYTEUS_LIVE_STRICT=1` fails it instead.
+ * ("missing capability provider.anthropic.api-key (test vault <dir>)"). `AUTOBYTEUS_LIVE_STRICT=1` fails it instead
+ * (`LIVE_PROVIDER_UNAVAILABLE`, naming the capability); the test setup lets that variable through since autobyteus-685
+ * E2-6 (before, the setup removed it, so the test was skipped even in strict mode).
  */
 export const requireLiveClaudeKey = (context: TestContext): Promise<void> => requireLiveCapability(context, LIVE_CLAUDE_CAPABILITY);
 
