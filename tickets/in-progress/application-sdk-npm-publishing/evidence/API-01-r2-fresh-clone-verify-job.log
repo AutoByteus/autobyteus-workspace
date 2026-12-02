@@ -1,0 +1,1219 @@
+# API-01 round 2 (AC-001, AC-002, AC-009 local part; CR-005, CR-006): the SDK workflow's `verify` job from a fresh clone of the new head, including verify-packed's four package-manager lines (full log)
+# Command / steps: scripts/api01-verify-job.sh <worktree> accb11f6c3… <clone> <runner-temp> (kept as API-01-fresh-clone-verify-job.script.sh, unchanged from round 1): git clone --no-local, pnpm install --frozen-lockfile alone, the job's steps in order, `pnpm application-sdk:verify-packed --keep`, npm publish --dry-run x4
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11)
+# Environment: Linux aarch64 root container; Node v22.23.5; pnpm 10.28.2 (repository pin) and pnpm 11.29.0 / 12.25.1 through corepack
+# Date: 2026-12-02
+
+=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (20:12:59)
+HEAD accb11f6c396d413d155f0841d03488063ccb610; v* tags: 496; untracked build output: 0
+node v22.23.5; pnpm 10.28.2
+
+=== STEP: Install dependencies: pnpm install --frozen-lockfile (20:14:55)
+Scope: all 13 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1664
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 10.28.2 → 12.25.1.      │
+   │     Changelog: https://pnpm.io/v/12.25.1      │
+   │   To update, run: corepack use pnpm@12.25.1   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Progress: resolved 1664, reused 1660, downloaded 0, added 605
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+ WARN  Failed to create bin at /root/.autobyteus-e2e/ab45-api/clone-api01/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /root/.autobyteus-e2e/ab45-api/clone-api01/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /root/.autobyteus-e2e/ab45-api/clone-api01/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/root/.autobyteus-e2e/ab45-api/clone-api01/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /root/.autobyteus-e2e/ab45-api/clone-api01/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/root/.autobyteus-e2e/ab45-api/clone-api01/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 3.3s using pnpm v10.28.2
+
+=== STEP: Build the four packages (20:14:58)
+
+> @autobyteus/application-sdk-contracts@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-frontend-sdk@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-backend-sdk@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-devkit@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+
+=== STEP: Test the four packages (20:15:03)
+
+> @autobyteus/application-sdk-contracts@0.1.0 test /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-sdk-contracts
+> pnpm build && node --test tests/application-iframe-contract.test.mjs tests/application-configuration.test.mjs
+
+
+> @autobyteus/application-sdk-contracts@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: parses every kind and keeps declared order
+ok 1 - parses every kind and keeps declared order
+  ---
+  duration_ms: 1.284041
+  type: 'test'
+  ...
+# Subtest: absent or null means no fields
+ok 2 - absent or null means no fields
+  ---
+  duration_ms: 0.093625
+  type: 'test'
+  ...
+# Subtest: refuses invalid declarations and names the field
+ok 3 - refuses invalid declarations and names the field
+  ---
+  duration_ms: 0.906917
+  type: 'test'
+  ...
+# Subtest: validates values per kind, pattern is a full match
+ok 4 - validates values per kind, pattern is a full match
+  ---
+  duration_ms: 0.35575
+  type: 'test'
+  ...
+# Subtest: ApplicationConfigurationError is recognised by name and code, also across copies of the class
+ok 5 - ApplicationConfigurationError is recognised by name and code, also across copies of the class
+  ---
+  duration_ms: 0.138292
+  type: 'test'
+  ...
+# Subtest: application agent target URL codec round-trips logical root and nested member identities
+ok 6 - application agent target URL codec round-trips logical root and nested member identities
+  ---
+  duration_ms: 0.976167
+  type: 'test'
+  ...
+# Subtest: application agent target URL decoder rejects non-canonical and incomplete paths
+ok 7 - application agent target URL decoder rejects non-canonical and incomplete paths
+  ---
+  duration_ms: 0.192417
+  type: 'test'
+  ...
+# Subtest: readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+ok 8 - readApplicationIframeLaunchHints parses a valid v4 iframe launch-hint query string
+  ---
+  duration_ms: 0.191834
+  type: 'test'
+  ...
+# Subtest: readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+ok 9 - readApplicationIframeLaunchHints rejects missing, stale, or invalid launch-hint input
+  ---
+  duration_ms: 0.155
+  type: 'test'
+  ...
+# Subtest: packaged host-origin normalization preserves the file/null equivalence rule
+ok 10 - packaged host-origin normalization preserves the file/null equivalence rule
+  ---
+  duration_ms: 0.127417
+  type: 'test'
+  ...
+# Subtest: ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+ok 11 - ready and bootstrap validators accept tight v4 envelopes and reject malformed variants
+  ---
+  duration_ms: 0.261959
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50.223583
+
+> @autobyteus/application-frontend-sdk@0.1.0 test /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-frontend-sdk
+> pnpm build && node --test tests/application-startup.test.mjs tests/application-connections.test.mjs && tsc -p tsconfig.type-tests.json --noEmit
+
+
+> @autobyteus/application-frontend-sdk@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: application client exposes the exact capability groups and notification sibling
+ok 1 - application client exposes the exact capability groups and notification sibling
+  ---
+  duration_ms: 0.95175
+  type: 'test'
+  ...
+# Subtest: canonical WebSocket URL composition appends ordered business query values
+ok 2 - canonical WebSocket URL composition appends ordered business query values
+  ---
+  duration_ms: 0.211375
+  type: 'test'
+  ...
+# Subtest: standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+ok 3 - standard agent connection derives the fixed target URL, opens on exact READY, and correlates input
+  ---
+  duration_ms: 1.851208
+  type: 'test'
+  ...
+# Subtest: standard establishment failure settles ready, error, and close once
+ok 4 - standard establishment failure settles ready, error, and close once
+  ---
+  duration_ms: 4.098209
+  type: 'test'
+  ...
+# Subtest: standard connection accepts exact events and rejects malformed nested payloads
+ok 5 - standard connection accepts exact events and rejects malformed nested payloads
+  ---
+  duration_ms: 4.501125
+  type: 'test'
+  ...
+# Subtest: standard connection rejects removed event shapes, nullable producers, and extra fields
+ok 6 - standard connection rejects removed event shapes, nullable producers, and extra fields
+  ---
+  duration_ms: 19.184958
+  type: 'test'
+  ...
+# Subtest: standard connection rejects unsupported frames and unserializable or oversized input safely
+ok 7 - standard connection rejects unsupported frames and unserializable or oversized input safely
+  ---
+  duration_ms: 6.692333
+  type: 'test'
+  ...
+# Subtest: custom backend WebSocket hides readiness
+ok 8 - custom backend WebSocket hides readiness
+  ---
+  duration_ms: 3.539584
+  type: 'test'
+  ...
+# Subtest: startup coordinator acquires one runtime bootstrap and hands off once
+ok 9 - startup coordinator acquires one runtime bootstrap and hands off once
+  ---
+  duration_ms: 2.980292
+  type: 'test'
+  ...
+# Subtest: startup coordinator contains business mount failures
+ok 10 - startup coordinator contains business mount failures
+  ---
+  duration_ms: 0.878
+  type: 'test'
+  ...
+# Subtest: startup disposal aborts provider work and is idempotent
+ok 11 - startup disposal aborts provider work and is idempotent
+  ---
+  duration_ms: 0.353209
+  type: 'test'
+  ...
+# Subtest: standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+ok 12 - standalone bootstrap normalization resolves visible same-origin HTTP and WebSocket URLs
+  ---
+  duration_ms: 0.400084
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 92.809459
+
+> @autobyteus/application-backend-sdk@0.1.0 test /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-backend-sdk
+> vitest run --no-watch
+
+
+ RUN  v4.1.12 /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-backend-sdk
+
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  20:15:07
+   Duration  250ms (transform 175ms, setup 0ms, import 210ms, tests 10ms, environment 0ms)
+
+
+> @autobyteus/application-devkit@0.1.0 test /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit
+> pnpm build && node --test tests/application-devkit.test.mjs tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs tests/autobyteus-cli-engine.test.mjs
+
+
+> @autobyteus/application-devkit@0.1.0 build /root/.autobyteus-e2e/ab45-api/clone-api01/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+TAP version 13
+# Subtest: create materializes the canonical source/dist project layout
+ok 1 - create materializes the canonical source/dist project layout
+  ---
+  duration_ms: 25.002208
+  type: 'test'
+  ...
+# Subtest: create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+ok 2 - create writes the starter .gitignore (kept as `gitignore` in the template: npm and pnpm never pack a .gitignore)
+  ---
+  duration_ms: 20.002667
+  type: 'test'
+  ...
+# Subtest: create writes the starter pnpm-workspace.yaml that approves esbuild's build script (pnpm 11 and later fail the install without it)
+ok 3 - create writes the starter pnpm-workspace.yaml that approves esbuild's build script (pnpm 11 and later fail the install without it)
+  ---
+  duration_ms: 16.5155
+  type: 'test'
+  ...
+# Subtest: pack emits a valid importable package under dist/importable-package
+ok 4 - pack emits a valid importable package under dist/importable-package
+  ---
+  duration_ms: 54.609542
+  type: 'test'
+  ...
+# Subtest: pack validates the real Brief Studio Team package through every current definition root
+ok 5 - pack validates the real Brief Studio Team package through every current definition root
+  ---
+  duration_ms: 88.694375
+  type: 'test'
+  ...
+# Subtest: pack builds a Team slot package without the engine's standalone Team-scope default check (validate runs it)
+ok 6 - pack builds a Team slot package without the engine's standalone Team-scope default check (validate runs it)
+  ---
+  duration_ms: 75.678292
+  type: 'test'
+  ...
+# Subtest: atomic development pack keeps generated package metadata canonical after staging rename
+ok 7 - atomic development pack keeps generated package metadata canonical after staging rename
+  ---
+  duration_ms: 39.940375
+  type: 'test'
+  ...
+# Subtest: validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+    # Subtest: stale-application-v4
+    ok 1 - stale-application-v4
+      ---
+      duration_ms: 42.462916
+      type: 'test'
+      ...
+    # Subtest: nested-application-exposures
+    ok 2 - nested-application-exposures
+      ---
+      duration_ms: 34.946042
+      type: 'test'
+      ...
+    # Subtest: secret-configuration-field-with-default
+    ok 3 - secret-configuration-field-with-default
+      ---
+      duration_ms: 33.55225
+      type: 'test'
+      ...
+    # Subtest: missing-websocket-exposure
+    ok 4 - missing-websocket-exposure
+      ---
+      duration_ms: 37.024875
+      type: 'test'
+      ...
+    1..4
+ok 8 - validator rejects stale manifests, nested exposure authority, and six-flag backend bundles
+  ---
+  duration_ms: 149.170583
+  type: 'test'
+  ...
+# Subtest: validator accepts declared configuration fields of every kind
+ok 9 - validator accepts declared configuration fields of every kind
+  ---
+  duration_ms: 32.190875
+  type: 'test'
+  ...
+# Subtest: validator reports actionable diagnostics for missing generated files
+ok 10 - validator reports actionable diagnostics for missing generated files
+  ---
+  duration_ms: 32.419875
+  type: 'test'
+  ...
+# Subtest: validator rejects an explicit v6 backend-definition compatibility fixture
+ok 11 - validator rejects an explicit v6 backend-definition compatibility fixture
+  ---
+  duration_ms: 44.777209
+  type: 'test'
+  ...
+# Subtest: pack rejects unsafe application ids before package writes
+    # Subtest: ../escaped
+    ok 1 - ../escaped
+      ---
+      duration_ms: 13.252125
+      type: 'test'
+      ...
+    # Subtest: a/b
+    ok 2 - a/b
+      ---
+      duration_ms: 9.890084
+      type: 'test'
+      ...
+    1..2
+ok 12 - pack rejects unsafe application ids before package writes
+  ---
+  duration_ms: 23.456083
+  type: 'test'
+  ...
+# Subtest: pack validates generated application roots as direct applications children
+ok 13 - pack validates generated application roots as direct applications children
+  ---
+  duration_ms: 11.035375
+  type: 'test'
+  ...
+# Subtest: pack rejects agents and agent-teams source/output overlap before output cleanup
+    # Subtest: agentsDir
+    ok 1 - agentsDir
+      ---
+      duration_ms: 11.139292
+      type: 'test'
+      ...
+    # Subtest: agentTeamsDir
+    ok 2 - agentTeamsDir
+      ---
+      duration_ms: 10.004834
+      type: 'test'
+      ...
+    1..2
+ok 14 - pack rejects agents and agent-teams source/output overlap before output cleanup
+  ---
+  duration_ms: 21.428333
+  type: 'test'
+  ...
+# Subtest: validator reports unsafe local application ids in generated packages
+ok 15 - validator reports unsafe local application ids in generated packages
+  ---
+  duration_ms: 36.420875
+  type: 'test'
+  ...
+# Subtest: controlled development browser retains and explicitly reloads the active page
+ok 16 - controlled development browser retains and explicitly reloads the active page
+  ---
+  duration_ms: 217.918
+  type: 'test'
+  ...
+# Subtest: project watcher replaces resolved input subscriptions after config changes
+ok 17 - project watcher replaces resolved input subscriptions after config changes
+  ---
+  duration_ms: 93.284208
+  type: 'test'
+  ...
+# Subtest: Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+ok 18 - Studio client imports once, refreshes the existing package, resolves current identity, and then reloads its backend
+  ---
+  duration_ms: 5.56625
+  type: 'test'
+  ...
+# Subtest: pack needs no AutoByteus installation, with standalone enabled
+ok 19 - pack needs no AutoByteus installation, with standalone enabled
+  ---
+  duration_ms: 172.106709
+  type: 'test'
+  ...
+# Subtest: validate --target package passes without an installation
+ok 20 - validate --target package passes without an installation
+  ---
+  duration_ms: 119.217708
+  type: 'test'
+  ...
+# Subtest: validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+ok 21 - validate (standalone check), start and dev refuse without an installation, with the fix and no stack trace
+  ---
+  duration_ms: 574.134542
+  type: 'test'
+  ...
+# Subtest: validate runs the engine check in the given installation and names it
+ok 22 - validate runs the engine check in the given installation and names it
+  ---
+  duration_ms: 170.034334
+  type: 'test'
+  ...
+# Subtest: AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+ok 23 - AUTOBYTEUS_INSTALLATION selects the installation, and a built server folder needs no version
+  ---
+  duration_ms: 190.029125
+  type: 'test'
+  ...
+# Subtest: validate fails with the engine message and exit code 1 when the engine refuses the package
+ok 24 - validate fails with the engine message and exit code 1 when the engine refuses the package
+  ---
+  duration_ms: 146.520166
+  type: 'test'
+  ...
+# Subtest: an installation older than the devkit minimum is refused before any engine work, by validate and start
+ok 25 - an installation older than the devkit minimum is refused before any engine work, by validate and start
+  ---
+  duration_ms: 336.921917
+  type: 'test'
+  ...
+# Subtest: start serves through the engine and Ctrl-C stops the host once and leaves no process
+ok 26 - start serves through the engine and Ctrl-C stops the host once and leaves no process
+  ---
+  duration_ms: 159.001542
+  type: 'test'
+  ...
+# Subtest: dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+ok 27 - dev packs, serves through the engine, restarts the host on a source change and stops cleanly
+  ---
+  duration_ms: 514.016876
+  type: 'test'
+  ...
+# Subtest: dev reports an engine crash, keeps watching and starts a new host on the next change
+ok 28 - dev reports an engine crash, keeps watching and starts a new host on the next change
+  ---
+  duration_ms: 890.742167
+  type: 'test'
+  ...
+# Subtest: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+ok 29 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+  ---
+  duration_ms: 15529.468632
+  type: 'test'
+  ...
+# Subtest: closing the terminal that runs dev or start closes the host once and leaves no process
+ok 30 - closing the terminal that runs dev or start closes the host once and leaves no process
+  ---
+  duration_ms: 2092.055751
+  type: 'test'
+  ...
+# Subtest: start exits 1 when the engine stops by itself
+ok 31 - start exits 1 when the engine stops by itself
+  ---
+  duration_ms: 452.023458
+  type: 'test'
+  ...
+# Subtest: minimum check orders beta releases and names both versions on refusal
+ok 32 - minimum check orders beta releases and names both versions on refusal
+  ---
+  duration_ms: 1.258042
+  type: 'test'
+  ...
+# Subtest: the recorded minimum is a valid AutoByteus release version
+ok 33 - the recorded minimum is a valid AutoByteus release version
+  ---
+  duration_ms: 0.158583
+  type: 'test'
+  ...
+# Subtest: validate runs the engine check in a separate process and reports the installation version
+ok 34 - validate runs the engine check in a separate process and reports the installation version
+  ---
+  duration_ms: 40.422417
+  type: 'test'
+  ...
+# Subtest: validate rejects with the engine message when the engine refuses the package
+ok 35 - validate rejects with the engine message when the engine refuses the package
+  ---
+  duration_ms: 34.625458
+  type: 'test'
+  ...
+# Subtest: a server folder runs under the developer Node with no version line and no minimum check
+ok 36 - a server folder runs under the developer Node with no version line and no minimum check
+  ---
+  duration_ms: 27.222501
+  type: 'test'
+  ...
+# Subtest: an installation older than the minimum is refused before the engine is imported
+ok 37 - an installation older than the minimum is refused before the engine is imported
+  ---
+  duration_ms: 55.477416
+  type: 'test'
+  ...
+# Subtest: host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+ok 38 - host starts, passes the input to the engine and stops by IPC with one close and a clean exit
+  ---
+  duration_ms: 33.588334
+  type: 'test'
+  ...
+# Subtest: an engine that exits before it is ready is a failure that names the exit code
+ok 39 - an engine that exits before it is ready is a failure that names the exit code
+  ---
+  duration_ms: 33.256667
+  type: 'test'
+  ...
+# Subtest: an executable that cannot start is a failure, not a hang
+ok 40 - an executable that cannot start is a failure, not a hang
+  ---
+  duration_ms: 5.480625
+  type: 'test'
+  ...
+# Subtest: an engine that crashes after ready is reported through exited; stop then does nothing
+ok 41 - an engine that crashes after ready is reported through exited; stop then does nothing
+  ---
+  duration_ms: 328.614292
+  type: 'test'
+  ...
+# Subtest: stop does not report the engine as crashed
+ok 42 - stop does not report the engine as crashed
+  ---
+  duration_ms: 136.245042
+  type: 'test'
+  ...
+# Subtest: an engine that never finishes closing is force-killed after the stop timeout
+ok 43 - an engine that never finishes closing is force-killed after the stop timeout
+  ---
+  duration_ms: 429.672417
+  type: 'test'
+  ...
+# The AutoByteus engine could not close the host: closing the host took longer than 10000ms
+# Subtest: the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+ok 44 - the runner gives up on a host that never closes after its own 10 s budget, before the controller would force-kill
+  ---
+  duration_ms: 10100.736421
+  type: 'test'
+  ...
+# Subtest: Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+ok 45 - Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+  ---
+  duration_ms: 91.757292
+  type: 'test'
+  ...
+# Subtest: terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+ok 46 - terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+  ---
+  duration_ms: 1913.620417
+  type: 'test'
+  ...
+# Subtest: terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+ok 47 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+  ---
+  duration_ms: 15689.722174
+  type: 'test'
+  ...
+# Subtest: a write error on the runner's stdout during close does not end the close
+ok 48 - a write error on the runner's stdout during close does not end the close
+  ---
+  duration_ms: 466.407333
+  type: 'test'
+  ...
+# Subtest: SIGTERM to the devkit stops the host once through IPC
+ok 49 - SIGTERM to the devkit stops the host once through IPC
+  ---
+  duration_ms: 88.845125
+  type: 'test'
+  ...
+# Subtest: a devkit killed outright still closes the host: the lost IPC channel starts the close
+ok 50 - a devkit killed outright still closes the host: the lost IPC channel starts the close
+  ---
+  duration_ms: 454.450291
+  type: 'test'
+  ...
+# Subtest: an engine crash ends the stand-in start command with an error
+ok 51 - an engine crash ends the stand-in start command with an error
+  ---
+  duration_ms: 370.78025
+  type: 'test'
+  ...
+# Subtest: an explicit .app path is an installation run in Node mode
+ok 52 - an explicit .app path is an installation run in Node mode
+  ---
+  duration_ms: 8.884334
+  type: 'test'
+  ...
+# Subtest: an extracted Linux AppImage folder is an installation
+ok 53 - an extracted Linux AppImage folder is an installation
+  ---
+  duration_ms: 3.311625
+  type: 'test'
+  ...
+# Subtest: a Windows install folder is an installation
+ok 54 - a Windows install folder is an installation
+  ---
+  duration_ms: 2.953333
+  type: 'test'
+  ...
+# Subtest: an executable path finds its resources folder, on macOS and elsewhere
+ok 55 - an executable path finds its resources folder, on macOS and elsewhere
+  ---
+  duration_ms: 5.977292
+  type: 'test'
+  ...
+# Subtest: a built server folder is run by the developer Node and has no version source
+ok 56 - a built server folder is run by the developer Node and has no version source
+  ---
+  duration_ms: 2.729791
+  type: 'test'
+  ...
+# Subtest: a server folder without a build says to build it
+ok 57 - a server folder without a build says to build it
+  ---
+  duration_ms: 1.948708
+  type: 'test'
+  ...
+# Subtest: a packed AppImage is refused with the extraction command
+ok 58 - a packed AppImage is refused with the extraction command
+  ---
+  duration_ms: 1.005958
+  type: 'test'
+  ...
+# Subtest: a folder that is no installation and a missing path are refused with a fix
+ok 59 - a folder that is no installation and a missing path are refused with a fix
+  ---
+  duration_ms: 1.469708
+  type: 'test'
+  ...
+# Subtest: an installation without an engine is refused
+ok 60 - an installation without an engine is refused
+  ---
+  duration_ms: 1.784458
+  type: 'test'
+  ...
+# Subtest: the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+ok 61 - the order is --autobyteus, then AUTOBYTEUS_INSTALLATION, then the standard location
+  ---
+  duration_ms: 11.075125
+  type: 'test'
+  ...
+# Subtest: a wrong explicit location is refused and never falls through to the environment
+ok 62 - a wrong explicit location is refused and never falls through to the environment
+  ---
+  duration_ms: 7.945625
+  type: 'test'
+  ...
+# Subtest: standard install locations per operating system
+ok 63 - standard install locations per operating system
+  ---
+  duration_ms: 0.271625
+  type: 'test'
+  ...
+# Subtest: the standard location is found on macOS and Windows, and a missing one says how to install
+ok 64 - the standard location is found on macOS and Windows, and a missing one says how to install
+  ---
+  duration_ms: 8.22525
+  type: 'test'
+  ...
+1..64
+# tests 72
+# suites 0
+# pass 72
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30372.739056
+TAP version 13
+# Subtest: versions order like semantic versions
+ok 1 - versions order like semantic versions
+  ---
+  duration_ms: 1.197416
+  type: 'test'
+  ...
+# Subtest: the minimum is the earliest v* release that contains the last SDK source change
+ok 2 - the minimum is the earliest v* release that contains the last SDK source change
+  ---
+  duration_ms: 41.441791
+  type: 'test'
+  ...
+# Subtest: a change to the devkit source does not move the minimum
+ok 3 - a change to the devkit source does not move the minimum
+  ---
+  duration_ms: 32.853167
+  type: 'test'
+  ...
+# Subtest: a release on another branch does not count
+ok 4 - a release on another branch does not count
+  ---
+  duration_ms: 48.394416
+  type: 'test'
+  ...
+# Subtest: no release carries the SDK source: refuse with the fix
+ok 5 - no release carries the SDK source: refuse with the fix
+  ---
+  duration_ms: 25.604917
+  type: 'test'
+  ...
+# Subtest: uncommitted SDK source changes are refused
+ok 6 - uncommitted SDK source changes are refused
+  ---
+  duration_ms: 14.766708
+  type: 'test'
+  ...
+# Subtest: version sets the four versions, the starter ranges and the minimum
+ok 7 - version sets the four versions, the starter ranges and the minimum
+  ---
+  duration_ms: 41.711
+  type: 'test'
+  ...
+# Subtest: version writes nothing when no release carries the SDK source, or the version is invalid
+ok 8 - version writes nothing when no release carries the SDK source, or the version is invalid
+  ---
+  duration_ms: 25.236333
+  type: 'test'
+  ...
+# Subtest: verify (branch run) checks versions and starter ranges, not the minimum
+ok 9 - verify (branch run) checks versions and starter ranges, not the minimum
+  ---
+  duration_ms: 19.903333
+  type: 'test'
+  ...
+# Subtest: verify reports a starter range that does not match the version
+ok 10 - verify reports a starter range that does not match the version
+  ---
+  duration_ms: 11.169542
+  type: 'test'
+  ...
+# Subtest: verify --tag checks the tag version and the committed minimum
+ok 11 - verify --tag checks the tag version and the committed minimum
+  ---
+  duration_ms: 36.449042
+  type: 'test'
+  ...
+# Subtest: verify --tag fails when no release carries the SDK source
+ok 12 - verify --tag fails when no release carries the SDK source
+  ---
+  duration_ms: 19.616333
+  type: 'test'
+  ...
+# Subtest: the command line: exit codes and usage
+ok 13 - the command line: exit codes and usage
+  ---
+  duration_ms: 16.191333
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381.910375
+
+=== STEP: Check the versions (branch run: no --tag) (20:15:40)
+
+> autobyteus-workspace@ application-sdk:verify /root/.autobyteus-e2e/ab45-api/clone-api01
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.
+
+=== STEP: Pack, inspect and install the packed packages from an empty folder (20:15:40)
+
+> autobyteus-workspace@ application-sdk:verify-packed /root/.autobyteus-e2e/ab45-api/clone-api01
+> node scripts/application-sdk/verify-packed-packages.mjs --keep /root/.autobyteus-e2e/ab45-api/rt-api01/application-sdk-tarballs
+
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+
+=== STEP: Dry-run npm publish for each tarball (20:15:54)
+--- /root/.autobyteus-e2e/ab45-api/rt-api01/application-sdk-tarballs/autobyteus-application-backend-sdk-0.1.0.tgz
+npm notice
+npm notice 📦  @autobyteus/application-backend-sdk@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 8.3kB README.md
+npm notice 583B dist/application-agent-target-address.d.ts
+npm notice 393B dist/application-agent-target-address.d.ts.map
+npm notice 1.9kB dist/application-agent-target-address.js
+npm notice 1.7kB dist/application-agent-target-address.js.map
+npm notice 2.9kB dist/index.d.ts
+npm notice 1.4kB dist/index.d.ts.map
+npm notice 273B dist/index.js
+npm notice 261B dist/index.js.map
+npm notice 505B dist/launch-profile.d.ts
+npm notice 364B dist/launch-profile.d.ts.map
+npm notice 2.5kB dist/launch-profile.js
+npm notice 2.3kB dist/launch-profile.js.map
+npm notice 1.0kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-backend-sdk-0.1.0.tgz
+npm notice package size: 11.2 kB
+npm notice unpacked size: 35.8 kB
+npm notice shasum: bb73a1f2596d106498343195a6b7590c9e720a6c
+npm notice integrity: sha512-UuCQUlHHQ/f8g[...]PEZZ0W5TvtGBw==
+npm notice total files: 15
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.1.0
+--- /root/.autobyteus-e2e/ab45-api/rt-api01/application-sdk-tarballs/autobyteus-application-devkit-0.1.0.tgz
+npm notice
+npm notice 📦  @autobyteus/application-devkit@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 5.8kB README.md
+npm notice 118B dist/cli.d.ts
+npm notice 174B dist/cli.d.ts.map
+npm notice 2.7kB dist/cli.js
+npm notice 1.7kB dist/cli.js.map
+npm notice 537B dist/commands/command-options.d.ts
+npm notice 554B dist/commands/command-options.d.ts.map
+npm notice 1.4kB dist/commands/command-options.js
+npm notice 1.9kB dist/commands/command-options.js.map
+npm notice 110B dist/commands/create.d.ts
+npm notice 191B dist/commands/create.d.ts.map
+npm notice 1.2kB dist/commands/create.js
+npm notice 1.1kB dist/commands/create.js.map
+npm notice 104B dist/commands/dev.d.ts
+npm notice 183B dist/commands/dev.d.ts.map
+npm notice 1.3kB dist/commands/dev.js
+npm notice 1.1kB dist/commands/dev.js.map
+npm notice 106B dist/commands/pack.d.ts
+npm notice 184B dist/commands/pack.d.ts.map
+npm notice 634B dist/commands/pack.js
+npm notice 629B dist/commands/pack.js.map
+npm notice 108B dist/commands/start.d.ts
+npm notice 188B dist/commands/start.d.ts.map
+npm notice 2.6kB dist/commands/start.js
+npm notice 2.1kB dist/commands/start.js.map
+npm notice 114B dist/commands/validate.d.ts
+npm notice 195B dist/commands/validate.d.ts.map
+npm notice 2.1kB dist/commands/validate.js
+npm notice 1.7kB dist/commands/validate.js.map
+npm notice 2.3kB dist/config/application-devkit-config.d.ts
+npm notice 2.1kB dist/config/application-devkit-config.d.ts.map
+npm notice 3.6kB dist/config/application-devkit-config.js
+npm notice 3.2kB dist/config/application-devkit-config.js.map
+npm notice 565B dist/config/load-application-devkit-config.d.ts
+npm notice 480B dist/config/load-application-devkit-config.d.ts.map
+npm notice 1.4kB dist/config/load-application-devkit-config.js
+npm notice 1.4kB dist/config/load-application-devkit-config.js.map
+npm notice 560B dist/development/application-development-project-state.d.ts
+npm notice 493B dist/development/application-development-project-state.d.ts.map
+npm notice 755B dist/development/application-development-project-state.js
+npm notice 736B dist/development/application-development-project-state.js.map
+npm notice 491B dist/development/application-project-watch.d.ts
+npm notice 569B dist/development/application-project-watch.d.ts.map
+npm notice 3.8kB dist/development/application-project-watch.js
+npm notice 3.5kB dist/development/application-project-watch.js.map
+npm notice 189B dist/development/atomic-application-pack.d.ts
+npm notice 275B dist/development/atomic-application-pack.d.ts.map
+npm notice 1.4kB dist/development/atomic-application-pack.js
+npm notice 1.6kB dist/development/atomic-application-pack.js.map
+npm notice 1.0kB dist/development/development-browser-session.d.ts
+npm notice 1.1kB dist/development/development-browser-session.d.ts.map
+npm notice 3.0kB dist/development/development-browser-session.js
+npm notice 2.9kB dist/development/development-browser-session.js.map
+npm notice 415B dist/development/development-process-lifetime.d.ts
+npm notice 461B dist/development/development-process-lifetime.d.ts.map
+npm notice 2.3kB dist/development/development-process-lifetime.js
+npm notice 2.0kB dist/development/development-process-lifetime.js.map
+npm notice 316B dist/development/standalone-development-session.d.ts
+npm notice 423B dist/development/standalone-development-session.d.ts.map
+npm notice 3.5kB dist/development/standalone-development-session.js
+npm notice 2.9kB dist/development/standalone-development-session.js.map
+npm notice 425B dist/development/studio-application-client.d.ts
+npm notice 453B dist/development/studio-application-client.d.ts.map
+npm notice 3.5kB dist/development/studio-application-client.js
+npm notice 2.9kB dist/development/studio-application-client.js.map
+npm notice 185B dist/development/studio-development-session.d.ts
+npm notice 281B dist/development/studio-development-session.d.ts.map
+npm notice 1.8kB dist/development/studio-development-session.js
+npm notice 1.4kB dist/development/studio-development-session.js.map
+npm notice 1.2kB dist/engine/autobyteus-engine-controller.d.ts
+npm notice 1.2kB dist/engine/autobyteus-engine-controller.d.ts.map
+npm notice 9.2kB dist/engine/autobyteus-engine-controller.js
+npm notice 7.2kB dist/engine/autobyteus-engine-controller.js.map
+npm notice 65B dist/engine/autobyteus-engine-runner.d.ts
+npm notice 152B dist/engine/autobyteus-engine-runner.d.ts.map
+npm notice 7.5kB dist/engine/autobyteus-engine-runner.js
+npm notice 6.5kB dist/engine/autobyteus-engine-runner.js.map
+npm notice 865B dist/engine/autobyteus-installation.d.ts
+npm notice 823B dist/engine/autobyteus-installation.d.ts.map
+npm notice 6.9kB dist/engine/autobyteus-installation.js
+npm notice 5.7kB dist/engine/autobyteus-installation.js.map
+npm notice 1.1kB dist/engine/engine-protocol.d.ts
+npm notice 1.2kB dist/engine/engine-protocol.d.ts.map
+npm notice 318B dist/engine/engine-protocol.js
+npm notice 169B dist/engine/engine-protocol.js.map
+npm notice 123B dist/engine/minimum-autobyteus-version.d.ts
+npm notice 189B dist/engine/minimum-autobyteus-version.d.ts.map
+npm notice 488B dist/engine/minimum-autobyteus-version.js
+npm notice 247B dist/engine/minimum-autobyteus-version.js.map
+npm notice 1.8kB dist/index.d.ts
+npm notice 956B dist/index.d.ts.map
+npm notice 962B dist/index.js
+npm notice 568B dist/index.js.map
+npm notice 291B dist/package/backend-builder.d.ts
+npm notice 310B dist/package/backend-builder.d.ts.map
+npm notice 2.4kB dist/package/backend-builder.js
+npm notice 2.5kB dist/package/backend-builder.js.map
+npm notice 691B dist/package/backend-bundle-manifest-writer.d.ts
+npm notice 564B dist/package/backend-bundle-manifest-writer.d.ts.map
+npm notice 1.4kB dist/package/backend-bundle-manifest-writer.js
+npm notice 1.2kB dist/package/backend-bundle-manifest-writer.js.map
+npm notice 322B dist/package/frontend-builder.d.ts
+npm notice 366B dist/package/frontend-builder.d.ts.map
+npm notice 2.7kB dist/package/frontend-builder.js
+npm notice 2.9kB dist/package/frontend-builder.js.map
+npm notice 672B dist/package/package-assembler.d.ts
+npm notice 651B dist/package/package-assembler.d.ts.map
+npm notice 3.7kB dist/package/package-assembler.js
+npm notice 3.3kB dist/package/package-assembler.js.map
+npm notice 312B dist/package/resource-copier.d.ts
+npm notice 332B dist/package/resource-copier.d.ts.map
+npm notice 1.3kB dist/package/resource-copier.js
+npm notice 1.5kB dist/package/resource-copier.js.map
+npm notice 1.1kB dist/paths/application-project-paths.d.ts
+npm notice 1.0kB dist/paths/application-project-paths.d.ts.map
+npm notice 6.0kB dist/paths/application-project-paths.js
+npm notice 5.6kB dist/paths/application-project-paths.js.map
+npm notice 524B dist/template/template-materializer.d.ts
+npm notice 563B dist/template/template-materializer.d.ts.map
+npm notice 4.0kB dist/template/template-materializer.js
+npm notice 4.1kB dist/template/template-materializer.js.map
+npm notice 299B dist/validation/application-root-validator.d.ts
+npm notice 367B dist/validation/application-root-validator.d.ts.map
+npm notice 6.0kB dist/validation/application-root-validator.js
+npm notice 5.1kB dist/validation/application-root-validator.js.map
+npm notice 495B dist/validation/backend-manifest-validator.d.ts
+npm notice 522B dist/validation/backend-manifest-validator.d.ts.map
+npm notice 5.5kB dist/validation/backend-manifest-validator.js
+npm notice 4.2kB dist/validation/backend-manifest-validator.js.map
+npm notice 480B dist/validation/local-application-id.d.ts
+npm notice 358B dist/validation/local-application-id.d.ts.map
+npm notice 982B dist/validation/local-application-id.js
+npm notice 923B dist/validation/local-application-id.js.map
+npm notice 460B dist/validation/manifest-paths.d.ts
+npm notice 442B dist/validation/manifest-paths.d.ts.map
+npm notice 1.7kB dist/validation/manifest-paths.js
+npm notice 1.8kB dist/validation/manifest-paths.js.map
+npm notice 212B dist/validation/package-validator.d.ts
+npm notice 263B dist/validation/package-validator.d.ts.map
+npm notice 1.8kB dist/validation/package-validator.js
+npm notice 1.6kB dist/validation/package-validator.js.map
+npm notice 1.7kB dist/validation/validation-helpers.d.ts
+npm notice 1.4kB dist/validation/validation-helpers.d.ts.map
+npm notice 3.9kB dist/validation/validation-helpers.js
+npm notice 4.2kB dist/validation/validation-helpers.js.map
+npm notice 656B dist/validation/validation-result.d.ts
+npm notice 656B dist/validation/validation-result.d.ts.map
+npm notice 780B dist/validation/validation-result.js
+npm notice 964B dist/validation/validation-result.js.map
+npm notice 1.4kB package.json
+npm notice 424B templates/basic/application.json
+npm notice 761B templates/basic/autobyteus-app.config.mjs
+npm notice 33B templates/basic/gitignore
+npm notice 589B templates/basic/package.json
+npm notice 302B templates/basic/pnpm-workspace.yaml
+npm notice 1.9kB templates/basic/README.md
+npm notice 0B templates/basic/src/agent-teams/.gitkeep
+npm notice 0B templates/basic/src/agents/.gitkeep
+npm notice 0B templates/basic/src/backend/assets/.gitkeep
+npm notice 891B templates/basic/src/backend/index.ts
+npm notice 0B templates/basic/src/backend/migrations/.gitkeep
+npm notice 1.3kB templates/basic/src/frontend/app.ts
+npm notice 237B templates/basic/src/frontend/icon.svg
+npm notice 358B templates/basic/src/frontend/index.html
+npm notice 820B templates/basic/src/frontend/styles.css
+npm notice Tarball Details
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-devkit-0.1.0.tgz
+npm notice package size: 63.7 kB
+npm notice unpacked size: 265.6 kB
+npm notice shasum: 5386470c875d6e26d5549ef01aec73898445d477
+npm notice integrity: sha512-63XcMRfvD4JKu[...]36oXzH/AAl1eQ==
+npm notice total files: 166
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.1.0
+--- /root/.autobyteus-e2e/ab45-api/rt-api01/application-sdk-tarballs/autobyteus-application-frontend-sdk-0.1.0.tgz
+npm notice
+npm notice 📦  @autobyteus/application-frontend-sdk@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 4.0kB README.md
+npm notice 1.1kB dist/application-agent-connection-transport.d.ts
+npm notice 1.2kB dist/application-agent-connection-transport.d.ts.map
+npm notice 1.2kB dist/application-agent-connection-transport.js
+npm notice 1.4kB dist/application-agent-connection-transport.js.map
+npm notice 1.3kB dist/application-agent-connection.d.ts
+npm notice 1.1kB dist/application-agent-connection.d.ts.map
+npm notice 11.0kB dist/application-agent-connection.js
+npm notice 9.5kB dist/application-agent-connection.js.map
+npm notice 390B dist/application-agent-event-validator.d.ts
+npm notice 353B dist/application-agent-event-validator.d.ts.map
+npm notice 2.5kB dist/application-agent-event-validator.js
+npm notice 2.8kB dist/application-agent-event-validator.js.map
+npm notice 446B dist/application-agent-server-frame-parser.d.ts
+npm notice 379B dist/application-agent-server-frame-parser.d.ts.map
+npm notice 3.4kB dist/application-agent-server-frame-parser.js
+npm notice 3.6kB dist/application-agent-server-frame-parser.js.map
+npm notice 2.3kB dist/application-backend-websocket-connection.d.ts
+npm notice 1.9kB dist/application-backend-websocket-connection.d.ts.map
+npm notice 8.7kB dist/application-backend-websocket-connection.js
+npm notice 7.9kB dist/application-backend-websocket-connection.js.map
+npm notice 1.2kB dist/application-backend-websocket-transport.d.ts
+npm notice 1.2kB dist/application-backend-websocket-transport.d.ts.map
+npm notice 2.0kB dist/application-backend-websocket-transport.js
+npm notice 2.4kB dist/application-backend-websocket-transport.js.map
+npm notice 1.9kB dist/application-client-transport.d.ts
+npm notice 1.5kB dist/application-client-transport.d.ts.map
+npm notice 67B dist/application-client-transport.js
+npm notice 148B dist/application-client-transport.js.map
+npm notice 2.0kB dist/application-client.d.ts
+npm notice 928B dist/application-client.d.ts.map
+npm notice 2.0kB dist/application-client.js
+npm notice 1.8kB dist/application-client.js.map
+npm notice 923B dist/application-startup/application-bootstrap-provider.d.ts
+npm notice 960B dist/application-startup/application-bootstrap-provider.d.ts.map
+npm notice 301B dist/application-startup/application-bootstrap-provider.js
+npm notice 382B dist/application-startup/application-bootstrap-provider.js.map
+npm notice 873B dist/application-startup/application-startup-coordinator.d.ts
+npm notice 622B dist/application-startup/application-startup-coordinator.d.ts.map
+npm notice 3.1kB dist/application-startup/application-startup-coordinator.js
+npm notice 2.5kB dist/application-startup/application-startup-coordinator.js.map
+npm notice 912B dist/application-startup/application-startup-types.d.ts
+npm notice 799B dist/application-startup/application-startup-types.d.ts.map
+npm notice 64B dist/application-startup/application-startup-types.js
+npm notice 165B dist/application-startup/application-startup-types.js.map
+npm notice 325B dist/application-startup/default-application-startup-screen.d.ts
+npm notice 384B dist/application-startup/default-application-startup-screen.d.ts.map
+npm notice 3.8kB dist/application-startup/default-application-startup-screen.js
+npm notice 1.9kB dist/application-startup/default-application-startup-screen.js.map
+npm notice 316B dist/application-startup/resolve-application-bootstrap-provider.d.ts
+npm notice 313B dist/application-startup/resolve-application-bootstrap-provider.d.ts.map
+npm notice 1.2kB dist/application-startup/resolve-application-bootstrap-provider.js
+npm notice 946B dist/application-startup/resolve-application-bootstrap-provider.js.map
+npm notice 764B dist/application-startup/standalone-same-origin-bootstrap-provider.d.ts
+npm notice 590B dist/application-startup/standalone-same-origin-bootstrap-provider.d.ts.map
+npm notice 2.5kB dist/application-startup/standalone-same-origin-bootstrap-provider.js
+npm notice 2.2kB dist/application-startup/standalone-same-origin-bootstrap-provider.js.map
+npm notice 788B dist/application-startup/studio-iframe-bootstrap-provider.d.ts
+npm notice 528B dist/application-startup/studio-iframe-bootstrap-provider.d.ts.map
+npm notice 4.7kB dist/application-startup/studio-iframe-bootstrap-provider.js
+npm notice 3.5kB dist/application-startup/studio-iframe-bootstrap-provider.js.map
+npm notice 501B dist/application-websocket-url.d.ts
+npm notice 510B dist/application-websocket-url.d.ts.map
+npm notice 1.9kB dist/application-websocket-url.js
+npm notice 2.1kB dist/application-websocket-url.js.map
+npm notice 2.6kB dist/create-application-backend-mount-transport.d.ts
+npm notice 2.3kB dist/create-application-backend-mount-transport.d.ts.map
+npm notice 11.5kB dist/create-application-backend-mount-transport.js
+npm notice 10.0kB dist/create-application-backend-mount-transport.js.map
+npm notice 2.0kB dist/index.d.ts
+npm notice 977B dist/index.d.ts.map
+npm notice 540B dist/index.js
+npm notice 342B dist/index.js.map
+npm notice 1.1kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-frontend-sdk-0.1.0.tgz
+npm notice package size: 36.5 kB
+npm notice unpacked size: 167.7 kB
+npm notice shasum: 13058534200fbb4312cd2c030be0106f6b3d693a
+npm notice integrity: sha512-L+9UPco7DAZpk[...]AXmdsAck1z+EA==
+npm notice total files: 75
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.1.0
+--- /root/.autobyteus-e2e/ab45-api/rt-api01/application-sdk-tarballs/autobyteus-application-sdk-contracts-0.1.0.tgz
+npm notice
+npm notice 📦  @autobyteus/application-sdk-contracts@0.1.0
+npm notice Tarball Contents
+npm notice 11.4kB LICENSE
+npm notice 10.5kB README.md
+npm notice 2.2kB dist/application-agent-bindings.d.ts
+npm notice 1.9kB dist/application-agent-bindings.d.ts.map
+npm notice 65B dist/application-agent-bindings.js
+npm notice 144B dist/application-agent-bindings.js.map
+npm notice 3.8kB dist/application-agent-communication.d.ts
+npm notice 2.7kB dist/application-agent-communication.d.ts.map
+npm notice 752B dist/application-agent-communication.js
+npm notice 738B dist/application-agent-communication.js.map
+npm notice 696B dist/application-agent-events.d.ts
+npm notice 703B dist/application-agent-events.d.ts.map
+npm notice 63B dist/application-agent-events.js
+npm notice 140B dist/application-agent-events.js.map
+npm notice 349B dist/application-agent-member-address.d.ts
+npm notice 336B dist/application-agent-member-address.d.ts.map
+npm notice 688B dist/application-agent-member-address.js
+npm notice 895B dist/application-agent-member-address.js.map
+npm notice 473B dist/application-agent-target-url.d.ts
+npm notice 380B dist/application-agent-target-url.d.ts.map
+npm notice 1.9kB dist/application-agent-target-url.js
+npm notice 2.1kB dist/application-agent-target-url.js.map
+npm notice 3.0kB dist/application-agent-tools.d.ts
+npm notice 2.7kB dist/application-agent-tools.d.ts.map
+npm notice 9.9kB dist/application-agent-tools.js
+npm notice 9.6kB dist/application-agent-tools.js.map
+npm notice 6.8kB dist/application-configuration.d.ts
+npm notice 4.3kB dist/application-configuration.d.ts.map
+npm notice 11.7kB dist/application-configuration.js
+npm notice 10.8kB dist/application-configuration.js.map
+npm notice 3.6kB dist/application-iframe-contract.d.ts
+npm notice 2.5kB dist/application-iframe-contract.d.ts.map
+npm notice 6.2kB dist/application-iframe-contract.js
+npm notice 5.3kB dist/application-iframe-contract.js.map
+npm notice 635B dist/application-page.d.ts
+npm notice 244B dist/application-page.d.ts.map
+npm notice 55B dist/application-page.js
+npm notice 124B dist/application-page.js.map
+npm notice 804B dist/application-runtime-bootstrap.d.ts
+npm notice 683B dist/application-runtime-bootstrap.d.ts.map
+npm notice 2.9kB dist/application-runtime-bootstrap.js
+npm notice 2.8kB dist/application-runtime-bootstrap.js.map
+npm notice 1.3kB dist/application-websockets.d.ts
+npm notice 1.4kB dist/application-websockets.d.ts.map
+npm notice 61B dist/application-websockets.js
+npm notice 136B dist/application-websockets.js.map
+npm notice 8.6kB dist/execution-resources.d.ts
+npm notice 6.8kB dist/execution-resources.d.ts.map
+npm notice 58B dist/execution-resources.js
+npm notice 130B dist/execution-resources.js.map
+npm notice 12.9kB dist/index.d.ts
+npm notice 10.5kB dist/index.d.ts.map
+npm notice 961B dist/index.js
+npm notice 596B dist/index.js.map
+npm notice 2.4kB dist/manifests.d.ts
+npm notice 1.9kB dist/manifests.d.ts.map
+npm notice 86B dist/manifests.js
+npm notice 151B dist/manifests.js.map
+npm notice 1.1kB dist/standalone-application-bootstrap.d.ts
+npm notice 783B dist/standalone-application-bootstrap.d.ts.map
+npm notice 2.9kB dist/standalone-application-bootstrap.js
+npm notice 2.7kB dist/standalone-application-bootstrap.js.map
+npm notice 1.0kB package.json
+npm notice Tarball Details
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.1.0
+npm notice filename: autobyteus-application-sdk-contracts-0.1.0.tgz
+npm notice package size: 38.4 kB
+npm notice unpacked size: 183.9 kB
+npm notice shasum: 62276db6b366793994e60899da4b62bdd17e94da
+npm notice integrity: sha512-bMX93hoX2RJo7[...]wHVkxB1RgHt9Q==
+npm notice total files: 63
+npm notice
+npm warn This command requires you to be logged in to https://registry.npmjs.org/ (dry-run)
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.1.0
+
+=== STEP: DONE (20:15:56) (20:15:56)
+JOB EXIT 0

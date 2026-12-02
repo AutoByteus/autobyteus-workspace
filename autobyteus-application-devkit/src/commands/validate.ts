@@ -4,7 +4,8 @@ import { formatValidationDiagnostics } from '../validation/validation-result.js'
 import { parseCommandOptions, readStringFlag } from './command-options.js';
 import { loadApplicationDevkitConfig } from '../config/load-application-devkit-config.js';
 import { readApplicationSourceManifest } from '../package/package-assembler.js';
-import { validateStandaloneApplicationPackage } from 'autobyteus-server-ts';
+import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
+import { validateWithEngine } from '../engine/autobyteus-engine-controller.js';
 
 export const runValidateCommand = async (args: string[]): Promise<void> => {
   const options = parseCommandOptions(args);
@@ -25,8 +26,12 @@ export const runValidateCommand = async (args: string[]): Promise<void> => {
     process.exitCode = 1;
     return;
   }
-  if (loadedConfig.config.standalone.enabled || target === 'standalone') {
-    await validateStandaloneApplicationPackage({
+  // `--target package` is an explicit choice: only the devkit's checks, no installation needed.
+  if (target !== 'package' && (loadedConfig.config.standalone.enabled || target === 'standalone')) {
+    const installation = await resolveAutoByteusInstallation({
+      explicitPath: readStringFlag(options, 'autobyteus'),
+    });
+    await validateWithEngine(installation, {
       packageRoot,
       localApplicationId: manifest.id,
     });

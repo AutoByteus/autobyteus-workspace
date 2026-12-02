@@ -4,11 +4,11 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "autobyteus-app dev",
+    "dev": "autobyteus-app dev --autobyteus ../../autobyteus-server-ts",
     "dev:studio": "autobyteus-app dev --host studio",
     "build": "autobyteus-app pack",
-    "validate": "autobyteus-app validate --package-root dist/importable-package",
-    "start": "autobyteus-app start",
+    "validate": "autobyteus-app validate --package-root dist/importable-package --autobyteus ../../autobyteus-server-ts",
+    "start": "autobyteus-app start --autobyteus ../../autobyteus-server-ts",
     "typecheck:backend": "tsc -p tsconfig.backend.json --noEmit"
   },
   "dependencies": {

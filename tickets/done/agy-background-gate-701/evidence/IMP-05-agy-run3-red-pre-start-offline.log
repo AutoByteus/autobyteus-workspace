@@ -1,0 +1,364 @@
+# IMP-05-agy-run3-red-pre-start-offline
+# Command: env -i <allowlist> RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch
+# Tree: working tree before 1c4038b0e0 (helper with the timeline in its failure message)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1, agy 1.5.22; env -i allowlist PATH HOME USER LOGNAME TMPDIR AUTOBYTEUS_TEST_VAULT; Claude in api-key mode on the test vault, throwaway CLAUDE_CONFIG_DIR; AGY on the host login
+# Date: 2026-12-02
+# Note: Red, test defect, diagnosed: the copy's timeline shows offline at subscribe (17:13:17) before its run's initializing (17:13:21); task running 17:14:01 to completed 17:16:45 with no offline between; fixed by counting statuses from the task start only
+# uptime before: 18:12  up 1 day, 37 mins, 10 users, load averages: 21.73 32.29 42.67
+# uptime after: 18:17  up 1 day, 41 mins, 10 users, load averages: 21.94 25.52 37.01
+# ---- vitest output (ANSI stripped) ----
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:67515) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/.env
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+[2026-12-02T17:13:08.152Z] [INFO] [secret-management.vault] Secret vault: test vault /Users/normy/.autobyteus-test/vault (read-only)
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+[2026-12-02T17:13:08.231Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Node access: local control socket not opened. The node's local control socket path is 116 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/node-access/local-control.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+AgentRunManager initialized.
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Private network: caller socket not opened. The private network's caller socket path is 113 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/private-network/caller.sock. Use a shorter data folder path.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Creating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Sandbox Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Successfully registered tool definition: 'search_web'
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Overwriting existing tool definition for name: 'search_web'
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent Definition created successfully with ID: delegated-worker-3686338f
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent Definition created successfully with ID: delegator-3686338f
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Created and registered workspace ID: agent_ws_1f4781590cac1ce8768d05a1b908588fecb40d6578e936500acbce1c00809fb4
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Reusing registered workspace ID: agent_ws_1f4781590cac1ce8768d05a1b908588fecb40d6578e936500acbce1c00809fb4
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/memory/agents/delegator_3686338f_3228883bb32b45d4ac86042f05c439fc/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent websocket attached for run delegator_3686338f_3228883bb32b45d4ac86042f05c439fc
+Created agent session 56cc28a9-a14c-472a-a1cc-bc7716ec7bf6 for run delegator_3686338f_3228883bb32b45d4ac86042f05c439fc
+Agent WebSocket connected: session=56cc28a9-a14c-472a-a1cc-bc7716ec7bf6, run=delegator_3686338f_3228883bb32b45d4ac86042f05c439fc
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/memory/agents/delegator_3686338f_3228883bb32b45d4ac86042f05c439fc/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Reusing registered workspace ID: agent_ws_1f4781590cac1ce8768d05a1b908588fecb40d6578e936500acbce1c00809fb4
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Creating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/workspace-It1BOv.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Reusing registered workspace ID: agent_ws_1f4781590cac1ce8768d05a1b908588fecb40d6578e936500acbce1c00809fb4
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Agent websocket attached for run delegated_worker_3686338f_d6e497eed5064d12aded780bee059137
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Created agent session 5976996d-85aa-458f-b3c6-697525ad0ac9 for run delegated_worker_3686338f_d6e497eed5064d12aded780bee059137
+Agent WebSocket connected: session=5976996d-85aa-458f-b3c6-697525ad0ac9, run=delegated_worker_3686338f_d6e497eed5064d12aded780bee059137
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/memory/agents/delegated_worker_3686338f_d6e497eed5064d12aded780bee059137/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/memory/agents/delegated_worker_3686338f_d6e497eed5064d12aded780bee059137/raw_traces_manifest.json
+
+stderr | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Memory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agy-delegated-background-live-7RYykQ/memory/agents/delegated_worker_3686338f_d6e497eed5064d12aded780bee059137/raw_traces_manifest.json
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Closed agent session 56cc28a9-a14c-472a-a1cc-bc7716ec7bf6
+Agent WebSocket disconnected: 56cc28a9-a14c-472a-a1cc-bc7716ec7bf6
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Closed agent session 5976996d-85aa-458f-b3c6-697525ad0ac9
+Agent WebSocket disconnected: 5976996d-85aa-458f-b3c6-697525ad0ac9
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Agent Definition with ID delegated-worker-3686338f deleted successfully.
+
+stdout | tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E)
+Agent Definition with ID delegator-3686338f deleted successfully.
+
+ ❯ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 failed) 234132ms
+     × AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits 232828ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts > Delegated AGY copy with a background daemon under idle shutdown (live E2E) > AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits
+Error: Timed out after 15000 ms waiting for the copy's AGY process gone; the delegator's last frames: AGENT_INPUT_STATE:{"run_instance_id":"bf072541-bb24-4128-9799-b52e2c4dcfd5","revision":4,"entries":[{"sequence":1,"message_id":"e2e-f26ecf2b-cd62-4215-8383-894088c28372","dedupe_ | SEGMENT_START:{"id":"toolu_01X5MzGPGKUuE9F6nCNLD5ng","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2-4344-85e4-2a3102557494","segment_type": | TOOL_EXECUTION_STARTED:{"invocation_id":"toolu_01X5MzGPGKUuE9F6nCNLD5ng","tool_name":"delegate_task","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2- | TOOL_APPROVED:{"invocation_id":"toolu_01X5MzGPGKUuE9F6nCNLD5ng","tool_name":"delegate_task","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2- | TOKEN_USAGE_UPDATED:{"usage_event_id":"ab71d23b-e8b9-4658-8a71-12a441759b2d","idempotency_key":"claude_sdk_call:ba36c1e8-afda-4130-9721-e03654ac09bd:msg_011ChdGpTic4ZfD8Td9dWiv3"," | SEGMENT_END:{"id":"toolu_01X5MzGPGKUuE9F6nCNLD5ng","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2-4344-85e4-2a3102557494","metadata":{"to | TOOL_EXECUTION_SUCCEEDED:{"invocation_id":"toolu_01X5MzGPGKUuE9F6nCNLD5ng","tool_name":"delegate_task","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2- | SEGMENT_START:{"id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2-4344-85e4-2a3102557494:claude-text:msg_011ChdGqHnq94zELBYFgcVTV:0","turn_id":"dele | SEGMENT_CONTENT:{"id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2-4344-85e4-2a3102557494:claude-text:msg_011ChdGqHnq94zELBYFgcVTV:0","turn_id":"dele | SEGMENT_END:{"id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2-4344-85e4-2a3102557494:claude-text:msg_011ChdGqHnq94zELBYFgcVTV:0","turn_id":"dele | TOKEN_USAGE_UPDATED:{"usage_event_id":"728a5b2f-ae11-45b4-8581-da771ac08e20","idempotency_key":"claude_sdk_call:ba36c1e8-afda-4130-9721-e03654ac09bd:msg_011ChdGqHnq94zELBYFgcVTV"," | TOKEN_USAGE_UPDATED:{"usage_event_id":"9d550629-0cdd-4673-a9cb-e2c1c20f38b2","idempotency_key":"claude_sdk_result:ff256b0c-f5a7-4fba-a284-74020064afbb","observed_at":"2026-12-02T17 | TURN_COMPLETED:{"turnId":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:bae6b51c-3fc2-4344-85e4-2a3102557494","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f | AGENT_STATUS:{"status":"idle","background_tasks_running":0,"recoverableBlock":null,"agent_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc"} | AGENT_INPUT_STATE:{"run_instance_id":"bf072541-bb24-4128-9799-b52e2c4dcfd5","revision":5,"entries":[],"recoverableBlock":null} | INTER_AGENT_MESSAGE:{"message_id":"collabmsg_WSZQ3mOUWlwsnG-viEVEt8gtu3kN_69X","sender_agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137","sender_agent_name":"d | AGENT_INPUT_STATE:{"run_instance_id":"bf072541-bb24-4128-9799-b52e2c4dcfd5","revision":6,"entries":[{"sequence":2,"message_id":"memberinput_n8R2Wkf7Zt7Ofx_qGlRGXe2tiwzBTwvP","ded | AGENT_STATUS:{"status":"initializing","background_tasks_running":0,"recoverableBlock":null,"agent_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc"} | AGENT_STATUS:{"status":"running","background_tasks_running":0,"recoverableBlock":null,"agent_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc"} | TURN_STARTED:{"turnId":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:d66a76c2-36c9-4acd-8eaa-3c7b1a139f55","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f | AGENT_INPUT_STATE:{"run_instance_id":"bf072541-bb24-4128-9799-b52e2c4dcfd5","revision":7,"entries":[{"sequence":2,"message_id":"memberinput_n8R2Wkf7Zt7Ofx_qGlRGXe2tiwzBTwvP","ded | AGENT_INPUT_STATE:{"run_instance_id":"bf072541-bb24-4128-9799-b52e2c4dcfd5","revision":8,"entries":[{"sequence":2,"message_id":"memberinput_n8R2Wkf7Zt7Ofx_qGlRGXe2tiwzBTwvP","ded | SEGMENT_START:{"id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:d66a76c2-36c9-4acd-8eaa-3c7b1a139f55:claude-text:msg_011ChdGssDJodWMhW6go2xAJ:0","turn_id":"dele | SEGMENT_CONTENT:{"id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:d66a76c2-36c9-4acd-8eaa-3c7b1a139f55:claude-text:msg_011ChdGssDJodWMhW6go2xAJ:0","turn_id":"dele | SEGMENT_END:{"id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:d66a76c2-36c9-4acd-8eaa-3c7b1a139f55:claude-text:msg_011ChdGssDJodWMhW6go2xAJ:0","turn_id":"dele | TOKEN_USAGE_UPDATED:{"usage_event_id":"0141ce39-7291-4927-8027-de44364ea0bd","idempotency_key":"claude_sdk_call:ba36c1e8-afda-4130-9721-e03654ac09bd:msg_011ChdGssDJodWMhW6go2xAJ"," | TOKEN_USAGE_UPDATED:{"usage_event_id":"b65f5082-7a9b-4ea4-910d-da8f10f1c06b","idempotency_key":"claude_sdk_result:f6e06988-2e01-4f19-8e0d-e48884c9c915","observed_at":"2026-12-02T17 | TURN_COMPLETED:{"turnId":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc:turn:d66a76c2-36c9-4acd-8eaa-3c7b1a139f55","turn_id":"delegator_3686338f_3228883bb32b45d4ac86042f | AGENT_STATUS:{"status":"idle","background_tasks_running":0,"recoverableBlock":null,"agent_id":"delegator_3686338f_3228883bb32b45d4ac86042f05c439fc"} | AGENT_INPUT_STATE:{"run_instance_id":"bf072541-bb24-4128-9799-b52e2c4dcfd5","revision":9,"entries":[],"recoverableBlock":null}; the copy's last frames: TOOL_EXECUTION_SUCCEEDED:{"turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","invocation_id":"agy-tool-e23cd691-740f-4e03-af25-58a9a19e3c6a-3","tool_name":"read_file","arguments":{"Path": | TOKEN_USAGE_UPDATED:{"usage_event_id":"60ae515d-3e44-48bb-aa4a-4bb151e2f75d","idempotency_key":"agy_step:3b4c1420-5ed0-4610-8ed1-8c948ee10ba7:4","observed_at":"2026-12-02T17:14:01. | TOOL_EXECUTION_STARTED:{"turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","invocation_id":"agy-tool-e23cd691-740f-4e03-af25-58a9a19e3c6a-5","tool_name":"send_message_to","arguments":{" | TOOL_EXECUTION_SUCCEEDED:{"turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","invocation_id":"agy-tool-e23cd691-740f-4e03-af25-58a9a19e3c6a-5","tool_name":"send_message_to","arguments":{" | SEGMENT_START:{"id":"agy-text-e23cd691-740f-4e03-af25-58a9a19e3c6a-6","turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","segment_type":"text","metadata":null,"occurred_at":"20 | SEGMENT_CONTENT:{"id":"agy-text-e23cd691-740f-4e03-af25-58a9a19e3c6a-6","turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","segment_type":"text","occurred_at":"2026-12-02T17:14:0 | SEGMENT_END:{"id":"agy-text-e23cd691-740f-4e03-af25-58a9a19e3c6a-6","turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","metadata":null,"interrupted":false,"reason":null,"fail | TOKEN_USAGE_UPDATED:{"usage_event_id":"eed9c0e2-2ab1-43b3-b948-67e70c45857d","idempotency_key":"agy_step:3b4c1420-5ed0-4610-8ed1-8c948ee10ba7:6","observed_at":"2026-12-02T17:14:01. | AGENT_STATUS:{"status":"running","background_tasks_running":1,"recoverableBlock":null,"agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137"} | TOOL_EXECUTION_SUCCEEDED:{"turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","invocation_id":"agy-tool-e23cd691-740f-4e03-af25-58a9a19e3c6a-2","tool_name":"run_command","arguments":{"Comm | TURN_COMPLETED:{"turn_id":"e23cd691-740f-4e03-af25-58a9a19e3c6a","provider_status":"SUCCESS"} | AGENT_STATUS:{"status":"idle","background_tasks_running":1,"recoverableBlock":null,"agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137"} | AGENT_INPUT_STATE:{"run_instance_id":"efbb0850-fd45-40be-931a-e11bd75fc762","revision":5,"entries":[],"recoverableBlock":null} | BACKGROUND_TASK_UPDATED:{"task_id":"3b4c1420-5ed0-4610-8ed1-8c948ee10ba7/task-2","kind":"shell","description":"sleep 180; echo DAEMON_EXITED > daemon-exit.txt","command":"sleep 180; ec | AGENT_STATUS:{"status":"initializing","background_tasks_running":1,"recoverableBlock":null,"agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137"} | AGENT_INPUT_STATE:{"run_instance_id":"efbb0850-fd45-40be-931a-e11bd75fc762","revision":6,"entries":[{"sequence":2,"message_id":"e2e-d09f1e23-05d0-4472-93df-dd47cc215c16","dedupe_ | AGENT_COMMAND_ACK:{"command_type":"SEND_MESSAGE","run_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137","message_id":"e2e-d09f1e23-05d0-4472-93df-dd47cc215c16","de | AGENT_STATUS:{"status":"running","background_tasks_running":1,"recoverableBlock":null,"agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137"} | TURN_STARTED:{"turn_id":"121075e6-a9ca-495f-9016-4cdc563fbd46"} | AGENT_INPUT_STATE:{"run_instance_id":"efbb0850-fd45-40be-931a-e11bd75fc762","revision":7,"entries":[{"sequence":2,"message_id":"e2e-d09f1e23-05d0-4472-93df-dd47cc215c16","dedupe_ | AGENT_INPUT_STATE:{"run_instance_id":"efbb0850-fd45-40be-931a-e11bd75fc762","revision":8,"entries":[{"sequence":2,"message_id":"e2e-d09f1e23-05d0-4472-93df-dd47cc215c16","dedupe_ | SEGMENT_START:{"id":"agy-text-121075e6-a9ca-495f-9016-4cdc563fbd46-8","turn_id":"121075e6-a9ca-495f-9016-4cdc563fbd46","segment_type":"text","metadata":null,"occurred_at":"20 | SEGMENT_CONTENT:{"id":"agy-text-121075e6-a9ca-495f-9016-4cdc563fbd46-8","turn_id":"121075e6-a9ca-495f-9016-4cdc563fbd46","segment_type":"text","occurred_at":"2026-12-02T17:15:2 | SEGMENT_END:{"id":"agy-text-121075e6-a9ca-495f-9016-4cdc563fbd46-8","turn_id":"121075e6-a9ca-495f-9016-4cdc563fbd46","metadata":null,"interrupted":false,"reason":null,"fail | TOKEN_USAGE_UPDATED:{"usage_event_id":"dcc054eb-a7f6-40bb-a5a9-94d268f91ff4","idempotency_key":"agy_step:3b4c1420-5ed0-4610-8ed1-8c948ee10ba7:8","observed_at":"2026-12-02T17:15:22. | TURN_COMPLETED:{"turn_id":"121075e6-a9ca-495f-9016-4cdc563fbd46","provider_status":"SUCCESS"} | AGENT_STATUS:{"status":"idle","background_tasks_running":1,"recoverableBlock":null,"agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137"} | AGENT_INPUT_STATE:{"run_instance_id":"efbb0850-fd45-40be-931a-e11bd75fc762","revision":9,"entries":[],"recoverableBlock":null} | AGENT_STATUS:{"status":"idle","background_tasks_running":0,"recoverableBlock":null,"agent_id":"delegated_worker_3686338f_d6e497eed5064d12aded780bee059137"} | BACKGROUND_TASK_UPDATED:{"task_id":"3b4c1420-5ed0-4610-8ed1-8c948ee10ba7/task-2","kind":"shell","description":"sleep 180; echo DAEMON_EXITED > daemon-exit.txt","command":"sleep 180; ec; the copy's timeline: [{"at":"2026-12-02T17:13:17.336Z","status":"offline"},{"at":"2026-12-02T17:13:21.259Z","status":"initializing"},{"at":"2026-12-02T17:13:21.259Z","status":"running"},{"at":"2026-12-02T17:14:01.714Z","task":"3b4c1420-5ed0-4610-8ed1-8c948ee10ba7/task-2","taskStatus":"running","summary":null,"polled":false},{"at":"2026-12-02T17:14:01.715Z","status":"running"},{"at":"2026-12-02T17:14:01.715Z","status":"idle"},{"at":"2026-12-02T17:15:16.854Z","status":"initializing"},{"at":"2026-12-02T17:15:16.854Z","status":"running"},{"at":"2026-12-02T17:15:22.896Z","status":"idle"},{"at":"2026-12-02T17:16:45.851Z","status":"idle"},{"at":"2026-12-02T17:16:45.851Z","task":"3b4c1420-5ed0-4610-8ed1-8c948ee10ba7/task-2","taskStatus":"completed","summary":"Command exited with code 0.\n\nNo output from the command.","polled":false}]
+ ❯ Object.until tests/e2e/helpers/delegated-copy-live-gate.ts:123:11
+    121|       await wait(250);
+    122|     }
+    123|     throw new Error(`Timed out after ${ms} ms waiting for ${label}; th…
+       |           ^
+    124|       + (copy ? `; the copy's last frames: ${describeFrames(copy.frame…
+    125|   };
+ ❯ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts:136:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:12:55
+   Duration  247.09s (transform 8.78s, setup 138ms, import 12.30s, tests 234.13s, environment 0ms)
+

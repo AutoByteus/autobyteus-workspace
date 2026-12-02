@@ -1,0 +1,11 @@
+# API-10c round 2 (CR-006): the packed devkit tarball lists the starter's files under the names npm keeps
+# Command / steps: tar -tzf autobyteus-application-devkit-0.1.0.tgz | grep templates/basic (the tarball of API-01 round 2, accb11f6c3)
+# Commit: accb11f6c396d413d155f0841d03488063ccb610
+# Environment: same machine; Date: 2026-12-02
+package/templates/basic/gitignore
+package/templates/basic/application.json
+package/templates/basic/package.json
+package/templates/basic/README.md
+package/templates/basic/autobyteus-app.config.mjs
+package/templates/basic/pnpm-workspace.yaml
+-- entries named .gitignore anywhere in the tarball: 0

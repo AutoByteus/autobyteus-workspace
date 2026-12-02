@@ -1,0 +1,76 @@
+# API-19 round 2 (AC-009; REQ-009, QR-001): the GitHub verify run of the new head (the runner's first use of corepack pnpm@11 / latest)
+# Command / steps: Secret Gate (scripts/check_secrets.sh origin/personal..HEAD -> "secret gate: PASS (no secrets found)", 20 commits); git push origin codex/application-sdk-npm-publishing; gh run view 46960679223 --repo AutoByteus/autobyteus-workspace --json ...; gh api .../actions/runs/46960679223/artifacts; gh run view 46960679223 --log (scanned for credentials)
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11)
+# Environment: GitHub Actions ubuntu-latest runner
+# Date: 2026-12-02
+== run summary
+{'status': 'completed', 'conclusion': 'success', 'headSha': 'accb11f6c396d413d155f0841d03488063ccb610', 'event': 'push', 'headBranch': 'codex/application-sdk-npm-publishing', 'url': 'https://github.com/AutoByteus/autobyteus-workspace/actions/runs/46960679223'}
+Verify the four packages -> success
+              Set up job
+    success   Run actions/checkout@v4
+              Setup pnpm
+    success   Setup Node
+    success   Install dependencies
+              Build the four packages
+    success   Test the four packages
+              Check the versions and, for a tag, the tag and the minimum AutoByteus version
+    success   Pack, inspect and install the packed packages from an empty folder
+              Dry-run npm publish for each tarball
+              Post Setup pnpm
+    success   Post Run actions/checkout@v4
+    success   Complete job
+Publish to npm -> skipped
+== artifacts
+{"expired":false,"name":"application-sdk-tarballs","size_in_bytes":150575}
+== credential scan of the full run log (2053 lines): lines naming NODE_AUTH_TOKEN, NPM_TOKEN, an npm token or an _authToken value: 0
+== verify-packed lines on the runner
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+== pnpm versions on the runner
+  version: 10.28.2
++ pnpm 10.28.2 (12.25.1 is available)
+== the four dry runs
+npm notice name: @autobyteus/application-backend-sdk
+npm notice version: 0.1.0
+npm notice total files: 15
+npm notice name: @autobyteus/application-devkit
+npm notice version: 0.1.0
+npm notice total files: 166
+npm notice name: @autobyteus/application-frontend-sdk
+npm notice version: 0.1.0
+npm notice total files: 75
+npm notice name: @autobyteus/application-sdk-contracts
+npm notice version: 0.1.0
+npm notice total files: 63
+== note: the jobs API returned a step list of 13 entries with 6 empty conclusions and without 'Keep the verified tarballs' (a GitHub data quirk: the same job reads 'success', started 20:12:24, completed 20:14:59, and round 1 listed 15 steps all 'success'). The log and the artifact show every step ran:
+-- artifact created by this run at 20:14:54 for sha accb11f6c3 (gh api .../runs/46960679223/artifacts): application-sdk-tarballs, 150575 bytes
+-- log lines of step 'Build the four packages' (first and last):
+﻿2026-12-02T20:13:58.2449363Z ##[group]Run set -euo pipefail
+2026-12-02T20:14:01.1937135Z 
+-- log lines of step 'Check the versions and, for a tag, the tag and the minimum AutoByteus version' (first and last):
+﻿2026-12-02T20:14:37.4822237Z ##[group]Run set -euo pipefail
+2026-12-02T20:14:37.7043936Z Application SDK versions are consistent.
+-- log lines of step 'Dry-run npm publish for each tarball' (first and last):
+﻿2026-12-02T20:14:52.4755608Z ##[group]Run set -euo pipefail
+2026-12-02T20:14:53.4439890Z + @autobyteus/application-sdk-contracts@0.1.0
+-- Keep the verified tarballs / upload-artifact mentions in the log: 2

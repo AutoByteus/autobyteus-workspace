@@ -2,29 +2,34 @@ import "reflect-metadata";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY } from "../../../src/config/task-execution-idle-shutdown-setting.js";
 import { resolveClaudeCliExecutableCandidates } from "../../helpers/claude-cli-executable-candidates.js";
+import { capturedTestVaultSetting } from "../../../../test-support/test-vault/test-vault-selection.js";
+import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 import { useStandaloneClaudeCli } from "../helpers/claude-live-agent-harness.js";
 import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-server.js";
-import { flattenE2eConfiguredAgentExecutions } from "../helpers/team-run-metadata-helpers.js";
-import { E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT } from "../helpers/team-run-graphql-documents.js";
-import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
-import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-frames.js";
+import { startDelegatedCopy, type DelegatedCopy } from "../helpers/delegated-copy-live-gate.js";
 
-// Hybrid idle shutdown with the grace period set to its 60 s minimum: a delegated Claude agent
-// starts a background Bash task that outlives its turn by more than the grace period, ends its turn,
-// and is not shut down while the task runs. The CLI starts a turn with the completion, the agent
-// reports to its delegator, and once it is quiet again the copy is shut down one grace period later.
-// Opt-in; uses the local Claude login. Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and
-// DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
-// Run: RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts --no-watch
+// Hybrid idle shutdown with the grace period set to its 60 s minimum (idle-shutdown-background-tasks SR-003: AC-001, AC-005;
+// autobyteus-701 UC-002): a delegated Claude copy starts a background Bash task that outlives its turn by more than the grace
+// period, ends its turn, and is not shut down while the task runs. The CLI starts a turn with the completion, the copy reports
+// to its delegator, and once it is quiet again it is shut down one grace period later. A standalone Claude delegator
+// delegates once to a catalog worker whose default launch is Claude (a delegation to a member of one's own Team is refused
+// since autobyteus-461); the copy is read as its own run (`../helpers/delegated-copy-live-gate.ts`), and its report is the
+// inter-agent message it sends on the delegator's own stream.
+// Opt-in; about 5 minutes; a few short Claude turns. Credentials: both runs are Claude in `api-key` mode on the test vault's
+// `provider.anthropic.api-key`, with a throwaway CLAUDE_CONFIG_DIR (nothing of the user's ~/.claude is read or written).
+// Optional CLAUDE_E2E_TOOL_MODEL (default haiku) and DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
+// Run (TESTING.md: one live run at a time, started at a 1-minute load of 40 or less, autobyteus-701 DEC-005):
+//   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
+//     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_CLAUDE_E2E=1 \
+//     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts --no-watch
 const cliCandidates = resolveClaudeCliExecutableCandidates();
-const suite = process.env.RUN_CLAUDE_E2E === "1" && cliCandidates.length > 0 ? describe : describe.skip;
+const suite = process.env.RUN_CLAUDE_E2E === "1" && cliCandidates.length > 0 && (capturedTestVaultSetting() ?? "") !== ""
+  ? describe : describe.skip;
 const MODEL = process.env.CLAUDE_E2E_TOOL_MODEL?.trim() || "haiku";
 /** The shortest supported idle-shutdown grace period. */
 const GRACE_MS = 60_000;
@@ -32,31 +37,18 @@ const GRACE_MS = 60_000;
 const GRACE_TOLERANCE_MS = 2_000;
 /** Longer than the grace period. */
 const BACKGROUND_SLEEP_SECONDS = 90;
-type Wire = { type: string; payload: Record<string, unknown>; receivedAt: number };
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const asRecord = (value: unknown): Record<string, unknown> | null =>
-  value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
 
-const COORDINATOR_INSTRUCTIONS = [
-  "You are the coordinator in a live delegation test.",
-  "1. When the user asks you to call a tool with exact JSON arguments, call exactly that tool exactly once with exactly those arguments, then reply with the single word DONE.",
-  "2. When you receive a message from another agent, do not call any tool; reply with the single word NOTED.",
-  "3. Never call a tool unless the current user message gives exact JSON arguments for it. Do not explore the environment.",
-].join("\n");
 const WORKER_INSTRUCTIONS = [
   "You are a delegated worker in a live delegation test.",
   "Follow the instructions of your delegated task exactly. send_message_to is your collaboration tool.",
   "Do not explore the environment or run diagnostics. Keep text replies to one word.",
 ].join("\n");
 
-suite("Delegated Claude agent background task outlives the idle-shutdown grace period (live E2E)", () => {
+suite("Delegated Claude copy's background task outlives the idle-shutdown grace period (live E2E)", () => {
   let appDataDir = "";
   let app: FastifyInstance;
   let url: URL;
-  const agentDefinitionIds: string[] = [];
-  const teamDefinitionIds: string[] = [];
-  const teamRunIds: string[] = [];
-  const sockets: WebSocket[] = [];
+  let live: DelegatedCopy | null = null;
   const graphql = async <T>(query: string, variables?: Record<string, unknown>): Promise<T> => {
     const response = await fetch(new URL("/graphql", url), { method: "POST",
       headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
@@ -64,156 +56,104 @@ suite("Delegated Claude agent background task outlives the idle-shutdown grace p
     if (!response.ok || !body.data || body.errors?.length) throw new Error(JSON.stringify(body.errors ?? body));
     return body.data;
   };
-  const terminateTeam = async (teamRunId: string) => (await graphql<{ terminateAgentTeamRun: { success: boolean } }>(
-    "mutation($teamRunId: String!) { terminateAgentTeamRun(teamRunId: $teamRunId) { success } }", { teamRunId })).terminateAgentTeamRun.success;
 
   beforeAll(async () => {
     useStandaloneClaudeCli(cliCandidates[0]!);
     vi.stubEnv(TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY, String(GRACE_MS));
     appDataDir = await fs.mkdtemp(path.join(os.tmpdir(), "claude-delegated-background-live-"));
+    // Both Claude runs: the vault's key in api-key mode, their own config folder (never the user's ~/.claude).
+    vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
+    vi.stubEnv("CLAUDE_CONFIG_DIR", await fs.mkdtemp(path.join(appDataDir, "claude-config-")));
     await fs.writeFile(path.join(appDataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(appDataDir);
+    await initializeLiveServerVault();
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
   });
   afterAll(async () => {
-    for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    if (url) {
-      for (const id of teamRunIds) await terminateTeam(id).catch(() => undefined);
-      for (const id of teamDefinitionIds) await graphql("mutation($id: String!) { deleteAgentTeamDefinition(id: $id) { success } }", { id }).catch(() => undefined);
-      for (const id of agentDefinitionIds) await graphql("mutation($id: String!) { deleteAgentDefinition(id: $id) { success } }", { id }).catch(() => undefined);
-    }
+    if (live) await live.close();
     if (app) await app.close();
+    await closeLiveServerVault();
     if (appDataDir) await fs.rm(appDataDir, { recursive: true, force: true });
     vi.unstubAllEnvs();
   });
 
-  it("AC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet", async () => {
-    const unique = randomUUID().slice(0, 8);
+  it("AC-001/AC-005: the copy stays live while its task runs, reports to its delegator, then is shut down one grace period after it is quiet", async (context) => {
+    await requireLiveCapability(context, "provider.anthropic.api-key");
     const workspaceRootPath = await fs.mkdtemp(path.join(appDataDir, "workspace-"));
+    const unique = path.basename(workspaceRootPath).replace(/^workspace-/u, "");
     const markerPath = path.join(workspaceRootPath, `background-marker-${unique}.txt`);
     const reportToken = `BACKGROUND_DONE_${unique}`;
-    const createAgent = async (name: string, instructions: string, toolNames: string[]) => {
-      const id = (await graphql<{ createAgentDefinition: { id: string } }>(
-        "mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }",
-        { input: { name: `${name}-${unique}`, role: "assistant", description: `Claude ${name}`, instructions, toolNames, category: "runtime-e2e" } },
-      )).createAgentDefinition.id;
-      agentDefinitionIds.push(id);
-      return id;
-    };
-    const coordinatorDefinitionId = await createAgent("coordinator", COORDINATOR_INSTRUCTIONS, ["delegate_task", "send_message_to"]);
-    const workerDefinitionId = await createAgent("worker", WORKER_INSTRUCTIONS, ["send_message_to"]);
-    const teamDefinitionId = (await graphql<{ createAgentTeamDefinition: { id: string } }>(
-      "mutation($input: CreateAgentTeamDefinitionInput!) { createAgentTeamDefinition(input: $input) { id } }",
-      { input: { name: `claude-delegated-background-${unique}`, description: "Delegated background task lifetime",
-        instructions: "Members follow their own instructions exactly.", coordinatorMemberName: "coordinator",
-        nodes: [
-          { memberName: "coordinator", ref: coordinatorDefinitionId, refScope: "SHARED" },
-          { memberName: "worker", ref: workerDefinitionId, refScope: "SHARED" },
-        ] } },
-    )).createAgentTeamDefinition.id;
-    teamDefinitionIds.push(teamDefinitionId);
-    const memberConfig = (memberAddress: string, agentDefinitionId: string) => ({ memberAddress, agentDefinitionId,
-      llmModelIdentifier: MODEL, autoExecuteTools: true, runtimeKind: "claude_agent_sdk", workspaceRootPath });
-    const created = (await graphql<{ createAgentTeamRun: { success: boolean; message: string; teamRunId: string | null } }>(
-      "mutation($input: CreateAgentTeamRunInput!) { createAgentTeamRun(input: $input) { success message teamRunId } }",
-      { input: { teamDefinitionId,
-        teamConfigs: [{ teamAddress: "/", llmModelIdentifier: MODEL, autoExecuteTools: true,
-          runtimeKind: "claude_agent_sdk", workspaceRootPath }],
-        memberConfigs: [memberConfig("/coordinator", coordinatorDefinitionId), memberConfig("/worker", workerDefinitionId)] } },
-    )).createAgentTeamRun;
-    expect(created.success, created.message).toBe(true);
-    const teamRunId = created.teamRunId!;
-    teamRunIds.push(teamRunId);
-    const members = flattenE2eConfiguredAgentExecutions((await graphql<{ getTeamRunResumeConfig: { executionTree: Record<string, unknown> } }>(
-      E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT, { teamRunId })).getTeamRunResumeConfig.executionTree);
-    const coordinatorRunId = members.find((member) => member.memberName === "coordinator")!.agentRunId;
-    expect(coordinatorRunId).toBeTruthy();
-
-    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
-    sockets.push(socket);
-    const messages: Wire[] = [];
-    socket.on("message", (raw: unknown) => {
-      try {
-        const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
-        // autobyteus-461 SR-087: a SEGMENT_CONTENT_BATCH is its items (each a SEGMENT_CONTENT), as the web applies it.
-        messages.push(...agentStreamFramesOf(parsed).map((frame) => ({ ...frame, receivedAt: Date.now() })));
-      } catch { /* Ignore malformed rows. */ }
-    });
-    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
-    // The stream takes commands from its CONNECTED message, not from the socket's open (autobyteus-461 release smoke).
-    await waitConnected(messages);
-    const until = async <T>(probe: () => T | undefined, label: string, ms = 240_000): Promise<T> => {
-      const deadline = Date.now() + ms;
-      while (Date.now() < deadline) { const value = probe(); if (value !== undefined) return value; await wait(250); }
-      throw new Error(`Timed out waiting for ${label}; seen ${messages.slice(-30).map((m) => `${m.type}:${JSON.stringify(m.payload).slice(0, 160)}`).join(" | ")}`);
-    };
-
-    // The coordinator delegates; the delegated copy starts the background task and ends its turn.
-    const delegation = {
-      recipient_address: "/worker",
-      description: [
+    // The copy reports to its delegator by run ID, which the helper gives once it has started the delegator.
+    live = await startDelegatedCopy({ url, graphql, workspaceRootPath,
+      delegator: { runtimeKind: "claude_agent_sdk", model: MODEL },
+      worker: { runtimeKind: "claude_agent_sdk", model: MODEL, instructions: WORKER_INSTRUCTIONS, toolNames: ["send_message_to"] },
+      delegation: { description: (delegatorRunId) => [
         `Step 1: use the Bash tool with run_in_background set to true to run exactly: sleep ${BACKGROUND_SLEEP_SECONDS} && echo done > ${markerPath}`,
         "Do not wait for it and do not check on it. Reply only STARTED and end your turn.",
-        "Step 2: later you will be notified that the background task completed. Only then call send_message_to exactly once with these exact JSON arguments: " +
-          `${JSON.stringify({ recipient_address: "/coordinator", content: reportToken })}. Then reply with the single word DONE.`,
-      ].join("\n"),
-    };
-    sendE2eSendMessageCommand(socket, { agent_run_id: coordinatorRunId,
-      content: `Call delegate_task exactly once now with these exact JSON arguments: ${JSON.stringify(delegation)}. Do not call any other tool.` });
-    const started = await until(() => messages.find((m) => m.type === "TASK_EXECUTION_STARTED" &&
-      asRecord(m.payload.execution)?.delegator_agent_run_id === coordinatorRunId), "TASK_EXECUTION_STARTED");
-    const childRunId = String(asRecord(started.payload.execution)!.agent_run_id);
-    const childTasks = () => messages.filter((m) => m.type === "BACKGROUND_TASK_UPDATED" && m.payload.agent_run_id === childRunId);
-    const childStatuses = () => messages.filter((m) => m.type === "AGENT_STATUS" && m.payload.agent_run_id === childRunId);
-    const running = await until(() => childTasks().find((m) => m.payload.status === "running"), "delegated copy running background task");
-    const taskId = String(running.payload.task_id);
-    const idle = await until(() => childStatuses().find((m) => m.receivedAt >= running.receivedAt && m.payload.status === "idle"),
-      "delegated copy idle after ending its turn");
+        "Step 2: later you will be notified that the background task completed. Only then call send_message_to exactly once with these exact JSON arguments: "
+          + `${JSON.stringify({ target_agent_run_id: delegatorRunId, content: reportToken })}. Then reply with the single word DONE.`,
+      ].join("\n") } });
+    const copy = live;
+    const childRunId = copy.copyRunId;
+    const running = await copy.until(async () => {
+      const found = copy.copyTasks().find((task) => task.status === "running");
+      if (!found) await copy.readTaskView();
+      return found;
+    }, "the delegated copy's running background task", 240_000);
+    const taskId = running.taskId;
+    const idle = await copy.until(() => copy.copyStatuses().find((entry) => entry.receivedAt >= running.receivedAt && entry.status === "idle"),
+      "the delegated copy idle after ending its turn", 240_000);
 
-    // Either the report arrives (expected) or the copy is shut down / its task stopped (the base behavior).
-    const outcome = await until(() => messages.find((m) => {
-      if (m.receivedAt < idle.receivedAt) return false;
-      if (m.type === "AGENT_STATUS" && m.payload.agent_run_id === childRunId && m.payload.status === "offline") return true;
-      if (m.type === "BACKGROUND_TASK_UPDATED" && m.payload.task_id === taskId && m.payload.status === "stopped") return true;
-      const projected = asRecord(m.payload.message);
-      return m.type === "TEAM_COMMUNICATION_MESSAGE" && projected?.sender_agent_run_id === childRunId &&
-        projected.receiver_agent_run_id === coordinatorRunId && String(projected.content ?? "").includes(reportToken);
-    }), "report, shutdown or stopped task", (BACKGROUND_SLEEP_SECONDS + 150) * 1_000);
+    // Either the copy's report reaches the delegator (expected) or the copy is shut down / its task stopped. The report is the
+    // copy's inter-agent message on the delegator's own stream; the delegator's conversation also holds the token in its
+    // delegate_task arguments, so it cannot tell that the report arrived.
+    const outcome = await copy.until(() => {
+      const offline = copy.copyStatuses().find((entry) => entry.receivedAt >= idle.receivedAt && entry.status === "offline");
+      if (offline) return { kind: "offline" as const, receivedAt: offline.receivedAt };
+      const stopped = copy.copyTasks().find((task) => task.taskId === taskId && task.status === "stopped");
+      if (stopped) return { kind: "stopped" as const, receivedAt: stopped.receivedAt };
+      const report = copy.delegatorFrames.find((frame) => frame.type === "INTER_AGENT_MESSAGE"
+        && frame.payload.sender_agent_id === childRunId && String(frame.payload.content ?? "").includes(reportToken));
+      return report ? { kind: "report" as const, receivedAt: report.receivedAt } : undefined;
+    }, "the copy's report to its delegator, a shutdown or a stopped task", (BACKGROUND_SLEEP_SECONDS + 150) * 1_000);
 
     const markerContent = await fs.readFile(markerPath, "utf8").catch(() => null);
-    const reportedOffline = childStatuses().filter((m) => m.payload.status === "offline");
-    const reportedStopped = childTasks().some((m) => m.payload.status === "stopped");
+    // `/ws/run-status` answers a copy `offline` until its run is observed (its subscription can precede that): only the
+    // statuses from the task's start on count.
+    const reportedOffline = copy.copyStatuses().filter((entry) => entry.status === "offline"
+      && entry.receivedAt >= running.receivedAt && entry.receivedAt <= outcome.receivedAt);
+    const reportedStopped = copy.copyTasks().some((task) => task.status === "stopped");
 
     // AC-005: after the report turn the copy is quiet; it is shut down, and not before one grace period.
     let quietToOfflineMs: number | null = null;
-    if (outcome.type === "TEAM_COMMUNICATION_MESSAGE") {
-      const offline = await until(() => childStatuses().find((m) => m.receivedAt > outcome.receivedAt && m.payload.status === "offline"),
-        "copy shut down after it is quiet again", GRACE_MS + 180_000);
-      const beforeOffline = childStatuses().filter((m) => m.receivedAt <= offline.receivedAt && m !== offline);
-      const lastBusy = beforeOffline.map((m) => String(m.payload.status)).findLastIndex((status) => status === "running" || status === "initializing");
-      const quietStart = beforeOffline.slice(lastBusy + 1).find((m) => m.payload.status === "idle");
+    if (outcome.kind === "report") {
+      const offline = await copy.until(() => copy.copyStatuses().find((entry) => entry.receivedAt > outcome.receivedAt && entry.status === "offline"),
+        "the copy shut down after it is quiet again", GRACE_MS + 180_000);
+      const beforeOffline = copy.copyStatuses().filter((entry) => entry.receivedAt <= offline.receivedAt && entry !== offline);
+      const busyIndexes = beforeOffline.flatMap((entry, index) => entry.status === "running" || entry.status === "initializing" ? [index] : []);
+      const lastBusy = busyIndexes.length > 0 ? busyIndexes[busyIndexes.length - 1]! : -1;
+      const quietStart = beforeOffline.slice(lastBusy + 1).find((entry) => entry.status === "idle");
       quietToOfflineMs = quietStart ? offline.receivedAt - quietStart.receivedAt : null;
     }
     const evidence = {
-      childRunId, taskId, graceMs: GRACE_MS, outcome: outcome.type, outcomeStatus: outcome.payload.status ?? null,
-      idleToOutcomeMs: outcome.receivedAt - idle.receivedAt,
-      quietToOfflineMs,
-      statuses: childStatuses().map((m) => `${String(m.payload.status)}@${m.receivedAt - idle.receivedAt}`),
-      backgroundTask: childTasks().map((m) => `${String(m.payload.status)}@${m.receivedAt - idle.receivedAt}`),
+      delegatorRunId: copy.delegatorRunId, childRunId, copyRuntimeKind: copy.copyRuntimeKind, taskId, model: MODEL, graceMs: GRACE_MS,
+      outcome: outcome.kind, idleToOutcomeMs: outcome.receivedAt - idle.receivedAt, quietToOfflineMs,
+      statuses: copy.copyStatuses().map((entry) => `${entry.status}@${entry.receivedAt - idle.receivedAt}`),
+      backgroundTask: copy.copyTasks().map((task) => `${task.status}${task.polled ? "(view)" : ""}@${task.receivedAt - idle.receivedAt}`),
       markerContent,
     };
-    console.log("[AC-001 delegated background task]", JSON.stringify(evidence));
+    console.log("[AC-001/AC-005 delegated Claude background task]", JSON.stringify(evidence));
     if (process.env.DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR) {
       await fs.mkdir(process.env.DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR, { recursive: true });
-      await fs.writeFile(path.join(process.env.DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR, `ac-001-${unique}.json`), JSON.stringify(evidence, null, 2));
+      await fs.writeFile(path.join(process.env.DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR, `ac-001-claude-${childRunId}.json`), JSON.stringify(evidence, null, 2));
     }
 
-    expect(outcome.type, `copy was shut down or its task stopped: ${JSON.stringify(evidence)}`).toBe("TEAM_COMMUNICATION_MESSAGE");
+    expect(outcome.kind, `copy was shut down or its task stopped: ${JSON.stringify(evidence)}`).toBe("report");
     expect(evidence.idleToOutcomeMs).toBeGreaterThanOrEqual(GRACE_MS);
     expect(reportedOffline).toEqual([]);
-    expect(childTasks().some((m) => m.payload.task_id === taskId && m.payload.status === "completed")).toBe(true);
+    expect(copy.copyTasks().some((task) => task.taskId === taskId && task.status === "completed")).toBe(true);
     expect(reportedStopped).toBe(false);
     expect(markerContent?.trim()).toBe("done");
     expect(quietToOfflineMs, JSON.stringify(evidence)).not.toBeNull();

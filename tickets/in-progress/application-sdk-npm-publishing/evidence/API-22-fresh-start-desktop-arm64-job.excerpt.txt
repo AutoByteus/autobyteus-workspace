@@ -1,0 +1,39 @@
+# API-22 (AC-008; the desktop job's inputs): fresh-start build proof of the desktop job `build-linux-arm64` (excerpt; the full log is API-22-arm64-job.full-log.txt.gz)
+# Command / steps: python3 /root/.autobyteus-e2e/scripts/gen-arm64-job.py <worktree> dad90d19e6… <root> scripts/api22-arm64-job.sh (kept as API-22-arm64-job.script.sh), then bash scripts/api22-arm64-job.sh: git clone --no-local of dad90d19e6 into an empty folder, the job's `run:` steps in order, build-only trust (prepare-build-trust.mjs build-only), Go 1.27.4 toolchain first on PATH, GITHUB_ENV / RUNNER_TEMP emulated, GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace
+# Commit: dad90d19e6 (HEAD: code commit 9214f64a94 + ticket documents, evidence and TESTING.md)
+# Environment: Linux aarch64 root container (uid 0), Node v22.23.5, pnpm 10.28.2, no Docker; steps that use actions (checkout, pnpm, Node, toolchain, upload) are skipped as the runner's own
+# Date: 2026-12-02
+# Recorded limits: step "Check native and signed-record units": `node --test scripts/desktop-package/*.test.mjs` = 77 tests, 50 pass, 27 fail as uid 0 (`Trusted login home required`: the signing-key generator refuses root); `go test ./...` in autobyteus-web/linux-install: every package ok. The paths these tests cover (scripts/desktop-package, autobyteus-web/linux-install) are unchanged by the ticket (0 changed files vs origin/personal). Step "Verify Linux ARM64 AppImage runs in a clean Ubuntu image" needs Docker (absent): `STEP FAILED (tolerated: needs docker (not installed here))`.
+4:== SKIP (action, emulated): Checkout workspace + submodules
+5:== SKIP (action, emulated): Setup pnpm
+6:== SKIP (action, emulated): Setup Node
+7:== SKIP (host package install): Install Linux build deps
+8:== STEP: Install workspace dependencies
+32:== SKIP (action, emulated): Setup pinned native toolchain
+33:== STEP: Prepare desktop public trust or disposable build-only identity
+34:== STEP: Check native and signed-record units
+1205:# tests 77
+1207:# pass 50
+1208:# fail 27
+1226:== STEP: Build Electron Linux ARM64
+1270:autobyteus-ts build: [verify:runtime-deps] OK
+1363:autobyteus-ts build: [verify:runtime-deps] OK
+1754:[0;32m✓[0m Prisma Linux arm64 engine targets verified in /root/.autobyteus-e2e/ab45-api/job22/clone/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+1755:[0;32m✓[0m Prisma client Linux arm64 runtime engines verified in /root/.autobyteus-e2e/ab45-api/job22/clone/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+2130:  • building        target=AppImage arch=arm64 file=electron-dist/AutoByteus_personal_linux-arm64-1.5.15-beta.7.AppImage
+2135:== STEP: Sign build-only final bytes with disposable trust
+2136:Verified signed desktop release 1.5.15-beta.7 arm64
+2137:== STEP: Verify Linux ARM64 AppImage and updater metadata
+2138:Verified native AppRun, unchanged Electron ELF, provisioner/client and sandbox-preserving desktop Exec
+2139:autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.15-beta.7.AppImage: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), static-pie linked, BuildID[sha1]=2cb1b8138bf851234c2ae571903cf7f089fe5ee5, stripped
+2140:Validated autobyteus-web/electron-dist/latest-linux-arm64.yml: linux-arm64 AppImage metadata includes embedded blockMapSize
+2141:== STEP: Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+2143:if (result.error) throw Error(`Clean-image runtime check needs docker: ${result.error.message}`);
+2146:Error: Clean-image runtime check needs docker: spawnSync docker ENOENT
+2153:STEP FAILED (tolerated: needs docker (not installed here)): Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+2154:== STEP: Verify Linux ARM64 Prisma engines
+2157:== STEP: Verify Linux ARM64 packaged server startup
+2366:Packaged server startup validation passed for /root/.autobyteus-e2e/ab45-api/job22/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+2367:== SKIP (action, emulated): Upload Linux ARM64 artifacts
+2368:FRESH_START_JOB_DONE
+2369:JOB EXIT 0
