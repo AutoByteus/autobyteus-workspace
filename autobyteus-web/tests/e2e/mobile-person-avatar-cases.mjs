@@ -59,12 +59,12 @@ const personRows = (page) => page.evaluate(() => [...document.querySelectorAll('
       icon: Boolean(avatar?.querySelector('[data-test="person-avatar-icon"]')), text: (row.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) }; }));
 
 /**
- * @param probe `runCase`, `page` (the paired phone), `stack`, `alpha`, `beta`, `toList`, `openRow`, `rowsOf`, `runScreen`,
+ * @param probe `runCase`, `page` (the paired phone), `stack`, `alpha`, `beta`, `toList`, `startFromRunList` (each case's start), `openRow`, `rowsOf`, `runScreen`,
  *   `composerSend`, `storedHas`, `sel`, `shot`, `waitFor`, `sleep`, `assert`, `selected`; for MSP-685-2 also `browser`,
  *   `desktopRunsView`, `sendOver` and `PEER` (alpha's name for beta); MSP-685-3 uses `sendOver` and `PEER`.
  */
 export const runPersonAvatarPeerCases = async (probe) => {
-  const { runCase, page, stack, alpha, beta, toList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected } = probe;
+  const { runCase, page, stack, alpha, beta, toList, startFromRunList, openRow, rowsOf, runScreen, composerSend, storedHas, sel, shot, waitFor, sleep, assert, selected } = probe;
   if (selected && !selected.has('MSP-124') && !selected.has('MSP-685-2') && !selected.has('MSP-685-3')) return;
   const setPicture = async (node, rgb) => {
     const form = new FormData();
@@ -82,10 +82,8 @@ export const runPersonAvatarPeerCases = async (probe) => {
       const alphaPicture = await setPicture(alpha, [217, 119, 6]);
       const betaPicture = await setPicture(beta, [13, 148, 136]);
       assert(alphaPicture && betaPicture && alphaPicture !== betaPicture, 'each node keeps its own picture', { alphaPicture, betaPicture });
-      // A fresh load reads alpha's profile (one read per page).
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.locator(sel('mobile-run-tree')).waitFor({ timeout: 60_000 });
-      await toList(page);
+      // A fresh load on the run list reads alpha's profile (one read per page), whatever the case before left open.
+      await startFromRunList(page);
       // The control: alpha's own run (the Project Task Manager, messaged by the person through the probe) shows alpha's picture.
       const ptmKey = `agent:${stack.ptm}`;
       await openRow(page, ptmKey);
@@ -157,10 +155,8 @@ export const runPersonAvatarPeerCases = async (probe) => {
       await betaOwnerSays('D2-BETA-1');
       const markers = [{ marker: 'D2-BETA-1', by: 'beta' }];
 
-      // The phone: a fresh load (alpha's profile), the peer run; live: the phone's message, then beta's owner's.
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.locator(sel('mobile-run-tree')).waitFor({ timeout: 60_000 });
-      await toList(page);
+      // The phone: a fresh load on the run list (alpha's profile), the peer run; live: the phone's message, then beta's owner's.
+      await startFromRunList(page);
       let peer = null;
       await waitFor('the peer row', async () => Boolean(peer = (await rowsOf(page)).find((row) => row.key.endsWith(run))), 30_000);
       await openRow(page, peer.key);
@@ -261,9 +257,7 @@ export const runPersonAvatarPeerCases = async (probe) => {
     try {
       alphaPicture = await setPicture(alpha, [217, 119, 6]);
       betaPicture = await setPicture(beta, [13, 148, 136]);
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.locator(sel('mobile-run-tree')).waitFor({ timeout: 60_000 });
-      await toList(page);
+      await startFromRunList(page);
 
       // (a) A peer Team member run: beta's Studio Team, opened at its coordinator.
       const teamRun = stack.remoteTeamRun;

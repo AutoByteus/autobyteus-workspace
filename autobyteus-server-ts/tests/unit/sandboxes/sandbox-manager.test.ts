@@ -22,6 +22,8 @@ let root = "";
 const realRoot = () => fs.realpathSync(root);
 const mkdir = (...parts: string[]) => { const dir = path.join(realRoot(), ...parts); fs.mkdirSync(dir, { recursive: true }); return dir; };
 
+/** How long an expiry's removal (records, container, pairing; all doubled here) may take once its timer fired. */
+const EXPIRY_REMOVAL_LIMIT_MS = 5_000;
 let harnesses = 0;
 const harness = (overrides: Partial<ConstructorParameters<typeof SandboxManager>[0]> = {}) => {
   const dataDir = path.join(realRoot(), `data-${harnesses += 1}`);
@@ -208,8 +210,9 @@ describe("using and removing a sandbox", () => {
     expect(h.removed).toEqual([]);
     now += 61_000;
     await vi.advanceTimersByTimeAsync(2_000);
-    for (let tick = 0; tick < 200 && (await h.records.read()).length > 0; tick += 1) await new Promise((resolve) => setImmediate(resolve));
-    expect(await h.records.read()).toEqual([]);
+    // The expiry's removal runs on its own (the timer does not hand out its promise): wait for its final state, the record
+    // gone, within a named limit, not a fixed number of event-loop ticks (autobyteus-685 E2-1, 661 FU-04).
+    await vi.waitFor(async () => expect(await h.records.read()).toEqual([]), { timeout: EXPIRY_REMOVAL_LIMIT_MS, interval: 5 });
     expect(h.removed).toEqual([created.sandboxId]);
     expect(fs.existsSync(created.workspaceFolder)).toBe(true);
   });

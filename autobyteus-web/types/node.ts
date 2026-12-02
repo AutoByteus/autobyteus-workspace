@@ -110,3 +110,21 @@ export type NodeRegistryChange =
   | RenameNodeRegistryChange
   | IdentifyNodeRegistryChange
   | SetAutoUpdateNodeRegistryChange;
+
+/**
+ * The revocation of this app's owner credential on a node removed from the list (autobyteus-437 REQ-011), as the
+ * desktop carried it out (autobyteus-685 E3-1): `revoked` (the node answered 204, or 404 or 401: nothing of it left
+ * there), `noCredential` (this app held none for that entry), `refused` (the node answered otherwise, with its code and
+ * message), `unreachable` (no answer). The list change itself is made whatever the revocation does.
+ */
+export type NodeCredentialRevocation =
+  | { outcome: 'revoked' }
+  | { outcome: 'noCredential' }
+  | { outcome: 'refused'; code: string; message: string }
+  | { outcome: 'unreachable'; message: string; reason?: 'timeout' | 'refused' | 'not_found' | 'unreachable' };
+
+/** What the desktop answers a registry change with: the new list, and for a removal the credential's revocation. */
+export interface NodeRegistryChangeResult {
+  snapshot: NodeRegistrySnapshot;
+  revocation?: NodeCredentialRevocation;
+}

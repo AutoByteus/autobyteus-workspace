@@ -1,0 +1,17 @@
+## red: HEAD's process-tree.ts and agy-stream-process.ts, loadavg 27.7
+     × when ps times out 7ms
+     × when ps exits non-zero 3ms
+     × when ps cannot start 2ms
+     × names a timeout 4ms
+     × names a spawn error 1ms
+     ✓ names a non-zero exit 0ms
+     ✓ names a signal 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  2 failed (2)
+      Tests  5 failed | 23 passed (28)
+
+## green: with the change, loadavg 29.9
+ ✓ tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts (13 tests) 25ms
+ ✓ tests/unit/utils/process-tree.test.ts (15 tests) 8ms
+ Test Files  2 passed (2)
+      Tests  28 passed (28)

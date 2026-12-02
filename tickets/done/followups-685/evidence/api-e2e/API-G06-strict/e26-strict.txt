@@ -1,0 +1,29 @@
+at 770cc00f6f
+start 06:43:54 { 9.91 21.92 26.56 } gate=1 vault=/tmp/api685/vault-nokey AUTOBYTEUS_LIVE_STRICT=1
+end 06:44:10 exit 1
+     × converts status and text events for a normal Claude backend turn 2ms
+     × converts approval, tool execution, and success events for an approved Claude Write tool turn 0ms
+     × converts deny events for a Claude tool approval rejection 0ms
+     × auto-executes a Claude Write tool turn without approval events 0ms
+     × interrupts a pending Claude tool approval through the backend and emits deny/idle events 0ms
+     × restores a Claude backend after a tool-using turn and continues the same conversation 0ms
+     × executes open_tab through the live Claude Agent Tools MCP path 0ms
+     × executes the full browser tool surface through the live Claude Agent Tools MCP path 0ms
+     ✓ materializes an activated headerless provider-neutral descriptor into the Claude streaming session config 257ms
+     × creates a run session, adopts the SDK session id, and serves conversation from the session boundary 2ms
+     × restores a run session against the same Claude session id and continues the conversation 0ms
+     × requests tool approval and completes the tool-backed turn after approval 0ms
+     × requests tool approval and denies the tool-backed turn without creating the target file 0ms
+     × auto-executes a tool-backed turn without emitting approval requests 0ms
+     × interrupts a tool-backed turn while approval is pending and leaves the target file untouched 1ms
+     × terminates a run while approval is pending and removes the run session without creating the target file 0ms
+     × restores the Claude session after an auto-executed tool turn and continues the same conversation 1ms
+     × lists live models and answers consecutive messages on one streaming session 2ms
+     × loads a project skill from .claude/skills when project skill settings are enabled 1ms
+     × resumes a closed streaming session in a new process and retains prior session history 0ms
+     × path-claude cancels a queued message atomically with the interrupt and keeps the process usable 0ms
+     × sdk-bundled-claude cancels a queued message atomically with the interrupt and keeps the process usable 0ms
+ Test Files  3 failed (3)
+      Tests  21 failed | 1 passed (22)
+   2 LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault /tmp/api685/vault-nokey)
+  21 missing capability provider.anthropic.api-key (test vault /tmp/api685/vault-nokey)

@@ -1,0 +1,7 @@
+at 8754accb99
+start 07:16:47 { 49.84 42.93 37.38 }
+end 07:16:49 exit 1
+     × an embedded server answers its version, still unavailable for an in-place update 6ms
+     × reads the embedded version from AUTOBYTEUS_RELEASE_VERSION, which the desktop app sets; absent or blank is null 1ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)

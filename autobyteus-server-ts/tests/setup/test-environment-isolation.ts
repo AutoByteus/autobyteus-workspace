@@ -101,6 +101,9 @@ export const TEST_ENVIRONMENT_ALLOWLIST: ReadonlyArray<string | RegExp> = [
   "GROK_BUILD_COMMAND",
   "ANTIGRAVITY_CLI_COMMAND",
   "AUTOBYTEUS_LIVE_E2E_SCENARIOS",
+  // TESTING.md § Test vault: strict live mode turns a missing capability into a failure (`requireLiveCapability`),
+  // in the live suites under these folders too (autobyteus-685 E2-6).
+  "AUTOBYTEUS_LIVE_STRICT",
   "AUTOBYTEUS_DOWNLOAD_TEST_URL",
   "AUTOBYTEUS_GITHUB_AGENT_PACKAGE_TEST_URL",
   // Opt-in gate of tests/integration/mcp-server-management/mcp-config-service.integration.test.ts.

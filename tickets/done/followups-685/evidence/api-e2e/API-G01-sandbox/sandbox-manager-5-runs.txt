@@ -1,0 +1,20 @@
+start 06:26:05 { 35.00 30.79 30.02 }
+end 06:26:10 exit 0
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+start 06:26:10 { 37.56 31.39 30.24 }
+end 06:26:12 exit 0
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+start 06:26:12 { 37.56 31.39 30.24 }
+end 06:26:15 exit 0
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+start 06:26:15 { 38.00 31.58 30.31 }
+end 06:26:18 exit 0
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+start 06:26:18 { 37.44 31.57 30.31 }
+end 06:26:21 exit 0
+ Test Files  1 passed (1)
+      Tests  10 passed (10)

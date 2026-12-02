@@ -1,0 +1,7 @@
+at c4fbff6be3
+start 06:04:50 { 26.95 25.57 26.74 }
+end 06:18:23 exit 1
+     × AC-009: moving a released entry, inserting one before it, or appending one dated earlier breaks the rule 4ms
+ Test Files  1 failed | 1140 passed | 5 skipped (1146)
+      Tests  1 failed | 9522 passed | 9 skipped (9532)
+   Duration  810.76s (transform 20.67s, setup 26.23s, import 357.21s, tests 323.86s, environment 838ms)

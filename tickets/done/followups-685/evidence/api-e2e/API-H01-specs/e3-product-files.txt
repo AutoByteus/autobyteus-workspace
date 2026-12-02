@@ -1,0 +1,15 @@
+autobyteus-server-ts/src/node-update/node-update-routes.ts
+autobyteus-web/components/settings/nodes/NodeChangeDialog.vue
+autobyteus-web/electron/application/electronApplication.ts
+autobyteus-web/electron/nodeAccess/nodeConnectService.ts
+autobyteus-web/electron/nodeRegistryTypes.ts
+autobyteus-web/electron/server/baseServerManager.ts
+autobyteus-web/electron/types.d.ts
+autobyteus-web/localization/messages/en/nodesPage.ts
+autobyteus-web/localization/messages/zh-CN/nodesPage.ts
+autobyteus-web/services/nodeCollaboration/nodeChangePlan.ts
+autobyteus-web/services/nodeCollaboration/nodeCollaborationConnector.ts
+autobyteus-web/services/nodeCollaboration/windowNodeCollaborationConnector.ts
+autobyteus-web/stores/nodeStore.ts
+autobyteus-web/types/electron.d.ts
+autobyteus-web/types/node.ts

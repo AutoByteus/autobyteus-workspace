@@ -83,7 +83,7 @@ None known. The AutoByteus Network program goes in a new repository, created by 
 | REQ-020 | Manage Nodes has the approved section structure (extensions-ui-516 + private-network-661): This node · Asking to pair · Controlled nodes (with Add a node by access code) · Paired nodes · Found on your private network · Found on your local network; each node in exactly one section | UC-002, UC-005, UC-013 | Product spec (approved) |
 | REQ-021 | Access code (pairing-contract §6): `abps_` + {nodeId, address, setupCode, expiresAt}; the setup code follows NA-5/NA-10 (one use, 30 min, hash only, never logged); made by the node's `access-code` command (renamed from `setup-code`) and by an owner-only "Create access code" shown only when the node has an address another computer can reach; the app refuses a code for another node, an expired, used or malformed code | UC-013 | AP (access probe) |
 | REQ-022 | Controlled by: the owner credentials of this node (`desktopName`, `createdAt`, `lastSeenAt`, existing NA-11 routes) with Revoke for others; Remove revokes this app's credential and unpairs first | UC-014 | Existing routes (NA-11) |
-| REQ-014 | Nothing is published to the public internet: the node listens on the private network only through the network program; no port is opened on the computer's interfaces for it | all | NP (userspace) |
+| REQ-014 | Nothing is published to the public internet: the node listens on the private network only through the network program; no port is opened on the computer's interfaces for it <br>*Clarified 2026-12-02 (autobyteus-685): applies to listening services; WireGuard's UDP transport (magicsock) is inherent and accepts only authenticated peer packets.* | all | NP (userspace) |
 
 ## Acceptance Criteria
 

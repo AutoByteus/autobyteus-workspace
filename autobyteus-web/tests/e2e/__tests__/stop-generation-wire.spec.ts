@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createStopWire } from '../fixtures/stop-generation-wire.mjs';
+import { createStopWire, lostStopSequence } from '../fixtures/stop-generation-wire.mjs';
 
 /**
  * The stop probes' wire log (autobyteus-685 C-4, 684 FU-01): a root view's `ROOT_EXECUTION_EVENT` is logged by its type and
@@ -49,5 +49,40 @@ describe('stop-generation wire log', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+/**
+ * SGD-05 / SGD-06 (b), a Stop lost on the way (autobyteus-685 E-6, FU-C1): the button is judged on its recorded states from
+ * the press on. The recordings are `[ms from the press, label, busy, enabled]`; the drop is at 120 ms.
+ */
+describe('a lost Stop\'s button sequence', () => {
+  const STOP = 'Stop generation';
+  const STOPPING = 'Stopping…';
+  const SEND = 'Send message';
+  const stopping = (at: number) => [at, STOPPING, true, false];
+  const offered = (at: number) => [at, STOP, false, true];
+
+  it.each([
+    ['a reconnect slower than 300 ms', [stopping(15), offered(900)]],
+    ['a reconnect done in 263 ms, before the old 300 ms sample', [stopping(12), offered(263)]],
+    ['the pressed Stop still seen first', [[0, STOP, false, true], stopping(14), offered(410)]],
+  ])('passes the product\'s sequence: %s', (_case, button) => {
+    expect(lostStopSequence(button, 120)).toMatchObject({ ok: true, why: null });
+  });
+
+  // Mutated recordings: each wrong sequence fails, and says why.
+  it.each([
+    ['never "Stopping…"', [offered(300)], 120, 'never "Stopping…"'],
+    ['"Stopping…" but not busy', [[15, STOPPING, false, false], offered(300)], 120, 'never "Stopping…"'],
+    ['Send between (the run shown stopped)', [stopping(15), [200, SEND, false, true], offered(400)], 120, 'between "Stopping…" and Stop offered again'],
+    ['Stop offered again before the drop', [stopping(15), offered(80)], 120, 'before the drop'],
+    ['Stop never offered again', [stopping(15)], 120, 'not offered again'],
+    ['no drop seen', [stopping(15), offered(300)], null, 'never dropped'],
+    ['something else before "Stopping…"', [[5, SEND, false, true], stopping(15), offered(300)], 120, 'before "Stopping…"'],
+  ])('fails a wrong sequence: %s', (_case, button, dropAt, why) => {
+    const judged = lostStopSequence(button, dropAt as number | null);
+    expect(judged.ok).toBe(false);
+    expect(judged.why).toContain(why);
   });
 });

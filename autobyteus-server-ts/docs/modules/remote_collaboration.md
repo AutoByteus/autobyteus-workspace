@@ -150,7 +150,10 @@ build) answers 404, which the caller reads as unreachable (DESIGN.md rule 9).
   `PeerConnector` (directly at `address`, or, for a peer with a `machine`, only through the network relay of the
   private network), sends with a 20 s bound (QR-102; a delegated-run start request waits up to 50 s,
   `PEER_START_REQUEST_TIMEOUT_MS`, to fit the called node's 40 s routing), refuses an answer from a server that is not the
-  pinned peer, and words every refusal for the agent with the peer's name. It reads a peer's list strictly:
+  pinned peer, and words every refusal for the agent with the peer's name. A direct request
+  opens its own connection (a dispatcher without keep-alive), so none reuses a socket to a peer
+  process that restarted at the same address and fails with `fetch failed` (autobyteus-685 E-9, FU-A4);
+  a relayed request keeps the relay's dispatcher. It reads a peer's list strictly:
   each entry has exactly `name`, `kind`, `address` and, optionally, `description`; anything else (for example
   a `members` field) makes the answer malformed, read as unreachable "it answered without its list".
 - **`PeerGateway`** (`channel/peer-gateway.ts`): the one entry point (REQ-114; S6 adds authentication

@@ -1,0 +1,29 @@
+# IMP-E2-5-01 the registry-order test's synthetic dates follow the released order (autobyteus-685 E2-5, SR-015)
+## red: HEAD's test on the merged branch (74 released, the newest dated 20261201)
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released order is recorded (a release writes it) and is not empty 1ms
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released migrations come first, in their released order 1ms
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > every later migration runs after them, in date order, none dated before the newest released 
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the registry meets the rule 0ms
+× tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > AC-009: moving a released entry, inserting one before it, or appending one dated earlier brea
+→ expected [ Array(1) ] to deeply equal []
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > autobyteus-461's migration runs after the Skill Improvement removal, which deletes the impro
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+Tests  1 failed | 5 passed (6)
+
+## green: the dates follow the newest released entry
+Tests  7 passed (7)
+## after another released entry (a temporary copy of released-migration-order.json with 20261215_a_later_release appended; only the AC-009 case and the date helper, since the registry itself does not hold that entry)
+Tests  2 passed | 5 skipped (7)
+released-migration-order.json restored (no diff)
+
+## SR-017 refinement: the rule cases (AC-009) use a released list defined in the test (["20200101_a" … "20200105_e"]) with new entries dated relative to it; only the cases on the real registry read the real file; the date helper is gone
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released order is recorded (a release writes it) and is not empty 1m
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the released migrations come first, in their released order 1ms
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > every later migration runs after them, in date order, none dated before 
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > the registry meets the rule 0ms
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > AC-009: moving a released entry, inserting one before it, or appending o
+✓ tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts > app-data migration registry order (CR-461-048) > autobyteus-461's migration runs after the Skill Improvement removal, whi
+Tests  6 passed (6)
+## after another released entry (temporary copy of the order file): the AC-009 case
+Tests  1 passed | 5 skipped (6)
+released-migration-order.json restored (no diff)
