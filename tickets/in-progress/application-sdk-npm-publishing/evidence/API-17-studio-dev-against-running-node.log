@@ -1,0 +1,30 @@
+# API-17 (AC-006, REQ-007): dev --host studio against a running AutoByteus node. FIRST RUN (script api17-studio.sh)
+# Command / steps: scripts/api17-studio.sh (kept as API-17-studio.script.sh). Note: the 'exit 0' printed for section (a) is my script's $PIPESTATUS slip (see API-17-studio-401-exit-code.log for the real exit codes); the SIGHUP line at the end hit a wrong target in this first run (devkit processes left: 2): the controlled rerun is API-17b-studio-sighup.log
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, served by a local scoped registry)
+# Environment: Linux aarch64 root container; devkit on Node v22.23.5; node under test = the extracted released AutoByteus v1.5.15-beta.7 server (Electron Node 24.19.0) started by this test on port 18990, launch credential in a 0600 file (never printed); the production AutoByteus on port 8000 is not used
+# Date: 2026-12-02
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/p17
+Application id: p17
+added 11 packages in 2s
+node under test: pid 25206, http://127.0.0.1:18990, extracted beta.7 server in Electron Node, launch credential in a 0600 file (never printed); the production AutoByteus on port 8000 is not used
+studio files identical to the base: 0 changed files (0 = byte-identical)
+applications enabled on the node: {"data":{"listApplications":[]}}
+
+=== (a) as a developer's terminal would run it: no credential (18:13:50)
+Studio GraphQL request failed with HTTP 401.
+exit 0
+
+=== (b) with the node's credential attached below the devkit (preload; the way tests reach their own nodes) (18:13:51)
+Studio package ready: application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package
+Use Studio's “Reload application” action to remount the current application view.
+-- the package the node holds now:
+{"data":{"applicationPackages":[{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package"}],"listApplications":[{"id":"bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246726f6f742532462e6175746f6279746575732d653265253246616234352d61706925324666696e616c25324670313725324664697374253246696d706f727461626c652d7061636b616765__703137","localApplica
+-- a source edit rebuilds and asks the node to reload
+Studio package ready: application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package
+Application source changed: src/frontend/app.ts
+Studio package ready: application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package
+Studio package reload complete; remount the view with “Reload application”.
+package files on disk carry the edit: 1 line(s)
+-- terminal close (SIGHUP to the group: the shared shutdown helper now handles SIGHUP): (18:13:52)
+devkit processes left: 2
+-- the node is untouched by the devkit's end (still answers): {"data":{"__typename":"Query"}}

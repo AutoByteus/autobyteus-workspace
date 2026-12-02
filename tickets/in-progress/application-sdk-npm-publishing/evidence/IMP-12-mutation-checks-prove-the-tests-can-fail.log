@@ -1,0 +1,23 @@
+# Check: IMP-12
+# Command: bash /tmp/ab45/mutations.sh
+# Commit: 70ff73b05e (code commit 70ff73b05e176dde9f626a83ee386b514194fd97)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T16:28:11Z
+# ----
+=== M1: remove the runner's IPC-disconnect trigger (the devkit dying must still close the host)
+ 1 file changed, 1 deletion(-)
+not ok 16 - a devkit killed outright still closes the host: the lost IPC channel starts the close
+# pass 16
+# fail 1
+=== M2: remove the runner's SIGINT trigger (Ctrl-C must close the host)
+ 1 file changed, 1 deletion(-)
+not ok 14 - Ctrl-C: SIGINT to the process group closes the host once and leaves no process
+# pass 16
+# fail 1
+=== M3: give the verify job the publish credential
+ 1 file changed, 2 insertions(+)
+FAIL: test_the_credential_is_in_one_step_of_the_publish_job_only (scripts.tests.test_application_sdk_release_workflow.ApplicationSdkWorkflowStructureTest.test_the_credential_is_in_one_step_of_the_publish_job_only)
+Ran 7 tests in 0.405s
+FAILED (failures=1)
+files still changed after restore: 0
+# exit=0

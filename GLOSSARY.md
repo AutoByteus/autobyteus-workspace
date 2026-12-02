@@ -355,6 +355,24 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Application page token:** the unguessable path segment of an application page path,
   `base64url(HMAC-SHA256(processSecret, applicationId))`, new at each node start. It tells the application's own page from
   other `Origin: null` content. It is not a credential: the owner credential is still required.
+- **AutoByteus installation** (application devkit): a place on the developer's machine that carries a built AutoByteus
+  server the devkit can run: a desktop install (macOS `.app`, the Windows install folder, an extracted Linux AppImage) or
+  a built server folder (a repository checkout's `autobyteus-server-ts`). A *Managed Linux desktop installation* (below)
+  is one kind of the first. The devkit finds it from `--autobyteus`, `AUTOBYTEUS_INSTALLATION`, then the standard desktop
+  location. It is not an application's installation into AutoByteus (an imported package).
+- **Engine** (application devkit): the AutoByteus server code of an installation as the devkit runs it, in a separate
+  process, through the engine entry. It is not the "workflow engine" of other sections.
+- **Engine entry:** the server's `validateStandaloneApplicationPackage` and `startStandaloneApplicationHost` (its
+  `dist/index.js` exports), with their inputs and results, plus the installation's place for the server
+  (`resources/server`), starting its executable in Node mode and the version in `resources/app.asar/package.json`.
+  It is the one part of the devkit ↔ AutoByteus boundary that stays stable across versions (DESIGN.md rule 9,
+  third exception).
+- **Engine process:** the child OS process the devkit starts in an installation to run the engine. One per operation;
+  it never outlives its devkit command.
+- **Engine controller:** the devkit owner that starts, talks to and stops engine processes
+  (`autobyteus-engine-controller.ts`). **Runner:** the devkit script that runs inside the engine process.
+- **Minimum AutoByteus version:** per devkit version, the earliest AutoByteus release whose engine understands the
+  packages that devkit writes. The devkit refuses an older installation.
 
 ## Application Configuration
 

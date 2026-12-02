@@ -33,10 +33,13 @@ const SOURCE_TEMPLATE_ROOT = path.resolve(
   'basic',
 );
 
+// npm and pnpm never put a file named `.gitignore` in a package, so the starter keeps it as
+// `gitignore` and the starter written for the user gets the real name.
+const TEMPLATE_FILE_NAMES: ReadonlyMap<string, string> = new Map([['gitignore', '.gitignore']]);
+
 const isTextTemplateFile = (filePath: string): boolean => {
   const extension = path.extname(filePath).toLowerCase();
-  return ['.json', '.mjs', '.ts', '.html', '.css', '.md', '.svg', '.gitignore', ''].includes(extension)
-    || path.basename(filePath) === '.gitignore';
+  return ['.json', '.mjs', '.ts', '.html', '.css', '.md', '.svg', '.yaml', ''].includes(extension);
 };
 
 const toSafePackageName = (applicationId: string): string => (
@@ -86,7 +89,8 @@ const copyTemplateTree = async (input: {
   for (const entry of entries) {
     const sourcePath = path.join(sourceRoot, entry.name);
     const relativePath = path.relative(input.sourceRoot, sourcePath);
-    const targetPath = path.join(input.targetRoot, relativePath);
+    const targetName = entry.isFile() ? TEMPLATE_FILE_NAMES.get(entry.name) ?? entry.name : entry.name;
+    const targetPath = path.join(input.targetRoot, path.dirname(relativePath), targetName);
     if (entry.isDirectory()) {
       await fs.mkdir(targetPath, { recursive: true });
       await copyTemplateTree({ ...input, currentSourceRoot: sourcePath });

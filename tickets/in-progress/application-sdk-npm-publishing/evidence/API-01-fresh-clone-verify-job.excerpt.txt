@@ -1,0 +1,29 @@
+# API-01 excerpt (full log: API-01-fresh-clone-verify-job.log; commit e994f45b01; Node v22.23.5; 2026-12-02)
+=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (17:47:13)
+HEAD e994f45b01e834a385d629939c5d3fb76568ba28; v* tags: 496; untracked build output: 0
+=== STEP: Install dependencies: pnpm install --frozen-lockfile (17:49:00)
+=== STEP: Build the four packages (17:49:03)
+=== STEP: Test the four packages (17:49:08)
+# tests 11
+# pass 11
+# fail 0
+# tests 12
+# pass 12
+# fail 0
+      Tests  10 passed (10)
+# tests 70
+# pass 70
+# fail 0
+# tests 13
+# pass 13
+# fail 0
+=== STEP: Check the versions (branch run: no --tag) (17:49:44)
+Application SDK versions are consistent.
+=== STEP: Pack, inspect and install the packed packages from an empty folder (17:49:45)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+=== STEP: Dry-run npm publish for each tarball (17:49:54)
++ @autobyteus/application-backend-sdk@0.1.0
++ @autobyteus/application-devkit@0.1.0
++ @autobyteus/application-frontend-sdk@0.1.0
++ @autobyteus/application-sdk-contracts@0.1.0
+=== STEP: DONE (17:49:56) (17:49:56)
