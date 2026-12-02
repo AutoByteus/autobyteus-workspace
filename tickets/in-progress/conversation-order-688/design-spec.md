@@ -286,6 +286,7 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 - **A member's open (AR-005).**
   - The member view opens the member's own stream and reads its file changes with the existing file-change read for its kind (`fetchRunFileChanges`, `teamMember` or `orgMember`), as `applyAgentStreamSnapshot` does for a run today.
   - `memberLoader.ts` is removed entirely.
+  - **The open's success point (DEC-016).** A member's open is a selection that succeeds at the first snapshot of the member's own stream. An open that fails before it fails as a selection: an error with Retry, and the earlier focus kept. This covers a refusal such as `AGENT_NOT_FOUND`, an unavailable stream, or a snapshot that cannot be applied. After a successful open, a lost connection is the stream's reconnection, as for a single agent.
 - **Harness.** Part A's invariant test uses the real run-list store, not a mock.
 
 ### Contract walks
