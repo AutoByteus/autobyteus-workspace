@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-013 | The PM adds 661 FU-04, FU-11, FU-15 and the Private Network docs item (2026-12-01/02) | SR-012 | Round E2 (REQ-E2-1…4, AC-E2-1…5) approved within the direction; Small / Low, direct, after Round E | `requirements-doc.md`, `design-spec.md` |
 | SR-012 | Implementation's Round E findings (2026-12-02) | SR-011 | REQ-E7 (one retry of a timed-out `ps` read in the AGY stop) and REQ-E8 (the RC proxy forwards without keep-alive) added to Round E; FU-A4's product candidate closed as not reproduced | `requirements-doc.md`, `design-spec.md` |
 | SR-011 | Round E designed (2026-12-02) | SR-010 | REQ-E1…E6, AC-E1…E7 approved within the direction; design E-1…E-6; Medium / Low, direct, after D2 | `requirements-doc.md`, `design-spec.md` |
 | SR-010 | ARCH-REV-001 Fail (AR-001 Requirement Gap; AR-002, AR-003 Design Impact) (2026-12-02) | SR-009 | REQ-D2 re-decided: a web-only label rule resting on the `admitsOwner` invariant; the stored ID, the peer marking and the contract changes withdrawn; Small / Low, direct | `requirements-doc.md`, `design-spec.md` |
@@ -112,3 +113,9 @@
 - **E-2's named cause was seen live:** a `ps` stall over 2 s at load about 59 failed a user's Stop, while ten reads afterwards took 23–27 ms. It is transient, so the stop's discovery retries a timed-out read once, with the same limit, within the stop's 5 s deadline (REQ-E7). Raising the limit was rejected: it would slow every real timeout and was not shown to be needed.
 - **E-4:** the product's peer client does not reuse stale sockets. The test proxy's keep-alive agent did. The proxy forwards with `agent: false` (REQ-E8). FU-A4's product candidate is closed as not reproduced, with the trace notes as evidence.
 - **Classification:** Round E stays Medium / Low, direct. API/E2E validates E-7 and E-8 with the rest.
+
+### SR-013 — Round E2 from autobyteus-661's follow-ups
+
+- **Added by the PM's Task comments:** three test items (the sandbox expiry wait, the two-server liveness helper's `lsof`, and the phone probe's case order) and one docs item (what the Private Network program opens; REQ-014's wording). All are verified present on `origin/personal`.
+- **The archived REQ-014** gets a dated clarification line, not a rewrite, so the record stays honest about what was approved and when it was clarified.
+- **Classification:** Small / Low, direct, after Round E.

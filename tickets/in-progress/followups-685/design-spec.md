@@ -350,3 +350,30 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - project rule files;
   - stored data;
   - the 2 s `ps` limit (unless E-2's named cause later shows otherwise; that would be a new item).
+
+## Round E2: tests and one docs item from autobyteus-661 (SR-013)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Small**. Three test files and two documents. No product code.
+- `architectural_risk`: **Low**.
+- Route: **direct**. It starts after Round E is handed to API/E2E, in the same worktree. The name E2 avoids clashing with the founder's items F and G.
+
+### Design
+
+- **E2-1 (661 FU-04).** Replace the 200-tick wait with a wait on the removal: await the manager's removal promise if the test can reach it through the public API, or poll the record's state with a bounded, labelled limit. Keep the assertion that the folders stay.
+- **E2-2 (661 FU-11).** In the two-server file's liveness helper, call `lsof` and `pgrep` by absolute path (`/usr/sbin/lsof`, `/usr/bin/pgrep` on macOS; resolve once, fail clearly if missing), or check them in the file's setup and fail with the tool named. Never treat an exec error as "no process".
+- **E2-3 (661 FU-15).** Give `mobile-shell-probe.mjs` cases one shared "start from the run list" step, by navigation or a reload, at the start of each case that needs it, starting with MSP-124, MSP-685-2 and MSP-685-3. MSP-688-1 may also restore the page at its end, but the start step is what makes order irrelevant.
+- **E2-4 (661 / 692 docs).**
+  - Write the paragraph in `private_network.md` from the Task comment's facts. Check each against the network program's code or its pinned dependency (listener addresses, the magicsock sockets, the control and DERP URLs), and cite them.
+  - In `tickets/done/autobyteus-661-private-network/requirements-doc.md` REQ-014, add a dated clarification line: "Clarified 2026-12-02 (autobyteus-685): applies to listening services; WireGuard's UDP transport (magicsock) is inherent and accepts only authenticated peer packets." Do not rewrite the original text. This is a record clarification asked by the Task, not a project rule file.
+
+### Change Scope
+
+- **Changed:**
+  - `autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts`;
+  - `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (its liveness helper);
+  - `autobyteus-web/tests/e2e/mobile-shell-probe.mjs`;
+  - `autobyteus-server-ts/docs/modules/private_network.md`;
+  - `tickets/done/autobyteus-661-private-network/requirements-doc.md` (one dated line).
+- **Not changed:** product code; project rule files.

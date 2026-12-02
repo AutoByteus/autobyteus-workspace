@@ -134,3 +134,22 @@
 | AC-E8 | E7 | A spec where the first `ps` read times out and the second answers: the Stop succeeds. Where both time out: the Stop fails with the named cause | Specs |
 | AC-E9 | E8 | The RC file passes, and the proxy's forwarding uses no keep-alive agent | Run log; code |
 | AC-E7 | all | All runs follow the machine-load rule. No induced load: the load-sensitive cases are fixed by removing the race, not by proving behavior under load | Logs with `vm.loadavg` |
+
+## Requirements: Round E2 (tests and one docs item from autobyteus-661; SR-013, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-E2-1 | `tests/unit/sandboxes/sandbox-manager.test.ts` "removes a sandbox at its expiry …" waits for the removal itself (the manager's removal promise or the record's final state), not a fixed 200 `setImmediate` ticks | 661 FU-04 |
+| REQ-E2-2 | The two-server file's liveness check (`processLive` / `liveAgyCwds`, `pgrep` + `lsof`) does not read "no process" when `lsof` cannot run: it uses the tool's absolute path, or fails with a message naming the missing tool. A missing tool is never a silent "not live" | 661 FU-11 |
+| REQ-E2-3 | Each `mobile-shell-probe.mjs` case starts from a known page state (the run list, or a reload), so a case passes in any selection and order. MSP-688-1 followed by MSP-124, MSP-685-2 and MSP-685-3 passes | 661 FU-15 |
+| REQ-E2-4 | `autobyteus-server-ts/docs/modules/private_network.md` says, in one paragraph, what the Private Network program opens, and why that meets "nothing exposed to the public internet". The facts are those of the Task comment (2026-12-02), checked against the program's code:<br>(a) one TCP listener, on 127.0.0.1 only;<br>(b) two UDP sockets on all interfaces (magicsock, WireGuard's transport), accepting only authenticated peer packets, sealed disco messages and replies to its own STUN requests;<br>(c) outbound HTTPS to Tailscale's control plane and DERP, with no listener; the node's API reachable only through the authenticated tunnel.<br>autobyteus-661's archived REQ-014 gains a dated clarification (not a silent edit): the rule applies to listening services, and WireGuard's UDP transport is inherent | 661 / 692 docs item |
+
+## Acceptance Criteria: Round E2
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-E2-1 | E2-1 | The test passes repeatedly, with no fixed tick count | Run log; code |
+| AC-E2-2 | E2-2 | The file passes under `env -i` with a minimal PATH. With `lsof` unavailable, the check fails with the tool named | Run logs |
+| AC-E2-3 | E2-3 | The probe passes with the order-dependent selection that failed (`m4-05-phone.log`'s set) and with each case alone | Probe logs |
+| AC-E2-4 | E2-4 | The paragraph and the clarification are present; each fact cites its code or source | Diff; citations |
+| AC-E2-5 | all | No product code. No project rule file. Runs follow the current load rule (no wait loops) | Diff; logs |
