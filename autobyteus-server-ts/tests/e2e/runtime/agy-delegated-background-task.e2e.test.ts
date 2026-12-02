@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import type { FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../../test-support/test-vault/live-server-vault.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import { TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_SETTING_KEY } from "../../../src/config/task-execution-idle-shutdown-setting.js";
 import { resolveClaudeCliExecutableCandidates } from "../../helpers/claude-cli-executable-candidates.js";
@@ -24,10 +25,14 @@ import { agentStreamFramesOf, waitConnected } from "../helpers/agent-stream-fram
 // process. When the daemon exits on its own, AGY's exit message finishes the background task and, with no following
 // turn, the copy is shut down one grace period later. (A daemon killed from outside gets no exit message from AGY 1.3.1,
 // so this test lets it exit by itself, as agy-background-task-updates-live.e2e.test.ts does.)
-// Opt-in; uses the local `agy` and `claude` logins; about 6 minutes.
+// Opt-in; about 6 minutes. `agy` uses the host login (the real HOME: the installed `agy` keeps no
+// `antigravity-oauth-token` to copy into a throwaway home, TESTING.md), so each run adds its conversations to the
+// user's `agy` history. The Claude coordinator is test-owned (TESTING.md): a throwaway CLAUDE_CONFIG_DIR and
+// CLAUDE_AGENT_SDK_AUTH_MODE=api-key with the test vault's provider.anthropic.api-key; `~/.claude` is not read or written.
 // Optional AGY_E2E_MODEL (default gemini-3.8-flash-high), CLAUDE_E2E_TOOL_MODEL (default haiku) and
 // DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
-// Run: RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch
+// Run: env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
+//   RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch
 const cliCandidates = resolveClaudeCliExecutableCandidates();
 const agyReady = spawnSync("agy", ["--version"], { stdio: "ignore" }).status === 0;
 const suite = process.env.RUN_AGY_BACKGROUND_E2E === "1" && process.env.RUN_CLAUDE_E2E === "1" && agyReady
@@ -58,6 +63,7 @@ const WORKER_INSTRUCTIONS = "You are a delegated worker in a live delegation tes
 
 suite("Delegated AGY agent with a background daemon under idle shutdown (live E2E)", () => {
   let appDataDir = "";
+  let claudeConfigDir = "";
   let app: FastifyInstance;
   let url: URL;
   const agentDefinitionIds: string[] = [];
@@ -83,6 +89,11 @@ suite("Delegated AGY agent with a background daemon under idle shutdown (live E2
     const started = await startStudioE2eRuntimeServer();
     app = started.fastify;
     url = started.mainUrl;
+    // The Claude coordinator is test-owned: its own config folder, the test vault's key handed to the CLI (TESTING.md).
+    claudeConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), "agy-delegated-background-claude-"));
+    vi.stubEnv("CLAUDE_CONFIG_DIR", claudeConfigDir);
+    vi.stubEnv("CLAUDE_AGENT_SDK_AUTH_MODE", "api-key");
+    await initializeLiveServerVault();
   });
   afterAll(async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
@@ -92,11 +103,14 @@ suite("Delegated AGY agent with a background daemon under idle shutdown (live E2
       for (const id of agentDefinitionIds) await graphql("mutation($id: String!) { deleteAgentDefinition(id: $id) { success } }", { id }).catch(() => undefined);
     }
     if (app) await app.close();
+    await closeLiveServerVault();
     if (appDataDir) await fs.rm(appDataDir, { recursive: true, force: true });
+    if (claudeConfigDir) await fs.rm(claudeConfigDir, { recursive: true, force: true });
     vi.unstubAllEnvs();
   });
 
-  it("AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits", async () => {
+  it("AC-002/AC-004: the copy outlives the grace period while its daemon runs, then is shut down one grace period after the daemon exits", async (ctx) => {
+    await requireLiveCapability(ctx, "provider.anthropic.api-key");
     const unique = randomUUID().slice(0, 8);
     const workspaceRootPath = await fs.mkdtemp(path.join(appDataDir, "workspace-"));
     const createAgent = async (name: string, instructions: string, toolNames: string[]) => {
@@ -134,23 +148,32 @@ suite("Delegated AGY agent with a background daemon under idle shutdown (live E2
       E2E_TEAM_RUN_RESUME_CONFIG_DOCUMENT, { teamRunId })).getTeamRunResumeConfig.executionTree);
     const coordinatorRunId = members.find((member) => member.memberName === "coordinator")!.agentRunId;
 
-    const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/agent-team/${teamRunId}`);
-    sockets.push(socket);
-    const messages: Wire[] = [];
-    socket.on("message", (raw: unknown) => {
-      try {
-        const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
-        // autobyteus-461 SR-087: a SEGMENT_CONTENT_BATCH is its items (each a SEGMENT_CONTENT), as the web applies it.
-        messages.push(...agentStreamFramesOf(parsed).map((frame) => ({ ...frame, receivedAt: Date.now() })));
-      } catch { /* Ignore malformed rows. */ }
-    });
-    await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+    /** A socket whose frames are collected (a SEGMENT_CONTENT_BATCH as its items, autobyteus-461 SR-087). */
+    const open = async (route: string) => {
+      const socket = new WebSocket(`ws://${url.hostname}:${url.port}/ws/${route}`);
+      sockets.push(socket);
+      const frames: Wire[] = [];
+      socket.on("message", (raw: unknown) => {
+        try {
+          const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
+          frames.push(...agentStreamFramesOf(parsed).map((frame) => ({ ...frame, receivedAt: Date.now() })));
+        } catch { /* Ignore malformed rows. */ }
+      });
+      await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });
+      return { socket, frames };
+    };
+    const team = await open(`agent-team/${teamRunId}`);
+    const socket = team.socket;
+    const messages = team.frames;
     // The stream takes commands from its CONNECTED message, not from the socket's open (autobyteus-461 release smoke).
     await waitConnected(messages);
+    let child: Awaited<ReturnType<typeof open>> | null = null;
+    let statuses: Awaited<ReturnType<typeof open>> | null = null;
     const until = async <T>(probe: () => T | undefined, label: string, ms = 300_000): Promise<T> => {
       const deadline = Date.now() + ms;
       while (Date.now() < deadline) { const value = probe(); if (value !== undefined) return value; await wait(250); }
-      throw new Error(`Timed out waiting for ${label}; seen ${messages.slice(-30).map((m) => `${m.type}:${JSON.stringify(m.payload).slice(0, 160)}`).join(" | ")}`);
+      const seen = [...messages, ...(child?.frames ?? []), ...(statuses?.frames ?? [])].slice(-30);
+      throw new Error(`Timed out waiting for ${label}; seen ${seen.map((m) => `${m.type}:${JSON.stringify(m.payload).slice(0, 160)}`).join(" | ")}`);
     };
 
     const delegation = {
@@ -161,11 +184,27 @@ suite("Delegated AGY agent with a background daemon under idle shutdown (live E2
     };
     sendE2eSendMessageCommand(socket, { agent_run_id: coordinatorRunId,
       content: `Call delegate_task exactly once now with these exact JSON arguments: ${JSON.stringify(delegation)}. Do not call any other tool.` });
-    const started = await until(() => messages.find((m) => m.type === "TASK_EXECUTION_STARTED" &&
-      asRecord(m.payload.execution)?.delegator_agent_run_id === coordinatorRunId), "TASK_EXECUTION_STARTED");
-    const childRunId = String(asRecord(started.payload.execution)!.agent_run_id);
-    const childTasks = () => messages.filter((m) => m.type === "BACKGROUND_TASK_UPDATED" && m.payload.agent_run_id === childRunId);
-    const childStatuses = () => messages.filter((m) => m.type === "AGENT_STATUS" && m.payload.agent_run_id === childRunId);
+    // The copy is a run of its own (autobyteus-461 rule 2): the coordinator's row in the Team's tree gains it as a child
+    // (SR-084, RUN_TREE_SNAPSHOT / RUN_TREE_CHANGED); its frames are on its own stream (autobyteus-688 C-6) and its
+    // statuses on /ws/run-status (SR-082).
+    const treeRows = () => messages.flatMap((m) => m.type === "RUN_TREE_SNAPSHOT" ? (m.payload.rows as unknown[] ?? [])
+      : m.type === "RUN_TREE_CHANGED" ? [...(m.payload.added as unknown[] ?? []), ...(m.payload.updated as unknown[] ?? [])] : [])
+      .map((row) => asRecord(row)).filter((row): row is Record<string, unknown> => Boolean(row));
+    const copyRow = await until(() => treeRows().find((row) => asRecord(row.openTarget)?.runKind === "agent"
+      && asRecord(row.openTarget)?.runId !== coordinatorRunId && String(row.parentKey ?? "").includes(coordinatorRunId)), "the delegated copy's tree row");
+    const childRunId = String(asRecord(copyRow.openTarget)!.runId);
+    child = await open(`agent/${childRunId}`);
+    await waitConnected(child.frames);
+    statuses = await open("run-status");
+    statuses.socket.send(JSON.stringify({ type: "SUBSCRIBE", payload: { runs: [{ kind: "agent", runId: childRunId }] } }));
+    const childFrames = child.frames;
+    const statusFrames = statuses.frames;
+    const childTasks = () => childFrames.filter((m) => m.type === "BACKGROUND_TASK_UPDATED");
+    const childStatuses = () => statusFrames.flatMap((m) => m.type === "RUN_STATUS_CHANGED" && m.payload.agentRunId === childRunId
+      ? [{ ...m, payload: { ...m.payload, status: m.payload.status } }]
+      : m.type === "RUN_STATUS_SNAPSHOT" ? (m.payload.runs as unknown[] ?? []).flatMap((run) => (asRecord(run)?.agents as unknown[] ?? [])
+        .map((agent) => asRecord(agent)).filter((agent) => agent?.agentRunId === childRunId)
+        .map((agent) => ({ ...m, payload: { status: agent!.status } }))) : []);
     const running = await until(() => childTasks().find((m) => m.payload.status === "running"), "delegated AGY copy's running background task");
     const taskId = String(running.payload.task_id);
     const idle = await until(() => childStatuses().find((m) => m.receivedAt >= running.receivedAt && m.payload.status === "idle"),
@@ -181,11 +220,15 @@ suite("Delegated AGY agent with a background daemon under idle shutdown (live E2
     const stoppedWhileRunning = childTasks().filter((m) => m.payload.status !== "running");
 
     // A later message reaches the same live AGY run (its turn ends idle again; the daemon still runs).
-    const followUpFrom = messages.length;
-    sendE2eSendMessageCommand(socket, { agent_run_id: childRunId, content: "Reply with only the word ALIVE. Do not use any tool." });
-    const followUpIdle = await until(() => messages.slice(followUpFrom).find((m) => m.type === "AGENT_STATUS" && m.payload.agent_run_id === childRunId
-      && m.payload.status === "idle"), "follow-up turn finished", 180_000);
-    const replyText = messages.slice(followUpFrom).filter((m) => m.type === "SEGMENT_CONTENT" && m.payload.agent_run_id === childRunId)
+    // On the copy's own stream, as the user's message to it goes (rule 2).
+    const followUpFrom = childFrames.length;
+    const followUpStatusFrom = childStatuses().length;
+    sendE2eSendMessageCommand(child.socket, { content: "Reply with only the word ALIVE. Do not use any tool." });
+    await until(() => childStatuses().slice(followUpStatusFrom).find((m) => m.payload.status === "running"), "follow-up turn running", 120_000);
+    const followUpIdle = await until(() => { const after = childStatuses().slice(followUpStatusFrom);
+      const ran = after.findIndex((m) => m.payload.status === "running");
+      return ran >= 0 ? after.slice(ran + 1).find((m) => m.payload.status === "idle") : undefined; }, "follow-up turn finished", 180_000);
+    const replyText = childFrames.slice(followUpFrom).filter((m) => m.type === "SEGMENT_CONTENT")
       .map((m) => String(m.payload.delta ?? "")).join("");
     const pidsAfterFollowUp = agyPidsOf(childRunId);
     // The daemon exits by itself; AGY records the exit, the task ends with no following turn, and the copy is

@@ -375,7 +375,10 @@ const analyzeLeave = (frames) => {
  * content` (the timestamp is left out). `startCommSampler` records the rows every frame, so a row that drops out or loses
  * its counterpart name while the view rebuilds after a closure is seen (code review residual risk C-06).
  */
-const openCommTab = (page, kind) => page.locator('[data-test="right-side-tab-list"]').getByText(kind === 'org' ? 'Org' : 'Team', { exact: true }).click();
+// The root's communication tab: "Messages" for an Agent root (its agent's messages, autobyteus-565 DEC-003), "Team" for a
+// Team root, "Org" for an Agent Org root.
+const commTabLabel = (kind) => kind === 'org' ? 'Org' : kind === 'agent' ? 'Messages' : 'Team';
+const openCommTab = (page, kind) => page.locator('[data-test="right-side-tab-list"]').getByText(commTabLabel(kind), { exact: true }).click();
 const COMM_ROWS = `() => [...document.querySelectorAll('[data-test="workspace-right-panel"] [data-test="team-communication-message-summary"]')]
   .map((row) => [row.querySelector('[data-test="team-communication-direction-icon"]')?.getAttribute('data-icon') ?? '',
     ...[...row.querySelectorAll('p')].map((p) => p.textContent.replace(/\\s+/g, ' ').trim())].join(' | '))`;
@@ -440,8 +443,8 @@ const liveDone = async (kind, label) => {
     const selection = managerRow ? await managerRow.getAttribute('aria-selected') : await runRow.evaluate((e) => getComputedStyle(e).backgroundColor);
     assert(selection === (managerRow ? 'true' : SELECTED_BG), 'selection did not return to the root (Manager)', { selection });
     await shot(page, `${kind}-live-after`);
-    // The root's communication tab is "Team" for Agent and Team roots and "Org" for Agent Org roots.
-    await page.locator('[data-test="right-side-tab-list"]').getByText(kind === 'org' ? 'Org' : 'Team', { exact: true }).click();
+    // Baseline fix (autobyteus-565, before 688): an Agent root's tab is "Messages".
+    await openCommTab(page, kind);
     await until('Team tab message kept', async () => /Status of the release notes\?/.test(await page.locator('[data-test="workspace-right-panel"]').innerText()), 10000);
     // autobyteus-469 AC-011: the same rows, each with the same counterpart name, after the closure; AC-001: the tree file
     // on disk holds no local delegated run.
