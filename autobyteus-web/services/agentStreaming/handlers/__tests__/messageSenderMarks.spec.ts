@@ -3,8 +3,9 @@ import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contract
 import { handleAgentInputState } from '../agentInputStateHandler';
 import { handleUserMessageRow } from '../userMessageProjection';
 import { parseServerMessage } from '../../protocol/messageParser';
-import { buildConversationFromProjection } from '~/services/runHydration/runProjectionConversation';
-import { buildEventMonitorActiveTraceBrowsePresentation } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
+import { createPinia, setActivePinia } from 'pinia';
+import { applyEarlierHistoryPage } from '~/services/agentStreaming/earlierHistory';
+import { foldHistory, historyFrame, reloadedConversation } from '~/test-support/historyFrames';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 
 vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({ applyRunNavigationEffect: vi.fn() }) }));
@@ -49,24 +50,30 @@ describe('who wrote a user message, on every path to the window (autobyteus-677)
     expect(c.conversation.messages[1]).not.toHaveProperty('peerOwnerNode');
   });
 
+  // A reopened view and an earlier page fold the same history frames (autobyteus-688 C-1, C-4).
+  const stored = [
+    historyFrame.turnStarted('t1', 1),
+    historyFrame.notice({ turnId: 't1', senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1', ts: 1 }),
+    historyFrame.turnStarted('t2', 2),
+    historyFrame.user({ turnId: 't2', content: PEER_TEXT, messageId: 'm-peer', senderPeerNode: 'studio', ts: 2 }),
+    historyFrame.turnStarted('t3', 3),
+    historyFrame.user({ turnId: 't3', content: 'mine', messageId: 'm-own', ts: 3 }),
+  ];
+  const owners = (messages: any[]) => messages.filter((message) => message.type === 'user')
+    .map((message) => [message.messageId, message.peerOwnerNode ?? null]);
+
   it('read back: the delegation\'s notice is a notice segment; a peer owner\'s message keeps its node; the person\'s own has none', () => {
-    const conversation = buildConversationFromProjection('run-1', [
-      { kind: 'system_task_notification', role: null, senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1', ts: 1 },
-      { kind: 'message', role: 'user', content: PEER_TEXT, messageId: 'm-peer', peerOwnerNode: 'studio', ts: 2 },
-      { kind: 'message', role: 'user', content: 'mine', messageId: 'm-own', ts: 3 },
-    ], { agentDefinitionId: 'agent-1', agentName: 'Agent', llmModelIdentifier: 'm' });
+    setActivePinia(createPinia());
+    const conversation = reloadedConversation('run-1', stored);
     expect(conversation.messages.flatMap((message) => message.type === 'ai' ? message.segments : []))
-      .toContainEqual({ type: 'system_task_notification', senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1' });
-    expect(conversation.messages.filter((message) => message.type === 'user').map((message: any) => [message.messageId, message.peerOwnerNode ?? null]))
-      .toEqual([['m-peer', 'studio'], ['m-own', null]]);
+      .toContainEqual(expect.objectContaining({ type: 'system_task_notification', senderId: 'system.task_delegation', content: 'the packet', messageId: 'packet-1' }));
+    expect(owners(conversation.messages)).toEqual([['m-peer', 'studio'], ['m-own', null]]);
   });
 
-  it('an earlier trace page: a peer owner\'s message keeps its node; the person\'s own has none', () => {
-    const userEvent = (eventId: string, text: string, peerOwnerNode: string | null) => ({
-      __typename: 'EventMonitorActiveTracePageEvent', eventId, turnGroupId: `turn:${eventId}`, occurredAtMs: 9,
-      visuals: [{ __typename: 'EventMonitorUserVisual', kind: 'user', eventId, visualId: `visual:${eventId}`, kindOrdinal: 0, text, attachments: [], peerOwnerNode }],
-    });
-    const items = buildEventMonitorActiveTraceBrowsePresentation([userEvent('e1', PEER_TEXT, 'studio'), userEvent('e2', 'mine', null)] as any);
-    expect(items.map((item: any) => [item.kind, item.message.peerOwnerNode ?? null])).toEqual([['user', 'studio'], ['user', null]]);
+  it('an earlier page: a peer owner\'s message keeps its node; the person\'s own has none', () => {
+    setActivePinia(createPinia());
+    const view = foldHistory('run-1', [historyFrame.turnStarted('t4', 4), historyFrame.user({ turnId: 't4', content: 'latest', messageId: 'm-4', ts: 4 })]);
+    applyEarlierHistoryPage(view, { frames: stored, earlier: null });
+    expect(owners(view.state.conversation.messages)).toEqual([['m-peer', 'studio'], ['m-own', null], ['m-4', null]]);
   });
 });

@@ -120,17 +120,6 @@ export function demoAgentEntries(node: { id: string; name: string; summary: stri
     said(work.answer, s(2)),
   ]
 }
-/** A conversation's tool calls as its Activity: the same invocations (the node's two views of one call share its id). */
-export const asActivities = (entries: Entry[]): Entry[] => entries.filter((entry) => entry.kind === 'tool_call').map((entry) => ({
-  kind: 'tool', invocationId: entry.invocationId, toolName: entry.toolName,
-  type: entry.toolName === 'write_file' ? 'write_file' : entry.toolName === 'edit_file' ? 'edit_file' : entry.toolName === 'run_terminal_command' ? 'terminal_command' : 'tool_call',
-  status: 'success', arguments: entry.toolArgs, logs: [], result: entry.toolResult, error: null, ts: entry.ts,
-}))
-export const demoAgentActivities = (node: { id: string; name: string; summary: string }, at: number): Entry[] | null => {
-  const entries = demoAgentEntries(node, at)
-  return entries ? asActivities(entries) : null
-}
-
 const workOf = (node: { id: string; name: string }, team: Team): ((s: (minutes: number) => number) => Entry[]) | null => {
   const own = MEMBER_WORK[node.id]
   if (own) return own
@@ -149,7 +138,3 @@ export function demoMemberEntries(node: { id: string; name: string }, team: { na
     said(team ? `On it: my part of “${team.summary}”. I will post the result here.` : 'On it. I will post the result here.', s(2)),
   ]
 }
-
-/** A member's Activity in the demo: the tool calls of its conversation. */
-export const demoMemberActivities = (node: { id: string; name: string }, at: number, team: Team = null): Entry[] =>
-  asActivities(demoMemberEntries(node, team, at))

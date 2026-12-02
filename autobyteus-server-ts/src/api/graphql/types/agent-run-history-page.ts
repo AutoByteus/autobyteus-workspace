@@ -23,8 +23,8 @@ class AgentRunHistoryPageObject {
 /**
  * autobyteus-688 C-4 (DEC-014): the one read of a run's stored history. Without `before`: its window (C-5), the same
  * whole turns its agent stream snapshot shows. With `before`, the cursor a snapshot or a page gave (`earlier`): the whole
- * turns before `beforeTurnId`, the view's first shown turn (DEC-015). Each answer is history frames in order and the cursor of what lies before them (`null`: the run's
- * beginning). A cursor expires when the run's stored history was rewritten or compacted since (`HISTORY_PAGE_EXPIRED`):
+ * turns before `beforeTurnId`, the view's first shown turn (DEC-015). Each answer is history frames in order and the
+ * cursor of what lies before them (`null`: the run's beginning). A cursor expires when the run's stored history was rewritten or compacted since (`HISTORY_PAGE_EXPIRED`):
  * the view takes a new snapshot.
  */
 @Resolver()

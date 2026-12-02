@@ -361,11 +361,9 @@ vi.mock('~/utils/apolloClient', () => ({
 vi.mock('~/graphql/queries/runHistoryQueries', () => ({
   ListWorkspaceRunHistory: 'ListWorkspaceRunHistory',
   GetWorkspaceRunHistory: 'GetWorkspaceRunHistory',
-  GetRunProjection: 'GetRunProjection',
   GetRunFileChanges: 'GetRunFileChanges',
   GetAgentRunResumeConfig: 'GetAgentRunResumeConfig',
   GetTeamRunResumeConfig: 'GetTeamRunResumeConfig',
-  GetTeamMemberRunProjection: 'GetTeamMemberRunProjection',
   GetTeamCommunicationMessages: 'GetTeamCommunicationMessages',
 }));
 
@@ -1599,22 +1597,6 @@ describe('runHistoryStore', () => {
 
   it('opens a run, hydrates projection, selects runContext, and connects stream when active', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-1',
-              summary: 'Describe messaging bindings',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-                { kind: 'message', role: 'assistant', content: 'hi', ts: 1700000010 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1715,22 +1697,6 @@ describe('runHistoryStore', () => {
   // autobyteus-688 C-1 (UC-2): a stopped run's view is its own stream's snapshot.
   it('opens an inactive run offline and connects its stream, whose snapshot is its view', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-2',
-              summary: 'Historical run',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-                { kind: 'message', role: 'assistant', content: 'hi', ts: 1700000010 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1831,21 +1797,6 @@ describe('runHistoryStore', () => {
 
   it('trusts history active state and reconnects an agent stream when reopening an active run', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-stale-1',
-              summary: 'Stale active run',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {
@@ -1912,22 +1863,6 @@ describe('runHistoryStore', () => {
 
   it('does not clobber live active context state when reopening an already subscribed run', async () => {
     queryMock.mockImplementation(async ({ query }: { query: string }) => {
-      if (query === 'GetRunProjection') {
-        return {
-          data: {
-            getRunProjection: {
-              runId: 'run-1',
-              summary: 'Describe messaging bindings',
-              lastActivityAt: '2026-01-01T00:00:00.000Z',
-              conversation: [
-                { kind: 'message', role: 'user', content: 'hello', ts: 1700000000 },
-                { kind: 'message', role: 'assistant', content: 'hi', ts: 1700000010 },
-              ],
-            },
-          },
-          errors: [],
-        };
-      }
       if (query === 'GetRunFileChanges') {
         return {
           data: {

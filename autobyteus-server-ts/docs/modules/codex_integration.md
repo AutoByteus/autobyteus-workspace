@@ -539,9 +539,8 @@ This keeps Codex skill loading aligned with the Codex filesystem contract instea
 ## Projection / History
 
 Normal Codex UI history uses the same local application-owned replay trace as
-all other runtimes. `getRunProjection(runId)` and
-`getTeamMemberRunProjection(teamRunId, memberAddress)` do not call, fallback
-to, or merge with Codex native `thread/read` history for display (no code reads it at all since
+all other runtimes. The agent stream snapshot and `agentRunHistoryPage` do not
+call, fall back to, or merge with Codex native `thread/read` history for display (no code reads it at all since
 autobyteus-609). If local
 replay traces are absent or incomplete, focused Codex UI history may be empty
 or incomplete. That is the accepted display boundary.

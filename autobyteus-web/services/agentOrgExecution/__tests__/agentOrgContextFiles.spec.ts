@@ -95,7 +95,7 @@ beforeEach(() => {
   activeView = taskBearingView()
   mocks.query.mockImplementation(async ({ variables }: any) => !variables.agentRunId
     ? { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: activeView } } }
-    : { data: { getAgentOrgMemberRunProjection: { agentRunId: variables.agentRunId, memberAddress: variables.memberAddress, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } })
+    : { data: { getAgentOrgMemberFileChanges: [] } })
   mocks.post.mockImplementation(async (url: string, body: any) => {
     if (url === '/context-files/upload') {
       const owner = JSON.parse(body.get('owner')), input = body.get('file') as File

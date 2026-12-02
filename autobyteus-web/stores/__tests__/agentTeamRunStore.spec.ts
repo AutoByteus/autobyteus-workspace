@@ -31,7 +31,6 @@ const {
   mockDenyTool,
   mockInterruptGeneration,
   mockMutate,
-  mockReplaceProjectionActivitiesIfRevisions,
   mockHydrateLiveTeamRunContext,
   teamContextsStoreMock,
   runHistoryStoreMock,
@@ -52,7 +51,6 @@ const {
   mockDenyTool: vi.fn(),
   mockInterruptGeneration: vi.fn(),
   mockMutate: vi.fn(),
-  mockReplaceProjectionActivitiesIfRevisions: vi.fn(() => 'replaced' as const),
   mockHydrateLiveTeamRunContext: vi.fn(),
   teamContextsStoreMock: {
     activeTeamContext: null as AgentTeamContext | null,
@@ -116,7 +114,6 @@ vi.mock('~/stores/agentActivityStore', () => ({
     getCompactionActivities: vi.fn(() => []),
     getNativeCompactionActivityIds: vi.fn(() => []),
     applyConfirmedNativeTermination: vi.fn((_id, _ids, status) => status),
-    replaceProjectionActivitiesIfRevisions: mockReplaceProjectionActivitiesIfRevisions,
   }),
 }))
 

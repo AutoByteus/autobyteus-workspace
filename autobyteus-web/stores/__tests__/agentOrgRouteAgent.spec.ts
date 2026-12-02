@@ -26,7 +26,8 @@ import { ownRuns } from '~/test-support/delegatedRunsFake'
  */
 const ORG = 'org-run'
 const inspection = () => ({ data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: ORG, root_org: { ...taskBearingView(), is_active: false, agent_statuses: [] } } } })
-const projection = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: { ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } })
+// A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+const memberFileChanges = () => ({ data: { getAgentOrgMemberFileChanges: [] } })
 const row = (key: string, parentKey: string | null, kind: RunTreeRowDto['kind'], address: string, openTarget: RunTreeRowDto['openTarget'], extra: Partial<RunTreeRowDto> = {}): RunTreeRowDto =>
   ({ key, parentKey, depth: parentKey ? 1 : 0, kind, name: address, address, openTarget, statusIds: [openTarget?.agentRunId ?? key], ...extra })
 const orgTree = (): RunTreeRowDto[] => [
@@ -43,7 +44,7 @@ beforeEach(async () => {
   setActivePinia(createPinia())
   ownRuns.reset()
   mocks.query.mockReset()
-  mocks.query.mockImplementation(async ({ variables }: any) => variables?.agentRunId ? projection(variables) : inspection())
+  mocks.query.mockImplementation(async ({ variables }: any) => variables?.agentRunId ? memberFileChanges() : inspection())
   await useAgentOrgContextsStore().openForInspection(ORG)
 })
 afterEach(() => useAgentOrgContextsStore().releaseContext(ORG))

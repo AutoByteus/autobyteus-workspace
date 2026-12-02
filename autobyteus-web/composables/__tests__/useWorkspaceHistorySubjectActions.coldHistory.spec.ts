@@ -10,7 +10,7 @@ import { stageAgentOrgExecutionContext } from '~/services/agentOrgExecution/agen
 import { taskBearingTreeRows, taskBearingView } from '~/services/agentOrgExecution/__tests__/taskBearingOrgFixture'
 import { useRunTreeStore } from '~/stores/runTreeStore'
 import { ListCollaborationRootHistory } from '~/graphql/queries/collaborationRootHistoryQueries'
-import { GetAgentOrgMemberFileChanges, GetAgentOrgMemberRunProjection, GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
+import { GetAgentOrgMemberFileChanges, GetAgentOrgRunInspection } from '~/graphql/queries/runHistoryQueries'
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn(), instances: [] as any[], ready: vi.fn() }))
 // A shown agent's own stream (autobyteus-688 C-6) is not this spec's subject: the call is recorded.
@@ -57,13 +57,10 @@ afterEach(() => { wrapper?.unmount(); wrapper = undefined; useAgentOrgContextsSt
 
 const setup = async (active = true) => {
   const view = retainedView(active)
-  mocks.query.mockImplementation(async ({ query, variables }) => {
+  mocks.query.mockImplementation(async ({ query }) => {
     if (query === ListCollaborationRootHistory) return historyResponse(view)
     if (query === GetAgentOrgRunInspection) return { data: { getAgentOrgRunInspection: {
       root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view,
-    } } }
-    if (query === GetAgentOrgMemberRunProjection) return { data: { getAgentOrgMemberRunProjection: {
-      ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
     } } }
     if (query === GetAgentOrgMemberFileChanges) return { data: { getAgentOrgMemberFileChanges: [] } }
     throw new Error('Unexpected query')

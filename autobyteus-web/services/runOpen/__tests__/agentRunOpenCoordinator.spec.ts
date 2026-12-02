@@ -78,8 +78,7 @@ describe('openAgentRun', () => {
 
     await openAgentRun({ runId: 'run-2', fallbackAgentName: 'Agent', resolveWorkspaceMetadataByRootPath: vi.fn() });
 
-    expect(mocks.upsertContext).toHaveBeenCalledWith(expect.objectContaining({ runId: 'run-2', conversation: { id: 'run-2', messages: [] },
-      hasEarlierActiveTraceEvents: false }));
+    expect(mocks.upsertContext).toHaveBeenCalledWith(expect.objectContaining({ runId: 'run-2', conversation: { id: 'run-2', messages: [] } }));
     expect(mocks.selectRun).toHaveBeenCalledWith('run-2', 'agent');
     expect(mocks.connect).toHaveBeenCalledWith('run-2');
     expect(mocks.upsertContext.mock.invocationCallOrder[0]).toBeLessThan(mocks.connect.mock.invocationCallOrder[0]!);

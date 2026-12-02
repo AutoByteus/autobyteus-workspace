@@ -78,11 +78,6 @@ beforeEach(() => {
       return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } } }
     }
     if (name === 'GetAgentOrgMemberFileChanges') return { data: { getAgentOrgMemberFileChanges: [] } }
-    if (variables?.agentRunId) return { data: { getAgentOrgMemberRunProjection: {
-      agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-      conversation: [{ kind: 'message', role: 'user', content: `Retained ${variables.agentRunId}`, ts: 1700000000 }],
-      activities: [], hasEarlierActiveTraceEvents: false,
-    } } }
     throw new Error(`Unexpected query ${name}`)
   })
 })

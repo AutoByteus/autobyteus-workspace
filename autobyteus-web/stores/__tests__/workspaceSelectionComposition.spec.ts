@@ -85,7 +85,6 @@ describe('explicit selection through actual history/Pinia/hydration/focus/AppLef
     expect(s.orgAgent.requirement).toBe('unsent Org draft');
     expect(s.history.error).toBeNull();
     expect(s.history.getTeamMemberInspectionAttempt('prior-team', 'worker')).toBeNull();
-    expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(0);
     // A legitimate return through the same real child event and shell.
     await s.actions.onSelectTeamMember(member('third')); await flushPromises();
     expect(s.selection.selectedRunId).toBe('prior-team'); expect(s.team.view.getFocusedAgentRunId()).toBe('third');
@@ -118,14 +117,12 @@ describe('explicit selection through actual history/Pinia/hydration/focus/AppLef
     apollo.pending('GetAgentOrgRunInspection')[0].respond(inspectionData(false));
     await old; await flushPromises();
     expect(s.selection.selectedRunId).toBe('prior-team'); expect(s.router.currentRoute.value.query).toEqual({});
-    expect(apollo.pending('GetAgentOrgMemberRunProjection')).toHaveLength(0);
   });
   it('a Team member inspection commits at once, with no member read and no attempt left', async () => {
     const s = await setup();
     expect(await s.history.inspectTeamMember('prior-team', 'worker')).toMatchObject({ disposition: 'committed' });
     expect(s.team.view.getFocusedAgentRunId()).toBe('worker');
     expect(s.history.getTeamMemberInspectionAttempt('prior-team', 'worker')).toBeNull();
-    expect(apollo.pending('GetTeamMemberRunProjection')).toHaveLength(0);
   });
   it('publication-only snapshot/status/input preserves Org route, prior Team focus, explicit intent and draft', async () => {
     const s = await setup();

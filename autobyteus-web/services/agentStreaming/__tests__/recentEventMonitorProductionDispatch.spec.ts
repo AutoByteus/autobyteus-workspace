@@ -95,11 +95,18 @@ const liveMessagesForCycle = (index: number): ServerMessage[] => {
   ] as ServerMessage[];
 };
 
+/**
+ * The view keeps its window (autobyteus-688 C-5): its newest whole turns holding at least 100 rows. Each cycle is one
+ * turn of two rows (its tool card and its text), so the window is the newest 50 turns, whole.
+ */
 const assertBoundedUniqueState = (context: AgentContext) => {
   const activityStore = useAgentActivityStore();
   const stableIds = retainedStableIds(context);
   const activityIds = activityStore.getActivities(context.state.runId).map((activity) => activity.activityId);
-  expect(countVisualEvents(context)).toBeLessThanOrEqual(100);
+  expect(countVisualEvents(context)).toBe(100);
+  const shownTurns = new Set(context.conversation.messages.flatMap((message) => message.type === 'ai'
+    ? message.segments.map((segment) => getStreamSegmentIdentity(segment)?.turnId) : []));
+  expect([...shownTurns]).toEqual(Array.from({ length: 50 }, (_, index) => `turn-${93 + index}`));
   expect(stableIds).toHaveLength(new Set(stableIds).size);
   expect(activityIds).toHaveLength(100);
   expect(activityIds).toHaveLength(new Set(activityIds).size);
@@ -173,7 +180,7 @@ describe('recent Event Monitor production dispatch coverage', () => {
   it.each([
     ['standalone', standaloneDispatcher()],
     ['team member', teamMemberDispatcher],
-  ])('keeps terminal tools in the latest-100 %s feed when interleaved reasoning receives generic ends', (_label, dispatch) => {
+  ])('keeps terminal tools in the %s window when interleaved reasoning receives generic ends', (_label, dispatch) => {
     const context = buildContext(`reasoning-tool-retention-${_label}`);
 
     for (let index = 0; index < 110; index += 1) {
@@ -218,19 +225,18 @@ describe('recent Event Monitor production dispatch coverage', () => {
   it.each([
     ['standalone', standaloneDispatcher()],
     ['team member', teamMemberDispatcher],
-  ])('does not revise the %s MP-CR-001 transient append production path', (_label, dispatch) => {
-    const context = buildContext(`mp-cr-001-${_label}`);
-    const originalMessage = fillWithMutablePresentation(context);
+  ])('keeps a %s row appended to a full window, with the whole turn before it, and revises once (C-5)', (_label, dispatch) => {
+    const context = buildContext(`window-append-${_label}`);
+    fillWithMutablePresentation(context);
     primeRecentEventMonitorBaseline(context);
 
     dispatch({
       type: 'SYSTEM_TASK_NOTIFICATION',
-      payload: { occurred_at: '2026-11-23T16:55:09.697Z', sender_id: 'system', content: 'transient completed event' },
+      payload: { occurred_at: '2026-11-23T16:55:09.697Z', sender_id: 'system', content: 'a notice with no turn' },
     } as ServerMessage, context);
 
-    expect(context.state.eventMonitorPresentationRevision).toBe(0);
-    expect(context.conversation.messages).toEqual([originalMessage]);
-    expect(countVisualEvents(context)).toBe(100);
+    expect(context.state.eventMonitorPresentationRevision).toBe(1);
+    expect(countVisualEvents(context)).toBe(101);
   });
 
   it.each([

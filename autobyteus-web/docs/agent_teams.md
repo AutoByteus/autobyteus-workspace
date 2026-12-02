@@ -500,7 +500,7 @@ partially publishing either conversation or Activity.
 The current tool's arguments, type and available routing metadata survive. A
 decided live call the stored window does not hold is never a response block of its
 own, and never a copy of the whole live conversation (autobyteus-681). When the
-stored window has earlier events (`hasEarlierActiveTraceEvents`) and the call's
+stored window has earlier history (its snapshot's `earlier` cursor) and the call's
 Activity time is before the window's first entry, it is older than the window and
 stays in Activity only. Otherwise it is not yet stored: such calls join the latest
 agent block in time order, or one new block when the window ends with a person's

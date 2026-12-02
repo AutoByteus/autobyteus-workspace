@@ -50,7 +50,16 @@ export class AgentRunState {
   public inputProjection: { runInstanceId: string; revision: number } | null = null;
   public compactionStatus: AgentCompactionStatus | null = null;
   public eventMonitorPresentationRevision = 0;
-  public hasEarlierActiveTraceEvents = false;
+  /**
+   * The view's earlier-history cursor (autobyteus-688 C-4, DEC-015): its snapshot's, bound to the run and the stored trace
+   * it was read from, with no position (a page names the view's first shown turn); `null` when the view's window starts
+   * at the run's beginning, or after the node called it expired.
+   */
+  public historyCursor: string | null = null;
+  /** An earlier page reached the run's beginning: nothing more to read until the view returns to its window. */
+  public historyBeginningShown = false;
+  /** Earlier pages are loaded: the view keeps them and does not trim until it returns to its latest edge (C-5). */
+  public earlierPagesLoaded = false;
 
   constructor(initialId: string, initialConversation: Conversation) {
     this.runId = initialId;

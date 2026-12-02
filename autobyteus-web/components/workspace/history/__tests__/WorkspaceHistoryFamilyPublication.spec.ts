@@ -53,11 +53,6 @@ beforeEach(() => {
     if(name==='GetAgentDefinitionAvatars') return avatar.promise.then(()=>({data:{agentDefinitions:useAgentDefinitionStore().agentDefinitions.map(({id,avatarUrl})=>({id,avatarUrl}))}}));
     if(name==='GetAgentTeamDefinitionAvatars') return {data:{agentTeamDefinitions:[]}};
     if(name==='GetAgentOrgDefinitionAvatars') return {data:{agentOrgDefinitions:[]}};
-    if(name==='GetAgentOrgMemberRunProjection') return { data: { getAgentOrgMemberRunProjection: {
-      agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-      summary: 'History member', lastActivityAt: '2026-09-03T00:00:00.000Z',
-      conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-    } } };
     // Member hydration also reads the member's recorded file changes through its org; this history has none.
     if(name==='GetAgentOrgMemberFileChanges') return { data: { getAgentOrgMemberFileChanges: [] } };
     throw Error('Unexpected query '+name);

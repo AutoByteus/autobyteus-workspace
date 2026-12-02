@@ -73,11 +73,8 @@ it('BEH-001/004: successful Stop retains same-focus expanded completed/system Ac
   await card.findAll('div.cursor-pointer').find(d => d.text() === 'Arguments')!.trigger('click')
   await card.findAll('div.cursor-pointer').find(d => d.text() === 'Result')!.trigger('click')
   expect(wrapper!.text()).toContain('2 Events')
-  const projectionReads = () => io.query.mock.calls.filter(([r]) => r.query.definitions[0].name.value === 'GetTeamMemberRunProjection').length
-  const beforeReads = projectionReads()
   expect(await t.store.terminateTeamRun(ROOT)).toBe(true)
   await nextTick()
-  expect(projectionReads()).toBe(beforeReads)
   expect(t.team.view.listAgentContextEntries().every(e => e.agentContext.state.currentStatus === 'offline')).toBe(true)
   expect(wrapper!.findComponent(ToolActivityItem).element).toBe(card.element)
   expect(card.text()).toContain('message-lead'); expect(card.text()).toContain('delivered-lead')

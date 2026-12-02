@@ -305,7 +305,7 @@ loaded. It is per node ([server contract](../../autobyteus-server-ts/docs/module
 - Only the person's own messages show the picture and "You" (autobyteus-677).
   A message another node's owner wrote into a run of this node carries
   `peerOwnerNode` (from the live pending entry, a Team or Org member input, a
-  reload and an earlier trace page): `UserMessage.vue` names it "Owner of node
+  reload and an earlier page, its history frame's `sender_peer_node`): `UserMessage.vue` names it "Owner of node
   <name>" with the default icon. A delegation's work packet is a "New task"
   notice row, not a user message. In a run another node runs the marks are that
   node's, so its rows show as before (`peerRun`).

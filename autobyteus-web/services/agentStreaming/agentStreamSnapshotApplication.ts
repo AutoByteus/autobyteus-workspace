@@ -2,7 +2,7 @@ import type { AgentContext } from '~/types/agent/AgentContext';
 import { useAgentActivityStore } from '~/stores/agentActivityStore';
 import { fetchRunFileChanges, hydrateRunFileChanges } from '~/services/runHydration/runFileChangeHydrationService';
 import { emptyRunConversation } from '~/services/runHydration/runContextHydrationService';
-import { enforceRecentConversationWindow } from '~/services/eventMonitor/recentEventMonitorWindow';
+import { trimToHistoryWindow } from './historyWindow';
 import {
   primeRecentEventMonitorBaseline,
   resetRecentEventMonitorBaseline,
@@ -38,8 +38,11 @@ export const applyAgentStreamSnapshot = (
   } else {
     overlayPendingUserMessages(context.state.conversation, previous);
   }
-  enforceRecentConversationWindow(context.state.conversation);
-  context.state.hasEarlierActiveTraceEvents = snapshot.earlier !== null;
+  // The snapshot is the view's window (C-5): a page loaded before goes (DEC-006 as amended); its cursor reads before it.
+  trimToHistoryWindow(context.state.conversation);
+  context.state.historyCursor = snapshot.earlier;
+  context.state.historyBeginningShown = false;
+  context.state.earlierPagesLoaded = false;
   context.state.markEventMonitorPresentationChanged();
   primeRecentEventMonitorBaseline(context);
   void fetchRunFileChanges({ kind: 'run', runId })

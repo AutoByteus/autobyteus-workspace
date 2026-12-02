@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick } from 'vue';
 import { Icon } from '@iconify/vue';
 import AgentConversationFeed from '../AgentConversationFeed.vue';
-import type { EventMonitorBrowseAssistantVisual } from '~/services/eventMonitor/eventMonitorActiveTraceBrowsePresentation';
 
 const emptyConversation = (id: string) => ({
   id,
@@ -12,24 +11,11 @@ const emptyConversation = (id: string) => ({
   messages: [],
 }) as any;
 
-const browseTextVisual = (visualId: string, content = 'Done') => ({
-  kind: 'text' as const,
-  visualId,
-  content,
-});
-
-const browseThinkingVisual = (visualId: string, content = 'Thinking') => ({
-  kind: 'thinking' as const,
-  visualId,
-  content,
-});
-
-const browseAssistant = (visuals: EventMonitorBrowseAssistantVisual[]) => ({
-  kind: 'assistant' as const,
-  key: 'browse-assistant-group:turn-1',
-  turnGroupId: 'turn-1',
-  visuals,
-});
+/** A conversation of the person's rows, each with its own id (a row's key is its identity, autobyteus-688 C-4). */
+const conversationOfUsers = (id: string, messageIds: string[]) => ({
+  ...emptyConversation(id),
+  messages: messageIds.map((messageId) => ({ type: 'user', text: messageId, timestamp: new Date(0), messageId })),
+}) as any;
 
 const defineFeedGeometry = (element: HTMLElement, scrollTop = 120) => {
   Object.defineProperties(element, {
@@ -471,27 +457,23 @@ describe('AgentConversationFeed', () => {
     wrapper.unmount();
   });
 
-  it('keeps one native icon-only return action across every ordinary browse state', async () => {
+  // autobyteus-688 DEC-006: with earlier pages loaded, the arrow returns the view to its latest edge (its window).
+  it('keeps one native icon-only return action while away from the latest with earlier pages, in every read state', async () => {
     const wrapper = mount(AgentConversationFeed, {
-      props: {
-        conversation: emptyConversation('run-browse-exit'),
-        browseState: 'browsing',
-        browseItems: [browseAssistant([browseTextVisual('visual:retained')])],
-      },
+      props: { conversation: emptyConversation('run-pages-exit'), earlierPagesLoaded: true },
       attachTo: document.body,
       global: {
-        stubs: {
-          EventMonitorBrowseAssistantRow: { template: '<div />' },
-          Icon: iconStub,
-        },
-        mocks: {
-          $t: () => 'Jump to latest activity',
-        },
+        stubs: { Icon: iconStub },
+        mocks: { $t: () => 'Jump to latest activity' },
       },
     });
+    const feed = wrapper.get('[data-testid="agent-conversation-feed"]').element as HTMLElement;
+    defineFeedGeometry(feed, 100);
+    feed.dispatchEvent(new Event('scroll'));
+    await nextTick();
 
-    for (const state of ['browsing', 'beginning', 'error', 'loading'] as const) {
-      await wrapper.setProps({ browseState: state });
+    for (const state of ['idle', 'error', 'loading', 'expired'] as const) {
+      await wrapper.setProps({ historyState: state });
       const exit = wrapper.get('[data-testid="event-monitor-jump-to-latest"]');
       expect(exit.element.tagName).toBe('BUTTON');
       expect(exit.attributes('type')).toBe('button');
@@ -505,11 +487,11 @@ describe('AgentConversationFeed', () => {
     (exit.element as HTMLButtonElement).focus();
     expect(document.activeElement).toBe(exit.element);
     await exit.trigger('click');
-    expect(wrapper.emitted('jump-to-latest')).toHaveLength(1);
+    expect(wrapper.emitted('back-to-latest')).toHaveLength(1);
     wrapper.unmount();
   });
 
-  it('keeps one exact centered neutral arrow signature across ordinary, browse, released, and expired states', async () => {
+  it('keeps one exact centered neutral arrow signature across ordinary, earlier-page and expired states', async () => {
     const wrapper = mount(AgentConversationFeed, {
       props: {
         conversation: emptyConversation('run-arrow-signature'),
@@ -554,16 +536,10 @@ describe('AgentConversationFeed', () => {
     });
     expect(wrapper.getComponent(Icon).props('icon')).toBe('heroicons:arrow-down');
 
-    await wrapper.setProps({
-      browseState: 'browsing',
-      browseItems: [browseAssistant([browseTextVisual('visual:retained')])],
-    });
+    await wrapper.setProps({ earlierPagesLoaded: true });
     expect(returnArrowSignature(wrapper.element)).toEqual(ordinarySignature);
 
-    await wrapper.setProps({ newerBrowseContentReleased: true });
-    expect(returnArrowSignature(wrapper.element)).toEqual(ordinarySignature);
-
-    await wrapper.setProps({ browseState: 'expired' });
+    await wrapper.setProps({ historyState: 'expired' });
     expect(wrapper.find('[data-testid="event-monitor-expired-return"]').exists()).toBe(false);
     expect(returnArrowSignature(wrapper.element)).toEqual(ordinarySignature);
     expect(wrapper.html()).not.toContain('amber');
@@ -571,7 +547,7 @@ describe('AgentConversationFeed', () => {
     const recovery = wrapper.get('[data-testid="event-monitor-jump-to-latest"]');
     expect(recovery.classes()).toContain('focus-visible:ring-2');
     await recovery.trigger('click');
-    expect(wrapper.emitted('jump-to-latest')).toHaveLength(1);
+    expect(wrapper.emitted('back-to-latest')).toHaveLength(1);
     wrapper.unmount();
   });
 
@@ -583,7 +559,7 @@ describe('AgentConversationFeed', () => {
       messages: [{ type: 'user', text: 'first retained event', timestamp: new Date() }],
     } as any;
     const wrapper = mount(AgentConversationFeed, {
-      props: { conversation, browseState: 'loading', canLoadEarlier: false },
+      props: { conversation, historyState: 'loading', canLoadEarlier: false },
       global: {
         stubs: { UserMessage: { template: '<div data-testid="first-event" />' }, Icon: iconStub },
         mocks: {
@@ -604,12 +580,12 @@ describe('AgentConversationFeed', () => {
     expect(wrapper.get('[data-testid="event-monitor-top-overlay"]').classes()).toContain('absolute');
     expect(feed.element.firstElementChild?.classList.contains('rounded-xl')).toBe(true);
 
-    await wrapper.setProps({ browseState: 'beginning' });
+    await wrapper.setProps({ historyState: 'idle' });
     expect(feed.attributes('aria-busy')).toBeUndefined();
     expect(wrapper.find('[data-testid="event-monitor-top-overlay"]').exists()).toBe(false);
     expect(wrapper.text()).not.toContain('Beginning');
 
-    await wrapper.setProps({ browseState: 'error' });
+    await wrapper.setProps({ historyState: 'error' });
     const retry = wrapper.get('[data-testid="event-monitor-retry-earlier"]');
     expect(retry.element.tagName).toBe('BUTTON');
     expect(retry.text()).toBe('');
@@ -665,9 +641,9 @@ describe('AgentConversationFeed', () => {
     vi.useFakeTimers();
     mockAnimationFramesWithTimers();
     const wrapper = mount(AgentConversationFeed, {
-      props: { conversation: emptyConversation('run-blocked-chain'), canLoadEarlier: true },
+      props: { conversation: conversationOfUsers('run-blocked-chain', ['m-2']), canLoadEarlier: true },
       global: {
-        stubs: { EventMonitorBrowseAssistantRow: { template: '<div />' }, Icon: iconStub },
+        stubs: { Icon: iconStub },
         mocks: { $t: (key: string) => key },
       },
     });
@@ -688,10 +664,12 @@ describe('AgentConversationFeed', () => {
     feed.dispatchEvent(new Event('scroll'));
     expect(wrapper.emitted('load-earlier')).toHaveLength(1);
 
-    await wrapper.setProps({ browseState: 'loading' });
+    await wrapper.setProps({ historyState: 'loading' });
+    // The page is put before the view's rows, in the one conversation (DEC-006).
     await wrapper.setProps({
-      browseState: 'browsing',
-      browseItems: [browseAssistant([browseTextVisual('visual:anchor')])],
+      historyState: 'idle',
+      earlierPagesLoaded: true,
+      conversation: conversationOfUsers('run-blocked-chain', ['m-1', 'm-2']),
     });
     for (let step = 0; step < 3; step += 1) {
       await nextTick();
@@ -742,12 +720,12 @@ describe('AgentConversationFeed', () => {
     wrapper.unmount();
   });
 
-  it('clears unseen on manual bottom only in latest mode and preserves frozen browse until arrow activation', async () => {
+  it('clears unseen on manual bottom; with earlier pages, the arrow shows while away and returns the view', async () => {
     const wrapper = mount(AgentConversationFeed, {
       props: { conversation: emptyConversation('run-manual-bottom'), presentationRevision: 0 },
       attachTo: document.body,
       global: {
-        stubs: { EventMonitorBrowseAssistantRow: { template: '<div />' }, Icon: iconStub },
+        stubs: { Icon: iconStub },
         mocks: { $t: () => 'Jump to latest activity' },
       },
     });
@@ -762,70 +740,50 @@ describe('AgentConversationFeed', () => {
     await nextTick();
     expect(wrapper.find('[data-testid="event-monitor-jump-to-latest"]').exists()).toBe(false);
 
-    await wrapper.setProps({
-      browseState: 'browsing',
-      browseItems: [browseAssistant([browseTextVisual('visual:frozen')])],
-    });
-    feed.scrollTop = 600;
+    await wrapper.setProps({ earlierPagesLoaded: true });
+    expect(wrapper.find('[data-testid="event-monitor-jump-to-latest"]').exists()).toBe(false);
+    feed.scrollTop = 100;
     feed.dispatchEvent(new Event('scroll'));
     await nextTick();
     const arrow = wrapper.get('[data-testid="event-monitor-jump-to-latest"]');
-    expect(wrapper.emitted('jump-to-latest')).toBeUndefined();
+    expect(wrapper.emitted('back-to-latest')).toBeUndefined();
     await arrow.trigger('click');
-    expect(wrapper.emitted('jump-to-latest')).toHaveLength(1);
+    expect(wrapper.emitted('back-to-latest')).toHaveLength(1);
     wrapper.unmount();
   });
 
-  it('preserves retained disclosure component identity across same-turn prepend and newer turnover', async () => {
-    const StatefulThinkSegment = defineComponent({
-      props: { content: { type: String, required: true } },
+  it('keeps a shown row\'s component when earlier rows are put first and older rows are trimmed (C-4, C-5)', async () => {
+    const StatefulUserMessage = defineComponent({
+      props: { message: { type: Object, required: true } },
       data: () => ({ open: false }),
       render() {
         return h('button', {
           type: 'button',
-          'data-testid': 'browse-thinking-disclosure',
+          'data-testid': 'row-disclosure',
           onClick: () => { this.open = !this.open; },
-        }, `${this.content}:${this.open ? 'open' : 'closed'}`);
+        }, `${(this.message as { text: string }).text}:${this.open ? 'open' : 'closed'}`);
       },
     });
-    const retained = browseThinkingVisual('visual:retained', 'Equal thinking');
-    const newer = browseThinkingVisual('visual:newer', 'Equal thinking');
     const wrapper = mount(AgentConversationFeed, {
-      props: {
-        conversation: emptyConversation('run-disclosure'),
-        browseState: 'browsing',
-        browseItems: [browseAssistant([retained, newer])],
-      },
-      global: {
-        stubs: {
-          ThinkSegment: StatefulThinkSegment,
-          TextSegment: true,
-          ToolCallIndicator: true,
-          MediaSegment: true,
-        },
-        mocks: { $t: (key: string) => key },
-      },
+      props: { conversation: conversationOfUsers('run-disclosure', ['m-2', 'm-3']) },
+      global: { stubs: { UserMessage: StatefulUserMessage, Icon: iconStub }, mocks: { $t: (key: string) => key } },
     });
 
-    const retainedContainer = wrapper.get('[data-event-monitor-visual-key="visual:retained"]');
-    const retainedDisclosure = retainedContainer.get('[data-testid="browse-thinking-disclosure"]');
-    await retainedDisclosure.trigger('click');
-    expect(retainedDisclosure.text()).toContain('open');
+    const retained = wrapper.get('[data-event-monitor-visual-key="user:m-2"]').get('[data-testid="row-disclosure"]');
+    await retained.trigger('click');
+    expect(retained.text()).toBe('m-2:open');
 
-    const earlier = browseThinkingVisual('visual:earlier', 'Equal thinking');
-    await wrapper.setProps({ browseItems: [browseAssistant([earlier, retained, newer])] });
-    const afterPrepend = wrapper.get('[data-event-monitor-visual-key="visual:retained"]')
-      .get('[data-testid="browse-thinking-disclosure"]');
-    expect(afterPrepend.element).toBe(retainedDisclosure.element);
-    expect(afterPrepend.text()).toContain('open');
-    expect(wrapper.findAll('[data-testid="browse-thinking-disclosure"]')).toHaveLength(3);
+    await wrapper.setProps({ conversation: conversationOfUsers('run-disclosure', ['m-1', 'm-2', 'm-3']) });
+    const afterPrepend = wrapper.get('[data-event-monitor-visual-key="user:m-2"]').get('[data-testid="row-disclosure"]');
+    expect(afterPrepend.element).toBe(retained.element);
+    expect(afterPrepend.text()).toBe('m-2:open');
+    expect(wrapper.findAll('[data-testid="row-disclosure"]')).toHaveLength(3);
 
-    await wrapper.setProps({ browseItems: [browseAssistant([earlier, retained])] });
-    const afterTurnover = wrapper.get('[data-event-monitor-visual-key="visual:retained"]')
-      .get('[data-testid="browse-thinking-disclosure"]');
-    expect(afterTurnover.element).toBe(retainedDisclosure.element);
-    expect(afterTurnover.text()).toContain('open');
-    expect(wrapper.find('[data-event-monitor-visual-key="visual:newer"]').exists()).toBe(false);
+    await wrapper.setProps({ conversation: conversationOfUsers('run-disclosure', ['m-2', 'm-3', 'm-4']) });
+    const afterTrim = wrapper.get('[data-event-monitor-visual-key="user:m-2"]').get('[data-testid="row-disclosure"]');
+    expect(afterTrim.element).toBe(retained.element);
+    expect(afterTrim.text()).toBe('m-2:open');
+    wrapper.unmount();
   });
 
 

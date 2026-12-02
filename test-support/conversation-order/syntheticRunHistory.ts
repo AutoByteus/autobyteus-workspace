@@ -23,7 +23,8 @@ import { runtimeSwitchMarkerTraceId } from '../../autobyteus-server-ts/src/agent
  */
 export type HistoryStep =
   | Readonly<{ kind: 'event'; at: number; event: AgentRunEvent }>
-  | Readonly<{ kind: 'input'; at: number; turnId: string; message: AgentInputUserMessage; sequence: number }>
+  /** `text`: what a view shows for the input, the person's text or the agent's message without its delivery header. */
+  | Readonly<{ kind: 'input'; at: number; turnId: string; message: AgentInputUserMessage; text: string; sequence: number }>
   | Readonly<{ kind: 'switch'; at: number; key: string; markerText: string; markerTraceId: string }>;
 
 export type SyntheticHistory = Readonly<{
@@ -112,7 +113,7 @@ class HistoryBuilder {
     this.steps.push({ kind: 'event', at: acceptedAt, event: { eventType: AgentRunEventType.AGENT_INPUT_STATE, runId: this.runId,
       statusHint: null, occurredAt: acceptedAt, payload: { run_instance_id: `${this.runId}-instance`, revision: ++this.inputRevision,
         entries: [this.entry(sequence, message, null, 'queued', acceptedAt)], recoverableBlock: null } } });
-    this.steps.push({ kind: 'input', at: this.tick(), turnId, message, sequence });
+    this.steps.push({ kind: 'input', at: this.tick(), turnId, message, text: input.text, sequence });
     this.event(AgentRunEventType.TURN_STARTED, { turnId, turn_id: turnId });
     this.status('running');
     // The run's row step (autobyteus-688 C-3): the input's row, then the notice it carried, before the turn's output.

@@ -385,8 +385,8 @@ never back, until the view was reopened (autobyteus-684). Captured AgentContext/
 newer drafts are preserved across failure. Existing
 reopen-required copy takes priority over generic historical recovery text.
 Successful Stop keeps the same monitor, immediately publishes inactive activity,
-then stages final retained content. Exact Org history, inspection and member
-projection queries use scoped `queryDeduplication: false`; logical generation
+then stages final retained content. Exact Org history and inspection queries use
+scoped `queryDeduplication: false`; logical generation
 checks alone do not prove a response was acquired after Stop. Staged activity
 replacement remains guarded by current generation and activity revision, with
 no global client switch or new persistence/lifecycle owner.
@@ -404,7 +404,7 @@ shared stop-time cache or a provider restart merely to display history.
 Completed tool arguments/results and System instructions remain inspectable for
 the same selected run without Send, reload or refocus. Activity remains keyed by
 exact AgentRun identity: another member's entries must not fill an empty member's
-panel. Existing recent-window and projection-source limits still apply; this is
+panel. The view's window (autobyteus-688 C-5) still applies; this is
 not a new unlimited event journal or a promise to freeze all final event updates.
 A rejected/failed Stop preserves retained content and existing uncertainty/error
 handling; failure alone must not be presented as confirmed Offline.
@@ -1061,8 +1061,8 @@ applied.
 
 One agent response is one block, live and after a load (autobyteus-681). A
 block continues while the output is the same turn: an agent block remembers the
-turn of its latest output (`AIMessage.turnId`, from a live event's `turn_id` or
-the stored projection's `turnId`; never stored), and `findOrCreateAIMessage`
+turn of its latest output (`AIMessage.turnId`, from its frames' `turn_id`; never
+stored), and `findOrCreateAIMessage`
 continues the last block when it is still open or holds the event's turn. So a
 run opened mid-turn, whose loaded blocks are complete, continues its last block
 with the rest of that turn. Another turn, a notice, a person's message, or an
@@ -1074,75 +1074,76 @@ evicted it). The stored history keeps it (`applyPendingUserMessage`). A
 live member load never makes a block of one tool call: see
 [Historical Content And Current Tool Decisions](agent_teams.md#historical-content-and-current-tool-decisions).
 
-### Bounded Recent Event Monitor Window
+### Event Monitor Window And Earlier History
 
-The Event Monitor is a recent operational view rather than a complete run
-archive. The backend projection keeps the existing GraphQL bundle shape, but
-`LocalMemoryRunViewProjectionProvider` reads the run's chat traces: its
-runtime-switch segments and then `raw_traces_active.jsonl`
-(`memory-file-store.ts` `readChatRawTraces`; compaction segments are not
-read). It normalizes their complete lifecycle, and then applies
-`RECENT_RUN_PROJECTION_EVENT_LIMIT` (`100`) before building conversation and
-Activity projections. Selection must happen after lifecycle reconstruction;
-raw-record tail slicing can separate related tool-call and result evidence.
+The Event Monitor shows a window of the run's conversation, and scrolling up reads
+the history before it (autobyteus-688 C-4, C-5, DEC-006, DEC-015).
 
-When the active trace contains earlier events, the normal projection exposes
-only availability and does not expand its latest-100 payload. Earlier paging is
-feed-native rather than a visible load control: one fresh bounded direct-input
-session that crosses the top threshold may request one server-fixed page. Wheel,
+**The window.** A view holds its newest whole turns that together hold at least
+`HISTORY_WINDOW_ROWS` (`100`) rows. A row is a person's message or one segment of
+the agent's (text, thinking, a tool card, a notice). A turn is never split, and a
+row with no turn is its own unit. The node cuts the agent stream snapshot by this
+rule (`readHistoryByTurns`, `history-window.ts` on the server), and the view trims
+itself live by the same rule (`trimToHistoryWindow`,
+`services/agentStreaming/historyWindow.ts`), so a reopened view and a live one
+show the same rows. The run's system instructions are run-scoped and always in
+the window.
+
+**Earlier history.** The snapshot carries `earlier`, an opaque cursor of what lies
+before its window (`null`: the run's beginning). The cursor binds the run (named
+with its Team or Org for a member) and the stored trace it was made on; it
+expires when the trace is rewritten or compacted. Scrolling up to the top reads
+`agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`, where
+`beforeTurnId` is the view's first shown turn, so a page after the view's own
+live trim has no gap. The answer is the whole earlier turns' history frames and
+the cursor before them. `useEarlierHistory` (`services/agentStreaming/earlierHistory.ts`)
+folds the page into a fresh view of the run by the same handlers as a snapshot,
+then puts its rows and Activity before the view's. A first row with no turn is
+named by the next turn, so a page may repeat it: the view drops a row it already
+shows, by its identity. A run on a peer node keeps its trace there and has no
+earlier pages here.
+
+While earlier pages are loaded the view does not trim (rows or Activity). It keeps
+them until it returns to its latest edge with the arrow, is reopened, or gets an
+in-band snapshot (reconnect, restart, the run starting), which gives it its window
+only. An expired cursor (`HISTORY_PAGE_EXPIRED`) is dropped: the reads stop until
+the next snapshot gives the view a cursor again. Another failure shows the retry
+control.
+
+Paging is feed-native rather than a visible load control: one fresh bounded
+direct-input session that crosses the top threshold may request one page. Wheel,
 touch, keyboard, and an actually exposed native scrollbar are supported input
 sources; mount, selection, automatic bottom-follow, anchor restoration, queued
 scroll delivery, layout reflow, continued momentum, or remaining near the top
 cannot request or chain another page. A 24 px entry / 96 px exit hysteresis,
-input-quiet period, and two stable frames keep each session single-use. The
-internal page size remains 50 but is not rendered or exposed through visible or
-accessibility copy.
+input-quiet period, and two stable frames keep each session single-use. The rows
+are keyed by their own identity (a person's message by its id, a segment by its
+stream or tool identity), so a row keeps its key and its component when earlier
+rows are put before it or older rows are trimmed, and the scroll anchor holds the
+row the person was reading in place. Paging states consume no normal-flow height:
+a delayed three-dot loading indicator and compact retry affordance occupy one
+absolute top overlay slot, and the run's beginning is silent.
 
-The first page response establishes one consistent snapshot containing the
-current latest 100 plus at most 50 immediately preceding canonical events, and
-each opaque-cursor continuation prepends at most 50 more. Standalone and
-team-member queries use a dedicated central-only typed projection; raw tool
-results, logs, Activity detail, and generic payload objects are not transported.
-Cursors are bound to the authorized subject and active-trace generation, remain
-valid across ordinary appends, and expire on rewrite or compaction instead of
-falling back to an archive.
-
-Browse presentation remains separate from canonical live conversation and
-Activity state while live updates continue independently. It retains and mounts
-at most 300 central visual events, releases the farthest newer page block when
-necessary, and uses stable event/subvisual identities for scroll anchors, Vue
-keys, and disclosure ownership. Paging states consume no normal-flow height: a
-delayed three-dot loading indicator and compact retry affordance occupy one
-absolute top overlay slot, the active-trace beginning is silent, and expiry
-keeps retained content while offering the same return-to-latest affordance.
-
-One icon-only downward arrow is the only persistent recovery overlay when an
-ordinary unseen update or frozen/released/expired browse state requires an
-explicit return to live truth. It is centered against the feed at an 8 px bottom
-inset, with a minimum 44 px target, a quiet neutral 36 px white circular surface,
-and a simple dark 16 px glyph. Ordinary, browse, released, and expired states
-share the same treatment: no visible label, tooltip, badge, count, pulse,
-warning color, or right-side fallback. The button keeps a localized non-visual
+One icon-only downward arrow is the only persistent recovery overlay: it shows for
+ordinary unseen updates, and while earlier pages are loaded and the view is away
+from its latest edge. It is centered against the feed at an 8 px bottom inset,
+with a minimum 44 px target, a quiet neutral 36 px white circular surface, and a
+simple dark 16 px glyph. Every state shares the same treatment: no visible label,
+tooltip, badge, count, pulse, warning color, or right-side fallback. The button keeps a localized non-visual
 accessible name and visible keyboard focus. It remains independent from the
 right-aligned conditional **improve skills** composer action and the two must not
 overlap or create horizontal overflow at wide or narrow widths.
 
-The frontend defensively applies the same `100`-visual-event bound during
-historical hydration and every standalone, team, or local-submission mutation.
-A user message is one visual event, each assistant segment or tool card is one,
-and each center compaction row is one. Eviction removes the oldest completed
-candidate before a mutable candidate. If more than 100 candidates remain
-mutable, the hard-cap fallback removes the oldest mutable candidate and a later
-stable-identity update may re-enter only once at the newest edge. Per-run
-Activity state is independently capped at 100 with the same completion rules.
+Per-run Activity state is capped at 100 with its completion rules (the oldest
+completed record first) while the view shows its latest edge.
 
 `eventMonitorPresentationRevision` describes the final bounded center
 presentation, not transport traffic. The shared stream projector receives an
 explicit `NONE`, `PRESENTATION`, or `STRUCTURAL` Event Monitor effect from the
 handler transaction. `NONE` performs no witness or window work;
 `PRESENTATION` compares the final display against the cached baseline; and
-`STRUCTURAL` first enforces the latest-100 window, then compares the final
-display. The coordinator increments the revision once only when the final
+`STRUCTURAL` first trims the view to its window (only while no earlier page is
+loaded), then compares the final display. The coordinator increments the revision once only when the final
 lightweight ordered witness differs. The witness uses shallow rendered and
 retained-interaction values such as content, attachment identity and preview
 inputs, displayed usage text, and tool name/summary/status/error/action state.
@@ -1160,16 +1161,15 @@ prime owner; already-subscribed live contexts preserve their final baseline.
 This prevents a partial hydration witness and removes the former full
 before/after rebuild from every background message.
 
-When pinned, a real presentation change follows the bottom. In latest mode,
-manual return to the bottom clears ordinary unseen state. A frozen browse
-snapshot remains separate even if the user scrolls to its bottom; only explicit
-arrow activation discards its pages/cursors and restores the current live
-latest-100 presentation. Net no-op protocol traffic does not show the arrow,
-and streaming tokens are not exposed through a feed-wide live region. Thinking
-and tool disclosures remain collapsed by default. The former conversation-copy
-control and its eager full-conversation string were removed without a
-replacement export action, and usage totals shown in this surface describe only
-the retained recent window.
+When pinned, a real presentation change follows the bottom, and your own send
+follows its new row from anywhere (DC-007). Manual return to the bottom clears
+ordinary unseen state. With earlier pages loaded, scrolling to the bottom keeps
+them; the arrow drops them and trims the view to its window. Net no-op protocol
+traffic does not show the arrow, and streaming tokens are not exposed through a
+feed-wide live region. Thinking and tool disclosures remain collapsed by default.
+The former conversation-copy control and its eager full-conversation string were
+removed without a replacement export action, and usage totals shown in this
+surface describe only the rows the view holds.
 
 ### Workspace History Row Titles
 

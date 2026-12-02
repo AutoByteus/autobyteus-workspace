@@ -33,7 +33,7 @@
       :agent-avatar-url="target.context.config.agentAvatarUrl || null"
       :inter-agent-sender-name-by-id="senderNameByAgentRunId"
       :presentation-revision="target.context.state.eventMonitorPresentationRevision"
-      :has-earlier-active-trace-events="target.context.state.hasEarlierActiveTraceEvents"
+      :history-context="target.context"
       :browse-subject="target.browse"
       :composer-placeholder="remoteView.composerPlaceholder(null)"
       class="min-h-0 flex-1 !overflow-clip"

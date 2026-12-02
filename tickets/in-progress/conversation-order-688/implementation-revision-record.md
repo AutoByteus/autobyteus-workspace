@@ -10,8 +10,19 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 | IR-002 | Solution Designer, [handoff-part-b.md](handoff-part-b.md), Part B Step 1 | N/A (decisions DEC-011, DEC-012, DEC-013 from Step 1's gates) | `Part B step` | SR-012…SR-016, ARCH-REV-003 | Step 1: history frames, the input row step, the recorder from the row, DEC-011/012/013, the writer gate and the order gate |
 | IR-003 | Solution Designer, Part B Step 2 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 2: the frames snapshot, the pure fold and applyLiveAgentFrame, every run opens from its stream; F-4 fixed |
 | IR-004 | Solution Designer, Part B Step 3 (continue to steps 2-4) | N/A | `Part B step` | SR-016, ARCH-REV-003 | Step 3 (3a, 3b, 3c): members on their own streams; root streams number only what their views show; C-8 `lastActivityAt` |
+| IR-005 | Solution Designer, Part B Step 4; DEC-014 and DEC-015 answers | N/A (two design gaps raised and decided: DEC-014, DEC-015) | `Part B step` | SR-017, SR-018, ARCH-REV-003 | Step 4 (4a server, 4b web): the whole-turn window, `agentRunHistoryPage` the one stored read, earlier pages in the one conversation; F-3 fixed; A-1 full equality. Part B complete |
 
 ## Revision Entries
+
+### IR-005 — Part B, Step 4: the whole-turn window, one history read, earlier pages in the one conversation
+
+- Triggering role and round: Solution Designer, "go straight on to Steps 2, 3 and 4"; then its answers to my two stops: DEC-014 (option B: the projection and page queries go now; `agentRunHistoryPage` is the one read) and DEC-015 (a page is read before the view's first shown turn). Two commits: 4a (`5c67c7cab3`, server), 4b (web); not pushed (beta.7 hold).
+- Triggering finding IDs: N/A.
+- Classification: `Part B step` (the last). Prior result: IR-004 (`809acffadb`). Current: the Step 4b commit. Note: the SD's DEC-014 commit `1fb1abd65d` carried my staged deletions, so it does not build alone; 4a completes it.
+- Behavior affected: C-4 (revised by DEC-014, DEC-015), C-5, DEC-006 (as amended), UC-1..UC-3 opened views, F-3 (A-1 H-handover E6, H-mixed E6 now ordinary), A-1 tightened to full equality.
+- Implementation delta and files: the handoff's Part B Step 4 section.
+- Local validation: IMP-18 (4a server), IMP-19 (4b web, harness), IMP-20 (the rendered phone and desktop check).
+- Remaining limitations: the server e2e suites and web probes listed for API/E2E (DEC-014); a peer's run has no earlier pages here; an expired cursor waits for the next snapshot rather than forcing one; the memory cap on very long scrolls is phase 2 (DEC-006).
 
 ### IR-004 — Part B, Step 3: members on their own streams, root views without their conversations, the node's last activity
 

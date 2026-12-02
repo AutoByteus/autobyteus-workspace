@@ -4,7 +4,7 @@ import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contract
 import { handleAgentInputState } from '../agentInputStateHandler';
 import { handleSegmentStart } from '../segmentHandler';
 import { overlayPendingUserMessages } from '../userMessageProjection';
-import { buildConversationFromProjection, type RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
+import { historyFrame, reloadedConversation, type HistoryFrame } from '~/test-support/historyFrames';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { Conversation, UserMessage } from '~/types/conversation';
@@ -15,17 +15,18 @@ import type { Conversation, UserMessage } from '~/types/conversation';
  * the shown window (a mid-turn load, or the live window's eviction), so the stored history keeps it.
  */
 const at = (seconds: number) => new Date(Date.UTC(2026, 11, 1, 9, 0, seconds)).toISOString();
-/** A stored window that starts mid-turn: only the turn's output, from 100 s. */
-const MID_TURN: RunProjectionConversationEntry[] = [
-  { kind: 'message', role: 'assistant', content: 'Batch 5 of 13.', turnId: 'turn-T', ts: Date.UTC(2026, 11, 1, 9, 1, 40) / 1000 },
-  { kind: 'tool_call', role: null, invocationId: 'call-41', toolName: 'read_file', toolArgs: { path: '/notes/41' }, toolStatus: 'success', turnId: 'turn-T', ts: Date.UTC(2026, 11, 1, 9, 1, 41) / 1000 },
+const seconds = (s: number) => Date.UTC(2026, 11, 1, 9, 0, s) / 1000;
+/** A shown window that starts mid-turn: only the running turn's output, from 100 s. */
+const MID_TURN: HistoryFrame[] = [
+  ...historyFrame.segment({ turnId: 'turn-T', id: 's-40', content: 'Batch 5 of 13.', ts: seconds(100) }),
+  ...historyFrame.tool({ turnId: 'turn-T', invocationId: 'call-41', toolName: 'read_file', arguments: { path: '/notes/41' }, ts: seconds(101) }),
 ];
+const INPUT_A = historyFrame.user({ turnId: 'turn-T', messageId: 'A', dedupeKey: 'input:A', content: 'input A', ts: seconds(10) });
 const contextOf = (conversation: Conversation): AgentContext => ({
   state: { runId: 'run-1', currentStatus: AgentStatus.Running, recoverableBlock: null, inputProjection: null, conversation, markEventMonitorPresentationChanged() {} },
   get conversation() { return this.state.conversation; },
 }) as any;
-const loaded = (entries: RunProjectionConversationEntry[]) =>
-  contextOf(buildConversationFromProjection('run-1', entries, { agentDefinitionId: 'agent-1', agentName: 'Agent', llmModelIdentifier: 'm' }));
+const loaded = (frames: HistoryFrame[]) => contextOf(reloadedConversation('run-1', frames));
 type EntryState = AgentInputStateDto['entries'][number]['state'];
 const entry = (id: string, state: EntryState, acceptedAt: string): AgentInputStateDto['entries'][number] => ({
   sequence: 1, message_id: id, dedupe_key: `input:${id}`, turn_id: state === 'queued' ? null : 'turn-T', content: `input ${id}`,
@@ -69,14 +70,14 @@ describe('a running turn\'s input is not placed after its output (autobyteus-681
   });
 
   it('a found input is updated in place, never moved or dropped', () => {
-    context = loaded([{ kind: 'message', role: 'user', content: 'input A', messageId: 'A', dedupeKey: 'input:A', ts: Date.UTC(2026, 11, 1, 9, 0, 10) / 1000 } as any, ...MID_TURN]);
+    context = loaded([INPUT_A, ...MID_TURN]);
     handleAgentInputState(inputState(1, [entry('A', 'forwarded', at(10))]), context);
     expect(kinds(context)).toEqual(['user', 'ai']);
     expect(users(context)[0]).toMatchObject({ messageId: 'A', pendingInput: { state: 'forwarded' } });
   });
 
   it('the live window evicts the input; a repeated input state does not add it again after the output', () => {
-    context = loaded([{ kind: 'message', role: 'user', content: 'input A', messageId: 'A', dedupeKey: 'input:A', ts: Date.UTC(2026, 11, 1, 9, 0, 10) / 1000 } as any, ...MID_TURN]);
+    context = loaded([INPUT_A, ...MID_TURN]);
     handleAgentInputState(inputState(1, [entry('A', 'forwarded', at(10))]), context);
     context.conversation.messages.shift();
     handleAgentInputState(inputState(2, [entry('A', 'forwarded', at(10))]), context);

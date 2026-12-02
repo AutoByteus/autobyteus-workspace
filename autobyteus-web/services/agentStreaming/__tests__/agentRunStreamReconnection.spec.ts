@@ -12,7 +12,6 @@ import {
 } from '~/services/liveStreamLifecycle/__tests__/pageVisibilityTestControl';
 
 const io = vi.hoisted(() => ({
-  projection: vi.fn(),
   queries: [] as string[],
   ws: null as any, // the socket double the mocked WebSocketClient constructor returns
 }));
@@ -21,7 +20,6 @@ vi.mock('~/utils/apolloClient', () => ({
     query: async ({ query }: { query: { definitions: Array<{ name?: { value: string } }> } }) => {
       const operation = query.definitions[0]?.name?.value ?? '';
       io.queries.push(operation);
-      if (operation === 'GetRunProjection') return { data: { getRunProjection: await io.projection() }, errors: [] };
       if (operation === 'GetRunFileChanges') return { data: { getRunFileChanges: [] }, errors: [] };
       throw new Error(`Unexpected query ${operation}`);
     },
@@ -42,16 +40,6 @@ const runId = 'run-1';
 /** The run's stored window as its snapshot's history frames (autobyteus-688 C-1). */
 const storedFrames = (assistantText: string) => storedTurnFrames({ turnId: 'stored-turn-1', userText: 'Run the long build',
   messageId: 'client_msg-1', assistantText });
-const storedProjection = (assistantText: string) => ({
-  runId,
-  conversation: [
-    { kind: 'message', role: 'user', content: 'Run the long build', messageId: 'client_msg-1', dedupeKey: 'client_msg-1', ts: 100 },
-    { kind: 'message', role: 'assistant', content: assistantText, ts: 101 },
-  ],
-  activities: [],
-  lastActivityAt: null,
-  hasEarlierActiveTraceEvents: false,
-});
 
 /**
  * autobyteus-434 and the Agent Connect Rule, with autobyteus-461 SR-087: every connection starts with the run's own
@@ -65,7 +53,8 @@ describe('AgentRunStreamReconnection', () => {
 
   const shown = (): string => JSON.stringify(context.state.conversation.messages);
   const flush = () => vi.advanceTimersByTimeAsync(0);
-  const projectionReads = () => io.queries.filter((name) => name === 'GetRunProjection').length;
+  /** Reads of the run's stored history beside its snapshot: none (its file changes are a separate read). */
+  const storedHistoryReads = () => io.queries.filter((name) => name !== 'GetRunFileChanges').length;
   /** The node's snapshot of the run at `base` (live `sequenceId`; null: a stopped run). */
   const snapshot = (assistantText: string, base = 0, turnFrames: unknown[] = [], sequenceId: string | null = 'live-1') =>
     ws.message('AGENT_STREAM_SNAPSHOT', { frames: [...storedFrames(assistantText), ...turnFrames], earlier: null, input_state: null,
@@ -79,8 +68,6 @@ describe('AgentRunStreamReconnection', () => {
     installPageVisibilityControl();
     setActivePinia(createPinia());
     io.queries.length = 0;
-    io.projection.mockReset();
-    io.projection.mockResolvedValue(storedProjection('stored answer'));
     ws = new FakeSocketClient();
     io.ws = ws;
     context = useAgentContextsStore().upsertProjectionContext({
@@ -110,7 +97,7 @@ describe('AgentRunStreamReconnection', () => {
   it('an owner connect on an idle stream connects, and reads nothing beside the stream', () => {
     stream.reconnection.requestConnect();
     expect(ws.connects).toBe(1);
-    expect(projectionReads()).toBe(0);
+    expect(storedHistoryReads()).toBe(0);
   });
 
   it('the snapshot shows the stored part, replays the unconfirmed turn, and the frames after its base continue it', async () => {
@@ -123,7 +110,7 @@ describe('AgentRunStreamReconnection', () => {
     expect(shown()).toContain('Run the long build');
     expect(shown()).toContain('confirmed answer');
     expect(shown()).toContain('live and on more');
-    expect(projectionReads()).toBe(0);
+    expect(storedHistoryReads()).toBe(0);
   });
 
   it('a frame at or below the base is already shown; a gap reopens the stream for a fresh snapshot', async () => {
@@ -151,7 +138,7 @@ describe('AgentRunStreamReconnection', () => {
 
     await vi.advanceTimersByTimeAsync(1_000);
     expect(ws.connects).toBe(2);
-    expect(projectionReads()).toBe(0);
+    expect(storedHistoryReads()).toBe(0);
     ws.open();
     snapshot('stored answer', 9);
     await flush();
@@ -264,7 +251,6 @@ describe('agentRunStore.connectToAgentStream (P-004 through the store)', () => {
     installPageVisibilityControl();
     setActivePinia(createPinia());
     io.queries.length = 0;
-    io.projection.mockReset();
     ws = new FakeSocketClient();
     io.ws = ws;
   });
@@ -296,7 +282,7 @@ describe('agentRunStore.connectToAgentStream (P-004 through the store)', () => {
     ws.open();
     ws.message('AGENT_STREAM_SNAPSHOT', { frames: storedFrames('the gap\'s answer'), earlier: null, input_state: null, base_sequence: 7, live_sequence_id: 'live-1' });
     await vi.advanceTimersByTimeAsync(0);
-    expect(io.queries.filter((name) => name === 'GetRunProjection')).toHaveLength(0);
+    expect(io.queries.filter((name) => name !== 'GetRunFileChanges')).toHaveLength(0);
     expect(JSON.stringify(context.state.conversation.messages)).toContain('the gap\'s answer');
     store.disconnectAgentStream(runId);
     await vi.advanceTimersByTimeAsync(120_000);

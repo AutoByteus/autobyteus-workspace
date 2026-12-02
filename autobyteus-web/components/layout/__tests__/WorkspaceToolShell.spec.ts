@@ -69,7 +69,7 @@ const setupSelectedB = async () => {
   io.query.mockImplementation(async ({ query, variables }: any) => {
     const op = query.definitions.find((entry: any) => entry.kind === 'OperationDefinition')?.name?.value;
     if (op === 'GetWorkspaceMetadata') throw new Error('initial projection unavailable');
-    if (variables.agentRunId) return { data: { getAgentOrgMemberRunProjection: { ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } };
+    if (variables.agentRunId) return { data: { getAgentOrgMemberFileChanges: [] } };
     return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: orgRunId, root_org: view } } };
   });
   useRunHistoryStore().agentOrgHistory = [{ rootRunId: orgRunId, executionTree: view.execution_tree }] as any;

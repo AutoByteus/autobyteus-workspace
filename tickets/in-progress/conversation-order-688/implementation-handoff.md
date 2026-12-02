@@ -1,8 +1,74 @@
 # Implementation Handoff — autobyteus-688
 
+- **Part B, Step 3** (IR-004): members on their own streams; root views without their conversations; C-8.
 - **Part B, Step 2** (IR-003): the agent stream snapshot as frames; the pure fold and `applyLiveAgentFrame`; every run opens from its own stream.
 - **Part B, Step 1** (IR-002): history frames, the input row step, the recorder from the row, the order gate.
 - **Part A** (IR-001): delivered; its handoff follows unchanged.
+
+## Part B, Step 4 (IR-005): the whole-turn window and earlier history; Part B complete
+
+Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 and DEC-015, C-5, DEC-006 as amended). Two commits on `codex/conversation-order-688`: 4a (`5c67c7cab3`, server) and 4b (web). Nothing pushed or merged (beta.7 hold). This is the Part B handoff: steps 1-4 are below.
+
+### Upstream decisions taken during step 4
+
+- **DEC-014** (SR-017, SD commit `1fb1abd65d`): option B. The projection queries (`getRunProjection`'s view use, `getTeamMemberRunProjection`, `getAgentOrgMemberRunProjection`), the three event-monitor page queries, the peer `agentProjection` and their projector go now. `agentRunHistoryPage` with `before` optional is the one read of stored history (DESIGN.md rule 11). I rewrote the shared e2e helpers and my unit and integration tests; the remaining e2e files are listed below for API/E2E within this ticket.
+  - Note: `1fb1abd65d` (the SD's docs commit) also carried my staged deletions of the projector files, so that commit alone does not build; 4a (`5c67c7cab3`) completes it. Review 4a and 4b as one change on top of `809acffadb`.
+- **DEC-015** (SR-018, SD commit `8f155ac57e`): `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)`. The cursor binds only the subject and the trace generation; `beforeTurnId` is the view's first shown turn, so a page after the view's live trim has no gap. A repeated turnless first row is dropped by its identity on the web.
+
+### What changed
+
+- **4a, server (C-4, C-5).**
+  - `run-history/projection/history-window.ts` (new): `HISTORY_WINDOW_ROWS` (100), `readHistoryByTurns({ replay, subject, generation, page })`. Without a page: the newest whole turns holding at least 100 rows, plus the run-scoped system instructions. With one: the whole turns before `beforeTurnId` holding at least as many. `earlier` is the opaque cursor `{version: 3, subject, generation}`; a cursor of another subject is refused; a changed trace, or a turn it no longer holds, is `HistoryCursorExpiredError` (`HISTORY_PAGE_EXPIRED`).
+  - `RunHistoryProvider.readHistory` (the local-memory provider) replaces the window, projection and page builders; the three view services expose `getHistory` (agent, Team member with its root, Org member with its root).
+  - `AgentRunHistoryPageResolver` (`api/graphql/types/agent-run-history-page.ts`): `before` and `beforeTurnId` together or neither.
+  - The snapshot's `earlier` is the cursor; the peer relay's snapshot sends `earlier: null` (a peer's run has no earlier pages here).
+  - Removed: the three projection queries and their payloads, the three page queries, the page projector and its dedupe, the peer `agentProjection` chain (remote run channel, peer client and gateway, REST route, provider), `received-sender-addresses`.
+  - Tests: `tests/helpers/history-entries.ts` turns frames into the entries the suites assert (`historyEntriesOfFrames`, `storedWindowEntries`, `historyView`); `history-window.test.ts` (5 cases, including no gap after a live trim); the unit and integration tests and the five shared e2e helpers moved to the history read.
+- **4b, web (C-4, C-5, DEC-006, DEC-015).**
+  - `services/agentStreaming/historyWindow.ts` (new): `trimToHistoryWindow` (the newest whole turns holding at least 100 rows; each row counted by its own turn, a segment by the turn its frames named, so a block that holds several turns is trimmed by its rows), `firstShownTurnId`, `putEarlierPageFirst` (drops a row the view already shows, by its identity).
+  - `services/agentStreaming/earlierHistory.ts` (new): `fetchEarlierHistoryPage` (the query with the subject's root), `applyEarlierHistoryPage` (folds the page into a fresh view by the same handlers and puts its rows and Activity first), `returnToLatestHistory`, and `useEarlierHistory` (`idle | loading | error | expired`, `canLoadEarlier`, `loadEarlier`, `retry`, `backToLatest`). An expired cursor is dropped: reads stop until the next snapshot gives a cursor again.
+  - `AgentRunState`: `historyCursor`, `historyBeginningShown` and `earlierPagesLoaded` replace `hasEarlierActiveTraceEvents`. The cursor has no position (DEC-015), so the view keeps it across pages; a page with `earlier: null` sets `historyBeginningShown`, which the arrow clears with the pages. The snapshot application trims to the window, sets the cursor and clears `earlierPagesLoaded` (an in-band snapshot gives the window only). The structural commit trims only while no earlier page is loaded; `agentActivityStore` likewise (`putEarlierActivitiesFirst`, `returnActivitiesToWindow`).
+  - `AgentEventMonitor` takes `historyContext` (the four surfaces pass their context) and uses `useEarlierHistory`; `AgentConversationFeed` drops the browse view: `historyState`, `canLoadEarlier`, `earlierPagesLoaded`, the events `load-earlier` and `back-to-latest`. The arrow shows for unseen rows and, with pages loaded, while away from the latest edge. Rows are keyed by their identity (a person's message by its id, a segment by its stream or tool identity), so a row keeps its component when rows are put before it or trimmed, and the scroll anchor holds the row being read. `useOwnSendFollow` follows a new last row of your own (a page put first is not one).
+  - `UserMessage.turnId` (from `USER_MESSAGE`'s `turn_id`).
+  - Removed: `eventMonitorActiveTraceBrowse.ts`, `eventMonitorActiveTraceBrowsePresentation.ts`, `eventMonitorActiveTracePageService.ts`, `EventMonitorBrowseAssistantRow.vue`, `runProjectionConversation.ts`, `runProjectionActivityHydration.ts`, `utils/collaboration/interAgentDelivery.ts` (the node separates the delivery header: `interAgentMessageRowPayload`), `enforceRecentConversationWindow` and the per-row selection, `replaceProjectionActivitiesIfRevisions`, `retainTerminalNativeActivities`, the runtime projection types, the demo's projection handlers and its unread Activity store; `GetRunProjection`, the member projection queries and the page queries (codegen regenerated).
+  - Demo: its stored rows have their own type (`DemoStoredEntry`); `AgentRunHistoryPage` is listed as unreachable (its snapshots have `earlier: null`); the measured phone inventory drops the three removed operations.
+  - Harness (A-1): every window is cut by the one rule, so A-1 is full equality; E6 scrolls the stopped run up to its beginning through `applyEarlierHistoryPage` and must hold every input, tool call and notice. F-3 is fixed: H-handover E6 and H-mixed E6 are ordinary cases. Input steps carry the text a view shows (an agent's message without its delivery header).
+  - Phone probe: the shared stack's stored reads (`projection`, `leadProjection`, `storedHas`) and MSP-688-1 read the history (`tests/e2e/history-entries.mjs`); MSP-688-1 adds the earlier-page journey.
+  - Docs: `agent_execution_architecture.md` ("Event Monitor Window And Earlier History"), `chat.md`, `agent_teams.md`, `agent_management.md`; server `run_history.md` "History Read", `codex_integration.md`; the summary keys contract comment.
+
+### Decided inside the design (no SD stop)
+
+- The web counts a row by its own turn (a segment's frame turn, else its block's), not by its block: a block can hold several turns when no turn end came between them, and the node counts rows by turn.
+- On `HISTORY_PAGE_EXPIRED` the view drops its cursor (no more reads) until its next snapshot. The design says the view takes a new snapshot; the web does not force a reconnect for it: the next in-band snapshot (reconnect, restart, run start) or reopening gives the cursor again. A view whose run is running keeps getting its live rows meanwhile.
+- With earlier pages loaded, scrolling back to the bottom keeps them; only the arrow, a reopen or an in-band snapshot drops them (DEC-006 as written). The memory cap on very long scrolls stays phase 2.
+
+### Checks Run (Step 4)
+
+| Check ID | Command Or Steps | Commit | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| IMP-18 | 4a: server unit (run-history, agent-memory, remote-collaboration, api, services/agent-streaming, agent-execution, agent-team-execution, agent-org-execution, agent-collaboration); server integration (run-history, agent-memory, skill-update-notices, api, agent-team-execution, agent, application agent communication, remote-collaboration); server typecheck | `5c67c7cab3` | unit 4179 pass; integration 284 pass (38 skipped: live gates); typecheck PASS, baseline 949 → 932 | IMP-18-step4a-server.log |
+| IMP-19 | 4b: `codegen:local`; web typecheck; wide web specs (services, stores, composables, components, demo, graphql, utils, types) and the rerun of every area changed after it; demo specs; `pnpm test:conversation-order --maxWorkers=2` | 4b tree | typecheck PASS (0 production errors, tests at baseline 85 in 35); 760/761 files, then the one rewritten file and every area changed since: 70 files 615 pass; harness 44/44, A-1 full equality, F-3 ordinary | IMP-19-step4b-web.log |
+| IMP-20 | Rendered: `mobile-shell-probe.mjs --cases=MSP-688-1,MSP-688-2` (phone bundle, nuxt dev desktop, scripted runtime) | 4b tree | Pass: phone and desktop scroll up into earlier turns in order, the reading position holds, the arrow returns the window | IMP-20-rendered-check.log, IMP-20-rendered-check/ |
+
+- Not run: the whole server e2e set and the web probes listed below (API/E2E's, DEC-014); the live provider-backed journeys; a peer node's member (no earlier pages by design).
+
+### Frontend Rendered-Result Check (Step 4)
+
+- Surfaces: the phone bundle (a Team member's view) and the desktop window (`nuxt dev`, a standalone run), each through the probe's own nodes with synthesized data.
+- States exercised: the window at open (the run longer than it), loading an earlier page by the wheel at the top, the reading position after the page, the arrow while away with pages loaded, the return to the window. Not exercised in a browser: the retry control after a failed page and the expired state (specs cover them: `earlierHistory.spec.ts`, `AgentConversationFeed.spec.ts`).
+- Observed: the earlier rows go above the row being read, which stays in place; the arrow is the existing centered overlay; back at the window the newest rows show with the summary last. No layout change beyond the removed browse view.
+
+### Routing classification (Part B)
+
+- Task size `Large`, architectural risk `High` (design-spec.md Part B), confirmed by step 4: a GraphQL contract change (three projection queries and three page queries removed, `agentRunHistoryPage` added), the snapshot's cursor, the web's window and paging, and the peer `agentProjection` route removed.
+- Route: `get_handoff_rules` for Large / High (code review), for all of Part B (steps 1-4, commits `f35b649a9a`..4b).
+- Design impact open: none. DEC-014 and DEC-015 were raised and decided during step 4.
+
+### For API/E2E within this ticket (DEC-014)
+
+- Server e2e suites that still use the removed queries: [evidence/IMP-18-e2e-suites-for-api-e2e.txt](evidence/IMP-18-e2e-suites-for-api-e2e.txt) (93 files). The shared helpers they use are moved; six suites were made to compile.
+- Web e2e probes that still use them: [evidence/IMP-19-web-e2e-probes-for-api-e2e.txt](evidence/IMP-19-web-e2e-probes-for-api-e2e.txt) (43 files). The phone probe's shared stack and MSP-688-1 are moved.
+- Not covered by my checks: a live earlier-page journey against a real runtime (the probe uses the scripted runtime), a peer node's member page (the peer relay sends `earlier: null` by design).
 
 ## Part B, Step 3 (IR-004)
 

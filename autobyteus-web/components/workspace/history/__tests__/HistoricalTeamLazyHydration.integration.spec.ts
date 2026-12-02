@@ -99,25 +99,6 @@ const runIdByAddress: Record<string, string> = {
   '/code_reviewer': 'member-run-cr',
 };
 
-const addressByRunId = Object.fromEntries(Object.entries(runIdByAddress).map(([address, runId]) => [runId, address]));
-
-const buildProjectionResponse = (agentRunId: string) => {
-  const memberAddress = addressByRunId[agentRunId] ?? '/unknown';
-  return ({
-  getTeamMemberRunProjection: {
-    agentRunId,
-    summary: `${memberAddress.slice(1)} summary`,
-    lastActivityAt: '2026-01-01T00:05:00.000Z',
-    hasEarlierActiveTraceEvents: false,
-    conversation: [
-      { kind: 'message', role: 'user', content: `hello from ${memberAddress}`, ts: 1700000000 },
-      { kind: 'message', role: 'assistant', content: `reply from ${memberAddress}`, ts: 1700000010 },
-    ],
-    activities: [],
-  },
-  });
-};
-
 const {
   queryMock,
   mutateMock,
@@ -238,13 +219,11 @@ vi.mock('~/utils/apolloClient', () => ({
 vi.mock('~/graphql/queries/runHistoryQueries', () => ({
   ListWorkspaceRunHistory: 'ListWorkspaceRunHistory',
   GetWorkspaceRunHistory: 'GetWorkspaceRunHistory',
-  GetRunProjection: 'GetRunProjection',
   GetRunFileChanges: 'GetRunFileChanges',
   GetTeamMemberFileChanges: 'GetTeamMemberFileChanges',
   GetAgentOrgMemberFileChanges: 'GetAgentOrgMemberFileChanges',
   GetAgentRunResumeConfig: 'GetAgentRunResumeConfig',
   GetTeamRunResumeConfig: 'GetTeamRunResumeConfig',
-  GetTeamMemberRunProjection: 'GetTeamMemberRunProjection',
   GetTeamCommunicationMessages: 'GetTeamCommunicationMessages',
 }));
 
@@ -364,7 +343,6 @@ describe('Historical team lazy hydration integration', () => {
   };
 
   it('opens a historical team through the sidebar and shows the selected member from its own stream (autobyteus-688 C-6)', async () => {
-    const projectionCalls: string[] = [];
     let resumeConfigCalls = 0;
 
     queryMock.mockImplementation(async ({ query, variables }: { query: string; variables?: Record<string, unknown> }) => {
@@ -389,15 +367,6 @@ describe('Historical team lazy hydration integration', () => {
         expect(variables).toEqual({ teamRunId: 'team-1' });
         return {
           data: buildTeamResumeConfigResponse(),
-          errors: [],
-        };
-      }
-
-      if (query === 'GetTeamMemberRunProjection') {
-        const agentRunId = String(variables?.agentRunId);
-        projectionCalls.push(agentRunId);
-        return {
-          data: buildProjectionResponse(agentRunId),
           errors: [],
         };
       }
@@ -435,7 +404,6 @@ describe('Historical team lazy hydration integration', () => {
     expect(hydratedTeam?.view.getFocusedAgentRunId()).toBe('member-run-sd');
     expect(hydratedTeam?.view.getFocusedMemberAddress()).toBe('/solution_designer');
     // No member is read with the Team: the focused one shows from its own stream.
-    expect(projectionCalls).toEqual([]);
     expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_team', runId: 'team-1' }, 'member-run-sd',
       hydratedTeam.view.getAgentContext('member-run-sd'));
     expect(resumeConfigCalls).toBe(1);
@@ -448,7 +416,6 @@ describe('Historical team lazy hydration integration', () => {
 
     const refocusedTeam = teamContextsStore.getTeamContextById('team-1') as any;
     expect(resumeConfigCalls).toBe(1);
-    expect(projectionCalls).toEqual([]);
     expect(refocusedTeam?.view.getFocusedMemberAddress()).toBe('/architect_reviewer');
     expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_team', runId: 'team-1' }, 'member-run-ar',
       refocusedTeam.view.getAgentContext('member-run-ar'));

@@ -30,7 +30,7 @@ import { localizationRuntime } from '~/localization/runtime/localizationRuntime'
 const contextOf = (runId: string, name: string) => reactive({
   submissionPending: false,
   config: { agentDefinitionId: 'def', agentDefinitionName: name, agentAvatarUrl: null, runtimeKind: 'autobyteus' },
-  state: { runId, currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0, hasEarlierActiveTraceEvents: false },
+  state: { runId, currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0 },
 });
 /** A standalone run without a messages view is an application-owned run (no collaboration root, autobyteus-565 AR-005). */
 const targetOf = (kind: string, runId: string, name: string, standaloneMessages = false) => ({ kind, access: 'live', context: contextOf(runId, name), browse: { kind: 'run', runId }, workspaceRootPath: null,

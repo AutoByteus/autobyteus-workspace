@@ -16,9 +16,8 @@ vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({
   applyAgentOrgActivity: vi.fn(), refreshAgentOrgHistoryItem: vi.fn(), ensureWorkspaceByRootPath: vi.fn(), resolveWorkspaceMetadataByRootPath: vi.fn(),
 }) }))
 import { useAgentOrgContextsStore } from '../agentOrgContextsStore'
-const projection = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: { ...variables,
-  conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-} } })
+// A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+const memberFileChanges = () => ({ data: { getAgentOrgMemberFileChanges: [] } })
 const inspection = (active = false) => {
   const base = taskBearingView()
   const view = { ...base, is_active: active, agent_statuses: active ? base.agent_statuses : [] }
@@ -28,7 +27,7 @@ beforeEach(() => { setActivePinia(createPinia()); mocks.instances.length = 0; mo
 afterEach(() => useAgentOrgContextsStore().releaseContext('org-run'))
 describe('same-owner read-only Org inspection', () => {
   it('publishes strict retained contexts and exact selection; the stopped Org\'s open view gets its stream (autobyteus-461 SR-045)', async () => {
-    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection())
+    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection())
     const store = useAgentOrgContextsStore()
     store.select('org-run', { kind: 'agent_execution', agentRunId: 'agent-lead-configured' })
     await store.openForInspection('org-run')
@@ -59,7 +58,7 @@ describe('same-owner read-only Org inspection', () => {
     const gate = new Promise<void>((resolve) => { release = resolve })
     mocks.query.mockImplementation(async ({ variables }) => {
       if (!variables.agentRunId) { await gate; return inspection() }
-      return projection(variables)
+      return memberFileChanges()
     })
     const store = useAgentOrgContextsStore()
     const first = store.openForInspection('org-run')
@@ -70,7 +69,7 @@ describe('same-owner read-only Org inspection', () => {
     expect(mocks.query.mock.calls.filter(([{ variables }]) => !variables.agentRunId)).toHaveLength(1)
   })
   it('hands active inspection back to the one strict stream owner instead of publishing disk data', async () => {
-    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(true))
+    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection(true))
     const store = useAgentOrgContextsStore(); await store.openForInspection('org-run')
     expect(mocks.instances).toHaveLength(1)
     expect(mocks.instances[0].connect).toHaveBeenCalledOnce()

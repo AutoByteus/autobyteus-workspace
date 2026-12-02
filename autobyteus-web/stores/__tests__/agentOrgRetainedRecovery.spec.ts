@@ -55,9 +55,8 @@ const connectStored = async (socket = Socket.instances.at(-1)!) => {
   socket.emit({ type: 'ROOT_LIFECYCLE', payload: { root_subject_kind: 'agent_org', root_run_id: 'org-run', is_active: false } })
   await tick()
 }
-const projection = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: {
-  ...variables, conversation: [{ kind: 'message', role: 'assistant', content: 'Retained conversation', ts: 1700000001 }], activities: [], hasEarlierActiveTraceEvents: false,
-} } })
+// A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+const memberFileChanges = () => ({ data: { getAgentOrgMemberFileChanges: [] } })
 const tick = () => vi.advanceTimersByTimeAsync(0)
 /** The reconnect scheduler's first wait after a loss (autobyteus-434). */
 const firstRetry = () => vi.advanceTimersByTimeAsync(1_000)
@@ -81,7 +80,7 @@ beforeEach(() => {
   mocks.query.mockImplementation(async ({ query, variables }) => query === GetAgentOrgRunInspection
     ? inspection(true) : query === GetAgentOrgExecutionCheckpoint
       ? { data: { getAgentOrgExecutionCheckpoint: { orgRunId: 'org-run', changeSequence: 8, hasOpenExecutionWork: true } } }
-      : projection(variables))
+      : memberFileChanges())
 })
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; store.releaseContext('org-run'); vi.useRealTimers(); vi.unstubAllGlobals() })
 
@@ -99,7 +98,7 @@ describe('retained Org disconnected recovery through real service/store/hydratio
       expect(wrapper.text()).toContain('Idle')
     }
     mocks.query.mockClear()
-    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(false))
+    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection(false))
     socket.close(); await firstRetry()
     // A stopped Org's view reconnects to its stored-mode stream (SR-045): no checkpoint, a new base.
     expect(Socket.instances).toHaveLength(2)
@@ -129,7 +128,7 @@ it.each(['network', 'missing', 'malformed', 'foreign', 'graphql'])('RET-03: %s s
   const retained = store.contextFor('org-run')!
   mocks.query.mockImplementation(async ({ variables }) => {
     if (failure === 'network') throw new Error('unreachable')
-    if (variables.agentRunId) return projection(variables)
+    if (variables.agentRunId) return memberFileChanges()
     if (failure === 'missing') return { data: {} }
     if (failure === 'malformed') return { data: { getAgentOrgRunInspection: {} } }
     const result = inspection(false)
@@ -156,7 +155,7 @@ it('RET-04: history during a loss streak starts no second recovery; the schedule
   store.reconcileRetainedHistory(['org-run', 'org-run'])
   await tick(); expect(mocks.query).toHaveBeenCalledTimes(requests)
   const gate = deferred<any>()
-  mocks.query.mockImplementation(({ variables }) => variables.agentRunId ? projection(variables) : gate.promise)
+  mocks.query.mockImplementation(({ variables }) => variables.agentRunId ? memberFileChanges() : gate.promise)
   await vi.advanceTimersByTimeAsync(11000) // the 30 s wait after the fifth failure: no give-up
   expect(mocks.query).toHaveBeenCalledTimes(requests + 1)
   store.reconcileRetainedHistory(['org-run']); await tick()
@@ -174,7 +173,7 @@ it.each(['inspection'])('RET-05: pending %s cannot publish during stop, even bef
   const retained = store.contextFor('org-run')!
   const gate = deferred<any>()
   mocks.query.mockImplementation(({ variables }) => boundary === 'inspection' && !variables.agentRunId
-    ? gate.promise : variables.agentRunId ? projection(variables) : inspection(false))
+    ? gate.promise : variables.agentRunId ? memberFileChanges() : inspection(false))
   socket.close(); await firstRetry()
   const terminate = deferred<void>(); mocks.terminate.mockReturnValue(terminate.promise)
   const stopping = store.stopAndInspect('org-run')
@@ -183,7 +182,7 @@ it.each(['inspection'])('RET-05: pending %s cannot publish during stop, even bef
   expect(store.contextFor('org-run')).toBe(retained)
   expect(retained.phase).toBe('reopen_required')
   expect(store.operations['org-run']).toBe('stop')
-  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(false))
+  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection(false))
   terminate.resolve(); await stopping
   expect(store.contextFor('org-run')!.phase).toBe('historical')
 })
@@ -195,7 +194,7 @@ it.each(['release', 'manual'])('RET-05: late inspection cannot overwrite %s owne
   socket.close(); await firstRetry()
   if (action === 'release') store.releaseContext('org-run')
   else {
-    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(false))
+    mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection(false))
     store.select('org-run', '/director')
     await store.openForInspection('org-run')
   }
@@ -228,7 +227,7 @@ it('RET-02: active-to-inactive checkpoint rejection retries via new inspection, 
   mocks.query.mockImplementation(async ({ query, variables }) => {
     if (query === GetAgentOrgRunInspection) return inspection(++reads === 1)
     if (query === GetAgentOrgExecutionCheckpoint) throw new Error('arbitrary checkpoint failure')
-    return projection(variables)
+    return memberFileChanges()
   })
   first.close(); await tick()
   expect(store.contextFor('org-run')!.phase).toBe('reopen_required')
@@ -252,7 +251,7 @@ it('RET-05: pending attachment submission remains excluded through the Org\'s st
   expect(mocks.finalize).toHaveBeenCalledTimes(1)
   retained.requirement = 'newer draft'
   retained.contextFilePaths = [{ locator: '/newer.txt' } as any]
-  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(false))
+  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection(false))
   socket.close(); await firstRetry()
   await connectStored()
   expect(store.contextFor('org-run')!.phase).toBe('historical')
@@ -291,7 +290,7 @@ it.each(['full', 'focused'])('RET-04: after a %s history load the retained servi
   mocks.query.mockImplementation(async ({ query, variables }) => {
     if (query === ListCollaborationRootHistory) return { data: historyData(true) } // stale active row is only a trigger.
     if (query === GetAgentOrgRunInspection) return inspection(false)
-    if (variables?.agentRunId) return projection(variables)
+    if (variables?.agentRunId) return memberFileChanges()
     throw new Error('independent workspace failure')
   })
   if (kind === 'full') await fetchRunHistoryTree(history)
@@ -312,7 +311,7 @@ it('RET-01/05: a stopped Org keeps its service; its stored-mode snapshot makes i
   const connect = vi.spyOn(AgentOrgStreamingService.prototype, 'connect')
   const socket = await open()
   const service = connect.mock.contexts[0] as AgentOrgStreamingService
-  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? projection(variables) : inspection(false))
+  mocks.query.mockImplementation(async ({ variables }) => variables.agentRunId ? memberFileChanges() : inspection(false))
   socket.close()
   const waiting = service.whenReady().then(() => 'ready', () => 'released')
   await firstRetry()

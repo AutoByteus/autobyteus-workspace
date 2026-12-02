@@ -251,17 +251,6 @@ export type AgentOrgMemberInput = {
   refType: AgentOrgMemberType;
 };
 
-export type AgentOrgMemberRunProjectionPayload = {
-  __typename?: 'AgentOrgMemberRunProjectionPayload';
-  activities: Array<Scalars['JSON']['output']>;
-  agentRunId: Scalars['String']['output'];
-  conversation: Array<Scalars['JSON']['output']>;
-  hasEarlierActiveTraceEvents: Scalars['Boolean']['output'];
-  lastActivityAt?: Maybe<Scalars['String']['output']>;
-  memberAddress: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
-};
-
 export enum AgentOrgMemberScope {
   AgentOrgOwned = 'AGENT_ORG_OWNED',
   ApplicationOwned = 'APPLICATION_OWNED',
@@ -468,6 +457,17 @@ export enum AgentPackageUpdateStatus {
   UpdateFailed = 'UPDATE_FAILED',
   UpToDate = 'UP_TO_DATE'
 }
+
+export type AgentRunHistoryPage = {
+  __typename?: 'AgentRunHistoryPage';
+  earlier?: Maybe<Scalars['String']['output']>;
+  frames: Array<Scalars['JSON']['output']>;
+};
+
+export type AgentRunHistoryRoot = {
+  kind: Scalars['String']['input'];
+  runId: Scalars['String']['input'];
+};
 
 export type AgentRuntime = {
   __typename?: 'AgentRuntime';
@@ -1227,120 +1227,6 @@ export enum EmbeddingPreparingPhase {
   Downloading = 'DOWNLOADING',
   Loading = 'LOADING'
 }
-
-export type EventMonitorActiveTraceAttachment = {
-  __typename?: 'EventMonitorActiveTraceAttachment';
-  attachmentId: Scalars['ID']['output'];
-  fileName?: Maybe<Scalars['String']['output']>;
-  fileType: Scalars['String']['output'];
-  locator: Scalars['String']['output'];
-};
-
-export type EventMonitorActiveTracePage = {
-  __typename?: 'EventMonitorActiveTracePage';
-  activeGeneration: Scalars['String']['output'];
-  beforeCursor?: Maybe<Scalars['String']['output']>;
-  cursorStatus: Scalars['String']['output'];
-  events: Array<EventMonitorActiveTracePageEvent>;
-  hasEarlier: Scalars['Boolean']['output'];
-  loadedEarlierCount: Scalars['Int']['output'];
-};
-
-export type EventMonitorActiveTracePageEvent = {
-  __typename?: 'EventMonitorActiveTracePageEvent';
-  eventId: Scalars['ID']['output'];
-  occurredAtMs?: Maybe<Scalars['Float']['output']>;
-  turnGroupId: Scalars['ID']['output'];
-  visuals: Array<EventMonitorActiveTracePageVisual>;
-};
-
-export type EventMonitorActiveTracePageVisual = EventMonitorAssistantTextVisual | EventMonitorCompactionVisual | EventMonitorInterAgentVisual | EventMonitorMediaVisual | EventMonitorThinkingVisual | EventMonitorToolCardVisual | EventMonitorUserVisual;
-
-export type EventMonitorApprovalTarget = {
-  __typename?: 'EventMonitorApprovalTarget';
-  agentRunId: Scalars['ID']['output'];
-};
-
-export type EventMonitorAssistantTextVisual = {
-  __typename?: 'EventMonitorAssistantTextVisual';
-  content: Scalars['String']['output'];
-  eventId: Scalars['ID']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  visualId: Scalars['ID']['output'];
-};
-
-export type EventMonitorCompactionVisual = {
-  __typename?: 'EventMonitorCompactionVisual';
-  activityId: Scalars['String']['output'];
-  eventId: Scalars['ID']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  message: Scalars['String']['output'];
-  phase: Scalars['String']['output'];
-  provider?: Maybe<Scalars['String']['output']>;
-  rawTraceCount?: Maybe<Scalars['Int']['output']>;
-  semanticFactCount?: Maybe<Scalars['Int']['output']>;
-  turnId?: Maybe<Scalars['String']['output']>;
-  visualId: Scalars['ID']['output'];
-};
-
-export type EventMonitorInterAgentVisual = {
-  __typename?: 'EventMonitorInterAgentVisual';
-  attachments: Array<EventMonitorActiveTraceAttachment>;
-  eventId: Scalars['ID']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  senderAddress?: Maybe<Scalars['String']['output']>;
-  senderAgentRunId: Scalars['ID']['output'];
-  text: Scalars['String']['output'];
-  visualId: Scalars['ID']['output'];
-};
-
-export type EventMonitorMediaVisual = {
-  __typename?: 'EventMonitorMediaVisual';
-  eventId: Scalars['ID']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  mediaType: Scalars['String']['output'];
-  urls: Array<Scalars['String']['output']>;
-  visualId: Scalars['ID']['output'];
-};
-
-export type EventMonitorThinkingVisual = {
-  __typename?: 'EventMonitorThinkingVisual';
-  content: Scalars['String']['output'];
-  eventId: Scalars['ID']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  visualId: Scalars['ID']['output'];
-};
-
-export type EventMonitorToolCardVisual = {
-  __typename?: 'EventMonitorToolCardVisual';
-  approvalTarget?: Maybe<EventMonitorApprovalTarget>;
-  cardKind: Scalars['String']['output'];
-  errorMessage?: Maybe<Scalars['String']['output']>;
-  eventId: Scalars['ID']['output'];
-  invocationId: Scalars['String']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  statusKey: Scalars['String']['output'];
-  summaryArgs: Scalars['JSON']['output'];
-  toolName: Scalars['String']['output'];
-  visualId: Scalars['ID']['output'];
-};
-
-export type EventMonitorUserVisual = {
-  __typename?: 'EventMonitorUserVisual';
-  attachments: Array<EventMonitorActiveTraceAttachment>;
-  eventId: Scalars['ID']['output'];
-  kind: Scalars['String']['output'];
-  kindOrdinal: Scalars['Int']['output'];
-  peerOwnerNode?: Maybe<Scalars['String']['output']>;
-  text: Scalars['String']['output'];
-  visualId: Scalars['ID']['output'];
-};
 
 export type ExtensionItemGql = {
   __typename?: 'ExtensionItemGql';
@@ -2968,6 +2854,7 @@ export type Query = {
   agentOrgRunModelOptions: Array<AgentOrgRunModelOptionObject>;
   agentPackages: Array<AgentPackage>;
   agentRunCollaboration?: Maybe<Scalars['JSON']['output']>;
+  agentRunHistoryPage: AgentRunHistoryPage;
   agentRunModelOptions: RunModelOptionsObject;
   agentRuntimeSignInBrowserAvailable: Scalars['Boolean']['output'];
   agentRuntimes: Array<AgentRuntime>;
@@ -2997,10 +2884,8 @@ export type Query = {
   fileContent: Scalars['String']['output'];
   folderChildren: Scalars['String']['output'];
   getAgentOrgExecutionCheckpoint: AgentOrgExecutionCheckpointPayload;
-  getAgentOrgMemberEventMonitorActiveTracePage: EventMonitorActiveTracePage;
   getAgentOrgMemberFileChanges: Array<RunFileChangeEntryObject>;
   getAgentOrgMemberRunMemoryView: AgentMemoryView;
-  getAgentOrgMemberRunProjection: AgentOrgMemberRunProjectionPayload;
   getAgentOrgMemberTokenUsageSummary: TokenUsageRunSummaryGraphql;
   getAgentOrgRootHistory?: Maybe<AgentOrgRootHistoryObject>;
   getAgentOrgRunConfig: AgentOrgRunConfigObject;
@@ -3013,17 +2898,13 @@ export type Query = {
   getGeminiSetupConfig: GeminiSetupStateObject;
   getMemoryHubConnectionInfo: MemoryHubConnectionInfoGql;
   getMemorySyncStatus: MemorySyncStatusGql;
-  getRunEventMonitorActiveTracePage: EventMonitorActiveTracePage;
   getRunFileChanges: Array<RunFileChangeEntryObject>;
-  getRunProjection: RunProjectionPayload;
   getSearchConfig: SearchConfig;
   getSecretVaultStatus: SecretVaultStatus;
   getServerSettings: Array<ServerSetting>;
   getStandaloneRunTokenUsageSummary: TokenUsageRunSummaryGraphql;
-  getTeamMemberEventMonitorActiveTracePage: EventMonitorActiveTracePage;
   getTeamMemberFileChanges: Array<RunFileChangeEntryObject>;
   getTeamMemberRunMemoryView: AgentMemoryView;
-  getTeamMemberRunProjection: TeamMemberRunProjectionPayload;
   getTeamMemberTokenUsageSummary: TokenUsageRunSummaryGraphql;
   getTeamRunExecutionCheckpoint: TeamRunExecutionCheckpointPayload;
   getTeamRunResumeConfig: TeamRunResumeConfigPayload;
@@ -3131,6 +3012,14 @@ export type QueryAgentRunCollaborationArgs = {
 };
 
 
+export type QueryAgentRunHistoryPageArgs = {
+  agentRunId: Scalars['String']['input'];
+  before?: InputMaybe<Scalars['String']['input']>;
+  beforeTurnId?: InputMaybe<Scalars['String']['input']>;
+  root?: InputMaybe<AgentRunHistoryRoot>;
+};
+
+
 export type QueryAgentRunModelOptionsArgs = {
   agentRunId: Scalars['String']['input'];
 };
@@ -3208,14 +3097,6 @@ export type QueryGetAgentOrgExecutionCheckpointArgs = {
 };
 
 
-export type QueryGetAgentOrgMemberEventMonitorActiveTracePageArgs = {
-  agentRunId: Scalars['String']['input'];
-  beforeCursor?: InputMaybe<Scalars['String']['input']>;
-  memberAddress: Scalars['String']['input'];
-  orgRunId: Scalars['String']['input'];
-};
-
-
 export type QueryGetAgentOrgMemberFileChangesArgs = {
   agentRunId: Scalars['String']['input'];
   memberAddress: Scalars['String']['input'];
@@ -3233,13 +3114,6 @@ export type QueryGetAgentOrgMemberRunMemoryViewArgs = {
   rawTraceLimit?: InputMaybe<Scalars['Int']['input']>;
   source?: InputMaybe<MemoryExplorerSourceInput>;
   workJournal?: InputMaybe<WorkJournalWindowInput>;
-};
-
-
-export type QueryGetAgentOrgMemberRunProjectionArgs = {
-  agentRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
-  orgRunId: Scalars['String']['input'];
 };
 
 
@@ -3287,31 +3161,13 @@ export type QueryGetAgentRunTokenUsageSummaryArgs = {
 };
 
 
-export type QueryGetRunEventMonitorActiveTracePageArgs = {
-  beforeCursor?: InputMaybe<Scalars['String']['input']>;
-  runId: Scalars['String']['input'];
-};
-
-
 export type QueryGetRunFileChangesArgs = {
-  runId: Scalars['String']['input'];
-};
-
-
-export type QueryGetRunProjectionArgs = {
   runId: Scalars['String']['input'];
 };
 
 
 export type QueryGetStandaloneRunTokenUsageSummaryArgs = {
   runId: Scalars['String']['input'];
-};
-
-
-export type QueryGetTeamMemberEventMonitorActiveTracePageArgs = {
-  agentRunId: Scalars['String']['input'];
-  beforeCursor?: InputMaybe<Scalars['String']['input']>;
-  teamRunId: Scalars['String']['input'];
 };
 
 
@@ -3331,12 +3187,6 @@ export type QueryGetTeamMemberRunMemoryViewArgs = {
   source?: InputMaybe<MemoryExplorerSourceInput>;
   teamRunId: Scalars['String']['input'];
   workJournal?: InputMaybe<WorkJournalWindowInput>;
-};
-
-
-export type QueryGetTeamMemberRunProjectionArgs = {
-  agentRunId: Scalars['String']['input'];
-  teamRunId: Scalars['String']['input'];
 };
 
 
@@ -3745,16 +3595,6 @@ export type RunModelSelectionObject = {
   runtimeKind: Scalars['String']['output'];
 };
 
-export type RunProjectionPayload = {
-  __typename?: 'RunProjectionPayload';
-  activities: Array<Scalars['JSON']['output']>;
-  conversation: Array<Scalars['JSON']['output']>;
-  hasEarlierActiveTraceEvents: Scalars['Boolean']['output'];
-  lastActivityAt?: Maybe<Scalars['String']['output']>;
-  runId: Scalars['String']['output'];
-  summary?: Maybe<Scalars['String']['output']>;
-};
-
 export type RunResumeConfigPayload = {
   __typename?: 'RunResumeConfigPayload';
   displayName?: Maybe<Scalars['String']['output']>;
@@ -3993,16 +3833,6 @@ export type TeamMemberInput = {
   memberName: Scalars['String']['input'];
   ref: Scalars['String']['input'];
   refScope: AgentMemberRefScope;
-};
-
-export type TeamMemberRunProjectionPayload = {
-  __typename?: 'TeamMemberRunProjectionPayload';
-  activities: Array<Scalars['JSON']['output']>;
-  agentRunId: Scalars['String']['output'];
-  conversation: Array<Scalars['JSON']['output']>;
-  hasEarlierActiveTraceEvents: Scalars['Boolean']['output'];
-  lastActivityAt?: Maybe<Scalars['String']['output']>;
-  summary?: Maybe<Scalars['String']['output']>;
 };
 
 export type TeamRunExecutionCheckpointPayload = {
@@ -6055,13 +5885,6 @@ export type GetWorkspaceRunHistoryQueryVariables = Exact<{
 
 export type GetWorkspaceRunHistoryQuery = { __typename?: 'Query', workspaceRunHistory: { __typename?: 'WorkspaceRunHistoryGroupObject', workspaceRootPath: string, workspaceName: string, agentDefinitions: Array<{ __typename?: 'RunHistoryAgentGroupObject', agentDefinitionId: string, agentName: string, runs: Array<{ __typename?: 'RunHistoryItemObject', runId: string, displayName?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, status: string, isActive: boolean, shouldConnectStream: boolean, statusSource: string, hasCollaboration: boolean }> }>, teamDefinitions: Array<{ __typename?: 'WorkspaceHistoryTeamDefinitionObject', teamDefinitionId: string, teamDefinitionName: string, runs: Array<{ __typename?: 'WorkspaceHistoryTeamRunItemObject', teamRunId: string, displayName?: string | null, teamDefinitionId: string, teamDefinitionName: string, coordinatorAddress: string, workspaceRootPath?: string | null, summary: string, createdAt: string, lastActivityAt: string, archivedAt?: string | null, terminatedAt?: string | null, isActive: boolean, rootTeam: any, members: Array<{ __typename?: 'WorkspaceHistoryTeamRunMemberObject', memberAddress: string, displayName: string, agentRunId: string, status: string, runtimeKind: string, workspaceRootPath?: string | null }> }> }> } };
 
-export type GetRunProjectionQueryVariables = Exact<{
-  runId: Scalars['String']['input'];
-}>;
-
-
-export type GetRunProjectionQuery = { __typename?: 'Query', getRunProjection: { __typename?: 'RunProjectionPayload', runId: string, summary?: string | null, lastActivityAt?: string | null, conversation: Array<any>, activities: Array<any>, hasEarlierActiveTraceEvents: boolean } };
-
 export type GetRunFileChangesQueryVariables = Exact<{
   runId: Scalars['String']['input'];
 }>;
@@ -6086,35 +5909,6 @@ export type GetAgentOrgMemberFileChangesQueryVariables = Exact<{
 
 export type GetAgentOrgMemberFileChangesQuery = { __typename?: 'Query', getAgentOrgMemberFileChanges: Array<{ __typename?: 'RunFileChangeEntryObject', id: string, runId: string, path: string, type: string, status: string, sourceTool: string, sourceInvocationId?: string | null, content?: string | null, createdAt: string, updatedAt: string }> };
 
-export type EventMonitorActiveTracePageFieldsFragment = { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> };
-
-export type GetRunEventMonitorActiveTracePageQueryVariables = Exact<{
-  runId: Scalars['String']['input'];
-  beforeCursor?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-export type GetRunEventMonitorActiveTracePageQuery = { __typename?: 'Query', getRunEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
-
-export type GetTeamMemberEventMonitorActiveTracePageQueryVariables = Exact<{
-  teamRunId: Scalars['String']['input'];
-  agentRunId: Scalars['String']['input'];
-  beforeCursor?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-export type GetTeamMemberEventMonitorActiveTracePageQuery = { __typename?: 'Query', getTeamMemberEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
-
-export type GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables = Exact<{
-  orgRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
-  agentRunId: Scalars['String']['input'];
-  beforeCursor?: InputMaybe<Scalars['String']['input']>;
-}>;
-
-
-export type GetAgentOrgMemberEventMonitorActiveTracePageQuery = { __typename?: 'Query', getAgentOrgMemberEventMonitorActiveTracePage: { __typename?: 'EventMonitorActiveTracePage', beforeCursor?: string | null, hasEarlier: boolean, loadedEarlierCount: number, activeGeneration: string, cursorStatus: string, events: Array<{ __typename?: 'EventMonitorActiveTracePageEvent', eventId: string, turnGroupId: string, occurredAtMs?: number | null, visuals: Array<{ __typename?: 'EventMonitorAssistantTextVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorCompactionVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, activityId: string, phase: string, message: string, turnId?: string | null, rawTraceCount?: number | null, semanticFactCount?: number | null, provider?: string | null } | { __typename?: 'EventMonitorInterAgentVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, senderAgentRunId: string, senderAddress?: string | null, text: string, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> } | { __typename?: 'EventMonitorMediaVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, mediaType: string, urls: Array<string> } | { __typename?: 'EventMonitorThinkingVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, content: string } | { __typename?: 'EventMonitorToolCardVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, invocationId: string, cardKind: string, toolName: string, statusKey: string, errorMessage?: string | null, summaryArgs: any, approvalTarget?: { __typename?: 'EventMonitorApprovalTarget', agentRunId: string } | null } | { __typename?: 'EventMonitorUserVisual', kind: string, visualId: string, eventId: string, kindOrdinal: number, text: string, peerOwnerNode?: string | null, attachments: Array<{ __typename?: 'EventMonitorActiveTraceAttachment', attachmentId: string, fileType: string, fileName?: string | null, locator: string }> }> }> } };
-
 export type GetTeamRunResumeConfigQueryVariables = Exact<{
   teamRunId: Scalars['String']['input'];
 }>;
@@ -6128,23 +5922,6 @@ export type GetTeamRunExecutionCheckpointQueryVariables = Exact<{
 
 
 export type GetTeamRunExecutionCheckpointQuery = { __typename?: 'Query', getTeamRunExecutionCheckpoint: { __typename?: 'TeamRunExecutionCheckpointPayload', rootTeamRunId: string, changeSequence: number, hasOpenExecutionWork: boolean } };
-
-export type GetTeamMemberRunProjectionQueryVariables = Exact<{
-  teamRunId: Scalars['String']['input'];
-  agentRunId: Scalars['String']['input'];
-}>;
-
-
-export type GetTeamMemberRunProjectionQuery = { __typename?: 'Query', getTeamMemberRunProjection: { __typename?: 'TeamMemberRunProjectionPayload', agentRunId: string, summary?: string | null, lastActivityAt?: string | null, conversation: Array<any>, activities: Array<any>, hasEarlierActiveTraceEvents: boolean } };
-
-export type GetAgentOrgMemberRunProjectionQueryVariables = Exact<{
-  orgRunId: Scalars['String']['input'];
-  memberAddress: Scalars['String']['input'];
-  agentRunId: Scalars['String']['input'];
-}>;
-
-
-export type GetAgentOrgMemberRunProjectionQuery = { __typename?: 'Query', getAgentOrgMemberRunProjection: { __typename?: 'AgentOrgMemberRunProjectionPayload', agentRunId: string, memberAddress: string, summary?: string | null, lastActivityAt?: string | null, conversation: Array<any>, activities: Array<any>, hasEarlierActiveTraceEvents: boolean } };
 
 export type GetAgentOrgExecutionCheckpointQueryVariables = Exact<{
   orgRunId: Scalars['String']['input'];
@@ -6166,6 +5943,16 @@ export type GetAgentOrgRunInspectionQueryVariables = Exact<{
 
 
 export type GetAgentOrgRunInspectionQuery = { __typename?: 'Query', getAgentOrgRunInspection: any };
+
+export type AgentRunHistoryPageQueryVariables = Exact<{
+  agentRunId: Scalars['String']['input'];
+  root?: InputMaybe<AgentRunHistoryRoot>;
+  before?: InputMaybe<Scalars['String']['input']>;
+  beforeTurnId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type AgentRunHistoryPageQuery = { __typename?: 'Query', agentRunHistoryPage: { __typename?: 'AgentRunHistoryPage', frames: Array<any>, earlier?: string | null } };
 
 export type RunModelOptionsFieldsFragment = { __typename?: 'RunModelOptionsObject', currentModelIdentifier: string, modelListReadable: boolean, unavailableReason?: string | null, currentModel?: { __typename?: 'RunModelOptionObject', llmModelIdentifier: string, providerName: string, displayName: string, canonicalName: string, description?: string | null, configSchema?: any | null, recommended: boolean } | null, replacements: Array<{ __typename?: 'RunModelOptionObject', llmModelIdentifier: string, providerName: string, displayName: string, canonicalName: string, description?: string | null, configSchema?: any | null, recommended: boolean }> };
 
@@ -7078,101 +6865,6 @@ export const PeerNodeFieldsFragmentDoc = gql`
   addedAt
   paired
   role
-}
-    `;
-export const EventMonitorActiveTracePageFieldsFragmentDoc = gql`
-    fragment EventMonitorActiveTracePageFields on EventMonitorActiveTracePage {
-  beforeCursor
-  hasEarlier
-  loadedEarlierCount
-  activeGeneration
-  cursorStatus
-  events {
-    eventId
-    turnGroupId
-    occurredAtMs
-    visuals {
-      ... on EventMonitorUserVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        text
-        peerOwnerNode
-        attachments {
-          attachmentId
-          fileType
-          fileName
-          locator
-        }
-      }
-      ... on EventMonitorInterAgentVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        senderAgentRunId
-        senderAddress
-        text
-        attachments {
-          attachmentId
-          fileType
-          fileName
-          locator
-        }
-      }
-      ... on EventMonitorAssistantTextVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        content
-      }
-      ... on EventMonitorThinkingVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        content
-      }
-      ... on EventMonitorToolCardVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        invocationId
-        cardKind
-        toolName
-        statusKey
-        errorMessage
-        summaryArgs
-        approvalTarget {
-          agentRunId
-        }
-      }
-      ... on EventMonitorMediaVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        mediaType
-        urls
-      }
-      ... on EventMonitorCompactionVisual {
-        kind
-        visualId
-        eventId
-        kindOrdinal
-        activityId
-        phase
-        message
-        turnId
-        rawTraceCount
-        semanticFactCount
-        provider
-      }
-    }
-  }
 }
     `;
 export const RunModelOptionsFieldsFragmentDoc = gql`
@@ -14130,41 +13822,6 @@ export function useGetWorkspaceRunHistoryLazyQuery(variables?: GetWorkspaceRunHi
   return VueApolloComposable.useLazyQuery<GetWorkspaceRunHistoryQuery, GetWorkspaceRunHistoryQueryVariables>(GetWorkspaceRunHistoryDocument, variables, options);
 }
 export type GetWorkspaceRunHistoryQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetWorkspaceRunHistoryQuery, GetWorkspaceRunHistoryQueryVariables>;
-export const GetRunProjectionDocument = gql`
-    query GetRunProjection($runId: String!) {
-  getRunProjection(runId: $runId) {
-    runId
-    summary
-    lastActivityAt
-    conversation
-    activities
-    hasEarlierActiveTraceEvents
-  }
-}
-    `;
-
-/**
- * __useGetRunProjectionQuery__
- *
- * To run a query within a Vue component, call `useGetRunProjectionQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetRunProjectionQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetRunProjectionQuery({
- *   runId: // value for 'runId'
- * });
- */
-export function useGetRunProjectionQuery(variables: GetRunProjectionQueryVariables | VueCompositionApi.Ref<GetRunProjectionQueryVariables> | ReactiveFunction<GetRunProjectionQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetRunProjectionQuery, GetRunProjectionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetRunProjectionQuery, GetRunProjectionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetRunProjectionQuery, GetRunProjectionQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetRunProjectionQuery, GetRunProjectionQueryVariables>(GetRunProjectionDocument, variables, options);
-}
-export function useGetRunProjectionLazyQuery(variables?: GetRunProjectionQueryVariables | VueCompositionApi.Ref<GetRunProjectionQueryVariables> | ReactiveFunction<GetRunProjectionQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetRunProjectionQuery, GetRunProjectionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetRunProjectionQuery, GetRunProjectionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetRunProjectionQuery, GetRunProjectionQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetRunProjectionQuery, GetRunProjectionQueryVariables>(GetRunProjectionDocument, variables, options);
-}
-export type GetRunProjectionQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetRunProjectionQuery, GetRunProjectionQueryVariables>;
 export const GetRunFileChangesDocument = gql`
     query GetRunFileChanges($runId: String!) {
   getRunFileChanges(runId: $runId) {
@@ -14289,111 +13946,6 @@ export function useGetAgentOrgMemberFileChangesLazyQuery(variables?: GetAgentOrg
   return VueApolloComposable.useLazyQuery<GetAgentOrgMemberFileChangesQuery, GetAgentOrgMemberFileChangesQueryVariables>(GetAgentOrgMemberFileChangesDocument, variables, options);
 }
 export type GetAgentOrgMemberFileChangesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentOrgMemberFileChangesQuery, GetAgentOrgMemberFileChangesQueryVariables>;
-export const GetRunEventMonitorActiveTracePageDocument = gql`
-    query GetRunEventMonitorActiveTracePage($runId: String!, $beforeCursor: String) {
-  getRunEventMonitorActiveTracePage(runId: $runId, beforeCursor: $beforeCursor) {
-    ...EventMonitorActiveTracePageFields
-  }
-}
-    ${EventMonitorActiveTracePageFieldsFragmentDoc}`;
-
-/**
- * __useGetRunEventMonitorActiveTracePageQuery__
- *
- * To run a query within a Vue component, call `useGetRunEventMonitorActiveTracePageQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetRunEventMonitorActiveTracePageQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetRunEventMonitorActiveTracePageQuery({
- *   runId: // value for 'runId'
- *   beforeCursor: // value for 'beforeCursor'
- * });
- */
-export function useGetRunEventMonitorActiveTracePageQuery(variables: GetRunEventMonitorActiveTracePageQueryVariables | VueCompositionApi.Ref<GetRunEventMonitorActiveTracePageQueryVariables> | ReactiveFunction<GetRunEventMonitorActiveTracePageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>(GetRunEventMonitorActiveTracePageDocument, variables, options);
-}
-export function useGetRunEventMonitorActiveTracePageLazyQuery(variables?: GetRunEventMonitorActiveTracePageQueryVariables | VueCompositionApi.Ref<GetRunEventMonitorActiveTracePageQueryVariables> | ReactiveFunction<GetRunEventMonitorActiveTracePageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>(GetRunEventMonitorActiveTracePageDocument, variables, options);
-}
-export type GetRunEventMonitorActiveTracePageQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetRunEventMonitorActiveTracePageQuery, GetRunEventMonitorActiveTracePageQueryVariables>;
-export const GetTeamMemberEventMonitorActiveTracePageDocument = gql`
-    query GetTeamMemberEventMonitorActiveTracePage($teamRunId: String!, $agentRunId: String!, $beforeCursor: String) {
-  getTeamMemberEventMonitorActiveTracePage(
-    teamRunId: $teamRunId
-    agentRunId: $agentRunId
-    beforeCursor: $beforeCursor
-  ) {
-    ...EventMonitorActiveTracePageFields
-  }
-}
-    ${EventMonitorActiveTracePageFieldsFragmentDoc}`;
-
-/**
- * __useGetTeamMemberEventMonitorActiveTracePageQuery__
- *
- * To run a query within a Vue component, call `useGetTeamMemberEventMonitorActiveTracePageQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetTeamMemberEventMonitorActiveTracePageQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetTeamMemberEventMonitorActiveTracePageQuery({
- *   teamRunId: // value for 'teamRunId'
- *   agentRunId: // value for 'agentRunId'
- *   beforeCursor: // value for 'beforeCursor'
- * });
- */
-export function useGetTeamMemberEventMonitorActiveTracePageQuery(variables: GetTeamMemberEventMonitorActiveTracePageQueryVariables | VueCompositionApi.Ref<GetTeamMemberEventMonitorActiveTracePageQueryVariables> | ReactiveFunction<GetTeamMemberEventMonitorActiveTracePageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>(GetTeamMemberEventMonitorActiveTracePageDocument, variables, options);
-}
-export function useGetTeamMemberEventMonitorActiveTracePageLazyQuery(variables?: GetTeamMemberEventMonitorActiveTracePageQueryVariables | VueCompositionApi.Ref<GetTeamMemberEventMonitorActiveTracePageQueryVariables> | ReactiveFunction<GetTeamMemberEventMonitorActiveTracePageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>(GetTeamMemberEventMonitorActiveTracePageDocument, variables, options);
-}
-export type GetTeamMemberEventMonitorActiveTracePageQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTeamMemberEventMonitorActiveTracePageQuery, GetTeamMemberEventMonitorActiveTracePageQueryVariables>;
-export const GetAgentOrgMemberEventMonitorActiveTracePageDocument = gql`
-    query GetAgentOrgMemberEventMonitorActiveTracePage($orgRunId: String!, $memberAddress: String!, $agentRunId: String!, $beforeCursor: String) {
-  getAgentOrgMemberEventMonitorActiveTracePage(
-    orgRunId: $orgRunId
-    memberAddress: $memberAddress
-    agentRunId: $agentRunId
-    beforeCursor: $beforeCursor
-  ) {
-    ...EventMonitorActiveTracePageFields
-  }
-}
-    ${EventMonitorActiveTracePageFieldsFragmentDoc}`;
-
-/**
- * __useGetAgentOrgMemberEventMonitorActiveTracePageQuery__
- *
- * To run a query within a Vue component, call `useGetAgentOrgMemberEventMonitorActiveTracePageQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetAgentOrgMemberEventMonitorActiveTracePageQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetAgentOrgMemberEventMonitorActiveTracePageQuery({
- *   orgRunId: // value for 'orgRunId'
- *   memberAddress: // value for 'memberAddress'
- *   agentRunId: // value for 'agentRunId'
- *   beforeCursor: // value for 'beforeCursor'
- * });
- */
-export function useGetAgentOrgMemberEventMonitorActiveTracePageQuery(variables: GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables | VueCompositionApi.Ref<GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables> | ReactiveFunction<GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>(GetAgentOrgMemberEventMonitorActiveTracePageDocument, variables, options);
-}
-export function useGetAgentOrgMemberEventMonitorActiveTracePageLazyQuery(variables?: GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables | VueCompositionApi.Ref<GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables> | ReactiveFunction<GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>(GetAgentOrgMemberEventMonitorActiveTracePageDocument, variables, options);
-}
-export type GetAgentOrgMemberEventMonitorActiveTracePageQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentOrgMemberEventMonitorActiveTracePageQuery, GetAgentOrgMemberEventMonitorActiveTracePageQueryVariables>;
 export const GetTeamRunResumeConfigDocument = gql`
     query GetTeamRunResumeConfig($teamRunId: String!) {
   getTeamRunResumeConfig(teamRunId: $teamRunId) {
@@ -14466,84 +14018,6 @@ export function useGetTeamRunExecutionCheckpointLazyQuery(variables?: GetTeamRun
   return VueApolloComposable.useLazyQuery<GetTeamRunExecutionCheckpointQuery, GetTeamRunExecutionCheckpointQueryVariables>(GetTeamRunExecutionCheckpointDocument, variables, options);
 }
 export type GetTeamRunExecutionCheckpointQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTeamRunExecutionCheckpointQuery, GetTeamRunExecutionCheckpointQueryVariables>;
-export const GetTeamMemberRunProjectionDocument = gql`
-    query GetTeamMemberRunProjection($teamRunId: String!, $agentRunId: String!) {
-  getTeamMemberRunProjection(teamRunId: $teamRunId, agentRunId: $agentRunId) {
-    agentRunId
-    summary
-    lastActivityAt
-    conversation
-    activities
-    hasEarlierActiveTraceEvents
-  }
-}
-    `;
-
-/**
- * __useGetTeamMemberRunProjectionQuery__
- *
- * To run a query within a Vue component, call `useGetTeamMemberRunProjectionQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetTeamMemberRunProjectionQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetTeamMemberRunProjectionQuery({
- *   teamRunId: // value for 'teamRunId'
- *   agentRunId: // value for 'agentRunId'
- * });
- */
-export function useGetTeamMemberRunProjectionQuery(variables: GetTeamMemberRunProjectionQueryVariables | VueCompositionApi.Ref<GetTeamMemberRunProjectionQueryVariables> | ReactiveFunction<GetTeamMemberRunProjectionQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>(GetTeamMemberRunProjectionDocument, variables, options);
-}
-export function useGetTeamMemberRunProjectionLazyQuery(variables?: GetTeamMemberRunProjectionQueryVariables | VueCompositionApi.Ref<GetTeamMemberRunProjectionQueryVariables> | ReactiveFunction<GetTeamMemberRunProjectionQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>(GetTeamMemberRunProjectionDocument, variables, options);
-}
-export type GetTeamMemberRunProjectionQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetTeamMemberRunProjectionQuery, GetTeamMemberRunProjectionQueryVariables>;
-export const GetAgentOrgMemberRunProjectionDocument = gql`
-    query GetAgentOrgMemberRunProjection($orgRunId: String!, $memberAddress: String!, $agentRunId: String!) {
-  getAgentOrgMemberRunProjection(
-    orgRunId: $orgRunId
-    memberAddress: $memberAddress
-    agentRunId: $agentRunId
-  ) {
-    agentRunId
-    memberAddress
-    summary
-    lastActivityAt
-    conversation
-    activities
-    hasEarlierActiveTraceEvents
-  }
-}
-    `;
-
-/**
- * __useGetAgentOrgMemberRunProjectionQuery__
- *
- * To run a query within a Vue component, call `useGetAgentOrgMemberRunProjectionQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetAgentOrgMemberRunProjectionQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetAgentOrgMemberRunProjectionQuery({
- *   orgRunId: // value for 'orgRunId'
- *   memberAddress: // value for 'memberAddress'
- *   agentRunId: // value for 'agentRunId'
- * });
- */
-export function useGetAgentOrgMemberRunProjectionQuery(variables: GetAgentOrgMemberRunProjectionQueryVariables | VueCompositionApi.Ref<GetAgentOrgMemberRunProjectionQueryVariables> | ReactiveFunction<GetAgentOrgMemberRunProjectionQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>(GetAgentOrgMemberRunProjectionDocument, variables, options);
-}
-export function useGetAgentOrgMemberRunProjectionLazyQuery(variables?: GetAgentOrgMemberRunProjectionQueryVariables | VueCompositionApi.Ref<GetAgentOrgMemberRunProjectionQueryVariables> | ReactiveFunction<GetAgentOrgMemberRunProjectionQueryVariables>, options: VueApolloComposable.UseQueryOptions<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>(GetAgentOrgMemberRunProjectionDocument, variables, options);
-}
-export type GetAgentOrgMemberRunProjectionQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentOrgMemberRunProjectionQuery, GetAgentOrgMemberRunProjectionQueryVariables>;
 export const GetAgentOrgExecutionCheckpointDocument = gql`
     query GetAgentOrgExecutionCheckpoint($orgRunId: String!) {
   getAgentOrgExecutionCheckpoint(orgRunId: $orgRunId) {
@@ -14654,6 +14128,45 @@ export function useGetAgentOrgRunInspectionLazyQuery(variables?: GetAgentOrgRunI
   return VueApolloComposable.useLazyQuery<GetAgentOrgRunInspectionQuery, GetAgentOrgRunInspectionQueryVariables>(GetAgentOrgRunInspectionDocument, variables, options);
 }
 export type GetAgentOrgRunInspectionQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetAgentOrgRunInspectionQuery, GetAgentOrgRunInspectionQueryVariables>;
+export const AgentRunHistoryPageDocument = gql`
+    query AgentRunHistoryPage($agentRunId: String!, $root: AgentRunHistoryRoot, $before: String, $beforeTurnId: String) {
+  agentRunHistoryPage(
+    agentRunId: $agentRunId
+    root: $root
+    before: $before
+    beforeTurnId: $beforeTurnId
+  ) {
+    frames
+    earlier
+  }
+}
+    `;
+
+/**
+ * __useAgentRunHistoryPageQuery__
+ *
+ * To run a query within a Vue component, call `useAgentRunHistoryPageQuery` and pass it any options that fit your needs.
+ * When your component renders, `useAgentRunHistoryPageQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param variables that will be passed into the query
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useAgentRunHistoryPageQuery({
+ *   agentRunId: // value for 'agentRunId'
+ *   root: // value for 'root'
+ *   before: // value for 'before'
+ *   beforeTurnId: // value for 'beforeTurnId'
+ * });
+ */
+export function useAgentRunHistoryPageQuery(variables: AgentRunHistoryPageQueryVariables | VueCompositionApi.Ref<AgentRunHistoryPageQueryVariables> | ReactiveFunction<AgentRunHistoryPageQueryVariables>, options: VueApolloComposable.UseQueryOptions<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>(AgentRunHistoryPageDocument, variables, options);
+}
+export function useAgentRunHistoryPageLazyQuery(variables?: AgentRunHistoryPageQueryVariables | VueCompositionApi.Ref<AgentRunHistoryPageQueryVariables> | ReactiveFunction<AgentRunHistoryPageQueryVariables>, options: VueApolloComposable.UseQueryOptions<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>(AgentRunHistoryPageDocument, variables, options);
+}
+export type AgentRunHistoryPageQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<AgentRunHistoryPageQuery, AgentRunHistoryPageQueryVariables>;
 export const AgentRunModelOptionsDocument = gql`
     query AgentRunModelOptions($agentRunId: String!) {
   agentRunModelOptions(agentRunId: $agentRunId) {

@@ -15,7 +15,7 @@ vi.mock('~/stores/agentDefinitionStore', () => ({
 const context = (submissionPending = false) => ({
   submissionPending,
   config: { agentDefinitionId: 'def', agentDefinitionName: 'Writer', agentAvatarUrl: null },
-  state: { runId: 'writer-run', currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0, hasEarlierActiveTraceEvents: false },
+  state: { runId: 'writer-run', currentStatus: 'idle', conversation: { messages: [] }, eventMonitorPresentationRevision: 0 },
 })
 const messages = {
   rootKind: 'agent_org', rootRunId: 'org-run', focusedAgentRunId: 'writer-run', focusedMemberAddress: '/writer',

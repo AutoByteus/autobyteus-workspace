@@ -13,7 +13,7 @@ import { agentPresentationPayloadSchemas } from '@autobyteus/agent-presentation-
 import { TIMED_MESSAGE_TYPES, validateCanonicalBoundary } from '~/services/agentStreaming/protocol/messageParser';
 import { backgroundTasksRunningOf } from './world/backgroundTasks';
 import { replyFor, words } from './world/content/replies';
-import { activitiesOf, conversationOf } from './world/conversations';
+import { conversationOf } from './world/conversations';
 import type { DemoAgent, DemoRun, DemoStatus, DemoWorld } from './world/DemoWorld';
 
 /** The frames the demo publishes: the presentation contract's, and the input's row (autobyteus-688 C-3, not presented to roots yet). */
@@ -197,8 +197,6 @@ export class DemoRuntime {
         this.publish(agent, 'TOOL_EXECUTION_SUCCEEDED', { invocation_id: toolId, tool_name: reply.tool, turn_id: turnId, arguments: reply.args, result: reply.result });
         const ts = Math.floor(Date.now() / 1000);
         conversationOf(this.world, agent).push({ kind: 'tool_call', invocationId: toolId, toolName: reply.tool, toolArgs: reply.args, toolResult: reply.result, ts });
-        activitiesOf(this.world, agent).push({ kind: 'tool', invocationId: toolId, toolName: reply.tool, type: 'tool_call', status: 'success',
-          arguments: reply.args, logs: [], result: reply.result, error: null, ts });
       }],
       [300, () => this.publish(agent, 'SEGMENT_START', { id: textId, turn_id: turnId, segment_type: 'text', metadata: null })],
       ...words(reply.text).map((delta): [number, () => void] => [70, () => this.publish(agent, 'SEGMENT_CONTENT', { id: textId, turn_id: turnId, segment_type: 'text', delta })]),

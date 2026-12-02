@@ -18,9 +18,7 @@ const inactiveView = () => ({ ...taskBearingView(), is_active: false })
 describe('AgentOrg whole model-only canonical adoption', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    io.query.mockImplementation(async ({ variables }: any) => ({ data: { getAgentOrgMemberRunProjection: {
-      ...variables, conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-    } } }))
+    io.query.mockImplementation(async () => ({ data: { getAgentOrgMemberFileChanges: [] } }))
   })
 
   it('stages the entire tree before one in-place publication and preserves retained conversation/state objects', async () => {

@@ -18,7 +18,7 @@ vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: (
 }) }))
 vi.mock('~/utils/remoteAccess/authorizedTransport', () => ({ getActiveRemoteAccessCredential: () => null }))
 vi.mock('~/utils/remoteAccess/websocketAuth', () => ({ buildAuthenticatedWebSocketUrl: (url: string) => url }))
-const ROOT = 'GetAgentOrgRunInspection', MEMBER = 'GetAgentOrgMemberRunProjection', HISTORY = 'ListCollaborationRootHistory'
+const ROOT = 'GetAgentOrgRunInspection', HISTORY = 'ListCollaborationRootHistory'
 const AGENT_AT = { '/director': 'agent-director', '/team/lead': 'agent-lead-configured' } as const
 let transport: ControlledOrgApollo
 let orgs: ReturnType<typeof useAgentOrgContextsStore>, history: ReturnType<typeof useRunHistoryStore>
@@ -82,7 +82,6 @@ describe.each(['/director', '/team/lead'] as const)('installed Apollo final insp
       expect(final.phase).toBe('historical'); expect(final.selectedAddress).toBe(address)
       if (retained) { expect(context).toBe(retained); expect(context.requirement).toBe('untouched draft') }
       expect(memberStreams.show).toHaveBeenLastCalledWith({ kind: 'agent_org', runId: 'org-run' }, AGENT_AT[address], context)
-      expect(transport.named(MEMBER)).toHaveLength(0)
       expect(observedRow().isActive).toBe(false)
       const count = transport.requests.length
       await orgs.openForInspection('org-run')
@@ -134,7 +133,6 @@ it.each(['network', 'null', 'identity'])('invalid new root %s retains the stoppe
   expect(orgs.contextFor('org-run')).toBe(retained)
   expect(JSON.stringify(context.conversation)).toBe(before)
   expect(context.requirement).toBe('same draft'); expect(observedRow().isActive).toBe(false)
-  expect(transport.named(MEMBER)).toHaveLength(0)
 })
 
 it('invalidating an inspection through explicit release publishes nothing and closes the shown agent\'s stream', async () => {

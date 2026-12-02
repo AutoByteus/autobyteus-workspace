@@ -40,8 +40,8 @@ const republish = async (store: ReturnType<typeof useAgentOrgContextsStore>) => 
 beforeEach(() => {
   setActivePinia(createPinia()); vi.clearAllMocks()
   io.metadata.mockImplementation(async (root: string) => meta(root))
-  io.query.mockImplementation(async ({ variables }: any) => ({ data: { getAgentOrgMemberRunProjection: { ...variables,
-    conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } }))
+  // A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+  io.query.mockImplementation(async () => ({ data: { getAgentOrgMemberFileChanges: [] } }))
 })
 
 describe('Org canonical settings read while the Org view refreshes (autobyteus-265)', () => {

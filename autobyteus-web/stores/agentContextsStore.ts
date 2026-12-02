@@ -182,7 +182,6 @@ export const useAgentContextsStore = defineStore('agentContexts', {
       config: AgentRunConfig;
       conversation: Conversation;
       status?: AgentStatus;
-      hasEarlierActiveTraceEvents?: boolean;
       preserveCurrentStatus?: boolean;
     }): AgentContext {
       const existing = this.runs.get(options.runId);
@@ -196,7 +195,6 @@ export const useAgentContextsStore = defineStore('agentContexts', {
         existing.state.runId = options.runId;
         existing.state.conversation = options.conversation;
         existing.state.resetEventMonitorPresentationRevision();
-        existing.state.hasEarlierActiveTraceEvents = options.hasEarlierActiveTraceEvents === true;
         applyMemberOrHistoryStatusSnapshot(existing, nextStatus, {
           preserveCurrentStatus: options.preserveCurrentStatus === true && nextStatus === AgentStatus.Running,
         });
@@ -204,7 +202,6 @@ export const useAgentContextsStore = defineStore('agentContexts', {
       }
 
       const state = new AgentRunState(options.runId, options.conversation);
-      state.hasEarlierActiveTraceEvents = options.hasEarlierActiveTraceEvents === true;
       initializeRuntimeStatusState(state, nextStatus);
       const runContext = new AgentContext(options.config, state);
       this.runs.set(options.runId, runContext);

@@ -122,7 +122,6 @@ export const hydrateLiveRunContext = async (
     config: candidate.config,
     conversation: emptyRunConversation(candidate.runId, candidate.config),
     status: normalizeAgentRuntimeStatus(input.currentStatus),
-    hasEarlierActiveTraceEvents: false,
   });
   return candidate;
 };

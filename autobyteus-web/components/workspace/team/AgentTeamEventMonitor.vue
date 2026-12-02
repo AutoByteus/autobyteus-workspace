@@ -9,7 +9,7 @@
       :inter-agent-sender-name-by-id="interAgentSenderNameById"
       :before-send="beforeSend"
       :presentation-revision="focusedMember.state.eventMonitorPresentationRevision"
-      :has-earlier-active-trace-events="focusedMember.state.hasEarlierActiveTraceEvents"
+      :history-context="focusedMember"
       :browse-subject="focusedBrowseSubject"
       class="min-h-0 flex-1 overflow-hidden"
     >

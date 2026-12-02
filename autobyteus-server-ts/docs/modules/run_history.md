@@ -996,7 +996,7 @@ team member metadata -> member memoryDir -> active raw traces -> historical repl
   or (b) both were written by the native input processor (`LLMUserMessageReadyEvent` source, which writes a
   notice there only as a preface). A notice that opened its own turn (a restart or task notice) with an input appended to
   that turn later, and any other notice, keep their stored place. The stored traces are not changed, so old and new runs read alike, and the
-  earlier-events page follows the same order.
+  earlier pages (`agentRunHistoryPage`, the same history frames) follow the same order.
 - The hand-over preface of a runtime switch to the native AutoByteus runtime is not a row of its own: the switch's marker is that
   notice's row (autobyteus-654 I1). Native ingest keeps only the input trace for a notice tagged not to be recorded, and the replay
   leaves out a `system_task_notification` trace with sender `system.runtime_handover` and the native input source event that an

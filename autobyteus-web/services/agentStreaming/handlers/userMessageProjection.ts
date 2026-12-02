@@ -52,20 +52,15 @@ export const buildUserMessageFromProjectionPayload = (
 export const upsertUserMessageByIdentity = (input: {
   context: AgentContext;
   userMessage: UserMessage;
-  retainExistingNonExecutableContextFiles?: boolean;
 }): boolean => {
-  const { context, userMessage, retainExistingNonExecutableContextFiles = false } = input;
+  const { context, userMessage } = input;
   const existingIndex = findExistingMessageIndex(
     context.conversation.messages,
     userMessage,
   );
   if (existingIndex >= 0) {
     const existing = context.conversation.messages[existingIndex];
-    const existingContextFilePaths = existing.type === 'user' ? existing.contextFilePaths ?? [] : [];
-    const incomingContextFilePaths = userMessage.contextFilePaths ?? [];
-    const contextFilePaths = retainExistingNonExecutableContextFiles
-      ? mergeMemberEchoContextFiles(incomingContextFilePaths, existingContextFilePaths)
-      : incomingContextFilePaths;
+    const contextFilePaths = userMessage.contextFilePaths ?? [];
 
     const nextMessage = {
       ...existing,
@@ -84,29 +79,6 @@ export const upsertUserMessageByIdentity = (input: {
   return true;
 };
 
-const getContextAttachmentIdentity = (
-  attachment: NonNullable<UserMessage['contextFilePaths']>[number],
-): string => attachment.id?.trim() || `${attachment.kind}:${attachment.locator}`;
-
-const mergeMemberEchoContextFiles = (
-  incoming: NonNullable<UserMessage['contextFilePaths']>,
-  existing: NonNullable<UserMessage['contextFilePaths']>,
-): NonNullable<UserMessage['contextFilePaths']> => {
-  const merged = [
-    ...incoming,
-    ...existing.filter((attachment) => !isExecutableContextAttachment(attachment)),
-  ];
-  const seen = new Set<string>();
-  return merged.filter((attachment) => {
-    const identity = getContextAttachmentIdentity(attachment);
-    if (seen.has(identity)) {
-      return false;
-    }
-    seen.add(identity);
-    return true;
-  });
-};
-
 /**
  * autobyteus-688 C-3: the input's row event. It upserts the row by the input's identity, so a row the input state already
  * showed keeps its place, and the row is no longer pending: the input has entered its turn.
@@ -116,6 +88,7 @@ export const handleUserMessageRow = (payload: UserMessageRowPayload, context: Ag
     content: payload.content, message_id: payload.message_id, dedupe_key: payload.dedupe_key,
     received_at: payload.occurred_at, sender_peer_node: payload.sender_peer_node,
   });
+  if (payload.turn_id) message.turnId = payload.turn_id;
   message.contextFilePaths = payload.context_file_paths.map((file) => hydrateContextAttachment({
     locator: file.uri, type: file.file_type, displayName: file.file_name,
   }));

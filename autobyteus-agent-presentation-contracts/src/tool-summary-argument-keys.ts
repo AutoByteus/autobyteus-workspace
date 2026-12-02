@@ -1,7 +1,8 @@
 /**
- * The tool-call argument names whose value is a call's one-line summary, by kind (autobyteus-609 D-E): the one list the web's
- * summary (`getToolDisplaySummary`) and the node's earlier-trace page cards read, so the two cannot drift. Within a kind the
- * first present key wins; the web tries the kinds in this order: command, file, recipient, task, text.
+ * The tool-call argument names whose value is a call's one-line summary, by kind (autobyteus-609 D-E), read by the web's
+ * summary (`getToolDisplaySummary`) for every card: live, reopened and on earlier pages (autobyteus-688: one fold of the
+ * same frames). Within a kind the first present key wins; the web tries the kinds in this order: command, file,
+ * recipient, task, text.
  *
  * Antigravity's own tools name their arguments in PascalCase and the node passes them through as they are
  * (`agy-stream-event-converter.ts`; the tools and arguments the node reads: `antigravity-translation.ts`), autobyteus-590:

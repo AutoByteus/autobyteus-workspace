@@ -17,7 +17,6 @@ const context = {
     currentStatus: 'idle',
     conversation: { messages: [] },
     eventMonitorPresentationRevision: 0,
-    hasEarlierActiveTraceEvents: false,
   },
 }
 

@@ -142,10 +142,7 @@ beforeEach(() => {
   vi.stubGlobal('WebSocket', Socket)
   mocks.query.mockImplementation(async ({ variables }: any) => !variables.agentRunId
     ? { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: taskBearingView() } } }
-    : ({ data: { getAgentOrgMemberRunProjection: {
-    agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-    conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-  } } }))
+    : { data: { getAgentOrgMemberFileChanges: [] } })
 })
 afterEach(async () => {
   workspace?.unmount()
@@ -320,8 +317,7 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
         ? { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: taskBearingView() } }
         : query.definitions[0].name.value === 'GetAgentOrgExecutionCheckpoint'
         ? { getAgentOrgExecutionCheckpoint: { orgRunId: 'org-run', changeSequence: sequence, hasOpenExecutionWork: false } }
-        : { getAgentOrgMemberRunProjection: { agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-          conversation: [], activities: [], hasEarlierActiveTraceEvents: false } },
+        : { getAgentOrgMemberFileChanges: [] },
     }))
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     socket.close()
@@ -369,10 +365,8 @@ describe('Org shared composer -> exact interaction -> correlated stream', () => 
   })
 })
 
-const projectionResult = (variables: any) => ({ data: { getAgentOrgMemberRunProjection: {
-  agentRunId: variables.agentRunId, memberAddress: variables.memberAddress,
-  conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-} } })
+// A member's own read here is its file changes (its history comes on its own stream's snapshot, autobyteus-688 C-6).
+const memberFileChanges = () => ({ data: { getAgentOrgMemberFileChanges: [] } })
 const inspectionResult = (active = false) => {
   const base = taskBearingView()
   const view = { ...base, is_active: active, agent_statuses: active ? base.agent_statuses : [] }
@@ -382,7 +376,7 @@ const inspectionResult = (active = false) => {
 async function inactive(id = 'agent-director') {
   mocks.route.query.mode = 'history'
   mocks.query.mockImplementation(async ({ variables }: any) => variables.agentRunId
-    ? projectionResult(variables) : inspectionResult())
+    ? memberFileChanges() : inspectionResult())
   const store = useAgentOrgContextsStore()
   await store.openForInspection('org-run')
   await connectStored()

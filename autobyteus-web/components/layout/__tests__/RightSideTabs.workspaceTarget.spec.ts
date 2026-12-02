@@ -109,8 +109,7 @@ for (const previouslyMounted of [false, true]) {
       }
       if (name === 'AgentOrgRunConfig') return { data: { getAgentOrgRunConfig: { orgRunId: 'org-run', executionTree: canonical,
         isActive: false, editability: { editable: true, reason: null } } } }
-      if (variables.agentRunId) return { data: { getAgentOrgMemberRunProjection: { ...variables,
-        conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } }
+      if (variables.agentRunId) return { data: { getAgentOrgMemberFileChanges: [] } }
       if (name === 'GetFileContent') return { data: { fileContent: `editable-${variables.workspaceId}` } }
       return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } } }
     })
@@ -237,8 +236,7 @@ for (const knownId of [false, true]) {
     io.query.mockImplementation(async ({ variables, query }: any) => {
       const name = query.definitions.find((entry: any) => entry.kind === 'OperationDefinition')?.name?.value;
       if (name === 'GetWorkspaceMetadata') throw new Error('initial metadata unavailable');
-      if (variables.agentRunId) return { data: { getAgentOrgMemberRunProjection: { ...variables,
-        conversation: [], activities: [], hasEarlierActiveTraceEvents: false } } };
+      if (variables.agentRunId) return { data: { getAgentOrgMemberFileChanges: [] } };
       return { data: { getAgentOrgRunInspection: { root_subject_kind: 'agent_org', root_run_id: 'org-run', root_org: view } } };
     });
     useRunHistoryStore().agentOrgHistory = [{ rootRunId: 'org-run', executionTree: view.execution_tree }] as any;

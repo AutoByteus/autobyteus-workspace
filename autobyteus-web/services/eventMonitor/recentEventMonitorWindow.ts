@@ -3,23 +3,8 @@ import type { AIMessage, Conversation } from '~/types/conversation';
 import type { AIResponseSegment, SystemTaskNotificationSegment } from '~/types/segments';
 import type { CompactionActivity } from '~/types/activity/RunActivity';
 import { getStreamSegmentIdentity } from '~/services/agentStreaming/handlers/segmentIdentity';
-import {
-  isEventMonitorToolSegment,
-  isRecentEventMonitorActivityComplete,
-  isRecentEventMonitorSegmentComplete,
-} from './recentEventMonitorCompletion';
-import {
-  selectRecentWindowCandidates,
-  toRecentWindowTimestampMs,
-} from './recentEventMonitorSelection';
-
-export const RECENT_EVENT_MONITOR_VISUAL_LIMIT = 100;
-
-export interface RecentEventMonitorEnforcementResult {
-  retentionChanged: boolean;
-  completedEvictions: number;
-  forcedMutableEvictions: number;
-}
+import { isEventMonitorToolSegment } from './recentEventMonitorCompletion';
+import { toRecentWindowTimestampMs } from './recentEventMonitorSelection';
 
 export type RecentEventMonitorPresentationItem =
   | {
@@ -52,17 +37,13 @@ type ConversationDescriptor = {
   messageIndex: number;
   segment: AIResponseSegment | null;
   segmentIndex: number;
-  completed: boolean;
   timestampMs: number;
-  stableIdentity: string | null;
 };
 
 type CompactionDescriptor = {
   source: 'compaction';
   activity: CompactionActivity;
-  completed: boolean;
   timestampMs: number;
-  stableIdentity: string;
 };
 
 type VisualDescriptor = ConversationDescriptor | CompactionDescriptor;
@@ -75,73 +56,36 @@ export const getRecentEventMonitorSegmentStableIdentity = (segment: AIResponseSe
   return null;
 };
 
+/** A user's message by its own id (or its send's key). */
+const userMessageIdentity = (message: Conversation['messages'][number]): string | null => message.type !== 'user' ? null
+  : message.messageId ? `user:${message.messageId}` : message.dedupeKey ? `dedupe:${message.dedupeKey}` : null;
+
+/**
+ * Row keys: a row's own identity when it has one, so a row keeps its key when earlier rows are put before it or older
+ * rows are trimmed (autobyteus-688 C-4, C-5); its place otherwise. A key is never given twice.
+ */
+const uniqueKeys = () => {
+  const given = new Set<string>();
+  return (identity: string | null, place: string): string => {
+    const key = identity && !given.has(identity) ? identity : place;
+    given.add(key);
+    return key;
+  };
+};
+
 const flattenConversation = (conversation: Conversation): ConversationDescriptor[] => {
   const descriptors: ConversationDescriptor[] = [];
   conversation.messages.forEach((message, messageIndex) => {
     const timestampMs = toRecentWindowTimestampMs(message.timestamp);
     if (message.type === 'user') {
-      descriptors.push({
-        source: 'message', message, messageIndex, segment: null, segmentIndex: -1,
-        completed: true, timestampMs,
-        stableIdentity: message.messageId
-          ? `user-message:${message.messageId}`
-          : message.dedupeKey ? `user-dedupe:${message.dedupeKey}` : null,
-      });
+      descriptors.push({ source: 'message', message, messageIndex, segment: null, segmentIndex: -1, timestampMs });
       return;
     }
     message.segments.forEach((segment, segmentIndex) => {
-      descriptors.push({
-        source: 'message', message, messageIndex, segment, segmentIndex,
-        completed: isRecentEventMonitorSegmentComplete(segment, message.isComplete),
-        timestampMs,
-        stableIdentity: getRecentEventMonitorSegmentStableIdentity(segment),
-      });
+      descriptors.push({ source: 'message', message, messageIndex, segment, segmentIndex, timestampMs });
     });
   });
   return descriptors;
-};
-
-export const enforceRecentConversationWindow = (
-  conversation: Conversation,
-  limit = RECENT_EVENT_MONITOR_VISUAL_LIMIT,
-): RecentEventMonitorEnforcementResult => {
-  const descriptors = flattenConversation(conversation);
-  const selection = selectRecentWindowCandidates(descriptors, limit);
-  const retained = new Set(selection.selected);
-  if (retained.size === descriptors.length) {
-    return { retentionChanged: false, completedEvictions: 0, forcedMutableEvictions: 0 };
-  }
-
-  const descriptorsByMessage = new Map<Conversation['messages'][number], ConversationDescriptor[]>();
-  const descriptorBySegment = new Map<AIResponseSegment, ConversationDescriptor>();
-  for (const descriptor of descriptors) {
-    const owned = descriptorsByMessage.get(descriptor.message) ?? [];
-    owned.push(descriptor);
-    descriptorsByMessage.set(descriptor.message, owned);
-    if (descriptor.segment) descriptorBySegment.set(descriptor.segment, descriptor);
-  }
-
-  for (let messageIndex = conversation.messages.length - 1; messageIndex >= 0; messageIndex -= 1) {
-    const message = conversation.messages[messageIndex]!;
-    const owned = descriptorsByMessage.get(message) ?? [];
-    if (message.type === 'user') {
-      if (!owned.some((descriptor) => retained.has(descriptor))) {
-        conversation.messages.splice(messageIndex, 1);
-      }
-      continue;
-    }
-    for (let segmentIndex = message.segments.length - 1; segmentIndex >= 0; segmentIndex -= 1) {
-      const descriptor = descriptorBySegment.get(message.segments[segmentIndex]!);
-      if (!descriptor || !retained.has(descriptor)) message.segments.splice(segmentIndex, 1);
-    }
-    if (message.segments.length === 0) conversation.messages.splice(messageIndex, 1);
-  }
-
-  return {
-    retentionChanged: true,
-    completedEvictions: selection.completedEvictions,
-    forcedMutableEvictions: selection.forcedMutableEvictions,
-  };
 };
 
 const collectText = (message: AIMessage, type: 'text' | 'think'): string =>
@@ -199,10 +143,13 @@ const mergeCompactionsIntoConversation = (
   return ordered;
 };
 
+/**
+ * The rows a view shows, in its order: every row it holds (its window, or its window and the earlier pages it loaded;
+ * autobyteus-688 C-5 decides what it holds), with each compaction placed by its time.
+ */
 export const buildRecentEventMonitorPresentation = (
   conversation: Conversation,
   compactions: readonly CompactionActivity[],
-  limit = RECENT_EVENT_MONITOR_VISUAL_LIMIT,
 ): RecentEventMonitorPresentationItem[] => {
   const conversationDescriptors = flattenConversation(conversation);
   const compactionDescriptors: CompactionDescriptor[] = compactions
@@ -210,13 +157,11 @@ export const buildRecentEventMonitorPresentation = (
       && (activity.phase === 'started' || isCompleteCompactionPhase(activity.phase)))
     .map((activity) => ({
       source: 'compaction', activity,
-      completed: isRecentEventMonitorActivityComplete(activity),
       timestampMs: toRecentWindowTimestampMs(activity.centerTimelineTimestamp),
-      stableIdentity: `compaction:${activity.activityId}`,
     }));
-  const ordered = mergeCompactionsIntoConversation(conversationDescriptors, compactionDescriptors);
-  const retained = selectRecentWindowCandidates(ordered, limit).selected;
+  const retained = mergeCompactionsIntoConversation(conversationDescriptors, compactionDescriptors);
   const items: RecentEventMonitorPresentationItem[] = [];
+  const keyOf = uniqueKeys();
 
   for (let index = 0; index < retained.length; index += 1) {
     const descriptor = retained[index]!;
@@ -226,7 +171,8 @@ export const buildRecentEventMonitorPresentation = (
     }
     if (descriptor.message.type === 'user') {
       items.push({
-        kind: 'message', key: `message-${descriptor.messageIndex}`, message: descriptor.message,
+        kind: 'message', key: keyOf(userMessageIdentity(descriptor.message), `message-${descriptor.messageIndex}`),
+        message: descriptor.message,
         messageIndex: descriptor.messageIndex, showsUsage: true,
       });
       continue;
@@ -234,7 +180,9 @@ export const buildRecentEventMonitorPresentation = (
     // Something the agent did not write never appears in the agent's row: a notice ends the agent's run of segments.
     if (isNoticeSegment(descriptor.segment)) {
       items.push({
-        kind: 'notice', key: `notice-${descriptor.messageIndex}-${descriptor.segmentIndex}`,
+        kind: 'notice',
+        key: keyOf(getRecentEventMonitorSegmentStableIdentity(descriptor.segment),
+          `notice-${descriptor.messageIndex}-${descriptor.segmentIndex}`),
         segment: descriptor.segment, messageIndex: descriptor.messageIndex,
       });
       continue;
@@ -249,7 +197,8 @@ export const buildRecentEventMonitorPresentation = (
     }
     items.push({
       kind: 'message',
-      key: `message-${descriptor.messageIndex}-${descriptor.segmentIndex}`,
+      key: keyOf(getRecentEventMonitorSegmentStableIdentity(descriptor.segment!),
+        `message-${descriptor.messageIndex}-${descriptor.segmentIndex}`),
       message: buildRetainedAIMessage(descriptor.message, segments),
       messageIndex: descriptor.messageIndex,
       showsUsage: true,

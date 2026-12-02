@@ -559,21 +559,19 @@ target mode.
 - **Agent-to-agent messages (RD-004).** A `send_message_to` delivery shows its
   sender with `InterAgentMessageSegment` ("From <Sender>:") inside the receiving
   agent's message block, live (the receiving run's own `INTER_AGENT_MESSAGE` row in
-  its turn, autobyteus-688 C-3; a member's on its own stream, C-6), after reopen (`inter_agent_message` replay items) and
-  on the Event Monitor's "earlier events" page (`EventMonitorInterAgentVisual`,
-  rendered by `eventMonitorActiveTraceBrowsePresentation.ts` and
-  `EventMonitorBrowseAssistantRow`). Older stored deliveries without a recorded
-  sender stay user-style. `utils/collaboration/interAgentDelivery.ts` separates
-  the delivery header from the body and reads the sender run ID from it, for the current
-  header (`from the agent with [sender address "<address>" and ]sender run id "<id>"`)
-  and the released earlier one (`sender name`, optional `sender address`, `sender id`),
-  so stored history keeps rendering. The
+  its turn, autobyteus-688 C-3; a member's on its own stream, C-6), after reopen and on
+  earlier pages (the same `INTER_AGENT_MESSAGE` history frame, C-1, C-4). Older stored
+  deliveries without a recorded sender stay user-style. The node separates the delivery
+  header from the body and reads the sender run ID from it (`interAgentMessageRowPayload`,
+  `parseTeammateMessage`), for the current header (`from the agent with [sender address
+  "<address>" and ]sender run id "<id>"`) and the released earlier one (`sender name`,
+  optional `sender address`, `sender id`), so stored history keeps rendering. The
   "From <Sender>:" label never comes from the header text: it comes from the sender's run ID
   (the app's lookup by run ID, else a readable form of the run ID).
-- **Tool cards on the "earlier events" page** show the same one-line summary and status as the live cards (autobyteus-609):
-  the node sends each page card's `summaryArgs` as a JSON object of the summary argument keys the call has, taken from the
-  list the web's `getToolDisplaySummary` also reads (`TOOL_SUMMARY_ARGUMENT_KEYS`), and its `statusKey`, where a call the
-  user stopped is `interrupted` and reads "Stopped" with a stop icon, as it does live and in the Activity panel.
+- **Tool cards on earlier pages** are the live cards (autobyteus-688 C-4): a page is the stored turns' history frames,
+  folded by the same handlers, so a card shows the same one-line summary (`getToolDisplaySummary`,
+  `TOOL_SUMMARY_ARGUMENT_KEYS`) and status, where a call the user stopped reads "Stopped" with a stop icon, as it does
+  live and in the Activity panel (autobyteus-609).
 - **Standalone runs** gain children: rows under the run row
   (`AgentRunTaskRows`), a child's own conversation (titled by its name, with the
   ⚙ and ＋ header controls and the mention-aware input described above), the run row

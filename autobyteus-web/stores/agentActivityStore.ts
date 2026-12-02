@@ -1,5 +1,5 @@
 import type { AgentCompactionStatus } from '~/types/agent/AgentRunState';
-import { isNativeCompactionActivity, isNativeCompactionIdentity, stopNativeCompactionActivity, retainTerminalNativeActivities } from '~/services/activity/nativeCompactionActivityReconciliation';
+import { isNativeCompactionActivity, isNativeCompactionIdentity, stopNativeCompactionActivity } from '~/services/activity/nativeCompactionActivityReconciliation';
 import { isActiveCompactionPhase } from '~/types/activity/compactionPhase';
 import { defineStore } from 'pinia';
 import type { ToolApprovalTarget, ToolInvocationStatus } from '~/types/segments';
@@ -20,15 +20,9 @@ interface AgentActivities {
   activities: RunActivity[];
   hasAwaitingApproval: boolean;
   highlightedActivityId: string | null;
+  /** Earlier pages' Activity is loaded: the window waits until the view returns to its latest edge (autobyteus-688 C-5). */
+  earlierPagesLoaded?: boolean;
 }
-
-export interface ActivityProjectionReplacement {
-  readonly runId: string;
-  readonly expectedRevision: number;
-  readonly activities: readonly RunActivity[];
-}
-
-export type ActivityProjectionReplacementResult = 'applied' | 'conflict';
 
 const isValidActivityId = (activityId: unknown): activityId is string =>
   typeof activityId === 'string' && activityId.trim().length > 0;
@@ -120,7 +114,7 @@ export const useAgentActivityStore = defineStore('agentActivity', {
     },
 
     _enforceRecentWindow(agentState: AgentActivities): boolean {
-      let overflow = agentState.activities.length - RUN_ACTIVITY_WINDOW_LIMIT;
+      let overflow = agentState.earlierPagesLoaded ? 0 : agentState.activities.length - RUN_ACTIVITY_WINDOW_LIMIT;
       if (overflow <= 0) {
         this._updateAwaitingFlag(agentState);
         return false;
@@ -354,50 +348,25 @@ export const useAgentActivityStore = defineStore('agentActivity', {
         centerTimelineTimestamp: matching.centerTimelineTimestamp };
     },
 
-    replaceProjectionActivitiesIfRevisions(
-      replacements: readonly ActivityProjectionReplacement[],
-    ): ActivityProjectionReplacementResult {
-      const seenRunIds = new Set<string>();
-      for (const replacement of replacements) {
-        const runId = replacement.runId.trim();
-        if (!runId || seenRunIds.has(runId)
-          || this.getActivityContentRevision(runId) !== replacement.expectedRevision) {
-          return 'conflict';
-        }
-        seenRunIds.add(runId);
-      }
+    /**
+     * An earlier page's Activity (autobyteus-688 C-4): put before the run's, without the ones it already shows. The window
+     * waits while pages are loaded.
+     */
+    putEarlierActivitiesFirst(runId: string, activities: readonly RunActivity[]): void {
+      const agentState = this._ensureRunState(runId);
+      const shown = new Set(agentState.activities.map((activity) => activity.activityId));
+      agentState.activities = [...activities.filter((activity) => !shown.has(activity.activityId)), ...agentState.activities];
+      agentState.earlierPagesLoaded = true;
+      this._updateAwaitingFlag(agentState);
+      this._incrementContentRevision(runId);
+    },
 
-      const staged = replacements.map((replacement) => {
-        const runId = replacement.runId.trim();
-        const current = this.activitiesByRunId.get(runId);
-        const seenActivityIds = new Set<string>();
-        const activities = replacement.activities.filter((activity) => {
-          if (!isValidActivityId(activity.activityId)) return false;
-          if (seenActivityIds.has(activity.activityId)
-            || (activity.kind === 'tool' && !isValidToolInvocationId(activity.invocationId))) {
-            return false;
-          }
-          seenActivityIds.add(activity.activityId);
-          return true;
-        });
-        const next: AgentActivities = {
-          activities: retainTerminalNativeActivities(activities, current?.activities ?? []),
-          hasAwaitingApproval: false,
-          highlightedActivityId: current?.highlightedActivityId ?? null,
-        };
-        this._enforceRecentWindow(next);
-        if (next.highlightedActivityId
-          && !next.activities.some((activity) => activity.activityId === next.highlightedActivityId)) {
-          next.highlightedActivityId = null;
-        }
-        return { runId, next };
-      });
-
-      for (const { runId, next } of staged) {
-        this.activitiesByRunId.set(runId, next);
-        this._incrementContentRevision(runId);
-      }
-      return 'applied';
+    /** The view returned to its latest edge: its Activity takes its window again. */
+    returnActivitiesToWindow(runId: string): void {
+      const agentState = this.activitiesByRunId.get(runId);
+      if (!agentState?.earlierPagesLoaded) return;
+      agentState.earlierPagesLoaded = false;
+      if (this._enforceRecentWindow(agentState)) this._incrementContentRevision(runId);
     },
 
     clearActivities(runId: string) {

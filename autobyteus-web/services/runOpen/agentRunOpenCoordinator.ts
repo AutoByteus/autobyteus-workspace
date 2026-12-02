@@ -93,7 +93,6 @@ const readAndCommitRun = async (
     status: isActive
       ? normalizeAgentRuntimeStatus(useRunStatusStore().statusOf(input.runId), AgentStatus.Initializing)
       : AgentStatus.Offline,
-    hasEarlierActiveTraceEvents: false,
     preserveCurrentStatus: streamConnected,
   });
   primeRecentEventMonitorBaseline(context);

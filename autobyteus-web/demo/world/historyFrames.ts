@@ -1,5 +1,3 @@
-import type { RunProjectionConversationEntry } from '~/services/runHydration/runProjectionConversation';
-
 /**
  * The demo's stored conversation as history frames (autobyteus-688 C-1, C-2), as the node's `historyFrames` gives a
  * stored window: each turn opened and closed, an input's row right after its turn's start, then its output. The demo
@@ -7,11 +5,31 @@ import type { RunProjectionConversationEntry } from '~/services/runHydration/run
  */
 type Frame = { type: string; payload: Record<string, unknown> };
 
+/** One stored row of the demo's conversation, in the shape its content is written in. */
+export interface DemoStoredEntry {
+  kind: string;
+  role?: string | null;
+  content?: string | null;
+  invocationId?: string | null;
+  toolName?: string | null;
+  toolArgs?: Record<string, unknown> | null;
+  toolResult?: unknown | null;
+  toolError?: string | null;
+  media?: Record<string, string[]> | null;
+  fileAttachments?: ReadonlyArray<{ uri: string; fileType: string; fileName: string | null }>;
+  messageId?: string;
+  dedupeKey?: string;
+  senderId?: string | null;
+  senderAgentRunId?: string | null;
+  senderAddress?: string | null;
+  ts?: number | null;
+}
+
 const at = (ts: number | null | undefined): string => new Date((ts ?? 0) * 1000).toISOString();
-const isInput = (entry: RunProjectionConversationEntry): boolean =>
+const isInput = (entry: DemoStoredEntry): boolean =>
   (entry.kind === 'message' && entry.role === 'user') || entry.kind === 'inter_agent_message' || entry.kind === 'system_task_notification';
 
-export const demoHistoryFrames = (runId: string, entries: readonly RunProjectionConversationEntry[]): Frame[] => {
+export const demoHistoryFrames = (runId: string, entries: readonly DemoStoredEntry[]): Frame[] => {
   const frames: Frame[] = [];
   let turn: string | null = null;
   let turns = 0;

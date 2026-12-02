@@ -181,18 +181,11 @@ const presentation = computed<ToolCardPresentation>(() => mode.value.endsWith('-
     })
   : buildToolCardPresentation(segment));
 
-const seedActivity = (runId: string, source: 'live' | 'replay') => {
+const seedActivity = (runId: string, _source: 'live' | 'replay') => {
   activityStore.clearActivities(runId);
-  if (source === 'live') {
-    activityStore.addToolActivity(runId, activityFor());
-    return;
-  }
-  const result = activityStore.replaceProjectionActivitiesIfRevisions([{
-    runId,
-    expectedRevision: activityStore.getActivityContentRevision(runId),
-    activities: [activityFor()],
-  }]);
-  if (result !== 'applied') throw new Error(`Replay fixture replacement failed: ${result}`);
+  // A replayed call reaches Activity as a live one does: the snapshot's history frames are folded by the same handlers
+  // (autobyteus-688 C-1). The two sources stay as probe modes.
+  activityStore.addToolActivity(runId, activityFor());
 };
 
 const setMode = (nextMode: ProbeMode) => {
