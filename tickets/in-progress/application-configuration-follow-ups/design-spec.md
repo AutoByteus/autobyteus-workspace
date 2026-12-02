@@ -345,7 +345,7 @@ Bad: a page route handler that checks `origin === "null"` itself, or a second CO
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-005` (revised for ARCH-REV-002 AR-B01; first written in SR-004)
 - Approved requirements: REQ-008…REQ-011 with AC-009…AC-014 (SR-004):
   - REQ-008 was approved within the direction (SR-001) and refined in SR-004.
   - REQ-009…REQ-011 were decided by the Solution Designer under Ryan's explicit delegation (2026-12-01).
@@ -398,7 +398,7 @@ Bad: a page route handler that checks `origin === "null"` itself, or a second CO
 ## Change Scope (Mandatory)
 
 - In scope: UC-003, UC-004, UC-005, and UC-006 (closed by decision, follow-up only).
-  - **Item 2:** the devkit `config` command; one devkit owner of standalone target paths; one server owner that opens a standalone data dir (shared by the host and the command); a server export giving configuration access for one standalone app.
+  - **Item 2:** the devkit `config` command; one devkit owner of standalone target paths; one server owner of the standalone data-dir steps (two named parts shared by the host and the command, SR-005); a server export giving configuration access for one standalone app.
   - **Item 3:** the transition service's secret clean-up rule and the transition plan.
   - **Item 4:** the setup panel header and its localization.
   - Docs: devkit README, `docs/custom-application-development.md`, the app-configuration module doc.
@@ -424,13 +424,14 @@ Bad: a page route handler that checks `origin === "null"` itself, or a second CO
 - Current design issue found: `Yes`
 - Structural triggers:
   - **Repeated coordination / Derived data (13, 11):** the standalone target paths are literal in two devkit files, and the command would add a third copy. Response: one owner, `standalone-application-target.ts`.
-  - The data-dir opening sequence would otherwise be copied from the host into the command. Response: extract `openStandaloneDataDir`, which both use.
+  - The data-dir opening steps would otherwise be copied from the host into the command. Response: share them as two named parts (`loadStandaloneDataDirConfig`, `migrateStandaloneDatabase`) plus `closeStandaloneDataDir`, called by each root in its own order (SR-005).
   - **Behavior by absence (13):** "removed" currently means "missing from the valid list", which counts an invalid app as gone. Response: an explicit rule (gone = in neither list), owned by the plan.
   - **Vocabulary drift (15):** `removeSecretsOfRemovedApplications` would now also serve reload drops. Response: rename it to `removeSecretsOfGoneApplications`, and add "gone application" to the glossary.
   - **Data contract (17):** the command's arguments and output are an operator contract, recorded below. No stored shape changes.
   - **Persisted-data transition (5):** `Not Affected`; no schema change.
   - Triggers checked that do not fire: authoritative boundary (the command goes through `ApplicationConfigurationService` only, never the store or vault directly); hidden dependency (everything is passed in by the command's own composition).
 - Deliberate deviations: none
+- Revision note (SR-005, ARCH-REV-002 AR-B01): the first version extracted one opener and called the host's change "behavior unchanged" without listing the sequence step by step. The extraction is now two named parts with the host's order written out. Recorded as design case 37 in `docs/design-cases.md`.
 - Root cause classification: item 3 `Missing Invariant` (the clean-up rule did not cover reloads and conflated invalid with gone); item 2 `No Design Issue Found` apart from the duplication above; item 4 `Local Implementation Defect`.
 - Refactor needed now: `Yes`, two small ones: the data-dir opener and the devkit target resolution. Both are needed to avoid copying a sequence a third time.
 - Residual risk: FU-007; SQLite contention is handled as a clear error, not retried.
@@ -460,7 +461,8 @@ No stored or wire shape changes. The operator contract of the command:
 | Secret input | Terminal: hidden prompt (no echo). Piped stdin: the whole input with one trailing newline removed. Empty input is refused | Never from argv |
 | `list` output | One line per field: `<key>  <kind>[, required]  <state>`. The state is `= <value>` (saved), `= <value> (default)`, `(none)`, `Set`, `Not set` or `Vault unavailable`, followed by the field's issue message if it has one. A last line reads `Ready` or `Not ready: <n> issue(s)` | No secret value can appear: the view has none |
 | `set` / `set-secret` / `clear` output | The changed field's `list` line | — |
-| Errors | One line naming the field and the declaration-based message (as Studio), exit code 1 | Built from declarations only |
+| Errors | One line naming the field and the declaration-based message (as Studio), exit code 1. A data dir busy with a running host's write (`SQLITE_BUSY`) is one value-free line: `The standalone data dir is busy; run the command again.`, exit code 1 (ARCH-REV-002 N-B2) | Built from declarations and codes only |
+| Vault choice | The same as the host for the same data dir and environment: `AUTOBYTEUS_TEST_VAULT` from the process environment, else the data dir's `.env`. The README says that a shell and a host started with different `AUTOBYTEUS_TEST_VAULT` values use different vaults (ARCH-REV-002 note) | — |
 
 Example (`--dev`; field keys and labels are illustrative):
 
@@ -506,7 +508,7 @@ maxResults: Max results must be a number.   (exit 1; nothing changed)
 
 ## Primary Execution Spines
 
-- DS-B1: `autobyteus-app config (parse) → resolveStandaloneApplicationTarget → openStandaloneApplicationConfiguration (server export) → openStandaloneDataDir → ApplicationConfigurationService.getView / saveChanges → ApplicationConfigurationValueStore + ApplicationConfigurationSecrets → print line → close`
+- DS-B1: `autobyteus-app config (parse) → resolveStandaloneApplicationTarget → openStandaloneApplicationConfiguration (server export) → [validateStandaloneApplicationPackage → resolveStandaloneApplicationHostConfig → loadStandaloneDataDirConfig → migrateStandaloneDatabase → initializePrisma → vault runtime initialize] → ApplicationConfigurationService.getView / saveChanges → ApplicationConfigurationValueStore + ApplicationConfigurationSecrets → print line → closeStandaloneDataDir`
 - DS-B2: `package reload / removal / single-app reload → transition (stage, commit, recover) → buildApplicationCatalogTransitionPlan (goneApplicationIds from old valid + old invalid vs candidate apps + diagnostics) → [after successful commit] ApplicationConfigurationService.removeSecretsOfGoneApplications`
 - DS-B3: `ApplicationLaunchSetupPanel loads slots + configuration → header variant (slots / settings / both) → localized pill, heading, description`
 
@@ -514,11 +516,37 @@ maxResults: Max results must be a number.   (exit 1; nothing changed)
 
 - `autobyteus-application-devkit/src/commands/config.ts` (new): argument parsing, value typing by the field's declared kind, secret input, output lines. It holds no validation rules (the shared validator inside the service decides) and no storage access.
 - `autobyteus-application-devkit/src/standalone/standalone-application-target.ts` (new): `{ packageRoot, appDataDir, localApplicationId }` for `start` (with overrides) and `dev`. The only place these paths exist. Used by `start.ts`, `standalone-development-session.ts` and `config.ts`.
-- `autobyteus-server-ts/src/standalone-application-host/standalone-data-dir.ts` (new): `openStandaloneDataDir(appDataDir) → { appConfig, close }`, the steps both need (materialize `.env` and `DATABASE_URL`, app config, migrations, file-tool denied paths, Prisma, vault source selection and vault). The host keeps its own extra steps (logging, token-usage schema, app-data migrations, readiness index) around it. The `AUTOBYTEUS_SERVER_HOST` part of today's materializer stays in the host.
+- `autobyteus-server-ts/src/standalone-application-host/standalone-data-dir.ts` (new; revised for AR-B01). It owns the steps that open a standalone data dir, as **named parts that each composition root calls in its own order**. There are no hooks and no single opener.
+  - **Part 1, `loadStandaloneDataDirConfig(config: StandaloneApplicationHostConfig): AppConfig`.** Calls today's `materializeStandaloneHostConfig(config)` unchanged: it creates the data dir and `.env`, and sets `DATABASE_URL` and `AUTOBYTEUS_SERVER_HOST` from `config`. Then it calls `appConfigProvider.initialize({ appDataDir }).initialize()`. Source: host l.124-126.
+  - **Part 2, `migrateStandaloneDatabase(appConfig): { databaseLocation, vaultSource }`.** Runs `runMigrations` on the operational database, then selects the vault with `selectSecretVaultSource` from the same inputs as today (`AUTOBYTEUS_TEST_VAULT` read through `appConfig.get`: process environment first, then the data dir's `.env`). Source: host l.133-142. Both roots therefore always open the same vault for the same data dir and environment.
+  - **`closeStandaloneDataDir({ vaultInitializationStarted, prismaInitializationStarted })`.** Moved unchanged from the host's private `closeRepositoryResources` (l.100-114).
+- **The server host value in the command process (AR-B01 a).** `openStandaloneApplicationConfiguration` builds its config with the host's own resolver, `resolveStandaloneApplicationHostConfig({ packageRoot, localApplicationId, appDataDir })`, with no host or port. So `AUTOBYTEUS_SERVER_HOST` is the URL a standalone host for that data dir has by default (`http://127.0.0.1:43124`). This is the host's real default, not a made-up value. Nothing the command runs reads it: it serves nothing and builds no URL. It is never written to `.env`; the materializer sets it in `process.env` only, as today.
+- **The host's resulting order (AR-B01 b).** Identical to today (l.120-196):
+  1. `disableEnvironmentProviderApiKeySource`
+  2. **Part 1**
+  3. logging bootstrap (`getLoggingConfigFromEnv`, `initializeRuntimeLoggerBootstrap`, `initializeServerAppLogger`)
+  4. **Part 2**
+  5. `configureFileToolDeniedPaths`
+  6. `initializePrisma`
+  7. token-usage schema check and `markCapabilitiesPending`
+  8. `getSecretVaultRuntime().initialize(vaultSource)`
+  9. app-data migrations
+  10. capability readiness
+  11. root run package readiness index
+
+  No step moves.
+- **The command's order:** Part 1 → Part 2 → `initializePrisma` → `getSecretVaultRuntime().initialize(vaultSource)` → work → `closeStandaloneDataDir`.
+- **Steps the command does not run (AR-B01 c), each with its reason:**
+  - `disableEnvironmentProviderApiKeySource`: it calls no model provider.
+  - Logging bootstrap: it writes no server log files. Its own output is its lines on stdout. Server modules' informational console lines go to stderr while it runs, so stdout carries only the command's lines.
+  - `configureFileToolDeniedPaths`: it runs no agent tools.
+  - Token-usage schema check and capability readiness: it records no token usage and serves no capability.
+  - App-data migrations: they belong to the host's startup and migrate run and memory data the command never reads. Configuration rows live in each app's `platform.sqlite`, which `ensurePlatformStatePrepared` prepares on write as in Studio.
+  - Root run package readiness index: it reads no runs.
 - `autobyteus-server-ts/src/standalone-application-host/standalone-application-configuration.ts` (new): `openStandaloneApplicationConfiguration({ packageRoot, localApplicationId, appDataDir }) → { applicationId, getView(), saveChanges(changes), close() }`. It validates the package as the host does (`validateStandaloneApplicationPackage`), opens the data dir, and composes `ApplicationConfigurationService` with the store and secrets. Exported from `src/index.ts`.
 - `application-catalog-transition-plan.ts`: gains the input `oldInvalidApplicationIds` and the output `goneApplicationIds`.
 - `ApplicationCatalogTransitionService`:
-  - `runPackageTransitionExclusive` and `reloadAndReenter` pass the live snapshot's diagnostics of the package (or the app) as `oldInvalidApplicationIds`;
+  - `runPackageTransitionExclusive` and `reloadAndReenter` read the live snapshot's diagnostics of the package (or the app) and pass them into `commitAndRecover` as `oldInvalidApplicationIds`, for the forward commit and the restoring commit alike (ARCH-REV-002 N-B1). The restoring commit's plan is never used for clean-up;
   - after a successful commit, both call `removeSecretsOfGoneApplications(plan.goneApplicationIds)`, for every kind;
   - `commitAndRecover` returns the plan (today it returns `removedApplicationIds`).
 - `ApplicationLaunchSetupPanel.vue`: `headerVariant` computed from `configurationViews.length` and `configuration.hasFields` once neither is loading. The localization keys follow the existing `ApplicationLaunchSetupPanel.*` pattern (`titleSettings`, `headingSettings`, `descriptionSettings`, `titleBoth`, …), in `en` and `zh-CN`.
@@ -528,7 +556,7 @@ maxResults: Max results must be a number.   (exit 1; nothing changed)
 | Item | Why | Replaced By |
 | --- | --- | --- |
 | Literal standalone paths in `start.ts`, `standalone-development-session.ts` | Three users | `standalone-application-target.ts` |
-| Data-dir steps inline in `initializeStandaloneProcessResources` | Two users | `openStandaloneDataDir` |
+| Data-dir steps inline in `initializeStandaloneProcessResources`, and its private `closeRepositoryResources` | Two users | `loadStandaloneDataDirConfig`, `migrateStandaloneDatabase`, `closeStandaloneDataDir` (host order unchanged) |
 | `if (mutation.kind === "remove")` around the clean-up | Rule now covers every transition | `goneApplicationIds` |
 | `removeSecretsOfRemovedApplications` name | Meaning widened | `removeSecretsOfGoneApplications` |
 | `commitAndRecover`'s `readonly string[]` return | Callers need the plan | Returns the plan |
@@ -544,24 +572,31 @@ maxResults: Max results must be a number.   (exit 1; nothing changed)
 | Interface | Subject | Identity |
 | --- | --- | --- |
 | `openStandaloneApplicationConfiguration({ packageRoot, localApplicationId, appDataDir })` | one standalone app's configuration | package root + local id + data dir; the application id is derived as the host derives it |
-| `openStandaloneDataDir(appDataDir)` | a standalone data dir | path |
+| `loadStandaloneDataDirConfig(config)` / `migrateStandaloneDatabase(appConfig)` / `closeStandaloneDataDir(started)` | a standalone data dir | the host's resolved config; the loaded app config |
 | `resolveStandaloneApplicationTarget({ projectRoot, mode: "start" \| "dev", packageRoot?, dataDir? })` | devkit target | explicit mode |
 | `buildApplicationCatalogTransitionPlan({ oldApplicationIds, oldInvalidApplicationIds, candidate })` | transition | ids |
 | `removeSecretsOfGoneApplications(ids)` | gone apps | ids |
 
-None of these only forwards: the configuration access composes three owners for an out-of-process caller (a real process boundary), and the data-dir opener is shared by two composition roots.
+None of these only forwards: the configuration access composes three owners for an out-of-process caller (a real process boundary), and the data-dir parts are steps shared by two composition roots, each of which calls them itself.
 
 ## Change Sequence
 
-1. Server: `openStandaloneDataDir` (host switched to it, with behavior unchanged), `openStandaloneApplicationConfiguration` and its export; the plan's `goneApplicationIds` and the transition rule; the rename.
+1. Server:
+   - `standalone-data-dir.ts` Parts 1 and 2 and `closeStandaloneDataDir`. The host calls them at the same positions, with its order unchanged (step list in the Ownership Map). A host test asserts the step order through its existing startup test, or a spy on the parts and the host-only steps.
+   - `openStandaloneApplicationConfiguration` and its export.
+   - The plan's `goneApplicationIds` and the transition rule; the rename.
 2. Devkit: `standalone-application-target.ts` (start and dev switched to it); the `config` command and its help line.
 3. Web: the header variant and localization.
 4. Tests:
    - plan unit tests for each Data Contract Validation row;
-   - transition integration tests with a real vault for AC-010…AC-012, including the rollback case;
+   - transition integration tests with a real vault for AC-010…AC-012, including both rollback shapes (ARCH-REV-002 N-B1): a failure before the commit (staging throws, the source is rolled back) and a readiness failure after the commit (clean-up skipped, secrets kept);
    - devkit CLI tests against a real data dir, with the built host running (AC-009), asserting no secret in output and argv;
    - panel specs in both locales (AC-013).
-5. Docs: devkit README, `docs/custom-application-development.md` (standalone configuration), the app configuration module doc (clean-up rule), and `GLOSSARY.md`.
+5. Docs:
+   - devkit README: the `config` command, and the vault note above;
+   - `docs/custom-application-development.md`: standalone configuration;
+   - the app configuration module doc: the clean-up rule, with one line that a folder whose `application.json` is missing or unreadable as a whole counts as gone, while a present but invalid manifest counts as invalid (ARCH-REV-002 MP-B02; MP-B01: a deleted package root is gone; an unmounted drive is out of scope);
+   - `GLOSSARY.md`.
 
 ## Risks
 

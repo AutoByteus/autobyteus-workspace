@@ -506,3 +506,16 @@ Principle 1 (trace through the real path), applied to **who can reach** a path, 
 - **The fix (SR-010):** a web-only label rule on a peer run. A marked message is "You" and an unmarked one is "Owner of node <run's node>". The rule cites the invariant.
 - **Why it mattered:** a Large / High change (a stored field, cross-node marking, contract packages) for a case that cannot occur. The prototype passed because it tested only the reachable case, so it could not show that the design was unnecessary.
 - **Notice it by:** a design motivated by "another party could …". Before designing for that party, trace the admission check of every route it would use. A prototype proves a contract works, not that the case it guards exists.
+
+### Case 37: "Extract The Shared Steps, Behavior Unchanged", Without Reading The Sequence Step By Step (autobyteus-39 Round B, ARCH-REV-002 AR-B01)
+
+Principle 1 (cite each statement about existing code; compare "as today" rule by rule) and Principle 16 (the composition root shows the order).
+
+- **The design said (SR-004):** a second caller needs the standalone host's data-dir steps (`.env`, app config, migrations, Prisma, vault). Extract them into one opener, `openStandaloneDataDir`, used by the host and by a new CLI command, "behavior unchanged". The host-only steps would stay "around it".
+- **What the code does:**
+  - The host-only steps sit *between* the shared ones: the logging bootstrap runs after app config and before migrations, and the token-usage schema check runs after Prisma and before the vault (`start-standalone-application-host.ts` l.127-163).
+  - `appConfig.initialize()` refuses to start without `AUTOBYTEUS_SERVER_HOST` (`app-config.ts` l.247-258), and the design left setting it in the host.
+  - So the opener could not keep the host's order, and the command could not open a data dir at all.
+- **The fix (SR-005):** two named parts, `loadStandaloneDataDirConfig` and `migrateStandaloneDatabase`. Each composition root calls them in its own order, with its own steps between. Every step the command skips is listed with its reason. Both roots resolve the server URL through the host's own config resolver.
+- **Why it mattered:** the command would have failed on every run, and the host would have changed its startup order silently under a "no behavior change" claim.
+- **Notice it by:** a design that extracts "the shared part" of an existing startup sequence. Write the sequence out line by line with its file and line numbers, mark which steps each caller needs, and check every precondition the first shared step has (settings, environment, singletons) before choosing the extraction's boundary.

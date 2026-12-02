@@ -1,10 +1,10 @@
-# Handoff — application-configuration-follow-ups (autobyteus-39), Round B
+# Handoff — application-configuration-follow-ups (autobyteus-39), Round B, revised for ARCH-REV-002
 
 - Classification: `Architecture Design Complete`. `task_size: Medium`, `architectural_risk: High`.
 - Route (handoff rules): independent architecture review → `/architecture_reviewer`
 - Package identifier: `application-configuration-follow-ups`
 - Project Task: `autobyteus-39` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`). Requested by `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`) for Ryan.
-- Current solution revision: `SR-004`
+- Current solution revision: `SR-005` (Round B revised for ARCH-REV-002 AR-B01; first version SR-004)
 - Worktree / branch: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups` / `codex/application-configuration-follow-ups`
 - Base: `origin/personal` @ `fb5ee68322` (Round A merged as `14776d702b`). Finalization target: `origin/personal`.
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/tickets/in-progress/application-configuration-follow-ups`
@@ -24,7 +24,7 @@ REQ-008…REQ-010 with AC-009…AC-013. REQ-011 / AC-014 closes item 5 by decisi
 
 ## Design in short
 
-- **Item 2.** The new devkit command `autobyteus-app config list|set|set-secret|clear [--dev|--data-dir|--package-root]` calls a new server export, `openStandaloneApplicationConfiguration`. That export uses the same data-dir opener as the standalone host (extracted as `openStandaloneDataDir`) and the existing `ApplicationConfigurationService`.
+- **Item 2.** The new devkit command `autobyteus-app config list|set|set-secret|clear [--dev|--data-dir|--package-root]` calls a new server export, `openStandaloneApplicationConfiguration`. That export opens the data dir with the host's own steps, shared as two named parts (`loadStandaloneDataDirConfig`, `migrateStandaloneDatabase`; SR-005), and uses the existing `ApplicationConfigurationService`.
   - Secret values come from a hidden prompt or from stdin, never from argv or output.
   - Standalone target paths get one devkit owner.
 - **Item 3.** The transition plan gains `goneApplicationIds`: old valid and old invalid apps that are neither valid nor invalid in the staged candidate. After every successful commit (reload, single-app reload, removal), the secrets of gone apps are removed. `removeSecretsOfRemovedApplications` is renamed to `removeSecretsOfGoneApplications`.
@@ -35,7 +35,15 @@ REQ-008…REQ-010 with AC-009…AC-013. REQ-011 / AC-014 closes item 5 by decisi
 - The gone-versus-invalid rule, including package removal reaching invalid apps, and the rollback case.
 - A second process writing a running host's data dir (SQLite, vault bootstrap on an existing vault).
 - Secret input and output handling in the command.
-- The `openStandaloneDataDir` extraction keeping the host's startup order.
+- Re-review scope (as ARCH-REV-002 asked): AR-B01 and the sections it touches:
+  - the `standalone-data-dir.ts` ownership entry (the parts, the server-host value, the host's unchanged order, the steps the command skips);
+  - Change Sequence step 1;
+  - DS-B1.
+- Non-blocking notes also applied:
+  - N-B1: the plan input reaches both commits, and both rollback shapes are tested.
+  - N-B2: the busy line.
+  - The vault README note.
+  - MP-B01/MP-B02: module doc lines.
 
 ## Documents
 

@@ -8,6 +8,7 @@
 | SR-002 | Mixed | Round A architecture design; probe SD-02 | F-17…F-22 | Approved requirements, no design | Approved requirements (REQ-001 refined); design Ready | BEH-001…BEH-004; REQ-001…REQ-007 | Design complete; Medium / High |
 | SR-003 | Evidence | Round A Delivery Completed (DR-001); delivery's AC-006 question | API-25, FU-002 | Round A in delivery | Round A delivered and verified; AC-006 wording clarified | REQ-006 / AC-006 | Round A done; Rounds B/C open |
 | SR-004 | Mixed | Ryan delegated DEC-005…DEC-007 to the Solution Designer; Round B design | F-23…F-27 | REQ-009…REQ-011 Ready for Approval | Approved (REQ-001…REQ-011); Round B design Ready | BEH-005…BEH-008; REQ-008…REQ-011; AC-009…AC-014 | Round B Medium / High; no Round C |
+| SR-005 | Design | ARCH-REV-002 Fail (Design Impact) | AR-B01; N-B1, N-B2, MP-B01, MP-B02 | Round B design Ready (reviewed Fail) | Round B design Ready (revised) | BEH-005, BEH-006; REQ-008, REQ-009; AC-009, AC-012 | Data-dir steps split into named parts; host order unchanged |
 
 ## Revision Entries
 
@@ -91,3 +92,24 @@
 - Approval impact: REQ-009…REQ-011 approved under Ryan's delegation. Round A's approvals and reviews are unaffected (they covered REQ-001…REQ-007).
 - Downstream: architecture review of Round B.
 - Remaining gaps: none.
+
+### SR-005 — Round B design revised for ARCH-REV-002
+
+- Phase and classification: Design (`Design Impact`).
+- Trigger: `/architecture_reviewer` ARCH-REV-002 Fail, AR-B01 (Medium, blocking), with notes N-B1, N-B2, MP-B01, MP-B02 and a vault note. Report: `design-review-report.md`.
+- Verified (read):
+  - `app-config.ts` l.247-258 refuses to start without `AUTOBYTEUS_SERVER_HOST`.
+  - `app-config.ts` l.480-485 reads settings from `process.env`, then the data dir's `.env`.
+  - `start-standalone-application-host.ts` l.120-196 puts the logging bootstrap between app config and migrations, and the token-usage check between Prisma and the vault.
+- Design changes:
+  - `standalone-data-dir.ts` now holds two named parts (`loadStandaloneDataDirConfig`, `migrateStandaloneDatabase`) and `closeStandaloneDataDir`. Each root calls them in its own order. The host's order is written out and unchanged.
+  - The command's `AUTOBYTEUS_SERVER_HOST` comes from the host's own config resolver (the host default URL), and nothing reads it.
+  - The steps the command skips are listed with their reasons.
+  - DS-B1 and Change Sequence step 1 updated.
+  - N-B1: `oldInvalidApplicationIds` passes through `commitAndRecover`, and both rollback shapes are tested.
+  - N-B2: the busy line.
+  - The vault note and the MP-B01/MP-B02 doc lines are added.
+- Design case added: `docs/design-cases.md` Case 37.
+- Intended behavior changed: No. Approval impact: none.
+- Classification: unchanged, Medium / High.
+- Downstream: re-review of AR-B01 and the touched sections.
