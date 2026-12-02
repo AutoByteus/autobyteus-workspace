@@ -216,6 +216,29 @@ describe("update from the listing", () => {
     expect(roots).toEqual([root]);
   });
 
+  it("takes busy for an Update too: a second Update, and an Install, of the same entry are refused while the first downloads (AR-006)", async () => {
+    const v1 = (await packTestApplication("todo", { version: "1.0.0" })).bytes;
+    const v2 = (await packTestApplication("todo", { version: "1.1.0" })).bytes;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const fetchUrl: typeof fetch = async (input) => {
+      if (!String(input).includes("1.1.0")) return new Response(new Uint8Array(v1));
+      await gate;
+      return new Response(new Uint8Array(v2));
+    };
+    const { service } = buildService(fetchUrl);
+    await installV1(service, v1);
+    const update = entryOf(v2, { version: "1.1.0", packageUrl: "https://acme.test/todo-1.1.0.tar.gz" });
+    const first = service.updateListedPackage(update);
+    await vi.waitFor(() => expect(service.isBusy("application-listing:acme/todo")).toBe(true));
+    await expect(service.updateListedPackage(update)).rejects.toMatchObject({ code: "APPLICATION_BUSY" });
+    await expect(service.installListedPackage(update)).rejects.toMatchObject({ code: "APPLICATION_BUSY" });
+    release();
+    await first;
+    expect(service.isBusy("application-listing:acme/todo")).toBe(false);
+    expect(records.get("application-listing:acme/todo")).toMatchObject({ version: "1.1.0" });
+  });
+
   it("refuses an update of an application that is not installed from the listing", async () => {
     const { bytes } = await packTestApplication("todo");
     const { service } = buildService(web("https://acme.test/todo.tar.gz", bytes));

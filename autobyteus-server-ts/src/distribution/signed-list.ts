@@ -1,4 +1,5 @@
 import { createPublicKey, verify, type KeyObject } from "node:crypto";
+import type { SignedListSource } from "./signed-list-source.js";
 
 /** The result of the latest fetch; entries always come from the last verified copy. */
 export type SignedListStatus = "verified" | "unverified" | "unreachable";
@@ -13,11 +14,7 @@ export type SignedListView<TEntry> = Readonly<{
   entries: readonly TEntry[];
 }>;
 
-export type SignedListConfig<TEntry extends { id: string }> = Readonly<{
-  /** The list's JSON; its signature is the same URL with `.sig` (base64 Ed25519 over the file's exact bytes). */
-  url: string;
-  /** PEM of the Ed25519 public key the list must verify with. */
-  publicKeyPem: string;
+export type SignedListConfig<TEntry extends { id: string }> = SignedListSource & Readonly<{
   /** The top-level array holding the entries, for example `extensions`. */
   listField: string;
   /** Reads one entry; throws to skip it (the skip is logged with the entry's `id`). */

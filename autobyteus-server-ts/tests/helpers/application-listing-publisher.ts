@@ -1,6 +1,6 @@
 import { generateKeyPairSync, sign, type KeyObject } from "node:crypto";
 import type { ApplicationListingEntry } from "../../src/application-packages/listing/application-listing-entry.js";
-import type { ApplicationListingSource } from "../../src/application-packages/listing/application-listing-source.js";
+import type { SignedListSource } from "../../src/distribution/signed-list-source.js";
 import { sha256Of } from "./application-package-archive.js";
 
 export const LISTING_URL = "https://listing.test/applications-listing.json";
@@ -18,7 +18,7 @@ export class TestListingWeb {
   unreachable = false;
   readonly requested: string[] = [];
   readonly keys = generateKeyPairSync("ed25519");
-  readonly source: ApplicationListingSource = {
+  readonly source: SignedListSource = {
     url: LISTING_URL,
     publicKeyPem: this.keys.publicKey.export({ type: "spki", format: "pem" }).toString(),
   };

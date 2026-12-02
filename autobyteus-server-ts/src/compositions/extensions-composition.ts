@@ -1,7 +1,8 @@
 import path from "node:path";
 import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
 import { SignedList } from "../distribution/signed-list.js";
-import { readExtensionCatalogSource, type ExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
+import type { SignedListSource } from "../distribution/signed-list-source.js";
+import { readExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
 import { readExtensionCatalogEntry, thisPlatform } from "../extensions/domain/extension-description.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
 import { ServerPartHost, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
@@ -19,7 +20,7 @@ export const composeExtensions = (input: Readonly<{
   platform: string;
   /** The desktop app's own node: `desktop-node` extensions are offered here. */
   isDesktopNode: boolean;
-  catalogSource: ExtensionCatalogSource;
+  catalogSource: SignedListSource;
   fetch: typeof fetch;
   /** autobyteus-661: the node's end of the private network, for the extension that provides it. */
   privateNetwork?(): PrivateNetworkContext;

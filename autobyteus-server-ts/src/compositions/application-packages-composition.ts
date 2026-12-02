@@ -1,8 +1,9 @@
 import { SignedList } from "../distribution/signed-list.js";
+import type { SignedListSource } from "../distribution/signed-list-source.js";
 import { ApplicationPackageArchiveInstaller } from "../application-packages/installers/application-package-archive-installer.js";
 import { readApplicationListingEntry } from "../application-packages/listing/application-listing-entry.js";
 import { ApplicationListingService } from "../application-packages/listing/application-listing-service.js";
-import { readApplicationListingSource, type ApplicationListingSource } from "../application-packages/listing/application-listing-source.js";
+import { readApplicationListingSource } from "../application-packages/listing/application-listing-source.js";
 import { ApplicationPackageCommandService } from "../application-packages/services/application-package-command-service.js";
 
 /**
@@ -16,7 +17,7 @@ export const composeApplicationPackages = (input: Readonly<{
   provider: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["provider"];
   catalogTransition: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["catalogTransition"];
   definitionChanges: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["definitionChanges"];
-  listingSource?: ApplicationListingSource;
+  listingSource?: SignedListSource;
   fetch?: typeof fetch;
 }>) => {
   const fetchUrl = input.fetch ?? globalThis.fetch;

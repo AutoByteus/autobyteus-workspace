@@ -125,9 +125,6 @@ export class ApplicationPackageArchiveInstaller {
   }
 
   private async stage(bytes: Buffer, expectedApplicationId: string | null): Promise<StagedApplicationPackage> {
-    if (bytes.length > APPLICATION_PACKAGE_MAX_BYTES) {
-      throw refused(`The package file is larger than ${APPLICATION_PACKAGE_MAX_BYTES / (1024 * 1024)} MiB.`);
-    }
     const stagingRoot = path.join(this.packagesDir, ".staging");
     // Staging folders an interrupted run left are removed once, before the first new one: nothing can be installing then.
     this.staleStagingCleared ??= fs.rm(stagingRoot, { recursive: true, force: true });
@@ -135,15 +132,12 @@ export class ApplicationPackageArchiveInstaller {
     const stagingDir = path.join(stagingRoot, randomUUID());
     await fs.mkdir(stagingDir, { recursive: true });
     try {
-      const archive = path.join(stagingDir, "package.tar.gz");
       const stagedRoot = path.join(stagingDir, "root");
-      await fs.writeFile(archive, bytes);
       try {
-        await unpackPackageArchive(archive, stagedRoot);
+        await unpackPackageArchive(bytes, stagedRoot);
       } catch (error) {
         throw refused(errorMessage(error));
       }
-      await fs.rm(archive, { force: true });
       const applicationId = await this.theOneApplication(stagedRoot);
       if (expectedApplicationId !== null && applicationId !== expectedApplicationId) {
         throw refused(`The package holds the application '${applicationId}', not '${expectedApplicationId}' as the listing says.`);

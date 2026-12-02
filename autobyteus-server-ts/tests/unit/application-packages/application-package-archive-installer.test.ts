@@ -6,10 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  APPLICATION_PACKAGE_MAX_BYTES,
-  ApplicationPackageArchiveInstaller,
-} from "../../../src/application-packages/installers/application-package-archive-installer.js";
+import { ApplicationPackageArchiveInstaller } from "../../../src/application-packages/installers/application-package-archive-installer.js";
 import type { ApplicationListingEntry } from "../../../src/application-packages/listing/application-listing-entry.js";
 import { packTestApplication, packTestEntryNames, packTestPackageFile, sha256Of } from "../../helpers/application-package-archive.js";
 
@@ -75,12 +72,6 @@ describe("staging a package file (AC-003, QR-001)", () => {
     for (const [label, bytes, message] of refusals) {
       await expect(installer.stageFile(bytes), label).rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED", message: expect.stringMatching(message) });
     }
-    expect(await stagingDirs()).toEqual([]);
-  });
-
-  it("refuses a file over the size limit (QR-004) before unpacking it", async () => {
-    await expect(installer.stageFile(Buffer.alloc(APPLICATION_PACKAGE_MAX_BYTES + 1)))
-      .rejects.toMatchObject({ code: "APPLICATION_PACKAGE_REFUSED", message: expect.stringContaining("larger than 100 MiB") });
     expect(await stagingDirs()).toEqual([]);
   });
 

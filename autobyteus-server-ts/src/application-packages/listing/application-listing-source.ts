@@ -1,3 +1,5 @@
+import { readSignedListSource, type SignedListSource } from "../../distribution/signed-list-source.js";
+
 /**
  * Where the application listing comes from: the assets of the fixed release `listing` of
  * `AutoByteus/autobyteus-applications`, the same URL in every released AutoByteus, and the public key of AutoByteus's
@@ -8,13 +10,6 @@
  * Whoever sets the node's environment already controls that computer, so this is no way around "only what AutoByteus
  * signed" (as for Extensions).
  */
-export type ApplicationListingSource = Readonly<{
-  /** The listing JSON; its signature is the same URL with `.sig` (base64 Ed25519 over the file's exact bytes). */
-  url: string;
-  /** PEM of the Ed25519 public key the listing must verify with. */
-  publicKeyPem: string;
-}>;
-
 export const APPLICATIONS_LISTING_URL =
   "https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json";
 
@@ -25,8 +20,10 @@ export const APPLICATIONS_LISTING_URL =
  */
 export const APPLICATIONS_LISTING_PUBLIC_KEY_PEM = "";
 
-export const readApplicationListingSource = (env: NodeJS.ProcessEnv = process.env): ApplicationListingSource => {
-  const url = env.AUTOBYTEUS_APPLICATIONS_LISTING_URL?.trim();
-  const publicKeyPem = env.AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY?.trim();
-  return { url: url || APPLICATIONS_LISTING_URL, publicKeyPem: publicKeyPem || APPLICATIONS_LISTING_PUBLIC_KEY_PEM };
-};
+export const readApplicationListingSource = (env: NodeJS.ProcessEnv = process.env): SignedListSource =>
+  readSignedListSource(env, {
+    url: APPLICATIONS_LISTING_URL,
+    publicKeyPem: APPLICATIONS_LISTING_PUBLIC_KEY_PEM,
+    urlVariable: "AUTOBYTEUS_APPLICATIONS_LISTING_URL",
+    publicKeyVariable: "AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY",
+  });

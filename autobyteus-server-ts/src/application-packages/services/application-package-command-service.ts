@@ -129,8 +129,9 @@ export class ApplicationPackageCommandService {
 
   /**
    * Installs a listed application: its package is downloaded and checked against the entry, staged, and committed as the
-   * package `application-listing:<listing ID>`. The caller (the listing service) has decided that the entry may be
-   * installed. Takes busy before the download: the package ID is known from the entry.
+   * package `application-listing:<listing ID>`. The caller (the listing service) has settled the listing questions
+   * (verified, listed, runs here); install state is decided here, under busy: a package already installed is refused.
+   * Takes busy before the download: the package ID is known from the entry.
    */
   async installListedPackage(entry: ApplicationListingEntry): Promise<void> {
     const packageId = buildListingApplicationPackageId(entry.id);
@@ -142,7 +143,10 @@ export class ApplicationPackageCommandService {
     });
   }
 
-  /** Replaces an installed listed application with the entry's package, keeping its package ID: data, setup, configuration and secrets stay. */
+  /**
+   * Replaces an installed listed application with the entry's package, keeping its package ID: data, setup, configuration
+   * and secrets stay. Takes busy, then refuses (`APPLICATION_NOT_INSTALLED`) when no listing install exists.
+   */
   async updateListedPackage(entry: ApplicationListingEntry): Promise<void> {
     const packageId = buildListingApplicationPackageId(entry.id);
     await this.withBusy(packageId, async () => {

@@ -147,15 +147,38 @@ describe("install and update (REQ-002, REQ-004, REQ-006, REQ-009; AC-006, AC-007
     expect(commands.installListedPackage).not.toHaveBeenCalled();
   });
 
-  it("updates only an installed application whose listed version is higher", async () => {
+  it("refuses an Update unless the listed version is higher than the installed one", async () => {
     await publish({ id: "acme/todo", version: "1.1.0" });
     const { service, commands } = build();
-    await refused(service.update("acme/todo"), "APPLICATION_NOT_INSTALLED");
     installed = [record("acme/todo", "1.1.0")];
     await refused(service.update("acme/todo"), "APPLICATION_PACKAGE_REFUSED");
+    installed = [record("acme/todo", "1.2.0")];
+    await refused(service.update("acme/todo"), "APPLICATION_PACKAGE_REFUSED");
+    expect(commands.updateListedPackage).not.toHaveBeenCalled();
     installed = [record("acme/todo", "1.0.0")];
     await service.update("acme/todo");
     expect(commands.updateListedPackage).toHaveBeenCalledTimes(1);
     expect(commands.updateListedPackage).toHaveBeenCalledWith(expect.objectContaining({ id: "acme/todo", version: "1.1.0" }));
+  });
+
+  it("decides no install state itself: Install and Update go to the command service whatever the records and the busy set say, and its refusals pass through (AR-006)", async () => {
+    await publish({ id: "acme/todo", version: "1.1.0" });
+    const { service, commands } = build();
+    // Installed and busy: Install still goes to the command service, which answers APPLICATION_ALREADY_INSTALLED / APPLICATION_BUSY under its lock.
+    installed = [record("acme/todo", "1.0.0")];
+    busyPackageIds.add("application-listing:acme/todo");
+    commands.installListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running.", "Todo"));
+    await refused(service.install("acme/todo"), "APPLICATION_BUSY");
+    commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running.", "Todo"));
+    await refused(service.update("acme/todo"), "APPLICATION_BUSY");
+    commands.installListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", "Todo is already installed.", "Todo"));
+    await refused(service.install("acme/todo"), "APPLICATION_ALREADY_INSTALLED");
+    expect(commands.installListedPackage).toHaveBeenCalledTimes(2);
+    // Not installed: Update goes to the command service, which answers APPLICATION_NOT_INSTALLED under its lock.
+    installed = [];
+    busyPackageIds.clear();
+    commands.updateListedPackage.mockRejectedValueOnce(new ApplicationPackageError("APPLICATION_NOT_INSTALLED", "Todo is not installed.", "Todo"));
+    await refused(service.update("acme/todo"), "APPLICATION_NOT_INSTALLED");
+    expect(commands.updateListedPackage).toHaveBeenCalledTimes(2);
   });
 });

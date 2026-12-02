@@ -92,15 +92,24 @@ applications in a file, a link, a version that is already installed).
 
 ### Who does what
 
-- `ApplicationListingService` decides **whether**: a verified listing, an entry that exists, runs here, is installed or
-  not, is busy or not. It never touches folders or the catalog transition.
-- `ApplicationPackageCommandService` decides **how**: stage, validate, commit through the one catalog transition owner,
-  roll back. It is the only caller of `ApplicationCatalogTransitionService` for packages (kinds `import`, `update`,
-  `reload`, `remove`; `update` swaps the files under the same package ID, so the application keeps its identity, data
-  and saved configuration; a failure swaps the previous files back).
+- `ApplicationListingService` asks the **listing questions**: a verified listing, an entry that exists, runs here
+  (`isRunnableHere`, the rule the entry file owns) and, for Update, a listed version higher than the installed one. It
+  reads the records and `isBusy` to build the view, and never decides install state, touches folders or calls the
+  catalog transition.
+- `ApplicationPackageCommandService` decides **install state and how**: under the busy lock it answers
+  `APPLICATION_BUSY`, `APPLICATION_ALREADY_INSTALLED` and `APPLICATION_NOT_INSTALLED` for a listing install and a file
+  install alike, then stages, validates, commits through the one catalog transition owner and rolls back. It is the only
+  caller of `ApplicationCatalogTransitionService` for packages (kinds `import`, `update`, `reload`, `remove`; `update`
+  swaps the files under the same package ID, so the application keeps its identity, data and saved configuration; a
+  failure swaps the previous files back).
 - `ApplicationPackageArchiveInstaller` only turns bytes into a checked staged folder: SHA-256 against the entry (a
   listing install), safe unpack (files and folders only, inside the target), exactly one application, named like the
-  entry's app part.
+  entry's app part. It does not check the size: the 100 MiB limit is `downloadChecked`'s `maxBytes` for a listed package
+  and the upload route's `bodyLimit` (413) for a file.
+- `src/distribution/` holds what Extensions and the listing share, each with one owner: `SignedList`,
+  `readSignedListSource` (the built-in or overriding url and public key, trimmed), `downloadChecked`,
+  `unpackPackageArchive(bytes, targetDir)` (owns the temporary archive file for both installers) and
+  `compareReleaseVersions`. The two `…-source.ts` files keep only their constants.
 
 ### Identity and registry records
 

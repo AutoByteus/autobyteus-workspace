@@ -27,14 +27,7 @@ export class ExtensionPackageInstaller {
   async stage(entry: ExtensionCatalogEntry, stagedDir: string): Promise<void> {
     await fs.rm(stagedDir, { recursive: true, force: true });
     const bytes = await this.download(entry);
-    await fs.mkdir(stagedDir, { recursive: true });
-    const archive = `${stagedDir}.tar.gz`;
-    await fs.writeFile(archive, bytes);
-    try {
-      await unpackPackageArchive(archive, stagedDir);
-    } finally {
-      await fs.rm(archive, { force: true });
-    }
+    await unpackPackageArchive(bytes, stagedDir);
     for (const file of REQUIRED_FILES) {
       await fs.access(path.join(stagedDir, file)).catch(() => {
         throw new Error(`The package of ${entry.name} ${entry.version} has no ${file.replace(/\\/g, "/")}.`);

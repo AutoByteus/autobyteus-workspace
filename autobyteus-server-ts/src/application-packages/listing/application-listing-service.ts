@@ -36,9 +36,11 @@ const NOT_VERIFIED_REASON: Record<Exclude<SignedListStatus, "verified">, string>
 };
 
 /**
- * The application listing's policy: what the owner sees and whether an install or update may go ahead (a verified
- * listing, an entry that exists, runs here, and is, or is not, installed). How a package is staged, checked and
- * committed is the command service's; this service never touches folders or the catalog transition.
+ * The application listing's policy: what the owner sees, and the listing questions before an install or update (a
+ * verified listing, an entry that exists, runs here, and for Update a higher version). Whether the application is
+ * installed or busy is the command service's decision, under its lock; so is how a package is staged, checked and
+ * committed. This service reads records and `isBusy` to build the view, and never touches folders, the catalog
+ * transition or install state.
  */
 export class ApplicationListingService {
   constructor(private readonly dependencies: Readonly<{
@@ -67,13 +69,14 @@ export class ApplicationListingService {
     return this.view(false);
   }
 
+  /**
+   * Update asks one listing question of its own: the listed version must be higher than the installed one. Whether the
+   * application is installed at all, and whether it is busy, is the command service's decision, under its lock.
+   */
   async update(listingId: string): Promise<ApplicationListingView> {
     const entry = await this.requireRunnableEntry(listingId);
     const record = (await this.dependencies.registry.listListingPackageRecords()).find((installed) => installed.listingId === listingId);
-    if (!record) {
-      throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
-    }
-    if (compareReleaseVersions(entry.version, record.version) <= 0) {
+    if (record && compareReleaseVersions(entry.version, record.version) <= 0) {
       throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", `${entry.name} ${record.version} is already up to date.`, entry.name);
     }
     await this.dependencies.commands.updateListedPackage(entry);
