@@ -1,0 +1,352 @@
+ID:           ln1z2re5w5dp99b37otmjoxi9
+Parents:
+ - v41u7pgtqh0jq4krcgw1rci74
+Created at:   2026-12-02 05:16:24.524474044 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         450B
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           8e7ly8s82d9ca7h4pbrtg9y8o
+Parents:
+ - ue2vm87ycma4fzurjmv6lpj8r
+Created at:   2026-12-02 05:16:24.429092835 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         3.327kB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           syht0l5y5ztt9o2m3k8ob9ag6
+Created at:   2026-12-02 05:16:24.135025668 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         4.096kB
+Description:  local source for context
+Usage count:  2
+Last used:    About an hour ago
+Type:         source.local
+
+ID:           srifwosfvfimhy273vmrhqst3
+Created at:   2026-12-02 05:16:23.986041127 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         8.192kB
+Description:  local source for dockerfile
+Usage count:  2
+Last used:    About an hour ago
+Type:         source.local
+
+ID:           r1g4eusw8m7ae8ebpqonvohrc
+Parents:
+ - j0dg4dd0lx9wagg1rioiicimf
+Created at:   2026-12-02 05:16:49.02975868 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         20.62kB
+Description:  [ 4/11] WORKDIR /home/tester/src
+Usage count:  2
+Last used:    About an hour ago
+Type:         regular
+
+ID:           rijz79wpc9m9dbfo2pkw1ds4t
+Parents:
+ - 3v8s0frhv9e5smvkfv7yzsi5k
+Created at:   2026-12-02 05:20:19.757709583 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         40.22kB
+Description:  [11/11] COPY --chown=tester:tester probe.mjs keyring-items.py run-variant.sh /home/tester/probe/
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           bzox7d81cspx6okdwt1tb9nh8
+Parents:
+ - ofbw3jdvrf1f6jnndt2l2ufij
+Created at:   2026-12-02 10:27:15.687528545 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         40.22kB
+Description:  [11/11] COPY --chown=tester:tester probe.mjs keyring-items.py run-variant.sh /home/tester/probe/
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+ID:           j0dg4dd0lx9wagg1rioiicimf
+Parents:
+ - 7l1srql4ndo0h71hq0vghmjwr
+Created at:   2026-12-02 05:16:48.966492347 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         85.32kB
+Description:  mount / from exec /bin/sh -c useradd -m tester
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           ofbw3jdvrf1f6jnndt2l2ufij
+Parents:
+ - czzo5d16llfhuyzjzqmcsd9s7
+Created at:   2026-12-02 10:27:15.626399586 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         933.9kB
+Description:  mount / from exec /bin/sh -c cd autobyteus-web && pnpm transpile-electron
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+ID:           3v8s0frhv9e5smvkfv7yzsi5k
+Parents:
+ - mci3b983dhoid3zpikjdx9fl6
+Created at:   2026-12-02 05:20:19.693099333 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         937.5kB
+Description:  mount / from exec /bin/sh -c cd autobyteus-web && pnpm transpile-electron
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           v41u7pgtqh0jq4krcgw1rci74
+Parents:
+ - sc9jxn2u3ng0sxrdikrns1xle
+Created at:   2026-12-02 05:16:24.498196627 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         1.251MB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           w6k70517954y9lvk8xzmgkcx6
+Parents:
+ - 21pzdbqxumh4yilhkz51jixo1
+Created at:   2026-12-02 05:16:24.237366543 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         23.44MB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           21pzdbqxumh4yilhkz51jixo1
+Created at:   2026-12-02 05:16:24.206263043 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         48.41MB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           sc9jxn2u3ng0sxrdikrns1xle
+Parents:
+ - 8e7ly8s82d9ca7h4pbrtg9y8o
+Created at:   2026-12-02 05:16:24.46854446 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         58.66MB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           60ci5j0ucefcs0tkpfyevw7lh
+Parents:
+ - w6k70517954y9lvk8xzmgkcx6
+Created at:   2026-12-02 05:16:24.367435794 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         64.53MB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           41wr0p795z9c11b7nvga3ibp1
+Created at:   2026-12-02 05:16:24.171783668 +0000 UTC
+Mutable:      true
+Reclaimable:  true
+Shared:       false
+Size:         91.77MB
+Description:  local source for context
+Usage count:  2
+Last used:    About an hour ago
+Type:         source.local
+
+ID:           92o7dzckcly8dlwncmxi09tvw
+Parents:
+ - r1g4eusw8m7ae8ebpqonvohrc
+Created at:   2026-12-02 10:23:44.383899919 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         114.4MB
+Description:  [ 5/11] COPY --chown=tester:tester src.tar /tmp/src.tar
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+ID:           ynlhgmoopfaygkrcnvd329op7
+Parents:
+ - r1g4eusw8m7ae8ebpqonvohrc
+Created at:   2026-12-02 05:16:49.163033805 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         114.4MB
+Description:  [ 5/11] COPY --chown=tester:tester src.tar /tmp/src.tar
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           yqs95w01je2588luzf73njotq
+Parents:
+ - 92o7dzckcly8dlwncmxi09tvw
+Created at:   2026-12-02 10:23:45.008454003 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         135.7MB
+Description:  mount / from exec /bin/sh -c tar -xf /tmp/src.tar -C /home/tester/src && rm /tmp/src.tar
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+ID:           lhgx8l4l2nfubp8tjp83lhou0
+Parents:
+ - ynlhgmoopfaygkrcnvd329op7
+Created at:   2026-12-02 05:16:49.727242291 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         135.7MB
+Description:  mount / from exec /bin/sh -c tar -xf /tmp/src.tar -C /home/tester/src && rm /tmp/src.tar
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           ue2vm87ycma4fzurjmv6lpj8r
+Parents:
+ - 60ci5j0ucefcs0tkpfyevw7lh
+Created at:   2026-12-02 05:16:24.394028585 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       true
+Size:         203.4MB
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           rxmu0mkxva2oe9l7c7nfsw4zi
+Parents:
+ - kwlzpxn6dnnla2l1gtzr0b8wi
+Created at:   2026-12-02 05:18:28.310495004 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         421.4MB
+Description:  mount / from exec /bin/sh -c cd autobyteus-server-ts && pnpm prepare:source && pnpm build
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           o3rp4asdsp1sw65wa2bawpk23
+Parents:
+ - ltk9d8bom3et6ta5vuwl8k4p3
+Created at:   2026-12-02 10:25:24.910469591 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         421.4MB
+Description:  mount / from exec /bin/sh -c cd autobyteus-server-ts && pnpm prepare:source && pnpm build
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+ID:           7l1srql4ndo0h71hq0vghmjwr
+Parents:
+ - ln1z2re5w5dp99b37otmjoxi9
+Created at:   2026-12-02 05:16:48.746949513 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         432.4MB
+Description:  mount / from exec /bin/sh -c apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends       xvfb xauth x11-utils dbus dbus-x11 gnome-keyring libsecret-tools python3-secretstorage imagemagick procps       libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libxtst6 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1       libxdamage1 libxrandr2 libcups2 libpango-1.0-0 libcairo2 git python3 build-essential ca-certificates     && rm -rf /var/lib/apt/lists/* && corepack enable
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           mci3b983dhoid3zpikjdx9fl6
+Parents:
+ - rxmu0mkxva2oe9l7c7nfsw4zi
+Created at:   2026-12-02 05:20:16.824841304 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         1.948GB
+Description:  mount / from exec /bin/sh -c cd autobyteus-web && bash scripts/prepare-server.sh
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           czzo5d16llfhuyzjzqmcsd9s7
+Parents:
+ - o3rp4asdsp1sw65wa2bawpk23
+Created at:   2026-12-02 10:27:12.98879146 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         1.948GB
+Description:  mount / from exec /bin/sh -c cd autobyteus-web && bash scripts/prepare-server.sh
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+ID:           kwlzpxn6dnnla2l1gtzr0b8wi
+Parents:
+ - lhgx8l4l2nfubp8tjp83lhou0
+Created at:   2026-12-02 05:17:41.298898427 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         2.559GB
+Description:  mount / from exec /bin/sh -c pnpm install --frozen-lockfile
+Usage count:  1
+Last used:    6 hours ago
+Type:         regular
+
+ID:           ltk9d8bom3et6ta5vuwl8k4p3
+Parents:
+ - yqs95w01je2588luzf73njotq
+Created at:   2026-12-02 10:24:40.154753209 +0000 UTC
+Mutable:      false
+Reclaimable:  true
+Shared:       false
+Size:         2.559GB
+Description:  mount / from exec /bin/sh -c pnpm install --frozen-lockfile
+Usage count:  1
+Last used:    About an hour ago
+Type:         regular
+
+Shared:		399.7MB
+Private:	10.88GB
+Reclaimable:	11.28GB
+Total:		11.28GB
