@@ -1,0 +1,90 @@
+# API-14 (AC-005; REQ-002, REQ-006, QR-003): autobyteus-app dev against the real released engine
+# Command / steps: scripts/api14-dev.sh (kept as API-14-dev.script.sh): npm run dev -- --no-open --port 18970 --autobyteus <squashfs-root>; GET and headless Chromium render; source edit; breaking edit; fix; SIGINT to the process group
+# Commit: e994f45b01 (code 9214f64a94) (devkit from the packed tarballs of API-01, autobyteus-application-devkit-0.1.0.tgz sha256 23e3efb5d3e705e1…)
+# Environment: Linux aarch64 root container; devkit on Node v22.23.5; engine = the extracted released AppImage v1.5.15-beta.7 (sha256 27072464…) in its own Electron Node 24.19.0 (ELECTRON_RUN_AS_NODE); project p14 = the starter created and installed through the scoped local registry; the command runs as 'npm run dev' in its own session (setsid), the process group a terminal's foreground group would be; a test-only NODE_OPTIONS hook (evidence API-14-engine-observation-hook.cjs) writes the engine process's own signals, IPC messages, net.Server.close calls and exit code to API-14-engine-events.log
+# Date: 2026-12-02
+Created AutoByteus application project at /root/.autobyteus-e2e/ab45-api/final/p14
+Application id: p14
+added 11 packages in 2s
+engine processes before: 0; port 18970 before: 000
+== start: npm run dev -- --no-open --port 18970 --autobyteus <extracted beta.7>   (17:57:02)
+ready line seen (17:57:11)
+Using AutoByteus 1.5.15-beta.7 at /root/.autobyteus-e2e/ab45-api/ex-beta7/squashfs-root
+App data directory: /root/.autobyteus-e2e/ab45-api/final/p14/.autobyteus/dev/data
+Standalone application ready: http://127.0.0.1:18970
+devkit process group: 20393
+engine pid: 20435 ; engine processes: 1
+== page
+GET http://127.0.0.1:18970/ -> 200
+GET http://127.0.0.1:18970/app.js -> 200
+-- rendered DOM (headless Chromium, after the page's scripts ran):
+      <section class="app-shell">
+          <h1>P14 Plain</h1>
+    "applicationId": "bundle-app__7374616e64616c6f6e65__703134",
+      "applicationId": "bundle-app__7374616e64616c6f6e65__703134"
+    "ok": true,
+    "applicationId": "bundle-app__7374616e64616c6f6e65__703134",
+    "storageRoot": "/root/.autobyteus-e2e/ab45-api/final/p14/.autobyteus/dev/data/applications/bundle-app__7374616e64616c6f6e65__703134"
+-- data folder: data package  ; data dir has: agent-orgs agents agent-teams applications db download llm logs memory skills 
+== edit 1: a source edit rebuilds and the restarted host serves it (17:57:13)
+change noticed
+ready lines now: 2; source-changed lines: 1
+engine pid after restart: 20909 (was 20435); old engine still running: 0; engine processes: 1
+GET http://127.0.0.1:18970/app.js after the edit contains EDIT-ONE: 1 match line(s)
+-- rendered DOM after the restart:
+          <h1>P14 Plain EDIT-ONE</h1>
+== edit 2: a breaking edit (syntax error): the build fails, the error is reported, the previous package stays on disk (17:57:18)
+rebuild failure reported (17:57:19)
+-- dev output after the breaking edit:
+Application rebuild failed: Build failed with 1 error:
+src/frontend/app.ts:41:5: ERROR: Expected ";" but found "is"
+devkit still running: 2 process(es)
+previous package kept on disk: ui/app.js has EDIT-ONE: 1 line(s); has the syntax error text: 0; folders under .autobyteus/dev: data package 
+package folder listing (no staging or previous scratch directories left): applications README.md 
+engine processes while the rebuild is broken: 0 (the host is closed before repacking, as in the base code: stop, pack, start); GET / -> 000
+== edit 3: the fix is picked up (17:57:21)
+ready lines: 3; engine pid now: 21382; engine processes: 1; app.js has EDIT-TWO: 1, EDIT-ONE: 0
+== Ctrl-C: SIGINT to the whole foreground process group 20393 (17:57:24)
+engine processes: 0 after 17:57:24
+[wrapper] npm run dev ended with exit code 130
+devkit processes left: 0; engine processes left: 0; port 18970: 000 (000 = refused)
+== the engine process's own observations (test-only hook through NODE_OPTIONS; one block per engine process)
+2026-12-02T17:57:03.448Z engine-pid=20435 preload loaded
+2026-12-02T17:57:03.486Z engine-pid=20435 IPC message "run"
+2026-12-02T17:57:06.524Z engine-pid=20468 preload loaded
+2026-12-02T17:57:08.155Z engine-pid=20537 preload loaded
+2026-12-02T17:57:08.196Z engine-pid=20537 IPC disconnect
+2026-12-02T17:57:08.200Z engine-pid=20468 exit event code=0
+2026-12-02T17:57:08.712Z engine-pid=20537 exit event code=0
+2026-12-02T17:57:12.815Z engine-pid=20885 preload loaded
+2026-12-02T17:57:13.015Z engine-pid=20435 IPC message "stop"
+2026-12-02T17:57:13.016Z engine-pid=20435 net.Server.close called (listening on 18970)
+2026-12-02T17:57:13.017Z engine-pid=20885 exit event code=0
+2026-12-02T17:57:13.023Z engine-pid=20435 net.Server.close called (listening on 40193)
+2026-12-02T17:57:13.029Z engine-pid=20435 exit event code=0
+2026-12-02T17:57:13.130Z engine-pid=20909 preload loaded
+2026-12-02T17:57:13.166Z engine-pid=20909 IPC message "run"
+2026-12-02T17:57:14.672Z engine-pid=20935 preload loaded
+2026-12-02T17:57:14.914Z engine-pid=20935 exit event code=0
+2026-12-02T17:57:14.926Z engine-pid=20973 preload loaded
+2026-12-02T17:57:14.942Z engine-pid=20973 IPC disconnect
+2026-12-02T17:57:15.453Z engine-pid=20973 exit event code=0
+2026-12-02T17:57:18.181Z engine-pid=21313 preload loaded
+2026-12-02T17:57:18.566Z engine-pid=20909 IPC message "stop"
+2026-12-02T17:57:18.568Z engine-pid=20909 net.Server.close called (listening on 18970)
+2026-12-02T17:57:18.570Z engine-pid=21313 exit event code=0
+2026-12-02T17:57:18.579Z engine-pid=20909 net.Server.close called (listening on 35655)
+2026-12-02T17:57:18.587Z engine-pid=20909 exit event code=0
+2026-12-02T17:57:21.229Z engine-pid=21382 preload loaded
+2026-12-02T17:57:21.273Z engine-pid=21382 IPC message "run"
+2026-12-02T17:57:22.876Z engine-pid=21406 preload loaded
+2026-12-02T17:57:23.221Z engine-pid=21406 exit event code=0
+2026-12-02T17:57:23.245Z engine-pid=21446 preload loaded
+2026-12-02T17:57:23.265Z engine-pid=21446 IPC disconnect
+2026-12-02T17:57:23.757Z engine-pid=21446 exit event code=0
+2026-12-02T17:57:24.704Z engine-pid=21382 received SIGINT
+2026-12-02T17:57:24.706Z engine-pid=21382 net.Server.close called (listening on 18970)
+2026-12-02T17:57:24.708Z engine-pid=21382 net.Server.close called (listening on 34467)
+2026-12-02T17:57:24.708Z engine-pid=21382 IPC message "stop"
+2026-12-02T17:57:24.714Z engine-pid=21382 exit event code=0
+== shutdown error lines in dev output: 0

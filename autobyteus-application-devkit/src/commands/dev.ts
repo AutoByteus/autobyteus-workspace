@@ -29,6 +29,7 @@ export const runDevCommand = async (args: string[]): Promise<void> => {
     host: readStringFlag(options, 'listen-host') ?? '127.0.0.1',
     portOverride: readPortFlag(options, 'port'),
     publicBaseUrl: readStringFlag(options, 'public-base-url'),
+    autobyteusPath: readStringFlag(options, 'autobyteus'),
     openBrowser: !readBooleanFlag(options, 'no-open'),
   });
 };

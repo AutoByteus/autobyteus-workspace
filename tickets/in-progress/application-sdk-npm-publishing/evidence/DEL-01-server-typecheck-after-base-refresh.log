@@ -1,0 +1,43 @@
+# Delivery check DEL-01 after the base refresh (autobyteus-45, DR-001)
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: merge commit c7b26a0069 (origin/personal f63dbee98d merged into 33a8e1e647) plus the uncommitted docs-sync edits (README.md, TESTING.md rule renumber, autobyteus-server-ts/docs/modules/applications.md); no code file differs
+# Environment: Linux aarch64 root container, Node v22.23.5, pnpm through corepack (wrapper), HOME=/root
+# Date: 2026-12-02
+# ----
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 13 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 1.07s
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.2s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 60.6s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit code: 0

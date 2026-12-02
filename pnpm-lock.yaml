@@ -77,9 +77,6 @@ importers:
       '@autobyteus/application-sdk-contracts':
         specifier: workspace:*
         version: link:../autobyteus-application-sdk-contracts
-      autobyteus-server-ts:
-        specifier: workspace:*
-        version: link:../autobyteus-server-ts
       chokidar:
         specifier: ^4.0.3
         version: 4.0.3
@@ -89,6 +86,9 @@ importers:
       playwright-core:
         specifier: ^1.48.0
         version: 1.58.2
+      semver:
+        specifier: ^7.7.4
+        version: 7.8.5
     devDependencies:
       '@autobyteus/application-backend-sdk':
         specifier: workspace:*
@@ -99,6 +99,9 @@ importers:
       '@types/node':
         specifier: ^25.0.10
         version: 25.3.0
+      '@types/semver':
+        specifier: ^7.7.1
+        version: 7.7.1
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

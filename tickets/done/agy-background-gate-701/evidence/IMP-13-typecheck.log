@@ -1,0 +1,19 @@
+# IMP-13-typecheck (IR-003)
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Tree: 833f8040bb (the AGY gate's full-time check from the daemon's launch; headers at load 40)
+# Environment: macOS (Darwin 25.5.0), node 22.21.1
+# Date: 2026-12-02
+# uptime before: 22:18 load averages: 36.16 37.09 42.21; after: 22:19 load averages: 41.95 38.17 42.21
+# ----
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 187ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.7s
+[typecheck] server tests (tsconfig.tests.json): 967 errors, exit 2, 40.0s
+[typecheck] production errors: 0; test-file errors: 967 in 297 files (baseline 967 in 297 files)
+[typecheck] PASS
