@@ -1,0 +1,38 @@
+# DEL-02 AC-002 (delivery's own script, tree 3a94899606): commands, paths and anchors in the lines the ticket added (120 lines across both files)
+## pnpm commands in the added lines (package, script, exists)
+  ok     . check:contract-dist
+  skip  . install (placeholder or built-in)
+  ok     . test:conversation-order
+  ok     . test:e2e
+  skip  <package> test (placeholder or built-in)
+  ok     autobyteus-server-ts typecheck
+  ok     autobyteus-ts test
+  ok     autobyteus-web codegen:check
+  ok     autobyteus-web guard:web-boundary
+  ok     autobyteus-web test:e2e:mobile-shell
+  ok     autobyteus-web typecheck
+## paths named in backticks
+  ok     autobyteus-server-ts/src/app-data-migrations/released-migration-order.json
+  ok     autobyteus-server-ts/tests/architecture/
+  ok     autobyteus-server-ts/tests/setup/
+  ok     autobyteus-ts
+  ok     autobyteus-web/electron/
+  ok     autobyteus-web/generated/
+  ok     autobyteus-web/tests/e2e/fixtures/
+  ok     autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs
+  ok     pnpm-lock.yaml
+  ok     test-support/
+## in-page anchors (added lines of both files, and RELEASE.md's links into TESTING.md) against TESTING.md headings
+  ok     #cheap-gates-and-whole-suites (1 heading)
+  ok     #choosing-the-path (1 heading)
+  ok     #environments-credentials-and-data (1 heading)
+  ok     #fresh-start-build (1 heading)
+  ok     #test-vault (1 heading)
+## TESTING.md numbered rules: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+## bare script names in backticks (found in at least one package.json)
+  ok     audit:localization-literals  in web
+  ok     guard:localization-boundary  in web
+  ok     test:electron  in web
+  ok     test:integration  in server
+  ok     test:nuxt  in web
+  ok     test:unit  in server
