@@ -4,6 +4,7 @@ Delivery's checks on the branch tip `123e025d87` (design `5c84137438`, I-6 `99ba
 
 | File | Check | What it shows |
 | --- | --- | --- |
+| `DEL-K02-windows-run.txt` | the post-merge run of the Windows launcher workflow, the one pipeline the push triggered | `success`; the smoke's 32 checks PASS, 0 FAIL, including "no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)" and "upgrade recreates the node without DB_TYPE or DATABASE_URL" |
 | `DEL-K01-audit.txt` | the base's position; the code after the validated commit; the diff outside `tickets/`; which commit touches which file; build inputs and rule files among the changed files; which workflows read the changed `scripts/tests` files and which run on a push to `personal`; the TESTING.md diff; the causes the implementation named, checked in git; the released tag; syntax of the changed probes and launcher test | `origin/personal` contained in the branch; no code after `6e53f9df7b`; 10 files outside `tickets/` (`+139 −37`); `99ba1dd86f` touches `TESTING.md` only; of TESTING.md's rule-file/build-input list, `TESTING.md` (the ticket's own) and two `scripts/tests` files match; only `docker-launcher-windows.yml` reads those and only it runs on a push to `personal`; `8136e251c2`, `4fb78f8646`, `d5d4fc7c81`, `cb5e1c80f3` exist as described, `v1.5.15-beta.4` is `4a9115cda3`; all four probes `node --check` ok, the launcher test compiles, no whitespace errors |
 
 What delivery opened itself (not only the report's summary):
@@ -27,4 +28,4 @@ Not run by delivery, with the reason:
 
 - every suite, probe and build: the base did not move and nothing outside the ticket changed since API/E2E's validation of `6e53f9df7b`; a rerun to confirm is what the reuse rule says not to do;
 - the fresh-start build: see `release-deployment-report.md` ("Deviations from the guide": `scripts/**` matches two test files that no release job reads);
-- the Windows smoke on a Windows runner: it ran on `pwsh` 7.7.0 on macOS before (IMP-I7-02); the first Windows-runner run is the post-merge run of `docker-launcher-windows.yml`, which delivery watches and records in the finalization record.
+- the Windows smoke on a Windows runner before the merge: it ran on `pwsh` 7.7.0 on macOS (IMP-I7-02). Its first Windows-runner run is the post-merge run of `docker-launcher-windows.yml` (`46933271237`, head `55717c7bf0`): `success`, 32 checks PASS, none FAIL, including the two this ticket added (`DEL-K02-windows-run.txt`, from the run's log).

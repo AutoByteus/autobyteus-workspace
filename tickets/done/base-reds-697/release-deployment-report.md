@@ -115,9 +115,29 @@ Revert the finalization merge on `personal`: the tests, probes and the TESTING.m
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
 - Repository finalization complete: `Yes` (the Finalization Record below)
-- Applicable release/deployment/rollout complete or not required: `Yes` (not required; the triggered Windows run is recorded in the Finalization Record)
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required; the triggered Windows run passed, recorded in the Finalization Record)
 - Applicable safe cleanup complete or not required: run after the record commit's push (the Finalization Record, last bullet)
 - Unresolved blocker: `None`
-- Successful terminal package eligible for return: `Yes` once the Windows run has passed
+- Successful terminal package eligible for return: `Yes` (the post-merge Windows run passed)
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge and the post-merge Windows run, the way earlier tickets recorded theirs.
+
+- Bootstrap context source: the Solution Designer's bootstrap and `RELEASE.md` "Finalization Target" (`origin` / `personal`; ticket branch `codex/base-reds-697`).
+- Ticket branch commit result: `Completed`. The ticket was archived with `git mv tickets/in-progress/base-reds-697 tickets/done/base-reds-697` and delivery's documents committed as `1059c83f14` on the delivery branch, which is the ticket tip `123e025d87` plus that commit (no merge: the base had not moved).
+- Secret Gate (`scripts/check_secrets.sh origin/personal..HEAD`) before the first push: `PASS` (6 commits). `python3 scripts/check_repository_artifact_hygiene.py`: exit 0.
+- Ticket branch push result: `Completed`: `git push origin delivery/base-reds-697:refs/heads/codex/base-reds-697`, `6e53f9df7b..1059c83f14` (a fast-forward of the remote ticket branch; API/E2E's `123e025d87` had not been pushed and goes with it).
+- Target advanced after verification / acceptance: `No`. `git fetch origin personal` showed `9a77fba5bc` at the start, before the push of the ticket branch, after the merge and before the push of `personal`; the delivery branch contained it each time.
+- Delivery-owned edits protected before re-integration: `Not needed`. Re-integration before final merge result: `Not needed`.
+- Target branch update result: `Completed` (`finalize/base-reds-697` created from `origin/personal` `9a77fba5bc`).
+- Merge into target result: `Completed`: `git merge --no-ff delivery/base-reds-697` = `55717c7bf0` (parents `9a77fba5bc` and `1059c83f14`; the merged tree equals the delivery branch's tree, `357283effe`). The diff outside `tickets/` is 10 files (`+139 −37`). Secret Gate on the merged state (7 commits): `PASS`; hygiene: exit 0.
+- Push target branch result: `Completed`: `git push origin HEAD:personal` `9a77fba5bc..55717c7bf0` at 17:25:58 UTC; `origin/personal` = `55717c7bf0` afterwards.
+- Repository finalization status: `Completed`
+- **The pipeline the push triggered:** only `docker-launcher-windows.yml` (its path filter `scripts/tests/windows/**` matches the changed smoke); the release workflows run only on tags. Run `46933271237`, event `push` on `personal`, head `55717c7bf0`: `success` (the job "PowerShell launcher access code", 3 minutes: the sources parse, and the smoke's 32 checks `PASS`, 0 `FAIL`, ending "All launcher access-code checks passed."). The two checks this ticket added ran on a real Windows runner and passed: "no docker run of the launcher sets DB_TYPE or DATABASE_URL (new-container, upgrade)" and "upgrade recreates the node without DB_TYPE or DATABASE_URL" (`evidence/delivery/DEL-K02-windows-run.txt`, from the run's log). Delivery watched it to completion; nothing was left to rerun.
+- Release: none (no tag, no version bump, no pipeline of a release). No release notes.
+- This record: committed on `finalize/base-reds-697` and pushed to `origin/personal` as the commit that follows `55717c7bf0`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: delivery's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-697-delivery`, `git worktree prune`, the local branches `finalize/base-reds-697` and `delivery/base-reds-697`; and, because the ticket is finished, the ticket's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-697` and its local branch `codex/base-reds-697`, which were clean (only `dist/` and ignored `tests/.tmp`), had every local commit on the remote after the push, and were used by no process. The remote branch `origin/codex/base-reds-697` stays. API/E2E's `/tmp/api697` is theirs and is left alone.

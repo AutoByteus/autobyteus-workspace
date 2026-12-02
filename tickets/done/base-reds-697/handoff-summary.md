@@ -33,7 +33,8 @@
   - **AC-005:** fake Docker only, no command against the real daemon; `env -i` everywhere; API/E2E's runs started at loads of 18 to 55, one at a time, with no wait loops (the implementer's at 21 to 69, as narrow checks of what the change touches).
   - The cheap gates the implementer skipped: API/E2E ran the whole server typecheck (at baseline, 969 in 298 files) and the three web guards (all passed).
 - Delivery's own checks: none that run code. The base did not move and nothing outside the ticket changed after `6e53f9df7b`, so the plan is `Not needed — already current`; delivery audited.
-- Not tested here: the Windows smoke on a Windows runner (before the merge); the four probes and the Windows smoke on the committed tree by anyone but the implementer (API/E2E reused the implementer's runs); the first Windows-runner run is the post-merge run, recorded in the finalization record.
+- **The post-merge Windows run** (`docker-launcher-windows.yml`, the one pipeline the push to `personal` triggered; run `46933271237`, head `55717c7bf0`): `success`. Its log shows the smoke's 32 checks `PASS`, none `FAIL`, including the two this ticket added (no `DB_TYPE` or `DATABASE_URL` in any `docker run` of the launcher, after `new-container` and after the upgrade) (`evidence/delivery/DEL-K02-windows-run.txt`). This is the smoke's first run on a Windows runner (before the merge it ran under `pwsh` on macOS).
+- Not tested here: the four probes and the Windows smoke's other launcher steps on the committed tree by anyone but the implementer (API/E2E reused the implementer's probe runs); the probes were not rerun after the merge (the base had not moved and no code changed).
 
 ## Residual Risks For The User
 
