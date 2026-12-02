@@ -1,6 +1,26 @@
 # API/E2E Execution Coverage Report — autobyteus-623
 
-Latest result: **Round 1 (API-REV-001) on a28445e787: Pass**, 95%. Every runnable criterion is proven; REQ-012's Windows half is pending delivery's pre-merge run (DEC-010). The round caused incident INC-4 (the founder's Docker nodes), restored the same morning; Docker was used afterwards only under DEC-012.
+Latest result: **Round 2 (API-REV-002) on 294ded8254: Pass**, 95%. REQ-013 and REQ-014 hold on the fake docker; TESTING.md aligned with REQ-013. REQ-012 and AC-012's Windows run: pending delivery's pre-merge run (DEC-010). Round 1 follows unchanged.
+
+# Round 2 — IR-005 (CRR-006) on 294ded8254: Pass
+
+- Commit under test: **294ded8254** (docs 2cffeaccb0, equal outside `tickets/`). Large / High. Plan: investigation → "Round 2".
+- Reused (same content, env -i, resolved temp HOME, evidence `evidence/implementation/ir-005-*.log`): IMP-24 launcher suites `Ran 71 tests`, `OK (skipped=1)`; IMP-24/25 AC-011's durable test (the real `docker` CLI with the helper's environment fails `docker version` and `docker ps -a`); IMP-26 the PowerShell smoke on portable `pwsh` 7.7 (AC-012 (a), (d), all PASS); IMP-27 red on the base launcher (`FAILED (failures=4, errors=28)`).
+- No Docker command was run (DEC-012 does not allow this use; REQ-013).
+
+| Case ID | Criteria | Result | Command / steps | Evidence → what to look for |
+| --- | --- | --- | --- | --- |
+| API-623-10 | REQ-013 / AC-011: every launcher run in the tests enters through the fake-docker helper | **Pass** | static trace of every `subprocess.run`/`Popen` in `scripts/tests/test_public_docker_launcher_*.py` and the environment each call gets | Every launcher call is inside `with fake_docker_environment(...) as env` (direct or `run_launcher(env, …)`); the rest cannot reach a daemon: module-level `access-code`/`stop` tests override `docker` with a shell function with `PATH=/usr/bin:/bin` (no docker); `node` socket clients; a `pwsh` parse of the sources only |
+| API-623-11 | REQ-013 / DEC-012 in TESTING.md | **Fixed** (durable doc change) | read the committed rule; edit | The committed text still banned only multi-node commands and allowed "single-node launcher commands on the node your run created" on the real daemon. Aligned: no launcher command against the real daemon at all (REQ-013); launcher changes only on the fake docker (`fake_docker_environment`) and the Windows runner; an image on the real daemon only by plain `docker run` with the DEC-012 rules (named objects removed, `docker ps -a`/`docker volume ls` before and after, no `--all`/label filters/prune) |
+| REQ-012 / AC-012 Windows | the launcher on the Windows runner | **Pending: delivery's pre-merge run (DEC-010)** | — | — |
+
+- Not taken: CRR-005's optional `DATABASE_URL` in the isolation probe (no desktop code changed; it needs a packaged build to rerun; AC-005's unit test covers it).
+- Confidence: unchanged categories from round 1; REQ-013/014 rest on the fake docker by requirement. **95%**.
+- Durable change: `TESTING.md` (the launcher rule, aligned to REQ-013).
+- **Result: Pass.** Next: `/code_reviewer` (the TESTING.md change).
+
+---
+
 
 # Round 1 — IR-003 + IR-004 (CRR-003, CRR-004) on a28445e787: Pass
 

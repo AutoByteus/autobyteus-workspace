@@ -366,19 +366,21 @@ or because Gradle's cache already holds a dependency the runner must download.
   the default state folder, under the account's home from the OS account record, still owns
   every node without that label: run as the user, without an override, it is the user's
   launcher. So never run the launcher (`scripts/public/docker/autobyteus-docker.sh`,
-  `.ps1`, or the installed `autobyteus-docker`) against the real Docker daemon with a command
-  that acts on several nodes (`upgrade --all`, `update --all`, `stop --all`, `destroy --all`,
-  workspace apply to all): it recreates, retargets or stops the user's own nodes and removes
-  their image. In autobyteus-623's API/E2E (2026-12-02) one `upgrade --all --image <test
+  `.ps1`, or the installed `autobyteus-docker`) against the real Docker daemon, with any
+  command (REQ-013 of autobyteus-623): a command that acts on several nodes (`upgrade --all`,
+  `update --all`, `stop --all`, `destroy --all`, workspace apply to all) recreates, retargets
+  or stops the user's own nodes and removes their image. In autobyteus-623's API/E2E (2026-12-02) one `upgrade --all --image <test
   image>` with its own state folder recreated the user's three nodes on the test image, moved
   their workspaces to the test folder, changed two ports and deleted their `:beta` image.
-  - Test launcher commands offline against the fake Docker (the Docker launcher rows above).
-  - To try an image or a launcher change on the real daemon, first run
-    `docker ps -a --filter label=com.autobyteus.launcher=server-docker`. If it lists any node
-    your run did not create, use no launcher command at all: start the image with plain
-    `docker run` on test-owned volumes and a free port bound to `127.0.0.1`, as under Docker
-    server nodes. If it lists none, you may run single-node launcher commands on the node your
-    run created, addressed by its name, and remove that node and its volumes afterwards.
+  - Test launcher commands only against the fake Docker (the Docker launcher rows above):
+    through `fake_docker_environment` in `scripts/tests` (an unreachable `DOCKER_HOST`, no
+    `DOCKER_CONTEXT`, a temporary `DOCKER_CONFIG`) and on the Windows runner. A launcher change
+    is never tried on the real daemon.
+  - To try an image on the real daemon, start it with plain `docker run` on test-owned volumes
+    and a free port bound to `127.0.0.1`, as under Docker server nodes. Name every container,
+    volume and image the run creates after the run and remove them afterwards; record
+    `docker ps -a` and `docker volume ls` before and after. No `--all`, label filters or prune
+    commands.
   - A test script with several steps stops at the first step that fails (`set -e`, or check
     each exit). A failed setup step must never let a later step run on whatever the machine
     already holds.

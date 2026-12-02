@@ -85,3 +85,22 @@
 
 - CRR-005 (test-code review of round 1): Pass. Its optional suggestion is taken for the next round: add `DATABASE_URL` (the INC-2 variable) to `droppedSentinels` in `electron-launch-profile-probe.mjs`, and rerun `test:e2e:electron:isolation` on that round's packaged build (no build is kept from round 1).
 - Next round's scope comes with SR-005/SR-006: REQ-013 (launcher tests only against a fake docker that cannot reach the daemon) and REQ-014 (the launcher manages only its own state folder's containers), once implemented and reviewed. Docker on the real daemon only as DEC-012 allows.
+
+---
+
+# Round 2 — IR-005: launcher ownership (REQ-014) and fake-docker isolation (REQ-013); CRR-006
+
+- Code under test: **294ded8254** (docs 2cffeaccb0, equal outside `tickets/`), on f1f229d24d. Large / High. Revision `API-REV-002`.
+- Changed: `scripts/public/docker/**` (bash `state-ownership.sh`, PowerShell `StateOwnership.ps1` and callers), `scripts/tests/test_public_docker_launcher_*.py` (new `…_state_ownership.py`; `fake_docker_environment` with an unreachable `DOCKER_HOST`, no `DOCKER_CONTEXT`, a temporary `DOCKER_CONFIG`), the Windows smoke and fake docker, TESTING.md, docs. No server, web or desktop code.
+
+| Need | Already run (implementation, same content as 294ded8254, env -i, resolved temp HOME) | Here |
+| --- | --- | --- |
+| Launcher suites (bash, the PowerShell parse) | IMP-24: `Ran 71 tests`, `OK (skipped=1)` (the native port-collision case); baseline 64/3 on f1f229d24d | Reused |
+| AC-011 | IMP-24/25: the durable test `test_ac011_the_helper_environment_cannot_reach_a_real_docker_daemon` (the real `docker` CLI, `docker version` and `docker ps -a`, with the helper's environment, fail) | Reused; no Docker command here (DEC-012 does not allow it) |
+| AC-012 (a)–(d), PowerShell twin | IMP-26: the smoke on portable `pwsh` 7.7 on macOS, all PASS | Reused; the Windows run is delivery's (DEC-010) |
+| Red on the base launcher | IMP-27: `FAILED (failures=4, errors=28)` | Reused |
+| Every launcher run in the tests enters through the helper | — | **API-623-10**: static trace of every `subprocess` call in `scripts/tests/test_public_docker_launcher_*.py` |
+| TESTING.md matches REQ-013 / DEC-012 | — | **API-623-11**: read; the committed text still allowed single-node launcher commands on the real daemon: aligned (API/E2E owns TESTING.md) |
+| Real daemon | — | Not allowed (DEC-012, REQ-013): the launcher's behavior on existing nodes is proven only on the fake docker and the Windows runner |
+
+- Carried suggestion (CRR-005: `DATABASE_URL` in the isolation probe's `droppedSentinels`): **not taken**. This round changes no desktop code, the probe needs a packaged macOS build to rerun, and AC-005's unit test covers `DATABASE_URL`.

@@ -21,3 +21,7 @@
 | 2026-12-02 11:32 | API-623-07 | Completed | Pass | image on released data: same production.db (inode, marker), DB_TYPE/DATABASE_URL/LOG_DIR retired, no DB_TYPE env |
 | 2026-12-02 11:34 | DEC-012 cleanup | Completed | — | api623 images and the old linux probe image removed; after listing = before (containers, volumes) |
 | 2026-12-02 11:40 | Round 1 | Completed | Pass | 95% |
+| 2026-12-02 | Round 2 (IR-005) | Started | — | reuse IMP-24…27 (same content, judgeable evidence); static helper trace; TESTING.md vs REQ-013 |
+| 2026-12-02 | API-623-10 | Completed | Pass | every launcher subprocess call in the launcher tests uses `fake_docker_environment`; the others override `docker` with a shell function and have no docker on PATH, are node socket clients, or parse PowerShell only |
+| 2026-12-02 | API-623-11 | Completed | Fixed | TESTING.md allowed single-node launcher commands on the real daemon (contradicts REQ-013 / DEC-012): aligned |
+| 2026-12-02 | Round 2 | Completed | Pass | 95% |
