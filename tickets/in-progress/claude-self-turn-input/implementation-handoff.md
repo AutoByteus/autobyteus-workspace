@@ -6,6 +6,10 @@
 - Commits: IR-001 the fix `4ee91427f6` and the test-event fix `9974d1381a`; IR-002 (SR-003: the wait removed) `1c5bb8da07`; then the ticket documents and evidence.
 - Not pushed. No release.
 
+## Review Status
+
+- Code review: **Pass**, CRR-002 (round 2, IR-002). CR-001 resolved, no findings. Report: `code-review-report.md`. Next: `/api_e2e_engineer` (the code reviewer delivered the handoff).
+
 ## Upstream Artifact Package
 
 - Upstream review applicability and handoff-rule result: architecture review selected and passed: ARCH-REV-002 at SR-002, then ARCH-REV-003 at SR-003, 10/10, no open findings; `Medium`/`High`.
