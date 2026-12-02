@@ -1,5 +1,6 @@
 import path from 'node:path';
-import { startStandaloneApplicationHost } from 'autobyteus-server-ts';
+import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
+import { startEngineHost } from '../engine/autobyteus-engine-controller.js';
 import { loadApplicationDevkitConfig } from '../config/load-application-devkit-config.js';
 import { readApplicationSourceManifest } from '../package/package-assembler.js';
 import { validateApplicationPackage } from '../validation/package-validator.js';
@@ -34,7 +35,10 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
       + formatValidationDiagnostics(validation),
     );
   }
-  const handle = await startStandaloneApplicationHost({
+  const installation = await resolveAutoByteusInstallation({
+    explicitPath: readStringFlag(options, 'autobyteus'),
+  });
+  const host = await startEngineHost(installation, {
     packageRoot,
     localApplicationId: manifest.id,
     appDataDir: path.resolve(
@@ -45,6 +49,10 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
     port: readPortFlag(options, 'port') ?? config.config.dev.port,
     publicBaseUrl: readStringFlag(options, 'public-base-url'),
   });
-  console.log(`Standalone application ready: ${handle.url}`);
-  await waitForDevelopmentShutdown(handle.close);
+  console.log(`Standalone application ready: ${host.url}`);
+  // An engine that stops without a requested stop ends `start` with an error (exit 1).
+  await Promise.race([
+    waitForDevelopmentShutdown(host.stop),
+    host.exited.then((error) => { throw error; }),
+  ]);
 };

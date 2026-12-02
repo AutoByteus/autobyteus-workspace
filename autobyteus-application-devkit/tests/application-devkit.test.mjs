@@ -94,7 +94,7 @@ test('pack validates the real Brief Studio Team package through every current de
   );
 });
 
-test('standalone pack requires complete Team-scope defaults in addition to Agent leaves', async () => {
+test('pack builds a Team slot package without the engine\'s standalone Team-scope default check (validate runs it)', async () => {
   const target = path.join(await createTempDirectory('team-scope-defaults'), 'sample-app');
   await materializeApplicationTemplate({
     targetDirectory: target,
@@ -165,10 +165,10 @@ test('standalone pack requires complete Team-scope defaults in addition to Agent
   };
   await fs.writeFile(teamConfigPath, `${JSON.stringify(teamConfig, null, 2)}\n`, 'utf8');
 
-  await assert.rejects(
-    () => packApplicationProject({ projectRoot: target }),
-    /slot 'team' has unknown package runtime 'null'/,
-  );
+  // The engine's standalone check (Team-scope defaults must be complete) runs in `validate`
+  // inside an AutoByteus installation; `pack` needs no installation and does not run it.
+  const incompleteDefaults = await packApplicationProject({ projectRoot: target });
+  assert.equal(incompleteDefaults.validation.valid, true);
 
   await fs.writeFile(teamConfigPath, `${JSON.stringify({
     ...teamConfig,
