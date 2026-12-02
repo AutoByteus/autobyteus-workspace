@@ -124,6 +124,16 @@ The rest of 219's 95 scripted gated files, and the 8 other gated suites run here
 | IMP-09 | `RUN_DEEPSEEK_HARNESS_SCRIPTED_E2E=1 DEEPSEEK_HARNESS_COMMAND=$(command -v dsh) vitest run tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts` | same | env -i, local scripted upstream | the server vault in the shared test database | REQ-003 | Pass | `dsh-scripted.log` | `Tests  6 passed (6)` |
 | IMP-10 | The class (e) and (f) greps | same | — | — | REQ-003 | Done | `class-e-reads.txt`, `gated-not-run.txt` | the tables above |
 
+| IMP-11 | FU-219-02 bisect at the SD's request: `evidence/implementation/fu-219-02-bisect/mcp-run.sh` (one fixed `env -i` command: temp HOME, no test vault, `RUN_AGY_FAILURE_E2E=1`, the AGY fixture), the two MCP suites on each commit after `pnpm install --frozen-lockfile` and `prepare:source` | `b624aea78f` (IMP-04), `9a77fba5bc`, `5a59c9a09d`, `1b7be45124` | env -i | the MCP suites' in-process vault | FU-219-02 | Decided: `1b7be45124` (623 SR-004) | `fu-219-02-bisect/mcp-{9a77,5a59c9a09d,1b7be45124}.log` | `5a59c9a09d` (its parent): `Tests  3 passed \| 11 skipped (14)`; `1b7be45124` and `9a77fba5bc`: `Tests  14 skipped (14)`, `SecretVaultError: SECRET_VAULT_UNAVAILABLE` |
+| IMP-12 | At the branch head after delivery's base refresh: `pnpm install`, `pnpm -C autobyteus-server-ts build`, then the same command over the two MCP suites and the five ungated built-server MCP suites (`tests/e2e/tool-management/mcp-{secrets-in-vault,http-auth-remote-server,bulk-import,http-error-status,http-redirect-and-transport}`) | `dda6791137` | env -i | the fix; a built server's own vault with MCP secrets | FU-219-02, product question | Pass | `fu-219-02-bisect/head-mcp.log` | `Test Files  7 passed (7)`, `Tests  16 passed \| 11 skipped (27)`; no `SECRET_VAULT_UNAVAILABLE` |
+
+- **FU-219-02 mechanism (IMP-11, code reading):**
+  - Since `1b7be45124`, the vault opens `getOperationalDatabaseLocation()`, which is the data folder's `<dataDir>/db/test.db`. Before it, the location was the shared test database from `DATABASE_URL`.
+  - The MCP suites' data folder is a fresh temp folder. `getSqlitePath` creates its `db` folder but no file, and Prisma stays bound to the shared database.
+  - `SecretVaultBootstrap.initializeOrVerify` first `lstat`s the location (`validateVaultDatabaseIdentity`, `autobyteus-ts/src/secrets/vault/verify-established-vault.ts:33`). It fails, and the bootstrap turns that into `UNAVAILABLE` health. It does not throw.
+  - So `initialize()` *does* set a service (the run logs `Secret vault: application database`), and that service refuses each call with `SECRET_VAULT_UNAVAILABLE` (`secret-management-service.ts:170-178`). `requireService()` is not the thrower.
+  - 707's fix gives the location a migrated copy, with Prisma bound to it.
+- **Product question (IMP-12):** a built server on its own runtime root, with test data, configures MCP servers with secrets in its own vault and calls them. A real node's vault opens its own migrated database. The gap was only in in-process test hosts.
 - Reused, not rerun: 219's run of the 95 scripted gated files on base `81e5c8139f` (post-623). It found only episodic-catalog (703) and the MCP suites (fixed here).
 - Base merged this round: `No`.
 - Not run, and why:
