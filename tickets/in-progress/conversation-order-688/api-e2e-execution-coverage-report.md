@@ -419,3 +419,32 @@ DEC-009 (CR-688-09): **DEC-020** (the Solution Designer's evidence decision): `A
 - Reused: implementation's IMP-25 groups 1, 3, 4 on the merged tree; every round 4 result IR-011 does not reach.
 - Test commits this round (on my branch, after `012a434a38`): `61e2317c00` (the AGY proof `aa866e1753`, which had not reached the branch), the send-delivery / large-hub fix, and the commit carrying this report.
 - Every run started from my worktree; no background task left running.
+
+---
+
+# Part B — API/E2E round 6 (API-REV-007)
+
+## Round
+
+- Trigger: CRR-013 (failure-origin review of API-REV-006, review `6ed5445998`): F-API-11 and F-API-10 are API/E2E Local Fixes for now. Code: `012a434a38` (unchanged), my worktree.
+- F-API-11: SDD-15 waits (bounded) for the other window's message after the recovery, as CRR-013 asked.
+- F-API-10: delegated-launch-defaults records the page console and the Org root stream's frames with timestamps; DCR-002 + LRL-002 rerun under load until it failed (the first run of up to four).
+
+## Cases (round 6; start loads in `evidence/API-B6/APIB-R6-run-summary.txt`)
+
+| Case ID | Boundary | Result | Evidence |
+| --- | --- | --- | --- |
+| APIB-R6-01 | `send-delivery` SDD-01 … 17, the full run (the order SDD-15 failed in), start load 51 | Pass 17/17: F-API-11 was the test's timing | `evidence/API-B6/APIB-R6-send-delivery-full.log` |
+| APIB-R6-02 | `delegated-launch-defaults` DCR-002 + LRL-002 under load (start load 59) | DCR-002 Fail (run 1): the path is found | `evidence/API-B6/F-API-10-path.txt`, `-console-timeline.log`, `-run-backend-tail.log`, screenshot |
+
+## F-API-10, the path (for classification)
+
+- The send that restores the stopped Org (20:59:21.360) is rejected by `failClosed` (agentOrgStreamingService.ts:345-358) on a frame-sequence gap of the Org root stream: "Expected change sequence 41, received 42", 244 ms after the send, right after the base-40 snapshot of the stopped Org; the page closes the socket itself and reopens at base 50; the send is not run.
+- Not the socket closing before the acknowledgement; not the hidden-page re-sync.
+- No mode-switch failure precedes it: the five "A run view could not switch modes: AgentOrg status identity mismatch" lines of the run's backend log are in the LRL-002 part, after DCR-002 ended. The gap appears when the stopped Org's view session switches from stored to live mode (org-view-session.ts).
+
+## Latest Authoritative Result (round 6)
+
+- Result: `Fail` (F-API-10: a frame-sequence gap on the Org root stream at a stopped Org's restore rejects the send; F-API-11 resolved as test timing). Next: `/code_reviewer` (classification, as CRR-013 asked).
+- Test commit this round: the SDD-15 wait and the launch-defaults console capture (on my branch after `3bf14ecfd5`), and the commit carrying this report.
+- Every run started from my worktree; no background task left running.

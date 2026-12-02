@@ -10,6 +10,7 @@
 | API-REV-004 | Code reviewer, CRR-006 Pass (IR-008), round 3 of Part B | IR-008, CRR-005, CRR-006, DEC-016, DEC-017, DEC-019 | Fail (F-API-6, F-API-7) | Fail (F-API-8, F-API-9) |
 | API-REV-005 | Code reviewer, CRR-008 Pass (IR-009), round 4 of Part B | IR-009, CRR-007, CRR-008 | Fail (F-API-8, F-API-9) | Pass |
 | API-REV-006 | Code reviewer, CRR-012 Pass (IR-010 merge, IR-011), round 5 of Part B | IR-010, IR-011, CRR-011, CRR-012, DEC-020 | Pass | Fail (F-API-10, F-API-11, intermittent) |
+| API-REV-007 | Code reviewer, CRR-013 (failure-origin review of API-REV-006), round 6 of Part B | CRR-013 | Fail (F-API-10, F-API-11) | Fail (F-API-10: path found; F-API-11 resolved) |
 
 ## Revision Entries
 
@@ -90,3 +91,14 @@ None.
 - New: F-API-10 (DCR-002, Org send after resume reported lost), F-API-11 (SDD-15, member view after an exhausted Team recovery); each failed once and passed on a rerun.
 - Test fixes: SDD-10 (a Team member's own stream), large-hub storeState (pending input in the tray).
 - DEC-020: DEC-009's evidence is the spec.
+
+### API-REV-007 — Part B round 6: F-API-11 was test timing; F-API-10's path found
+
+- Trigger: CRR-013. Same code (`012a434a38`), my worktree.
+
+#### Prior Failure Resolution
+
+| Prior ID | Rerun | Result |
+| --- | --- | --- |
+| F-API-11 | send-delivery full run with SDD-15's bounded wait | Pass 17/17 (test timing) |
+| F-API-10 | DCR-002 + LRL-002 under load with the console and Org frames recorded | Fail on run 1; path: `failClosed` on an Org root stream sequence gap (41 missing after the base-40 snapshot) at the stopped Org's restore |

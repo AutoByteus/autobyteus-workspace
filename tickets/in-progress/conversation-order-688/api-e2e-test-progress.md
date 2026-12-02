@@ -73,3 +73,10 @@
 | 2 | APIB-R5-01 | Completed | 81/81 | merge-resolved server suites |
 | 3 | APIB-R5-02 … 07 | Completed | Pass except F-API-10, F-API-11 (intermittent) | tray, forwarded, Org, phone, large-hub, sidebar |
 | 4 | DEC-009 | Decision | DEC-020 | the spec is the evidence |
+
+## Part B round 6 (API-REV-007), my worktree on `012a434a38`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | APIB-R6-01 | Completed | Pass 17/17 | SDD-15 with its bounded wait |
+| 2 | APIB-R6-02 | Completed | DCR-002 Fail (run 1 of up to 4) | the path recorded |
