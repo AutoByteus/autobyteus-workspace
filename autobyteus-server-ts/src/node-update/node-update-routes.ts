@@ -1,16 +1,29 @@
 import type { FastifyInstance } from "fastify";
 import { normalizeClientAddress } from "../node-access/domain/client-address.js";
+import { RELEASE_VERSION_SETTING } from "../sandboxes/sandbox-settings.js";
 import { starterClientFromEnvironment, type StarterClient } from "./starter-client.js";
 
 /**
+ * The version an embedded server was started with: the release the desktop app gives the server it starts
+ * (`AUTOBYTEUS_RELEASE_VERSION`, the app's own version, which ships its server in the same build; autobyteus-581).
+ * Null without it (a development server).
+ */
+export function embeddedServerVersionFromEnvironment(env: NodeJS.ProcessEnv = process.env): string | null {
+  return env[RELEASE_VERSION_SETTING]?.trim() || null;
+}
+
+/**
  * C1, frozen across versions (DESIGN.md rule 9 exception): this node's server package and in-place
- * update, for the desktop. A thin relay to the starter (C2), which alone knows the node's version.
+ * update, for the desktop. A thin relay to the starter (C2), which knows a Docker node's version; a
+ * desktop app's embedded server knows its own from the app (`AUTOBYTEUS_RELEASE_VERSION`, the app's
+ * version: the app ships its server in the same build).
  *
  * GET /rest/node-update?target=<version> →
  *   { inPlaceUpdate: "available", version, target?, update, message?, updateBlocker? } from the starter
  *     (`updateBlocker` { code, message }: why this node would refuse any update now);
- *   { inPlaceUpdate: "unavailable", version: null } when no starter runs this server
- *     (AUTOBYTEUS_STARTER_SOCKET absent: an embedded or development server);
+ *   { inPlaceUpdate: "unavailable", version } when no starter runs this server
+ *     (AUTOBYTEUS_STARTER_SOCKET absent): an embedded server's version from the app, or null (a
+ *     development server; autobyteus-685 E3-2 filled this existing field, the shape is unchanged);
  *   { inPlaceUpdate: "error", version: null, message } when the starter does not answer.
  * An invalid `target` is answered 400 with the starter's code (INVALID_VERSION).
  *
@@ -24,9 +37,10 @@ import { starterClientFromEnvironment, type StarterClient } from "./starter-clie
 export async function registerNodeUpdateRoutes(
   app: FastifyInstance,
   starter: StarterClient | null = starterClientFromEnvironment(),
+  embeddedVersion: string | null = embeddedServerVersionFromEnvironment(),
 ): Promise<void> {
   app.get<{ Querystring: { target?: string } }>("/node-update", async (request, reply) => {
-    if (!starter) return { inPlaceUpdate: "unavailable", version: null };
+    if (!starter) return { inPlaceUpdate: "unavailable", version: embeddedVersion };
     let answer;
     try {
       answer = await starter.getStatus(request.query.target);

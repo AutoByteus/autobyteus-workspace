@@ -1,4 +1,5 @@
 import type { PeerNode } from '~/stores/remoteCollaborationStore'
+import type { NodeCredentialRevocation } from '~/types/node'
 import type { NodeCollaborationApi } from '~/services/nodeCollaboration/nodeCollaborationApi'
 import {
   STOP_ON_FAILURE,
@@ -35,7 +36,10 @@ export interface NodeCollaborationConnectorDependencies {
   }
   list: {
     rename(entryId: string, name: string): Promise<void>
-    remove(entryId: string): Promise<void>
+    /** Removes the entry; in the desktop app the answer is how this app's credential on that node was revoked. */
+    remove(entryId: string): Promise<NodeCredentialRevocation | null | void>
+    /** Whether removing an entry revokes this app's credential on the node (the desktop app keeps one; a browser not). */
+    revokesAccess?(): boolean
   }
   there(windowAddress: string): NodeCollaborationApi
 }
@@ -62,6 +66,26 @@ export const registrationName = (wanted: string, taken: readonly string[]): stri
 }
 
 const step = (id: NodeChangeStepId, fields: Partial<NodeChangeStep> = {}): NodeChangeStep => ({ id, status: 'todo', ...fields })
+
+/**
+ * A removal step's goal is "the record is absent" (autobyteus-685 E3-1): a node that answers it has no such peer
+ * (`PEER_NOT_FOUND`) has it already, for example when this node's unpair told it first. No other refusal is softened.
+ */
+const absentAlready = async (remove: () => Promise<void>): Promise<void> => {
+  try { await remove() } catch (error) {
+    if (asSettingsFailure(error).code !== 'PEER_NOT_FOUND') throw error
+  }
+}
+
+/** A revocation that did not happen, as the failure its step shows (refused with the node's words, or unreachable). */
+const revocationFailure = (revocation: NodeCredentialRevocation, address: string | null): NodeSettingsError | null => {
+  if (revocation.outcome === 'refused') return new NodeSettingsError({ code: revocation.code, message: revocation.message })
+  if (revocation.outcome === 'unreachable') {
+    return new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: revocation.message, ...(revocation.reason ? { reason: revocation.reason } : {}),
+      ...(address ? { address } : {}) })
+  }
+  return null
+}
 const requireId = (nodeId: string | null, what: string): string => {
   if (!nodeId) throw new NodeSettingsError({ code: 'PEER_UNREACHABLE', message: `${what} has not been reached yet.` })
   return nodeId
@@ -115,7 +139,10 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     const steps: NodeChangeStep[] = []
     if (registeredHere) steps.push(step('removeHere'))
     if (registeredThere) steps.push(step('removeThere'))
-    if (kind === 'remove' && target.entryIds.length) steps.push(step('removeFromList'))
+    if (kind === 'remove' && target.entryIds.length) {
+      steps.push(step('removeFromList'))
+      if (deps.list.revokesAccess?.()) steps.push(step('revokeAccess'))
+    }
     return { kind, target, here, steps, phase: 'confirm' }
   }
 
@@ -140,6 +167,9 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
     }
   }
 
+  /** The revocations the last list removal of a plan answered, for its `revokeAccess` step. */
+  const revocations = new WeakMap<NodeChangePlan, NodeCredentialRevocation[]>()
+
   const perform = async (plan: NodeChangePlan, current: NodeChangeStep): Promise<void> => {
     const nodeId = plan.target.nodeId
     switch (current.id) {
@@ -155,11 +185,24 @@ export const createNodeCollaborationConnector = (deps: NodeCollaborationConnecto
           nodeId: requireId(nodeId, plan.target.name), name: current.name!, machine: route?.machine ?? null })
         return
       }
-      case 'removeHere': return deps.here.unpairPeer(requireId(nodeId, plan.target.name))
-      case 'removeThere': return api(plan).unpairPeer(requireId(plan.here.nodeId, plan.here.name))
-      case 'removeFromList':
-        for (const entryId of plan.target.entryIds) await deps.list.remove(entryId)
+      case 'removeHere': return absentAlready(() => deps.here.unpairPeer(requireId(nodeId, plan.target.name)))
+      case 'removeThere': return absentAlready(() => api(plan).unpairPeer(requireId(plan.here.nodeId, plan.here.name)))
+      case 'removeFromList': {
+        const answered: NodeCredentialRevocation[] = []
+        for (const entryId of plan.target.entryIds) {
+          const revocation = await deps.list.remove(entryId)
+          if (revocation) answered.push(revocation)
+        }
+        revocations.set(plan, answered)
         return
+      }
+      case 'revokeAccess': {
+        const answered = revocations.get(plan)
+        if (!answered) throw new NodeSettingsError({ code: 'REMOTE_COLLABORATION_SETTINGS_FAILED', message: 'The node is still in the list, so its access was not revoked.' })
+        const failed = answered.map((revocation) => revocationFailure(revocation, plan.target.windowAddress)).find(Boolean)
+        if (failed) throw failed
+        return
+      }
       case 'renameHere':
         await deps.here.renamePeer(requireId(nodeId, plan.target.name), current.name!)
         return

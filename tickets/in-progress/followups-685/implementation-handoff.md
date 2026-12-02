@@ -2,6 +2,41 @@
 
 The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
 
+# Round E3 (IR-E3-1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Medium / Low, direct. Next: `/api_e2e_engineer`. This is the last build round.
+- **Requirements:** REQ-E3-1, REQ-E3-2; AC-E3-1…3.
+- **Design spec:** `design-spec.md`, "Round E3", SR-018 (`3a185a81a3`).
+- **Base:** the branch after Round E2, `770cc00f6f` and its docs. No merge this round.
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| E3-1 removal steps | In `perform`, `removeHere` and `removeThere` treat `PEER_NOT_FOUND` as done: the step's goal, "the record is absent", is already met (`absentAlready`). No other code is softened | `services/nodeCollaboration/nodeCollaborationConnector.ts` | Connector spec: `PEER_NOT_FOUND` on both steps is done; another refusal fails with the node's code and words; an unanswered request is `PEER_UNREACHABLE` with its cause. An older case used `PEER_NOT_FOUND` as its example failure; it now uses a real refusal |
+| E3-1 dialog | The summary of a failed "remove there" follows the failure's kind: no answer gives the existing "could not be reached"; a refusal gives the new "Removed here. <node> refused to remove this node (<reason>), …" (en, zh-CN). The step line already worded each kind: `failureText` gives "<node> refused the change: <reason>" or the cause | `components/settings/nodes/NodeChangeDialog.vue`, `localization/messages/{en,zh-CN}/nodesPage.ts` | Dialog spec: refused, unreachable, the revocation step, zh-CN |
+| E3-1 revocation | The registry IPC (`upsert-node-registry`) now answers `NodeRegistryChangeResult { snapshot, revocation? }`. For a removal it commits the list change (saved and broadcast, as before), then **awaits** `nodeConnectService.nodeRemoved`. That now answers `revoked` (204, 404 or 401), `noCredential`, `refused {code, message}` or `unreachable {message, reason}`; before, it was fired and forgotten. `nodeStore.removeRemoteNode` returns the revocation (null in a browser). The connector plans a `revokeAccess` step after `removeFromList` when the list revokes access (the desktop app; `revokesAccess`). The step's status is that outcome, and the list change stands either way | `types/node.ts`, `electron/nodeRegistryTypes.ts`, `electron/nodeAccess/nodeConnectService.ts`, `electron/application/electronApplication.ts`, `electron/types.d.ts`, `types/electron.d.ts`, `stores/nodeStore.ts`, `services/nodeCollaboration/{nodeChangePlan,nodeCollaborationConnector,windowNodeCollaborationConnector}.ts` | Service spec: the outcomes, with the credential forgotten here either way. New application spec (`ElectronNodeRemovalRevocation.spec.ts`): the IPC answers the new list and the awaited revocation, after the save; with no service, `noCredential`; a rename answers the list only. The other specs that mock the IPC now answer `{ snapshot }` |
+| E3-1 / E3-2 rendered | The nodes-page probe's MN-06 (a fresh pair, MN-02, then Remove) waits for the outcome. It asserts the dialog closes with no failed step and that **neither node keeps any record** of the other (not only "paired"). New MN-E3-2: beta is started as a desktop app starts its server, and its row shows its version | `tests/e2e/remote-nodes-page-probe.mjs` | IMP-E3-05, IMP-E3-06 |
+| E3-2 | `GET /rest/node-update` without a starter answers `{ inPlaceUpdate: "unavailable", version: <the embedded server's version or null> }`. The version is read from **`AUTOBYTEUS_RELEASE_VERSION`**, which the desktop already sets to `app.getVersion()` in `buildServerEnv` (autobyteus-581, for sandboxes). So no new variable and no desktop change, only a comment there and in its spec. C1's field and type are unchanged; the route's doc comment is updated | `src/node-update/node-update-routes.ts`; `tests/unit/node-update/node-update-routes.test.ts`; `electron/server/baseServerManager.ts` (comment); `NodeServerUpdate.spec.ts` (a new case: a desktop app's node shows "Server <version>" and no button); `autobyteus-web/docs/settings.md` | Red on HEAD (2 fail), then green 13/13. Web 14/14; the desktop environment spec 4/4 (`IMP-E3-2-01`). The web needed no product change: `versionText` shows a non-null version, and only `available` offers an update |
+| Docs | `settings.md`: the removal rule, the per-kind wording, the revocation step; the version line | `autobyteus-web/docs/settings.md` | — |
+
+**Note for the designer, E3-2:** the design named `AUTOBYTEUS_SERVER_VERSION` as an example. The desktop already passes its version as `AUTOBYTEUS_RELEASE_VERSION` (`RELEASE_VERSION_SETTING`, autobyteus-581), so the route reads that variable rather than adding a second one with the same value.
+
+## Checks Run (E3)
+
+| Check ID | Command | Commit / tree | Code it exercises | Result | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| IMP-E3-1-01 | the connector, dialog, node-access service and application specs, `--maxWorkers=2` (web and electron configs) | E3 working tree on `3a185a81a3` | the files in E3-1 | Red on HEAD's product files: 15 failed. Green: 32/32 (web) and 18/18 (electron) | `IMP-E3-1-01-remove-outcome.log` |
+| IMP-E3-2-01 | the node-update route spec; `NodeServerUpdate.spec.ts`; `platformServerEnvironment.spec.ts` | same | E3-2 | Red: 2 failed. Green: 13/13, 14/14, 4/4 | `IMP-E3-2-01-node-version.log` |
+| IMP-E3-03 | the web node-page specs (`components/settings/nodes`, `services/nodeCollaboration`, `nodeStore`, `NodeManager`, `useAddWithAccessCode`) | same | E3-1's callers and the changed IPC mocks | 154/154 | this table |
+| IMP-E3-04 | typecheck, web and server; web guards and the literal audit | same | the whole tree | PASS at 85 and 969; guards pass | this table |
+| IMP-E3-05 | `pnpm -C autobyteus-web test:e2e:remote-nodes-page`, isolated nodes under `env -i` (MN-06: a fresh pair, then Remove) | E3 working tree | E3-1 rendered | **Red** on HEAD's web code: MN-06 fails, showing "✗ Remove this node from gamma: gamma refused the change: No peer node '…' is paired" and "gamma could not be reached". That is the founder's report reproduced. **Green:** every case passes; MN-06 ends with every step done and no record on either side | `IMP-E3-1-02-nodes-probe/` (red and green screenshots, MN-06 facts) |
+| IMP-E3-06 | the same probe, final run with the server rebuilt with E3-2; beta started with `AUTOBYTEUS_RELEASE_VERSION=9.9.9-probe` as the desktop starts its server (new case MN-E3-2) | E3 working tree | E3-2 rendered | All 11 cases pass. MN-E3-2: beta "Server 9.9.9-probe" with no update button; gamma "Server version unknown" | `IMP-E3-2-02-nodes-probe/` |
+
+- Not run here, and why: the desktop app's own window (Electron) for the revocation step. The browser probe has no desktop credential, so it has no revocation step. The step's outcome is proven by the service and application specs; a rendered Electron check is left to API/E2E if its harness allows.
+
 # Round E2 (IR-E2-1) and E-9 (IR-E3)
 
 ## Branch line (for delivery)

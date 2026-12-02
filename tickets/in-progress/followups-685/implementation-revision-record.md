@@ -8,6 +8,7 @@
 | IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
 | IR-C1 | `/solution_designer`, `design-spec.md` Round C (SR-003, SR-006, SR-008) | C-3's cause not reproduced (decided in SR-008, option b) | `Initial Baseline` (Round C) | SR-003, SR-006, SR-008 | C-1…C-4 implemented and green; origin/personal 373d9e42cd merged; next `/api_e2e_engineer` |
 | IR-D1 | `/solution_designer`, `design-spec.md` Round D1 (SR-004) | N/A | `Initial Baseline` (Round D1) | SR-004 | D1-1…D1-3 implemented; red, then green; MSP-685-1 Pass; next `/api_e2e_engineer` |
+| IR-E3-1 | `/solution_designer`, `design-spec.md` Round E3 (SR-018, `3a185a81a3`) | N/A | `Initial Baseline` (Round E3) | SR-018 | E3-1 Remove/Unpair outcome and the revocation step; E3-2 a desktop node's version; next `/api_e2e_engineer` |
 | IR-E3 | `/solution_designer`, SR-014 (`cac5eaadd1`): FU-A4 reproduced by API/E2E (API-F03) | E-4 branch 3 withdrawn; E-9 | `Design-Decided Fix` (Round E) | SR-014 | E-9 direct peers without keep-alive (`c4fbff6be3`); the trace: connector 0/24, global fetch 13/24 |
 | IR-E2-1 | `/solution_designer`, `design-spec.md` Round E2 (SR-013, `8bd90ed4d4`) | N/A | `Initial Baseline` (Round E2) | SR-013 | base merge `98530a1f99`; E2-1…E2-4; next `/api_e2e_engineer` |
 | IR-E2 | `/solution_designer`, SR-012 (`65487dd2bf`): decisions on IR-E1's two findings | E-7, E-8 | `Design-Decided Addition` (Round E) | SR-012 | E-7 one more `ps` read on a timeout; E-8 the proxy without an agent; next `/api_e2e_engineer` |
@@ -117,3 +118,12 @@
   - **E2-4:** the Private Network paragraph, cited to the program and its pinned Tailscale, plus REQ-014's dated clarification.
 - Approved behavior affected: REQ-E2-1…4; AC-E2-1…5.
 - Implementation delta: `implementation-handoff.md` "Round E2 (IR-E2-1) and E-9 (IR-E3)".
+
+### IR-E3-1 — Round E3: Remove/Unpair reports what happened; a desktop app's node shows its version (SR-018)
+
+- Classification: `Initial Baseline` for Round E3, the last build round.
+- Current authoritative result:
+  - **E3-1:** `PEER_NOT_FOUND` on a removal step is done. A failed step and its summary say "refused" with the node's reason, or "could not be reached" for no answer only. The desktop's revocation of this app's credential is awaited and shown as a step with its outcome; the list change stands either way.
+  - **E3-2:** an embedded server's node-update route answers the version the desktop already starts it with (`AUTOBYTEUS_RELEASE_VERSION`). C1 only fills its existing field; the web needed no product change.
+- Approved behavior affected: REQ-E3-1, REQ-E3-2; AC-E3-1…3.
+- Implementation delta: `implementation-handoff.md` "Round E3 (IR-E3-1)".
