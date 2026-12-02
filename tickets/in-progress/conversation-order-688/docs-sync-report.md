@@ -71,8 +71,8 @@ Delivery edited no long-lived doc: the three above were checked against the code
 
 - Ticket: `conversation-order-688` (autobyteus-688), Part B, the last part. `task_size: Large`, `architectural_risk: High`; the reviewed route (architecture review ARCH-REV-001…004 Pass at 9, source review rounds 1–14 Pass at 9.4, API/E2E API-REV-002…010 Pass, test-code review CRR-009/010/016/018/019 Pass).
 - Trigger: the code reviewer's handoffs of 2026-12-02 and 2026-12-03 (the last: CRR-019, `e8e815dce2`), and API/E2E's round 9 (API-REV-010), which closed delivery's own evidence request.
-- Integrated base used for docs sync: `origin/personal` @ `8b912c1ee4`, merged into my delivery branch as `39aba82481` (clean, no conflict). Docs edits started after the integration.
-- Docs sync commit: `1226fc91a1` (on `delivery/conversation-order-688-part-b`; the base merge came after it and touches none of these files).
+- Integrated base used for docs sync: `origin/personal` @ `8b912c1ee4`, merged into my delivery branch as `39aba82481`, now `c37d226ce0` after the rebuild on the ticket tip `a99c95bdff` (clean, no conflict). Docs edits started after the integration.
+- Docs sync commit: `1226fc91a1`, now `b674526ea2` (on `delivery/conversation-order-688-part-b`; the base merge came after it and touches none of these files).
 
 ## Why Docs Were Updated
 

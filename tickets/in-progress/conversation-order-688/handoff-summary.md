@@ -71,7 +71,7 @@
 - Classification: `task_size: Large`, `architectural_risk: High`.
 - Route: reviewed. Architecture review ARCH-REV-001…004 (Pass, score 9). Implementation IR-002…IR-013 (the steps, then Local Fixes). Source review rounds 1–14 (CRR-001…CRR-017; Pass, 9.4 of 10, no category below 9.2). API/E2E API-REV-002…API-REV-010 (Pass; findings F-API-2…F-API-11 all closed). Test-code review CRR-009, 010, 016, 018, 019 (Pass).
 - Current Status: `Verified from evidence; merge into personal held (DEC-019); no release`.
-- Branches: ticket branch `codex/conversation-order-688` at `e8e815dce2` (implementation's; reviewed). Delivery branch `delivery/conversation-order-688-part-b` (reviewed tip + API/E2E's report and test commits + my docs sync + the base merge `39aba82481`); it is what finalizes.
+- Branches: ticket branch `codex/conversation-order-688` at `a99c95bdff` (implementation's; reviewed through `e8e815dce2`, then DEC-021). Delivery branch `delivery/conversation-order-688-part-b` (reviewed tip + API/E2E's report and test commits + my docs sync + the base merge `39aba82481`); it is what finalizes.
 - Base: Part A's finalization `fd23fe4326`. Merged into the ticket by implementation as delivery's Local Fix: `9a77fba5bc` (IR-010, 15 conflicts) and `f50a80e57e` (IR-013, 3 conflicts). Merged by delivery: `8b912c1ee4` (clean).
 
 ## Delivery Summary
@@ -90,7 +90,7 @@
 
 - Verified from the evidence by delivery. No user check is needed. Nothing is marked for the user.
 - The harness (Part A's test, now at full equality, no known-failure cases left) is 52/52 on the tree I verified (`evidence/DEL-post-integration-partb/DEL-B-08-harness.log`), as in implementation's IMP-28.
-- Integration (three refreshes; the last by delivery on `39aba82481`): both typechecks at baseline (web 85 in 35, server 927 in 292), the server build, the case-ID guard 16/16, the built-server suites the base's autobyteus-707 change reaches (7 passed files ungated; the three gated suites 21/21 with the scripted AGY CLI, among them `context-file-startup-recovery` 4/4), `delegated-launch-defaults-probe` 32/32. Details and the plan's four groups are in the release/deployment report.
+- Integration (three refreshes; the last by delivery, validated on `39aba82481`, rebuilt on the ticket tip `a99c95bdff` as `c37d226ce0` with the same tree but for DEC-021's two doc lines): both typechecks at baseline (web 85 in 35, server 927 in 292), the server build, the case-ID guard 16/16, the built-server suites the base's autobyteus-707 change reaches (7 passed files ungated; the three gated suites 21/21 with the scripted AGY CLI, among them `context-file-startup-recovery` 4/4), `delegated-launch-defaults-probe` 32/32. Details and the plan's four groups are in the release/deployment report.
 - Delivery's own evidence request (API/E2E round 9, API-REV-010): the base's browser probes that reach rewritten surfaces pass on the merged tree (stop generation SGD-01…08, runtime switch RSW-01/02 and RSM-01/04/05/06, Team status TS-001…009, BTR-01, owner-scoped file reads, SDV-01…07).
 - Confidence: Part B's API/E2E rounds carry no numeric score; the test review calls it high for the server, the web and the phone. Code review's last score is 9.4 of 10.
 - Secret Gate: pass over the 80 ticket commits on the earlier delivery tree (`scripts/check_secrets.sh origin/personal..HEAD`); it runs again on the merged range before any push.

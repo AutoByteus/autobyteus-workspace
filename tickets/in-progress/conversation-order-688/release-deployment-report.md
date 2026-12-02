@@ -200,7 +200,7 @@ Between refreshes 2 and 3, **delivery found a gap in the plan**: the import-base
 
 ### Third refresh (delivery): the rerun plan, once
 
-- Merged commit `39aba82481` (parents: the delivery tip `1226fc91a1`, `origin/personal` `8b912c1ee4`; merge base `f50a80e57e`). Validated before it: `e8e815dce2` (CRR-019) with API/E2E's round 9 (`3bc865078f`, the test change) and the reports. Code under test is `649ed9c482`'s plus the base's 23 commits; the ticket's own later commits are documents and one probe wait.
+- Merged commit `39aba82481` (parents: the delivery tip `1226fc91a1`, `origin/personal` `8b912c1ee4`; merge base `f50a80e57e`). Rebuilt on 2026-12-03 on the ticket tip `a99c95bdff` (DEC-021) as `c37d226ce0`: the same tree but for DEC-021's two doc lines, so my runs on `39aba82481` stand. Validated before it: `e8e815dce2` (CRR-019) with API/E2E's round 9 (`3bc865078f`, the test change) and the reports. Code under test is `649ed9c482`'s plus the base's 23 commits; the ticket's own later commits are documents and one probe wait.
 - Base changes: `.env` removal restores the file exactly (705: `app-config.ts`, `environment-assignment-lines.ts`); gated suites read the database the server opens (707: `server-database-location.ts`, `prisma-test-config.ts`, `context-file-process-fixture.ts`, about 25 e2e files); docs and design case 37. No `package.json`, lockfile or contract change, so no fresh-start build.
 - Environment: `env -i` with a real-path temp `HOME` (the install used the real `HOME` for the package store); `--maxWorkers=2`; synthesized data and scripted runtimes; the machine load at each start is in each log.
 
@@ -212,7 +212,7 @@ Between refreshes 2 and 3, **delivery found a gap in the plan**: the import-base
 | 4. Incoming tests that exercise code the ticket changed | 3 base tests import a ticket-changed source (`context-file-process-fixture` is a generic-name match and runs in group 3's suite) | `project-mutation-node-locality` E-008 pass; `codex-native-multi-agent-disabled` skipped (live Codex gate; a live probe outside DEC-017) | `DEL-B-05`, `rerun-plan-group4-third-refresh.txt` |
 | Stands | everything else | the ticket's records: IMP-25…28, API/E2E rounds 1–9, CRR-001…CRR-019 | — |
 
-- Integration method: `Merge`. Integration result: `Completed`. Local checkpoint commit: `Not needed` (my own worktree; the docs edits were committed first as `1226fc91a1`).
+- Integration method: `Merge`. Integration result: `Completed`. Local checkpoint commit: `Not needed` (my own worktree; the docs edits were committed first as `1226fc91a1`, now `b674526ea2`).
 - Delivery edits started only after the integrated state was current: `Yes` for the docs-sync commit with the second refresh's base; the third merge touches none of the doc files I edited (its docs are the base's 705/707 tickets and `docs/design-cases.md`), and the delivery documents were written after it.
 - Handoff state current with the latest tracked remote base: `Yes` as of this report (`origin/personal` `8b912c1ee4`, fetched 2026-12-03). The hold will outlast it: see "What happens at the hold's end" in the handoff summary.
 - A failure the change did not cause: none met in my runs. Failures found by other stages on the base: FU-006 (urgent, sent).
@@ -269,7 +269,7 @@ None (no release).
 ## Repository Finalization (Part B)
 
 - Bootstrap context source: the Solution Designer's bootstrap (`handoff-part-b.md`); the worktrees are `conversation-order-688` (implementation's), `conversation-order-688-api-e2e` (API/E2E's) and `conversation-order-688-delivery` (mine).
-- Ticket branch: `codex/conversation-order-688` (implementation's, reviewed tip `e8e815dce2`); finalization is from `delivery/conversation-order-688-part-b`.
+- Ticket branch: `codex/conversation-order-688` (implementation's, reviewed through `e8e815dce2`; its tip is `a99c95bdff`, which adds DEC-021); finalization is from `delivery/conversation-order-688-part-b`.
 - Ticket branch commit result: `Completed` for the delivery commits (docs sync, the base merge, the delivery documents); the commits that came from other roles are cherry-picks that I checked to be patch-identical (`git patch-id`): `b7119a0f35`, `47ea375c53`, `3bc865078f`, `abae7d4ffd`, `deeb8054b3`.
 - Ticket branch push result: `Not done`, held with the merge. The delivery branch is 87 commits ahead of `origin/personal` (Secret Gate over that range: pass, `scripts/check_secrets.sh origin/personal..HEAD`, 2026-12-03); nothing of Part B is on any remote.
 - Finalization target remote / branch: `origin` / `personal`.

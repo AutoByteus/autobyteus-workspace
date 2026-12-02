@@ -31,7 +31,7 @@
 - Delivery round and trigger: the first delivery of Part B. The code reviewer's handoff after the post-API/E2E test review (CRR-009). It came back three times: after the first refresh (implementation's IR-010), after the second (IR-013) and after delivery's own evidence request (API-REV-010, CRR-019).
 - Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (API-REV-002…010), `code-review-report.md` (round 14 Pass 9.4; CRR-001…CRR-017), `api-e2e-test-review-report.md` (CRR-009, 010, 016, 018, 019 Pass), `design-review-report.md` (ARCH-REV-003 and 004 Pass), `implementation-handoff.md` (IR-002…IR-013, IMP-25…28).
 - Prior authoritative result: DR-001, Part A, finalized on `personal` (`4b36098b6c`, record `fd23fe4326`).
-- Current authoritative result: Part B verified from the evidence; docs synced; the third base refresh run by delivery on `39aba82481`; the merge into `personal` not done (DEC-019); no release.
+- Current authoritative result: Part B verified from the evidence; docs synced; the third base refresh run by delivery on `39aba82481` (rebuilt on the ticket tip `a99c95bdff` as `c37d226ce0`, same tree but for DEC-021's two doc lines); the merge into `personal` not done (DEC-019); no release.
 - Docs sync report: `docs-sync-report.md` (Part B: `Updated`, seven long-lived docs)
 - Handoff summary: `handoff-summary.md` (ticket-level summary, Part A, Part B)
 - Release/publication/deployment report: `release-deployment-report.md` (Part B)
