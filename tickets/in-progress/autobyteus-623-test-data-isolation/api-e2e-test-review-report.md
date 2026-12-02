@@ -70,3 +70,17 @@ None.
 - Recommended recipient: **`/delivery_engineer`**. The package (SR-001…SR-007; IR-001…IR-005; CRR-001…CRR-007; API-REV-001/002) is validated. Remaining:
   - REQ-012/AC-012's Windows run, through delivery's pull request before the merge (DEC-010);
   - the docs sync: `docs/ARCHITECTURE.md:100`, `docs/modules/secret_management.md:20,30,62,344` (CRR-003).
+
+---
+
+# Round 3 — IR-006: a stale expectation after delivery's base refresh (CRR-008)
+
+- Trigger: delivery's base refresh found one red. Merges 08b4e5c6c4 (personal to 45d6be03be, autobyteus-685 Rounds E/E2/E3) and b09ef071e7 (to b624aea78f, autobyteus-698, docs). `git show --remerge-diff` is empty for both: no hand resolution. Fix 2874c86f79 (docs b3f40a1447), after delivery's head 0628e046ee. Large / High.
+
+| File | Result | Notes |
+| --- | --- | --- |
+| `autobyteus-server-ts/tests/unit/setup/test-environment-isolation.test.ts` ("a unit file keeps only its allowlist, as before") | **Pass** | The base's autobyteus-685 E2-6 added `AUTOBYTEUS_LIVE_STRICT` to `TEST_ENVIRONMENT_ALLOWLIST` on purpose (`tests/setup/test-environment-isolation.ts:105-106`, with its comment). 623's own `TEST_KNOBS` already keeps it (`:126`). The exact-shape expectation of this ticket's test was therefore stale; the product is correct. The fix adds the name in sorted position with a comment naming E2-6, and changes nothing else. Red on 0628e046ee (`1 failed \| 7 passed`; the diff shows `+ "AUTOBYTEUS_LIVE_STRICT"`), green after (`2 files, 8/8`); the server typecheck is at baseline (IMP-28, IMP-29). |
+
+- I agree that **no API/E2E rerun** is needed: the change is one test's expected list, and no API/E2E case reads it.
+- **Merge rerun plan** (`reusing-test-results.md`): the handoff points to "delivery's report" for the plan (cheap gates, this ticket's tests the base reached, the incoming tests on this ticket's code), but no delivery report is in the ticket folder yet. The base's E2-6 reached a shared foundation this ticket changed (the vitest setup); the plan's group 3 caught exactly this case (IMP-28). Delivery should record the plan where its results go, as the reference asks, so a later stage reads it.
+- Result: **Pass**. Unresolved: none. Recommended recipient: `/delivery_engineer` (resume; the Windows run DEC-010 is still owed).

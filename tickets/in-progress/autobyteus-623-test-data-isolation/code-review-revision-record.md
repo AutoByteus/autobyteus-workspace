@@ -11,6 +11,7 @@
 | CRR-005 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E round 1 (API-REV-001, f1f229d24d) | Pass (CRR-004) | Pass | None |
 | CRR-006 | `code-review-report.md` § Round 5 | Full Review of IR-005, launcher ownership (REQ-013/014; 294ded8254) | Pass (CRR-005) | Pass | None |
 | CRR-007 | `api-e2e-test-review-report.md` § Round 2 | Proportional test-code review after API/E2E round 2 (API-REV-002, 6a5935ecfb): TESTING.md | Pass (CRR-006) | Pass | None |
+| CRR-008 | `api-e2e-test-review-report.md` § Round 3 | Test-code check of IR-006 (2874c86f79) after delivery base refresh (merges 08b4e5c6c4, b09ef071e7) | Pass (CRR-007) | Pass | None |
 
 ### CRR-001 — Implementation Review, round 1
 
@@ -77,4 +78,10 @@
 ### CRR-007 — Test review after API/E2E round 2
 
 - Result: **Pass**. The TESTING.md launcher rule is aligned with REQ-013 and DEC-012 (no launcher command on the real daemon; images only by plain `docker run` under DEC-012's rules) and is consistent with the launcher rows and rule 11. The subprocess trace and reuse are accepted. Two wording suggestions.
+- Recipient: `/delivery_engineer`.
+
+### CRR-008 — IR-006, stale expectation after the base refresh
+
+- Result: **Pass**. The unit-folder allowlist expectation gains `AUTOBYTEUS_LIVE_STRICT`, which 685 E2-6 added deliberately. Red then green; no API/E2E rerun needed. Both merges are clean (empty `--remerge-diff`).
+- Note: delivery's merge rerun plan is not yet recorded in the ticket folder.
 - Recipient: `/delivery_engineer`.
