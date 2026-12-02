@@ -1,145 +1,121 @@
 # Code Review Report — application-sdk-npm-publishing (autobyteus-45)
 
+Latest result: round 2 (`CRR-002`), a targeted delta review of IR-002. The round-1 report (`CRR-001`, Fail, CR-001..CR-004) is at commit `feb098e3c2`. Every section that this delta does not touch carries that report's evidence forward unchanged.
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
-- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004; REQ-001..REQ-013, AC-001..AC-011, QR-001..QR-003)
-- Investigation Notes Reviewed As Context: `investigation-notes.md` (probe rows for the runner, Linux executable name, version read)
-- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-005)
-- Design Spec Reviewed As Context: `design-spec.md` (SR-005: data contract R1–R4, stop rule AR-001, DS-001..DS-007)
-- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001, FU-002), `handoff.md`
-- Relevant Solution Revision IDs: `SR-005`
-- Design Review Report Reviewed As Context: `design-review-report.md`
+- Requirements Doc Reviewed As Context: `requirements-doc.md` (SR-004 basis; REQ-006, QR-003 for this round)
+- Investigation Notes Reviewed As Context: `investigation-notes.md` ("Terminal close probe", SR-006)
+- Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-006)
+- Design Spec Reviewed As Context: `design-spec.md` at SR-006 (stop rule with SIGHUP, "Output never ends a stop", "Terminal close", `development-process-lifetime.ts` in scope)
+- Supplemental Task Artifacts Reviewed As Context: `follow-ups.md` (FU-001..FU-003), `DESIGN.md` new anti-pattern case (SR-006)
+- Relevant Solution Revision IDs: `SR-006`
+- Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-004 Pass)
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
-- Relevant Architecture Review Revision IDs: `ARCH-REV-001`, `ARCH-REV-002`, `ARCH-REV-003` (Pass)
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-001)
+- Relevant Architecture Review Revision IDs: `ARCH-REV-004`
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-002, Checks Run IMP-13..IMP-25)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: `IR-001`
+- Relevant Implementation Revision IDs: `IR-002`
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation complete, IR-001, code commit `70ff73b05e`
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Coverage Investigation / Execution Coverage / API/E2E records: N/A (implementation review)
-- Failing Scenario IDs / Commands / Evidence: N/A
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: the code delta is `git diff 70ff73b05e 9214f64a94`.
+  - Source: five devkit files, all in the stop rule and the R1 type: `start.ts`, `standalone-development-session.ts`, `development-process-lifetime.ts`, `autobyteus-engine-controller.ts`, `autobyteus-engine-runner.ts`, plus `autobyteus-installation.ts` (one type line).
+  - Tests and helpers: `autobyteus-cli-engine.test.mjs`, `autobyteus-engine.test.mjs`, `application-devkit.test.mjs` (comment), `fake-autobyteus.mjs`, new `pty-terminal.py`, new `terminal-window.mjs`, and one server integration test.
+  - Everything stays within the files and behavior of CR-001..CR-004 and SR-006. No shared interface or data shape changed (R1..R4 unchanged; `EngineKind` replaces an identical literal union). The release script, workflow, locator rules, packages and docs are untouched since round 1.
+- Trigger: implementation rework IR-002 for CRR-001
+- Prior Review Round Reviewed: round 1, `CRR-001` (commit `feb098e3c2`)
+- Latest Authoritative Round: 2
 
 ## Routing Classification Review
 
-- Task size: `Large`
-- Architectural risk: `High`
-- Selected route: `Implementation Review`
-- Independent source review required by the classification: `Yes`
-- Classification evidence or correction required: confirmed. There is a new process boundary with a lifecycle and stop rule, a cross-version contract (R2, DESIGN.md rule 9 exception), and a credential-handling publish workflow, across about 36 files in two subsystems. No correction.
+- Task size: `Large`; Architectural risk: `High`; route `Implementation Review`; independent source review required: `Yes`. Confirmed again, since the delta changes neither.
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `git diff fc9bbd793f 70ff73b05e`, 36 files. The devkit `src/engine/` (5 new files), `validate`/`start`/`dev`/standalone session/`pack`/`cli.ts`, the four `package.json`s, lockfile, in-repo sample scripts, `scripts/application-sdk/*`, `.github/workflows/release-application-sdk.yml`, root scripts, RELEASE.md, docs, devkit and starter READMEs, GLOSSARY, the one-hunk server comment, and the new or changed tests.
-- Files / areas reviewed: all of the above, plus the reused `development-process-lifetime.ts`, `application-standalone-package-validator.ts` (server, for test coverage), `codex-app-server-client.ts` l.106 (detached spawn), and the in-repo callers of the changed devkit functions.
-- Explicit exclusions: macOS and Windows runs (DEC-006). Released-AppImage, GitHub-run and registry criteria are left to API/E2E (AC-003/005/007 real install, AC-006, AC-009 run, AC-010, AC-011). I did not rerun the recorded checks IMP-01..IMP-12; the code they exercise has not changed since they ran.
+- Changed implementation and behavior reviewed: the stop-rule budget order (CR-001); terminal close and output errors (CR-003 / SR-006); the server test for the Team-scope rejection (CR-002); the single `EngineKind` (CR-004); the new tests and terminal harness; FU-003.
+- Files / areas reviewed: those listed in Review Scope Evidence, plus `studio-development-session.ts` (the third caller of `waitForDevelopmentShutdown`).
+- Explicit exclusions: unchanged areas from round 1 (release script, workflow, locator, packages, docs), whose round-1 evidence stands. I reran nothing: IMP-13..IMP-25 ran on `9214f64a94` / `f14b24d1da` and exercise exactly this delta, and no code changed after them (`git diff --name-only 9214f64a94 16630f0e18` lists only ticket documents and evidence).
 
 ## Upstream Behavior And Production-Path Basis Confirmation
 
 - Approved requirements basis understood: `Yes`
-- Design-spec behavior map verified against the implementation: `Yes`, traced from each command's entry (`cli.ts` → command → locator → controller → runner → R2)
-- Design review report and round confirmed: ARCH-REV-003 Pass on SR-005
-- Behavior-basis status: `Confirmed` (with the defects below in the confirmed paths)
-- Changed or newly discovered behavior, if any: none
-- Remaining material ambiguity, if any: none
+- Design-spec behavior map verified against the implementation: `Yes` (SR-006 stop rule traced in the runner and the devkit)
+- Design review report and round confirmed: ARCH-REV-004 Pass on SR-006
+- Behavior-basis status: `Confirmed`
+- Changed or newly discovered behavior: none
 
-| Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Or Newly Discovered Supported Behavior Evidence |
+| Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting Evidence |
 | --- | --- | --- | --- |
-| BEH-001, BEH-002 | Confirmed | four `package.json`s (repository/directory, publishConfig public, engines); devkit drops the server dep; `verify-packed-packages.mjs` inspects tarballs (no `workspace:`, no server dep/import, allowed files, license) and installs with npm and pnpm (IMP-05) | — |
-| BEH-003 | Confirmed | `package-assembler.ts`: server import and standalone check removed; test `pack needs no AutoByteus installation` | — |
-| BEH-004 | Confirmed | `validate.ts`: `target !== 'package' && (standalone.enabled \|\| target === 'standalone')` → `resolveAutoByteusInstallation` → `validateWithEngine` → runner `validateStandaloneApplicationPackage` → `valid`/`failed` | negative engine coverage lost, CR-002 |
-| BEH-005, BEH-007 | Confirmed with defects | `start.ts` / `standalone-development-session.ts` → `startEngineHost` → `ready`; stop by IPC; `exited` for crash | CR-001 (dev Ctrl-C force-kill unreachable), CR-003 (terminal close skips `close()`) |
-| BEH-006 | Confirmed | Studio client untouched; `dev --host studio` does not resolve an installation (`dev.ts`) | — |
-| BEH-008 | Confirmed | sample scripts add `--autobyteus ../../autobyteus-server-ts`; locator `serverFolder` → `process.execPath` (IMP-07) | — |
-| BEH-009, BEH-010 | Confirmed | workflow `verify` on every run, `publish` only on an `application-sdk-v*` tag push in environment `npm-publish`, `NODE_AUTH_TOKEN` in one step; release script `version`/`verify [--tag]` | — |
-| BEH-011 | Confirmed | controller `announceAndCheck` on the `engine` event before `run`; refusal → `stop` → runner exits without importing R2 | — |
+| BEH-005, BEH-007 (stop) | Confirmed | Ctrl-C/SIGTERM/SIGHUP → `waitForDevelopmentShutdown(close, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS = 30 s)` → session close → `host.stop()` (IPC `stop`, `ENGINE_STOP_TIMEOUT_MS` 15 s, SIGKILL). The runner's `closeOnce()` starts on IPC stop/SIGINT/SIGTERM/SIGHUP/disconnect, within 10 s. The budget order is written once in the controller (l.26-33) | — |
+| BEH-004 (engine rejection coverage) | Confirmed | Server integration test: `validateStandaloneApplicationPackage` rejects `slot 'draftingTeam' has unknown package runtime 'null'`, then accepts complete defaults (IMP-14: 10/10) | — |
+| Other behaviors | Confirmed (round 1, unchanged code) | — | — |
 
 ## Supported Product Scenario And Reachability Gate (Mandatory)
 
-| Scenario ID | Related Behavior / Contract IDs | Kind | Actor / Initiator | Coherent Goal Or Governing Event | Supported Entry Surface / Event | Scenario Shape | Forward Production Path / Lifecycle | Expected Outcome / Consequence | Independent Evidence | Scenario Validity | Review Use |
+Round-1 scenarios SCN-004a (Ctrl-C on `dev`), SCN-004b (terminal close) and SCN-003 carry forward. Two scenarios are added:
+
+| Scenario ID | Related IDs | Kind | Actor | Goal / Event | Entry | Shape | Forward Path | Outcome | Evidence | Validity | Use |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCN-004a | BEH-005, REQ-006, QR-003, design stop rule (AR-001) | User | Developer | Stop `dev` with Ctrl-C | terminal Ctrl-C → SIGINT to the foreground group | Normal | devkit `waitForDevelopmentShutdown(closeSession)` → watcher close → browser close → `host.stop()` (IPC stop, 15 s, then SIGKILL); runner SIGINT → `closeOnce` | no engine process survives; design DS-002: "wait for exit (15 s, then force-kill) → command ends" | REQ-006, QR-003, design-spec l.131, 152, 185 | Supported Normal Scenario | Use |
-| SCN-004b | BEH-005/007, REQ-006, QR-003 | User | Developer | Stop `dev`/`start` by closing the terminal | terminal hang-up → SIGHUP to the foreground group | Normal | runner has no SIGHUP handler → default action kills it before `close()` | REQ-006: "Stopping the command (Ctrl-C, terminal close) stops the host; no host process is left running"; QR-003 lists terminal close | REQ-006, QR-003 text | Supported Normal Scenario | Use |
-| SCN-003 | BEH-004, AC-003 alternate | User / CI | Developer, CI | A package the engine refuses fails `validate` | `autobyteus-app validate` | Normal | runner → R2 rejects → `failed` → exit 1 | engine diagnostic, exit 1 | AC-003 | Supported Normal Scenario | Use |
-| SCN-007 | BEH-009 | Operational | Release owner | Compute the minimum and publish | `application-sdk:version`, tag push | Normal | release script; workflow | correct minimum, credential confined | DEC-008, REQ-009 | Supported Normal Scenario | Use |
-| SCN-x1 | — | User | Developer | Pass `<install>/resources/server` directly as a server folder | `--autobyteus` | — | treated as a server folder and run with the developer's Node (wrong native ABI) | engine fails to load | Docs tell developers to pass the installation, not its inner folder | Technically Possible but Unsupported/Contrived | Reject |
+| SCN-004c | REQ-006, QR-003, SR-006 | User | Developer | Close the terminal while the engine logs during `close()` | terminal close → SIGHUP; writes fail with EIO | Normal | runner ignores stdout/stderr write errors from its start; devkit ignores them once its shutdown starts | the close finishes; no process is left | SR-006 "Output never ends a stop"; pty probe in the investigation notes | Supported Normal Scenario | Use |
+| SCN-004d | FU-003 | User | Developer | Ctrl-C in the moment between `dev` printing "ready" and its watcher starting | Ctrl-C | Edge (narrow timing) | there is no devkit handler yet, so the default action ends the devkit; the runner closes on its own SIGINT | a healthy host still closes; only a wedged engine in that window is orphaned | `standalone-development-session.ts` l.79-88, the same order as base `5dd41fbd33` | Supported, but the ordering is the base's | Follow-up (FU-003) |
 
 ### Candidate Finding And Mechanism Gate
 
-| Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
+| Candidate ID | Observation Or Mechanism | Scenario / Contract | Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-01 | On `dev` Ctrl-C/SIGTERM, the outer `waitForDevelopmentShutdown` 15 s budget fires before the controller's 15 s force-kill, so the devkit exits 1 and leaves an engine that did not finish closing | SCN-004a; design stop rule "wait 15 s, then force-kill" | Ctrl-C on `dev` while the engine's close does not finish (the case the force-kill exists for: data-contract row "runner does not finish closing → force-kill") | `closeSession` starts the outer timer, awaits `watcher.close()`, then `host.stop()` starts the inner timer → outer fires first → `process.exit(1)`; SIGKILL never sent → engine re-parented to PID 1 | Scratch run (engine `close()` blocks its event loop): `dev` Ctrl-C to the group and SIGTERM both gave `devkit exit code 1 after 15.0–15.6 s`, `Application process did not close within 15000ms.`, no "force-stopped", `engine alive after devkit exit: true`, PPID 1. The same probe on the `start` path shows the force-kill does run there, but only because the inner timer is created first inside `Promise.race([close(), …])`. Controller test uses `stopTimeoutMs: 400` directly, never through a command | Promote | This ticket | CR-001 |
-| C-02 | The only test of the engine's rejection of incomplete Team-scope defaults was rewritten to assert that `pack` skips it; no test now shows that the engine (through `validate`) rejects it | SCN-003, BEH-004 preserved "same pass/fail result" | `validate` of a Team package with incomplete Team-scope defaults | server `application-standalone-package-validator.ts` l.117-121 → message → `failed` | `git grep "unknown package runtime" autobyteus-server-ts/tests` finds nothing. The server tests call the validator only with valid packages (`standalone-package-portable-defaults…`, `brief-package-team-prompt…`) or mock it. The base devkit test asserted `/slot 'team' has unknown package runtime 'null'/` | Promote | This ticket (the change removed the coverage) | CR-002 |
-| C-03 | Terminal close (SIGHUP) kills the runner by default action; the host's `close()` never runs, so the host's detached descendants (Codex app-server, `detached: true` on POSIX) are left running | SCN-004b, REQ-006, QR-003 | the developer closes the terminal running `dev`/`start` | kernel/shell SIGHUP to the foreground group → runner has handlers only for SIGINT/SIGTERM/disconnect → dies → `close()` skipped | Scratch run: SIGHUP to the `dev` group → `devkit exit signal SIGHUP after 10 ms`, engine log has no `close` line. `codex-app-server-client.ts` l.106 `detached: true`. Design stop rule lists IPC stop, SIGINT, SIGTERM and disconnect; no row for terminal close, although REQ-006 names it and the design's risk note says "the stop rule now guarantees close() runs on every stop" | Promote | This ticket (the ticket's stop rule and QR-003; the in-process predecessor had the same gap) | CR-003, `Design Impact` (the design's trigger list omits an approved trigger) |
-| C-04 | `AutoByteusInstallation.kind` redeclares the literal union `'installation' \| 'serverFolder'` that `engine-protocol.ts` exports as `EngineKind` | Principle 11 (one representation per concept); R1 `kind` = R3 `--kind` | — | Two declarations of the R1/R3 kind; adding a kind changes both, and the controller passes `installation.kind` to the runner, which parses against `EngineKind` | `autobyteus-installation.ts` l.12; `engine-protocol.ts` l.5 | Promote | This ticket | CR-004 (minor) |
-| C-05 | Minimum computation via "tags containing the last SDK-source commit" may pick a tag that misses a concurrent branch change in a merge history | SCN-007 | release owner runs `version` after merged concurrent SDK changes | — | Throwaway repo with a main-line change, a tag, then a `--no-ff` merge of an older-dated branch change: `git log -1 -- <dirs>` returns the merge commit and `computeMinimumAutobyteusVersion` returns the later tag (1.2.0), as it should. The `git diff <tag> HEAD` guard backs it up | Reject | — | Not reachable |
-| C-06 | `npm view name@version` might exit 0 for a missing version of an existing package, so publish would skip it | SCN-007 | rerun or new version publish | — | `npm view semver@99.0.0 version` → `E404 No match found`, exit 1 | Reject | — | Not reachable |
-| C-07 | Wedged engine on the `start` path | SCN-004a | — | the inner timer is created first, so the force-kill runs (measured) | scratch `start`-shaped run: "force-stopped", engine gone | Reject (as its own finding) | — | Covered by CR-001's fix, which must make the order explicit rather than rely on timer creation order |
-| C-08 | Release script hand-rolls semver precedence instead of using `semver` | Principle 4 | — | No defect: implements semver §11 correctly (tested), root has no `semver` dependency | `compareVersions` l.62-89 | Reject | — | Suggestion only |
-| C-09 | `<install>/resources/server` passed as a server folder | SCN-x1 | — | — | — | Reject | — | Unsupported |
+| C-10 | The new 30 s command budget leaves slack for the `dev` session's watcher and browser close before `host.stop()` | SCN-004a | Ctrl-C on `dev` | outer 30 s ≥ (watcher + browser close) + 15 s + kill | controller l.26-33; CLI test "Ctrl-C on dev and on start force-stops…" passes, and fails with the budget at 15 s (IMP-25) | Reject | — | Holds |
+| C-11 | The SIGHUP listener in the devkit is `on` and never removed | SR-006 | repeated SIGHUP | `closing` guard makes it idempotent; signal listeners do not keep the loop alive (`start exits 1 when the engine stops by itself` still passes) | `development-process-lifetime.ts` l.51-65; IMP-13 | Reject | — | Intended (design: kept until exit) |
+| C-12 | `ignoreOutputErrors` is repeated in the runner and the devkit helper (4 lines) | Principle 11 | — | the runner may import only Node built-ins and the engine entry (design Ownership Map) | runner comment l.198-199 | Reject | — | Deviation recorded; the reason holds |
+| C-13 | Studio mode now also handles SIGHUP (closes its watcher instead of dying) | SR-006 file mapping | terminal close on `dev --host studio` | the command ends either way | design-spec file mapping row for `development-process-lifetime.ts` | Reject | — | Approved in SR-006 |
+| C-14 | Ctrl-C between "ready" and the watcher start | SCN-004d | — | base ordering; consequence needs a wedged engine plus a narrow window | FU-003 row | Promote | Follow-up | Already recorded as FU-003 by implementation (not urgent). The delivered design is not made worse: the runner's own SIGINT/SIGHUP close covers a healthy host |
 
 ## Structural / Design Checks
 
+Rows whose evidence round 1 recorded and the delta does not touch carry forward as `Pass`. Rows that the round-1 findings affected are re-judged here:
+
 | Check | Result | Evidence | Required Action |
 | --- | --- | --- | --- |
-| Task design health assessment is present, evidence-backed, and preserved | Pass | Handoff "Task Design Health Assessment Implementation Check" matches the code: one controller, one runner close path, reused lifetime helpers | — |
-| Implementation matches approved behavior-defining supplemental artifacts | Pass | No supplements; follows the R1–R4 contract (message shapes in `engine-protocol.ts` match the design table) | — |
-| Data-flow spine inventory clarity and preservation | Pass | DS-001..DS-007 traced in code in call order (Basis table) | — |
-| Ownership boundary preservation and clarity | Pass | Only the controller spawns or messages the runner (`grep spawn src` → controller only); only the runner imports `<serverRoot>/dist/index.js` | — |
-| Off-spine concern clarity | Pass | Locator, minimum constant and process lifetime serve their owners | — |
-| Existing capability/subsystem reuse check | Pass | `closeWithinTimeout`/`waitForDevelopmentShutdown` reused; `semver` in the devkit. Their composition has a timing defect (CR-001); that is a correctness issue, not reuse | CR-001 |
-| Reusable owned structures check | Fail | `EngineKind` and `AutoByteusInstallation.kind` are the same union, declared twice | CR-004 |
-| Shared-structure/data-model tightness check | Fail | As above (overlapping parallel representation of R1 `kind`) | CR-004 |
-| Repeated coordination ownership check | Pass | validate/start/dev call only `validateWithEngine`/`startEngineHost`; no spawn or stop logic repeated | — |
-| Empty indirection check | Pass | No new interface, port or wrapper; the controller owns a real process boundary | — |
-| Scope-appropriate separation of concerns and file responsibility clarity | Pass | Five engine files, one concern each; release script versus packed check split | — |
-| Ownership-driven dependency check | Pass | Devkit has no server import (`git grep "from 'autobyteus-server-ts'"` → none); runner imports Node built-ins plus type-only protocol imports | — |
-| Visible dependencies check | Pass | Installation and options passed as arguments; no new process-wide lookups; `MINIMUM_AUTOBYTEUS_VERSION` is a read-only constant | — |
-| Authoritative Boundary Rule check | Pass | Commands depend on the controller and the locator, never on runner or protocol internals | — |
-| File placement check | Pass | `src/engine/` beside `development/`, `package/`; `scripts/application-sdk/` like `scripts/server-package/` | — |
+| Task design health assessment present and preserved | Pass | Unchanged; the stop rule stays owned by the runner (engine side) and the controller plus process lifetime (devkit side) | — |
+| Implementation matches approved behavior-defining supplemental artifacts | Pass | Matches SR-006: five triggers, SIGHUP `on`, output guard (runner from start, devkit from shutdown), budgets 10 < 15 < 30 | — |
+| Data-flow spine inventory clarity and preservation | Pass | DS-002/DS-003 stop spines as the design draws them; the budget order is explicit in one place | — |
+| Ownership boundary preservation and clarity | Pass | Budgets are owned by the controller (exported constants); commands pass the command budget, with no second definition | — |
+| Off-spine concern clarity | Pass | Process lifetime extended in place (capability reuse) | — |
+| Existing capability/subsystem reuse check | Pass | `waitForDevelopmentShutdown` takes a budget parameter instead of being copied | — |
+| Reusable owned structures check | Pass | CR-004 resolved: `kind: EngineKind` | — |
+| Shared-structure/data-model tightness check | Pass | As above | — |
+| Repeated coordination ownership check | Pass | — | — |
+| Empty indirection check | Pass | No new layers | — |
+| Scope-appropriate separation of concerns and file responsibility clarity | Pass | — | — |
+| Ownership-driven dependency check | Pass | Commands → controller for the budget constant; the runner still imports no devkit module at run time | — |
+| Visible dependencies check | Pass | The budget is passed as an argument | — |
+| Authoritative Boundary Rule check | Pass | — | — |
+| File placement check | Pass | Terminal harness under `tests/helpers/` | — |
 | Flat-vs-over-split layout judgment | Pass | — | — |
-| Interface/API/query/command/service-method boundary clarity | Pass | `validateWithEngine(installation, {packageRoot, localApplicationId})`, `startEngineHost(...) → EngineHost {url, autobyteusVersion, stop, exited}` as designed | — |
-| Naming quality and naming-to-responsibility alignment | Pass | GLOSSARY entries match code (installation, engine, engine entry, engine process, engine controller, runner) | — |
-| No unjustified duplication of code / repeated structures in changed scope | Fail | CR-004 | CR-004 |
-| Patch-on-patch complexity control | Pass | — | — |
-| Dead code removed in the touched files and modules | Pass | Server imports and the standalone check in `pack` removed; unused `closeWithinTimeout` import removed from the session; the server comment corrected | — |
-| Relevant test scenarios and assertions are clear and requirement-aligned | Fail | The rewritten Team-scope test now asserts only the `pack` side, and nothing covers the engine rejection it used to prove (CR-002). The stop-path tests miss a CLI-level wedge case (CR-001) and terminal close (CR-003) | CR-001, CR-002, CR-003 |
-| Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | `fake-autobyteus.mjs` (real process boundary, fake `.app` with `resourcesPath`), `engine-host-parent.mjs` | — |
-| No stale, duplicated, or compatibility-only tests retained | Pass | The old `pack`-rejects test was rewritten to approved behavior | — |
-| API/E2E readiness for the next workflow stage | Fail | Stop-rule defects CR-001/CR-003 sit on AC-005/QR-003, which API/E2E validates | Fix first |
+| Interface/API/query/command/service-method boundary clarity | Pass | `waitForDevelopmentShutdown(close, timeoutMs = 15_000)`: the default serves Studio, engine commands pass 30 s | — |
+| Naming quality and naming-to-responsibility alignment | Pass | `ENGINE_STOP_TIMEOUT_MS`, `ENGINE_COMMAND_SHUTDOWN_BUDGET_MS` name their role | — |
+| No unjustified duplication of code / repeated structures in changed scope | Pass — deviation recorded, reason holds | `ignoreOutputErrors` in the runner and the devkit: the runner imports only Node built-ins (design Ownership Map; runner comment l.198-199) | — |
+| Patch-on-patch complexity control | Pass | Fixes went into the owning places; no workaround layers | — |
+| Dead code removed in the touched files and modules | Pass | `STOP_TIMEOUT_MS` replaced, not kept | — |
+| Relevant test scenarios and assertions are clear and requirement-aligned | Pass | CLI wedge test (`dev` and `start`, Ctrl-C to the group: "force-stopped", exit 0, no "Application process did not close", engine gone). Real pseudo-terminal close for the stand-in and the real `dev`/`start` (one `close`, no process). Wedged engine on terminal close. EPIPE on the runner's stdout during close. Server negative and positive Team-scope case. Mutations M1..M4 each fail a test (IMP-23, IMP-25) | — |
+| Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | `terminal-window.mjs` with a skip reason when no POSIX pty; `startedCommands` cleanup kills leftover process groups | — |
+| No stale, duplicated, or compatibility-only tests retained | Pass | The devkit Team-scope test comment now points to the server test | — |
+| API/E2E readiness for the next workflow stage | Pass | Stop-rule defects resolved with process-level evidence; open real-install criteria listed in the handoff | — |
 
 ## Source File Size And Structure Audit (If Applicable)
 
-| Source File | Effective Non-Empty Lines Before (base) | After (raw `wc -l`) | `>500` Hard-Limit Check | `>220` Delta Check | SoC / Ownership Check | Placement Check | Preliminary Classification | Required Action |
+| Source File | Effective Non-Empty Lines Before (base) | After (raw) | `>500` | `>220` Delta Check | SoC | Placement | Classification | Action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `devkit/src/engine/autobyteus-engine-controller.ts` | 0 (new) | 258 (274) | Pass | Assessed: one class + two entry functions + minimum check, one reason to change (engine-process lifecycle) | Pass | Pass | OK | — |
-| `devkit/src/engine/autobyteus-engine-runner.ts` | 0 | 202 (220) | Pass | Pass | Pass | Pass | OK | CR-003 adds a trigger |
-| `devkit/src/engine/autobyteus-installation.ts` | 0 | 183 (198) | Pass | Pass | Pass | Pass | OK | CR-004 |
-| `devkit/src/engine/engine-protocol.ts` | 0 | 29 (36) | Pass | Pass | Pass | Pass | OK | — |
-| `devkit/src/engine/minimum-autobyteus-version.ts` | 0 | 5 | Pass | Pass | Pass | Pass | OK | — |
-| `devkit/src/commands/{validate,start,dev}.ts` | 34 / 49 / 33 | 39 / 57 / 34 | Pass | Pass | Pass | Pass | OK | — |
-| `devkit/src/development/standalone-development-session.ts` | 85 | 91 | Pass | Pass | Pass | Pass | OK | CR-001 |
-| `devkit/src/package/package-assembler.ts` | 101 | 94 | Pass | Pass | Pass | Pass | OK | — |
-| `devkit/src/cli.ts` | 51 | 59 | Pass | Pass | Pass | Pass | OK | — |
-| `scripts/application-sdk/application-sdk-release.mjs` | 0 | 228 (248) | Pass | Assessed: one script, one job (versions and minimum) | Pass | Pass | OK | — |
-| `scripts/application-sdk/verify-packed-packages.mjs` | 0 | 247 (263) | Pass | Assessed: one script, one job (packed-package check) | Pass | Pass | OK | — |
+| `devkit/src/engine/autobyteus-engine-runner.ts` | 0 (new) | 222 (241) | Pass | Assessed: one concern (the engine-side lifecycle); the growth is the SIGHUP trigger and output guard with their reasons | Pass | Pass | OK | — |
+| `devkit/src/engine/autobyteus-engine-controller.ts` | 0 (new) | 265 (282) | Pass | Assessed: + budget constants with their order | Pass | Pass | OK | — |
+| `devkit/src/development/development-process-lifetime.ts` | 27 | 63 (66) | Pass | Pass | Pass | Pass | OK | — |
+| Other changed source files | small deltas | — | Pass | Pass | Pass | Pass | OK | — |
 
 ## Legacy / Backward-Compatibility Verdict
 
-| Check | Result | Notes |
-| --- | --- | --- |
-| No backward-compatibility mechanisms in changed scope | Pass | No in-process mode; the repository case uses the same process path |
-| No legacy old-behavior retention in changed scope | Pass | — |
-| Dead code removed in the touched files and modules | Pass | See the structural row |
-| Approved persisted-data transition decision is followed without unnecessary migration work | Pass | `Not Affected`; same data dirs |
-| No version-specific dual reads/writes or request-time old-shape fallback exists | Pass | The minimum check refuses; it does not negotiate |
-| Approved transition mechanics match the reviewed design | Pass | N/A (no migration) |
+All `Pass`, unchanged from round 1. The delta adds no compatibility path, and `STOP_TIMEOUT_MS` was renamed rather than duplicated.
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
 
@@ -147,112 +123,68 @@ None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`
-- Why: a new outside-repository path, a publishing process and new terms. The docs, READMEs, RELEASE.md and GLOSSARY are updated in this change. The docs guide says "Ctrl-C (or closing the terminal) stops the host", which CR-003 makes untrue today.
-- Files or areas likely affected: `docs/custom-application-development.md` (only if CR-003 changes the wording), the design spec's stop rule (CR-003), and `TESTING.md` (owned by API/E2E, per the design).
+- Docs impact: `Yes` (already covered). The docs say "Ctrl-C (or closing the terminal) stops the host", which is now true. `DESIGN.md` gained the SR-006 anti-pattern case (by the Solution Designer). `TESTING.md` remains API/E2E's (the devkit build order, `application-sdk:verify-packed`, and the pseudo-terminal tests' python3/bash need).
 
 ## Additional Material Premise Validation (When Required)
 
-### Upstream Design-Review Material-Premise Decisions
-
 | Premise ID | Current Status | Changed Evidence / Reason |
 | --- | --- | --- |
-| Data-contract row "runner does not finish closing → controller timeout 15 s > runner 10 s → force-kill" | Reclassified (for `dev`) | The design orders two budgets, but the implementation's command path has three: the reused `waitForDevelopmentShutdown` 15 s wraps the controller's 15 s. Measured as CR-001 |
-
-### `PRM-CR-01` — Terminal close reaches the engine process as SIGHUP
-
-- Origin: `New`
-- Related approved requirement: REQ-006 ("Ctrl-C, terminal close"), QR-003
-- Relevant behavior IDs: BEH-005, BEH-007
-- Coherent product goal: a developer closes the terminal window that runs `dev` or `start`
-- Scenario validity: `Supported Normal Scenario` (named in REQ-006)
-- Initiating basis kind: `User`
-- Independent trigger: closing the terminal; the shell or kernel sends SIGHUP to the foreground process group (devkit + engine process, which is spawned not detached)
-- Support evidence: REQ-006 text. On Windows, Node emits `SIGHUP` when the console window closes
-- Forward path: runner `main()` registers only `message`/`disconnect`/`SIGINT`/`SIGTERM`. SIGHUP's default action kills it, `closeOnce()` never runs, and neither does R2 `close()`
-- Lifecycle and material consequence: the host's ordered close (runs, workers, MCP host, Prisma, vault) is skipped. The Codex app-server, spawned `detached: true`, survives as an orphan
-- Reachability: `Reachable` (measured: SIGHUP to the `dev` group, no `close` line in the engine log)
-- Review consequence: CR-003
+| "Timeouts ordered" (data-contract row) | Confirmed (was reclassified in round 1) | 10 s < 15 s < 30 s, written once; CLI wedge test plus mutation M4 |
+| PRM-CR-01 terminal close reaches the engine as SIGHUP | Confirmed; now handled | Runner and devkit SIGHUP triggers; pty tests; mutations M1, M3; real-server probe IMP-19 (runner gone 214 ms after close, port refused) |
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: `9.3 / 10` (simple average, for trend only)
+- Overall score: `9.5 / 10` (simple average)
 
 | Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Data-Flow Spine Inventory and Clarity | 9.5 | DS-001..DS-007 are present in the code in call order; validate, host and stop are easy to follow | The dev stop spine has a hidden extra budget (CR-001) | Make the budget order explicit on the stop spine |
-| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | One owner spawns and stops engine processes; one file imports R2; commands use only the controller | — | — |
-| 3 | API / Interface / Query / Command Clarity | 9.4 | `validateWithEngine`, `startEngineHost` → `EngineHost`; R3/R4 typed in one file | `exited` is a never-settling promise on a normal stop (documented) | — |
-| 4 | Separation of Concerns and File Placement | 9.4 | Five focused engine files; release script versus packed check | Controller at 258 lines, coherent | — |
-| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.0 | R1/R3/R4 shapes are tight and match the design | `kind` union declared twice (CR-004) | One `EngineKind` used by R1 |
-| 6 | Naming Quality and Local Readability | 9.4 | Names match GLOSSARY; comments explain the stop rule | — | — |
-| 7 | API/E2E Readiness | 8.9 | Strong local evidence (IMP-01..12, mutation checks) | AC-005/QR-003 stop defects (CR-001, CR-003); engine negative coverage lost (CR-002) | Fix, then hand to API/E2E |
-| 8 | Runtime Correctness And Behavioral Fidelity | 8.7 | Validate, host, crash and minimum paths are correct; release script and workflow correct (C-05, C-06 rejected after checks) | `dev` Ctrl-C leaves an engine that did not close (CR-001); terminal close skips `close()` (CR-003) | As CR-001, CR-003 |
-| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | Clean cut; no in-process path | — | — |
-| 10 | Cleanup Completeness | 9.5 | Server imports and dependency removed; stale server comment corrected | — | — |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.6 | Stop spines now match DS-002/DS-003, with the budget order explicit in one place | — | — |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.5 | Controller owns the budgets; the runner keeps its import boundary | — | — |
+| 3 | API / Interface / Query / Command Clarity | 9.4 | `waitForDevelopmentShutdown(close, timeoutMs)` is explicit | `exited` never settles on a requested stop (documented, unchanged) | — |
+| 4 | Separation of Concerns and File Placement | 9.4 | Focused files; runner 241 raw lines, one concern | — | — |
+| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.5 | CR-004 resolved; R1..R4 tight | — | — |
+| 6 | Naming Quality and Local Readability | 9.5 | Budget names and the comments explain the order and why | — | — |
+| 7 | API/E2E Readiness | 9.4 | 70/70 devkit tests at the head, run twice; pseudo-terminal and wedge tests; mutation-proven; real-server probes | Real AppImage, macOS/Windows and GitHub runs remain for API/E2E (planned) | — |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.4 | Ctrl-C, SIGTERM, terminal close, wedge and EPIPE paths all close once with no process left | FU-003's narrow pre-handler window (base ordering) | FU-003 later |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | Unchanged | — | — |
+| 10 | Cleanup Completeness | 9.5 | Renamed constant, no leftovers; tests kill stray process groups | — | — |
 
 ## Findings
 
-### CR-001 — `dev` Ctrl-C/SIGTERM never reaches the controller's force-kill; an engine that does not finish closing is left running (Local Fix, implementation)
+None open. Resolution of the round-1 findings (details in `CRR-002`):
 
-- Contract: design stop rule (AR-001) and DS-002: "on Ctrl-C … host.stop (IPC stop, ignored or skipped) → wait for exit (15 s, then force-kill) → command ends"; data-contract row "runner does not finish closing → controller timeout 15 s > runner 10 s → force-kill"; QR-003.
-- Where: `standalone-development-session.ts` l.32-41 and l.87 (`waitForDevelopmentShutdown(closeSession)`), `development-process-lifetime.ts` l.29-44 (outer `closeWithinTimeout(close, 'Application process')`, 15 s default, then `process.exit(1)`), `autobyteus-engine-controller.ts` l.195-217 (inner 15 s, then SIGKILL).
-- Problem: the outer timer starts first (before `watcher.close()` and the browser close), so it fires before the inner one. The devkit calls `process.exit(1)` without sending SIGKILL, and the engine is re-parented to PID 1. `start` happens to work only because the inner timer is created first inside `Promise.race([close(), …])`, so the ordering there is accidental.
-- Evidence: scratch run with a server folder whose `close()` blocks its event loop. Ctrl-C to the group, and SIGTERM, on `dev --no-open` → `devkit exit {"code":1} after 15589 ms`, `Application process did not close within 15000ms.`, no "force-stopped", `engine alive after devkit exit: true`, `PPID 1`.
-- Required action: make the order explicit: runner budget (10 s) < controller force-kill deadline < the command's outer shutdown budget. One option is a longer outer budget for engine commands; another is a controller stop timeout clearly inside the outer budget. Add a CLI-level test: `dev` (and `start`) with an engine whose `close()` never returns control, Ctrl-C to the group, no engine process left.
-
-### CR-002 — The engine's rejection of incomplete Team-scope defaults lost its only test (Local Fix, implementation)
-
-- Contract: BEH-004 preserved ("same checks … same pass/fail result"); AC-003 alternate outcome.
-- Where: `autobyteus-application-devkit/tests/application-devkit.test.mjs` l.97-171 (rewritten). The server check is at `application-standalone-package-validator.ts` l.110-121.
-- Problem: the old test proved that the standalone check rejects a Team package with incomplete Team-scope defaults (`/slot 'team' has unknown package runtime 'null'/`). The rewrite asserts only that `pack` skips it, and its name says "validate runs it", but nothing tests that. No server test exercises any rejection of `validateStandaloneApplicationPackage` (`git grep "unknown package runtime" autobyteus-server-ts/tests` → none; the two integration tests pass only valid packages, the unit tests mock it).
-- Required action: move the negative case to where the check lives, as a server integration case beside `standalone-package-portable-defaults.integration.test.ts`. It should cover incomplete Team-scope defaults rejected, then completed defaults accepted. This is a test-only addition with no server code change, so R2 stays frozen. Alternatively, rename the devkit test so it no longer claims coverage it lacks; the server case is still needed.
-
-### CR-003 — Terminal close (SIGHUP) skips the host's `close()` (Design Impact, Solution Designer)
-
-- Requirement: REQ-006 "Stopping the command (Ctrl-C, terminal close) stops the host; no host process is left running"; QR-003 ("Ctrl-C, terminal close, host crash").
-- Where: design stop rule (design-spec l.131-132) lists IPC `stop`, SIGINT, SIGTERM and disconnect, with no terminal-close row in the data-contract validation. The implementation follows it (`autobyteus-engine-runner.ts` l.194-204).
-- Problem: a terminal hang-up sends SIGHUP to the foreground group. The runner has no handler, so the default action kills it before `closeOnce()`. The host's ordered close never runs, and its detached Codex app-server (`codex-app-server-client.ts` l.106, `detached: true` on POSIX) survives. The design's risk note ("the stop rule now guarantees close() runs on every stop") does not hold for terminal close. The in-process predecessor had the same gap, but this ticket owns the stop rule and QR-003 names terminal close.
-- Evidence: SIGHUP to the `dev` group → `devkit exit signal SIGHUP after 10 ms`; the engine log has no `close` line.
-- Required action (designer): add terminal close to the stop rule, most likely SIGHUP as a fifth `closeOnce()` trigger in the runner. On Windows, Node emits SIGHUP on console close and the OS ends the process about 10 s later, which fits the 10 s budget. Then implementation adds the trigger and a test (SIGHUP to the group: one `close`, no process left).
-
-### CR-004 — R1 `kind` declared twice (Local Fix, implementation, minor)
-
-- Contract: Principle 11; R1 `kind` is the value the controller passes as R3 `--kind`.
-- Where: `autobyteus-installation.ts` l.12 `kind: 'installation' | 'serverFolder'`; `engine-protocol.ts` l.5 `export type EngineKind = 'installation' | 'serverFolder'`.
-- Required action: declare it once (for example, `kind: EngineKind` in `AutoByteusInstallation`).
+- CR-001 Resolved: budgets 10 s < 15 s < 30 s, `ENGINE_COMMAND_SHUTDOWN_BUDGET_MS` passed by `start` and the `dev` session. CLI wedge test; M4 shows it fails at 15 s.
+- CR-002 Resolved: server integration test for rejecting, then accepting, Team-scope defaults (IMP-14).
+- CR-003 Resolved: SIGHUP trigger in the runner and the devkit (`on`), plus the output guard (SR-006); pseudo-terminal tests and real-server probe; M1..M3.
+- CR-004 Resolved: `kind: EngineKind`.
 
 ## Follow-ups
 
-- Follow-ups this review added: None
+- Follow-ups this review added: None. FU-003 was added by implementation; I checked it against ticket scope and accept it as a non-urgent follow-up, since the ordering is the base's and the runner's own signal handling still closes a healthy host.
 
 ## Classification
 
-- CR-001, CR-002, CR-004: `Local Fix` (implementation).
-- CR-003: `Design Impact` (the design's stop-rule triggers omit terminal close, which REQ-006 names). The fix is small and can join the same implementation round once the design records it.
+- N/A (Pass).
 
 ## Recommended Recipient
 
-- `/implementation_engineer` for CR-001, CR-002, CR-004 (rule: implementation-owned Local Fix before executable coverage).
-- `/solution_designer` for CR-003 (rule: Design Impact). Each is told about the other so the fixes land in one implementation round.
-
-Routing note: after the fixes, the change returns to code review (a targeted delta review of CR-001..CR-004), then API/E2E.
+- `/api_e2e_engineer` (primary pass rule), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
-- DEC-006: macOS and Windows discovery and run-as-node are unit-tested only.
-- The real-installation, GitHub-run and registry criteria remain for API/E2E and delivery (AC-003/005/007 on an extracted AppImage, AC-006, AC-009 run, AC-010, AC-011).
-- The `workflow_dispatch` `dry_run` input was dropped (recorded deviation): a dispatch never publishes, so the input would be dead. The reason holds.
-- The one-hunk server comment edit corrects a statement the change made false; no behavior changed. Accepted.
-- Suggestion, not a finding: `compareVersions` in the release script re-implements semver precedence correctly; a root `semver` devDependency would remove it.
+- DEC-006: macOS and Windows discovery, run-as-node and Windows console close are unit-tested only.
+- FU-003: Ctrl-C in the moment between `dev`'s "ready" and its watcher start orphans only a wedged engine.
+- The pseudo-terminal tests skip without python3/bash (POSIX). The CI `verify` job on ubuntu-latest has both.
+- The host's detached Codex app-server on terminal close was not exercised with a live Codex run. Evidence is the fake host's single `close` plus the real-server probe.
+- Left to API/E2E and delivery: AC-003/005/007 on an extracted released AppImage, AC-004 on a clean machine, AC-006, the AC-009 GitHub `verify` run, AC-010, AC-011, and the `TESTING.md` update.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass` (PRM-CR-01 reachable; the "timeouts ordered" premise reclassified for `dev`)
-- Score Summary: 9.3 average; below the 9.4 bar: Shared-Structure 9.0, API/E2E Readiness 8.9, Runtime Correctness 8.7
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.5 average; every category ≥ 9.4
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer` (CR-001, CR-002, CR-004) and `/solution_designer` (CR-003)
-- Notes: The engine boundary, the ownership and the publishing workflow are sound. The credential is confined to one step of the tag-gated publish job; the minimum computation was checked on a merge history; and `npm view` behaves as the skip logic assumes. The defects are in the stop rule's edge paths and in one lost test.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: All four CRR-001 findings are resolved in their owning places, each with a test that fails without the fix.
