@@ -9,6 +9,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001, Round A) | N/A | Fail (Local Fix, implementation) | CR-001, CR-002 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002 Local Fix) | Fail | Pass | CR-001, CR-002 (resolved) |
 | CRR-003 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 1 (API-REV-001) | N/A (first test review) | Pass | None |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 3: Round B (IR-003) | Pass (CRR-002, Round A) | Fail (Local Fix, implementation) | CR-003, CR-004 |
 
 ## Revision Entries
 
@@ -91,3 +92,36 @@ None.
 - Material score or classification changes: None (Medium / High unchanged).
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: FU-001…FU-003 for the Solution Designer. Only Linux arm64 Electron was run. AC-006 as literally worded depends on FU-002.
+
+### CRR-004 — Round B source review: behavior correct; two dead exports and a twice-derived project state
+
+- Canonical review report updated: `code-review-report.md` (now holds Round B's result; Round A's report stays in git at `578523e59c`)
+- Review entry point and round: Implementation Review, round 3 (first round of Round B)
+- Review scope: `Full Review` of `git diff 9cd1281f13..c675225437` (Round B is new code)
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-003); code `c675225437`, HEAD `bb95a792ca`
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-002, ARCH-REV-003
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: N/A (Round B)
+- Relevant delivery revision IDs: N/A (Round B)
+- Prior authoritative result: Pass (CRR-002, Round A source)
+- Current authoritative result: Fail (Local Fix, implementation)
+- What changed in the review result and why: Round B's behavior holds in code and tests:
+  - the gone-versus-invalid rule and both clean-up positions, with both rollback shapes tested against a real vault;
+  - the host's unchanged order, asserted step by step;
+  - the secret read before the data dir opens, never in argv or output;
+  - the fixed busy line and the stdout contract.
+
+  The reviewer ran `tests/architecture`: 14 files / 73 tests pass. Two Local Fixes:
+  - CR-003: two exports added to the private server package that nothing uses.
+  - CR-004: `start` and each `dev` rebuild derive the project state, and the target resolver derives it again. The user's config module is evaluated twice per action.
+- Supported product scenario / material-premise basis changes: none; MP-B01 and MP-B02 confirmed.
+
+#### Prior Finding Resolution
+
+None for Round B (CR-001 and CR-002 were resolved in CRR-002).
+
+- New or remaining finding IDs: CR-003, CR-004
+- Material score or classification changes: Round B baseline, average 9.44. Below the 9.4 bar: Shared-Structure 9.2, Cleanup Completeness 9.2. Medium / High confirmed.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: busy collisions under host write load, the real-terminal hidden prompt and the rendered header remain for API/E2E.
