@@ -6,7 +6,7 @@
 - **State now:** Part B is **verified from the evidence and ready; its merge into `personal` is held by DEC-019** until the PM says the stable v1.5.15 is released. Nothing of Part B is pushed or merged. No release.
 - **Rounds delivered:** Part A (DR-001, merged); Part B (DR-002, held). Part B is the last part (`solution-revision-record.md` plans no other). The ticket folder therefore moves to `tickets/done/` in the finalization commit, after the hold, not before.
 - **Open follow-ups (the Solution Designer's file, `follow-ups.md`):** FU-001 and FU-002 (not urgent). FU-006 (urgent, sent): `runtime-switch-members-probe` RSM-02/03/07 fail on the base. By my own runs on the merged tree: FU-003 (SDV-06) passes now that autobyteus-696 landed, FU-004 (the delegated background-task gate) passes in autobyteus-701's version, FU-005 (`context-file-startup-recovery`) passes 4/4 after autobyteus-707. The Solution Designer decides their status; delivery edited none of these rows.
-- **Not tested, said plainly:** `native-video-node` (the native phone apps, a simulator or device): no `DEC-*` covers it. The live suites of DeepSeek, LM Studio and Grok live (DEC-017). The rendered or real check of DEC-009's browser focus (DEC-020). The runner-only release steps (signing, notarization, other operating systems, the server Docker job).
+- **Not tested, said plainly:** `native-video-node` (the iOS app's native media UI tests against a real node, `docs/ios_mobile_access.md:67`; accepted untested scope, DEC-021). The live suites of DeepSeek, LM Studio and Grok live (DEC-017). The rendered or real check of DEC-009's browser focus (DEC-020). The runner-only release steps (signing, notarization, other operating systems, the server Docker job).
 - **Compatibility, by DESIGN.md rule 9:** the stream and GraphQL contracts changed as a clean cut. The desktop app and every server node it connects must run the same release.
 
 ---
@@ -98,7 +98,7 @@
 ## Residual Risks For The User
 
 - **The merge is a large change to how every conversation reaches the screen.** The PM's hold (DEC-019) is the right frame: it should soak in its own beta.
-- **The native phone apps were not run** (`native-video-node`, a simulator or device). The phone web bundle was, in Chrome: the whole phone probe in round 3 (119 cases passing, the rest fixed and rerun in round 4), and MSP-21…23/32, MSP-85…88, MSP-685-1/2/3, MSP-124, MSP-688-1/2 on the merged tree.
+- **The iOS app's native media UI tests were not run** (`native-video-node`: native media playback and a Team's message references on a simulator or device). DEC-021 accepts this: Part B changes neither the node's media routes nor the native player, and a Team's message references come from the root-owned lists that Part B keeps (C-6). The phone web bundle was, in Chrome: the whole phone probe in round 3 (119 cases passing, the rest fixed and rerun in round 4), and MSP-21…23/32, MSP-85…88, MSP-685-1/2/3, MSP-124, MSP-688-1/2 on the merged tree.
 - **DEC-009** (an unfocused member's `open_tab` no longer moves the browser panel) is proven by its spec only (DEC-020); no rendered or real check.
 - **A failed-start card is live only** (DEC-018, ARCH-REV-004 N-4): a reopen does not show it.
 - **The retry control after a failed earlier page, and the renewal after an expired cursor**, are covered by specs (`earlierHistory.spec.ts`, `agentRunStreamReconnection.spec.ts`, `AgentConversationFeed.spec.ts`), not in a browser (IMP-19).
