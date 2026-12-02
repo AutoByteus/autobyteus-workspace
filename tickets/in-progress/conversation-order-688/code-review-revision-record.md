@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, Part B steps 1-4 (IR-002…IR-005) from `/implementation_engineer` | N/A | Fail (Local Fix; 9.3/10) | CR-688-01, CR-688-02, CR-688-03, CR-688-04 |
 | CRR-002 | [code-review-report.md](code-review-report.md) | Implementation Review round 2, IR-006 from `/implementation_engineer` | Fail | Pass (9.5/10) | CR-688-01…04 resolved |
+| CRR-003 | [code-review-report.md](code-review-report.md) (§ Round 3) | Failure-origin review of API-REV-002 from `/api_e2e_engineer` | Pass | Fail (3 Local Fix, 1 Design Impact) | F-API-2, F-API-3, F-API-4, F-API-5 |
 
 ## Revision Entries
 
@@ -78,3 +79,35 @@ None
 - Remaining risks or uncertainty:
   - DEC-014's 94 + 43 e2e files to rewrite;
   - `agent-run.ts` at 498 lines.
+
+### CRR-003 — Failure-origin review of API/E2E Part B round 1 (API-REV-002)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 3)
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: the code paths of F-API-2…F-API-5 at `6819358de4`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, [api-e2e-revision-record.md](api-e2e-revision-record.md), `evidence/API-B/F-API-2…5`
+- Relevant solution revision IDs: SR-018, SR-019
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-006
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - **F-API-2 (`Local Fix`):** the shared synthetic marker turn `runtime_switch` is dropped by the active snapshot's keep rule. It also merges all markers into one window unit and can serve as a page anchor. This breaks C-1 and C-5/C-4.
+  - **F-API-3 (`Local Fix`):** `followAgentRun` follows standalone roots only. This breaks UC-3.
+  - **F-API-4 (`Local Fix`):** the history failed-tool frame drops the stored result. This breaks C-2/V-1.
+  - **F-API-5 (`Design Impact`):** C-6 removes a member's `ERROR` from root views. The readiness-failure card has no `AgentRun`, so no view shows it, for every root kind (the test breaks the writer only under the Org root).
+- Supported product scenario / material-premise basis changes: F-API-5's "Agent and Team roots pass" is corrected (not tested).
+
+#### Prior Finding Resolution
+
+None (new findings)
+
+- New or remaining finding IDs: F-API-2, F-API-3, F-API-4, F-API-5
+- Material score or classification changes: Runtime Correctness is below 9.2 until the Local Fixes land.
+- Recommended recipient:
+  - `/solution_designer` (F-API-5);
+  - `/implementation_engineer` (F-API-2…4).
+- Remaining risks or uncertainty:
+  - F-API-5's decision may share F-API-3's root-following path, so the two fixes should be sequenced together.

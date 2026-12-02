@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2 (round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3 (round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 2
+- Latest Authoritative Round: 3
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -285,15 +285,95 @@ None new. ARCH-REV-003's premises stand; N-2's collaboration adapter move is imp
 
 **Scorecard after round 2:** Runtime Correctness 9.0 → 9.4; Cleanup Completeness 9.0 → 9.4; Naming 9.2 → 9.4; API/E2E Readiness 9.2 → 9.3. Overall 9.5; every category is now ≥ 9.2.
 
+## Round 3 — Failure-Origin Review of API/E2E Part B Round 1 (API-REV-002, `6819358de4`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-002 Fail, findings F-API-2…F-API-5 ([api-e2e-revision-record.md](api-e2e-revision-record.md); `evidence/API-B/F-API-*.txt`). Code tested: `6819358de4`. Context: SR-019 (DEC-016, DEC-017).
+- Method: each finding's evidence checked against the code path and the design rule it names; candidate-finding gate applied (reachable product scenario, mechanism in code).
+
+| Finding | Origin | Classification | Owner |
+| --- | --- | --- | --- |
+| F-API-2 | Implementation | `Local Fix` | `/implementation_engineer` |
+| F-API-3 | Implementation | `Local Fix` | `/implementation_engineer` |
+| F-API-4 | Implementation | `Local Fix` | `/implementation_engineer` |
+| F-API-5 | Design (C-6 table) | `Design Impact` | `/solution_designer` |
+
+### F-API-2 — A runtime switch marker is missing from an active run's view (`Local Fix`)
+
+- **Mechanism (confirmed):**
+  - `activeRunSnapshot` (`agent-stream-snapshot.ts`) keeps a stored row only when `sequence.keepsStored(base)` holds for its turn: the turn predates the sequence or was confirmed at the base.
+  - Every marker is recorded with the synthetic turn id `runtime_switch` (`runtime-switch-recorder.ts:7`, `MARKER_TURN_ID`), which is never a live turn, so the keep rule drops it.
+  - Its live echo is suppressed (CR-461-116), so a connected view never shows it until the run stops or is reopened. This applies to standalone runs, members and peers (RS-01, MS-01, PRS-01/02).
+- **Same cause, also in this ticket's code:**
+  - Every marker shares one turn id. So the server's whole-turn window (`readHistoryByTurns` units by `turnGroupId`, first appearance) and the web's `trimToHistoryWindow` make all markers one unit, placed at the first marker.
+  - The page anchor (`firstShownTurnId`, C-4 `beforeTurnId`) can name `runtime_switch`, which anchors the page at the first marker.
+- **Rule it breaks:**
+  - C-1: `frames` holds the window's stored turns, then the unconfirmed live turns. A marker belongs to no live turn, so it is always a stored row.
+  - C-5 / C-4: a row without a real turn is its own unit and is named by the next turn.
+  - The design already covers the case, so no design change is needed.
+- **Fix expected:**
+  - Treat a marker's `runtime_switch` turn as no turn (its own unit) in the server's window, the active snapshot's keep rule, the web trim and the page anchor.
+  - The active snapshot holds each marker once, in its stored place, and no live echo.
+  - Add a spec for each: two switches give two units in order; an active snapshot after a switch holds the marker; the anchor skips a marker.
+
+### F-API-3 — A Team member's stream opened before its start never goes live (`Local Fix`)
+
+- **Mechanism (confirmed):**
+  - `followAgentRun` (`agent-run-follower.ts`) looks the run up only in the standalone root directory (`sources.roots.getActive`, `onRegistrationChanged(createAgentRootExecutionIdentity(agentRunId))`).
+  - A Team member has no standalone root, so a stored-mode member session never learns that the member started.
+  - The session already has the member's root (`root_kind`, `root_run_id`, C-6), but the follower does not use it.
+  - The control case confirms this: a stream opened while the member is active binds and carries every frame. The Org case passes.
+- **Rule it breaks:** design walk UC-3 (member of a stopped Team): "the member's stream follows its run becoming active (`followAgentRun`, as for a standalone run) and gets an in-band snapshot."
+- **Fix expected:**
+  - Follow a member's readiness through its root (the Team's, and the Org's by the same path) and its ending.
+  - Add a server spec plus the CF-005 / PNI-02 cases: a stream opened before the first start binds when the member starts.
+
+### F-API-4 — A stored failed tool call loses its result (`Local Fix`)
+
+- **Mechanism (confirmed):** `history-run-events.ts:73` builds `TOOL_EXECUTION_FAILED` as `{ ...base, error }`. The succeeded branch on line 72 carries `result: item.toolResult`. The stored item's result (with `provider_state`) is dropped.
+- **Arguments are not lost:** they come on the history `TOOL_EXECUTION_STARTED` (line 70). The frame comparison should accept them there, or the failed frame should carry them too if the live frame's schema requires it on that frame.
+- **Rule it breaks:**
+  - C-2 / V-1: a history frame has the live type and schema, with "status, result or error, logs".
+  - Before B, the projection gave the failed call's result (preserved behavior).
+- **Fix expected:**
+  - Carry the stored result (and `provider_state` where stored) on the failed frame. Check the denied and interrupted branches the same way.
+  - Add a converter spec for a failed call with a result.
+
+### F-API-5 — A member's failed-start error card reaches no view (`Design Impact`)
+
+- **The evidence's premise is incorrect:**
+  - "Agent and Team roots pass" was never tested: the broken writer exists only for the Org root (`delegated-team-lazy-member-activation.e2e.test.ts:459`, `brokenWriter = kind === "org"`).
+  - So the gap is not specific to Org. It applies to every root kind.
+- **Mechanism (confirmed):**
+  - A failed member start publishes its card only through the root's callbacks: `configured-agent-execution-handle.ts:371-379` (`readiness_failure`) → `collaboration-agent-presentation-event-adapter.ts:85` (`ERROR`, AGENT source).
+  - The Team view drops it by C-6 (`isTeamRunViewEvent`; `projectTeamAgentEventMessage` throws for it). The Org view does the same.
+  - The member's own stream reads only its `AgentRun`'s events (`followAgentRun`). A member that never started has no `AgentRun`, so its stream never gets the card. The card is not stored, so a reopen does not show it either.
+  - The handoff's "the Team stream keeps ERROR" does not match the code or C-6.
+- **Why this is design-owned:**
+  - The C-6 table lists `ERROR` (member) as read only for "the run list's time" (→ C-8).
+  - It misses the one member `ERROR` that is not an `AgentRun` event: the readiness-failure card, the member's conversation card from SR-075 F-41 (rule 2) and "one error card per failed start".
+  - Today's behavior shows it, so B removes a shown behavior with no decision. The design must name the card's source and whether a reopen shows it.
+- **Options for the Solution Designer:**
+  - (a) The member's own stream also carries the root-published conversation events of its member while no `AgentRun` is bound (live only, as before). This can use the same root-following path F-API-3's fix adds.
+  - (b) Record the card in the member's history, so the snapshot and the reopen show it.
+  - (c) Show the failure only as the error status. This needs the user's decision, because it changes shown behavior.
+- **After the decision:** API/E2E moves the assertion from the copy's Team stream to the source decided, for every root kind.
+
+### Not a finding
+
+- DEC-016 (member open failure) and DEC-017 (live evidence per family) are in SR-019. Neither changes the four classifications.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 2)
-- Review Entry Point: `Implementation Review`
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score Summary: 9.5 / 10; every category ≥ 9.2
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
+- Review Decision: `Fail` (round 3, failure-origin review of API-REV-002)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (all four are reachable product scenarios)
+- Material-Premise Gate: `Fail` for F-API-5's premise ("Agent and Team roots pass": not tested)
+- Score Summary: N/A for a failure-origin round. The round-2 source score stands, except Runtime Correctness, which is below 9.2 until F-API-2…F-API-4 are fixed.
+- Failure Origin:
+  - F-API-2, F-API-3, F-API-4: implementation, `Local Fix`.
+  - F-API-5: design (the C-6 table), `Design Impact`.
+- Recommended Recipient:
+  - `/solution_designer` for F-API-5. Its decision may share F-API-3's root-following path.
+  - `/implementation_engineer` for F-API-2…F-API-4.
 - Notes:
-  - CR-688-01…04 are resolved.
-  - API/E2E owns DEC-014's rewrite of the e2e files on `evidence/IMP-18-e2e-suites-for-api-e2e.txt` (now 94, with the AGY gate) and `evidence/IMP-19-web-e2e-probes-for-api-e2e.txt` (43), before the ticket can pass.
+  - After the fixes, the source returns to code review for a targeted recheck, then to API/E2E: RS-01, MS-01, PRS-01/02, CF-005, PNI-02, the AGY tool-call suite, and the lazy-member case on every root kind.
