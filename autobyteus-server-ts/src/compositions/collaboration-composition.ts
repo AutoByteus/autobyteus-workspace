@@ -68,6 +68,7 @@ import { setProcessTeamRunHistoryService } from "../run-history/services/team-ru
 import { setProcessWorkspaceRunHistoryService, WorkspaceRunHistoryService } from "../run-history/services/workspace-run-history-service.js";
 import { RunOwnAgentsReader } from "../run-history/store/run-own-agents-reader.js";
 import { createOrgContainerDirectory, type OrgContainerDirectory } from "../agent-org-execution/container/org-container-directory.js";
+import { listedTopRunOf } from "../agent-collaboration/delegation/listed-top-run.js";
 import { createChildRowProjection } from "../agent-collaboration/delegation/run-tree-records.js";
 import { AgentOrgAgentStatuses } from "../agent-org-execution/services/agent-org-agent-statuses.js";
 import { peerNodeNames } from "../agent-collaboration/execution/remote/remote-run-observation.js";
@@ -190,6 +191,8 @@ export const composeCollaboration = async (input: Readonly<{
 }>): Promise<Collaboration> => {
   const { memoryDir, taskSide, runs } = input;
   const { tree, resources } = taskSide;
+  // Where a delegated run's row is listed: its tree's top, an Org's unit run in its Org (SR-080, autobyteus-696).
+  const listedTopRun = listedTopRunOf(tree, taskSide.containers);
   const releases: (() => void)[] = [];
   try {
     // 4. What the Task side asks of a run by its own identity: its closure stop, its own status (DS-5).
@@ -207,8 +210,8 @@ export const composeCollaboration = async (input: Readonly<{
       requestRelease: (run) => runControl.stopForTaskClosure(run),
       noticePeerRun: (peerRun) => peerNotices.changed(peerRun),
       workerStatus: (run) => runControl.ownStatus(run),
-      // Where a worker's row is listed: the top of its tree (SR-080).
-      topRun: (run) => tree.topOf(runIdentityOf(run)),
+      // Where a worker's row is listed: the top of its tree, an Org's unit run listed in its Org (SR-080, autobyteus-696).
+      topRun: (run) => listedTopRun(runIdentityOf(run)),
       // A worker's name, as its row and its own view name it: its slot (SR-091).
       displayName: (address) => displayNameOf({ delegated: true, address }),
       searchCleanup: processProjectTaskSearchCleanup,
