@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import { peerMemberProjection, remoteOwnerCommandOf } from "../../../src/agent-collaboration/execution/remote/remote-child-commands.js";
+import { remoteOwnerCommandOf } from "../../../src/agent-collaboration/execution/remote/remote-child-commands.js";
 import { PeerAgentRun } from "../../../src/agent-collaboration/execution/remote/peer-agent-run.js";
 import { PeerTeamRun } from "../../../src/agent-collaboration/execution/remote/peer-team-run.js";
 import { createPeerRunOf, executePeerCommand } from "../../../src/agent-collaboration/execution/remote/peer-runs.js";
@@ -69,16 +69,6 @@ describe("PeerAgentRun / PeerTeamRun", () => {
     await expect(new PeerAgentRun(agentLink, channelOf(fakeChannel(false))).terminate())
       .resolves.toMatchObject({ accepted: false, code: "PEER_UNREACHABLE", message: "docker isn't reachable." });
     await expect(new PeerAgentRun(agentLink, channelOf(null)).terminate()).resolves.toMatchObject({ accepted: false, code: "REMOTE_COLLABORATION_OFF" });
-  });
-
-  it("N-403: a member's stored conversation is read from its node, at its address under its delegator; another address is refused", async () => {
-    const current = fakeChannel();
-    const team = new PeerTeamRun(teamLink, channelOf(current));
-    await expect(peerMemberProjection(team, "lead-run", "/marketing/lead")).resolves.toMatchObject({
-      agentRunId: "lead-run", memberAddress: "/marketing/lead", summary: "Plan", hasEarlierActiveTraceEvents: false });
-    expect(current.agentProjection).toHaveBeenCalledWith(DOCKER, { kind: "agent_team", runId: "marketing-run" }, "lead-run");
-    await expect(peerMemberProjection(team, "lead-run", "/elsewhere")).rejects.toThrow("not an agent of the run on another node");
-    await expect(peerMemberProjection(new PeerTeamRun(teamLink, channelOf(fakeChannel(false))), "lead-run", null)).rejects.toThrow("Couldn't reach docker.");
   });
 
   it("SR-067 G-1: status() asks its node; an unanswered node is not reachable", async () => {

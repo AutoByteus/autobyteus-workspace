@@ -2,51 +2,26 @@ import { RootRunPackageReadinessIndex } from "./root-run-package-readiness-index
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { RuntimeKind, runtimeKindFromString } from "../../runtime-management/runtime-kind-enum.js";
 import { LocalMemoryRunViewProjectionProvider } from "../projection/providers/local-memory-run-view-projection-provider.js";
-import {
-  dedupeRunProjectionActivityEntries,
-  dedupeRunProjectionConversationEntries,
-} from "../projection/run-projection-dedupe.js";
-import type {
-  RunHistoryWindow,
-  RunProjectionProvider,
-  RunProjectionProviderInput,
-  RunProjection,
-  RunProjectionSourceDescriptor,
-} from "../projection/run-projection-types.js";
-import { buildRunProjectionBundle } from "../projection/run-projection-utils.js";
-import { buildActiveTraceSubjectFingerprint } from "../projection/active-trace-event-page-policy.js";
-import type { EventMonitorActiveTracePage } from "../projection/event-monitor-active-trace-page-types.js";
+import type { RunHistoryProvider, RunProjectionSourceDescriptor } from "../projection/run-projection-types.js";
+import type { HistoryPageAt, HistoryRead, HistorySubject } from "../projection/history-window.js";
 import { AgentRunMetadataStore } from "../store/agent-run-metadata-store.js";
 import type { AgentRunMetadata } from "../store/agent-run-metadata-types.js";
 
-const logger = {
-  warn: (...args: unknown[]) => console.warn(...args),
-};
-
-const dedupeProjectionBundle = (projection: RunProjection): RunProjection => {
-  const bundle = buildRunProjectionBundle(
-    projection.runId,
-    dedupeRunProjectionConversationEntries(projection.conversation),
-    dedupeRunProjectionActivityEntries(projection.activities),
-  );
-  return {
-    ...bundle,
-    summary: bundle.summary ?? projection.summary,
-    lastActivityAt: bundle.lastActivityAt ?? projection.lastActivityAt,
-    hasEarlierActiveTraceEvents: projection.hasEarlierActiveTraceEvents,
-  };
-};
-
+/**
+ * An agent run's stored history for its views (autobyteus-688 C-4, C-5): the window its agent stream snapshot shows and
+ * the earlier pages before it, by whole turns, from its stored trace. A member's read comes here from its root's
+ * location (`getHistoryFromMetadata`).
+ */
 export class AgentRunViewProjectionService {
   private readonly readiness: RootRunPackageReadinessIndex;
   private readonly metadataStore: AgentRunMetadataStore;
-  private readonly localProjectionProvider: RunProjectionProvider;
+  private readonly localProjectionProvider: RunHistoryProvider;
 
   constructor(
     memoryDir: string,
     options: {
       metadataStore?: AgentRunMetadataStore;
-      localProjectionProvider?: RunProjectionProvider;
+      localProjectionProvider?: RunHistoryProvider;
     } = {},
   ) {
     this.readiness = new RootRunPackageReadinessIndex(memoryDir);
@@ -55,85 +30,17 @@ export class AgentRunViewProjectionService {
       options.localProjectionProvider ?? new LocalMemoryRunViewProjectionProvider(memoryDir);
   }
 
-  async getProjection(runId: string): Promise<RunProjection> {
+  /** A standalone or delegated run's history: its window (no `page`), or the whole turns before the page's turn. */
+  async getHistory(runId: string, page: HistoryPageAt | null = null): Promise<HistoryRead> {
     await this.readiness.assertAdmitted("agent", runId);
-    const metadata = await this.metadataStore.readMetadata(runId);
-    return this.getProjectionFromMetadata({
-      runId,
-      metadata,
-    });
+    return this.getHistoryFromMetadata({ runId, metadata: await this.metadataStore.readMetadata(runId),
+      subject: { agentRunId: runId, root: null }, page });
   }
 
-  async getActiveTracePage(runId: string, beforeCursor?: string | null): Promise<EventMonitorActiveTracePage> {
-    await this.readiness.assertAdmitted("agent", runId);
-    const metadata = await this.metadataStore.readMetadata(runId);
-    return this.getActiveTracePageFromMetadata({
-      runId,
-      metadata,
-      beforeCursor,
-      canonicalSubject: `run:${runId.trim()}`,
-    });
-  }
-
-  async getActiveTracePageFromMetadata(input: {
-    runId: string;
-    metadata: AgentRunMetadata | null;
-    beforeCursor?: string | null;
-    canonicalSubject: string;
-  }): Promise<EventMonitorActiveTracePage> {
-    const source = this.buildSourceDescriptor(input.runId, input.metadata);
-    const provider = this.localProjectionProvider as RunProjectionProvider & {
-      buildActiveTracePage?: (pageInput: RunProjectionProviderInput & {
-        beforeCursor?: string | null;
-        subjectFingerprint: string;
-      }) => Promise<EventMonitorActiveTracePage>;
-    };
-    if (!provider.buildActiveTracePage) {
-      throw new Error("The local run projection provider does not support active-trace paging.");
-    }
-    return provider.buildActiveTracePage({
-      source,
-      beforeCursor: input.beforeCursor,
-      subjectFingerprint: buildActiveTraceSubjectFingerprint(input.canonicalSubject),
-    });
-  }
-
-  /** The run's stored window as replay events, for its agent stream snapshot (autobyteus-688 C-1). */
-  async getHistoryWindow(runId: string): Promise<RunHistoryWindow> {
-    await this.readiness.assertAdmitted("agent", runId);
-    return this.getHistoryWindowFromMetadata({ runId, metadata: await this.metadataStore.readMetadata(runId) });
-  }
-
-  async getHistoryWindowFromMetadata(input: { runId: string; metadata: AgentRunMetadata | null }): Promise<RunHistoryWindow> {
-    const provider = this.localProjectionProvider;
-    if (!provider.buildHistoryWindow) throw new Error("The local run projection provider does not read history windows.");
-    return provider.buildHistoryWindow({ source: this.buildSourceDescriptor(input.runId, input.metadata) });
-  }
-
-  async getProjectionFromMetadata(input: {
-    runId: string;
-    metadata: AgentRunMetadata | null;
-  }): Promise<RunProjection> {
-    const { runId, metadata } = input;
-    const source = this.buildSourceDescriptor(runId, metadata);
-    const providerInput: RunProjectionProviderInput = { source };
-    const localProjection = await this.tryBuildProjection(
-      this.localProjectionProvider,
-      providerInput,
-    );
-    return localProjection ?? buildRunProjectionBundle(runId, [], []);
-  }
-
-  /** Strict consumers must distinguish an unavailable projection from a genuine empty trace. */
-  async getRequiredProjectionFromMetadata(input: {
-    runId: string;
-    metadata: AgentRunMetadata;
-  }): Promise<RunProjection> {
-    const projection = await this.localProjectionProvider.buildProjection({
-      source: this.buildSourceDescriptor(input.runId, input.metadata),
-    });
-    if (!projection) throw new Error(`Run projection '${input.runId}' is unavailable.`);
-    return dedupeProjectionBundle(projection);
+  async getHistoryFromMetadata(input: { runId: string; metadata: AgentRunMetadata | null; subject: HistorySubject;
+    page?: HistoryPageAt | null }): Promise<HistoryRead> {
+    return this.localProjectionProvider.readHistory({ source: this.buildSourceDescriptor(input.runId, input.metadata),
+      subject: input.subject, page: input.page ?? null });
   }
 
   private buildSourceDescriptor(runId: string, metadata: AgentRunMetadata | null): RunProjectionSourceDescriptor {
@@ -148,21 +55,6 @@ export class AgentRunViewProjectionService {
       metadata,
     };
   }
-
-  private async tryBuildProjection(
-    provider: RunProjectionProvider,
-    input: RunProjectionProviderInput,
-  ): Promise<RunProjection | null> {
-    try {
-      const projection = await provider.buildProjection(input);
-      return projection ? dedupeProjectionBundle(projection) : null;
-    } catch (error) {
-      logger.warn(
-        `[AgentRunViewProjectionService] local replay projection failed for run '${input.source.runId}' (${provider.runtimeKind ?? RuntimeKind.AUTOBYTEUS}): ${String(error)}`,
-      );
-      return null;
-    }
-  }
 }
 
 let cachedAgentRunViewProjectionService: AgentRunViewProjectionService | null = null;
@@ -175,5 +67,3 @@ export const getAgentRunViewProjectionService = (): AgentRunViewProjectionServic
   }
   return cachedAgentRunViewProjectionService;
 };
-
-export type { RunProjection } from "../projection/run-projection-types.js";

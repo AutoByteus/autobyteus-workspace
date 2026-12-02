@@ -3,6 +3,7 @@
 // Production: the writers (the node's RuntimeMemoryEventAccumulator for external runtimes; the native MemoryManager,
 // called in MemoryIngestInputProcessor's order, memory-ingest-input-processor.ts:62-77), the memory file stores,
 // LocalMemoryRunViewProjectionProvider (every runtime's history) and the replay. The clock is set with fake timers.
+import { windowEntries } from "../../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -34,8 +35,7 @@ const newMemoryDir = async (): Promise<string> => {
   return memoryDir;
 };
 
-/** The run read back from the node: its conversation entries as kind:text rows. (The earlier-trace page has no notice
- * visual, so the notice's place does not show there.) */
+/** The run read back from the node as every view reads it: its stored window's history frames (autobyteus-688 C-2), as kind:text rows. */
 const readBack = async (memoryDir: string, runtimeKind: RuntimeKind) => {
   const metadata: AgentRunMetadata = {
     runId: "run-1", agentDefinitionId: "agent-def-1", workspaceRootPath: "/tmp/workspace", memoryDir, llmModelIdentifier: "m",
@@ -43,9 +43,9 @@ const readBack = async (memoryDir: string, runtimeKind: RuntimeKind) => {
   };
   const source = { runId: "run-1", runtimeKind, workspaceRootPath: "/tmp/workspace", memoryDir, platformRunId: null, metadata };
   const provider = new LocalMemoryRunViewProjectionProvider("/unused");
-  const projection = await provider.buildProjection({ source });
+  const entries = await windowEntries(provider, { source });
   return {
-    conversation: projection.conversation.map((entry) =>
+    conversation: entries.map((entry) =>
       entry.kind === "system_task_notification" ? `notice:${entry.content}` : `${entry.role}:${entry.content}`),
   };
 };

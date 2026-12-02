@@ -3,7 +3,6 @@ import type { AgentOperationResult } from "../../agent-execution/domain/agent-op
 import { runAgentStatusFrame, type RunAgentObservation } from "../../agent-collaboration/execution/remote/run-agent-access.js";
 import type {
   RemoteAgentLaunch,
-  RemoteAgentProjection,
   RemoteRunMembers,
   RemoteRunSummary,
   RemoteStartedRunRef,
@@ -21,7 +20,7 @@ import type {
 import type { RemoteRootDirectory } from "./remote-message-receiver.js";
 import { getAgentStreamSequences, type AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import type { AgentStreamSnapshotPayload } from "../../services/agent-streaming/agent-stream-snapshot.js";
-import type { RunHistoryWindow } from "../../run-history/projection/run-projection-types.js";
+import type { HistoryRead } from "../../run-history/projection/history-window.js";
 import { observePeerAgentStream, peerAgentStreamSnapshot, type PeerAgentStreamFrame } from "./peer-agent-stream.js";
 
 /** The stored reads of a run a peer started, as this node's own window has them. */
@@ -32,10 +31,8 @@ export type PeerStartedRunViews = Readonly<{
   runLaunches(run: RemoteStartedRunRef): Promise<readonly RemoteAgentLaunch[]>;
   /** A Team run's members now, from its own file (FU-003: the delegating node reconciles its record at each contact); `null` when unreadable. */
   runTeam?(run: RemoteStartedRunRef): Promise<RemoteRunMembers | null>;
-  /** One agent's stored conversation projection (the run-view projection this node's window reads). */
-  agentProjection(run: RemoteStartedRunRef, agentRunId: string): Promise<RemoteAgentProjection>;
-  /** One agent's stored window as replay events, for its stream snapshot's history frames (autobyteus-688 C-1). */
-  agentHistoryWindow(run: RemoteStartedRunRef, agentRunId: string): Promise<RunHistoryWindow>;
+  /** One agent's stored window as replay events, for its stream snapshot's history frames (autobyteus-688 C-1, C-5). */
+  agentHistoryWindow(run: RemoteStartedRunRef, agentRunId: string): Promise<HistoryRead>;
 }>;
 
 /** Where the frames of an open observation go: the peer's stream, until either side closes it. */
@@ -89,18 +86,6 @@ export class RemoteRunViewProvider {
       }));
     }
     return Object.freeze({ accepted: true as const, runs: Object.freeze(runs) });
-  }
-
-  async projection(request: AgentProjectionRequest, from: PeerNode) {
-    const run = startedRunOf(request.targetRoot);
-    if (!run) return notFound();
-    const refused = await this.check(run, from, request.agentRunId);
-    if (refused) return refused;
-    try {
-      return Object.freeze({ accepted: true as const, projection: await this.views.agentProjection(run, request.agentRunId) });
-    } catch (error) {
-      return refusal(REMOTE_REFUSAL.TARGET_NOT_FOUND, error instanceof Error ? error.message : String(error));
-    }
   }
 
   async command(request: OwnerCommandRequest, from: PeerNode) {

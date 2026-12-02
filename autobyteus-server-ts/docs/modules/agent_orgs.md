@@ -675,8 +675,8 @@ Run GraphQL operations:
 - `createAgentOrgRun`, `terminateAgentOrgRun` (a stopped Org is restored by a message to one of its own agents on its view's stream, not by a mutation; autobyteus-461 SR-045/046)
 - `archiveStoredAgentOrgRun`, `deleteStoredAgentOrgRun` (stopped exact root)
 - `getAgentOrgRunInspection` (read-only retained package; it never restores the run)
-- `getAgentOrgMemberRunProjection`
-- `getAgentOrgMemberEventMonitorActiveTracePage`
+- an agent's stored history: `agentRunHistoryPage(agentRunId, root: { kind: "agent_org", runId })` (autobyteus-688
+  C-4); its live view is its own stream, `/ws/agent/:agentRunId` with its Org as root (C-6)
 - `getAgentOrgExecutionCheckpoint`
 - `getAgentOrgMemberTokenUsageSummary`
 - `listCollaborationRootHistory`

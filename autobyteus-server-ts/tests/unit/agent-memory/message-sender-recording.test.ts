@@ -9,6 +9,7 @@ import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-inp
 import { buildTaskAssigneeWorkPacket } from "../../../src/agent-collaboration/execution/task/task-execution-input.js";
 import { remoteOwnerUserMessage } from "../../../src/agent-collaboration/execution/remote/run-agent-access.js";
 import { LocalMemoryRunViewProjectionProvider } from "../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
+import { windowEntries } from "../../helpers/history-entries.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 import { buildAgentRunMessageSenderContext } from "../../../src/agent-communication/domain/agent-run-message-sender.js";
 import { buildDirectAgentRunInputMessage } from "../../../src/agent-communication/services/global-agent-run-message-runtime-builders.js";
@@ -40,9 +41,10 @@ describe("who wrote a message, as an external runtime records it and a reload re
   const records = () => fs.readdirSync(runDir).filter((name) => name.startsWith("raw_traces") && name.endsWith(".jsonl"))
     .flatMap((name) => fs.readFileSync(path.join(runDir, name), "utf8").split("\n").filter(Boolean))
     .map((line) => JSON.parse(line) as Record<string, unknown>);
-  const conversation = async () => (await new LocalMemoryRunViewProjectionProvider(root).buildProjection({
+  // Read back as every view reads it: the stored window's history frames (autobyteus-688 C-2, DEC-014).
+  const conversation = async () => windowEntries(new LocalMemoryRunViewProjectionProvider(root), {
     source: { runId: "run-1", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, workspaceRootPath: "/w", memoryDir: runDir, platformRunId: "p" } as never,
-  })).conversation;
+  });
 
   it("S-3: the packet records no user trace; its row step's notice is the one notice trace, from system.task_delegation, with its id", async () => {
     const packet = buildTaskAssigneeWorkPacket({ delegator: { agentRunId: "lead_run_1" }, delegatorAddress: "/lead", description: "Draft the plan.", referenceFiles: [] });

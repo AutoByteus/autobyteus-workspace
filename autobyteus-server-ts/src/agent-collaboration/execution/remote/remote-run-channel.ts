@@ -93,16 +93,6 @@ export type RemoteRunSummary = RemoteStartedRunRef & Readonly<{
 }>;
 export type RemoteRunSummaries = Readonly<{ accepted: true; runs: readonly RemoteRunSummary[] }> | RemoteChannelRefusal;
 
-/** One agent's stored conversation on the peer, as that node's own window reads it (the run-view projection). */
-export type RemoteAgentProjection = Readonly<{
-  agentRunId: string;
-  conversation: readonly unknown[];
-  activities: readonly unknown[];
-  summary: string | null;
-  lastActivityAt: string | null;
-  hasEarlierActiveTraceEvents: boolean;
-}>;
-export type RemoteAgentProjectionAnswer = Readonly<{ accepted: true; projection: RemoteAgentProjection }> | RemoteChannelRefusal;
 
 /** A command from this node's owner for an agent of a run its delegation started (DEC-803, DEC-804). */
 export type RemoteOwnerCommand =
@@ -162,8 +152,6 @@ export interface RemoteRunChannel {
   putReceivedFilePiece(input: Readonly<{ nodeId: string; sha256: string; offset: number; size: number; bytes: Buffer }>): Promise<ReceivedFilePieceReceipt>;
   /** autobyteus-278: the titles and statuses of these runs on that node (one request per node). */
   runSummaries(nodeId: string, runs: readonly RemoteStartedRunRef[]): Promise<RemoteRunSummaries>;
-  /** autobyteus-278: one agent's stored conversation in a run this node's delegation started. */
-  agentProjection(nodeId: string, targetRoot: RemoteTargetRoot, agentRunId: string): Promise<RemoteAgentProjectionAnswer>;
   /**
    * autobyteus-591 DN-2: tells the run's node its Task state on this node (closed: every Task entry naming it closed;
    * open: one opened again). Accepted once applied there: a closed run is stopped before the answer.

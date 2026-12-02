@@ -1,5 +1,5 @@
 import type { RunAgentObservation } from "../../agent-collaboration/execution/remote/run-agent-access.js";
-import type { RunHistoryWindow } from "../../run-history/projection/run-projection-types.js";
+import type { HistoryRead } from "../../run-history/projection/history-window.js";
 import type { AgentStreamSequence, AgentStreamSequences } from "../../services/agent-streaming/agent-stream-sequence.js";
 import { activeRunSnapshot, storedRunSnapshot, type AgentStreamSnapshotPayload } from "../../services/agent-streaming/agent-stream-snapshot.js";
 
@@ -20,9 +20,10 @@ export type PeerAgentStreamFrame = Readonly<{
 export const peerAgentStreamSnapshot = async (
   sequences: Pick<AgentStreamSequences, "of">,
   agentRunId: string,
-  readWindow: () => Promise<RunHistoryWindow>,
+  readWindow: () => Promise<HistoryRead>,
 ): Promise<AgentStreamSnapshotPayload> => {
-  const read = () => readWindow();
+  // Its earlier pages stay on this node (autobyteus-278, as before C-4): the peer's view offers none.
+  const read = async (): Promise<HistoryRead> => ({ ...await readWindow(), earlier: null });
   const sequence = sequences.of(agentRunId);
   if (!sequence) return storedRunSnapshot(agentRunId, read);
   // No input state: the observing peer reaches this run through `RunAgentAccess`, which has no input-state read, so its

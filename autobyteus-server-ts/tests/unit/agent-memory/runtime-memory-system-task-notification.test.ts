@@ -8,7 +8,7 @@ import { AgentRunEventType, type AgentRunEvent } from "../../../src/agent-execut
 import { AgentMemoryService } from "../../../src/agent-memory/services/agent-memory-service.js";
 import { MemoryFileStore } from "../../../src/agent-memory/store/memory-file-store.js";
 import { buildHistoricalReplayEvents } from "../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
-import { buildRunProjectionBundleFromEvents } from "../../../src/run-history/projection/run-projection-utils.js";
+import { historyEntries } from "../../helpers/history-entries.js";
 import {
   CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID,
   GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
@@ -61,7 +61,7 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
     expect(traces).toEqual([expect.objectContaining({ traceType: "system_task_notification", turnId: "turn-2", content, senderId })]);
     const replay = buildHistoricalReplayEvents(traces);
     expect(replay).toEqual([expect.objectContaining({ kind: "system_task_notification", senderId, content })]);
-    expect(buildRunProjectionBundleFromEvents("run-1", replay).conversation).toEqual([expect.objectContaining({
+    expect(historyEntries("run-1", replay)).toEqual([expect.objectContaining({
       kind: "system_task_notification", role: null, senderId, content,
     })]);
   });
@@ -92,7 +92,7 @@ describe("system task notification memory trace (REQ-003, ARCH-F-004)", () => {
       ["user", "Please review PR 12.", "turn-3"],
       ["system_task_notification", notice, "turn-3"],
     ]);
-    expect(buildRunProjectionBundleFromEvents("run-1", buildHistoricalReplayEvents(traces)).conversation
+    expect(historyEntries("run-1", buildHistoricalReplayEvents(traces))
       .map((entry) => [entry.kind, entry.content])).toEqual([
       ["message", "Please review PR 12."],
       ["system_task_notification", notice],

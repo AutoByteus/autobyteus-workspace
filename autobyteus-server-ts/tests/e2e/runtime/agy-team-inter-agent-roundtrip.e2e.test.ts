@@ -1,3 +1,4 @@
+import { historyEntries } from "../../helpers/history-entries.js";
 import "reflect-metadata";
 import path from "node:path";
 import os from "node:os";
@@ -579,8 +580,9 @@ Rules:
         const waitForPersistedToken = async (memberName: "ping" | "pong"): Promise<void> => {
           const agentRunId = memberRunIdByName.get(memberName) as string;
           for (let attempt = 0; attempt < 120; attempt++) {
-            const projection = await getTeamMemberRunViewProjectionService().getProjection(teamRunId, agentRunId);
-            if (JSON.stringify(projection.conversation).includes(pingToken)) return;
+            // The member's stored window, as its view reads it (autobyteus-688 DEC-014).
+            const read = await getTeamMemberRunViewProjectionService().getHistory(teamRunId, agentRunId);
+            if (JSON.stringify(historyEntries(agentRunId, read.replay)).includes(pingToken)) return;
             await wait(500);
           }
           throw new Error(`Missing persisted ${pingToken} in ${memberName} member projection`);
@@ -663,12 +665,10 @@ Rules:
         );
         let continuedConversation: unknown[] | null = null;
         for (let attempt = 0; attempt < 120; attempt++) {
-          const projection = await getTeamMemberRunViewProjectionService().getProjection(
-            teamRunId,
-            memberRunIdByName.get("pong") as string,
-          );
-          if (JSON.stringify(projection.conversation).includes(`ACK-RESTORED ${pingToken}`)) {
-            continuedConversation = projection.conversation;
+          const pongRunId = memberRunIdByName.get("pong") as string;
+          const conversation = historyEntries(pongRunId, (await getTeamMemberRunViewProjectionService().getHistory(teamRunId, pongRunId)).replay);
+          if (JSON.stringify(conversation).includes(`ACK-RESTORED ${pingToken}`)) {
+            continuedConversation = conversation;
             break;
           }
           await wait(500);

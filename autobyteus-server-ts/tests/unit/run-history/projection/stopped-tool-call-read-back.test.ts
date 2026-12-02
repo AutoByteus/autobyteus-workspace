@@ -22,8 +22,7 @@ import { ExternalRuntimeMemoryWriter } from "../../../../src/agent-memory/store/
 import { LocalMemoryRunViewProjectionProvider } from "../../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
-import type { RunProjectionToolActivityEntry } from "../../../../src/run-history/projection/run-projection-types.js";
-import type { EventMonitorToolCardVisual } from "../../../../src/run-history/projection/event-monitor-active-trace-page-types.js";
+import { windowEntries } from "../../../helpers/history-entries.js";
 import { createCodexThreadEventHarness } from "../../../fixtures/codex-thread-event-harness.js";
 
 const tempDirs: string[] = [];
@@ -38,7 +37,7 @@ const newMemoryDir = async (): Promise<string> => {
   return memoryDir;
 };
 
-/** The run read back from the node: its projection (conversation, activities) and its earlier-trace page. */
+/** The run read back from the node: its stored window as every view reads it (autobyteus-688 DEC-014). */
 const readBack = async (memoryDir: string, runtimeKind: RuntimeKind) => {
   const metadata: AgentRunMetadata = {
     runId: "run-1", agentDefinitionId: "agent-def-1", workspaceRootPath: "/tmp/workspace", memoryDir, llmModelIdentifier: "m",
@@ -46,18 +45,12 @@ const readBack = async (memoryDir: string, runtimeKind: RuntimeKind) => {
   };
   const source = { runId: "run-1", runtimeKind, workspaceRootPath: "/tmp/workspace", memoryDir, platformRunId: null, metadata };
   const provider = new LocalMemoryRunViewProjectionProvider("/unused");
-  const projection = await provider.buildProjection({ source });
-  const page = await provider.buildActiveTracePage({ source, subjectFingerprint: "subject", beforeCursor: null });
-  const statuses = (invocationId: string) => ({
-    conversation: projection.conversation.find((entry) => entry.invocationId === invocationId)?.toolStatus,
-    activity: projection.activities
-      .find((entry): entry is RunProjectionToolActivityEntry => entry.kind === "tool" && entry.invocationId === invocationId)?.status,
-    page: page.events.flatMap((event) => event.visuals)
-      .find((visual): visual is EventMonitorToolCardVisual => visual.kind === "tool_card" && visual.invocationId === invocationId)?.statusKey,
-  });
-  return { projection, statuses };
+  // The one read back (autobyteus-688 DEC-014): the stored window's history frames, which every view folds.
+  const entries = await windowEntries(provider, { source });
+  const statuses = (invocationId: string) => ({ frames: entries.find((entry) => entry.invocationId === invocationId)?.toolStatus });
+  return { entries, statuses };
 };
-const everywhere = (status: string) => ({ conversation: status, activity: status, page: status });
+const everywhere = (status: string) => ({ frames: status });
 
 const event = (eventType: AgentRunEventType, payload: Record<string, unknown>): AgentRunEvent =>
   ({ eventType, runId: "run-1", payload, statusHint: null });

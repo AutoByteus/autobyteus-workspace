@@ -92,7 +92,7 @@ export class AgentStreamHandler {
     private readonly follow: AgentRunFollowSources | null = null,
     /** Each active run's own stream sequence (SR-087), and its stored read for the snapshot. */
     private readonly sequences: Pick<AgentStreamSequences, "of" | "follow"> = getAgentStreamSequences(),
-    private readonly readWindow: ReadHistoryWindow = (runId) => getAgentRunViewProjectionService().getHistoryWindow(runId),
+    private readonly readWindow: ReadHistoryWindow = (runId) => getAgentRunViewProjectionService().getHistory(runId),
     /** The Teams' and Orgs' members, found through their roots for their own streams (C-6). */
     private readonly members: AgentStreamMembers = nodeAgentStreamMembers(),
   ) {

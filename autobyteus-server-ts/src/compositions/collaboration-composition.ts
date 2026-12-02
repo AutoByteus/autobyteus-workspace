@@ -340,14 +340,14 @@ export const composeCollaboration = async (input: Readonly<{
       globalRouter: new GlobalAgentRunMessageRouter({ crossRun, nodes, outgoing: input.outgoingFiles, coordinators: tree, channel: input.remoteChannel }), tree })));
     // autobyteus-492: `list_running_agents` without `node`, on every runtime (bound before any run starts).
     releases.push(bindProcessRunningAgentsListing(input.running.listing));
-    const teamMembers = new TeamMemberRunViewProjectionService({ memoryDir, tree, peerRunOf });
+    const teamMembers = new TeamMemberRunViewProjectionService({ memoryDir, peerRunOf });
     releases.push(setProcessTeamMemberRunViewProjectionService(teamMembers));
     // An Org container's members are read from their unit runs (org-teams-follow-definition, design R-5).
-    const orgUnitMembers = new OrgUnitMemberViews({ directory: taskSide.containers, tree, teamMembers: () => teamMembers,
+    const orgUnitMembers = new OrgUnitMemberViews({ directory: taskSide.containers, teamMembers: () => teamMembers,
       isContainer: async (orgRunId) => Boolean(await new AgentOrgContainerStore().readIfContainer(new AgentMemoryLayout(memoryDir).getOrgDirPath(orgRunId), orgRunId)),
       agentViews: new AgentRunViewProjectionService(memoryDir), metadata: new AgentRunMetadataStore(memoryDir),
       tokenUsage: new TokenUsageRunStore(), fileChanges: () => getRunFileChangeProjectionService() });
-    releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, tree, peerRunOf, units: orgUnitMembers })));
+    releases.push(setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir, peerRunOf, units: orgUnitMembers })));
     const agentRunHistory = new AgentRunHistoryService(memoryDir, { tree, workGuard: runs.delegatedWorkGuard, episodicCatalog: input.episodicCatalog });
     releases.push(setProcessAgentRunHistoryService(agentRunHistory));
     releases.push(setProcessTeamRunHistoryService(runs.teamRunHistoryService));

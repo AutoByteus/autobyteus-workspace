@@ -8,6 +8,7 @@ import { RuntimeMemoryEventAccumulator } from "../../../src/agent-memory/service
 import { ExternalRuntimeMemoryWriter } from "../../../src/agent-memory/store/external-runtime-memory-writer.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { LocalMemoryRunViewProjectionProvider } from "../../../src/run-history/projection/providers/local-memory-run-view-projection-provider.js";
+import { windowEntries } from "../../helpers/history-entries.js";
 import { RuntimeKind } from "../../../src/runtime-management/runtime-kind-enum.js";
 
 /**
@@ -38,10 +39,11 @@ describe("the identity of a stored external-runtime user message", () => {
     .map((line) => JSON.parse(line) as Record<string, unknown>)
     .filter((record) => record.trace_type === "user");
   const projectedUsers = async () => {
-    const projection = await new LocalMemoryRunViewProjectionProvider(root).buildProjection({
+    // Read back as every view reads it: the stored window's history frames (autobyteus-688 C-2, DEC-014).
+    const entries = await windowEntries(new LocalMemoryRunViewProjectionProvider(root), {
       source: { runId: "run-1", runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, workspaceRootPath: "/w", memoryDir: runDir, platformRunId: "p" } as never,
     });
-    return projection.conversation.filter((entry) => entry.role === "user");
+    return entries.filter((entry) => entry.role === "user");
   };
 
   it("stores message_id and dedupe_key from the input's row, and the projection returns them", async () => {
@@ -64,7 +66,9 @@ describe("the identity of a stored external-runtime user message", () => {
     forward(new AgentInputUserMessage("no identity"), "turn-1", 2_000);
 
     expect(userRecords().every((record) => !("message_id" in record) && !("dedupe_key" in record))).toBe(true);
-    expect((await projectedUsers()).map((entry) => [entry.content, entry.messageId ?? null, entry.dedupeKey ?? null]))
-      .toEqual([["older message", null, null], ["no identity", null, null]]);
+    // Read back, a row without its own id is named by its stored row's id (its frame's `message_id`, autobyteus-688 C-2).
+    const users = await projectedUsers();
+    expect(users.map((entry) => [entry.content, entry.dedupeKey ?? null])).toEqual([["older message", null], ["no identity", null]]);
+    expect(users.every((entry) => typeof entry.messageId === "string" && entry.messageId.length > 0)).toBe(true);
   });
 });

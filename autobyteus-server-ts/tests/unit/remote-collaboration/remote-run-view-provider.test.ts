@@ -34,9 +34,7 @@ const harness = () => {
   });
   const roots = { storedLinkCheck, runAgents: () => access } as unknown as RemoteRootDirectory;
   const launches = [{ address: "/lead", runtimeKind: "autobyteus", llmModelIdentifier: "sonnet", source: { origin: "team_default" as const, fallbacks: [] } }];
-  const views = { runTitle: vi.fn(async () => "Plan the October campaign"), runLaunches: vi.fn(async () => launches), agentProjection: vi.fn(async () => ({
-    agentRunId: "lead-run", conversation: [], activities: [], summary: null, lastActivityAt: null, hasEarlierActiveTraceEvents: true,
-  })), agentHistoryWindow: vi.fn(async () => ({ replay: [], earlier: null })) };
+  const views = { runTitle: vi.fn(async () => "Plan the October campaign"), runLaunches: vi.fn(async () => launches), agentHistoryWindow: vi.fn(async () => ({ replay: [], earlier: null })) };
   // autobyteus-461 SR-088: the agents' own stream sequences (the lead's is attached to a fake run below).
   const sequences = new AgentStreamSequences();
   const leadListeners = new Set<(event: unknown) => void>();
@@ -71,11 +69,10 @@ describe("RemoteRunViewProvider behind the gateway", () => {
     expect((await f.gateway.runSummaries({ ...envelope(), runs: [{ kind: "agent_org", runId: "org" }] }, peerCallerOfBody({ ...envelope(), runs: [{ kind: "agent_org", runId: "org" }] }))).status).toBe(400);
   });
 
-  it("a projection and a command are checked for the paired agent; the run's end, by any path, closes its observation", async () => {
+  it("a command is checked for the paired agent; the run's end, by any path, closes its observation", async () => {
     const f = harness();
-    const projection = await f.gateway.agentProjection({ ...envelope(), targetRoot: TEAM, agentRunId: "lead-run" }, peerCallerOfBody({ ...envelope(), targetRoot: TEAM, agentRunId: "lead-run" }));
-    expect(projection.answer).toMatchObject({ accepted: true, projection: { agentRunId: "lead-run" } });
-    const refused = await f.gateway.agentProjection({ ...envelope(), targetRoot: TEAM, agentRunId: "b-local-copy" }, peerCallerOfBody({ ...envelope(), targetRoot: TEAM, agentRunId: "b-local-copy" }));
+    const unpaired = { ...envelope(), targetRoot: TEAM, agentRunId: "b-local-copy", command: { kind: "interrupt" } };
+    const refused = await f.gateway.ownerCommand(unpaired, peerCallerOfBody(unpaired));
     expect(refused.answer).toMatchObject({ accepted: false, code: "REMOTE_TARGET_NOT_PERMITTED" });
     const org = await f.gateway.ownerCommand({ ...envelope(), targetRoot: { kind: "agent_org", runId: "team-run" }, agentRunId: "lead-run", command: { kind: "interrupt" } }, peerCallerOfBody({ ...envelope(), targetRoot: { kind: "agent_org", runId: "team-run" }, agentRunId: "lead-run", command: { kind: "interrupt" } }));
     expect(org.answer).toMatchObject({ accepted: false, code: "REMOTE_TARGET_NOT_FOUND" });

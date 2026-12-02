@@ -1,20 +1,23 @@
 import type { AgentInputStateDto } from "@autobyteus/agent-presentation-contracts";
 import { turnIdOfReplayTurnGroup } from "../../run-history/projection/historical-replay-event-identity.js";
-import type { RunHistoryWindow } from "../../run-history/projection/run-projection-types.js";
+import type { HistoryRead } from "../../run-history/projection/history-window.js";
 import type { AgentStreamBase, AgentStreamSequence } from "./agent-stream-sequence.js";
 import { historyFrames } from "./history-frames.js";
 import { ServerMessage, ServerMessageType } from "./models.js";
 
-/** A run's stored window as replay events (autobyteus-688 C-1), as the run's view projection service reads it. */
-export type ReadHistoryWindow = (runId: string) => Promise<RunHistoryWindow>;
+/**
+ * A run's stored window as replay events (autobyteus-688 C-1, C-5: its newest whole turns), with the cursor of the
+ * history before it, as its history service reads it.
+ */
+export type ReadHistoryWindow = (runId: string) => Promise<HistoryRead>;
 
 /** The active run's current input state (its queued, forwarded and held input), as `AgentRun.getInputStateSnapshot` gives it. */
 export type ReadInputState = () => AgentInputStateDto;
 
 /**
  * An agent run's own stream snapshot (autobyteus-688 C-1): `frames`, the history frames of its stored window's turns,
- * then the frames of its turns not confirmed at the base, in the order to fold; `earlier`, where stored history before
- * the window ends (null: none). Frames after the base follow on the stream. `input_state` is the run's current input
+ * then the frames of its turns not confirmed at the base, in the order to fold; `earlier`, the cursor of the whole turns
+ * before the window (`agentRunHistoryPage`, C-4; null: none). Frames after the base follow on the stream. `input_state` is the run's current input
  * state, so a reconnecting page sees a message the run holds until its turn ends (autobyteus-540 D-8); `null` when this
  * node cannot tell it (a stopped run, a peer's relay).
  */
@@ -26,7 +29,7 @@ export type AgentStreamSnapshotPayload = Readonly<{
   live_sequence_id: string | null;
 }>;
 
-const storedFrames = (runId: string, window: RunHistoryWindow, keep: (turnId: string | null) => boolean) =>
+const storedFrames = (runId: string, window: HistoryRead, keep: (turnId: string | null) => boolean) =>
   historyFrames(runId, window.replay.filter((item) => item.kind === "system_instruction" || keep(turnIdOfReplayTurnGroup(item.turnGroupId))))
     .map((frame) => frame.toJSON());
 

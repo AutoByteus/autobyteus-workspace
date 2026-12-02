@@ -1,3 +1,4 @@
+import { storedWindowEntries } from "../../helpers/history-entries.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -114,11 +115,9 @@ export const treeOf = async (s: BuiltStudio, root: Root) => delegatedRunsTree((q
 export const treeRunIds = async (s: BuiltStudio, root: Root) => taskAgentsIn(await treeOf(s, root)).map((t) => t.agentRunId ?? t.teamRunId!);
 
 export const managerConversation = async (s: BuiltStudio, root: Root) => {
-  if (root.kind === "agent") return (await s.gql(`query($id:String!){getRunProjection(runId:$id){conversation}}`, { id: root.rootId })).getRunProjection?.conversation;
-  if (root.kind === "team") return (await s.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection(teamRunId:$id,agentRunId:$a){conversation}}`,
-    { id: root.rootId, a: root.managerRunId })).getTeamMemberRunProjection?.conversation;
-  return (await s.gql(`query($id:String!,$a:String!,$m:String!){getAgentOrgMemberRunProjection(orgRunId:$id,memberAddress:$m,agentRunId:$a){conversation}}`,
-    { id: root.rootId, a: root.managerRunId, m: "/manager" })).getAgentOrgMemberRunProjection?.conversation;
+  // The stored window, read as a view reads it (autobyteus-688 DEC-014).
+  if (root.kind === "agent") return storedWindowEntries(s.gql, root.rootId);
+  return storedWindowEntries(s.gql, root.managerRunId, { kind: root.kind === "team" ? "agent_team" : "agent_org", runId: root.rootId });
 };
 
 /** The Manager's input channel (what its composer sends), and one scripted tool call returning its result. */

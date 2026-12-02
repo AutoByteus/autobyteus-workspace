@@ -61,17 +61,13 @@ describe("PeerClient run views (autobyteus-278)", () => {
     }
   });
 
-  it("reads one agent's projection and passes an owner command; refusals stay refusals", async () => {
-    const projection = { agentRunId: "lead-run", conversation: [{ kind: "message" }], activities: [], summary: "Plan", lastActivityAt: null, hasEarlierActiveTraceEvents: false };
-    const f = client(async (url) => answer(url.endsWith("/agent-projection")
-      ? { accepted: true, nodeId: PEER.nodeId, projection }
-      : { accepted: false, nodeId: PEER.nodeId, code: "TARGET_NOT_PERMITTED", message: "That run was not started by the calling node's delegation." }));
-    await expect(f.client.agentProjection(PEER.nodeId, TEAM, "lead-run")).resolves.toEqual({ accepted: true, projection });
-    expect(JSON.parse(String(f.fetch.mock.calls[0]![1].body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, targetRoot: TEAM, agentRunId: "lead-run" });
+  it("passes an owner command; a refusal stays a refusal", async () => {
+    const f = client(async () => answer({ accepted: false, nodeId: PEER.nodeId, code: "TARGET_NOT_PERMITTED",
+      message: "That run was not started by the calling node's delegation." }));
     const command = { kind: "post_message" as const, content: "status?", messageId: "m1", dedupeKey: "d1" };
     await expect(f.client.ownerCommand(PEER.nodeId, TEAM, "lead-run", command)).resolves.toMatchObject({ accepted: false, code: "TARGET_NOT_PERMITTED" });
-    expect(f.fetch.mock.calls[1]![0]).toBe("http://peer:29700/rest/remote/owner-commands");
-    expect(JSON.parse(String(f.fetch.mock.calls[1]![1].body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, targetRoot: TEAM, agentRunId: "lead-run", command });
+    expect(f.fetch.mock.calls[0]![0]).toBe("http://peer:29700/rest/remote/owner-commands");
+    expect(JSON.parse(String(f.fetch.mock.calls[0]![1].body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, targetRoot: TEAM, agentRunId: "lead-run", command });
   });
 
   it("NAS-20 an observation of a peer at a gateway base path opens the base path and signs the node route", async () => {

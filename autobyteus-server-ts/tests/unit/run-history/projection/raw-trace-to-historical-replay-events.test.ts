@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dedupeRunProjectionActivityEntries } from "../../../../src/run-history/projection/run-projection-dedupe.js";
-import { buildRunProjectionActivities } from "../../../../src/run-history/projection/transformers/historical-replay-events-to-activities.js";
+import { historyFrames } from "../../../../src/services/agent-streaming/history-frames.js";
 import { buildHistoricalReplayEvents } from "../../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
 
 describe("raw trace to historical replay events", () => {
@@ -23,12 +22,9 @@ describe("raw trace to historical replay events", () => {
       content: " exact\ncontent ",
       ts: 10,
     }]);
-    expect(buildRunProjectionActivities(events)).toEqual([{
-      kind: "system_instruction",
-      activityId: "system-raw-id",
-      content: " exact\ncontent ",
-      ts: 10,
-    }]);
+    // Its history frame (autobyteus-688 C-2): the run's instructions, by the stored id.
+    expect(historyFrames("run-1", events).map((frame) => frame.toJSON())).toEqual([{ type: "SYSTEM_INSTRUCTIONS_SUPPLIED",
+      payload: expect.objectContaining({ trace_id: "system-raw-id", content: " exact\ncontent " }) }]);
   });
 
   it("keeps the hidden output-limit recovery note out of replayed history", () => {
@@ -235,15 +231,10 @@ describe("raw trace to historical replay events", () => {
     ]);
     expect(events.map((event) => event.kind === "compaction" ? event.phase : event.kind)).toEqual(["started", "failed"]);
 
-    const activities = dedupeRunProjectionActivityEntries(buildRunProjectionActivities(events));
-    expect(activities).toEqual([
-      expect.objectContaining({
-        kind: "compaction",
-        activityId: "compaction:provider:codex:thread-1:item-1:turn-1",
-        phase: "failed",
-        providerEventId: "item-1",
-      }),
-    ]);
+    // Its history frames: one provider operation, started then failed (the view keeps one activity for it).
+    const frames = historyFrames("run-1", events).map((frame) => frame.toJSON() as { type: string; payload: Record<string, unknown> })
+      .filter((frame) => frame.type === "COMPACTION_STATUS");
+    expect(frames.map((frame) => [frame.payload.phase, frame.payload.provider_event_id])).toEqual([["started", "item-1"], ["failed", "item-1"]]);
   });
 
   it("coalesces provider compacting and compacted boundaries by provider operation identity", () => {
@@ -293,18 +284,11 @@ describe("raw trace to historical replay events", () => {
       phase: "completed",
     });
 
-    const activities = dedupeRunProjectionActivityEntries(buildRunProjectionActivities(events));
-    expect(activities).toEqual([
-      expect.objectContaining({
-        kind: "compaction",
-        activityId: "compaction:provider:claude:session-1:operation-1:turn-1",
-        phase: "completed",
-        boundaryKey: "claude:session-1:claude.compact_boundary:operation-1:turn-1",
-        providerEventId: "operation-1",
-        providerSessionId: "session-1",
-        ts: 10,
-        updatedTs: 12,
-      }),
-    ]);
+    // Its history frames: one provider operation, started then completed at its own boundary.
+    const frames = historyFrames("run-1", events).map((frame) => frame.toJSON() as { type: string; payload: Record<string, unknown> })
+      .filter((frame) => frame.type === "COMPACTION_STATUS");
+    expect(frames.map((frame) => [frame.payload.phase, frame.payload.provider_event_id, frame.payload.provider_session_id])).toEqual([
+      ["started", "operation-1", "session-1"], ["completed", "operation-1", "session-1"]]);
+    expect(frames[1]!.payload.boundary_key).toBe("claude:session-1:claude.compact_boundary:operation-1:turn-1");
   });
 });

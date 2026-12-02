@@ -33,6 +33,7 @@ import { RunHistoryResolver } from './types/run-history.js';
 import { ProjectRunHistoryResolver } from './types/project-run-history.js';
 import { RunFileChangesResolver } from './types/run-file-changes.js';
 import { TeamRunHistoryResolver } from './types/team-run-history.js';
+import { AgentRunHistoryPageResolver } from './types/agent-run-history-page.js';
 import { RuntimeAvailabilityResolver } from './types/runtime-availability.js';
 import { AgentPackageResolver } from './types/agent-packages.js';
 import { ApplicationPackageResolver } from './types/application-packages.js';
@@ -91,6 +92,7 @@ export async function buildGraphqlSchema() {
       ProjectRunHistoryResolver,
       RunFileChangesResolver,
       TeamRunHistoryResolver,
+      AgentRunHistoryPageResolver,
       RuntimeAvailabilityResolver,
       AgentPackageResolver,
       ApplicationPackageResolver,

@@ -34,8 +34,8 @@ export const nodeAgentStreamMembers = (): AgentStreamMembers => Object.freeze({
     if (!found) return null;
     return Object.freeze({
       readWindow: () => root.kind === "agent_team"
-        ? getTeamMemberRunViewProjectionService().getHistoryWindow(root.runId, agentRunId)
-        : getAgentOrgMemberRunViewProjectionService().getHistoryWindow(root.runId, agentRunId),
+        ? getTeamMemberRunViewProjectionService().getHistory(root.runId, agentRunId)
+        : getAgentOrgMemberRunViewProjectionService().getHistory(root.runId, agentRunId),
       // A member that is not live has no background tasks running (as a stopped run's stored status).
       offlineStatus: buildAgentStatusPayload({ status: "offline", backgroundTasksRunning: 0, agentId: agentRunId }) as unknown as Record<string, unknown>,
     });

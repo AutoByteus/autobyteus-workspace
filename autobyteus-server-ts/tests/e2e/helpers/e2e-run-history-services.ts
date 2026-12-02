@@ -34,8 +34,8 @@ export const setE2eRunHistoryServices = (input: Readonly<{
     setProcessAgentRunHistoryService(agentRunHistoryService),
     setProcessTeamRunHistoryService(teamRunHistoryService),
     setProcessWorkspaceRunHistoryService(new WorkspaceRunHistoryService({ tree, closedDelegations: NO_CLOSED_DELEGATIONS, agentRunHistoryService, teamRunHistoryService })),
-    setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: input.memoryDir, tree, peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) })),
-    ...(input.orgMembers ? [setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir: input.memoryDir, tree, peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) }))] : []),
+    setProcessTeamMemberRunViewProjectionService(new TeamMemberRunViewProjectionService({ memoryDir: input.memoryDir, peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) })),
+    ...(input.orgMembers ? [setProcessAgentOrgMemberRunViewProjectionService(new AgentOrgMemberRunViewProjectionService({ memoryDir: input.memoryDir, peerRunOf: createPeerRunOf(tree, NO_PEER_CHANNEL) }))] : []),
   ];
   return () => { for (const release of releases.splice(0).reverse()) release(); };
 };

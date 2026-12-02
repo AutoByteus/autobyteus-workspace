@@ -97,7 +97,7 @@ later slices.
 Six requests, `POST /rest/remote/delegated-runs`, `/rest/remote/messages`, `/rest/remote/availability`,
 `/rest/remote/available-agents`, and (autobyteus-492) `/rest/remote/run-messages` and `/rest/remote/running-agents`
 ([below](#messages-by-run-id-and-running-agents)), plus the run-view routes of autobyteus-278 (`/rest/remote/run-summaries`,
-`/agent-projection`, `/owner-commands` and the WebSocket `/rest/remote/run-observations`, described
+`/owner-commands`, the agent stream snapshot and the WebSocket `/rest/remote/run-observations`, described
 [below](#remote-runs-in-the-run-tree)), and (autobyteus-591) `/rest/remote/delegated-run-states`
 ([below](#a-remote-runs-delegation-state)) (route class `REMOTE_PEER`; a mobile credential is refused). Every request
 carries `{fromNodeId, toNodeId}`; every answer carries the responder's `nodeId`. A domain refusal is `200
@@ -402,8 +402,6 @@ run's host, or a Team run's members.
     [{agentRunId, status, backgroundTasksRunning}]}]}` (the count is required, autobyteus-448). One request per node covers every run A asks about there. A run B's delegation
     from A did not start is left out of the answer. `statuses` lists only the live paired agents; one not listed
     is offline. A summary never restores a run.
-  - `POST /rest/remote/agent-projection` `{targetRoot, agentRunId}` → `{projection: {agentRunId, conversation,
-    activities, summary, lastActivityAt, hasEarlierActiveTraceEvents}}`, read from B's stored projection services.
   - `POST /rest/remote/owner-commands` `{targetRoot, agentRunId, command}`. The command is one of:
     - `post_message {content, messageId, dedupeKey}`, a user message to the paired agent. Its content is the
       owner's text under the heading `From the owner of node "<B's name for A>":` and a blank line (DS-004a,
@@ -434,9 +432,9 @@ run's host, or a Team run's members.
   - `StandaloneRunAgentAccess` on `StandaloneAgentRunRootManager`;
   - `TeamRunAgentAccess` on `TeamRunService`.
 
-  Titles come from the run services' `readRunTitle`, and projections from the agent and Team-member projection
-  services. A refusal is `REMOTE_TARGET_NOT_PERMITTED` or `REMOTE_TARGET_NOT_FOUND`.
-- **A's client.** `PeerClient.runSummaries` / `agentProjection` / `ownerCommand` read their answers strictly
+  Titles come from the run services' `readRunTitle`, and an agent's stored window from the agent and Team-member
+  history reads (its stream snapshot; its earlier pages stay on B, autobyteus-688). A refusal is `REMOTE_TARGET_NOT_PERMITTED` or `REMOTE_TARGET_NOT_FOUND`.
+- **A's client.** `PeerClient.runSummaries` / `ownerCommand` read their answers strictly
   (`channel/peer-run-view-answers.ts`). `openPeerRunObservation` (`channel/peer-run-observation-client.ts`, the
   global Node `WebSocket`) requires the first frame to be `{nodeId}` equal to the pinned peer. A refusal, any
   other first frame, a timeout or a close ends the observation once (`onEnd`); A's own `close()` ends it

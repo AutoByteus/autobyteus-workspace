@@ -1,8 +1,8 @@
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import { peerTeamCoordinatorRunId, type PeerTeamRunLink } from "./peer-run-link.js";
 import type { PeerMessage } from "./peer-agent-run.js";
-import { peerObserve, peerOwnerCommand, peerReadConversation, peerStatuses, type PeerChannel, type PeerRunStatus } from "./peer-run-calls.js";
-import type { RemoteAgentProjection, RemoteRunObservationStream, RemoteRunObserver } from "./remote-run-channel.js";
+import { peerObserve, peerOwnerCommand, peerStatuses, type PeerChannel, type PeerRunStatus } from "./peer-run-calls.js";
+import type { RemoteRunObservationStream, RemoteRunObserver } from "./remote-run-channel.js";
 
 /**
  * A Team run on a peer node, as the user acts on it (autobyteus-461 SR-066, REQ-013): a stateless handle built from the
@@ -31,10 +31,6 @@ export class PeerTeamRun {
 
   interrupt(agentRunId: string): Promise<AgentOperationResult> {
     return peerOwnerCommand(this.link, this.channel, agentRunId, { kind: "interrupt" });
-  }
-
-  readConversation(agentRunId: string): Promise<RemoteAgentProjection> {
-    return peerReadConversation(this.link, this.channel, agentRunId);
   }
 
   observe(observer: RemoteRunObserver): RemoteRunObservationStream | null {

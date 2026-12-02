@@ -141,7 +141,7 @@ const buildNode = async (input: Readonly<{
       const route = url.slice(url.indexOf("/rest/remote/") + "/rest/remote/".length);
     const response = route === "delegated-runs" ? await gateway.startDelegatedRun(body, peerCallerOf(init.headers)) : route === "messages" ? await gateway.deliverMessage(body, peerCallerOf(init.headers))
       : route === "availability" ? await gateway.checkAvailability(body, peerCallerOf(init.headers)) : route === "run-summaries" ? await gateway.runSummaries(body, peerCallerOf(init.headers))
-        : route === "agent-projection" ? await gateway.agentProjection(body, peerCallerOf(init.headers)) : route === "owner-commands" ? await gateway.ownerCommand(body, peerCallerOf(init.headers))
+        : route === "owner-commands" ? await gateway.ownerCommand(body, peerCallerOf(init.headers))
           : route === "delegated-run-states" ? await gateway.deliveredRunState(body, peerCallerOf(init.headers))
             : await gateway.listAvailableAgents(body, peerCallerOf(init.headers));
       return { ok: response.status === 200, status: response.status, json: async () => structuredClone(response.answer) };
@@ -263,8 +263,6 @@ const buildNode = async (input: Readonly<{
       // SR-038: the run's launches, read from its own file (here the in-memory metadata).
       runLaunches: async (run) => { const own = metadata.get(run.runId); return own ? [{ address: "/publisher", runtimeKind: own.runtimeKind,
         llmModelIdentifier: own.llmModelIdentifier, source: { origin: "agent_default" as const, fallbacks: [] } }] : []; },
-      agentProjection: async (_run, agentRunId) => ({ agentRunId, conversation: [], activities: [], summary: titles.get(agentRunId) ?? null,
-        lastActivityAt: null, hasEarlierActiveTraceEvents: false }),
       agentHistoryWindow: async () => ({ replay: [], earlier: null }),
     }),
   });

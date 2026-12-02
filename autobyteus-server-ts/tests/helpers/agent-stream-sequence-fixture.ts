@@ -1,7 +1,7 @@
 import { isAgentRunEvent } from "../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../src/services/agent-streaming/agent-stream-sequence.js";
 import { getAgentRunEventMessageMapper } from "../../src/services/agent-streaming/agent-run-event-message-mapper.js";
-import type { RunHistoryWindow } from "../../src/run-history/projection/run-projection-types.js";
+import type { HistoryRead } from "../../src/run-history/projection/history-window.js";
 
 type StreamedRun = { runId: string; subscribeToEvents(listener: (event: unknown) => void): () => void };
 
@@ -12,7 +12,7 @@ type StreamedRun = { runId: string; subscribeToEvents(listener: (event: unknown)
  */
 export const lazyAgentStreamSequences = (
   runOf: (runId: string) => StreamedRun | null | undefined,
-  stored: (runId: string) => RunHistoryWindow = () => ({ replay: [], earlier: null }),
+  stored: (runId: string) => HistoryRead = () => ({ replay: [], earlier: null }),
 ) => {
   const attached = new WeakMap<object, AgentStreamSequence>();
   const mapper = getAgentRunEventMessageMapper();
