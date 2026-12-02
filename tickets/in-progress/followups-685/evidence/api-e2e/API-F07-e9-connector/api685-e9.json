@@ -1,0 +1,2989 @@
+{
+  "node": "v22.23.1",
+  "loadavg": [
+    34.55810546875,
+    33.234375,
+    31.5966796875
+  ],
+  "rounds": 12,
+  "tally": {
+    "graceful / fetch": {
+      "trials": 12,
+      "failed": 0
+    },
+    "graceful / http": {
+      "trials": 12,
+      "failed": 0
+    },
+    "graceful / connector": {
+      "trials": 12,
+      "failed": 0
+    },
+    "kill / fetch": {
+      "trials": 12,
+      "failed": 0
+    },
+    "kill / http": {
+      "trials": 12,
+      "failed": 0
+    },
+    "kill / connector": {
+      "trials": 12,
+      "failed": 0
+    },
+    "graceful, client blocked / fetch": {
+      "trials": 12,
+      "failed": 5
+    },
+    "graceful, client blocked / http": {
+      "trials": 12,
+      "failed": 12
+    },
+    "graceful, client blocked / connector": {
+      "trials": 12,
+      "failed": 0
+    },
+    "kill, client blocked / fetch": {
+      "trials": 12,
+      "failed": 6
+    },
+    "kill, client blocked / http": {
+      "trials": 12,
+      "failed": 12
+    },
+    "kill, client blocked / connector": {
+      "trials": 12,
+      "failed": 0
+    }
+  },
+  "results": [
+    {
+      "round": 1,
+      "way": "graceful",
+      "oldPid": 4225,
+      "newPid": 4228,
+      "restartMs": 129,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4225
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4225,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4225
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4228
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4228,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4228
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4228
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4228,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4228
+        }
+      }
+    },
+    {
+      "round": 2,
+      "way": "graceful",
+      "oldPid": 4230,
+      "newPid": 4231,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4230
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4230,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4230
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4231
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4231,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4231
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4231
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4231,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4231
+        }
+      }
+    },
+    {
+      "round": 3,
+      "way": "graceful",
+      "oldPid": 4261,
+      "newPid": 4263,
+      "restartMs": 109,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4261
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4261,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4261
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4263
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4263,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4263
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4263
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4263,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4263
+        }
+      }
+    },
+    {
+      "round": 4,
+      "way": "graceful",
+      "oldPid": 4266,
+      "newPid": 4271,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4266
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4266,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4266
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4271
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4271,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4271
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4271
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4271,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4271
+        }
+      }
+    },
+    {
+      "round": 5,
+      "way": "graceful",
+      "oldPid": 4273,
+      "newPid": 4275,
+      "restartMs": 109,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4273
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4273,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4273
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4275
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4275,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4275
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4275
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4275,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4275
+        }
+      }
+    },
+    {
+      "round": 6,
+      "way": "graceful",
+      "oldPid": 4276,
+      "newPid": 4278,
+      "restartMs": 108,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4276
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4276,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4276
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4278
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4278,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4278
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4278
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4278,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4278
+        }
+      }
+    },
+    {
+      "round": 7,
+      "way": "graceful",
+      "oldPid": 4280,
+      "newPid": 4283,
+      "restartMs": 130,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4280
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4280,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4280
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4283
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4283,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4283
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4283
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4283,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4283
+        }
+      }
+    },
+    {
+      "round": 8,
+      "way": "graceful",
+      "oldPid": 4286,
+      "newPid": 4290,
+      "restartMs": 133,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4286
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4286,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4286
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4290
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4290,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4290
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4290
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4290,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4290
+        }
+      }
+    },
+    {
+      "round": 9,
+      "way": "graceful",
+      "oldPid": 4294,
+      "newPid": 4301,
+      "restartMs": 109,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4294
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4294,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4294
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4301
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4301,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4301
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4301
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4301,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4301
+        }
+      }
+    },
+    {
+      "round": 10,
+      "way": "graceful",
+      "oldPid": 4306,
+      "newPid": 4307,
+      "restartMs": 108,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4306
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4306,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4306
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4307
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4307,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4307
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4307
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4307,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4307
+        }
+      }
+    },
+    {
+      "round": 11,
+      "way": "graceful",
+      "oldPid": 4309,
+      "newPid": 4313,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4309
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4309,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4309
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4313
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4313,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4313
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4313
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4313,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4313
+        }
+      }
+    },
+    {
+      "round": 12,
+      "way": "graceful",
+      "oldPid": 4314,
+      "newPid": 4315,
+      "restartMs": 108,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4314
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4314,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4314
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4315
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4315,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4315
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4315
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4315,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4315
+        }
+      }
+    },
+    {
+      "round": 1,
+      "way": "kill",
+      "oldPid": 4319,
+      "newPid": 4320,
+      "restartMs": 105,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4319
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4319,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4319
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4320
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4320,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4320
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4320
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4320,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4320
+        }
+      }
+    },
+    {
+      "round": 2,
+      "way": "kill",
+      "oldPid": 4321,
+      "newPid": 4323,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4321
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4321,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4321
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4323
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4323,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4323
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4323
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4323,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4323
+        }
+      }
+    },
+    {
+      "round": 3,
+      "way": "kill",
+      "oldPid": 4324,
+      "newPid": 4325,
+      "restartMs": 106,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4324
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4324,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4324
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4325
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4325,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4325
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4325
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4325,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4325
+        }
+      }
+    },
+    {
+      "round": 4,
+      "way": "kill",
+      "oldPid": 4332,
+      "newPid": 4334,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4332
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4332,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4332
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4334
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4334,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4334
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4334
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4334,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4334
+        }
+      }
+    },
+    {
+      "round": 5,
+      "way": "kill",
+      "oldPid": 4336,
+      "newPid": 4338,
+      "restartMs": 105,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4336
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4336,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4336
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4338
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4338,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4338
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4338
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4338,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4338
+        }
+      }
+    },
+    {
+      "round": 6,
+      "way": "kill",
+      "oldPid": 4345,
+      "newPid": 4350,
+      "restartMs": 130,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4345
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4345,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4345
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4350
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4350,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4350
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4350
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4350,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4350
+        }
+      }
+    },
+    {
+      "round": 7,
+      "way": "kill",
+      "oldPid": 4353,
+      "newPid": 4359,
+      "restartMs": 128,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4353
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4353,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4353
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4359
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4359,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4359
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4359
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4359,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4359
+        }
+      }
+    },
+    {
+      "round": 8,
+      "way": "kill",
+      "oldPid": 4364,
+      "newPid": 4365,
+      "restartMs": 130,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4364
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4364,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4364
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4365
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4365,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4365
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4365
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4365,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4365
+        }
+      }
+    },
+    {
+      "round": 9,
+      "way": "kill",
+      "oldPid": 4366,
+      "newPid": 4367,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4366
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4366,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4366
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4367
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4367,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4367
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4367
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4367,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4367
+        }
+      }
+    },
+    {
+      "round": 10,
+      "way": "kill",
+      "oldPid": 4368,
+      "newPid": 4369,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4368
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4368,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4368
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4369
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4369,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4369
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4369
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4369,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4369
+        }
+      }
+    },
+    {
+      "round": 11,
+      "way": "kill",
+      "oldPid": 4370,
+      "newPid": 4371,
+      "restartMs": 107,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4370
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4370,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4370
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4371
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4371,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4371
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4371
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4371,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4371
+        }
+      }
+    },
+    {
+      "round": 12,
+      "way": "kill",
+      "oldPid": 4378,
+      "newPid": 4379,
+      "restartMs": 104,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4378
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4378,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4378
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4379
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4379,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4379
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4379
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4379,
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4379
+        }
+      }
+    },
+    {
+      "round": 1,
+      "way": "graceful, client blocked",
+      "oldPid": 4383,
+      "newPid": 4411,
+      "restartMs": 117,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4383
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4383,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4383
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4411
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4411
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4411
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4411,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4411
+        }
+      }
+    },
+    {
+      "round": 2,
+      "way": "graceful, client blocked",
+      "oldPid": 4412,
+      "newPid": 4439,
+      "restartMs": 112,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4412
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4412,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4412
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4439
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4439
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4439,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4439
+        }
+      }
+    },
+    {
+      "round": 3,
+      "way": "graceful, client blocked",
+      "oldPid": 4441,
+      "newPid": 4468,
+      "restartMs": 122,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4441
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4441,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4441
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4468
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4468
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4468
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4468,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4468
+        }
+      }
+    },
+    {
+      "round": 4,
+      "way": "graceful, client blocked",
+      "oldPid": 4469,
+      "newPid": 4497,
+      "restartMs": 116,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4469
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4469,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4469
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4497
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4497
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4497,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4497
+        }
+      }
+    },
+    {
+      "round": 5,
+      "way": "graceful, client blocked",
+      "oldPid": 4498,
+      "newPid": 4525,
+      "restartMs": 113,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4498
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4498,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4498
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4525
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4525
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4525
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4525,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4525
+        }
+      }
+    },
+    {
+      "round": 6,
+      "way": "graceful, client blocked",
+      "oldPid": 4529,
+      "newPid": 4557,
+      "restartMs": 116,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4529
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4529,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4529
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4557
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4557
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4557
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4557,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4557
+        }
+      }
+    },
+    {
+      "round": 7,
+      "way": "graceful, client blocked",
+      "oldPid": 4560,
+      "newPid": 4619,
+      "restartMs": 124,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4560
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4560,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4560
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4619
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4619
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4619
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4619,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4619
+        }
+      }
+    },
+    {
+      "round": 8,
+      "way": "graceful, client blocked",
+      "oldPid": 4620,
+      "newPid": 4674,
+      "restartMs": 128,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4620
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4620,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4620
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4674
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4674
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4674
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4674,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4674
+        }
+      }
+    },
+    {
+      "round": 9,
+      "way": "graceful, client blocked",
+      "oldPid": 4675,
+      "newPid": 4702,
+      "restartMs": 114,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4675
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4675,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4675
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "UND_ERR_SOCKET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4702
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4702
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4702,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4702
+        }
+      }
+    },
+    {
+      "round": 10,
+      "way": "graceful, client blocked",
+      "oldPid": 4704,
+      "newPid": 4731,
+      "restartMs": 123,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4704
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4704,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4704
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4731
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4731
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4731,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4731
+        }
+      }
+    },
+    {
+      "round": 11,
+      "way": "graceful, client blocked",
+      "oldPid": 4735,
+      "newPid": 4767,
+      "restartMs": 118,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4735
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4735,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4735
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4767
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4767
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4767
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4767,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4767
+        }
+      }
+    },
+    {
+      "round": 12,
+      "way": "graceful, client blocked",
+      "oldPid": 4769,
+      "newPid": 4797,
+      "restartMs": 116,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4769
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4769,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4769
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "UND_ERR_SOCKET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4797
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4797
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4797,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4797
+        }
+      }
+    },
+    {
+      "round": 1,
+      "way": "kill, client blocked",
+      "oldPid": 4800,
+      "newPid": 4828,
+      "restartMs": 124,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4800
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4800,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4800
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4828
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4828
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4828
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4828,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4828
+        }
+      }
+    },
+    {
+      "round": 2,
+      "way": "kill, client blocked",
+      "oldPid": 4829,
+      "newPid": 4856,
+      "restartMs": 124,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4829
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4829,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4829
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4856
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4856
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4856,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4856
+        }
+      }
+    },
+    {
+      "round": 3,
+      "way": "kill, client blocked",
+      "oldPid": 4863,
+      "newPid": 4890,
+      "restartMs": 124,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4863
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4863,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4863
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4890
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4890
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4890,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4890
+        }
+      }
+    },
+    {
+      "round": 4,
+      "way": "kill, client blocked",
+      "oldPid": 4895,
+      "newPid": 4924,
+      "restartMs": 116,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4895
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4895,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4895
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4924
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4924
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4924,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4924
+        }
+      }
+    },
+    {
+      "round": 5,
+      "way": "kill, client blocked",
+      "oldPid": 4928,
+      "newPid": 4972,
+      "restartMs": 112,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4928
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4928,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4928
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4972
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4972
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4972,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4972
+        }
+      }
+    },
+    {
+      "round": 6,
+      "way": "kill, client blocked",
+      "oldPid": 4976,
+      "newPid": 5004,
+      "restartMs": 116,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 4976
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 4976,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 4976
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5004
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5004
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5004
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5004,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5004
+        }
+      }
+    },
+    {
+      "round": 7,
+      "way": "kill, client blocked",
+      "oldPid": 5008,
+      "newPid": 5043,
+      "restartMs": 119,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5008
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5008,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5008
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5043
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5043
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5043
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5043,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5043
+        }
+      }
+    },
+    {
+      "round": 8,
+      "way": "kill, client blocked",
+      "oldPid": 5045,
+      "newPid": 5074,
+      "restartMs": 122,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5045
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5045,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5045
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5074
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5074
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5074
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5074,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5074
+        }
+      }
+    },
+    {
+      "round": 9,
+      "way": "kill, client blocked",
+      "oldPid": 5076,
+      "newPid": 5106,
+      "restartMs": 119,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5076
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5076,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5076
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5106
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5106
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5106,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5106
+        }
+      }
+    },
+    {
+      "round": 10,
+      "way": "kill, client blocked",
+      "oldPid": 5107,
+      "newPid": 5135,
+      "restartMs": 120,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5107
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5107,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5107
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5135
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5135
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5135
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5135,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5135
+        }
+      }
+    },
+    {
+      "round": 11,
+      "way": "kill, client blocked",
+      "oldPid": 5144,
+      "newPid": 5174,
+      "restartMs": 123,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5144
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5144,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5144
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": false,
+          "error": "fetch failed",
+          "cause": "ECONNRESET"
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5174
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5174
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5174,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5174
+        }
+      }
+    },
+    {
+      "round": 12,
+      "way": "kill, client blocked",
+      "oldPid": 5176,
+      "newPid": 5203,
+      "restartMs": 122,
+      "warm": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5176
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5176,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5176
+        }
+      },
+      "afterRestart": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5203
+        },
+        "http": {
+          "ok": false,
+          "error": "read ECONNRESET",
+          "cause": "ECONNRESET",
+          "reusedSocket": true
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5203
+        }
+      },
+      "next": {
+        "fetch": {
+          "ok": true,
+          "status": 200,
+          "pid": 5203
+        },
+        "http": {
+          "ok": true,
+          "status": 200,
+          "pid": 5203,
+          "reusedSocket": false
+        },
+        "connector": {
+          "ok": true,
+          "status": 200,
+          "pid": 5203
+        }
+      }
+    }
+  ]
+}

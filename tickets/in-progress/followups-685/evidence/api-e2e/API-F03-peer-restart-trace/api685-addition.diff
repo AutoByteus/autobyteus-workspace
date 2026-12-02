@@ -1,0 +1,29 @@
+46a47,54
+> // api685 addition: the RC proxy's forwarding since E-8 (`agent: false`, a new connection per request).
+> const viaHttpNoAgent = (port) => new Promise((resolve) => {
+>   const req = http.request({ host: '127.0.0.1', port, method: 'POST', path: '/rest/remote/messages', agent: false, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) } }, (res) => {
+>     let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve({ ok: true, status: res.statusCode, pid: JSON.parse(text).pid, reusedSocket: req.reusedSocket }));
+>   });
+>   req.on('error', (e) => resolve({ ok: false, error: e.message, cause: e.code ?? null, reusedSocket: req.reusedSocket }));
+>   req.end(body);
+> });
+51c59
+<   const warm = { fetch: await viaFetch(port), http: await viaHttp(port) };
+---
+>   const warm = { fetch: await viaFetch(port), http: await viaHttp(port), httpNoAgent: await viaHttpNoAgent(port) };
+72c80
+<   const [afterFetch, afterHttp] = await Promise.all([viaFetch(port), viaHttp(port)]);
+---
+>   const [afterFetch, afterHttp, afterNoAgent] = await Promise.all([viaFetch(port), viaHttp(port), viaHttpNoAgent(port)]);
+75c83
+<   return { way: `${way}${blocked ? ', client blocked' : ''}`, oldPid, newPid, restartMs: gapMs, warm, afterRestart: { fetch: afterFetch, http: afterHttp }, next: { fetch: againFetch, http: againHttp } };
+---
+>   return { way: `${way}${blocked ? ', client blocked' : ''}`, oldPid, newPid, restartMs: gapMs, warm, afterRestart: { fetch: afterFetch, http: afterHttp, httpNoAgent: afterNoAgent }, next: { fetch: againFetch, http: againHttp } };
+79c87
+< for (const blocked of [false, true]) for (const way of ['graceful', 'kill']) for (let round = 1; round <= 3; round += 1) results.push({ round, ...await trial(way, blocked) });
+---
+> for (const blocked of [false, true]) for (const way of ['graceful', 'kill']) for (let round = 1; round <= Number(process.env.ROUNDS ?? 3); round += 1) results.push({ round, ...await trial(way, blocked) });
+82c90
+<   + `   next: fetch ${r.next.fetch.ok ? 'ok' : 'FAIL'}, http ${r.next.http.ok ? 'ok' : 'FAIL'}`);
+---
+>   + `   agent:false: ${r.afterRestart.httpNoAgent.ok ? 'ok' : `FAIL ${r.afterRestart.httpNoAgent.error}`}   next: fetch ${r.next.fetch.ok ? 'ok' : 'FAIL'}, http ${r.next.http.ok ? 'ok' : 'FAIL'}`);

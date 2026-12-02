@@ -1,0 +1,25 @@
+node v22.23.1, loadavg 33.7 29.9 22.8
+graceful                 #1  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+graceful                 #2  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+graceful                 #3  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+graceful                 #4  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+graceful                 #5  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+graceful                 #6  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+kill                     #1  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+kill                     #2  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+kill                     #3  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+kill                     #4  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+kill                     #5  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+kill                     #6  fetch: ok (new pid: true)   http: ok (reused socket: false)   agent:false: ok   next: fetch ok, http ok
+graceful, client blocked #1  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+graceful, client blocked #2  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+graceful, client blocked #3  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+graceful, client blocked #4  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+graceful, client blocked #5  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+graceful, client blocked #6  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+kill, client blocked     #1  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+kill, client blocked     #2  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+kill, client blocked     #3  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+kill, client blocked     #4  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+kill, client blocked     #5  fetch: FAIL fetch failed [ECONNRESET]   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok
+kill, client blocked     #6  fetch: ok (new pid: true)   http: FAIL read ECONNRESET (reused socket: true)   agent:false: ok   next: fetch ok, http ok

@@ -1,0 +1,6 @@
+at c4fbff6be3
+start 06:19:15 { 27.82 31.40 29.59 }
+end 06:20:38 exit 0
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.6s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

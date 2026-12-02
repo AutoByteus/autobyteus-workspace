@@ -1,0 +1,7 @@
+start 20:48:16 { 14.56 24.74 20.04 } gate=0 vault=/Users/normy/.autobyteus-test/vault 
+end 20:48:26 exit 0
+ ✓ tests/integration/agent-execution/claude-session-manager.integration.test.ts (9 tests | 8 skipped) 260ms
+ ↓ tests/integration/agent-execution/claude-agent-run-backend-factory.integration.test.ts (8 tests | 8 skipped)
+ ↓ tests/integration/runtime-management/claude/client/claude-sdk-client.integration.test.ts (5 tests | 5 skipped)
+ Test Files  1 passed | 2 skipped (3)
+      Tests  1 passed | 21 skipped (22)
