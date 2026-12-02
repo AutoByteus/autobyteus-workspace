@@ -9,8 +9,8 @@
 - Supplemental Task Artifacts Reviewed: `evidence/contract-prototype/` (unchanged); `handoff-part-b.md`
 - Relevant Solution Revision IDs: SR-003, SR-005 … SR-010
 - Architecture Review Revision Record: `tickets/in-progress/conversation-order-688/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
+- Current Architecture Review Revision ID: `ARCH-REV-004` (a narrow check of SR-020 / DEC-018, below; ARCH-REV-003's review stands)
+- Current Review Round: 4 (narrow)
 - Trigger: Solution Designer's revised package SR-010, commit `1c04813c0f`, 2026-12-01.
 - Bar: the user's 9-out-of-10 bar for architecture.
 - Prior Review Round Reviewed: 2 (`ARCH-REV-002`, Fail, AR-006, AR-007)
@@ -202,9 +202,44 @@ Implementation Engineer. The Solution Designer gets an informational pass notifi
 - DEC-004: a huge newest turn makes a large first screen; phase 2.
 - **Sequencing:** Part A merges first, after its own validation, and is paused at the founder's word. Part B's steps build on it. Implementation must respect that order and the load rule.
 
+## Round 4 (narrow) — SR-020 / DEC-018: a member's failed-start error card
+
+- **Trigger:** Solution Designer, SR-020 (`748b08206c`), from code review CRR-003 F-API-5 (`Design Impact`), 2026-12-02.
+- **Scope:** design-spec.md C-6 (the failed-start `ERROR` row; :239) and the unsolved list (:416); requirements-doc.md DEC-018 (:158). The rest of ARCH-REV-003 stands.
+- **Evidence (read only; load 25 to 29):**
+  - `configured-agent-execution-handle.ts:350-382`: the card is published in the activation catch, after the runtime is released, through `callbacks.publishAgentEvent`, `kind: "readiness_failure"`, once per failed start unless input closed;
+  - `collaboration-agent-presentation-event-adapter.ts:85`;
+  - `autobyteus-web/services/agentStreaming/AgentStreamingService.ts:296-321`: an unnumbered frame is received directly, outside sequencing.
+- **The gap is real, and it was missed by me as well.** In ARCH-REV-002 I confirmed the C-6 table's `ERROR` (member) row as "the run list's time only". The readiness-failure card is the one member `ERROR` with no `AgentRun` behind it.
+
+**Verdict on DEC-018: Pass.**
+
+- **Ownership.** Each state has exactly one producer:
+  - while no `AgentRun` is bound, the root (the run does not exist);
+  - once one is bound, the run.
+
+  There is no overlap and no merge, which is consistent with the rule and Principle 11.
+- **Persisted data.** Not stored, as today. Rejecting storage is right: it would make the root a second writer of the member's history.
+- **Channel.** The member's own stream, bound through F-API-3's follower path, for every root kind. No new view source.
+- **Visible behavior.** Preserved, and the limit is said plainly in the unsolved list (a reopen does not show the card, as today).
+- **Wire.** The relayed frame needs no new contract: the web already receives unnumbered frames outside sequencing (`AgentStreamingService.ts:320`). `ERROR` is a fold frame (the AR-007 table).
+
+### Note N-3 (non-blocking) — Name the relayed set and the frame's form
+
+"The root's conversation events for that member" should be pinned in the C-6 row to what exists in that state: the `readiness_failure` `ERROR` card. Say that it is relayed **unnumbered**, so it never enters the member's sequence and never triggers a gap. If another root-published member conversation event is ever added for the unbound state, it joins the row explicitly.
+
+### Note N-4 (non-blocking) — What binding does to the card, and the predicate's edge
+
+- When a later start succeeds, the bound run's in-band snapshot replaces the view with the stored window (DEC-006 amended), so the card goes. Record that in the unsolved line next to "a reopen does not show it".
+- "No bound `AgentRun`" means the session's current binding. Add these specs to API/E2E's moved assertion, for each root kind:
+  - a member whose earlier run ended (a stopped Team restored), then a failed start: the card shows;
+  - a failed start, then a successful retry: the card goes at the bind.
+
+**Round 4 result: `Pass`; the score stays about 9. Route: Implementation Engineer (F-API-5's fix); the Solution Designer gets an informational note.**
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Pass` (ARCH-REV-003; narrow round 4 on DEC-018 passes)
 - Score: about 9.
 - Material-Premise Gate: `Pass`.
 - Notes:

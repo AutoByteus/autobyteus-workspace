@@ -9,6 +9,7 @@ The latest `design-review-report.md` is authoritative.
 | ARCH-REV-001 | Round 1 / Part B review request after contract validation (Large, High) | SR-003, SR-005 … SR-008 | N/A | Fail (score 8) | AR-001 … AR-005; S-1 |
 | ARCH-REV-002 | Round 2 / SR-009 (`85162d623b`) | SR-009 | Fail | Fail (score 8.5) | AR-001 … AR-005, S-1 resolved; AR-006, AR-007 new |
 | ARCH-REV-003 | Round 3 / SR-010 (`1c04813c0f`) | SR-010 | Fail | Pass (score 9) | AR-006, AR-007 resolved; N-1, N-2 non-blocking |
+| ARCH-REV-004 | Round 4 (narrow) / SR-020 (`748b08206c`), DEC-018 from CRR-003 F-API-5 | SR-020 | Pass | Pass (score 9) | N-3, N-4 non-blocking |
 
 ## Revision Entries
 
@@ -97,3 +98,21 @@ None.
 - Material classification changes: None.
 - Recommended recipient: Implementation Engineer; then the Solution Designer, for information.
 - Remaining risks or uncertainty: Step 1's gates; V-4's check; DEC-004; Part A first (paused at the founder's word); the load rule.
+
+### ARCH-REV-004 — Narrow round 4: DEC-018, a member's failed-start card through its own stream
+
+- Canonical design review report: same path, § "Round 4 (narrow)".
+- Review round and trigger: round 4; SR-020, `748b08206c`, 2026-12-02, from code review CRR-003 F-API-5 (`Design Impact`).
+- Triggering role, report path, and finding IDs: Solution Designer; `code-review-report.md` (CRR-003); F-API-5.
+- Relevant solution revision IDs: SR-020.
+- Prior authoritative decision: `Pass` (ARCH-REV-003).
+- Current authoritative decision: `Pass`, about 9.
+- What baseline was established:
+  - The card is published in the activation catch after release, through the root's callbacks (`configured-agent-execution-handle.ts:371-379`).
+  - The web receives unnumbered frames outside sequencing (`AgentStreamingService.ts:320`).
+  - ARCH-REV-002 had missed this `ERROR` too.
+- New or remaining finding IDs: none blocking.
+  - N-3: pin the relayed set to the `readiness_failure` `ERROR`, sent unnumbered.
+  - N-4: the card goes at a bind's in-band snapshot (state it); specs for a restored member that fails and for a fail-then-success retry, for each root kind.
+- Material classification changes: None.
+- Recommended recipient: Implementation Engineer; then the Solution Designer, for information.
