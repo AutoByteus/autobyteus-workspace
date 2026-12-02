@@ -1,0 +1,25 @@
+# Delivery check DEL-13 after the base refresh (autobyteus-45, DR-001): repository checks
+# Commands: pnpm application-sdk:verify; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; scripts/check_secrets.sh origin/personal..HEAD
+# Commit: merge commit c7b26a0069 plus the docs-sync edits
+# Date: 2026-12-02
+# ----
+## application-sdk:verify
+
+> autobyteus-workspace@ application-sdk:verify /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.
+exit code: 0
+## check_licensing
+Licensing is consistent.
+Tracked files scanned: 9201
+exit code: 0
+## check_repository_artifact_hygiene
+Repository artifact hygiene check passed.
+Tracked files scanned: 110094
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dis
+exit code: 0
+## check_secrets origin/personal..HEAD (24 commits, before the delivery docs commit)
+secret gate: scanning 24 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
