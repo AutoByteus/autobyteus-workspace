@@ -26,4 +26,5 @@
 | --- | --- | --- | --- |
 | AC-001 | 001 | For each case: the red commit (bisect logs), the decision with its reason, and green runs alone and in the whole probe on the head | Trace notes; probe logs |
 | AC-002 | 002 | Specs of `environment-assignment-lines`: add then remove gives the original bytes, for a file with and without a final newline, `\n` and `\r\n`, and a removal of a middle line. Red on the base if the lead holds | Specs |
+| AC-004 | 002 | A spec: around a set or a removal, every line of another key, a comment, a blank line, an `export` line and a quoted value is byte-identical, as are their line endings. Only the key's own line changes | Spec |
 | AC-003 | all | `env -i` with an allowlist; test data only; no Docker against the real daemon; the load rule (one heavy run at a time, no wait loops, timed parts under 40) | Logs |
