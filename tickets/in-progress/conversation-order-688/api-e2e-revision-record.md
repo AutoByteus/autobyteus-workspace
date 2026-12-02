@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | API-REV-001 | Implementation engineer, `implementation-handoff.md` IR-001 (Part A, direct route), round 1 | SR-011, IR-001 | N/A | Pass / 94% |
 | API-REV-002 | Code reviewer, `code-review-report.md` CRR-002 Pass (Part B), round 1 of Part B | IR-005, IR-006, CRR-002, DEC-014 | N/A (Part B) | Fail (F-API-2 … F-API-5) |
+| API-REV-003 | Code reviewer, CRR-004 Pass (IR-007), round 2 of Part B | IR-007, CRR-004, DEC-016, DEC-017, DEC-018, SR-019, SR-020 | Fail (F-API-2 … F-API-5) | Fail (F-API-6, F-API-7); interim |
 
 ## Revision Entries
 
@@ -35,3 +36,19 @@ None.
 - Open: Q-1 (the sidebar's member-open failure path), an evidence decision on the live-provider suites, the remaining web reworks.
 - Recommended owner: the code reviewer (failure-origin review).
 
+
+### API-REV-003 — Part B round 2: the F-API fixes rechecked; DEC-016 probed
+
+- Trigger: CRR-004 Pass (code `dcd3419f89`, IR-007; review `dc76ec37c6`). DEC-016 (Q-1), DEC-017 (live evidence), DEC-018 (F-API-5).
+
+#### Prior Failure Resolution
+
+| Prior ID | Rerun | Result |
+| --- | --- | --- |
+| F-API-2 | RS-01 … RS-09, MS-01 … MS-05, MH-01 … MH-06, PRS-01/02 | Pass |
+| F-API-3 | CF-005, PNI-02 (PNI-01/03 too) | Pass |
+| F-API-4 | AGY MCP tool calls, live and in reopened history | Pass, after the shared history-entry helpers read `result` from every outcome frame (server and web helpers) |
+| F-API-5 / DEC-018 | DTL-003 restated: the card on the member's own stream, unnumbered, not on the Team stream, not stored | Pass (Org root; the Agent and Team roots cannot place a failing copy member: see the report) |
+
+- New finding: F-API-6 (DEC-016 not met: a Team member's open commits before its stream's first snapshot; a refused open shows no error or Retry and does not keep the earlier selection). Evidence `evidence/API-B2/F-API-6-member-open-before-first-snapshot.txt`.
+- Durable test changes this round: `delegated-team-lazy-member-activation` (DTL-003), `tests/helpers/history-entries.ts` and the web's `history-entries.mjs` (outcome results), `task-agent-sibling-sidebar-probe.mjs` and its fixture (C-6, 461 tree, DEC-016; SIBLING-004 new), `fixtures/agent-stream-emulation.mjs` (new), `agent-org-draft-retention-probe.mjs`, `event-monitor-file-preview-probe.mjs`, `interrupt-result-presentation-probe.mjs`, `delegated-copies-large-hub-probe.mjs` (member streams).

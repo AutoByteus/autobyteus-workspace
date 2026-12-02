@@ -29,3 +29,20 @@
 | 8 | APIB-06 | Completed | 45/62 → 61/62 → 62/62 | two-server suite (`511d082d47`) |
 | 9 | APIB-03 | Recheck | Pass (929) | peer-runtime-switch evidence values restored |
 
+
+## Part B round 2 (API-REV-003)
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | server `dist` rebuilt at `dc76ec37c6` |
+| 2 | APIB-R2-01 | Completed | 2/2 | DTL-003 on the member's own stream (DEC-018) |
+| 3 | APIB-R2-02..04 | Completed | 9/9, 5/5, 6/6 | F-API-2 (started at loads 63/50/47: rule slip) |
+| 4 | APIB-R2-05..06 | Completed | 4/4, 3/3 | F-API-3 |
+| 5 | APIB-R2-07 | Checkpoint → Completed | Fail → Pass | F-API-4: the helpers read failed outcomes' results |
+| 6 | APIB-R2-08 | Completed | 2/2 | PRS-01/02 (F-API-2) |
+| 7 | — | Checkpoint | F-API-6 | sidebar probe: DEC-016 not met |
+| 8 | APIB-R2-09 | Completed | 132/133 → walker fix → 5/5 | whole ungated server E2E |
+| 9 | APIB-R2-10 | Stopped (90-min limit) | 26/71 files | `dist` rebuilt under it by my `test-vault status` (a slip); RC-12 hung |
+| 10 | APIB-R2-11 | Completed | 62/62 | two-server alone: RC-12 152 s |
+| 11 | APIB-R2-12 | Completed | A 14/14, B 12+3 skipped, C 5+5 skipped | the rest of the 71, below load 40 each |
+| 12 | APIB-R2-W01…W07 | Checkpoints | see the report | web probes; F-API-7 found; SDV-06 fails on the base: FU-003 (urgent, told to the Solution Designer) |

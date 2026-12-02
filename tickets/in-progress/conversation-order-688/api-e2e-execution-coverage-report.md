@@ -159,3 +159,75 @@ Closed: F-API-1 (a stored tool call's media and result summary are no rows): no 
 ## Latest Authoritative Result
 
 - Result: `Fail` (product findings F-API-2 … F-API-5). Next: `/code_reviewer` (failure-origin review). Test-rewrite work continues in round 2 with the fixes.
+
+---
+
+# Part B — API/E2E round 2 (API-REV-003)
+
+## Round
+
+- Trigger: CRR-004 Pass (code `dcd3419f89`, IR-007: F-API-2 … F-API-5 and DEC-018; review documents `dc76ec37c6`). Decisions since round 1: DEC-016 (Q-1), DEC-017 (live evidence), DEC-018 (F-API-5).
+- Server `dist` rebuilt at `dc76ec37c6` (prebuild + build). Same environment as ENV-B1.
+- Evidence folder: `evidence/API-B2/`.
+- Base merged since the prior round: `No` (the branch is on `fd23fe4326` as in round 1). Results of round 1 on code IR-007 did not reach are reused; IR-007 changed shared paths (history frames, the member follow, the agent stream handler), so the server E2E reran in full (APIB-R2-09 … 12).
+
+## Reruns of the round 1 findings
+
+| Case ID | Finding | Suite | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| APIB-R2-01 | F-API-5, DEC-018 | `delegated-team-lazy-member-activation` (DTL-003 restated: the card on the writer's own stream `/ws/agent/<writer>?root_kind=agent_team&root_run_id=<copy>`, once, unnumbered; none on the copy's Team stream; a member stream opened afterwards shows none: not stored) | 2/2 (+1 live skipped) | `APIB-R2-01-lazy-member.log` |
+| APIB-R2-02 | F-API-2 | `runtime-switch-native-built-server` (RS-01 … RS-09) | 9/9 | `APIB-R2-02-runtime-switch-native.log` |
+| APIB-R2-03 | F-API-2 | `runtime-switch-members-built-server` (MS-01 … MS-05) | 5/5 | `APIB-R2-03-runtime-switch-members.log` |
+| APIB-R2-04 | F-API-2 | `native-model-handover-built-server` (MH-01 … MH-06) | 6/6 | `APIB-R2-04-native-model-handover.log` |
+| APIB-R2-05 | F-API-3 | `agy-context-files-transport` (CF-005) | 4/4 | `APIB-R2-05-agy-context-files.log` |
+| APIB-R2-06 | F-API-3 | `platform-notice-identity` (PNI-01 … 03; PNI-04 live skipped) | 3/3 | `APIB-R2-06-platform-notice-identity.log` |
+| APIB-R2-07 | F-API-4 | `agy-mcp-tool-call-transport` (live and in reopened history) | first: Fail (the reopened failed call's `toolResult` null; quoted below, its log was overwritten by the rerun); then 1/1 | `APIB-R2-07-agy-mcp-tool-call.log` (the rerun) |
+| APIB-R2-08 | F-API-2 | `peer-runtime-switch-two-server` (PRS-01/02) | 2/2 | `APIB-R2-08-peer-runtime-switch.log` |
+
+## Regression After IR-007
+
+| Case ID | Boundary | Command | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| APIB-R2-09 | whole ungated server E2E | `env -i … pnpm test:e2e --maxWorkers=2` (repository root) | 132/133 files (597 tests); MS-E2E-003 failed on the test's file walker (an atomic write's temporary file renamed away between `readdirSync` and `statSync`: ENOENT); the walker now skips an entry gone by then; rerun 5/5 | `APIB-R2-09-server-e2e-ungated-whole.log`, `APIB-R2-09b-message-sender-rerun.log` |
+| APIB-R2-10 | the 71 scripted-gate suites of APIB-01 (gates: the scripted AGY CLI, context-file process, peer background status, usage-limit peer, platform notice; no live gate) | `env -i … vitest run <71 files> --maxWorkers=2` | stopped by its 90-minute limit after 26 files (machine load 35-49, another worktree's full run alongside): 18 passed; the six built-server migration and message-sender files failed in their first second while my `pnpm test-vault status` rebuilt `dist` (its script builds first); each has a pass on this code: the five migration suites in APIB-R2-09 (no gate of their own), message-sender in APIB-R2-09b; `remote-delegation-two-server` 61/62: RC-12 failed after 58 minutes (152 s in round 1) | `APIB-R2-10-batch-71-stopped-at-limit.log` |
+| APIB-R2-11 | `remote-delegation-two-server` alone (RC-12's failure in APIB-R2-10) | `env -i … RUN_AGY_FAILURE_E2E=1 … vitest run …` | 62/62; RC-12 151.7 s (152 s in round 1). Not reproduced: APIB-R2-10's RC-12 ran while `dist`, which the suite's two built nodes run from, was rebuilt under them, at load up to 49; the cause is not proven | `APIB-R2-11-two-server-alone.log` |
+| APIB-R2-12 | the 45 files APIB-R2-10 did not reach, in groups of 15 (same gates; the lazy suite left out: APIB-R2-01) | `env -i … vitest run <group> --maxWorkers=2`, each started below load 40 | group A: 14/14 files (65 tests); group B: 12 passed, 3 skipped (the live AGY files without their live gate; 40 tests); group C (10 files: the five F-API suites already rerun alone left out): 5 passed, 5 skipped (live Codex, Claude, AGY and the AGY native image app chat without their gates; 17 tests). All 71 files: passed in a run on `dc76ec37c6` or skipped by a live gate | `APIB-R2-12{a,b,c}-batch-rest-group-*.log` |
+
+
+APIB-R2-07's first failure was in the test: the shared helpers (`tests/helpers/history-entries.ts`, web `tests/e2e/history-entries.mjs`) read `result` only from a succeeded frame. Since IR-007 failed, denied and interrupted frames carry the stored `result` (F-API-4's fix, C-2); the helpers now read it from every outcome frame. No e2e suite expected a null result on such a call (searched).
+
+DEC-018 for the Agent and Team roots: the suite sets up a member that cannot start only in the Org root, the one root that places a copy member's configuration (`agentOverrides`). Doing it in the Agent and Team roots would need a new mechanism (a retiring model saved to the copy after its delegation) in place of their DTL-004 branch. Not cheap; the delivery is one code path for every root (`agent-run-follower.ts`), and the unit spec covers it (`agent-stream-member-stream.test.ts`).
+
+Load rule: RS, MS and MH were started back to back at loads 63, 50 and 47 (a slip against the package's rule; each run was one suite with 2 workers). The later runs were started below 40 only.
+
+## Web Probes (IMP-19), round 2
+
+| Case ID | Probe | Result | Notes |
+| --- | --- | --- | --- |
+| APIB-R2-W01 | `task-agent-sibling-sidebar` | Fail at SIBLING-001 (F-API-6) | reworked for C-6, the 461 tree and DEC-016; SIBLING-004 passed in a diagnostic run; SIBLING-002/003 not reached until F-API-6 is fixed |
+| APIB-R2-W02 | `agent-org-draft-retention` | 003-A Pass; 003-B Fail (F-API-7) | first run (no file-change assertion yet): 003-A … E all Pass, the harness failing on the unanswered run-kind file-change reads that revealed F-API-7 |
+| APIB-R2-W03 | `interrupt-result-presentation` | Pass (5/5; five member-stream connections) | baseline fix: `GetExtensions` answered (autobyteus-516, in the base) |
+| APIB-R2-W04 | `delegated-team-default-collapse`, `internal-agents`, `model-routing-decisions`, `projects-left-navigation`, `remote-run-title`, `remote-runs-in-tree`, `standalone-messages` | Pass each | scripted AGY or LM Studio stand-in, real stacks |
+| APIB-R2-W05 | `person-avatar` | first: Fail (a Team member's turn end waited for on the Team stream); restated to the member's status, rerun queued | |
+| APIB-R2-W06 | `response-blocks` | first: RB-002 Fail (expected an earlier page in a one-turn window); restated to C-5 (the whole running turn in the window, no earlier page), rerun queued | 4/5 passed |
+| APIB-R2-W07 | `stopped-delegator-views` | SDV-01 … 05, 07 Pass; SDV-06 Fail for the Org delegator (its Task row's root never openable; Agent and Team delegators open on all four paths); alone: the same | fails the same way on the base `fd23fe4326` (a base worktree, built): not this ticket's; urgent follow-up FU-003, told to the Solution Designer |
+
+| APIB-R2-W08 | `task-closure-tree` | BR-002 … 004, 006 … 016 Pass; BR-001 Fail (the root's "Team" tab not found after Task A's closure); BR-005 needs BR-001 | BR-001 … 003 queued alone and on the base |
+| APIB-R2-W09 | `chat-entry-live` | the cases that need no model Pass (C01 … C03, C05, C11 … C13, C21); the model cases time out | its default runtime is the signed-in Codex CLI (live, DEC-017 scope); run here with a throwaway HOME, so no model answered; not a finding |
+
+Not run (DEC-017, live providers): `agy-actual-solution-designer-skill-org-probe`, `agy-process-restart-focus-continuation-probe` (real AGY), `chat-draft-rows-live-probe` and `chat-entry-live-probe`'s model cases (real Codex by default), `cross-scope-agent-mentions-live-probe` (real Claude by default): rewritten (history read only), not run. `native-video-node`: serves the native phone apps (simulator or device), not run here.
+
+## Product Findings (round 2)
+
+| ID | Finding | Evidence | Affects |
+| --- | --- | --- | --- |
+| F-API-6 | DEC-016 not met: a Team member's open commits at once (no loading until the member stream's first snapshot), and an open the stream refuses (AGENT_NOT_FOUND) moves the focus and drops the earlier shown run, with no error or Retry (at the base the open awaited the member's read and a failure rejected the selection) | `evidence/API-B2/F-API-6-member-open-before-first-snapshot.txt` | `task-agent-sibling-sidebar` SIBLING-001; the large-hub L-011 (queued) |
+| F-API-7 | A Team or Org member's file changes are read as a standalone run's (`fetchRunFileChanges({ kind: 'run' })` on every snapshot), which the node answers with none for a member; no member-kind read is made any more (design-spec C-6 line 287 names the member-kind read) | `evidence/API-B2/F-API-7-member-file-changes-read-as-run.txt` | `agent-org-draft-retention` 003-B; `large-runs-load-less` LRL-001/002 (queued) |
+
+Prior findings F-API-2 … F-API-5: fixed (APIB-R2-01 … 08).
+
+## Latest Authoritative Result (round 2, interim)
+
+- Result: `Fail` (F-API-6, F-API-7). Next: `/code_reviewer` (failure-origin review), sent while the rest of the web probes, the phone probe and DEC-017's live suites run; their results follow in this report.
+- Server: every IMP-18 suite and the whole server E2E pass on `dc76ec37c6` (live gates aside).
+- Follow-ups: FU-003 (urgent; SDV-06 fails on the base), told to the Solution Designer.

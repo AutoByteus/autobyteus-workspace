@@ -1,0 +1,54 @@
+ ✓ tests/e2e/projects/task-closure-root-visibility.e2e.test.ts (3 tests) 10056ms
+     ✓ standalone Agent root: live closed event before stop, snapshot, stored read, SCN-003, reopen + repeated DONE, Task delete  3483ms
+     ✓ Agent Team root: TASK_EXECUTIONS_CLOSED, snapshot, resume config, SCN-003, reopen + repeated DONE, Task delete  3239ms
+     ✓ Agent Org root: live closed event, snapshot, inspection and history item (SP-3), SCN-003, reopen + repeated DONE, Task delete  2759ms
+ ✓ tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts (1 test) 167411ms
+     ✓ background copies outlive the grace period and are released one grace period after their step ends; quiet copies, DONE and the copy's own Stop are unchanged; the copy outlives its delegator's Stop  166976ms
+ ✓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 2 skipped) 293414ms
+     ✓ EXC-E2E-001 standalone Agent root: explicit IDs, every refusal, Team copy A → B → A, Agent copy C → D, repeated closes of the earlier Task, views  30449ms
+     ✓ EXC-E2E-002 Agent Team root: the same journey through the Team stream; a teammate is not the assigner  32756ms
+     ✓ EXC-E2E-003 Agent Org root: the same journey through the Org stream; an Org member is not the assigner  34700ms
+     ✓ EXC-E2E-004 QR-001: DONE of the copy's Task and its next assignment as parallel tool calls in one Manager turn, both orders  181510ms
+     ✓ EXC-E2E-005 cross-root sender: a team run ID message names the coordinator; another root's copy is not assignable  1623ms
+     ✓ EXC-E2E-007 AC-009: a copy whose saved conversation is gone is refused before any change  5531ms
+     ✓ TKD-AGY-001 Agent root: delegate_task by key in any case (recipient_address and target_agent_run_id) and by long ID, blocked Tasks delegated, 'a deleted Task', Temp tasks (task-keys AC-019, 022, 023, 027; REQ-019, 020)  5396ms
+ ✓ tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts (7 tests | 1 skipped) 47442ms
+     ✓ CLS-E2E-001 standalone Agent root: CANCELLED closes and stops the worker, retry, refusals naming CANCELLED, DONE<->CANCELLED, reopen and reactivation, Temp task CANCELLED  9585ms
+     ✓ CLS-E2E-002 Agent Team root: the same CANCELLED journey through the Team stream (TASK_EXECUTIONS_CLOSED / _REOPENED)  10906ms
+     ✓ standalone Agent root: target_kind, refused while DONE, status-only reopen, helper and non-assigner refusals, Agent and Team copy reactivation, DONE cycle, deleted Task, ad hoc TODO  6365ms
+     ✓ Agent Team root: the same journey through the Team stream (TASK_EXECUTIONS_REOPENED); a teammate cannot reactivate  5582ms
+     ✓ Agent Org root: the same journey through the Org stream; an Org member cannot reactivate  5900ms
+     ✓ QR-001: a DONE from another root racing the assigner's reactivating message never leaves a DONE Task with an open entry  8061ms
+ ✓ tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts (3 tests) 50977ms
+     ✓ agent root: Task closure during and before a teammate message save; the root keeps working and restores its history  16903ms
+     ✓ team root: Task closure during and before a teammate message save; the root keeps working and restores its history  16730ms
+     ✓ org root: Task closure during and before a teammate message save; the root keeps working and restores its history  16111ms
+ ✓ tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts (8 tests) 17961ms
+     ✓ USR-1 AC-005: 1,241 zero bytes after the coordinator's last record; 'continue' restores it, the end is cut and logged  403ms
+     ✓ USR-2 AC-005 variant: a torn last record without a newline  338ms
+     ✓ USR-3 AC-005 variant: a torn last record whose newline landed  336ms
+     ✓ USR-7 CR-461-070 (F-50): the delegator's send_message_to to that Team is refused with base's code and text; nothing is delivered  440ms
+     ✓ USR-8 CR-461-072: the assigner's reactivating message to that Team (its DONE Task set back to IN_PROGRESS) is refused before the reopen: the entry stays closed, nothing is delivered  2365ms
+     ✓ USR-5 SCN-003: a new server process reads every repaired log fresh; another message keeps every record and nothing more is cut  3193ms
+ ✓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests) 7962ms
+     ✓ ULP-01: the copy alpha delegated fails on beta's Codex, switches on beta to its history runtime, and alpha's tree shows beta's new launch  5947ms
+     ✓ ULP-02: a worker whose default is beta's exhausted Codex model and which has no history there starts on beta's node fallback (no inherited launch on a peer)  1862ms
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 4989ms
+     ✓ UC-2 a new server process starts with the unreadable run file present and the same holds  2239ms
+ ↓ tests/e2e/runtime/agy-background-task-live.e2e.test.ts (3 tests | 3 skipped)
+ ✓ tests/e2e/runtime/agy-background-task-transport.e2e.test.ts (2 tests) 1516ms
+     ✓ closes a never-finished daemon step as a succeeded background task before TURN_COMPLETED and replays it  666ms
+     ✓ keeps Stop during a daemon turn as an interruption, never a background success  571ms
+ ✓ tests/e2e/runtime/agy-compaction-gate-off-transport.e2e.test.ts (1 test) 1335ms
+     ✓ ignores the checkpoint step: no compaction event, no marker, no archive, full history  898ms
+ ↓ tests/e2e/runtime/agy-compaction-rotation-live.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/runtime/agy-compaction-rotation-transport.e2e.test.ts (1 test) 839ms
+     ✓ shows one completed compaction, rotates raw traces once and reopens history at the boundary  500ms
+ ✓ tests/e2e/runtime/agy-context-files-transport.e2e.test.ts (4 tests) 2249ms
+     ✓ E2E-CF-001/004: uploaded image, .txt and .pdf reach AGY as one text with absolute paths; a later plain message is unchanged  611ms
+     ✓ E2E-CF-002: sending requires text; an attachments-only send is rejected before AGY and the same image then goes with text  535ms
+     ✓ E2E-CF-005: an AGY team member receives an uploaded image and .txt as text through the Team WebSocket  376ms
+ ↓ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ Test Files  12 passed | 3 skipped (15)
+      Tests  40 passed | 8 skipped (48)
+   Duration  649.31s (transform 8.50s, setup 464ms, import 40.83s, tests 606.15s, environment 1ms)

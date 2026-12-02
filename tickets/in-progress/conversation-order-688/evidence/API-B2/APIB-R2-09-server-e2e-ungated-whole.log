@@ -1,0 +1,596 @@
+[2026-12-02T06:21:47.115Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/autobyteus-anthropic-stored-config-resume.e2e.test.ts (4 tests) 4791ms
+     ✓ claude-opus-5-5: restore succeeds and the request after restore carries no stored stale key  531ms
+     ✓ claude-sonnet-5-5: restore succeeds and the request after restore carries no stored stale key  387ms
+     ✓ team run: restore succeeds and every member's request after restore carries no stored stale key  879ms
+     ✓ Org run: restore succeeds and the member requests after restore carry no stored stale key  2543ms
+ ↓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (62 tests | 62 skipped)
+ ↓ tests/e2e/projects/delegated-team-lazy-member-activation.e2e.test.ts (3 tests | 3 skipped)
+[2026-12-02T06:21:58.761Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts (6 tests) 98056ms
+     ✓ AAR-01 lists the four runtimes and AutoByteus' keyed providers, each with models and live limits, read with 0 tokens (AC-001, AC-003…AC-007, AC-009)  6678ms
+     ✓ AAR-02 leaves out signed-out and missing runtimes and providers without a key; marks a sign-in it could not check (REQ-002, REQ-007)  727ms
+     ✓ AAR-03 slow steps end at their own deadlines: the answer arrives within 20 s, the hung processes are stopped and the next read works (AC-008, AC-011)  17479ms
+     ✓ AAR-04 over Agent Tools MCP: a Codex run whose definition lists the tool gets the same report; one whose definition does not, does not; several readers at once share one read and all get Codex (AC-002, AC-012, AC-013)  54579ms
+     ✓ AAR-06 discovered providers are asked on every read: LM Studio answering is listed, not answering is left out; a keyed custom endpoint not answering is listed with its models unknown (AC-007, REQ-002, REQ-007)  13058ms
+[2026-12-02T06:23:40.808Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+Error in createAgentRun: AgentCreationError: Grok Build: Authentication required: no auth method id provided
+ ✓ tests/e2e/runtime/grok-build-runtime-replay.e2e.test.ts (11 tests) 90932ms
+     ✓ lists the Grok Build catalog from the agent handshake with the reasoning-effort schema (AC-002)  3419ms
+     ✓ streams a recorded list_dir turn, records one usage row per Grok model call and exposes them via GraphQL (AC-003, AC-009)  722ms
+     ✓ waits for a Grok that answers initialize after 35 s: the model list reads grok-4.7, and a run starts and completes a turn (autobyteus-551 AC-001, AC-002)  73420ms
+       ✓ shows Grok's own turn after a background job ended: notice, content, tool card, usage, end; keeps the notice in history (AC-001, AC-003)  1645ms
+       ✓ holds a message sent during Grok's own turn until it ends, and Stop cancels Grok's own turn (AC-002)  3275ms
+       ✓ keeps a message held through the hand-over when a job ends during an input turn, and sends it after Grok's own turn (AC-006)  2828ms
+       ✓ keeps a message sent in the hand-over's gap (after Grok ended the input prompt, before its response) held through Grok's own turn (AC-006)  4330ms
+ ✓ tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts (4 tests) 83802ms
+     ✓ migrates the exact supported cohort, serves history and new work, and remains immutable on relaunch  6206ms
+     ✓ isolates mixed root and token warnings and fails closed on an unreadable history index without changing the released root  36681ms
+     ✓ keeps the server healthy after failed consolidation, admits a new current run, and imports disjoint legacy rows on restart retry  37802ms
+     ✓ rejects a legacy/current run-ID overlap before source cleanup while preserving both stores  3112ms
+[2026-12-02T06:26:41.001Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 68007ms
+     ✓ NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools  7560ms
+ ↓ tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts (9 tests | 9 skipped)
+ ✓ tests/e2e/projects/projects-startup-migration.e2e.test.ts (6 tests) 40538ms
+     ✓ Studio: moves rows, saved files and drafts, retains the original, skips invalid/residue/duplicate/conflict, then no-ops on restart  8802ms
+     ✓ Studio: an unreadable source or a failed move keeps only Projects gated; a restart retries and completes without duplication  7135ms
+     ✓ Standalone host: never locked out by a broken source, migrates once on a valid one, composes per start and releases on close  7144ms
+     ✓ Studio: released per-folder Projects get Task keys at startup; an unkeyable Project is preserved and hidden without lockout until a restart finishes it  6930ms
+     ✓ Studio: existing per-folder path supersets start/read without rewriting; ordinary Save alone removes extras  4486ms
+     ✓ Standalone: existing per-folder path supersets start/read without rewriting; ordinary Save alone removes extras  6040ms
+ ↓ tests/e2e/runtime/platform-notice-identity.e2e.test.ts (4 tests | 4 skipped)
+TAU-2 first start: FAILED (5 task agent item(s) are not migrated yet; the next start continues.)
+ ✓ tests/e2e/app-data-migrations/task-agent-own-run-startup.e2e.test.ts (3 tests) 27854ms
+     ✓ TAU-1 moves every task agent with its bytes, the runs open with their task agents, the Memory page attributes them, a second start changes nothing  8923ms
+     ✓ TAU-2 a run that cannot be moved leaves the app working; a copy preserved by the unfinished step is not editable yet and its follow-up waits (SR-077, SR-078); the next start converts it and the edit is saved; a later start changes nothing (needs POSIX mode bits that bind: not root, not Windows)  10808ms
+     ✓ TAU-3 deleting a migrated hub removes only its folder; its task agents' folders stay with every file and are listed as runs of their own (461 REQ-007)  8122ms
+ ✓ tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts (4 tests) 39495ms
+     ✓ E-001 Studio upgrade: removes the installed copy once, lists one Project Task Manager and does not rerun on restart  11845ms
+     ✓ E-002 Studio: a failed removal never blocks work and retries on restart; the old conversation stays readable and cannot be continued  7788ms
+     ✓ E-003 Studio fresh install: creates no installed copy and records nothing to remove  6937ms
+     ✓ E-004 standalone host first: a failed removal never blocks the host, the next host start removes it, and Studio shares the record  12922ms
+ ✓ tests/e2e/app-data-migrations/append-only-message-logs-startup.e2e.test.ts (2 tests) 31312ms
+     ✓ AOML-1 converts every usable log with nothing lost, keeps the unusable ones with a warning, serves the same history and references, and a second start changes nothing  16354ms
+     ✓ AOML-2 runs that ran on the release are converted, resumed and messaged: one line per owner log in each family (sealed files untouched), a delegated team gets an empty append-only log, references of old and new messages resolve, and a restart serves every message  14957ms
+ ✓ tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts (4 tests) 25474ms
+     ✓ syncs a 40 MiB attachment, two 20 MiB files and many small files in one run, every request within the limits (AC-001, AC-002)  1298ms
+     ✓ imports the same attachment under two runs and uploads its content once (AR-001)  325ms
+     ✓ keeps syncing the other files when the hub refuses one, lists it with its reason, and retries it on Sync now (AC-004, AC-010)  1413ms
+[2026-12-02T06:30:41.465Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+{"level":30,"time":1796193045119,"pid":62848,"hostname":"MacBookPro","reqId":"req-29","err":{"type":"GraphQLError","message":"This runtime is already updating or signing in.","stack":"GraphQLError: This runtime is already updating or signing in.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:129:51)\n    at AgentRuntimesResolver.updateAgentRuntime (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["updateAgentRuntime"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_BUSY"}},"msg":"This runtime is already updating or signing in."}
+{"level":30,"time":1796193048334,"pid":62848,"hostname":"MacBookPro","reqId":"req-3z","err":{"type":"GraphQLError","message":"This runtime is not installed.","stack":"GraphQLError: This runtime is not installed.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:129:51)\n    at AgentRuntimesResolver.updateAgentRuntime (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["updateAgentRuntime"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_NOT_INSTALLED"}},"msg":"This runtime is not installed."}
+{"level":30,"time":1796193048337,"pid":62848,"hostname":"MacBookPro","reqId":"req-40","err":{"type":"GraphQLError","message":"This runtime is not installed.","stack":"GraphQLError: This runtime is not installed.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:129:51)\n    at AgentRuntimesResolver.startAgentRuntimeSignIn (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:163:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["startAgentRuntimeSignIn"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_NOT_INSTALLED"}},"msg":"This runtime is not installed."}
+{"level":30,"time":1796193048340,"pid":62848,"hostname":"MacBookPro","reqId":"req-41","err":{"type":"GraphQLError","message":"Sign in from this runtime's command line.","stack":"GraphQLError: Sign in from this runtime's command line.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:129:51)\n    at AgentRuntimesResolver.startAgentRuntimeSignIn (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:163:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["startAgentRuntimeSignIn"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_SIGN_IN_UNSUPPORTED"}},"msg":"Sign in from this runtime's command line."}
+{"level":30,"time":1796193048343,"pid":62848,"hostname":"MacBookPro","reqId":"req-42","err":{"type":"GraphQLError","message":"Sign in from this runtime's command line.","stack":"GraphQLError: Sign in from this runtime's command line.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:129:51)\n    at AgentRuntimesResolver.startAgentRuntimeSignIn (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:163:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["startAgentRuntimeSignIn"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_SIGN_IN_UNSUPPORTED"}},"msg":"Sign in from this runtime's command line."}
+{"level":30,"time":1796193048346,"pid":62848,"hostname":"MacBookPro","reqId":"req-43","err":{"type":"GraphQLError","message":"Unknown agent runtime 'autobyteus'.","stack":"GraphQLError: Unknown agent runtime 'autobyteus'.\n    at requireAgentRuntimeKind (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:119:11)\n    at /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:78\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:127:18)\n    at AgentRuntimesResolver.updateAgentRuntime (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["updateAgentRuntime"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_UNKNOWN"}},"msg":"Unknown agent runtime 'autobyteus'."}
+{"level":30,"time":1796193048349,"pid":62848,"hostname":"MacBookPro","reqId":"req-44","err":{"type":"GraphQLError","message":"Unknown agent runtime 'no_such_runtime'.","stack":"GraphQLError: Unknown agent runtime 'no_such_runtime'.\n    at requireAgentRuntimeKind (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:119:11)\n    at /Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:78\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:127:18)\n    at AgentRuntimesResolver.updateAgentRuntime (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["updateAgentRuntime"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_UNKNOWN"}},"msg":"Unknown agent runtime 'no_such_runtime'."}
+{"level":30,"time":1796193048409,"pid":62848,"hostname":"MacBookPro","reqId":"req-47","err":{"type":"GraphQLError","message":"This runtime is already updating or signing in.","stack":"GraphQLError: This runtime is already updating or signing in.\n    at withRuntimeErrors (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:129:51)\n    at AgentRuntimesResolver.updateAgentRuntime (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:157:11)\n    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/type-graphql@2.0.0-rc.4_graphql-scalars@1.25.0_graphql@16.12.0__graphql@16.12.0/node_modules/type-graphql/build/esm/resolvers/create.js:26:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at Object.fastifyGraphQl [as graphql] (/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688/node_modules/.pnpm/mercurius@16.12.1_graphql@16.12.0/node_modules/mercurius/index.js:713:23)","path":["updateAgentRuntime"],"locations":[{"line":1,"column":42}],"extensions":{"code":"AGENT_RUNTIME_BUSY"}},"msg":"This runtime is already updating or signing in."}
+ ✓ tests/e2e/runtime/agent-runtimes-graphql.e2e.test.ts (14 tests) 20957ms
+     ✓ AR-03 Update runs the vendor's updater with progress, then 'Updated from X to Y.' that the automatic re-check keeps (AC-003, AR-006)  2323ms
+     ✓ AR-04 Update that exits 0 without a newer version is a failure with the vendor's text, version unchanged (AC-003)  729ms
+     ✓ AR-05 Update failure shows the vendor's message without terminal codes; Try again runs it again; busy is refused (AC-003)  3217ms
+     ✓ AR-07 Sign in starts the runtime's own login, passes nothing of it to the client, and ends Signed in (AC-007, AC-011)  390ms
+     ✓ AR-09 a runtime installed later appears on the next check; a login that never finishes times out, even ignoring SIGTERM (AC-005, AC-007 time-out, QR-003)  9180ms
+     ✓ AR-14 shows a prerelease as it is and orders it by SemVer precedence: update available, updated to the release, newer than the latest (autobyteus-393 AC-001, AC-002, AC-005)  2471ms
+ ✓ tests/e2e/memory-sync/memory-sync-multiprocess.e2e.test.ts (1 test) 25404ms
+ ✓ tests/e2e/agent-team-runs/team-run-config-graphql.e2e.test.ts (7 tests) 21898ms
+     ✓ persists the team and exact-Agent configurations and restores them after process restart  5427ms
+     ✓ rejects a 'missing' 'Team' runtime before workspace or run side effects  2735ms
+     ✓ rejects a 'blank' 'Team' runtime before workspace or run side effects  2507ms
+     ✓ rejects a 'unsupported' 'Team' runtime before workspace or run side effects  2704ms
+     ✓ rejects a 'missing' 'Agent' runtime before workspace or run side effects  2713ms
+     ✓ rejects a 'blank' 'Agent' runtime before workspace or run side effects  2786ms
+     ✓ rejects a 'unsupported' 'Agent' runtime before workspace or run side effects  3023ms
+ ↓ tests/e2e/runtime/runtime-switch-members-built-server.e2e.test.ts (5 tests | 5 skipped)
+ ✓ tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts (5 tests) 25445ms
+     ✓ takes V1 through secretless staging and exact selector transition to empty V3 across restart  4962ms
+     ✓ orders the real multiversion transition, preserves token identity, and restores selectors through same-name recreation  6465ms
+     ✓ keeps collision selectors unchanged while removing both trusted old secrets after empty V3  4586ms
+     ✓ serves while a fresh recent RUNNING record holds custom providers back, then converges through the ordinary stale retry  5446ms
+     ✓ serves while the custom-provider migrations cannot finish: custom providers refuse with the capability code while built-in runs start; Settings retries after the fix make them available without a restart (needs POSIX mode bits that bind: not root, not Windows)  3984ms
+ ↓ tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts (6 tests | 6 skipped)
+ ✓ tests/e2e/app-data-migrations/node-vocabulary-stored-names-startup.e2e.test.ts (3 tests) 19191ms
+     ✓ NV-01 upgrade: same node IDs, renamed files with their values and backups, peers recognize each other, Memory Sync continues into the same import, a third start changes nothing  6482ms
+     ✓ NV-02 a damaged identity file: 503 NODE_IDENTITY_NOT_MIGRATED, no new node ID, the file kept and named, peers refuse with that reason, the rest works; restored, the next start migrates it  4563ms
+     ✓ NV-03 damaged hub credentials: ingestion 503 MEMORY_SYNC_NOT_MIGRATED, reads refuse with the text, only local memory is listed, the files kept; restored, the next start migrates them and alpha syncs again  4655ms
+ ✓ tests/e2e/applications/application-configuration.e2e.test.ts (12 tests) 21481ms
+     ✓ API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002)  2612ms
+     ✓ API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001)  1532ms
+     ✓ API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008)  332ms
+     ✓ API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007)  1117ms
+     ✓ API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008)  5037ms
+     ✓ API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008)  7391ms
+ ✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts (5 tests) 21823ms
+     ✓ updates only a stopped standalone run config and restores the same current package after restart  5420ms
+     ✓ updates exact stopped Team scopes and preserves the current V2 package across restart  5705ms
+     ✓ MSR-001: a stopped agent and a stopped Team member saved onto the Claude Agent SDK runtime follow the CLI's current model list  3818ms
+     ✓ MSR-002: a new agent run and a new Team run store only the settings the model declares  3311ms
+     ✓ MSR-003: a stopped agent run's and Team run's options say whether the runtime's model list could be read  3566ms
+[2026-12-02T06:33:24.011Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2026-12-02T07:12:25.411Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2026-12-02T07:51:27.871Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2026-12-02T08:28:28.971Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2026-12-02T10:58:36.991Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2026-12-02T12:36:36.971Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+UPDATE_NOTIFICATIONS_SOURCE_UNAVAILABLE:SKILL_SOURCE SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+[2026-12-02T12:36:37.031Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/update-notifications/update-notifications-live.e2e.test.ts (12 tests) 16901ms
+     ✓ API-02, API-12 (AC-001, AC-005, AC-022 node side, REQ-002): a due source is checked with one quota-free head read; nothing is updated; open windows are told  1402ms
+     ✓ API-03 (RUS-001, 209 REQ-010): read state survives a restart, and a restart inside the interval makes no automatic request  1248ms
+     ✓ API-04 (209 AC-008, AC-012): a newer revision replaces the same notification as unread; an offline pass keeps it and the row's Update  1247ms
+     ✓ API-05 (209 AC-005, AC-009, AC-011): a manual Update marks the notification handled with no outcome; Clear removes only handled ones; both survive a restart  346ms
+     ✓ API-06 (AC-017, AC-005, 209 AC-015): Update checks off stops checks and automatic updates even with the switches on, also after a restart; manual checks still notify  4599ms
+     ✓ API-10 (AC-009, REQ-009): a failing automatic update leaves the package unchanged, is notified once per revision and retried at most once per interval  2391ms
+     ✓ API-11 (AC-002 server side, REQ-001): intervals outside 15 min..24 h are refused; a shorter interval applies to the next pass of its kind only  1234ms
+     ✓ API-07 (AC-004 server side, REQ-004, QR-003): GitHub's throttling of the head read stops the pass and every later request until its time, also after a restart; the card's wait time is reported  3623ms
+ ✓ tests/e2e/secret-management/test-vault-selection.e2e.test.ts (5 tests) 18665ms
+     ✓ a built test server started with the live opt-in reads the test vault read-only  4224ms
+     ✓ a selected vault that is missing stops the server with TEST_VAULT_NOT_FOUND; no fallback  2013ms
+     ✓ a built test server without the live opt-in keeps its own vault even with the selector exported  2674ms
+     ✓ the secret-lifecycle suites give the same results with the selector exported (AC-017)  9162ms
+ ❯ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts (5 tests | 1 failed) 17821ms
+     ✓ MS-E2E-001: a delegated agent run opens with a New task notice (on opening and read back), never a user message; the model still reads the packet  657ms
+     ✓ MS-E2E-002: a delegated Team's coordinator records and reads back a New task notice, and is no member input on the Team stream; the model still reads the packet  2165ms
+     × MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading 3769ms
+     ✓ MS-E2E-005: a message between two standalone runs (the receiver on an external runtime) is stored with its sender and read back as from that agent (688 REQ-A5)  860ms
+     ✓ MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing  7604ms
+ ✓ tests/e2e/app-data-migrations/remove-skill-improvement-data-startup.e2e.test.ts (3 tests) 16066ms
+     ✓ SID-1 starts on a fresh data folder: nothing to remove, and the improver is not bootstrapped  3502ms
+     ✓ SID-2 deletes exactly the feature's data once, keeps everything else byte-identical, and other runs list and open  7541ms
+     ✓ SID-3 a helper run that cannot be deleted leaves startup working; the next start finishes (needs POSIX mode bits that bind: not root, not Windows)  5022ms
+[2026-12-02T06:34:37.737Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+TASK_PART_CLOSE_FAILED {
+ ✓ tests/e2e/projects/project-task-boundaries.e2e.test.ts (18 tests) 19675ms
+     ✓ API-FILES: multipart bytes, saved ownership, typed deltas and Done survive reader reconstruction  557ms
+     ✓ E-005: selected HTTP and native Project create/patch save defaults and reject invalid input atomically  1176ms
+     ✓ E-006: path links retain descriptions; lists replace, blanks and [] clear only associations  1950ms
+     ✓ CTX-E2E-001: context_files create/patch over MCP and native are saved, readable through GraphQL/REST/list and outlive their sources (AC-001..004, 006, 009, 011)  369ms
+     ✓ CTX-E2E-002: invalid context_files fail with a path-naming error and change nothing, including no DONE closure (AC-004, 005, 008)  2913ms
+     ✓ TKD-API-001: keys as Task IDs, depends_on by key / any case / long ID, rejected dependencies write nothing, blocked Tasks start, a deleted Project's keys stay unknown (AC-020, 022, 024, 025, 027)  3054ms
+     ✓ POF-API-001: part_of by key / any case / long ID, "" clears, omitted keeps; partOf / parts in numeric key order; refusals write nothing; a parent's DONE / CANCELLED closes its open parts and lists them; reopen, repeats and a part's close never cascade (task-part-of AC-003, 004, 006, 014, 015, 018)  3415ms
+     ✓ CMT-API-001: update_task add_comment by key / any case / long ID appends numbered comments, never the description; DONE + comment is one write; blank, wrong-shape and unknown are refused with nothing written; list_project_tasks shows the texts (task-comments AC-001, AC-005, AC-008)  1724ms
+     ✓ CMT-API-002: a parent's close names the part it could not close (damaged run data) in partsNotClosed, next to closedParts; the field is absent when every part closes (task-comments AC-009, autobyteus-187)  349ms
+     ✓ TTL-API-001: a Task title is required, trimmed and kept whole however long; update_task changes it; refusals write nothing (MCP equals native; GraphQL the same)  2395ms
+     ✓ GET-API-001: get_project_task returns one Task in full by key in any case or long ID; another Project's or an unknown Task is TASK_NOT_FOUND; arguments are checked (MCP equals native)  434ms
+ ✓ tests/e2e/app-data-migrations/collaborators-to-delegated-runs-startup.e2e.test.ts (1 test) 8800ms
+     ✓ converts collaborators of an Agent, Team and Org root, keeps run IDs and memory, opens the roots, and a second start changes nothing  8799ms
+[2026-12-02T06:35:09.700Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts (3 tests) 12032ms
+     ✓ API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated  1786ms
+     ✓ API-21 (AC-019, REQ-021): the panel's runtime Update is refused while that runtime's agents run; a success is handled, a failure keeps the notification  2824ms
+     ✓ API-22 (AC-020, REQ-022, REQ-009): with runtime updates on, Codex waits while its agent runs, then updates by itself; Claude's failure is recorded once  6441ms
+ ✓ tests/e2e/app-data-migrations/raw-trace-manifest-runtime-names-startup.e2e.test.ts (2 tests) 14710ms
+     ✓ converts this node's own manifests once, keeps everything else byte-identical, and does nothing on the next start  7465ms
+     ✓ keeps an unusable manifest as it is and says why, converts the rest, and ends with warnings  7244ms
+ ↓ tests/e2e/remote-collaboration/peer-runtime-switch-two-server.e2e.test.ts (2 tests | 2 skipped)
+ ✓ tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts (2 tests) 10431ms
+     ✓ refuses a native runtime launch with a remote identifier and still launches with a current model  2903ms
+     ✓ keeps a stopped run that saved a remote model visible with its value and blocks its restore  7527ms
+[2026-12-02T06:35:51.127Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts (4 tests) 12602ms
+     ✓ RA-01 Application launch readiness for Codex keeps its rule and reason text through the sign-in reader (SCN-A3)  1715ms
+     ✓ RA-02 Application launch readiness for Claude: signed out (JSON + exit 1) keeps today's reason, signed in is runnable  2626ms
+     ✓ RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)  2657ms
+     ✓ RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)  2796ms
+ ✓ tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts (3 tests | 1 skipped) 10429ms
+     ✓ RRB-1 deletes exactly the two installed copies once; other agents and every run, old item files included, stay byte-identical  7305ms
+     ✓ RRB-2 starts on a data folder that never had them: both are skipped  3124ms
+[2026-12-02T06:36:18.215Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/agent-definitions/agent-package-definitions-live-refresh.e2e.test.ts (10 tests | 2 skipped) 10348ms
+     ✓ DCF-E2E-001 (QR-006, REQ-005): `connected` first, no replay, broadcast; remote-access auth like the sibling sockets  615ms
+     ✓ DCF-E2E-002 (AC-001…005, AC-007, REQ-009, REQ-014): an imported package's files on disk reach GraphQL and the feed without Reload  2633ms
+     ✓ DCF-E2E-003 (AC-011, AC-012, REQ-015): a package folder moved away keeps its definitions and reports it; restore resumes; removal releases it  4460ms
+     ✓ DCF-E2E-005 (AC-009, REQ-013, DSN-001): a GitHub package updates only on Update, and the result reaches another client  1726ms
+     ✓ DCF-E2E-009 (REQ-007, REQ-009, DSN-003, DSN-004): broken org-owned nodes keep their last good version and are listed on the owning Org  393ms
+[2026-12-02T06:36:32.051Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/application-reload-repair.e2e.test.ts (5 tests) 10314ms
+     ✓ RE-01 an ACTIVE application stays usable after a package reload (AC-001)  2324ms
+     ✓ RE-02 a repair of an ACTIVE application answers ACTIVE and keeps it usable (AC-002)  1145ms
+     ✓ RE-03 imported while Codex is signed out, it is quarantined with the reason; after sign-in a repair returns it to ACTIVE (AC-003, AC-004)  1646ms
+     ✓ RE-04 after the worker process crashes, a repair resets it to stopped and the application is usable again (MP-001)  1568ms
+     ✓ RE-05 a run event recorded while the application is quarantined is dispatched after a repair makes it ACTIVE (BEH-002)  2220ms
+ ✓ tests/e2e/projects/project-mutation-node-locality.e2e.test.ts (1 test) 7652ms
+   ✓ E-008: separate built nodes accept the same local path but cannot patch remote Project identities; restart preserves bytes  7651ms
+[2026-12-02T06:36:53.487Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ACP_REOPEN_FAILED: run=reopen_failure_ee1226_104e4c86216140dd888044d6f33949df: Error: ACP connection closed
+ ✓ tests/e2e/runtime/tool-list-reopen-failure.e2e.test.ts (1 test) 7523ms
+     ✓ fails the message with the plain message, touches no other run, and retries at the next message  7239ms
+[2026-12-02T06:37:03.760Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/application-import-codex-launch.e2e.test.ts (3 tests) 8111ms
+     ✓ IC-01 imports Brief Studio, reads it as runnable and launches its Codex drafting team without a restart (AC-001)  2081ms
+     ✓ IC-02 a signed-out Codex blocks the imported application with today's reason, not a spawn failure (AC-002)  910ms
+     ✓ IC-03 the launched bundled agent has its semantic memory, its episodic catalog and its Memory page folder under one shortened name, and its run is told both folders (autobyteus-554 AC-013)  4103ms
+ ✓ tests/e2e/app-data-migrations/project-task-titles-startup.e2e.test.ts (1 test) 8941ms
+     ✓ TTL-E2E-001 Studio: every released shape is titled from its first line, nothing else changes, unconvertible files stay, a second start is a no-op  8940ms
+ ✓ tests/e2e/memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts (1 test) 6174ms
+ ✓ tests/e2e/person-profile/person-avatar-built-server.e2e.test.ts (2 tests) 7326ms
+     ✓ PA-E2E-001: an uploaded picture is saved, read back, kept in person-profile.json, served with its bytes and kept over a restart; '' and a definition-avatar address clear it  2461ms
+     ✓ PA-E2E-002: with a picture set, an agent's turn never carries its address: not to the model, not on the stream, not in the run's memory or work journal  1850ms
+ ✓ tests/e2e/llm-management/qwen-configuration-lifecycle-graphql.e2e.test.ts (1 test) 8577ms
+     ✓ commits one probed pair durably, compensates failures, restarts, and routes every exact Qwen model  8576ms
+ ✓ tests/e2e/tool-management/mcp-secrets-in-vault.e2e.test.ts (3 tests) 7138ms
+     ✓ loads the plain file, offers its secrets for the move, and moves them with a backup  855ms
+     ✓ stores a value saved locked through GraphQL in the vault, and returns only its state  383ms
+     ✓ resolves the stored secrets from the vault after a restart, and no value leaks  3171ms
+ ✓ tests/e2e/app-data-migrations/remove-work-trace-exports-startup.e2e.test.ts (1 test) 7356ms
+     ✓ removes recognized exports at every released location once, keeps everything else, and is idempotent  7355ms
+ ✓ tests/e2e/agent-org-runs/scoped-org-history-graphql.e2e.test.ts (1 test) 5503ms
+     ✓ reads one admitted root with collection parity, distinguishes null from errors, and preserves unrelated stored bytes and identities across Stop/restore/restart  5502ms
+ ✓ tests/e2e/secret-management/removed-remote-provider-leftover-startup.e2e.test.ts (1 test) 7239ms
+     ✓ starts normally, keeps other providers working, lists the host key as deletable custom data, and leaves the vault row inert  7238ms
+ ✓ tests/e2e/tool-management/mcp-http-auth-remote-server.e2e.test.ts (2 tests) 6122ms
+     ✓ sends the header or token on preview, save, import and tool calls, and rejects token plus Authorization  467ms
+     ✓ re-registers saved credentials at startup after a restart and keeps sending them  2763ms
+ ✓ tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts (1 test) 5202ms
+     ✓ opens stored agent, team and agent-org history through a GraphQL contract that no longer has the field  5201ms
+ ✓ tests/e2e/secret-management/server-restart-secret-lifecycle.e2e.test.ts (1 test) 5064ms
+     ✓ materializes the immutable template, migrates, and reopens value-free  5063ms
+ ✓ tests/e2e/token-usage/token-usage-record-restart-graphql.e2e.test.ts (1 test) 4890ms
+     ✓ reopens unchanged standalone and exact team-member records through built-server GraphQL  4889ms
+ ✓ tests/e2e/context-files/context-file-size-limits-built-server.e2e.test.ts (11 tests | 3 skipped) 6115ms
+ ✓ tests/e2e/agent-org-runs/stopped-org-workspace-graphql.e2e.test.ts (1 test) 5814ms
+     ✓ atomically saves every configured child, preserves other scopes, and reads the same current (version-less Org tree) package after restart  5813ms
+ ✓ tests/e2e/tool-management/mcp-http-redirect-and-transport.e2e.test.ts (2 tests) 6177ms
+     ✓ refuses a cross-origin redirect, follows a same-origin one, and rejects a websocket import  3359ms
+     ✓ starts with WebSocket-era entries in mcps.json and registers the valid entry next to them  2792ms
+ ✓ tests/e2e/secret-management/current-database-import-lifecycle.e2e.test.ts (1 test) 3383ms
+     ✓ ignores every implicit redirect, previews read-only, imports transactionally, and reopens the explicit database  3382ms
+[2026-12-02T06:39:03.449Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/projects/embedding-settings.e2e.test.ts (6 tests) 3711ms
+     ✓ indexes a Project a few seconds after Task writes, with no search, once the model is on disk (REQ-011, AC-015)  3077ms
+ ✓ tests/e2e/secret-management/provider-secret-lifecycle-graphql.e2e.test.ts (6 tests) 3151ms
+ ✓ tests/e2e/tool-management/mcp-http-error-status.e2e.test.ts (4 tests) 3120ms
+ ✓ tests/e2e/skills/github-skill-sources-graphql.e2e.test.ts (29 tests) 4133ms
+     ✓ prepares later run after real API update: 'grok'/'CONFIGURED' retain=false reverse=false  512ms
+     ✓ prepares later run after real API update: 'grok'/'CONFIGURED' retain=false reverse=true  339ms
+     ✓ prepares later run after real API update: 'grok'/'CONFIGURED' retain=true reverse=false  310ms
+     ✓ prepares later run after real API update: 'grok'/'CONFIGURED' retain=true reverse=true  327ms
+     ✓ prepares later run after real API update: 'grok'/'ALL_INSTALLED' retain=false reverse=false  326ms
+     ✓ prepares later run after real API update: 'grok'/'ALL_INSTALLED' retain=false reverse=true  319ms
+     ✓ prepares later run after real API update: 'grok'/'ALL_INSTALLED' retain=true reverse=false  339ms
+     ✓ prepares later run after real API update: 'grok'/'ALL_INSTALLED' retain=true reverse=true  309ms
+ ✓ tests/e2e/secret-management/environment-key-source.e2e.test.ts (3 tests) 3041ms
+     ✓ the server turns the default off: a client without a resolver fails, the server resolvers follow its source (AC-018)  2628ms
+[2026-12-02T06:39:26.307Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts (3 tests) 3139ms
+     ✓ pairs three automatic compactions and archives one segment per completion (REQ-G1, REQ-G2)  1115ms
+     ✓ closes an automatic compaction stopped by the user as failed, then pairs the next one (REQ-G3)  986ms
+     ✓ records a manual /compact as one completed compaction with no start (REQ-G1, REQ-G2, REQ-G4)  667ms
+ ✓ tests/e2e/llm-management/model-metadata-provenance-graphql.e2e.test.ts (3 tests) 2761ms
+ ✓ tests/e2e/applications/standalone-application-configuration.e2e.test.ts (1 test) 2439ms
+ ✓ tests/e2e/workspaces/archive-run-history-graphql.e2e.test.ts (6 tests) 2385ms
+       ✓ archives every stored run of the agent in that workspace, including runs hidden by the listing cap, and nothing else  473ms
+       ✓ archives nothing while any run of the group is live, including one hidden by the cap, and archives all after they stop  485ms
+       ✓ reports a run that started after the running-run check as failed and archives the rest (AC-010)  498ms
+       ✓ rejects an empty workspace root or agent definition id as a GraphQL error without writing anything  389ms
+ ↓ tests/e2e/runtime/agy-context-files-transport.e2e.test.ts (4 tests | 4 skipped)
+ ✓ tests/e2e/llm-management/gemini-3-8-catalog-http.e2e.test.ts (1 test) 2356ms
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2052ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1506ms
+ ✓ tests/e2e/tool-management/mcp-bulk-import.e2e.test.ts (2 tests) 2636ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts (5 tests) 2675ms
+ ✓ tests/e2e/runtime/agy-runtime-availability-graphql.e2e.test.ts (3 tests) 2545ms
+     ✓ reports a signed-out CLI as not signed in, with the recovery step and no CLI output (AC-001, QR-001)  388ms
+     ✓ reports the CLI enabled with its models once signed in, without a server restart (AC-004 server half)  319ms
+ ✓ tests/e2e/runtime/runtime-capability-graphql.e2e.test.ts (4 tests) 1922ms
+     ✓ returns backend-owned runtime capability metadata for all six runtime kinds  562ms
+     ✓ enables grok_build with no reason when a supported Grok CLI answers the bounded probe (AC-001)  413ms
+     ✓ disables grok_build with a safe classified reason when the Grok command is missing (AC-001, QR-001)  436ms
+     ✓ disables grok_build as unsupported below the minimum Grok CLI version (AC-001)  450ms
+ ✓ tests/e2e/llm-management/custom-provider-model-metadata-graphql.e2e.test.ts (3 tests) 2606ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/file-explorer-ws-e2e-appdata-5Fisf3/.env
+ ✓ tests/e2e/file-explorer/file-explorer-websocket-lifecycle.e2e.test.ts (3 tests) 1933ms
+     ✓ keeps workspace/search snapshot APIs watcher-free, then leases one real watcher across visible websocket consumers  649ms
+     ✓ does not leak watcher leases when sockets close before CONNECTED is observed  414ms
+     ✓ survives repeated open/close cycles without descriptor growth and keeps child-process spawn healthy  828ms
+ ✓ tests/e2e/projects/projects-graphql.e2e.test.ts (13 tests) 2127ms
+     ✓ API-011: part of: set at create, omitted keeps, null clears, an ID replaces; refusals write nothing; one level under concurrency; a deleted parent's parts stay; a step-1 task.json reads with no parent (task-part-of AC-001..005, 007, 016)  568ms
+[2026-12-02T06:40:16.121Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+[2026-12-02T08:00:17.661Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/personal-settings/package-personal-settings.e2e.test.ts (7 tests) 2281ms
+     ✓ API-02 (AC-002 by click, REQ-003, REQ-005): personal edits made in the app go to personal-settings.json, never the package files, and survive an update  353ms
+     ✓ API-06 (DEC-008): repeated updates with edits keep the latest 5 backups  460ms
+     ✓ API-07 (AC-005): reset removes one personal field and the package's value shows again  382ms
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1615ms
+     ✓ accepts each allowed-origin class and refuses near misses (AC-002)  415ms
+     ✓ NAS-05 accepts a phone credential on every phone WebSocket route (AC-005)  411ms
+     ✓ accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)  433ms
+[2026-12-02T06:40:25.060Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts (5 tests) 1479ms
+     ✓ AC-013 (b): a delegated catalog Agent whose default launch config holds the stale key runs on that default, without the key  537ms
+ ✓ tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts (4 tests) 1432ms
+     ✓ keeps ordinary native tools and configured skill reads explicit in the same active run  1101ms
+ ↓ tests/e2e/runtime/agy-mcp-tool-call-transport.e2e.test.ts (1 test | 1 skipped)
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (9 tests) 872ms
+Terminal connection rejected: Error: ENOENT: no such file or directory, stat '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-terminal-e2e-abltLY/missing'
+ ✓ tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts (4 tests) 766ms
+     ✓ does not retain PTYs across close-before-connect and repeated open/close churn  494ms
+[2026-12-02T06:40:38.563Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/projects/project-task-search.e2e.test.ts (4 tests) 799ms
+     ✓ POF-SEARCH-001: search_project_tasks shows partOf and parts by key, parts in numeric key order, no long Task ID  301ms
+[2026-12-02T06:40:41.671Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/projects/project-task-search-model-unavailable.e2e.test.ts (2 tests) 519ms
+ ✓ tests/e2e/runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts (9 tests | 1 skipped) 824ms
+[2026-12-02T06:40:46.643Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/agent-definitions/agent-semantic-memory.e2e.test.ts (10 tests | 7 skipped) 504ms
+ ✓ tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts (5 tests) 573ms
+ ✓ tests/e2e/secret-management/secret-vault-independent-process-initialization.e2e.test.ts (1 test) 563ms
+     ✓ serializes two package compositions on one SQLite target and publishes one key/domain  563ms
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (3 tests) 582ms
+     ✓ keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy  467ms
+Remote Access: last-seen of paired device device_a9ad227a3e5f2dc0dcdc27b95449ae44 was not saved: Error: ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-phone-access-routes-W5Udkz/remote-access/paired-devices.json.22533.1796193650868.87aa5c764b902.tmp'
+Remote Access: last-seen of paired device device_e2408e181aa89a606e7650d8355fa0b3 was not saved: Error: ENOENT: no such file or directory, open '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-node-desktop-routes-XZu5Dc/remote-access/paired-devices.json.22557.1796193651510.14d3eff681eae.tmp'
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (9 tests) 503ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-memory-collaboration-RmpA6y/.env
+ ✓ tests/e2e/memory/memory-collaboration-graphql.e2e.test.ts (8 tests) 446ms
+[2026-12-02T06:40:56.086Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/agent-definitions/definition-avatars-github.e2e.test.ts (2 tests) 467ms
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-LEe0E8/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-IEaLCs/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-3ByGnK/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-6iY2KP/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-ne9h7y/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-KI5IIo/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-ZCH9zW/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-RXVJqQ/data/.env
+Config file not found in new data directory: Error: Configuration file not found: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/skill-name-catalog-e2e-SuRdo0/data/.env
+ ✓ tests/e2e/skills/skill-name-catalog-graphql.e2e.test.ts (9 tests) 300ms
+Error updating agent team definition: CollaborationContractError: Team-local endpoint '/missing' was not found.
+Error creating agent team definition: Error: Coordinator member name must match one of nodes.memberName values.
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts (6 tests) 379ms
+ ✓ tests/e2e/node-files/node-files.e2e.test.ts (6 tests) 275ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-package-private-skills-data-iz2vPb/.env
+ ✓ tests/e2e/agent-definitions/agent-package-private-skills.e2e.test.ts (6 tests) 321ms
+ ✓ tests/e2e/memory-sync/memory-sync-api.e2e.test.ts (1 test) 359ms
+ ✓ tests/e2e/agent-definitions/agent-packages-graphql.e2e.test.ts (8 tests) 315ms
+[2026-12-02T06:41:11.506Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts (6 tests) 281ms
+ ✓ tests/e2e/mcp/mcp-gateway-token.e2e.test.ts (4 tests) 303ms
+[2026-12-02T06:41:16.547Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+Error in createAgentRun: WorkspacePathRefusedError: No folder exists at the workspace path. (/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspace-path-refusal-run-wvflTU/deleted-project)
+ ✓ tests/e2e/workspaces/workspace-path-refusal-run-launch.e2e.test.ts (1 test) 256ms
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests) 233ms
+ ✓ tests/e2e/workspaces/search-files-through-gate.e2e.test.ts (1 test) 286ms
+[2026-12-02T06:41:23.201Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/agent-team-runs/task-delegation-api-surface.e2e.test.ts (3 tests) 236ms
+[2026-12-02T06:41:25.615Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+ ✓ tests/e2e/memory-sync/memory-sync-held-back-graphql.e2e.test.ts (1 test) 225ms
+ ✓ tests/e2e/remote-collaboration/peer-host-refused.e2e.test.ts (1 test) 247ms
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts (1 test) 200ms
+ ✓ tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts (2 tests) 226ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-graphql.e2e.test.ts (4 tests) 199ms
+ ✓ tests/e2e/token-usage/gemini-native-pricing-graphql.e2e.test.ts (5 tests) 132ms
+ ✓ tests/e2e/token-usage/token-usage-ledger-provider-semantics.e2e.test.ts (3 tests) 155ms
+ ✓ tests/e2e/agent-definitions/json-file-persistence-contract.e2e.test.ts (1 test) 196ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/imported-team-memory-graphql-IkpT28/.env
+ ✓ tests/e2e/memory/imported-team-memory-graphql.e2e.test.ts (1 test) 148ms
+Error deleting agent definition with ID team-local-agent:team_team_local_agent_1796193702458_cbb87a5094c19:agent_team_local_agent_1796193702458_cbb87a5094c19: Error: Deleting non-shared agent definitions is not supported.
+ ✓ tests/e2e/agent-definitions/agent-definitions-graphql.e2e.test.ts (7 tests) 194ms
+ ✓ tests/e2e/file-explorer/search-content-http.e2e.test.ts (6 tests) 176ms
+ ✓ tests/e2e/token-usage/token-usage-analytics-graphql.e2e.test.ts (5 tests) 187ms
+ ✓ tests/e2e/token-usage/claude-sdk-selected-model-graphql.e2e.test.ts (3 tests) 177ms
+ ✓ tests/e2e/token-usage/astra-fable-token-usage-accounting-graphql.e2e.test.ts (4 tests) 104ms
+ ✓ tests/e2e/agent/agent-command-correlated-status.e2e.test.ts (1 test) 167ms
+ ✓ tests/e2e/token-usage/token-usage-unit-prices-graphql.e2e.test.ts (2 tests) 128ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-memory-view-kWWMzZ/.env
+ ✓ tests/e2e/memory/memory-view-graphql.e2e.test.ts (6 tests) 136ms
+ ✓ tests/e2e/token-usage/agy-token-usage-upgrade-continuation.e2e.test.ts (2 tests) 120ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/path-boundary-e2e-appdata-AI81OI/.env
+ ✓ tests/e2e/file-explorer/file-explorer-path-boundary.e2e.test.ts (2 tests) 92ms
+ ✓ tests/e2e/token-usage/gpt56-token-usage-accounting-graphql.e2e.test.ts (6 tests) 120ms
+ ✓ tests/e2e/server-settings/server-settings-graphql.e2e.test.ts (12 tests) 102ms
+ ✓ tests/e2e/media/server-owned-media-tools.e2e.test.ts (7 tests) 83ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-memory-explorer-rDu25V/.env
+ ✓ tests/e2e/memory/memory-explorer-graphql.e2e.test.ts (3 tests) 116ms
+ ✓ tests/e2e/agent-definitions/general-agent-identity.e2e.test.ts (2 tests) 108ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/workspaces-graphql-appdata-S8kOz5/.env
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-workspace-flnOPh/server-data/.env
+ ✓ tests/e2e/workspaces/workspaces-graphql.e2e.test.ts (13 tests) 112ms
+ ✓ tests/e2e/tool-management/tool-catalog-cleanup.e2e.test.ts (1 test) 87ms
+ ✓ tests/e2e/memory/memory-search-graphql.e2e.test.ts (2 tests) 110ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-skill-graphql-gdR7iD/.env
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-skill-graphql-ECdnvF/.env
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-skill-graphql-yFv9OL/.env
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-skill-graphql-bkFtc1/.env
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-skill-graphql-x1rHjq/.env
+ ✓ tests/e2e/skills/skills-graphql.e2e.test.ts (5 tests) 157ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/file-explorer-graphql-appdata-ntIy8f/.env
+ ✓ tests/e2e/file-explorer/file-explorer-graphql.e2e.test.ts (3 tests) 85ms
+Config file not found in new data directory: Error: Configuration file not found: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/file-ops-graphql-appdata-QCDL4O/.env
+ ✓ tests/e2e/file-explorer/file-operations-graphql.e2e.test.ts (2 tests) 79ms
+ ✓ tests/e2e/token-usage/token-usage-provider-name-snapshot-backfill-startup.e2e.test.ts (3 tests) 84ms
+ ✓ tests/e2e/token-usage/token-usage-custom-provider-model-value-backfill-startup.e2e.test.ts (2 tests) 57ms
+ ✓ tests/e2e/workspaces/workspace-run-history-graphql.e2e.test.ts (6 tests) 66ms
+ ✓ tests/e2e/token-usage/token-usage-model-list.e2e.test.ts (2 tests) 61ms
+ ✓ tests/e2e/media/gemini-speech-voice-tool.e2e.test.ts (13 tests) 40ms
+ ✓ tests/e2e/prompts/prompts-graphql.e2e.test.ts (1 test) 61ms
+ ✓ tests/e2e/runtime/team-run-current-graphql-documents.e2e.test.ts (1 test) 56ms
+ ✓ tests/e2e/runtime/team-task-event-current-contract.e2e.test.ts (2 tests) 6ms
+ ↓ tests/e2e/agent/run-stream-early-command.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/agent-definitions/internal-agents.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/agent-org-runs/controlled-org-publication-http.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/agent-org-runs/org-container-package.e2e.test.ts (14 tests | 14 skipped)
+ ↓ tests/e2e/agent-org-runs/org-follows-definition.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/agent-run/stop-nothing-to-stop.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/agent-team-definitions/registered-package-definition-edit.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/app-data-migrations/agent-org-units-conversion-cost.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/app-data-migrations/delegated-run-own-attachment-links-startup.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/app-data-migrations/delegated-runs-own-runs-startup.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/app-data-migrations/late-team-history-index-v2-startup.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts (13 tests | 13 skipped)
+ ↓ tests/e2e/agent-team-runs/team-run-follows-definition.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/mcp/mcp-github-remote-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/llm-management/on-demand-stored-models-startup.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/memory/codex-live-memory-persistence.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/memory/episodic-catalog.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/personal-settings/personal-tools-in-runs.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/integrations/github-private-repository-built-server.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/integrations/github-private-repository-docker-node.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/integrations/github-private-repository-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/ad-hoc-task-delegation.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/background-step-stop-own-view.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/closed-run-attachments.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/closed-task-input-fence.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/collaboration-contract-stories.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/collaboration-model-contract.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/collaboration-prompt-wording.e2e.test.ts (14 tests | 14 skipped)
+ ↓ tests/e2e/projects/daily-assistant-collaborator.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/projects/delegated-copy-member-contact-host.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/delegated-copy-model-change.e2e.test.ts (11 tests | 11 skipped)
+ ↓ tests/e2e/projects/delegated-copy-project-folder-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/projects/delegated-copy-project-folder.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/projects/delegated-launch-config-defaults.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/delegated-run-outlives-delegator-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/projects/delegation-forest-restore.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/delegator-view-follows-child.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/get-project-task-worker-scope.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/projects/hand-started-run-refusal.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/message-references-every-view.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/projects/owner-scoped-member-file-changes.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/projects/project-change-feed.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/projects/project-run-history.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/projects/project-task-comments-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/projects/project-task-context-files-delegation.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/project-task-parts-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/task-agent-several-tasks.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/projects/task-closure-root-visibility.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/task-copy-idle-lifetime.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/projects/task-reactivation-root-visibility.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/projects/team-tab-subtree-messages.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/projects/teammate-delivery-task-closure-race.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/projects/unclean-shutdown-delegated-team-restore.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/remote-collaboration/peer-background-task-status.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/restart-resume/running-runs-docker-node.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/restart-resume/running-runs-external-runtimes.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/sandboxes/sandbox-live.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/run-history/history-list-read-timing.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/run-history/large-run-activation-timing.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/run-history/open-task-tree-upgrade-startup.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts (0 test)
+ ↓ tests/e2e/secret-management/real-e2e-provider-capabilities.e2e.test.ts (0 test)
+ ↓ tests/e2e/shutdown/busy-run-stop-now.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/shutdown/native-standalone-host-shutdown.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agent-initiated-collaborators.e2e.test.ts (36 tests | 36 skipped)
+ ↓ tests/e2e/runtime/agent-runtime-graphql.e2e.test.ts (21 tests | 21 skipped)
+ ↓ tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts (0 test)
+ ↓ tests/e2e/runtime/agy-background-task-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-background-task-transport.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/agy-background-task-updates-live.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/agy-capsule-tool-registry.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/agy-compaction-gate-off-transport.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-compaction-rotation-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-compaction-rotation-transport.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-context-files-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-failure-transport.e2e.test.ts (25 tests | 25 skipped)
+ ↓ tests/e2e/runtime/agy-interrupt-resend-transport.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-linked-skills-transport.e2e.test.ts (10 tests | 10 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-app-chat.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-codex-skill.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-multi-artifact-preview.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/agy-native-image-step-output.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/agy-native-tool-arguments-transport.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/agy-native-tool-result-content-live.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/agy-native-tool-result-content-scripted-agy.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/agy-runtime-stop-recovery-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/agy-switch-back-built-server.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/agy-switch-back-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/agy-team-inter-agent-roundtrip.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/agy-token-usage-transport.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/all-runtime-send-message-matrix.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/autobyteus-anthropic-prompt-caching-live.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/runtime/autobyteus-background-task-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/autobyteus-background-task-transport.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/runtime/autobyteus-claude-5-5-live.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/autobyteus-compaction-token-reading-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/autobyteus-native-output-limit-live.e2e.test.ts (11 tests | 11 skipped)
+ ↓ tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts (15 tests | 15 skipped)
+ ↓ tests/e2e/runtime/autobyteus-team-runtime-graphql.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/available-agent-runtimes-live-agents.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/runtime/background-task-status-count.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/claude-agent-auth-marker-reply.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/claude-agent-background-task.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/runtime/claude-agent-compaction-rotation.e2e.test.ts (7 tests | 7 skipped)
+ ↓ tests/e2e/runtime/claude-agent-effort-only-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/claude-agent-streaming-session-lifecycle.e2e.test.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/claude-monitor-tool.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/claude-prompt-cache-ttl-live.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/claude-self-started-turn-lifecycle.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/claude-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/claude-team-member-background-task.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-agent-tools-empty-list.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-app-server-lost-process-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/codex-compaction-token-reading.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-interrupted-compaction.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/codex-native-multi-agent-disabled.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-runtime-exit-resend.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-standalone-send-message-global-routing.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/codex-team-inter-agent-roundtrip.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/context-file-startup-recovery.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/deepseek-harness-collaboration-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/deepseek-harness-live.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/deepseek-harness-scripted-provider.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/deepseek-harness-standalone-host.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/grok-build-compaction-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/grok-build-live-runtime.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/live-skill-definition-changes.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/live-tool-list-updates.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts (12 tests | 12 skipped)
+ ↓ tests/e2e/runtime/lost-session-renewal-built-server.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/mcp-http-auth-agent-tool-call.e2e.test.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/runtime/mcp-run-session-cleanup.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/mcp-runtime-tool-matrix.e2e.test.ts (6 tests | 6 skipped)
+ ↓ tests/e2e/runtime/mixed-task-delegation.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/mixed-team-runtime-graphql.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/org-container-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/runtime-switch-live.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/runtime-switch-members-extended-built-server.e2e.test.ts (5 tests | 5 skipped)
+ ↓ tests/e2e/runtime/runtime-switch-members-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/search-memory-default-tool-live.e2e.test.ts (3 tests | 3 skipped)
+ ↓ tests/e2e/runtime/skill-update-notice-live.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/stopped-run-edit-root-built-server.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/team-busy-member-mid-turn-delivery.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/team-run-follows-definition-live.e2e.test.ts (2 tests | 2 skipped)
+ ↓ tests/e2e/runtime/token-meter-tps-live.e2e.test.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/runtime/token-meter-tps-transport.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/token-usage-runtime-graphql.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/work-journal-agy-read-file-spill-scripted-agy.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/work-journal-agy-schema-reads-scripted-agy.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts (4 tests | 4 skipped)
+ ↓ tests/e2e/runtime/work-journal-neutral-vocabulary-scripted-agy.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts (1 test | 1 skipped)
+ ↓ tests/e2e/runtime/workspace-skill-links-live.e2e.test.ts (0 test)
+ ↓ tests/e2e/tools/read-file-large-built-server.e2e.test.ts (1 test | 1 skipped)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts > who wrote each message, on built nodes (autobyteus-677) > MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading
+Error: ENOENT: no such file or directory, stat '/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-HASTe8/beta/memory/team_run_history_index.json.85868.1796193249092.6389649692914.tmp'
+ ❯ walk tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:77:76
+ ❯ filesUnder tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:79:3
+ ❯ traceFilesHolding tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:82:66
+ ❯ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:313:25
+ ❯ until tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:65:45
+ ❯ delegate tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:313:13
+ ❯ tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts:318:25
+ Test Files  1 failed | 132 passed | 183 skipped (316)
+      Tests  1 failed | 597 passed | 863 skipped (1461)
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  autobyteus-server-ts@0.1.1 test: `vitest --run tests/e2e --maxWorkers=2`

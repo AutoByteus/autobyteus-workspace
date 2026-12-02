@@ -1,0 +1,46 @@
+# F-API-6: a Team member's open commits before its own stream's first snapshot, and a refused open shows no error or Retry (DEC-016)
+
+Probe: autobyteus-web/tests/e2e/task-agent-sibling-sidebar-probe.mjs (reworked for C-6 and DEC-016), emulated /ws/agent (tests/e2e/fixtures/agent-stream-emulation.mjs).
+Code: dc76ec37c6 (IR-007 includes no change to the web's member open). Run under env -i; Nuxt dev; headless Chrome.
+
+## Case 1: the Worker member's first open is refused (ERROR AGENT_NOT_FOUND, close 4004, as the node does)
+Before it: delegated task B shown in the Team's view (delegated = sibling-task-b).
+Expected (DEC-016): the open fails as today: an error with Retry on the row, and the earlier selection (task B) kept.
+Observed (state 10 s after the refusal):
+{
+  "focus": "sibling-worker",
+  "delegated": null,
+  "attempts": {
+    "sibling-task-a": null,
+    "sibling-task-b": null,
+    "sibling-worker": null,
+    "sibling-nested-task": null
+  },
+  "shown": "sibling-worker"
+}
+Streams opened:
+  /ws/agent/sibling-reviewer?root_kind=agent_team&root_run_id=sibling-root: ['CONNECTED', 'AGENT_STREAM_SNAPSHOT', 'closed-by-page']
+  /ws/agent/sibling-task-a: ['CONNECTED', 'AGENT_STREAM_SNAPSHOT']
+  /ws/agent/sibling-task-b: ['CONNECTED', 'AGENT_STREAM_SNAPSHOT']
+  /ws/agent/sibling-worker?root_kind=agent_team&root_run_id=sibling-root: ['AGENT_NOT_FOUND', 'closed-by-page']
+=> the focus moved to the refused member, the earlier shown run is gone, no error attempt, no Retry.
+
+## Case 2: the Worker member's open with its snapshot held 1.5 s after CONNECTED (diagnostic run without the refusal)
+Expected (DEC-016): until the first snapshot the open is loading (aria-busy) and the earlier selection is kept.
+Observed after CONNECTED, before the snapshot was sent:
+{
+  "focus": "sibling-worker",
+  "delegated": null,
+  "busy": null,
+  "snapshotSent": false,
+  "shown": "sibling-worker"
+}
+=> committed at once (focus = sibling-worker, no aria-busy).
+
+## Cause (read)
+services/runOpen/teamMemberInspectionCoordinator.ts: inspectMountedTeamMember focuses the member and calls showTeamMember, then commits;
+services/agentStreaming/memberAgentStreams.ts: showMemberStream opens the stream and returns; no first-snapshot or refusal outcome reaches the selection.
+At the base (fd23fe4326) the same function awaited ensureAuthoritativeTeamMemberProjection before focusing ("A member is loaded before it is focused"); its failure rejected the selection (error with Retry, earlier focus kept). DEC-016 keeps that, with the first snapshot as the success point.
+
+## What passes
+SIBLING-004 (a lost connection after a successful open is the stream's reconnection: no error, focus and conversation kept): Pass.

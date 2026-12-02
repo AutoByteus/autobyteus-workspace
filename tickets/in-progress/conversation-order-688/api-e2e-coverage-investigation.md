@@ -104,3 +104,26 @@
 | The live-provider suites (18 using the vault, the live AGY suites) | Real providers; an evidence decision is asked (scripted runtimes cover the server's read path) |
 | `message-sender-upgrade` (UP-001/002) | Needs a released build's `dist`; its gate is fixed so it no longer runs without one |
 | Four mocked web probes and the large-hub probe | Their emulated backends need the new protocol; reworked next round (Q-1 open for the sidebar's failure path) |
+
+---
+
+# Part B — API/E2E round 2 (API-REV-003)
+
+## Trigger And Basis
+
+- CRR-004 Pass for IR-007 (`dcd3419f89`): F-API-2 (a runtime switch marker is a row of no turn), F-API-3 (a Team member's stream follows the member through its Team root), F-API-4 (outcome frames carry arguments, result and provider state), DEC-018 (a member's failed-start card on its own stream, live and unnumbered, not stored).
+- DEC-016 (Q-1): a member open's success point is its own stream's first snapshot; failing before it is today's selection failure (error with Retry, earlier focus kept); after it, a lost connection is the stream's reconnection.
+- DEC-017: one live suite per runtime family (Codex, Claude, live Antigravity with the delegated background-task gate), with the test vault, after the fixes.
+
+## Coverage Changes (Durable)
+
+| Path | Change |
+| --- | --- |
+| `delegated-team-lazy-member-activation` DTL-003 | the card on the member's own stream; none on the Team stream; a stream opened afterwards shows none (not stored) |
+| `tests/helpers/history-entries.ts`, web `tests/e2e/history-entries.mjs` | every outcome frame's `result` read (F-API-4's frames) |
+| `tests/e2e/fixtures/agent-stream-emulation.mjs` (new) | `/ws/agent/<run>` in the node's shapes for probes without a node: CONNECTED, snapshot of history frames, AGENT_NOT_FOUND + 4004, drop, passthrough |
+| `task-agent-sibling-sidebar-probe` + fixture | member streams with their root; delegated tasks as own runs shown in the delegator's view (461); DEC-016 (refused open: error with Retry, earlier selection kept; loading until the first snapshot); SIBLING-004 (reconnection after a successful open); the 461 tree's levels |
+| `agent-org-draft-retention-probe` | member streams answered as the node does; dead projection answer removed |
+| `event-monitor-file-preview-probe` | the copy member's conversation from its own stream (others pass through to the node) |
+| `interrupt-result-presentation-probe` | member streams their own kind (no standalone status on them); no command on a member stream |
+| `delegated-copies-large-hub-probe` | loaded = shown from its own stream with its snapshot; member opens counted as stream opens; history reads; L-011's failure is the stream's refusal |
