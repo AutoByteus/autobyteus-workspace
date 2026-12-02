@@ -1,0 +1,46 @@
+# Check: IMP-27
+# Command: env -u NODE_ENV node scripts/application-sdk/verify-packed-packages.mjs --keep /tmp/ab45-tarballs6; echo "verify-packed exit=$?"; ls -l /tmp/ab45-tarballs6; echo "--- devkit tarball: starter files"; tar -tzf /tmp/ab45-tarballs6/autobyteus-application-devkit-0.1.0.tgz | grep "templates/basic/[^/]*$"; echo "--- corepack"; corepack --version; echo "--- pnpm run by the script"; pnpm --version
+# Commit: 469f029b11 (code commit 469f029b11bca25616ce4a094391d65816beacf0)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T19:48:47Z
+# ----
+[verify-packed] packing the four packages at 0.1.0
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.0: installing the starter
+[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+[verify-packed] pnpm 12.25.1: installing the starter
+[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+verify-packed exit=0
+total 152
+-rw-r--r-- 1 root root 11186 Dec  2 19:48 autobyteus-application-backend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 63721 Dec  2 19:48 autobyteus-application-devkit-0.1.0.tgz
+-rw-r--r-- 1 root root 36480 Dec  2 19:48 autobyteus-application-frontend-sdk-0.1.0.tgz
+-rw-r--r-- 1 root root 38395 Dec  2 19:48 autobyteus-application-sdk-contracts-0.1.0.tgz
+--- devkit tarball: starter files
+package/templates/basic/gitignore
+package/templates/basic/application.json
+package/templates/basic/package.json
+package/templates/basic/README.md
+package/templates/basic/autobyteus-app.config.mjs
+package/templates/basic/pnpm-workspace.yaml
+--- corepack
+0.36.0
+--- pnpm run by the script
+10.28.2
+# exit=0
