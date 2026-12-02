@@ -11,9 +11,10 @@
 - Finalization target: `origin/personal` (no release, per the Task)
 - Bootstrap result: worktree created from the fetched base; ticket folder `tickets/in-progress/codex-relay-https-19/`
 - Bootstrap blocker: none
-- Current solution revision ID: SR-001
+- Current solution revision ID: SR-003
 - Authorities read (2026-12-02): `references/requirements-engineering.md`, `references/finding-the-cause.md`, `references/ticket-scope.md`; the archived 581 ticket (`tickets/done/sandbox-provider-relay-581/`: requirements DEC-101..119, investigation notes, follow-ups, evidence IMP-11, IMP-12, the removal commit `b2e7e0d3bd`); `autobyteus-server-ts/docs/modules/credential_proxy.md` (The Proxy, Provider Relays)
-- Investigation status: requirements investigation complete; one decision needs the user (DEC-001)
+- Design reading gate read (2026-12-02): `references/architecture-design.md`, `references/design-principles.md`, repository `DESIGN.md`
+- Investigation status: complete (requirements approved SR-002; architecture investigation below, design SR-003)
 
 ## Initial Request And Clarifications
 
@@ -124,15 +125,17 @@ All in [evidence/P19-probe-summary.md](evidence/P19-probe-summary.md) (method, c
 | Artifact Path | Owner | Purpose | Scope | Related IDs | Status | Approval |
 | --- | --- | --- | --- | --- | --- | --- |
 | `evidence/P19-probe-summary.md`, `evidence/P19-*-relay.jsonl` | Solution Designer | Feasibility evidence | REQ-001..003, DEC-001 | | Evidence | Not behavior-defining |
-| `probes/https-chatgpt-relay-probe.mjs`, `probes/run-codex-through-probe.sh`, `probes/in-container-*.sh`, `probes/ca.cnf`, `probes/leaf.cnf` | Solution Designer | Reproduction | DEC-001 | | Evidence; disposable | Not behavior-defining |
+| `probes/https-chatgpt-relay-probe.mjs` (options `--plain`, `--require-pass`, `--refuse-responses`), `probes/run-codex-through-probe.sh`, `probes/run-codex-last-refresh.sh`, `probes/in-container-*.sh`, `probes/ca.cnf`, `probes/leaf.cnf` | Solution Designer | Reproduction | DEC-001, design D-1..D-5 | | Evidence; disposable | Not behavior-defining |
+| `evidence/P19-lr-*` | Solution Designer | Architecture findings A-4..A-7 | REQ-003, REQ-005 | | Evidence | Not behavior-defining |
+| `follow-ups.md` | any role | Follow-ups | — | | Living | — |
 
 ## Assumptions, Unknowns, And Risks
 
 | ID | Type | Description | Why It Matters | Resolution / Owner | Status |
 | --- | --- | --- | --- | --- | --- |
-| U-1 | Unknown | Remote compaction on a custom provider (default off; `capabilities` override exists) | Long Codex runs compact differently than on the built-in provider | Design: measure the override; else accept local compaction | Open (design) |
-| U-2 | Unknown | Codex's `ps/mcp` calls arrive without a credential header, so the relayed node's relay refuses them (`RUN_PASS_INVALID`) | Codex's ChatGPT "apps" connectors would be unavailable on a relayed node | Design: confirm Codex runs are unaffected; disable the feature if it is noisy | Open (design) |
-| U-3 | Unknown | Live proof without touching the user's running desktop app and docker-8001 (no release in this ticket) | The Task's "proven live" | Verification intent in the requirements (test-owned pair from the branch, the desktop's Codex login read-only) | Asked with DEC-001 |
+| U-1 | Unknown | Remote compaction on a custom provider (default off; `capabilities` override exists) | Long Codex runs compact differently than on the built-in provider | Design D-5: `capabilities.remote_compaction="v2"` (same Responses path); live proof AC-002 | Decided; to be shown live |
+| U-2 | Unknown | Codex's `ps/mcp` calls arrive without a credential header, so the relayed node's relay refuses them (`RUN_PASS_INVALID`) | Codex's ChatGPT "apps" connectors would be unavailable on a relayed node | Measured harmless (P19-L reqpass); design turns apps and plugins off so no `ps/*` call is made (P19-L noapps) | Resolved |
+| U-3 | Unknown | Live proof without touching the user's running desktop app and docker-8001 (no release in this ticket) | The Task's "proven live" | DEC-006 (a), user | Resolved |
 | R-1 | Risk | Codex behavior can change between versions | Both options rely on Codex's handling of ChatGPT logins | Pin by a live smoke run in validation; the API-key path stays | Accepted as inherent |
 | R-2 | Risk | The relay node's Codex login expires if the relay node's own Codex is not used for about 10 days (AutoByteus never renews it) | Relayed Codex then refused | Clear refusal telling the owner to use or sign in to Codex on the relay node (same rule as Grok) | Requirement REQ-003 |
 
@@ -141,6 +144,22 @@ All in [evidence/P19-probe-summary.md](evidence/P19-probe-summary.md) (method, c
 - The goal (Codex on the relay node's ChatGPT login) is achievable, measured on both Codex versions in play.
 - The user's means (HTTPS) is not required by the evidence: the HTTPS rule only binds the built-in OpenAI provider, and a custom provider on the ChatGPT login works over the existing HTTP relay with no account ID and no WebSocket delay. This contradicts the request's premise, so it goes to the user (DEC-001) before approval.
 
+## Architecture Investigation Findings (2026-12-02, after approval)
+
+| ID | Method | Observation | Established | Design use |
+| --- | --- | --- | --- | --- |
+| A-1 | Read `run-pass-registry.ts:58-66` | One node pass per process, extended per relay/kind | Read | The placeholder login carries the same pass for every app-server; rewritten each launch |
+| A-2 | Read `credential-proxy-forwarder.ts:151` | Route credential headers are `set` over the caller's | Read | The relay node's `chatgpt-account-id` replaces the placeholder's; no drop list (581 CR-003 removed it) |
+| A-3 | Read Codex `login/src/auth/manager.rs:3705-3723` | Proactive renewal by the access token's JWT `exp`, else `last_refresh` older than 8 days | Read | Placeholder `last_refresh` |
+| A-4 | `probes/run-codex-last-refresh.sh stale <now-10d>` and `future 2099-01-01T00:00:00Z` (Codex 0.173, plain HTTP, custom provider) | Stale: about 18 failing renewal attempts at `auth.openai.com` in one turn, answer still returned; future: no renewal attempt | Measured ([evidence/P19-lr-stale-codex-lines.log](evidence/P19-lr-stale-codex-lines.log), `P19-lr-*-relay.jsonl`) | `last_refresh` 2099 |
+| A-5 | Probe `--refuse-responses` (403, Anthropic envelope, `RELAY_LOGIN_TOKENS_OFF`) | Codex: "Turn error: unexpected status 403 Forbidden: <message>" after 5 retries; no renewal | Measured (`P19-lr-refused-*`) | Existing refusal shape suffices |
+| A-6 | Probe `--require-pass` (401 for calls without Authorization) | `POST ps/mcp` 401 ×2, run answers, no renewal | Measured (`P19-lr-reqpass-relay.jsonl`) | Harmless |
+| A-7 | Same with `-c features.apps=false -c features.plugins=false` | No `ps/*` calls; answers | Measured (`P19-lr-noapps-relay.jsonl`) | Path rules limited to `codex/*`, `wham/*` |
+| A-8 | Read Codex `model-provider-info/src/capabilities.rs`, `core/src/tasks/compact.rs:64` | Custom providers compact locally unless `remote_compaction = "v2"`, which uses the Responses endpoint | Read | Set v2; AC-002 live |
+| A-9 | Read Codex `app-server-protocol/src/protocol/v2/account.rs:99-115` | In-memory ChatGPT tokens login is "UNSTABLE, FOR OPENAI INTERNAL USE ONLY" | Read | Rejected |
+| A-10 | Read Codex `model-provider/src/provider.rs:713`, `models_identity.rs:56` | Plan type is used for account display and the model cache key | Read | Placeholder plan value is harmless |
+| A-11 | Grep for `.codex`/`CODEX_HOME` in server source | Only skill folder discovery reads the server's own `CODEX_HOME`; the Codex child's home is set by the launch | Read | A separate relay Codex home does not affect AutoByteus' skill discovery |
+
 ## Notes For Architecture Design
 
-To fill after approval.
+See [design-spec.md](design-spec.md) (SR-003).

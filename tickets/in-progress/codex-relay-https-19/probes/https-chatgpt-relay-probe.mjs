@@ -6,6 +6,8 @@
 //
 // usage: node https-chatgpt-relay-probe.mjs <port> <certDir> <logFile> [--ws=refuse404|close] [--base=/relay/openai] [--plain]
 //   --plain: plain HTTP (control for the HTTPS requirement)
+//   --require-pass: refuse a call without Authorization with 401 RUN_PASS_INVALID, as the AutoByteus local route
+//   --refuse-responses: answer the model call with an AutoByteus relay refusal (403, Anthropic envelope)
 //   certDir holds leaf.pem and leaf-key.pem; the client trusts ca.pem (CODEX_CA_CERTIFICATE).
 import https from "node:https";
 import http from "node:http";
@@ -38,6 +40,21 @@ const handler = (req, res) => {
     return;
   }
   const upstreamPath = req.url.slice(base.length);
+  if (process.argv.includes("--require-pass") && !req.headers.authorization) {
+    // As the AutoByteus local route: a call without the pass in a credential header is refused (RUN_PASS_INVALID).
+    log({ method: req.method, path: upstreamPath, status: 401, note: "no pass" });
+    res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ type: "error",
+      error: { type: "authentication_error", code: "RUN_PASS_INVALID", message: "The run pass is not valid." } }));
+    return;
+  }
+  if (process.argv.includes("--refuse-responses") && upstreamPath.startsWith("/backend-api/codex/responses")) {
+    // A relay refusal as AutoByteus sends it (Anthropic Messages envelope), to see what Codex shows.
+    log({ method: req.method, path: upstreamPath, status: 403, note: "refused by probe" });
+    res.writeHead(403, { "content-type": "application/json", "x-autobyteus-relay-reply": "refused" }).end(JSON.stringify({
+      type: "error", error: { type: "permission_error", code: "RELAY_LOGIN_TOKENS_OFF",
+        message: "The relay node's login-token setting is off, so it does not attach login tokens." } }));
+    return;
+  }
   const callerHadAuth = Boolean(req.headers.authorization);
   const login = readLogin();
   const headers = {};

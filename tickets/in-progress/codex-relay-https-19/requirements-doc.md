@@ -2,15 +2,15 @@
 
 ## Document Status
 
-- Status: `Ready for Approval` (waits for the user's answer to DEC-001 and DEC-006)
-- Current solution revision ID: SR-001
+- Status: `Approved`
+- Current solution revision ID: SR-002
 - Package identifier: `codex-relay-https-19`
 - Request / ticket: autobyteus-19 "Share a Codex ChatGPT login through the provider relay by serving the relay over HTTPS"
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the user
 - Requirements owner: Solution Designer
 - Date: 2026-12-02
-- Approved by and reference: not yet
-- Exact approved requirements baseline / solution revision: not yet
+- Approved by and reference: User, 2026-12-02, in the Solution Designer conversation: "I trust your reasonable suggestions" (answer to the DEC-001/DEC-006 question, after "Anyway is this possible or not possible" and the clarification that the product change still has to be built)
+- Exact approved requirements baseline / solution revision: this document at SR-002 (DEC-001 = B, DEC-006 = a)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -57,7 +57,7 @@
 
 ### Non-Goals
 
-- A general HTTPS or TLS facility for the relay (only what DEC-001 decides for Codex).
+- Any HTTPS or TLS for the relay (DEC-001 = B); FU-581-07's HTTPS route is superseded for Codex.
 - Codex's ChatGPT "apps"/connectors on a relayed node (U-2).
 
 ### Preserved Behavior Boundary
@@ -83,7 +83,7 @@ None.
 | REQ-002 | The relayed node holds no Codex credential and needs no account-specific setting: listing the runtime (and the relay node's C2 switch) is all the owner configures. Whatever Codex needs locally is a placeholder or the node pass. | BEH-002 | Must | 581's core rule; parity with Claude | P19-04, P19-05 (placeholder account ID works) | Task constraint; DEC-003 |
 | REQ-003 | The relay node's Codex login source is its own Codex login (`$CODEX_HOME/auth.json`, else `~/.codex/auth.json`), read for each relayed call and never written or renewed by AutoByteus. Refusals, each with a text naming the owner's action: C2 off (`RELAY_LOGIN_TOKENS_OFF`), no Codex login (sign in to Codex on the relay node), expired login (use or sign in to Codex on the relay node). | BEH-003 | Must | Same rule as Grok (581 DEC-102): renewing from two places would sign one out | 581 reader (`b2e7e0d3bd`); P19 read the file per call | DEC-002 |
 | REQ-004 | A sandbox started by a relay node is offered `codex_app_server` as a login-token runtime when C2 is on and the relay node has a Codex login. | BEH-004 | Should | Parity with Claude and Grok in 581 | 581 offer code | DEC-002 |
-| REQ-005 | Transport for Codex's relayed calls: **per DEC-001** (option B recommended: the existing loopback HTTP relay, Codex configured as a custom provider on the ChatGPT login, WebSocket transport off; option A as asked: a loopback HTTPS route for Codex only, with a certificate that only the Codex process trusts and that cannot vouch for anything but this relay). | BEH-002 | Must | Codex's HTTPS rule binds only its built-in provider | P19 | DEC-001 (Needs user) |
+| REQ-005 | Transport for Codex's relayed calls (DEC-001 = B): the existing loopback HTTP relay of the relayed node; Codex runs as a custom model provider on the ChatGPT login with its WebSocket transport off. No certificate, certificate authority or TLS listener is added. | BEH-002 | Must | Codex's HTTPS rule binds only its built-in provider | P19-05, P19-07 | DEC-001 (user) |
 | REQ-006 | Unchanged: Codex on the API key through the relay, Claude and Grok login tokens, every API-key relay, unrelayed nodes (Codex with the node's own login or key), the relay activity log's fields. | BEH-005 | Must | Task constraint | N/A | Task |
 | REQ-007 | A relayed Codex run on the login token works like a Codex run on the relay node for normal agent work: several turns, tool calls (shell commands), and long conversations (compaction). | BEH-002 | Must | "Codex works" means agent work, not one reply | P19 one-turn only; multi-turn and compaction to be shown (U-1) | — |
 | REQ-008 | The credential proxy documentation and the settings' descriptions say Codex can run on a relay node's login token, how, and its limits. | BEH-001 | Must | Docs currently say "not supported" (DEC-115) | N/A | Project docs rule |
@@ -92,7 +92,7 @@ None.
 
 | AC ID | Requirement IDs | Behavior / Scenario IDs | Preconditions / Trigger | Observable Expected Outcome | Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001, REQ-002, REQ-005 | BEH-002, SCN-001 | Relay node with C2 on and the owner's Codex ChatGPT login; a paired relayed Docker node built from this branch with `codex_app_server` in its login-token runtimes and no OpenAI relay key | A Codex agent run answers; the relay node's activity log has `openai` `loginToken` lines with status 200, including `POST /backend-api/codex/responses`; the container has no Codex credential (no real token in any `auth.json`, no `OPENAI_API_KEY`/`CODEX_API_KEY`) | — | Live, per DEC-006 |
+| AC-001 | REQ-001, REQ-002, REQ-005 | BEH-002, SCN-001 | (DEC-006 a: a test-owned pair from this branch on this computer) Relay node with C2 on and the owner's Codex ChatGPT login; a paired relayed Docker node built from this branch with `codex_app_server` in its login-token runtimes and no OpenAI relay key | A Codex agent run answers; the relay node's activity log has `openai` `loginToken` lines with status 200, including `POST /backend-api/codex/responses`; the container has no Codex credential (no real token in any `auth.json`, no `OPENAI_API_KEY`/`CODEX_API_KEY`) | — | Live, per DEC-006 |
 | AC-002 | REQ-007 | SCN-002 | As AC-001 | One run with at least two turns and a shell tool call completes; a forced compaction (or a long enough conversation) completes | Documented limitation if compaction runs locally instead of remotely (U-1) | Live |
 | AC-003 | REQ-003 | SCN-003 | Relay node: C2 off; or no Codex login; or an expired login | The Codex run fails with the matching refusal text visible to the owner; nothing reaches chatgpt.com | — | Integration test (two nodes, real gate and handler) |
 | AC-004 | REQ-003 | SCN-001 | After relayed Codex runs | The relay node's Codex login file is unchanged (content and modification time) by AutoByteus | — | Unit (reader never writes) + live check |
@@ -100,7 +100,7 @@ None.
 | AC-006 | REQ-006 | SCN-005 | Unrelayed node | Codex launches exactly as today (no relay variables, its own login) | — | Unit |
 | AC-007 | REQ-004 | SCN-004 | Relay node with C2 on and a Codex login | The sandbox start variables list `codex_app_server`; without the login or with C2 off they do not | — | Unit |
 | AC-008 | REQ-001 | BEH-001 | `codex_app_server` in the setting; an unknown name in the setting | Accepted; unknown name still stops startup with `PROVIDER_RELAY_SETTINGS_INVALID` | — | Unit |
-| AC-009 | REQ-005 | SCN-001 | Option A only | The certificate authority's private key is not kept after use; the certificate is valid only for the loopback relay address; only the Codex process trusts it | — | Unit + review (only if DEC-001 = A) |
+| AC-009 | REQ-005 | SCN-001 | Relayed node with Codex on the login token | Codex's relay URLs are the existing loopback `http://127.0.0.1:<port>/relay/openai…`; no certificate or key is created; no WebSocket upgrade reaches the relay | — | Unit (launch shape) + live (relay log) |
 | AC-010 | REQ-008 | — | — | `credential_proxy.md`, settings descriptions and the glossary describe Codex's login-token mode | — | Review |
 
 ## Relevant Scenarios And Journeys
@@ -121,7 +121,7 @@ None.
 
 | Quality ID | Related | Area | Requirement | Conditions | Verification |
 | --- | --- | --- | --- | --- | --- |
-| QR-001 | REQ-002, REQ-005 | Security | No Codex credential on the relayed node; with option A, any key or CA created cannot vouch for anything but this relay and is trusted only by Codex | Relayed nodes | Review + AC-001, AC-009 |
+| QR-001 | REQ-002, REQ-005 | Security | No Codex credential on the relayed node; no key or certificate authority is created | Relayed nodes | Review + AC-001, AC-009 |
 | QR-002 | REQ-001 | Performance | A relayed Codex turn adds no fixed retry delay (no WebSocket retry before HTTP) | Login-token mode | Live timing (P19: 4–7 s for a one-line answer) |
 | QR-003 | REQ-003 | Privacy | No token, account ID or pass in any log or activity line | Both nodes | Review + tests |
 
@@ -153,12 +153,12 @@ None.
 
 | Decision ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Decision Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | HTTPS as asked, or the simpler measured path? | The user asked for HTTPS; the evidence shows Codex does not need it | **A (as asked):** a loopback HTTPS route for Codex only; a per-node private CA (name-constrained to 127.0.0.1, key discarded after signing) trusted only by Codex (`CODEX_CA_CERTIFICATE`); Codex's built-in provider; the relay node's account ID delivered to the relayed node automatically. Measured working (P19-01..04), but with the built-in provider every new Codex session spends about 6.5 s in refused WebSocket retries, unless Codex is also made a custom provider, which removes the need for HTTPS. **B:** the existing loopback HTTP relay; Codex as a custom provider (`requires_openai_auth=true`, `supports_websockets=false`) on the ChatGPT login. Measured working on 0.172 and 0.173 (P19-05, P19-07), no account ID, no WebSocket delay. Source: Codex enforces HTTPS and the account match only in its built-in provider's workspace routing. | B delivers the goal with no certificate, no private key, no account ID and no added listener: less code, nothing that could be misused for impersonation, and faster turns. Both depend equally on Codex internals (R-1). B's costs: Codex sees a custom provider, so remote compaction is off by default (override exists, U-1) and ChatGPT "apps" connectors are not relayed (U-2). **Recommend B**; keep HTTPS (A) for a later need such as Antigravity (FU-581-01). | User (conflicts with the explicit "use https") | Needs user |
+| DEC-001 | HTTPS as asked, or the simpler measured path? | The user asked for HTTPS; the evidence shows Codex does not need it | **A (as asked):** a loopback HTTPS route for Codex only; a per-node private CA (name-constrained to 127.0.0.1, key discarded after signing) trusted only by Codex (`CODEX_CA_CERTIFICATE`); Codex's built-in provider; the relay node's account ID delivered to the relayed node automatically. Measured working (P19-01..04), but with the built-in provider every new Codex session spends about 6.5 s in refused WebSocket retries, unless Codex is also made a custom provider, which removes the need for HTTPS. **B:** the existing loopback HTTP relay; Codex as a custom provider (`requires_openai_auth=true`, `supports_websockets=false`) on the ChatGPT login. Measured working on 0.172 and 0.173 (P19-05, P19-07), no account ID, no WebSocket delay. Source: Codex enforces HTTPS and the account match only in its built-in provider's workspace routing. | B delivers the goal with no certificate, no private key, no account ID and no added listener: less code, nothing that could be misused for impersonation, and faster turns. Both depend equally on Codex internals (R-1). B's costs: Codex sees a custom provider, so remote compaction is off by default (override exists, U-1) and ChatGPT "apps" connectors are not relayed (U-2). **Recommend B**; keep HTTPS (A) for a later need such as Antigravity (FU-581-01). **User chose B** ("I trust your reasonable suggestions", 2026-12-02). | User | Decided (user) |
 | DEC-002 | Where the relay node's Codex login comes from | REQ-003 | Its own Codex login file, as 581 built it; or a vault entry imported by command (Claude's way) | The file is what the desktop already has and keeps fresh; Grok works the same; reading per call follows sign-outs. Recommend the file, read per call, never renewed. | Solution Designer | Decided |
 | DEC-003 | Must the owner configure the relay node's ChatGPT account ID? | 581 needed it for the built-in provider | Measured (P19-04/05): with a custom provider any placeholder works | No account setting (B). Under A it would be fetched from the relay node automatically, never typed by the owner. | Solution Designer | Decided |
 | DEC-004 | Codex's WebSocket transport through the relay | The relay is request/response | Turned off for relayed Codex (B); under A it cannot be turned off for the built-in provider | Off. | Solution Designer | Decided |
 | DEC-005 | Tailscale `*.ts.net` certificates (the Task's idea) | Only relevant to A | Requires Tailscale in every relayed node (sandboxes have none); the certificate is publicly trusted for the machine's tailnet name, so its key on a relayed node would let any holder impersonate that name to every client; it binds the relay to the tailnet address, not loopback | Rejected; a private CA trusted only by Codex is narrower. | Solution Designer | Decided |
-| DEC-006 | How to prove AC-001 live without a release | The relay node is the user's running desktop app; docker-8001 runs the published image | (a) A test-owned pair from this branch on this computer: a relay node server reading the desktop's Codex login (read only, never renewed) and a test Docker node from a locally built image; the desktop app and docker-8001 untouched until the next release. (b) Replace the desktop app and docker-8001 with branch builds. | (a): it proves the same path with the real login and leaves the user's running setup alone; docker-8001 gets Codex after the next release by adding `codex_app_server` to its login-token runtimes. It uses the user's Codex login read only, so it needs the user's consent. | User (uses the user's login) | Needs user |
+| DEC-006 | How to prove AC-001 live without a release | The relay node is the user's running desktop app; docker-8001 runs the published image | (a) A test-owned pair from this branch on this computer: a relay node server reading the desktop's Codex login (read only, never renewed) and a test Docker node from a locally built image; the desktop app and docker-8001 untouched until the next release. (b) Replace the desktop app and docker-8001 with branch builds. | (a): it proves the same path with the real login and leaves the user's running setup alone; docker-8001 gets Codex after the next release by adding `codex_app_server` to its login-token runtimes. It uses the user's Codex login read only, so it needs the user's consent. **User chose (a)** (same answer). | User | Decided (user) |
 
 ## Traceability
 
@@ -177,7 +177,7 @@ None.
 
 - Scenarios to map: SCN-001..005.
 - Constraints: no credential on relayed nodes; other runtimes unchanged; relay node never renews the Codex login.
-- Deferred to design: the Codex launch shape (placeholder home location, thread history across modes), compaction capability (U-1), `ps/mcp` handling (U-2), the relay's ChatGPT path allow-list, refusal texts; under A also the listener, certificate creation and lifetime, account-ID delivery.
+- Deferred to design: the Codex launch shape (placeholder home location, thread history across modes), compaction capability (U-1), `ps/mcp` handling (U-2), the relay's ChatGPT path allow-list, refusal texts.
 - Technical facts to verify: compaction on a custom provider; Codex's behavior on a relay refusal (does it show the text, does it try to renew?).
 - Known risks: R-1, R-2.
 
@@ -194,11 +194,11 @@ None.
 - Applicable UI/UX approval: N/A
 - Material assumptions and decisions are visible, each with reasoning and recommendation: Yes
 - Content ready for approval: Yes
-- Remaining content blocker: DEC-001 and DEC-006 need the user
+- Remaining content blocker: none
 
 ### Approved Basis Ready For Design
 
-- Approval recorded: No
-- Exact requirements and supplement approval basis recorded: No
-- Approved requirements package ready for architecture design: No
-- Remaining blocker: the user's answers to DEC-001 and DEC-006
+- Approval recorded: Yes (user, 2026-12-02)
+- Exact requirements and supplement approval basis recorded: Yes (SR-002)
+- Approved requirements package ready for architecture design: Yes
+- Remaining blocker: none
