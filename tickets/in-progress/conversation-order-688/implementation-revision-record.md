@@ -16,9 +16,9 @@ The current code and [implementation-handoff.md](implementation-handoff.md) rema
 
 ### IR-005 — Part B, Step 4: the whole-turn window, one history read, earlier pages in the one conversation
 
-- Triggering role and round: Solution Designer, "go straight on to Steps 2, 3 and 4"; then its answers to my two stops: DEC-014 (option B: the projection and page queries go now; `agentRunHistoryPage` is the one read) and DEC-015 (a page is read before the view's first shown turn). Two commits: 4a (`5c67c7cab3`, server), 4b (web); not pushed (beta.7 hold).
+- Triggering role and round: Solution Designer, "go straight on to Steps 2, 3 and 4"; then its answers to my two stops: DEC-014 (option B: the projection and page queries go now; `agentRunHistoryPage` is the one read) and DEC-015 (a page is read before the view's first shown turn). Two commits: 4a (`5c67c7cab3`, server), 4b (`15378ad45d`, web); not pushed (beta.7 hold).
 - Triggering finding IDs: N/A.
-- Classification: `Part B step` (the last). Prior result: IR-004 (`809acffadb`). Current: the Step 4b commit. Note: the SD's DEC-014 commit `1fb1abd65d` carried my staged deletions, so it does not build alone; 4a completes it.
+- Classification: `Part B step` (the last). Prior result: IR-004 (`809acffadb`). Current: `15378ad45d` (4b). Note: the SD's DEC-014 commit `1fb1abd65d` carried my staged deletions, so it does not build alone; 4a completes it.
 - Behavior affected: C-4 (revised by DEC-014, DEC-015), C-5, DEC-006 (as amended), UC-1..UC-3 opened views, F-3 (A-1 H-handover E6, H-mixed E6 now ordinary), A-1 tightened to full equality.
 - Implementation delta and files: the handoff's Part B Step 4 section.
 - Local validation: IMP-18 (4a server), IMP-19 (4b web, harness), IMP-20 (the rendered phone and desktop check).

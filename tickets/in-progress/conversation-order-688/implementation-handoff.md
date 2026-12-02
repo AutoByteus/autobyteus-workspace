@@ -7,7 +7,7 @@
 
 ## Part B, Step 4 (IR-005): the whole-turn window and earlier history; Part B complete
 
-Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 and DEC-015, C-5, DEC-006 as amended). Two commits on `codex/conversation-order-688`: 4a (`5c67c7cab3`, server) and 4b (web). Nothing pushed or merged (beta.7 hold). This is the Part B handoff: steps 1-4 are below.
+Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 and DEC-015, C-5, DEC-006 as amended). Two commits on `codex/conversation-order-688`: 4a (`5c67c7cab3`, server) and 4b (`15378ad45d`, web). Nothing pushed or merged (beta.7 hold). This is the Part B handoff: steps 1-4 are below.
 
 ### Upstream decisions taken during step 4
 
@@ -47,8 +47,8 @@ Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 a
 | Check ID | Command Or Steps | Commit | Result | Evidence |
 | --- | --- | --- | --- | --- |
 | IMP-18 | 4a: server unit (run-history, agent-memory, remote-collaboration, api, services/agent-streaming, agent-execution, agent-team-execution, agent-org-execution, agent-collaboration); server integration (run-history, agent-memory, skill-update-notices, api, agent-team-execution, agent, application agent communication, remote-collaboration); server typecheck | `5c67c7cab3` | unit 4179 pass; integration 284 pass (38 skipped: live gates); typecheck PASS, baseline 949 → 932 | IMP-18-step4a-server.log |
-| IMP-19 | 4b: `codegen:local`; web typecheck; wide web specs (services, stores, composables, components, demo, graphql, utils, types) and the rerun of every area changed after it; demo specs; `pnpm test:conversation-order --maxWorkers=2` | 4b tree | typecheck PASS (0 production errors, tests at baseline 85 in 35); 760/761 files, then the one rewritten file and every area changed since: 70 files 615 pass; harness 44/44, A-1 full equality, F-3 ordinary | IMP-19-step4b-web.log |
-| IMP-20 | Rendered: `mobile-shell-probe.mjs --cases=MSP-688-1,MSP-688-2` (phone bundle, nuxt dev desktop, scripted runtime) | 4b tree | Pass: phone and desktop scroll up into earlier turns in order, the reading position holds, the arrow returns the window | IMP-20-rendered-check.log, IMP-20-rendered-check/ |
+| IMP-19 | 4b: `codegen:local`; web typecheck; wide web specs (services, stores, composables, components, demo, graphql, utils, types) and the rerun of every area changed after it; demo specs; `pnpm test:conversation-order --maxWorkers=2` | 4b tree (committed as `15378ad45d`) | typecheck PASS (0 production errors, tests at baseline 85 in 35); 760/761 files, then the one rewritten file and every area changed since: 70 files 615 pass; harness 44/44, A-1 full equality, F-3 ordinary | IMP-19-step4b-web.log |
+| IMP-20 | Rendered: `mobile-shell-probe.mjs --cases=MSP-688-1,MSP-688-2` (phone bundle, nuxt dev desktop, scripted runtime) | 4b tree (committed as `15378ad45d`) | Pass: phone and desktop scroll up into earlier turns in order, the reading position holds, the arrow returns the window | IMP-20-rendered-check.log, IMP-20-rendered-check/ |
 
 - Not run: the whole server e2e set and the web probes listed below (API/E2E's, DEC-014); the live provider-backed journeys; a peer node's member (no earlier pages by design).
 
@@ -61,7 +61,7 @@ Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 a
 ### Routing classification (Part B)
 
 - Task size `Large`, architectural risk `High` (design-spec.md Part B), confirmed by step 4: a GraphQL contract change (three projection queries and three page queries removed, `agentRunHistoryPage` added), the snapshot's cursor, the web's window and paging, and the peer `agentProjection` route removed.
-- Route: `get_handoff_rules` for Large / High (code review), for all of Part B (steps 1-4, commits `f35b649a9a`..4b).
+- Route: `get_handoff_rules` for Large / High (code review), for all of Part B (steps 1-4, commits `f35b649a9a`..`15378ad45d`).
 - Design impact open: none. DEC-014 and DEC-015 were raised and decided during step 4.
 
 ### For API/E2E within this ticket (DEC-014)
