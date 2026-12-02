@@ -10,6 +10,7 @@
 | CRR-004 | [code-review-report.md](code-review-report.md) (§ Round 4) | Recheck of IR-007 (`dcd3419f89`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-2…F-API-5 resolved |
 | CRR-005 | [code-review-report.md](code-review-report.md) (§ Round 5) | Failure-origin review of API-REV-003 (interim) from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-6, F-API-7 |
 | CRR-006 | [code-review-report.md](code-review-report.md) (§ Round 6) | Recheck of IR-008 (`c9572600a4`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-6, F-API-7 resolved |
+| CRR-007 | [code-review-report.md](code-review-report.md) (§ Round 7) | Failure-origin review of API-REV-004 from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-8, F-API-9 |
 
 ## Revision Entries
 
@@ -212,3 +213,30 @@ None (new findings)
 - Remaining risks or uncertainty:
   - The Org agent selection has no busy state (the implementer's stated limitation).
   - After a failed open on a rebuilt view, a stale stream keeps folding into the old context until the next open.
+
+### CRR-007 — Failure-origin review of API/E2E Part B round 3 (API-REV-004)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 7)
+- Review entry point and round: API/E2E Failure-Origin Review, round 7
+- Review scope: the code paths of F-API-8 and F-API-9 at `c9572600a4`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (round 3, on `codex/conversation-order-688-api-e2e`), `evidence/API-B3/F-API-8…`, `F-API-9…`
+- Relevant solution revision IDs: SR-019, SR-020
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: API-REV-004
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-006)
+- Current authoritative result: Fail
+- What changed in the review result and why:
+  - **F-API-8:** on each Org rebuild, `adoptLocalContexts` replaces the shown agent's state with the Org candidate's empty one, and the same-context branch skips a new snapshot. The adoption was a base rule that C-6 made untrue.
+  - **F-API-9:** the session-end close leaves Team member streams open. A same-member show reconnects a stream that a credential refusal had stopped.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None (new findings)
+
+- New or remaining finding IDs: F-API-8, F-API-9
+- Material score or classification changes: Runtime Correctness is below 9.2 until they are fixed.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the exact caller that reopens F-API-9 every second is inferred, not traced; the implementer's spec pins it.
