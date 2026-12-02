@@ -22,7 +22,7 @@ Branch `feature/codex-relay-https-19`. Implementation commit `ccc09d2282` (on SR
 - Current implementation revision ID: `IR-001`
 - Related solution revision IDs: SR-002, SR-003, SR-004
 - Related architecture-review revision IDs: ARCH-REV-001
-- Related code-review / API/E2E / delivery revision IDs: N/A
+- Related code-review / API/E2E / delivery revision IDs: CRR-001 `Pass` on IR-001 (`ccc09d2282`), no findings ([code-review-report.md](code-review-report.md)); routed by the reviewer to `/api_e2e_engineer`. API/E2E, delivery: N/A
 - Triggering finding IDs: N/A (non-blocking N-1..N-5 handled below)
 
 Codex is a login-token runtime again. On a relayed node listing `codex_app_server` in C1, the Codex app-server launches as the custom provider `autobyteus_relay` on the ChatGPT login (`requires_openai_auth=true`, `supports_websockets=false`, `wire_api="responses"`, `capabilities={remote_compaction="v2"}`), `base_url=<relay>/backend-api/codex`, `chatgpt_base_url=<relay>/backend-api/`, `features.apps=false`, `features.plugins=false`, against the existing plain-HTTP loopback relay, with `CODEX_HOME=<app-data-dir>/codex-relay-home` holding a placeholder `auth.json`. The relay node attaches its own Codex login (access token as Bearer, account as `chatgpt-account-id`) on the `openai` login-token route to `https://chatgpt.com`, or refuses. The sandbox offer lists Codex when available. No TLS, certificate, listener, route or persisted state was added.
