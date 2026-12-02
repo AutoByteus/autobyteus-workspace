@@ -192,7 +192,6 @@ const {
   llmProviderConfigStoreMock,
   hydrateLiveRunContextMock,
   hydrateLiveTeamRunContextMock,
-  hydrateTeamMemberActivitiesFromProjectionMock,
 } = vi.hoisted(() => {
   const selection = {
     beginSelectionIntent: () => ({ isCurrent: () => true }),
@@ -252,7 +251,6 @@ const {
     },
     agentContextsStoreMock: {
       runs,
-      hydrateFromProjection: vi.fn(),
       upsertProjectionContext: vi.fn((options: any) => {
         const existing = runs.get(options.runId);
         if (existing) {
@@ -344,7 +342,6 @@ const {
     },
     hydrateLiveRunContextMock: vi.fn().mockResolvedValue(undefined),
     hydrateLiveTeamRunContextMock: vi.fn().mockResolvedValue(undefined),
-    hydrateTeamMemberActivitiesFromProjectionMock: vi.fn(),
   };
 });
 
@@ -437,7 +434,6 @@ vi.mock('~/services/runHydration/teamRunContextHydrationService', async () => {
   return {
     ...actual,
     hydrateLiveTeamRunContext: hydrateLiveTeamRunContextMock,
-    hydrateTeamMemberActivitiesFromProjection: hydrateTeamMemberActivitiesFromProjectionMock,
   };
 });
 
@@ -492,7 +488,6 @@ describe('runHistoryStore', () => {
     hydrateLiveRunContextMock.mockReset();
     hydrateLiveRunContextMock.mockResolvedValue(undefined);
     hydrateLiveTeamRunContextMock.mockReset();
-    hydrateTeamMemberActivitiesFromProjectionMock.mockReset();
     hydrateLiveTeamRunContextMock.mockImplementation(async ({ teamRunId }: { teamRunId: string }) => {
       const member = testAgentNode('/super_agent', {
         displayName: 'Super Agent',

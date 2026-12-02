@@ -45,8 +45,8 @@ export const commitRecentEventMonitorEffect = (
     return { retentionChanged: false, presentationChanged: false };
   }
 
-  // At its latest edge with no earlier page, the view keeps its window by whole turns (autobyteus-688 C-5); its cursor
-  // still reads before its first shown turn (DEC-015).
+  // With no earlier page loaded, the view keeps its window by whole turns (autobyteus-688 C-5), wherever it is scrolled
+  // within it, as the live trim always did; its cursor still reads before its first shown turn (DEC-015).
   const retentionChanged = effect === 'STRUCTURAL' && !context.state.earlierPagesLoaded
     && trimToHistoryWindow(context.conversation);
   const previous = baselineByContext.get(context);

@@ -153,21 +153,37 @@ describe('earlier pages (C-4, DEC-006, DEC-015)', () => {
     expect(context.state.historyCursor).toBe('cursor-3');
   });
 
-  it('an expired cursor stops the reads until the next snapshot gives a new one', async () => {
+  // C-4: the run's stored history changed since the view read it (a runtime switch, a compaction).
+  it('an expired cursor makes the view take a new snapshot: its window and a fresh cursor', async () => {
     const fetchPage = vi.fn<FetchEarlierHistoryPage>(async () => {
       throw new Error('HISTORY_PAGE_EXPIRED: the run\'s stored history changed since this view was read.');
     });
-    const { context, earlier } = setup(fetchPage);
+    const context = reactive(foldHistory(RUN, [])) as AgentContext;
+    snapshot(context, turns(16, 40), 'cursor-1');
+    const renewSnapshot = vi.fn(() => true);
+    const earlier = useEarlierHistory({ context: () => context, subject: () => SUBJECT, fetchPage, renewSnapshot });
     await earlier.loadEarlier();
-    expect(earlier.state.value).toBe('expired');
+    expect(renewSnapshot).toHaveBeenCalledWith(context);
+    expect(earlier.state.value).toBe('renewing');
     expect(context.state.historyCursor).toBeNull();
     expect(earlier.canLoadEarlier.value).toBe(false);
 
-    // The next snapshot's cursor may be the same text: the view reads again either way.
-    snapshot(context, turns(16, 40), 'cursor-1');
+    // The stream's new snapshot (after a switch the trace is a new generation: a new cursor).
+    snapshot(context, turns(18, 42), 'cursor-after-switch');
     await nextTick();
     expect(earlier.state.value).toBe('idle');
     expect(earlier.canLoadEarlier.value).toBe(true);
+  });
+
+  it('a view with no stream to renew stays as it is, without earlier reads (reopening reads again)', async () => {
+    const context = reactive(foldHistory(RUN, [])) as AgentContext;
+    snapshot(context, turns(16, 40), 'cursor-1');
+    const earlier = useEarlierHistory({ context: () => context, subject: () => SUBJECT, renewSnapshot: () => false,
+      fetchPage: async () => { throw new Error('HISTORY_PAGE_EXPIRED'); } });
+    await earlier.loadEarlier();
+    expect(earlier.state.value).toBe('idle');
+    expect(earlier.canLoadEarlier.value).toBe(false);
+    expect(shownTurns(context.state.conversation)[0]).toBe('t16');
   });
 
   it('another failure keeps the view and offers a retry', async () => {

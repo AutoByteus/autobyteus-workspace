@@ -472,7 +472,7 @@ describe('AgentConversationFeed', () => {
     feed.dispatchEvent(new Event('scroll'));
     await nextTick();
 
-    for (const state of ['idle', 'error', 'loading', 'expired'] as const) {
+    for (const state of ['idle', 'error', 'loading', 'renewing'] as const) {
       await wrapper.setProps({ historyState: state });
       const exit = wrapper.get('[data-testid="event-monitor-jump-to-latest"]');
       expect(exit.element.tagName).toBe('BUTTON');
@@ -491,7 +491,7 @@ describe('AgentConversationFeed', () => {
     wrapper.unmount();
   });
 
-  it('keeps one exact centered neutral arrow signature across ordinary, earlier-page and expired states', async () => {
+  it('keeps one exact centered neutral arrow signature across ordinary, earlier-page and renewing states', async () => {
     const wrapper = mount(AgentConversationFeed, {
       props: {
         conversation: emptyConversation('run-arrow-signature'),
@@ -539,7 +539,7 @@ describe('AgentConversationFeed', () => {
     await wrapper.setProps({ earlierPagesLoaded: true });
     expect(returnArrowSignature(wrapper.element)).toEqual(ordinarySignature);
 
-    await wrapper.setProps({ historyState: 'expired' });
+    await wrapper.setProps({ historyState: 'renewing' });
     expect(wrapper.find('[data-testid="event-monitor-expired-return"]').exists()).toBe(false);
     expect(returnArrowSignature(wrapper.element)).toEqual(ordinarySignature);
     expect(wrapper.html()).not.toContain('amber');
@@ -594,6 +594,25 @@ describe('AgentConversationFeed', () => {
     expect(retry.classes()).toEqual(expect.arrayContaining(['h-11', 'w-11', 'focus-visible:ring-2']));
     await retry.trigger('click');
     expect(wrapper.emitted('load-earlier')).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  // autobyteus-688 C-4: an expired cursor makes the view take a new snapshot; the feed says it is reading, as for a page.
+  it('shows the delayed loading dots while the view renews its snapshot, and no earlier request starts meanwhile', async () => {
+    vi.useFakeTimers();
+    mockAnimationFramesWithTimers();
+    const wrapper = mount(AgentConversationFeed, {
+      props: { conversation: conversationOfUsers('run-renewing', ['m-1']), historyState: 'renewing', canLoadEarlier: false },
+      global: { stubs: { Icon: iconStub }, mocks: { $t: (key: string) => key } },
+    });
+    const feed = wrapper.get('[data-testid="agent-conversation-feed"]');
+    expect(feed.attributes('aria-busy')).toBe('true');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(wrapper.find('[data-testid="event-monitor-loading-dots"]').exists()).toBe(true);
+
+    await wrapper.setProps({ historyState: 'idle', canLoadEarlier: true });
+    expect(feed.attributes('aria-busy')).toBeUndefined();
+    expect(wrapper.find('[data-testid="event-monitor-loading-dots"]').exists()).toBe(false);
     wrapper.unmount();
   });
 

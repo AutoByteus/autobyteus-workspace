@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { LiveStreamReconnectScheduler } from '~/services/liveStreamLifecycle/liveStreamReconnectScheduler';
 import { AgentStreamingService, type AgentStreamingServiceOptions } from './AgentStreamingService';
@@ -13,6 +14,9 @@ import type { AgentContext } from '~/types/agent/AgentContext';
  * Every socket open is the success point, whoever started it. `agentRunStore.connectToAgentStream` is
  * the only connect entry; its `requestConnect()` never connects a stream in a loss streak outside an attempt.
  */
+/** Every open agent run stream, so a view can ask the stream that folds into it for a new snapshot (C-4). */
+const openStreams = new Set<AgentRunStreamReconnection>();
+
 export class AgentRunStreamReconnection {
   private readonly reconnect: LiveStreamReconnectScheduler;
   private readonly stopListening: () => void;
@@ -28,6 +32,7 @@ export class AgentRunStreamReconnection {
       attempt: () => { this.attempt(); },
       resynchronize: () => this.resynchronize(),
     });
+    openStreams.add(this);
     this.stopListening = service.onConnectionChange((event) => {
       if (event.kind === 'opened') this.reconnect.connected();
       else if (event.kind === 'bound') return;
@@ -58,7 +63,23 @@ export class AgentRunStreamReconnection {
     }
   }
 
+  /** The stream folds into `context`: a standalone run's view, or the shown member's. */
+  foldsInto(context: AgentContext): boolean {
+    // The store hands out its reactive view of a context: compare the contexts themselves.
+    const own = this.contextOf();
+    return !this.disposed && own !== null && toRaw(own) === toRaw(context);
+  }
+
+  /**
+   * A new snapshot for the view (autobyteus-688 C-4: its earlier-history cursor expired). A connected stream drops and
+   * opens again; one that is reconnecting gets its snapshot from that reconnection.
+   */
+  renewSnapshot(): void {
+    if (this.reconnect.state === 'connected') this.resynchronize();
+  }
+
   dispose(): void {
+    openStreams.delete(this);
     this.disposed = true;
     this.stopListening();
     this.reconnect.dispose();
@@ -82,6 +103,17 @@ export class AgentRunStreamReconnection {
     this.reconnect.attemptNow();
   }
 }
+
+/**
+ * The view's stream takes a new snapshot (autobyteus-688 C-4): the run's stored history changed since the view read it
+ * (a runtime switch, a compaction), so the view takes its window and a fresh cursor. Answers whether a stream folds into
+ * the view.
+ */
+export const renewViewSnapshot = (context: AgentContext): boolean => {
+  const streams = [...openStreams].filter((stream) => stream.foldsInto(context));
+  for (const stream of streams) stream.renewSnapshot();
+  return streams.length > 0;
+};
 
 export type AgentRunStream = Readonly<{
   service: AgentStreamingService;

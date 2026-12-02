@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia';
 import { useAgentContextsStore } from '~/stores/agentContextsStore';
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { AgentContext } from '~/types/agent/AgentContext';
-import { createAgentRunStream, type AgentRunStream } from '../agentRunStreamReconnection';
+import { renewViewSnapshot, createAgentRunStream, type AgentRunStream } from '../agentRunStreamReconnection';
 import { ConnectionState } from '../transport';
 import { FakeSocketClient } from './fakeSocketClient';
 import { storedTurnFrames } from './storedTurnFrames';
@@ -156,6 +156,24 @@ describe('AgentRunStreamReconnection', () => {
     expect(shown()).toContain('after the restore');
     expect(shown()).toContain('resumed');
     expect(ws.connects).toBe(1);
+  });
+
+  // autobyteus-688 C-4: the view's earlier-history cursor expired (a runtime switch, a compaction): it takes a new snapshot.
+  it('a view whose cursor expired renews its snapshot: its stream drops and opens again, and the snapshot replaces the view', async () => {
+    openAsOwner();
+    snapshot('before the switch', 4);
+    await flush();
+    expect(renewViewSnapshot(context)).toBe(true);
+    // Dropped and opened again at once.
+    expect(ws.connects).toBe(2);
+    ws.open();
+    snapshot('after the switch', 6);
+    await flush();
+    expect(shown()).toContain('after the switch');
+    expect(shown()).not.toContain('before the switch');
+    expect(storedHistoryReads()).toBe(0);
+    // A view no stream folds into has none to renew.
+    expect(renewViewSnapshot({} as never)).toBe(false);
   });
 
   it('a stopped run\'s snapshot is its whole stored conversation, and no frame follows it', async () => {

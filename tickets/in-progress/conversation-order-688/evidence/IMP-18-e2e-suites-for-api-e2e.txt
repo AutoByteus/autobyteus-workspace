@@ -91,3 +91,6 @@
 ./runtime/skill-update-notice-live.e2e.test.ts
 ./runtime/team-run-follows-definition-live.e2e.test.ts
 ./runtime/tool-list-reopen-failure.e2e.test.ts
+
+# Added by CR-688-03 (code review CRR-001): not a removed-query user, but it asserts a stream contract this ticket changes.
+./runtime/agy-delegated-background-task.e2e.test.ts  # live AGY gate. It waits for TASK_EXECUTION_STARTED on /ws/agent-team (gone since autobyteus-461) and reads the delegated copy's frames there, which C-6 removes: find the copy from the Team's tree (RUN_TREE_CHANGED) and read its frames from its own /ws/agent stream.

@@ -1,7 +1,7 @@
 <template>
   <div class="relative h-full min-h-0">
     <div :id="conversationScrollContainerId" ref="conversationScrollContainer" class="conv-feed h-full min-h-0 overflow-y-auto overscroll-contain"
-      data-testid="agent-conversation-feed" :aria-busy="historyState === 'loading' ? 'true' : undefined"
+      data-testid="agent-conversation-feed" :aria-busy="readingHistory ? 'true' : undefined"
       @scroll="handleConversationScroll" @wheel="handleWheelInput" @keydown="handleKeyInput"
       @touchstart="handleTouchStart" @touchmove="handleTouchMove"
       @touchend="handleTouchEnd" @touchcancel="handleTouchCancel"
@@ -142,6 +142,8 @@ const intentSession = ref<IntentSession | null>(null);
 const scrollWorkEpoch = ref(0);
 const showLoadingDots = ref(false);
 const loadingDotDelays = ['0ms', '120ms', '240ms'];
+// An earlier page is being read, or the view is taking a new snapshot after its cursor expired (C-4): the same dots.
+const readingHistory = computed(() => props.historyState === 'loading' || props.historyState === 'renewing');
 const feedItems = computed(() => buildRecentEventMonitorPresentation(props.conversation, props.compactionActivities));
 // For unseen new rows, and to leave the earlier pages read while away from the latest (DEC-006).
 const showJumpToLatest = computed(() => hasUnseenActivity.value || (props.earlierPagesLoaded && !shouldStickToBottom.value));
@@ -231,7 +233,7 @@ const settleScrollWork = async (epoch: number): Promise<void> => {
     previous = current;
   }
   if (gateMode.value !== 'blocked' || scrollWorkEpoch.value !== epoch
-    || props.historyState === 'loading' || pendingAnchor.value
+    || readingHistory.value || pendingAnchor.value
     || activeTouch || activeScrollbarPointerId !== null) return;
   const quietRemaining = POST_WORK_INPUT_QUIET_MS - (now() - lastDirectInputAt);
   if (quietRemaining > 0) {
@@ -324,7 +326,7 @@ const maybeRequestEarlier = (el: HTMLElement): void => {
   if (scrollTop >= session.lastQualifiedScrollTop) return;
   const crossedTop = session.lastQualifiedScrollTop > TOP_TRIGGER_PX && scrollTop <= TOP_TRIGGER_PX;
   session.lastQualifiedScrollTop = scrollTop;
-  if (session.sawAway && crossedTop && props.canLoadEarlier && props.historyState !== 'loading') {
+  if (session.sawAway && crossedTop && props.canLoadEarlier && !readingHistory.value) {
     dispatchEarlierPage();
   }
 };
@@ -474,15 +476,15 @@ watch(() => props.presentationRevision, revision => {
   if (shouldStickToBottom.value) void nextTick(scrollToBottom);
   else hasUnseenActivity.value = true;
 });
-watch(() => props.historyState, state => {
+watch(readingHistory, reading => {
   clearTimer(loadingDelayTimer);
   loadingDelayTimer = null;
   showLoadingDots.value = false;
-  if (state === 'loading') {
+  if (reading) {
     loadingDelayTimer = setTimeout(() => {
-      if (props.historyState === 'loading') showLoadingDots.value = true;
+      if (readingHistory.value) showLoadingDots.value = true;
     }, LOADING_PRESENTATION_DELAY_MS);
   }
-  if (state !== 'loading' && pendingAnchor.value) void restoreAnchor();
+  if (!reading && pendingAnchor.value) void restoreAnchor();
 }, { immediate: true });
 </script>

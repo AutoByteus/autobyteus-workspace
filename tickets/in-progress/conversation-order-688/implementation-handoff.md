@@ -1,5 +1,23 @@
 # Implementation Handoff — autobyteus-688
 
+## Local Fixes for CRR-001 (IR-006)
+
+Code review CRR-001 (`code-review-report.md`, commit `73bfe1524c`) found four Local Fixes. All four are done:
+
+- **CR-688-01:** an expired cursor now makes the view take a new snapshot (C-4) instead of stopping without a word.
+  - `renewViewSnapshot(context)` (`services/agentStreaming/agentRunStreamReconnection.ts`) resynchronizes the stream that folds into the view: a standalone run's, or the shown member's. It is the same drop-and-reopen as the page-hidden resync; a stream that is reconnecting already gets a snapshot.
+  - `useEarlierHistory` drops the dead cursor and sets `renewing`; the feed shows the loading dots (`aria-busy`). The new snapshot replaces the view with its window and a fresh cursor, and the state returns to `idle`.
+  - A view with no open stream stays as it is, with no earlier reads; reopening it reads again.
+  - Specs: `earlierHistory.spec.ts`, `agentRunStreamReconnection.spec.ts`, `AgentConversationFeed.spec.ts`. Doc: `agent_execution_architecture.md`.
+- **CR-688-02:** the dead mocks are removed from `runHistoryStore.spec.ts`. No case asserted them, so every case still tests what it says (64 pass). FU-004 is dropped.
+- **CR-688-03:** `runtime/agy-delegated-background-task.e2e.test.ts` is added to `evidence/IMP-18-e2e-suites-for-api-e2e.txt`, with its reason: a live AGY gate that must read the copy's frames from its own stream. FU-003 is dropped.
+- **CR-688-04:** the trim comment in `recentEventMonitorMutationCoordinator.ts` now states the rule the code applies: the view trims while no earlier page is loaded, wherever it is scrolled.
+- Checks: IMP-21 ([evidence/IMP-21-crr-001-local-fixes.log](evidence/IMP-21-crr-001-local-fixes.log)).
+  - web typecheck PASS, test files at their baseline
+  - the touched web areas: 243 files, 2343 tests pass
+  - the conversation-order harness: 44/44
+- Classification: still `Large` / `High`, so the route is code review.
+
 - **Part B, Step 3** (IR-004): members on their own streams; root views without their conversations; C-8.
 - **Part B, Step 2** (IR-003): the agent stream snapshot as frames; the pure fold and `applyLiveAgentFrame`; every run opens from its own stream.
 - **Part B, Step 1** (IR-002): history frames, the input row step, the recorder from the row, the order gate.
@@ -26,7 +44,7 @@ Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 a
   - Tests: `tests/helpers/history-entries.ts` turns frames into the entries the suites assert (`historyEntriesOfFrames`, `storedWindowEntries`, `historyView`); `history-window.test.ts` (5 cases, including no gap after a live trim); the unit and integration tests and the five shared e2e helpers moved to the history read.
 - **4b, web (C-4, C-5, DEC-006, DEC-015).**
   - `services/agentStreaming/historyWindow.ts` (new): `trimToHistoryWindow` (the newest whole turns holding at least 100 rows; each row counted by its own turn, a segment by the turn its frames named, so a block that holds several turns is trimmed by its rows), `firstShownTurnId`, `putEarlierPageFirst` (drops a row the view already shows, by its identity).
-  - `services/agentStreaming/earlierHistory.ts` (new): `fetchEarlierHistoryPage` (the query with the subject's root), `applyEarlierHistoryPage` (folds the page into a fresh view by the same handlers and puts its rows and Activity first), `returnToLatestHistory`, and `useEarlierHistory` (`idle | loading | error | expired`, `canLoadEarlier`, `loadEarlier`, `retry`, `backToLatest`). An expired cursor is dropped: reads stop until the next snapshot gives a cursor again.
+  - `services/agentStreaming/earlierHistory.ts` (new): `fetchEarlierHistoryPage` (the query with the subject's root), `applyEarlierHistoryPage` (folds the page into a fresh view by the same handlers and puts its rows and Activity first), `returnToLatestHistory`, and `useEarlierHistory` (`idle | loading | error | renewing`, `canLoadEarlier`, `loadEarlier`, `retry`, `backToLatest`). On `HISTORY_PAGE_EXPIRED` (a runtime switch or a compaction changed the stored trace) the view drops the dead cursor and takes a new snapshot (C-4): `renewViewSnapshot` (`agentRunStreamReconnection.ts`) resynchronizes the stream that folds into the view, the feed shows the loading dots, and the snapshot gives the window and a fresh cursor (CR-688-01).
   - `AgentRunState`: `historyCursor`, `historyBeginningShown` and `earlierPagesLoaded` replace `hasEarlierActiveTraceEvents`. The cursor has no position (DEC-015), so the view keeps it across pages; a page with `earlier: null` sets `historyBeginningShown`, which the arrow clears with the pages. The snapshot application trims to the window, sets the cursor and clears `earlierPagesLoaded` (an in-band snapshot gives the window only). The structural commit trims only while no earlier page is loaded; `agentActivityStore` likewise (`putEarlierActivitiesFirst`, `returnActivitiesToWindow`).
   - `AgentEventMonitor` takes `historyContext` (the four surfaces pass their context) and uses `useEarlierHistory`; `AgentConversationFeed` drops the browse view: `historyState`, `canLoadEarlier`, `earlierPagesLoaded`, the events `load-earlier` and `back-to-latest`. The arrow shows for unseen rows and, with pages loaded, while away from the latest edge. Rows are keyed by their identity (a person's message by its id, a segment by its stream or tool identity), so a row keeps its component when rows are put before it or trimmed, and the scroll anchor holds the row being read. `useOwnSendFollow` follows a new last row of your own (a page put first is not one).
   - `UserMessage.turnId` (from `USER_MESSAGE`'s `turn_id`).
@@ -39,7 +57,6 @@ Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 a
 ### Decided inside the design (no SD stop)
 
 - The web counts a row by its own turn (a segment's frame turn, else its block's), not by its block: a block can hold several turns when no turn end came between them, and the node counts rows by turn.
-- On `HISTORY_PAGE_EXPIRED` the view drops its cursor (no more reads) until its next snapshot. The design says the view takes a new snapshot; the web does not force a reconnect for it: the next in-band snapshot (reconnect, restart, run start) or reopening gives the cursor again. A view whose run is running keeps getting its live rows meanwhile.
 - With earlier pages loaded, scrolling back to the bottom keeps them; only the arrow, a reopen or an in-band snapshot drops them (DEC-006 as written). The memory cap on very long scrolls stays phase 2.
 
 ### Checks Run (Step 4)
@@ -55,7 +72,7 @@ Step 4 of four (design-spec.md, the step table's row 4; C-4 revised by DEC-014 a
 ### Frontend Rendered-Result Check (Step 4)
 
 - Surfaces: the phone bundle (a Team member's view) and the desktop window (`nuxt dev`, a standalone run), each through the probe's own nodes with synthesized data.
-- States exercised: the window at open (the run longer than it), loading an earlier page by the wheel at the top, the reading position after the page, the arrow while away with pages loaded, the return to the window. Not exercised in a browser: the retry control after a failed page and the expired state (specs cover them: `earlierHistory.spec.ts`, `AgentConversationFeed.spec.ts`).
+- States exercised: the window at open (the run longer than it), loading an earlier page by the wheel at the top, the reading position after the page, the arrow while away with pages loaded, the return to the window. Not exercised in a browser: the retry control after a failed page and the renewal after an expired cursor (specs cover them: `earlierHistory.spec.ts`, `agentRunStreamReconnection.spec.ts`, `AgentConversationFeed.spec.ts`).
 - Observed: the earlier rows go above the row being read, which stays in place; the arrow is the existing centered overlay; back at the window the newest rows show with the summary last. No layout change beyond the removed browse view.
 
 ### Routing classification (Part B)
@@ -106,7 +123,7 @@ Step 3 of four (design-spec.md, the step table's row 3; C-6, C-8). Three commits
 | IMP-16 | both contract packages; server unit (agent-collaboration, agent-team-execution, agent-org-execution, services/agent-streaming, remote-collaboration, run-history); server integration (agent-team-execution, agent, application agent communication, run file changes, remote-collaboration); server typecheck | contracts 40 + 11 pass; unit 1727 pass; integration 185 pass (38 skipped: live gates); typecheck PASS, baseline 967 → 949 | IMP-16-step3c-server.log |
 | IMP-17 | web: agentStreaming, teamExecution, agentOrgExecution, runStatus, eventMonitor, runSubmission, runHydration, runOpen, stores, runList, workspace history, collaboration utils, demo; composables, conversation, workspace, mobile components, utils; web typecheck | 2116 + 2313 pass; typecheck PASS at baseline | IMP-17-step3c-web.log |
 
-- Not run: the server e2e suites (built server; API/E2E's) and the live AGY e2e (FU-003: already broken before this ticket); the rendered desktop and phone check, planned after step 4 when the earlier-history page lands.
+- Not run: the server e2e suites (built server; API/E2E's) and the live AGY e2e (`agy-delegated-background-task`, now on the API/E2E list: CR-688-03); the rendered desktop and phone check, planned after step 4 when the earlier-history page lands.
 
 ## Part B, Step 2 (IR-003)
 

@@ -9,6 +9,7 @@ import { agentRunIdOf, type AgentRunReadSubject } from '~/types/agent/agentRunRe
 import { parseServerMessage } from './protocol/messageParser';
 import { foldAgentFrames } from './agentStreamMessageProjector';
 import { firstShownTurnId, putEarlierPageFirst, trimToHistoryWindow } from './historyWindow';
+import { renewViewSnapshot } from './agentRunStreamReconnection';
 
 /** The whole turns before a view's first shown turn, as the node answers them (C-4): their frames, and what lies before. */
 export type EarlierHistoryPage = Readonly<{ frames: readonly unknown[]; earlier: string | null }>;
@@ -62,22 +63,26 @@ export const returnToLatestHistory = (context: AgentContext): void => {
   context.state.markEventMonitorPresentationChanged();
 };
 
-export type EarlierHistoryState = 'idle' | 'loading' | 'error' | 'expired';
+/** `renewing`: the cursor expired and the view's stream is taking a new snapshot (C-4). */
+export type EarlierHistoryState = 'idle' | 'loading' | 'error' | 'renewing';
 
 /**
  * A view's earlier history (autobyteus-688 C-4, DEC-006): scrolling up reads the whole turns before its first shown turn
  * and puts them into the one conversation. A run on a peer node keeps its trace there: it has no earlier pages here.
- * A cursor the node calls expired (the run's history was rewritten or compacted since) is dropped: the reads stop until
- * the view's next snapshot gives it a cursor again.
+ * A cursor the node calls expired (the run's history changed since: a runtime switch, a compaction) is dropped and the
+ * view takes a new snapshot (C-4): its window and a fresh cursor. A view with no stream (a stopped run's is closed) is
+ * not renewed here: reopening it reads again.
  */
 export const useEarlierHistory = (input: {
   context: MaybeRefOrGetter<AgentContext | null>;
   subject: MaybeRefOrGetter<AgentRunReadSubject>;
   fetchPage?: FetchEarlierHistoryPage;
+  renewSnapshot?: (context: AgentContext) => boolean;
 }) => {
   const state = ref<EarlierHistoryState>('idle');
   const errorMessage = ref('');
   const fetchPage = input.fetchPage ?? fetchEarlierHistoryPage;
+  const renewSnapshot = input.renewSnapshot ?? renewViewSnapshot;
   let request = 0;
   const canLoadEarlier = computed(() => {
     const context = toValue(input.context);
@@ -100,10 +105,13 @@ export const useEarlierHistory = (input: {
       state.value = 'idle';
     } catch (error) {
       if (mine !== request) return;
-      const expired = isExpired(error);
-      if (expired && context.state.historyCursor === before) context.state.historyCursor = null;
-      state.value = expired ? 'expired' : 'error';
       errorMessage.value = error instanceof Error ? error.message : String(error);
+      if (!isExpired(error)) {
+        state.value = 'error';
+        return;
+      }
+      if (context.state.historyCursor === before) context.state.historyCursor = null;
+      state.value = renewSnapshot(context) ? 'renewing' : 'idle';
     }
   };
 
@@ -111,13 +119,13 @@ export const useEarlierHistory = (input: {
     request += 1;
     const context = toValue(input.context);
     if (context) returnToLatestHistory(context);
-    if (state.value !== 'expired') state.value = 'idle';
+    if (state.value !== 'renewing') state.value = 'idle';
   };
 
   // Another view (another run, or the same run's new context): its own history.
   watch(() => toValue(input.context), () => { request += 1; state.value = 'idle'; errorMessage.value = ''; });
-  // A snapshot gives the view a cursor again (an in-band one after its history was rewritten or compacted too).
-  watch(() => toValue(input.context)?.state.historyCursor, (cursor) => { if (cursor && state.value === 'expired') state.value = 'idle'; });
+  // The new snapshot replaced the view (its window, its cursor): the renewal is done.
+  watch(() => toValue(input.context)?.state.conversation, () => { if (state.value === 'renewing') state.value = 'idle'; });
 
   return { state, errorMessage, canLoadEarlier, loadEarlier, retry: loadEarlier, backToLatest };
 };

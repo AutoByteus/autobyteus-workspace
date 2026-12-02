@@ -1106,9 +1106,12 @@ earlier pages here.
 While earlier pages are loaded the view does not trim (rows or Activity). It keeps
 them until it returns to its latest edge with the arrow, is reopened, or gets an
 in-band snapshot (reconnect, restart, the run starting), which gives it its window
-only. An expired cursor (`HISTORY_PAGE_EXPIRED`) is dropped: the reads stop until
-the next snapshot gives the view a cursor again. Another failure shows the retry
-control.
+only. When the node answers that the cursor expired (`HISTORY_PAGE_EXPIRED`: the
+run's stored history changed since the view read it, as a runtime switch or a
+compaction does), the view takes a new snapshot: the stream that folds into it
+drops and opens again (`renewViewSnapshot`), the loading dots show meanwhile, and
+the snapshot gives the view its window and a fresh cursor, so scrolling up reads on.
+Another failure shows the retry control.
 
 Paging is feed-native rather than a visible load control: one fresh bounded
 direct-input session that crosses the top threshold may request one page. Wheel,
