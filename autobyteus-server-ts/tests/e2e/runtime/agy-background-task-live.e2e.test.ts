@@ -13,13 +13,15 @@ import { startStudioE2eRuntimeServer } from "../helpers/studio-runtime-test-serv
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 
 import { historyViewOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
+import { agentStreamFramesOf } from "../helpers/agent-stream-frames.js";
 // Real AGY background-task liveness through the real server (opt-in; about 10+ minutes; uses the local `agy` login).
-// Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-background-task-live.e2e.test.ts
+// Run: RUN_AGY_BACKGROUND_E2E=1 [AGY_E2E_MODEL=<an `agy models` id>] [AGY_BACKGROUND_EVIDENCE_DIR=<dir>] vitest run tests/e2e/runtime/agy-background-task-live.e2e.test.ts
 const live = process.env["RUN_AGY_BACKGROUND_E2E"] === "1" &&
   spawnSync("agy", ["--version"], { stdio: "ignore" })["status"] === 0;
 const suite = live ? describe : describe.skip;
 const evidenceDir = path.resolve(process.env["AGY_BACKGROUND_EVIDENCE_DIR"] ?? path.join(os.tmpdir(), "agy-background-e2e-evidence"));
-const MODEL = "gemini-3.8-flash-high";
+// The installed `agy` decides which models exist (1.5.22 retired gemini-3.8-*): AGY_E2E_MODEL names a current one.
+const MODEL = process.env["AGY_E2E_MODEL"]?.trim() || "gemini-3.8-flash-high";
 const BACKGROUND_RESULT = { provider_state: "RUNNING",
   output: "Started as a background task; still running when the turn ended." };
 type Wire = { at: number; type: string; payload: Record<string, unknown> };
@@ -132,9 +134,12 @@ suite("real AGY background tasks keep the AutoByteus turn alive", () => {
     socket.on("message", (raw: unknown) => {
       try {
         const parsed = JSON.parse(String(raw)) as { type?: unknown; payload?: unknown };
-        if (typeof parsed.type === "string") messages.push({ at: Date.now() - t0, type: parsed.type,
-          payload: parsed.payload && typeof parsed.payload === "object" && !Array.isArray(parsed.payload)
-            ? parsed.payload as Record<string, unknown> : {} });
+        // Baseline fix (autobyteus-461 SR-087, before 688): a SEGMENT_CONTENT_BATCH is its items, as the web applies it.
+        for (const frame of agentStreamFramesOf(parsed)) {
+          if (typeof frame.type === "string") messages.push({ at: Date.now() - t0, type: frame.type,
+            payload: frame.payload && typeof frame.payload === "object" && !Array.isArray(frame.payload)
+              ? frame.payload as Record<string, unknown> : {} });
+        }
       } catch { /* Ignore only malformed diagnostic transport rows. */ }
     });
     await new Promise<void>((resolve, reject) => { socket.once("open", resolve); socket.once("error", reject); });

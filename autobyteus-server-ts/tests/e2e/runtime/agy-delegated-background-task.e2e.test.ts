@@ -169,11 +169,15 @@ suite("Delegated AGY agent with a background daemon under idle shutdown (live E2
     await waitConnected(messages);
     let child: Awaited<ReturnType<typeof open>> | null = null;
     let statuses: Awaited<ReturnType<typeof open>> | null = null;
+    // The coordinator's own stream (C-6): its tool calls and errors, for a failure's message.
+    const coordinator = await open(`agent/${coordinatorRunId}?root_kind=agent_team&root_run_id=${encodeURIComponent(teamRunId)}`);
+    const coordinatorSteps = () => coordinator.frames.filter((m) => /^TOOL_|^ERROR$/.test(m.type))
+      .map((m) => `${m.type}:${String(m.payload.tool_name ?? m.payload.code ?? "")}:${JSON.stringify(m.payload.result ?? m.payload.error ?? m.payload.message ?? "").slice(0, 300)}`);
     const until = async <T>(probe: () => T | undefined, label: string, ms = 300_000): Promise<T> => {
       const deadline = Date.now() + ms;
       while (Date.now() < deadline) { const value = probe(); if (value !== undefined) return value; await wait(250); }
       const seen = [...messages, ...(child?.frames ?? []), ...(statuses?.frames ?? [])].slice(-30);
-      throw new Error(`Timed out waiting for ${label}; seen ${seen.map((m) => `${m.type}:${JSON.stringify(m.payload).slice(0, 160)}`).join(" | ")}`);
+      throw new Error(`Timed out waiting for ${label}; coordinator steps ${coordinatorSteps().join(" | ")}; seen ${seen.map((m) => `${m.type}:${JSON.stringify(m.payload).slice(0, 160)}`).join(" | ")}`);
     };
 
     const delegation = {
