@@ -76,3 +76,4 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 - 2026-12-01, PM: v1.5.15-beta.6 is being cut from origin/personal; nothing is merged into origin/personal until the PM says the release is out. This ticket is in audit/design; no merge planned. Rebase on the new origin/personal before implementation.
 - 2026-12-01, PM: beta.6 released (tag b0b34c8fe0; origin/personal 373d9e42cd); merge hold lifted. The branch is updated from origin/personal before implementation.
 - 2026-12-02, PM: quiet window 13:30–14:15 CET (from 13:25 until the PM says it is over): no build, tsc, test, probe or live run in this ticket; reading, editing and git allowed.
+- 2026-12-02, PM: quiet window over (13:57 CET). TESTING.md load rule: one heavy run at a time, no wait loops.
