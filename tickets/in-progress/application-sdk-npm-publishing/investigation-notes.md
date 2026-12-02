@@ -128,6 +128,15 @@ const server = await import(pathToFileURL(path.join(serverRoot, 'dist', 'index.j
 // op 'start'    → server.startStandaloneApplicationHost({ packageRoot, localApplicationId: appId, appDataDir: dataDir, host: '127.0.0.1', port, publicBaseUrl: null })
 ```
 
+- Probe (Measured, SR-006, code review CR-003) — **Terminal close probe.** A real pseudo-terminal: Python `pty.fork()` runs `bash --norc -i`, which runs `node parent.mjs` as a foreground job; `parent.mjs` spawns `child.mjs` with `stdio: ['ignore','inherit','inherit','ipc']` (the controller/runner shape); after 2 s the pty master is closed (the terminal window closes). `child.mjs` has one idempotent close for IPC `stop`, SIGINT, SIGTERM, disconnect and (variant) SIGHUP, and writes a log line every 100 ms for 2 s while closing, as the host's `close()` logs. Events go to a file, not the terminal. System Node v22.23.5, scratch `/tmp/abx-sighup/` (`child.mjs`, `parent.mjs`, `pty-run.py`, `run.sh`). Results:
+  - no SIGHUP handler (the IR-001 runner): parent and child die by the default action; no `closing` line (confirms CR-003);
+  - SIGHUP handler only: `closing SIGHUP`, then `uncaught EIO: i/o error, write` on the first log line → the runner ends mid-close. A SIGHUP handler alone does not fix terminal close;
+  - SIGHUP handler and `error` listeners on `process.stdout`/`process.stderr` (writes ignored) in the child: `closing SIGHUP`, 20 × `stdio error EIO`, `close() done`, `exit 0`; no process left;
+  - the same plus a parent SIGHUP handler (IPC `stop`, wait for exit, 15 s force-kill) without guarded output: the parent dies (`exit 1`) on its own first write; with guarded output: `child exit 0`, then `parent exit 0`, no process left.
+  - The parent received SIGHUP twice in one run (bash's forward and the hang-up): a `once` listener would leave the second to the default action.
+- Read (SR-006): the host logs through `FanoutWritable`, which writes to `process.stdout` (`autobyteus-server-ts/src/logging/runtime-logger-bootstrap.ts` l.33-49, l.150-151); `start-standalone-application-host.ts` l.128 installs it. So the runner's own stdout error handling covers the host's log writes, with no server change.
+- Read (SR-006): `waitForDevelopmentShutdown` (`development-process-lifetime.ts` l.31-51) listens with `process.once('SIGINT'|'SIGTERM')` and removes both on the first signal; shared by `start.ts` l.58, `standalone-development-session.ts` l.88 and `studio-development-session.ts` l.37. Node documentation (`process` signal events): on Windows, SIGHUP is emitted when the console window closes, and Windows ends the process about 10 seconds later.
+
 ## Stakeholder And User Evidence
 
 | Source / Actor | Need, Problem, Or Constraint | Evidence Strength | Requirement Implication | Open Question |

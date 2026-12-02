@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-006`
 - Package identifier: `application-sdk-npm-publishing`
 - Request / ticket: Project Task `autobyteus-45` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`)
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), at the request of the autobyteus-36 Solution Designer, at Ryan's direction
 - Requirements owner: Solution Designer
 - Date: 2026-12-02
 - Approved by and reference: REQ-001..REQ-012 and the SR-003 refinements: `Solution Designer within the direction (user informed)`, messages to Ryan 2026-12-02 (SR-001, SR-003). REQ-013 / DEC-007: `User` (Ryan, 2026-12-02: "Yeah your suggestion should be reasonable because it's not like sometimes refactor is needed or yeah we want to achieve the best architecture", after asking for the designer's suggestion)
-- Exact approved requirements baseline / solution revision: this document at SR-004 (SR-004: text corrections to DEC-005, DEC-008 and the verification intent of AC-005 and AC-009, Solution Designer within the direction, Ryan informed; no intended behavior changed)
+- Exact approved requirements baseline / solution revision: this document at SR-004 (SR-004: text corrections to DEC-005, DEC-008 and the verification intent of AC-005 and AC-009, Solution Designer within the direction, Ryan informed; no intended behavior changed; SR-006: AC-005's verification intent adds terminal close, which REQ-006 and QR-003 already name, Solution Designer within the direction, Ryan informed; no intended behavior changed)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -115,7 +115,7 @@ None. (Owner actions by Ryan are listed under External Contracts And Dependencie
 | AC-002 | REQ-004 | BEH-003 / SCN-002 | Starter installed; no installation discoverable (environment variable unset, none at standard locations) | `pack` succeeds and produces `dist/importable-package/applications/<id>/…` as today | A devkit check failure fails `pack` as today | Run in the empty-folder starter |
 | AC-003 | REQ-005, REQ-003 | BEH-004 / SCN-003 | Starter packed; an installation given or found | `validate` passes; output names the installation and version | A package with a defect only the engine detects (e.g. a non-portable `defaultLaunchConfig`) fails with the engine's message and exit code 1; `--target package` passes without an installation | Empty-folder starter + extracted released AppImage |
 | AC-004 | REQ-003 | BEH-011 / SCN-003, SCN-004 | No installation discoverable | `validate` (standalone), `dev`, `start` fail with exit 1 and a message saying how to install AutoByteus or point to one; no stack trace | — | Empty-folder starter |
-| AC-005 | REQ-006, REQ-002 | BEH-005, BEH-007 / SCN-004 | Installation available | `dev` prints the URL and the page loads (HTTP 200, app renders); a source edit rebuilds and the restarted host serves the change; Ctrl-C ends the command and leaves no host process; `start` serves an existing build | A failing rebuild keeps the previous package and reports the error, as today | Empty-folder starter + extracted AppImage: host log shows `close()` ran after IPC stop and after Ctrl-C (SIGINT to the process group); process list empty after stop |
+| AC-005 | REQ-006, REQ-002 | BEH-005, BEH-007 / SCN-004 | Installation available | `dev` prints the URL and the page loads (HTTP 200, app renders); a source edit rebuilds and the restarted host serves the change; Ctrl-C ends the command and leaves no host process; `start` serves an existing build | A failing rebuild keeps the previous package and reports the error, as today | Empty-folder starter + extracted AppImage: host log shows `close()` ran after IPC stop, after Ctrl-C (SIGINT to the process group) and after terminal close (SIGHUP to the process group with the terminal gone; SR-006); process list empty after stop |
 | AC-006 | REQ-006 | BEH-006 / SCN-005 | A running AutoByteus | `dev --host studio` imports or reloads the package, as today | — | Empty-folder starter against a running AutoByteus |
 | AC-007 | REQ-007 | BEH-011 / SCN-003 | An installation older than the devkit's recorded minimum (e.g. the released v1.5.14) | `validate`/`dev`/`start` refuse before engine work: the message names the installation's version and the minimum and says to update AutoByteus; exit 1 | — | Released v1.5.14 install + a configuration-declaring package |
 | AC-008 | REQ-011 | BEH-008, BEH-010 / SCN-006 | Repository checkout, setup as TESTING.md says | `build`, `validate`, `dev`, `start` in `applications/brief-studio` and `applications/socratic-math-teacher` work as before; contract tests pass; contract version constants unchanged | — | Repository run |

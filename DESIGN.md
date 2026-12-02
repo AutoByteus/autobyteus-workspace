@@ -461,6 +461,30 @@ extending that step to `autobyteus-ts` and the Prisma client).
 prepare script, from one owner (rule 12). Ask the question when the gate is
 designed, not when the release fails.
 
+### A stop rule built from the signals the code handles
+
+**Anti-pattern:** a process's stop rule lists the stop triggers the existing
+code already handles (IPC stop, SIGINT, SIGTERM, a lost parent), instead of the
+ways the requirement says a user stops it. A trigger the requirement names but
+the code never handled (terminal close) is left to the default action, which
+kills the process before its close runs.
+
+**Why it is wrong:** the close that was skipped is what stops detached
+descendants (the Codex app-server, `detached: true`). They survive as orphans,
+and nothing reports it. Adding the missing handler is not enough on its own:
+once the terminal is gone, every write to it fails (`EIO`), and Node raises the
+first failure as an unhandled stream error that ends the process mid-close.
+
+**Incident:** autobyteus-45 (application-sdk-npm-publishing), code review
+CRR-001 CR-003. The design's stop rule omitted SIGHUP although REQ-006 names
+terminal close; it was measured in a real pseudo-terminal.
+
+**Lesson:** derive the stop triggers from the requirement's own list of how a
+user stops the command, then trace each one through the real signal and
+terminal behavior. A process whose output is a terminal must not let a failed
+write end its close (rule 9's engine exception, `autobyteus-engine-runner.ts`,
+and `development-process-lifetime.ts` follow this).
+
 ## Project-specific design documents
 
 Some kinds of change have their own design policy or canonical contract. When a

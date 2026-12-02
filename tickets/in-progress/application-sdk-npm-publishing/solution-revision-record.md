@@ -93,3 +93,23 @@
 - Intended behavior changed: No (DEC-008 states when its rule is checked; Solution Designer within the direction; Ryan informed)
 - Task-size/risk: Large / High, unchanged
 - Next action: back to architecture review
+
+### SR-006 — Terminal close added to the stop rule (code review CRR-001 CR-003)
+
+- Phase and classification: Design, `Design Impact`
+- Trigger: code review CRR-001 (`code-review-report.md`, commit feb098e3c2, reviewed code 70ff73b05e), finding CR-003: terminal close (SIGHUP) kills the runner by its default action, so the host's `close()` never runs and its detached Codex app-server survives. REQ-006 and QR-003 name terminal close; the design's stop rule (SR-004, AR-001) listed only IPC stop, SIGINT, SIGTERM and disconnect. Accepted.
+- Prior status: design Ready (SR-005), architecture review ARCH-REV-003 Pass
+- Current status: design Ready (SR-006); requirements Approved (AC-005 verification text aligned with REQ-006)
+- Evidence: Terminal close probe (investigation notes, SR-006): in a real pseudo-terminal, a SIGHUP handler alone is not enough. After hang-up, the first write to the terminal fails with `EIO` and ends the process mid-close, and the host logs through `process.stdout`. SIGHUP can arrive twice.
+- Changes (design-spec.md: stop rule, new "Output never ends a stop" and "Terminal close" rules, lifecycle, data-contract validation row, checks-run note, DS-002, DS-006, runner owner and runner spine, reuse table, file map, tests, risk note):
+  - SIGHUP is a fifth `closeOnce()` trigger in the runner. The runner keeps the listener until exit and ignores write errors on its stdout/stderr from its start.
+  - The devkit's `waitForDevelopmentShutdown` treats SIGHUP like SIGINT/SIGTERM and keeps the SIGHUP listener until exit. Once a shutdown starts, it ignores write errors on the devkit's stdout/stderr, so the wait and force-kill can finish. `development-process-lifetime.ts` moves from Reuse to Modify.
+  - Windows: Node emits SIGHUP on console close and Windows ends the process about 10 s later; this fits the runner's 10 s budget (DEC-006: unit tests only).
+  - New test: terminal close with the terminal gone. Close runs once and no process is left; a write error during close does not end the runner.
+  - AC-005's verification intent adds terminal close.
+  - DESIGN.md "Anti-patterns from this repository" gains the case "A stop rule built from the signals the code handles".
+- Not changed: R1–R4 data contract; IPC `stop` stays the only graceful stop the controller sends; budgets (runner 10 s, controller 15 s). CR-001, CR-002 and CR-004 are the implementation engineer's Local Fixes.
+- Intended behavior changed: No (REQ-006 and QR-003 already require terminal close; Solution Designer within the direction; Ryan informed)
+- Task-size/risk: Large / High, unchanged (one more modified devkit file)
+- Next action: architecture review of the SR-006 delta (handoff rule for Large/High); then the implementation engineer lands CR-001..CR-004 in one round
+
