@@ -258,3 +258,53 @@ The README and the startup doc were updated in this change.
   - the Docker start;
   - the Linux isolated launch (DEC-007).
 - Docs for delivery: `ARCHITECTURE.md:100` and `secret_management.md:20,30,62,344` (also recorded in the handoff).
+
+---
+
+# Round 5 — IR-005: launcher ownership and fake-docker isolation (SR-005…SR-007, ARCH-REV-008) (CRR-006)
+
+## Meta
+
+- Commits 294ded8254 (code, tests, TESTING.md, docs) and 2cffeaccb0 (docs). Code delta: `git diff f1f229d24d 294ded8254 -- scripts .github TESTING.md`, 19 files. Scope: **Full Review** of the new launcher ownership (REQ-013, REQ-014, AC-011, AC-012 (a)–(d)). Earlier rounds carry forward; none of their code changed. Large / High, confirmed.
+- Basis: requirements REQ-013/014 (SR-005…007), design "SR-005 addition", ARCH-REV-008, the handoff (IR-005, deviations 6–9, IMP-24…27).
+
+## Traced against the design
+
+| Design point | Result | Evidence |
+| --- | --- | --- |
+| Account home from the OS record (REQ-008) | Pass | bash `account_home`: `id -un`, quoted; macOS `dscl . -read /Users/<u> NFSHomeDirectory`, else `getent passwd`; `HOME` only when the record gives nothing. PowerShell: `[Environment]::GetFolderPath('LocalApplicationData')`, not the environment variable. |
+| State identity | Pass | `default` when `state_root -ef <account home>/.autobyteus/docker-server`. `main` runs `ensure_state_dir` then `init_state_identity` (`commands.sh:308-309`), so `-ef` compares existing directories and a first-run default user is `default`. Otherwise `s` plus 10 hex characters of SHA-256 of the canonical root (`pwd -P`). PowerShell compares canonical strings, lower-cased on Windows. |
+| One ownership function per twin, used by every daemon lookup | Pass | `container_owned` / `Test-ContainerOwned`, with rules 1–3 as designed. Routed: `managed_node_names`, `managed_container_names` (via `owned_launcher_containers`), `resolve_destroy_target` (a foreign candidate fails with its own message), `node_known_for_apply`, `start_node` (`assert_container_owned`, `assert_volumes_owned`). The remaining raw lookups are deliberate: `container_for_node` serves only `node_name_available` (names are global), and `image_id_in_use` scans every container so that an image in use is never removed. `managed_container_image_ids` lists owned containers only. The INC-4 path (`upgrade --all`) acts only on owned nodes, so a foreign node's image stays in use and is kept. |
+| Label, names, volume prefix, hash | Pass | `--label com.autobyteus.launcher.state=<identity>` on every create or recreate. `node_name_prefix` gives `autobyteus-server-<identity>` for non-default states (Deviation 6, as the design asks). `VOLUME_PREFIX` is recorded in node files, and files without it derive the prefix as before. `CONFIG_HASH_VERSION` v11 includes the state, so every node recreates once and gains its label (Known Risk, by design). |
+| PowerShell twin | Pass | The same routes; `Assert-ContainerOwned` and `Assert-VolumesOwned` in `Start-Node`; destroy refuses a foreign labelled candidate. |
+| REQ-013 helpers | Pass | Python `fake_docker_environment`: the fake first on PATH, an unreachable `DOCKER_HOST` socket, `DOCKER_CONTEXT` removed, a temp `DOCKER_CONFIG`; states `default` (fake `id` without a record, so the default root is the scratch home's), `temporary` and `scratch-home`. The Windows smoke sets the same in `Use-FreshState`, before every step (an unused npipe `DOCKER_HOST`). Every launcher test enters through the helper (`run_launcher(env, …)` takes only the helper's env). `test_public_docker_launcher_stop.py` sources one module with `docker` as a shell function, so it cannot reach a daemon. |
+| AC-012 tests | Pass | `test_public_docker_launcher_state_ownership.py`: AC-011, AC-012 (a), (b), (c), (d), foreign volumes, and a foreign container with this state's node name. No production option exists for tests (the test seam is a fake `id` on PATH; rule 11). |
+| TESTING.md | Pass | API/E2E's rule, adjusted to the final launcher (the default state still owns unlabelled nodes, so the "never `--all` on the real daemon" rule stays), plus the launcher rows. |
+
+## Deviations 6–9
+
+- **6** (identity in non-default node names): this is the design's naming rule, so it is not a deviation in effect. Accepted.
+- **7** (volumes whose prefix is one of this state's own node names are accepted): it keeps a default user's `reset` working on its own volumes, which is today's behavior ("default users notice no change"). The protection REQ-014 is about still holds: a non-default state's prefix carries its identity, so it can never accept `autobyteus-server-<n>-*` volumes of the default state. Accepted.
+- **8** (bash 3.2 `set -u` with an empty `image_ids` array): a correct fix on a path this change made reachable. Accepted.
+- **9** (smoke step 4 Windows-only): it lets the smoke run in `pwsh` on macOS. Accepted.
+
+## Candidates rejected
+
+| ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-9 | `account_home` falls back to `HOME` on a Linux host without `getent`, where a scratch HOME would then be the default | Reject | The design's DEC-006 rule. The launcher's hosts (glibc Linux desktops and servers, macOS, Windows through PowerShell) have the record tool. A host without one has no other home to protect. |
+| C-10 | Rule 1 (named in a node file) wins over a differing state label | Reject | The design's "any of", accepted by ARCH-REV-008. Two folders naming one container is today's two-folder case, and it ends at the next recreate. |
+
+## Checks
+
+- Read every changed launcher, test and smoke file. shellcheck on `state-ownership.sh`: clean. Size: `docker-runtime.sh` 429, `DockerRuntime.ps1` 423, `commands.sh` 372; new modules 143 and 102 (all under 500).
+- Not rerun, per `reusing-test-results.md`: IMP-24 (launcher suites 71 passed, 1 skipped), IMP-25 (the real docker CLI cannot reach a daemon under the helper), IMP-26 (`pwsh` smoke on macOS) and IMP-27 (red on base). The code they exercise is unchanged since. Running launcher suites on this machine is also something to minimize after INC-4.
+
+## Latest Authoritative Result (CRR-006)
+
+- **Pass.** No findings, no follow-ups. Large / High.
+- Next: `/api_e2e_engineer`:
+  - the launcher suites on the fake docker;
+  - AC-011 on this machine with the real CLI;
+  - the Windows workflow (DEC-010, delivery's pull request run);
+  - never the launcher against the real daemon (DEC-012, TESTING.md).

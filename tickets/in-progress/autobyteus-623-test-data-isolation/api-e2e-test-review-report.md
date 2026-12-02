@@ -46,3 +46,27 @@ None.
   - SR-005/SR-006 added REQ-013 (launcher tests only against a fake docker that cannot reach the daemon) and REQ-014 (the launcher manages only its own state folder's containers); neither is implemented yet. No IR covers them, and the TESTING.md rule sits uncommitted;
   - REQ-012's Windows half (DEC-010) is pending.
   - Those go through implementation, then code review, then API/E2E. This Pass covers the reviewed code up to a28445e787.
+
+---
+
+# Round 2 — after API/E2E round 2 (API-REV-002, 6a5935ecfb) (CRR-007)
+
+- Trigger: API/E2E round 2 **Pass**, 95%, on 294ded8254 (IR-005; CRR-006). Durable change: **TESTING.md** only (`git diff 2cffeaccb0 6a5935ecfb -- TESTING.md`).
+
+| File | Result | Notes |
+| --- | --- | --- |
+| `TESTING.md` (the launcher rule) | **Pass** | The committed IR-005 text still allowed "single-node launcher commands on the node your run created" on the real daemon. That contradicts REQ-013 ("every test or check that runs the public Docker launcher runs it against a fake docker") and DEC-012 ("never the launcher against the real daemon"). The aligned rule:<br>• no launcher command against the real daemon, of any kind;<br>• launcher changes only through `fake_docker_environment` and on the Windows runner;<br>• an image on the real daemon only by plain `docker run`, with DEC-012's rules (test-owned and named objects, before/after `docker ps -a` and `docker volume ls`, no `--all`, label filters or prune).<br>The rest stands: pre/post-623 ownership, the INC-4 account, stop at the first failure, restore only with the user's OK. I checked the rest of TESTING.md for conflicting text: the launcher rows (lines 43–44) say "no daemon" and the Windows runner, and rule 11 (line 598) requires the Windows run. Consistent. The only remaining `upgrade --all` is the user's own restore, in their own shell. |
+
+- API-623-10, the `subprocess` trace of every launcher test: accepted. It agrees with my CRR-006 reading: every launcher run gets the helper's env; the `stop` and `access-code` module tests stub `docker` as a shell function; `node` socket clients; a `pwsh` parse only.
+- Reuse of IMP-24/26/27 and AC-011 inside IMP-24 is accepted (same content).
+- Declining CRR-005's optional `DATABASE_URL` sentinel is accepted.
+- **Wording suggestions** (not findings; for TESTING.md's owner at the next edit):
+  - "Name every container, volume and image the run creates after the run" can read as naming them *after the run ends*. Perhaps: "Give every container, volume and image the run creates a name that carries the run's ID, and remove them afterwards".
+  - One line of the rule (369–372) is not wrapped like its neighbours.
+
+## Latest Authoritative Result
+
+- Result: **Pass**. Changed durable test paths reviewed: `TESTING.md`. Unresolved finding IDs: none.
+- Recommended recipient: **`/delivery_engineer`**. The package (SR-001…SR-007; IR-001…IR-005; CRR-001…CRR-007; API-REV-001/002) is validated. Remaining:
+  - REQ-012/AC-012's Windows run, through delivery's pull request before the merge (DEC-010);
+  - the docs sync: `docs/ARCHITECTURE.md:100`, `docs/modules/secret_management.md:20,30,62,344` (CRR-003).

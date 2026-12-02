@@ -118,3 +118,5 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Local validation and result: handoff → Checks Run IMP-24…IMP-27: launcher suites 71 tests pass; the real CLI finds no daemon with the helper's environment; the PowerShell smoke passes in `pwsh` 7.7 on macOS; red on the base launcher.
 - Next recipient or routing: `/code_reviewer`, then API/E2E; delivery runs the Windows workflow before the merge (DEC-010).
 - Remaining limitations or risks: handoff → Known Risks (Windows run outstanding; every node recreates once; an override user's `reset`; case (b) stats the real default root).
+
+- Source review: **Pass**, CRR-006, no findings, for IR-005 (`code-review-report.md` Round 5; deviations 6–9 accepted). The reviewer forwarded to API/E2E; no duplicate forwarding.

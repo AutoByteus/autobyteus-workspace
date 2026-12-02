@@ -9,6 +9,8 @@
 | CRR-003 | `code-review-report.md` § Round 3 | Full Review of IR-003, the revised design (SR-004, DEC-008; 1b7be45124) | Pass (CRR-002) | Fail — Local Fix | CR-002, CR-003, CR-004 |
 | CRR-004 | `code-review-report.md` § Round 4 | Targeted Delta Review of CR-002…004 (IR-004, a28445e787) | Fail — Local Fix | Pass | CR-002, CR-003, CR-004 (resolved) |
 | CRR-005 | `api-e2e-test-review-report.md` | Proportional test-code review after API/E2E round 1 (API-REV-001, f1f229d24d) | Pass (CRR-004) | Pass | None |
+| CRR-006 | `code-review-report.md` § Round 5 | Full Review of IR-005, launcher ownership (REQ-013/014; 294ded8254) | Pass (CRR-005) | Pass | None |
+| CRR-007 | `api-e2e-test-review-report.md` § Round 2 | Proportional test-code review after API/E2E round 2 (API-REV-002, 6a5935ecfb): TESTING.md | Pass (CRR-006) | Pass | None |
 
 ### CRR-001 — Implementation Review, round 1
 
@@ -59,3 +61,20 @@
 - Result: **Pass**. `electron-launch-profile-probe.mjs`: the stale pre-623 main-environment expectation is rewritten to REQ-004. Caller sentinels outside the baseline are asserted absent in the prepared env, the running main and the parallel mains; no sentinel is a baseline name. Red on the base launch environment, green on the change.
 - Not yet delivery: SR-005/006's REQ-013 and REQ-014 are unimplemented, and REQ-012's Windows half is pending.
 - Recipient: `/api_e2e_engineer` (the requester; no delivery rule fits yet).
+
+### CRR-006 — IR-005, launcher ownership and fake-docker isolation
+
+- Result: **Pass**.
+  - The ownership rules 1–3 are one function per twin, routed through every daemon lookup that acts. The raw lookups left are deliberate: name availability and image in use.
+  - The identity is computed after the state folder exists; the account home comes from the OS record.
+  - Labels, identity names and the recorded `VOLUME_PREFIX` follow the design.
+  - The REQ-013 helpers (Python and the Windows smoke) make a real docker fail.
+  - AC-011 and AC-012 (a)–(d) are tested.
+  - Deviations 6–9 are accepted.
+- Reused IMP-24…27, not rerun. shellcheck clean; sizes under 500.
+- Recipient: `/api_e2e_engineer`; `/implementation_engineer` informational.
+
+### CRR-007 — Test review after API/E2E round 2
+
+- Result: **Pass**. The TESTING.md launcher rule is aligned with REQ-013 and DEC-012 (no launcher command on the real daemon; images only by plain `docker run` under DEC-012's rules) and is consistent with the launcher rows and rule 11. The subprocess trace and reuse are accepted. Two wording suggestions.
+- Recipient: `/delivery_engineer`.
