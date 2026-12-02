@@ -371,3 +371,60 @@
 - Result: `Pass`
 - Next delivery action: the Round E2 sections of the handoff summary, the release/deployment report and the revision record, then finalization.
 - Notes: Round E3's delivery appends `DR-008`.
+
+# Docs Sync Report — Round E3 (the ticket's last round)
+
+## Scope
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This section covers **Round E3** (E3-1: Remove/Unpair says what happened, and the desktop's credential revocation is a step with its real outcome; E3-2: a desktop app's node shows its server version), the **last round**: the ticket is archived to `tickets/done/followups-685` with this delivery.
+- Trigger: API/E2E's handoff, `API-REV-E3` `Pass` (95 %), Round E3, direct route (`task_size` Medium, `architectural_risk` `Low`; the architecture-review, source-review and test-code-review documents for this round are `N/A — not applicable`). Design `3a185a81a3` (SR-018) and note `31dc73d22f`; implementation `8754accb99`; API/E2E's report `6c4092c4d5` (applied to the delivery branch as `f40297fd0f`).
+- Bootstrap base reference: `origin/personal` `5dd41fbd33` (my Round E2 finalization record), which the ticket branch did not contain; delivery merged it into the delivery branch (`8d69321301`, ticket documents only).
+- Integrated base reference used for docs sync: `origin/personal` `5dd41fbd33`.
+- Post-integration verification reference: `evidence/delivery/` (`DEL-H01` to `DEL-H05`).
+
+## Why Docs Were Updated
+
+- Summary: E3 changes what the Nodes page shows (a removal step's outcome and a revocation step; a desktop app's node's version) and the registry IPC's answer (`upsert-node-registry` now answers `{ snapshot, revocation? }`). The implementer already updated `autobyteus-web/docs/settings.md` (two places). Delivery checked those against the code, found one description left incomplete (the connector's plan list did not name the new desktop-only step), and completed it.
+- Why this should live in long-lived project docs: a reader of the Nodes page's Remove, or of the registry IPC, must learn that the removal's goal is "the record is absent", that the desktop revokes this app's access as its own step, and where a node's version comes from.
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/settings.md` (the server-update cell, ~lines 428–436) | E3-2 changes what the cell shows | `No change` (the ticket's own edit, kept) | Checked against `node-update-routes.ts` (`embeddedServerVersionFromEnvironment`, `AUTOBYTEUS_RELEASE_VERSION`, trimmed, null when absent) and `baseServerManager.ts` (the desktop passes `launchConfig.releaseVersion`): "Server `<version>`" for a desktop app's node, "Server version unknown" for a server given none |
+| `autobyteus-web/docs/settings.md` (changes on both nodes, ~lines 500–525) | E3-1 changes the removal steps and the registry IPC | `Updated` by delivery (one clause) and the ticket's own paragraph kept | The implementer's paragraph (a removal step means "the record is absent"; `PEER_NOT_FOUND` is done; "refused the change: <reason>" versus the cause; "Revoke this app's access on <node>"; `upsert-node-registry` answers `NodeRegistryChangeResult.revocation`) matches the code (`absentAlready`, `revocationFailure`, `revokeRemoved`, `nodeConnectService.nodeRemoved`). The sentence listing the plan's steps ("Unpair and Remove: remove here, remove there, remove from the list") did not name the new step, so delivery added "and for Remove in the desktop app, revoke this app's access" |
+| `autobyteus-web/docs/settings.md` ("lists its steps only when one fails") | OBS-E3-1 (API/E2E): a successful Remove closes without listing steps | `No change` | The sentence is true to the code (`NodeChangeDialog.vue:19`) and E3 did not change it; whether success should list steps is follow-up FU-E3-1, for the Solution Designer |
+| `autobyteus-server-ts/docs/features/remote_access.md` (line 72) | It describes `/rest/node-update` as "a Docker node's server package version and in-place update" | `No change` | Still true; the route's embedded-server answer is a field of the same existing response, documented in `settings.md` and in the route's own comment |
+| `autobyteus-server-ts/docs/modules/node_desktop.md`, `sandboxes.md` | They name embedded servers and `AUTOBYTEUS_RELEASE_VERSION` | `No change` | `node_desktop.md`: an embedded server has no node desktop, unchanged. `sandboxes.md`: the desktop gives the embedded server the variable (DESIGN rule 9), unchanged; E3-2 reads the same variable |
+| `autobyteus-web/docs/electron_packaging.md` ("Automatic Node Updates") | It describes `GET /rest/node-update?target=V` as the auto-updater's query | `No change` | The auto-updater acts only on `inPlaceUpdate: "available"`; the embedded answer stays `unavailable`, so no pass changes |
+| `DESIGN.md` (rule 9 exception, C1) | E3-2 fills a field of a frozen contract | `No change` | The answer's shape is unchanged (`version` already existed, `null` for this case); the design (SR-018) and the requirements' AC-E3-3 say so |
+| `TESTING.md`, `RELEASE.md`, `AGENTS.md` (project rule files) | The skill's list of project documents | `No change` | Round E3 changes none of them (`git diff --name-only origin/personal HEAD -- . ':!tickets'` lists none); delivery changed none (PM rule) |
+| `docs/design-cases.md` | Delivery checks it for a design miss found during the round | `No change` | None for delivery to add (case 36 is the Solution Designer's, from Round D2, and stays) |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| (the ticket's own edits, kept) `autobyteus-web/docs/settings.md` | The server-version cell; the removal-step rule, the revocation step and the registry IPC's answer | as above (+16 −2 lines) | E3-1, E3-2 |
+| (delivery) `autobyteus-web/docs/settings.md` | One clause in the plan's step list | "and for Remove in the desktop app, revoke this app's access" | the list was incomplete next to the ticket's own paragraph |
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| A removal step's goal is "the record is absent" | A node answering that it has no such peer already has the goal; this node's unpair tells the other node, which removes this node first, so "remove there" then finds nothing | `design-spec.md` (E3-1), `evidence/api-e2e/API-H01-specs/` | `settings.md` |
+| The credential revocation is an outcome the caller waits for | The desktop's `upsert-node-registry` changes the list first, then awaits the revocation and answers it; the list change stands either way; the credential is forgotten here either way | `design-spec.md` (E3-1), `evidence/api-e2e/API-H03-desktop-remove/` | `settings.md` |
+| Where an embedded server's version comes from | The app starts its server with its own release in `AUTOBYTEUS_RELEASE_VERSION`; the route answers it; a server given none answers `null` | `design-spec.md` (E3-2), `evidence/api-e2e/API-H03-desktop-remove/embedded-node-update.txt` | `settings.md` |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| A fire-and-forget `nodeRemoved` (`void this.nodeAccess?.nodeRemoved(…)`) and `upsert-node-registry` answering the list alone | `revokeRemoved` awaits the revocation; the IPC answers `NodeRegistryChangeResult` (`{ snapshot, revocation? }`) | `settings.md`; `types/node.ts` (`NodeCredentialRevocation`) |
+| The `removeLeftThere` flag deciding the failed-removal summary | `partialText`, which names a refusal by its reason and says "could not be reached" for `PEER_UNREACHABLE` only | `settings.md` |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: the Round E3 sections of the handoff summary, the release/deployment report and the revision record, the ticket-level release notes and summary, archiving, then finalization.
+- Notes: this is the last round; `DR-008` is the ticket's last delivery revision.

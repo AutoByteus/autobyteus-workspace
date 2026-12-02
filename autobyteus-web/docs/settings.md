@@ -504,8 +504,9 @@ the approved design repository's `tickets/done/manage-nodes-professional/ui-ux-s
   and lists its steps only when one fails. `services/nodeCollaboration/nodeCollaborationConnector.ts`
   plans only the needed steps (Pair: remove a pair left on one side only, then one `pair` step
   that stores both records, each with the other's node key; Unpair and Remove: remove here,
-  remove there, remove from the list) and runs them: this node through its own stores, the
-  other node through its settings API, the desktop's list through `nodeStore`. The `pair` step
+  remove there, remove from the list, and for Remove in the desktop app, revoke this app's
+  access) and runs them: this node through its own stores, the other node through its settings
+  API, the desktop's list through `nodeStore`. The `pair` step
   has the other node make a grant and this node pair with it at the address this window reaches
   it at (or, when both are joined to one private network, at its machine through the network
   relay). Names follow the peer name rule and get " 2", " 3" when taken there. Pair stops at

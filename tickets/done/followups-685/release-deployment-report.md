@@ -838,3 +838,105 @@ Written after the push of the merge, the way earlier tickets recorded theirs. Th
 - This record: committed on `finalize/followups-685-round-e2` and pushed to `origin/personal` as the commit that follows `63ceab0627`.
 - The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
 - Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-e2`, `git worktree prune`, the local branches `finalize/followups-685-round-e2` and `delivery/followups-685-round-e2`, and `/tmp/del685g`. **Kept**, for Round E3: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
+
+# Delivery / Release / Deployment Report — autobyteus-685 (followups-685), Round E3 (the ticket's last round)
+
+Delivery ran in one round for Round E3, `DR-008`: assembled the round from the ticket branch up to `31dc73d22f` (E3's design, code and note) with the moved base merged in and API/E2E's report applied on top, confirmed the validated code is byte-identical to the delivery tree, reran the typechecks and targeted specs and guards under the PM's load rule (no wait loops; the load was 60 to 90, so the heavy suites were deferred to API/E2E's runs on the same code), opened the evidence (two pictures, the facts file, the route receipt and the red runs), completed one doc clause, wrote the ticket-level release notes and summary, archived the ticket, finalized, no release.
+
+## Release / Publication / Deployment Scope
+
+Finalize Round E3 and the ticket on `origin/personal`, without a release. API/E2E's handoff names "ready for delivery" and no release; no document of the ticket and no message from the user or the Solution Designer asks for one (the requirements' Scope Guardrail lists "any release" as out of scope), and `RELEASE.md` makes none the default, so none was made. **Release notes were written** (`release-notes.md`, the Solution Designer's request: Rounds B to E3, grouped as the release template groups them, no internal IDs, review rounds or file paths per RELEASE.md) for whoever cuts the release that carries these changes; they are in the archived ticket where `scripts/desktop-release.sh release X.Y.Z --release-notes tickets/done/followups-685/release-notes.md` reads them.
+
+## Project Release Guide
+
+- Release guide path and revision: `RELEASE.md` at the repository root, read from the delivery branch (`origin/personal` `5dd41fbd33`; the ticket never changed it). Not created by this delivery.
+- Deviations from the guide and why: none for this round beyond the multi-round assembly described below (the ticket branch interleaves E3's design and code with E2's report; delivery built E3 from the ticket branch up to `31dc73d22f` with the base merged in and API/E2E's commit applied on top). Because this is the last round, the ticket **is** moved to `tickets/done/followups-685` and its worktree and local branch are removed, after the checks described in the Finalization Record.
+- Proposed guide fixes, and whether the user agreed: **none were made; the founder owns the project rule files (PM rule).** Delivery has no new proposal in Round E3. Still with the founder from Round A: TESTING.md Rule 11 (`9f39fa40e3`), which delivery added on its own before the PM rule existed; if the founder says no, `git revert 9f39fa40e3` (nothing else depends on it).
+
+## Handoff Summary
+
+- Handoff summary artifact: `handoff-summary.md`
+- Handoff summary status: `Updated` (the ticket-level summary at its top; the Round E3 section at its end)
+- Delivery revision record: `delivery-revision-record.md`
+- Current delivery revision ID: `DR-008`
+- Notes: `docs-sync-report.md` is current.
+
+## Delivery Round History
+
+- **DR-001** to **DR-007.** Rounds A, B, C, D1, D2, E and E2 (above).
+- **DR-008.** Round E3 (E3-1, E3-2): API/E2E's handoff after `API-REV-E3` `Pass`. The last round: archived, release notes and ticket summary written. No `Local Fix`, no request to another role; one follow-up added (FU-E3-1, a design question for the Solution Designer).
+
+## Delivery Integration Refresh (Round E3)
+
+- Bootstrap base reference: `origin/personal` `5dd41fbd33` (my Round E2 finalization record).
+- Latest tracked remote base reference checked: `origin/personal` `5dd41fbd33` (`git fetch origin personal`, 2026-12-02, at the start of the round; checked again before the merge and before each push).
+- Base advanced since the ticket branch last contained it: `Yes` (four commits: API/E2E's Round E2 report `e42d12375b`, the Round E2 merge `63ceab0627`, its delivery documents `1e10ff4bd3` and its record `5dd41fbd33`; all of them `tickets/` files, because Round E2's code was already on the ticket branch with the same content).
+- New base commits integrated into the delivery branch: `Yes`, `git merge --no-ff origin/personal` = `8d69321301`, no conflict; `git diff --name-only` of the merge lists nine ticket documents and no product file.
+- Local checkpoint commit result: `Not needed` (the shared worktree's uncommitted files are not Round E3's: they are the architecture reviewer's two Round D2 documents and untracked `dist/` folders, none touched).
+- Integration method: `Merge`. Integration result: `Completed`.
+- Round assembly: API/E2E's report commit `6c4092c4d5` touches only `tickets/`; applied as `f40297fd0f` without conflict (the base merge came first, as earlier rounds learned). `git diff 6c4092c4d5 HEAD -- . ':!tickets'` is empty and `git diff 8754accb99 HEAD -- . ':!tickets'` is empty: the delivery tree's code is the code API/E2E validated. The evidence and report files of Round E3 are byte-identical to API/E2E's commit.
+- Post-integration executable checks rerun: `Yes` (commands and results below; evidence in `evidence/delivery/`). TESTING.md "Rerun by impact": a run that passed stays valid for the code it ran on; after a merge both typechecks are rerun.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typechecks | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | `969 in 298 files (baseline 969 in 298 files)`; `85 in 35 files (baseline 85 in 35 files)`; production errors 0, `exit 0` (`DEL-H01`) |
+| Server targeted | `vitest run tests/unit/node-update tests/unit/node-desktop tests/unit/node-access/node-route-permissions.test.ts tests/unit/sandboxes tests/architecture --maxWorkers=2` | `Test Files 21 passed (21)`, `Tests 146 passed (146)` (`DEL-H02`) |
+| Electron targeted | `vitest run --config ./electron/vitest.config.ts electron/application/__tests__/ElectronNodeRemovalRevocation.spec.ts electron/nodeAccess electron/server/__tests__/platformServerEnvironment.spec.ts --maxWorkers=2` | `Test Files 5 passed (5)`, `Tests 29 passed (29)` (`DEL-H03`) |
+| Web targeted | `NUXT_TEST=true vitest run components/settings/nodes services/nodeCollaboration composables/__tests__/useAddWithAccessCode.spec.ts stores/__tests__/nodeStore.spec.ts --maxWorkers=2` | `Test Files 14 passed (14)`, `Tests 144 passed (144)` (`DEL-H04`) |
+| Guards and probe syntax | `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals`, `node --check …/remote-nodes-page-probe.mjs` | all `Passed`, `probe syntax ok` (`DEL-H05`) |
+
+Under the PM's rule (one heavy run at a time, `--maxWorkers=2`, `uptime` first, no wait loops) every run started at a 1-minute load of 60 to 90 (each log records it): high, so delivery ran the narrow runs the rule prescribes and did not wait for the load to fall. **Narrowed or deferred, and why:** the whole web, electron and server suites, the nodes probe and the packaged desktop runs were not repeated; API/E2E ran them on this exact code (web 6617 passed, electron 576, server unit 9533, the whole nodes probe 11 cases, the packaged desktop), and a passed run stays valid for the code it ran on.
+
+**Fresh-start check.** Round E3 changes no build input (the 27 non-ticket files include no lockfile, `package.json`, tsconfig, `typecheck-baseline.json`, `scripts/`, `nuxt.config`, `generated/` file, contract package or workflow), so none was required. API/E2E nevertheless built the packaged desktop (`build:electron:mac -- --arm64`) from the same code and ran it.
+
+## Verification (Round E3)
+
+- Evidence judgement: `Sufficient`. API/E2E's cases prove the criteria:
+  - AC-E3-1: API-H01 (specs: `PEER_NOT_FOUND` done; refused with the reason; unreachable; the revocation's outcomes in the main process; en and zh-CN), API-H02 (the nodes probe: MN-06 no failed step, no record on either side), API-H03 (the packaged desktop paired with a real node: B's `peerNodes`, the desktop's `peerNodes` and B's credential rows all empty after Remove; with B stopped the failed revocation step and its reason shown);
+  - AC-E3-2: API-H01 (the route's specs), API-H02 (MN-E3-2: "Server 9.9.9-probe", no update button; "Server version unknown" for a node with none), API-H03 (the packaged desktop's embedded server answers `1.5.15-beta.7`);
+  - AC-E3-3 and the regression: API-H04 (the diff has no build input, data or rule file; web 6617, electron 576, server 9533 passed; both typechecks at baseline; the guards).
+- Opened by delivery: the execution coverage report (Round E3), `facts.json`, `remove.json`, `embedded-node-update.txt`, `summary.txt`, the red and green result files and the reverted-files list, the pictures `unreachable-node/remove-result.png`, `04-paired.png` and `MN-E3-2-desktop-node-version.png`, and the whole product diff (`git show 8754accb99`).
+- Findings: none against this ticket. No `Local Fix`, no `Design Impact`, no `Requirement Gap`. **FU-E3-1** (API/E2E's OBS-E3-1) is a question about how the existing dialog reads against REQ-E3-1's wording, for the Solution Designer.
+- Accepted unverified risks (`DEC-*`): none.
+- Needs the user's own check: no.
+
+## Release Decision (Round E3)
+
+- Release asked for: `No`. Release made: `No`.
+- Reason: no request, the requirements' Scope Guardrail excludes it, and `RELEASE.md` makes none the default. `release-notes.md` is ready for the release that carries these changes.
+
+## Docs Sync Result (Round E3)
+
+- Result: `Updated` (`docs-sync-report.md`, Round E3): `autobyteus-web/docs/settings.md`, the implementer's two edits checked against the code and kept, plus one clause by delivery (the plan's step list names the desktop-only revoke step). No project rule file was changed.
+
+## Ticket State Transition (Round E3)
+
+- Ticket moved to `tickets/done/followups-685`: `Yes` (`git mv tickets/in-progress/followups-685 tickets/done/followups-685`, in the delivery commit before the merge), because Round E3 is the last round (`solution-revision-record.md` SR-018: "Medium / Low, direct, last build round"; the Solution Designer's instruction: "write it with Round E3's delivery, the last round").
+- The architecture reviewer's two Round D2 documents (`design-review-report.md`, `architecture-review-revision-record.md`), untracked in the ticket's worktree and cited by SR-010, are archived with the ticket as byte-identical copies (checked with `cmp` against the originals); the originals were left where they were until the cleanup.
+
+## Repository Finalization (Round E3)
+
+- Ticket branch: `codex/followups-685`; delivery pushes nothing to it and never wrote to it. Its remote tip is `31dc73d22f` (E3's note); API/E2E's report `6c4092c4d5` exists only on the local branch, and its content reaches `personal` as `f40297fd0f`. The remote branch is kept; the local branch is removed at the cleanup.
+- Finalization target remote / branch: `origin` / `personal`, `--no-ff` merge from a `finalize/followups-685-round-e3` branch (RELEASE.md), of the delivery branch, not of the moving ticket branch.
+- The outcome (commits, push, the user's checkout, cleanup) is in the "Round E3 Finalization Record" at the end of this report, written after the push.
+
+## Environment Or Persisted-Data Transition Notes (Round E3)
+
+- Approved persisted-data decision: `None needed`. Nothing stored changes: the registry's file format is untouched (the IPC's answer changed, not the saved list), the node-update answer keeps its shape, no migration.
+- Delivery action required: `None`.
+- Result and evidence: API/E2E's desktop runs used an isolated instance with its own data root and a second test node with its own folder, never a user's data; both were stopped and removed (`api-e2e-execution-coverage-report.md`, "Temporary Methods And Cleanup").
+
+## Rollback Criteria (Round E3)
+
+Revert the finalization merge on `personal`: the desktop's removal goes back to fire-and-forget revocation, the IPC to answering the list, the Nodes page to "Server version unknown" for a desktop node, and Remove/Unpair to the earlier step handling. Nothing needs repair and no stored data was rewritten.
+
+## Final Status (Round E3)
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (Round E3 and the ticket)
+- Repository finalization complete: `Yes` (the Round E3 Finalization Record below)
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required; release notes ready)
+- Applicable safe cleanup complete or not required: run after the record commit's push (the Round E3 Finalization Record, last bullet)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes` (the ticket's final one)
+- Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
+- Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`

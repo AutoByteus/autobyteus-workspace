@@ -1,3 +1,34 @@
+# Handoff Summary — Ticket `followups-685` (autobyteus-685), all rounds
+
+This is the ticket-level summary, written with the last round's delivery. Each round's own summary follows it, unchanged (Round A to Round E3).
+
+Paths in the earlier sections and in the other records that name `tickets/in-progress/followups-685` were true when written; the ticket now lives at `tickets/done/followups-685` (archived by Round E3's delivery). One pointer outside the ticket is stale: `tickets/done/release-v1.5.15-beta.6/follow-ups.md` (FU-008) names the in-progress path; delivery left that release record alone.
+
+## Ticket Summary
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`; requested by `/project_task_manager` for the founder, 2026-12-01: one Task for the small follow-ups of 654, 677, 661 and others). Branch `codex/followups-685`; archived to `tickets/done/followups-685` by Round E3's delivery. No release was made; `release-notes.md` (Rounds B to E3) is for the release that carries it.
+- Rounds delivered, each by a `--no-ff` merge into `origin/personal` (`DR-001` to `DR-008`, `delivery-revision-record.md`; each round's record is in `release-deployment-report.md`):
+
+| Round | Delivery | What it was | Merge on `personal` | API/E2E |
+| --- | --- | --- | --- | --- |
+| A | `DR-001` | Test code: 654 and 677 flakes (`languageDetector.spec.ts`, the two-server RC and PRS files); TESTING.md Rule 11 (with the founder) | `08dae358b0` (record `a7ebb6042d`) | `API-REV-A1` Pass 95 % |
+| B | `DR-002` | Org permanent delete also deletes its unit runs' ad-hoc Tasks; the five Org-root journeys on CM-3; the live Claude suites on the test vault | `4adaadc514` | `API-REV-B1` Pass 95 % |
+| C | `DR-003` | A tap on a live Team's member always opens it; the add-node band wraps by its own width; a Projects Refresh error stays until a read succeeds; the stop probe's frame capture | `443ec73473` | `API-REV-C1` Pass 95 % |
+| D1 | `DR-004` | Platform notices on earlier trace pages (`EventMonitorNoticeVisual`) | `936a060f01` | `API-REV-D1` Pass 95 % |
+| D2 | `DR-005` | A run another node holds labels each person message by writer (`peerRunNode`, `admitsOwner`); the first design (SR-009, Large / High) failed its architecture review (ARCH-REV-001) and was withdrawn (SR-010; design case 36) | `2223276ce6` | `API-REV-D2` Pass 95 % |
+| E | `DR-006` | A failed AGY Stop names its `ps` cause; direct peer requests without keep-alive; the RC-57, RC-33 and stop-probe fixes; the live suites skip with the missing capability | `dd6a503c1a` | `API-REV-E1` Pass 94 % |
+| E2 | `DR-007` | 661's test and doc follow-ups; the registry-order test on its own released list (BASE-E1); strict live mode | `63ceab0627` | `API-REV-E2` Pass 95 % |
+| E3 | `DR-008` | Remove/Unpair outcome and the credential revocation as a step; a desktop node's server version | the merge in the "Round E3 Finalization Record" | `API-REV-E3` Pass 95 % |
+
+- What a user sees (all of it in `release-notes.md`): Rounds B to E3. Rounds A and E2 are tests, test tooling and one doc; nothing stored changed in any round. Two rounds touched a build input and got a fresh-start check: Round B (`typecheck-baseline.json`; delivery's clean-clone check, `DEL-B04`) and Round D1 (`autobyteus-web/generated/graphql.ts`; API/E2E's full packaged-desktop build, `API-D01`). No other round changed a build input.
+- Classification: every round was direct (no independent review of its final design): `Small` to `Medium`, `Low` architectural risk. Round D2's first design was the one exception, a `Large / High` change that went to architecture review, failed (AR-001 Requirement Gap, AR-002 and AR-003 Design Impact) and was replaced. The review's two documents (`design-review-report.md`, `architecture-review-revision-record.md`) were never committed on the ticket branch; delivery found them untracked in the ticket's worktree and archived them byte-identically with the ticket (the solution revision record's SR-010 cites ARCH-REV-001).
+- Project rule files: **only TESTING.md Rule 11** (Round A, `9f39fa40e3`, with the founder); it is with the founder for a decision (a revert is `git revert 9f39fa40e3`). Rounds B to E3 changed none (PM rule, 2026-12-01). The proposals delivery recorded instead are in the release/deployment report ("Proposed guide fixes"): one TESTING.md statement in Round E, withdrawn in Round E2 (strict mode now holds).
+- The Solution Designer's own records: design case 36 (`docs/design-cases.md`, from Round D2) and the dated clarification line in autobyteus-661's archived REQ-014 (Round E2) stay on `personal`.
+- Open follow-ups (`follow-ups.md`): **FU-D2-1** (a peer run's queued messages are missing from the delegating node's window after a reload until forwarded; autobyteus-540 D-8, `peer-agent-stream.ts:35`, a deliberate omission) and **FU-E3-1** (a design question: a successful Remove lists no steps; `NodeChangeDialog.vue:19`, the extensions-ui-516 decision). Every other follow-up the rounds found (FU-A1 to A4, FU-B1, FU-C1, FU-E1, BASE-E1) is resolved.
+- What was not tested across the ticket: the Remove flow and the packaged desktop on Linux and Windows; a node that actively refuses a removal (specs only); a Remove against a node whose address answers nothing at all, for the full 20 s (not timed); the queued-message reload case (FU-D2-1); E2-1's original flake under load (five quiet passes).
+
+---
+
 # Handoff Summary — Round A
 
 ## Summary Meta
@@ -360,3 +391,55 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope) and `RELEASE.md` makes none the default. Round E2 changes nothing a user can see; no `release-notes.md` was written.
+
+# Handoff Summary — Round E3 (the ticket's last round)
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round E3 (E3-1, E3-2)**, the last round: Remove/Unpair reports what happened, and a desktop app's node shows its server version. With this delivery the ticket is archived to `tickets/done/followups-685`; the ticket-level summary is at the top of this file and the user-facing release notes are in `release-notes.md`.
+- Date: `2026-12-02`
+- Classification: `task_size: Medium`, `architectural_risk: Low`; route: direct (no architecture, source or test-code review; the review documents of this round are `N/A — not applicable`). API/E2E `API-REV-E3` `Pass`, confidence 95 %.
+- Current Status: `Round E3 verified from evidence; ticket archived; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round E3 is the ticket branch up to `31dc73d22f` (design `3a185a81a3`, SR-018; code `8754accb99`, 27 non-ticket files; note `31dc73d22f`), with `origin/personal` `5dd41fbd33` (Round E2's delivery) merged into the delivery branch (`8d69321301`, ticket documents only) and API/E2E's report commit `6c4092c4d5` applied on top (`f40297fd0f`, clean).
+- Delivery rounds: `DR-008` (Round E3) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (web, the desktop's main process and one server route; 15 product files; no stored data, GraphQL, migration, build-input or project-rule-file change):
+  - **E3-1, Remove/Unpair says what happened** (REQ-E3-1):
+    - A removal step whose goal is already met is done: a node answering `PEER_NOT_FOUND` has no such peer, which happens when this node's unpair told it first (`absentAlready` in `nodeCollaborationConnector.ts`). No other refusal is softened.
+    - A failed "remove there" says why: "<node> refused the change: <reason>" when the node answered, "could not be reached" only for `PEER_UNREACHABLE` (`partialText` in `NodeChangeDialog.vue`, en and zh-CN).
+    - In the desktop app Remove ends with a step "Revoke this app's access on <node>" (`revokeAccess`) carrying the real outcome. The registry IPC `upsert-node-registry` removes the entry, then awaits `nodeConnectService.nodeRemoved`, and answers `{ snapshot, revocation? }` with `revoked` (204, 404 or 401), `noCredential`, `refused` (code and message) or `unreachable` (message and reason); the credential is forgotten here either way and the list change stands whatever the revocation does. It used to be fired and forgotten.
+  - **E3-2, a desktop app's node shows its server version** (REQ-E3-2): `GET /rest/node-update` on a server with no starter answers `{ inPlaceUpdate: "unavailable", version }` with the version from `AUTOBYTEUS_RELEASE_VERSION` (the app starts its server with its own release; null without it). The Nodes page already showed "Server <version>" for a version and "Server version unknown" for none, so the row now reads the app's version with no update button. The answer's shape is unchanged (C1 frozen contract: an existing field filled).
+- Docs synced (`docs-sync-report.md`): the implementer's two `settings.md` edits checked against the code and kept; delivery completed one clause (the plan's step list now names the desktop-only revoke step); no project rule file was changed (PM rule).
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round E3 acceptance criterion (AC-E3-1 to AC-E3-3) is proven, with two readings flagged below; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk.
+- Final confidence 95 % (the 95 % default target met; no category below 90 %).
+- What I opened myself, and what it showed:
+  - AC-E3-1 on the packaged desktop (`API-H03`): with node B paired through a real access code, Remove leaves B's `peerNodes` empty, the desktop's `peerNodes` empty, B's credential rows empty (it held `owncred_c280…`, "MacBookPro", before) and the row gone (`run3-paired-then-removed/facts.json`); with B stopped, the dialog shows "✓ Remove nodeb from your list" and "✗ Revoke this app's access on nodeb — Nothing answers at that address and port." under "Not everything could be done. What was done stays done." (`unreachable-node/remove-result.png`, which I looked at);
+  - AC-E3-1 in the browser probe (`API-H02`): the whole nodes probe, 11 cases `Pass`, MN-06 (Remove gamma: no failed step, no record on either side) included;
+  - AC-E3-2: the packaged desktop's embedded server answers `{"inPlaceUpdate":"unavailable","version":"1.5.15-beta.7"}`, the app's `package.json` version; the probe renders beta (started with the variable) as "Server 9.9.9-probe" with no update button and gamma as "Server version unknown" (`MN-E3-2-desktop-node-version.png`, which I looked at);
+  - red and green (`API-H01`): with exactly the 15 product files reverted (the diff's file list equals the product list) the specs fail 9 (web), 9 (electron) and 2 (server); on the change they pass 81, 22 and 13;
+  - AC-E3-3: the 27 non-ticket files include no build input, GraphQL document, migration or project rule file; C1's answer keeps its shape.
+- Delivery's own checks on the Round E3 delivery tree (`evidence/delivery/`, `DEL-H01` to `DEL-H05`), with `uptime` looked at first and no wait loops (start loads 60 to 90, so only narrow runs were made): both typechecks at baseline (969 in 298, 85 in 35, production 0), the server targeted run (the node-update route, node-desktop, node-route-permissions, sandboxes and the architecture tests: 21 files / 146 tests passed), the electron specs (5 files / 29 tests), the web specs of the Nodes page and the node-collaboration service (14 files / 144 tests), and the web boundary and localization guards, all passed.
+- Not run by delivery: the whole web, electron and server suites, the nodes probe and the packaged desktop (API/E2E ran them on this exact code: web 6617, electron 576, server unit 9533 passed; the web suite began at a 1-minute load of 100, which API/E2E reported as its own slip, and a pass at high load is still a pass); the merge brought in only ticket documents. No build input, so no fresh-start build.
+- Two readings, stated rather than hidden:
+  - **FU-E3-1 (OBS-E3-1), for the Solution Designer.** On a **successful** Remove the dialog closes in under a second without listing its steps (`observedSteps: []`, `dialogClosedAfterMs: 765`), so nothing is shown "Done", the new revocation step included. REQ-E3-1 and AC-E3-1 say Remove "reports every step Done". API/E2E proved the result instead, and a failed step is shown with its reason. The cause is `NodeChangeDialog.vue:19` (a removal's steps show only when one fails; the comment records the decision "extensions-ui-516 (Solution Designer 2026-11-25)"), which E3 did not change. Whether success should list its steps is a design question (follow-ups).
+  - **E3-2 is proven in two halves**: the packaged desktop's server answers its version, and a browser probe renders that answer from a real server started the way the desktop starts its own; no picture shows a packaged desktop's node listed by another node.
+- Not tested here: a node that actively refuses a removal (no way to make one from the UI; the "refused: <reason>" wording is covered by specs with a staged refusal); the Remove flow on Linux and Windows (the real desktop run was macOS).
+
+## Residual Risks For The User
+
+- The `upsert-node-registry` IPC changed its answer from the list to `{ snapshot, revocation? }`. The only caller is the web store in the same build, and the window and the desktop's main process are the same build, so nothing sees the old shape (DESIGN.md rule 9: no compatibility between mismatched versions).
+- A Remove in the desktop app now waits for the revocation (one request to the node, `REQUEST_TIMEOUT_MS` = 20 s in `nodeConnectService.ts`) before the dialog reports. A refused connection answers at once (92 ms in API/E2E's unreachable-node run); a node whose address answers nothing at all can keep the dialog working for up to 20 s, then shows the failed step. API/E2E did not time that case.
+- Reverting the finalization merge restores the previous behavior; nothing stored changes.
+
+## Follow-ups
+
+`follow-ups.md` (with its closing status table): Round E3 adds **FU-E3-1** (a design question for the Solution Designer). **FU-D2-1** stays open (traced by the Solution Designer to autobyteus-540 D-8, `peer-agent-stream.ts:35`, a deliberate omission). Everything else the ticket found is resolved.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope) and `RELEASE.md` makes none the default. Round E3 changes what a user sees, so the ticket-level `release-notes.md` (Rounds B to E3) was written for the release that carries these changes.
