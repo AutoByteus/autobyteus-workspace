@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -60,7 +60,7 @@ const findDir = (base: string, name: string, depth = 0): string | null => {
 describe.runIf(ENABLED)("a lost runtime session on the built server: standalone run and Team member", () => {
   const suffix = `lost-session-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const lostFile = path.join(runtimeRoot, "agy-lost-conversations.txt");
   const argvLog = path.join(runtimeRoot, "agy-argv.jsonl");
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
@@ -70,7 +70,7 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server.serverUrl, query, variables);
   const launch = async () => {
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: path.join(runtimeRoot, "isolated-home"), ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills",
         AGY_FAKE_LOST_CONVERSATIONS_FILE: lostFile, AGY_FAKE_ARGV_LOG: argvLog },
     });
@@ -144,7 +144,7 @@ describe.runIf(ENABLED)("a lost runtime session on the built server: standalone 
   }, 240_000);
 
   afterAll(async () => {
-    try { if (server) await stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { if (server) await stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   }, 120_000);
 
   const createStandalone = async (name: string) => {

@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const spawn = vi.hoisted(() => vi.fn());
@@ -14,8 +13,9 @@ import {
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
 
 // autobyteus-623 REQ-003, REQ-008 (AC-004): a built test server is refused before anything is materialized or spawned
-// when its runtime root, database or a data-root override is inside `<account home>/.autobyteus`. The account home is
-// a temp folder here; the real home's `.autobyteus` is never read.
+// when its runtime root (its data folder, where its database, memory and logs are) or an agents' temp workspace it is
+// given is inside `<account home>/.autobyteus`. The account home is a temp folder here; the real home's `.autobyteus`
+// is never read.
 describe("startBuiltTestServer: the app's own data folder", () => {
   let root: string;
   let accountHome: string;
@@ -40,15 +40,8 @@ describe("startBuiltTestServer: the app's own data folder", () => {
     await refused({ runtimeRoot: path.join(appFolder, "server-data") });
   });
 
-  it.each(["AUTOBYTEUS_MEMORY_DIR", "AUTOBYTEUS_DATA_DIR", "AUTOBYTEUS_LOG_DIR", "AUTOBYTEUS_TEMP_WORKSPACE_DIR"])(
-    "refuses environment.%s inside the folder",
-    async (name) => { await refused({ environment: { [name]: path.join(appFolder, "server-data", "x") } }); },
-  );
-
-  it("refuses a database inside the folder, given as an override or in the environment", async () => {
-    const live = pathToFileURL(path.join(appFolder, "server-data", "db", "production.db")).href;
-    await refused({ databaseUrlOverride: live });
-    await refused({ environment: { DATABASE_URL: live } });
+  it("refuses an agents' temp workspace inside the folder (environment.AUTOBYTEUS_TEMP_WORKSPACE_DIR)", async () => {
+    await refused({ environment: { AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(appFolder, "server-data", "temp_workspace") } });
   });
 });
 

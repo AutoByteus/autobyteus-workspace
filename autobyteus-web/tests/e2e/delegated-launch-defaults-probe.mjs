@@ -1767,7 +1767,8 @@ try {
     + `  cat "${agyModelsFile}"; exit 0\nfi\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/agy-failure-cli.mjs')}" "$@"\n`, { mode: 0o755 })
   const grok = path.join(toolsDir, 'grok')
   await fs.writeFile(grok, `#!/bin/sh\nexec "${process.execPath}" "${path.join(serverDir, 'tests/fixtures/grok-acp/fake-grok-cli.mjs')}" "$@"\n`, { mode: 0o755 })
-  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'probe.db')).href
+  // The server's own database for APP_ENV=development, which the probe reads too (autobyteus-623).
+  dbUrl = pathToFileURL(path.join(dataRoot, 'db', 'development.db')).href
   backendPort = await freePort(); const frontendPort = await freePort()
   backendUrl = `http://127.0.0.1:${backendPort}`; frontUrl = `http://127.0.0.1:${frontendPort}`
   Object.assign(evidence, { ownedRoot, backendUrl, frontUrl })

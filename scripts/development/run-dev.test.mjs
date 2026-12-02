@@ -21,23 +21,23 @@ import {
 
 const validTemplate = [
   'APP_ENV=development',
-  'DB_TYPE=sqlite',
-  'DATABASE_URL=file:./db/development.db',
   'AUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000',
 ].join('\n');
+
+// autobyteus-623: the backend's database, memory and logs are its data folder's own; the launcher passes none.
+const LOCATION_SETTINGS = ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_LOG_DIR', 'AUTOBYTEUS_MEMORY_DIR'];
 
 test('development template accepts exactly the approved credential-free schema', () => {
   assert.deepEqual(parseTrackedDevelopmentEnvironmentSource(`${validTemplate}\n`), {
     APP_ENV: 'development',
-    DB_TYPE: 'sqlite',
-    DATABASE_URL: 'file:./db/development.db',
     AUTOBYTEUS_SERVER_HOST: 'http://127.0.0.1:8000',
   });
 
   for (const source of [
     `${validTemplate}\nEXTRA=value\n`,
-    `${validTemplate.replace('DB_TYPE=sqlite', 'DB_TYPE=sqlite\nDB_TYPE=sqlite')}\n`,
-    validTemplate.replace('DATABASE_URL=file:./db/development.db', 'DATABASE_URL=file:../outside.db'),
+    `${validTemplate.replace('APP_ENV=development', 'APP_ENV=development\nAPP_ENV=development')}\n`,
+    `${validTemplate}\nDATABASE_URL=file:./db/development.db\n`,
+    `${validTemplate}\nDB_TYPE=sqlite\n`,
     validTemplate.replace('APP_ENV=development', 'APP_ENV=${HOME}'),
   ]) {
     assert.throws(() => parseTrackedDevelopmentEnvironmentSource(source));
@@ -59,14 +59,15 @@ test('materialization owns the fixed development data paths and routing keys', (
     assert.equal(runtime.dataRoot, developmentDataRoot);
     assert.equal(runtime.backendUrl, developmentBackendUrl);
     assert.equal(runtime.frontendUrl, developmentFrontendUrl);
-    assert.equal(runtime.backendEnvironment.DATABASE_URL, runtime.databaseUrl);
     assert.equal(runtime.backendEnvironment.AUTOBYTEUS_SERVER_HOST, developmentBackendUrl);
-    assert.equal(runtime.backendEnvironment.AUTOBYTEUS_LOG_DIR, path.join(developmentDataRoot, 'logs'));
-    assert.equal(runtime.backendEnvironment.AUTOBYTEUS_MEMORY_DIR, path.join(developmentDataRoot, 'memory'));
-    assert.equal(
-      runtime.backendEnvironment.AUTOBYTEUS_TEMP_WORKSPACE_DIR,
-      path.join(developmentDataRoot, 'temp_workspace'),
-    );
+    assert.equal(runtime.backendEnvironment.APP_ENV, 'development');
+    // The backend derives `<data root>/db/development.db` itself (APP_ENV=development, autobyteus-623).
+    assert.equal(runtime.databasePath, path.join(developmentDataRoot, 'db', 'development.db'));
+    // The hostile inherited values are deleted, the temp workspace's above all (a server input); nothing replaces them.
+    for (const key of [...LOCATION_SETTINGS, 'AUTOBYTEUS_TEMP_WORKSPACE_DIR']) {
+      assert.equal(Object.hasOwn(runtime.backendEnvironment, key), false, key);
+      assert.doesNotMatch(runtimeSource, new RegExp(`^${key}=`, 'm'), key);
+    }
     // The backend accepts exactly the frontend's origins (autobyteus-416 REQ-005).
     assert.equal(developmentFrontendOrigins, 'http://127.0.0.1:3000,http://localhost:3000');
     assert.equal(runtime.backendEnvironment.AUTOBYTEUS_ALLOWED_ORIGINS, developmentFrontendOrigins);
@@ -82,12 +83,6 @@ test('materialization owns the fixed development data paths and routing keys', (
     assert.match(runtime.backendEnvironment.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL, /^own_[A-Za-z0-9_-]{43}$/);
     assert.equal(runtime.frontendEnvironment.AUTOBYTEUS_DEVELOPMENT_OWNER_CREDENTIAL, runtime.backendEnvironment.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL);
     assert.ok(!runtimeSource.includes(runtime.backendEnvironment.AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL));
-    assert.match(runtimeSource, new RegExp(`^DATABASE_URL=${runtime.databaseUrl}$`, 'm'));
-    assert.ok(
-      runtimeSource.split(/\r?\n/).includes(
-        `AUTOBYTEUS_LOG_DIR=${path.join(developmentDataRoot, 'logs')}`,
-      ),
-    );
     assert.deepEqual(readTrackedDevelopmentEnvironment().bytes, templateBefore);
   } finally {
     for (const key of launcherOwnedBackendKeys) {
@@ -97,23 +92,17 @@ test('materialization owns the fixed development data paths and routing keys', (
   }
 });
 
-test('runtime materialization retains non-launcher settings while replacing owned assignments', () => {
+test('runtime materialization retains non-launcher settings, replaces owned assignments and drops former locations', () => {
   const content = runtimeTestOnly.runtimeEnvironmentContent(
-    ['LOG_LEVEL=DEBUG', 'DATABASE_URL=file:/tmp/hostile.db', 'AUTOBYTEUS_ALLOWED_ORIGINS=http://localhost:5173', 'CUSTOM_SETTING=value', ''],
-    {
-      APP_ENV: 'development',
-      DB_TYPE: 'sqlite',
-      databaseUrl: 'file:///workspace/.autobyteus/development/server-data/db/development.db',
-      logsDirectory: '/workspace/.autobyteus/development/server-data/logs',
-      memoryDirectory: '/workspace/.autobyteus/development/server-data/memory',
-      tempWorkspaceDirectory: '/workspace/.autobyteus/development/server-data/temp_workspace',
-    },
+    ['LOG_LEVEL=DEBUG', 'DATABASE_URL=file:/tmp/hostile.db', 'DB_TYPE=sqlite', 'AUTOBYTEUS_LOG_DIR=/tmp/hostile-logs',
+      'AUTOBYTEUS_ALLOWED_ORIGINS=http://localhost:5173', 'CUSTOM_SETTING=value', ''],
+    { APP_ENV: 'development' },
   );
   assert.match(content, /^LOG_LEVEL=DEBUG$/m);
   assert.match(content, /^CUSTOM_SETTING=value$/m);
-  assert.equal((content.match(/^DATABASE_URL=/gm) ?? []).length, 1);
+  assert.match(content, /^APP_ENV=development$/m);
   assert.deepEqual(content.match(/^AUTOBYTEUS_ALLOWED_ORIGINS=.*$/gm), ['AUTOBYTEUS_ALLOWED_ORIGINS=http://127.0.0.1:3000,http://localhost:3000']);
-  assert.match(content, /^DATABASE_URL=file:\/\/\/workspace\/\.autobyteus\/development\/server-data\/db\/development\.db$/m);
+  for (const key of LOCATION_SETTINGS) assert.doesNotMatch(content, new RegExp(`^${key}=`, 'm'), key);
 });
 
 test('occupied fixed ports are rejected before stack startup', async () => {

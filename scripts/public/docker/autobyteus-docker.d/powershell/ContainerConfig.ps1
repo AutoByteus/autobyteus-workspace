@@ -71,7 +71,6 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
     '-e', 'AUTOBYTEUS_SERVER_PORT=8000',
     '-e', "AUTOBYTEUS_SERVER_HOST=http://localhost:$($State.backendPort)",
     '-e', 'APP_ENV=production',
-    '-e', 'DB_TYPE=sqlite',
     '-e', 'LOG_LEVEL=INFO',
     '-e', "AUTOBYTEUS_TEMP_WORKSPACE_DIR=$Script:TempWorkspaceEnvValue",
     '-v', "$(Normalize-NodeName $nodeName)-workspace:/app/autobyteus-server-ts/workspace",

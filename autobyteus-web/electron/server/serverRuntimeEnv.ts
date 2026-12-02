@@ -1,5 +1,3 @@
-import * as path from 'path'
-import { toPrismaSqliteUrl } from './prismaSqliteUrl'
 import isolatedBaseline from './isolatedBaselineEnv.json'
 
 /**
@@ -50,6 +48,9 @@ function pickBaselineEnv(callerEnv: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return picked
 }
 
+/** Former settings of the server's state locations; the server derives them from `--data-dir` (autobyteus-623). */
+const RETIRED_LOCATION_ENV_NAMES = ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR'] as const
+
 /**
  * Tells the server it is the desktop's own node (the only node that checks and updates the
  * installed agent runtimes). Set last, so no inherited or override value can change it.
@@ -64,7 +65,6 @@ export type BuildServerProcessEnvInput = Readonly<{
   callerEnv: NodeJS.ProcessEnv
   /** PATH resolved from the user's login shell; `null` when unavailable or not used (Windows). */
   loginShellPath: string | null
-  appDataDir: string
   publicServerUrl: string
   /** Appended to `AUTOBYTEUS_ALLOWED_ORIGINS`, so the node accepts the development renderer (autobyteus-416). */
   developmentRendererOrigin: string | null
@@ -79,13 +79,14 @@ export function buildServerProcessEnv({
   policy,
   callerEnv,
   loginShellPath,
-  appDataDir,
   publicServerUrl,
   developmentRendererOrigin,
   runtimeOverrides,
 }: BuildServerProcessEnvInput): NodeJS.ProcessEnv {
   const inherited = policy === 'inherit-caller' ? { ...callerEnv } : pickBaselineEnv(callerEnv)
-  const dbType = policy === 'inherit-caller' ? callerEnv.DB_TYPE ?? 'sqlite' : 'sqlite'
+  // The server's state locations are its data folder's own (autobyteus-623 REQ-010): an inherited former location
+  // setting is not passed on, where it would only reach the agent shells this server spawns.
+  for (const name of RETIRED_LOCATION_ENV_NAMES) delete inherited[name]
   const allowedOrigins = [inherited[ALLOWED_ORIGINS_SETTING_NAME]?.trim(), developmentRendererOrigin]
     .filter((origin): origin is string => Boolean(origin))
     .join(',')
@@ -98,10 +99,8 @@ export function buildServerProcessEnv({
     // Do not add generic PORT/SERVER_PORT here: every agent runtime and tool shell this
     // process spawns inherits this env, and a generic PORT would steer their own programs
     // (e.g. a Nuxt dev server) onto the backend's port instead of their own default.
-    // Ensure Prisma uses runtime server-data DB path from process start.
-    DATABASE_URL: toPrismaSqliteUrl(path.join(appDataDir, 'db', 'production.db')),
-    DB_TYPE: dbType,
-    AUTOBYTEUS_DATA_DIR: appDataDir,
+    // The server's database, memory and logs are its data folder's own (`--data-dir`, autobyteus-623): no location
+    // setting is passed.
     AUTOBYTEUS_SERVER_HOST: publicServerUrl,
     ...(allowedOrigins ? { [ALLOWED_ORIGINS_SETTING_NAME]: allowedOrigins } : {}),
     ...runtimeOverrides,

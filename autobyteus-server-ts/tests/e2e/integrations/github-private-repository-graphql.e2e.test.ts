@@ -25,6 +25,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { graphql as graphqlFn, GraphQLSchema } from "graphql";
 import { buildGraphqlSchema } from "../../../src/api/graphql/schema.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
 import { AgentDefinitionService } from "../../../src/agent-definition/services/agent-definition-service.js";
 import { AgentTeamDefinitionService } from "../../../src/agent-team-definition/services/agent-team-definition-service.js";
 import { AgentOrgDefinitionService } from "../../../src/agent-org-definition/services/agent-org-definition-service.js";
@@ -58,6 +59,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
   let graphql: typeof graphqlFn;
   let closeStudioServices: (() => void) | null = null;
   let suiteRoot: string;
+  let restoreSharedDatabase: (() => Promise<void>) | undefined;
   let archiveBytes: Buffer;
   const requests: GitHubCall[] = [];
   const responses: string[] = [];
@@ -97,8 +99,9 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     fs.writeFileSync(path.join(suiteRoot, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.resetForTests();
     appConfigProvider.initialize({ appDataDir: suiteRoot });
-    // Loads the settings and the test database location (DATABASE_URL, set by the test setup) the vault opens.
     appConfigProvider.config.initialize();
+    // The vault opens this suite's data folder's own database (autobyteus-623): a migrated copy, Prisma bound to it.
+    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
     resetProcessAgentPackageDefinitionsForTests();
     setGitHubRateLimitGateForTests(new GitHubRateLimitGate(() => path.join(suiteRoot, "github", "rate-limit.json")));
     const agents = AgentDefinitionService.getInstance();
@@ -159,6 +162,7 @@ describe("Private GitHub repositories through GraphQL (in process, faked GitHub)
     AgentPackageService.resetInstance();
     setGitHubRateLimitGateForTests(null);
     await resetSecretVaultRuntimeForTests();
+    await restoreSharedDatabase?.();
     appConfigProvider.resetForTests();
     await fsp.rm(suiteRoot, { recursive: true, force: true });
   });

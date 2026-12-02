@@ -35,7 +35,6 @@ function input(overrides: Partial<BuildServerProcessEnvInput> = {}): BuildServer
     policy: 'inherit-caller',
     callerEnv: productionLikeCallerEnv,
     loginShellPath: '/login-shell/bin',
-    appDataDir: '/tmp/isolated-root/server-data',
     publicServerUrl: 'http://127.0.0.1:31041',
     developmentRendererOrigin: null,
     runtimeOverrides: {
@@ -50,14 +49,13 @@ describe('buildServerProcessEnv — inherit-caller (production)', () => {
   it('matches the established production composition exactly', () => {
     const callerEnv = productionLikeCallerEnv
     const runtimeOverrides = input().runtimeOverrides
-    // The pre-policy production composition from the platform managers, spelled out literally.
+    // The production composition, spelled out literally: the caller's environment without the former location
+    // settings (autobyteus-623 REQ-010; the server takes its locations from --data-dir), then the Electron-owned values.
+    const { DATABASE_URL, DB_TYPE, AUTOBYTEUS_DATA_DIR, AUTOBYTEUS_MEMORY_DIR, ...callerWithoutLocations } = callerEnv
     const established = {
-      ...callerEnv,
+      ...callerWithoutLocations,
       PATH: '/login-shell/bin',
       ELECTRON_RUN_AS_NODE: '1',
-      DATABASE_URL: 'file:/tmp/isolated-root/server-data/db/production.db',
-      DB_TYPE: callerEnv.DB_TYPE ?? 'sqlite',
-      AUTOBYTEUS_DATA_DIR: '/tmp/isolated-root/server-data',
       AUTOBYTEUS_SERVER_HOST: 'http://127.0.0.1:31041',
       ...runtimeOverrides,
       AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1',
@@ -84,17 +82,16 @@ describe('buildServerProcessEnv — inherit-caller (production)', () => {
     expect(env.PATH).toBe('/caller/bin')
   })
 
-  it('defaults DB_TYPE to sqlite when the caller does not provide it', () => {
-    const env = buildServerProcessEnv(input({ callerEnv: { HOME: '/h' } }))
-    expect(env.DB_TYPE).toBe('sqlite')
-  })
-
-  it('normalizes windows-style db paths for prisma file URLs', () => {
-    const env = buildServerProcessEnv(input({
-      appDataDir: 'C:\\Users\\tester\\.autobyteus\\server-data',
-      loginShellPath: null,
-    }))
-    expect(env.DATABASE_URL).toBe('file:C:/Users/tester/.autobyteus/server-data/db/production.db')
+  it('passes no location of the server\'s state, own or inherited (autobyteus-623 REQ-010)', () => {
+    for (const policy of ['inherit-caller', 'isolated-baseline'] as const) {
+      const env = buildServerProcessEnv(input({
+        policy,
+        callerEnv: { ...productionLikeCallerEnv, AUTOBYTEUS_LOG_DIR: '/Users/tester/logs' },
+      }))
+      for (const name of ['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR']) {
+        expect(env, `${policy} ${name}`).not.toHaveProperty(name)
+      }
+    }
   })
 
   it('merges runtime override values last', () => {
@@ -129,9 +126,6 @@ describe('buildServerProcessEnv — isolated-baseline (e2e)', () => {
       HTTPS_PROXY: 'http://proxy.local:3128',
       CODEX_HOME: '/Users/tester/.codex',
       ELECTRON_RUN_AS_NODE: '1',
-      DATABASE_URL: 'file:/tmp/isolated-root/server-data/db/production.db',
-      DB_TYPE: 'sqlite',
-      AUTOBYTEUS_DATA_DIR: '/tmp/isolated-root/server-data',
       AUTOBYTEUS_SERVER_HOST: 'http://127.0.0.1:31041',
       AUTOBYTEUS_BROWSER_BRIDGE_BASE_URL: 'http://127.0.0.1:41234',
       AUTOBYTEUS_BROWSER_BRIDGE_TOKEN: 'browser-token',
@@ -160,8 +154,8 @@ describe('buildServerProcessEnv — isolated-baseline (e2e)', () => {
     ]) {
       expect(env, name).not.toHaveProperty(name)
     }
-    expect(env.DATABASE_URL).not.toContain('.autobyteus')
-    expect(env.AUTOBYTEUS_DATA_DIR).toBe('/tmp/isolated-root/server-data')
+    expect(env).not.toHaveProperty('DATABASE_URL')
+    expect(env).not.toHaveProperty('AUTOBYTEUS_DATA_DIR')
   })
 
   it('forwards the test-vault selector so an isolated instance uses the test vault', () => {
@@ -179,14 +173,6 @@ describe('buildServerProcessEnv — isolated-baseline (e2e)', () => {
       callerEnv: { ...productionLikeCallerEnv, AUTOBYTEUS_TEST_VAULT: '  ' },
     }))
     expect(env).not.toHaveProperty('AUTOBYTEUS_TEST_VAULT')
-  })
-
-  it('forces sqlite even when the caller sets another DB_TYPE', () => {
-    const env = buildServerProcessEnv(input({
-      policy: 'isolated-baseline',
-      callerEnv: { ...productionLikeCallerEnv, DB_TYPE: 'postgresql' },
-    }))
-    expect(env.DB_TYPE).toBe('sqlite')
   })
 
   it('falls back to the caller PATH when no login-shell PATH is available', () => {

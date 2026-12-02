@@ -34,13 +34,13 @@ import {
   materializeTestRuntime,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
+type DatabaseLocation = ReturnType<typeof testRuntimeDatabase>;
 
 const LEFTOVER_HOST_KEY = 'AUTOBYTEUS_LLM_SERVER_HOSTS';
 const LEFTOVER_HOST_VALUE = 'https://remote-llm.example.invalid:8000';
@@ -62,7 +62,7 @@ afterEach(async () => {
   }
   ownedEndpoints.clear();
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -193,7 +193,7 @@ describe('upgrade start with removed remote AutoByteus provider leftovers', () =
   it('starts normally, keeps other providers working, lists the host key as deletable custom data, and leaves the vault row inert', async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const runtimeRoot = path.join(testRuntimeRoot, `removed-remote-leftover-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/removed-remote-leftover-${suffix}.db`);
+    const database = testRuntimeDatabase(runtimeRoot);
     ownedTargets.push({ runtimeRoot, database });
     const isolatedHome = path.join(runtimeRoot, 'isolated-home');
     fs.mkdirSync(isolatedHome, { recursive: true, mode: 0o700 });
@@ -207,12 +207,11 @@ describe('upgrade start with removed remote AutoByteus provider leftovers', () =
     const port = await reserveLoopbackPort();
     materializeTestRuntime({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
       serverUrlOverride: `http://127.0.0.1:${port}`,
     });
 
     // 1. A pre-upgrade lifetime: initialize the vault and configure a working custom provider.
-    const first = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, port, environment });
+    const first = await startBuiltTestServer({ runtimeRoot, port, environment });
     runningServers.add(first);
     const created = await executeGraphql<{
       createCustomProvider: { provider: { id: string }; apiKeyConfigured: boolean };
@@ -241,7 +240,7 @@ describe('upgrade start with removed remote AutoByteus provider leftovers', () =
     endpoint.authorizations.length = 0;
 
     // 3. Upgrade start on the same data.
-    const upgraded = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, port, environment });
+    const upgraded = await startBuiltTestServer({ runtimeRoot, port, environment });
     runningServers.add(upgraded);
     const state = await providerState(upgraded.serverUrl);
     expect(state.getSecretVaultStatus).toEqual({ health: 'READY', instructionCode: null });
@@ -300,7 +299,7 @@ describe('upgrade start with removed remote AutoByteus provider leftovers', () =
     runningServers.delete(upgraded);
 
     // 4. A later restart still starts normally; the vault row was never rewritten or removed.
-    const restarted = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl, port, environment });
+    const restarted = await startBuiltTestServer({ runtimeRoot, port, environment });
     runningServers.add(restarted);
     const restartedState = await providerState(restarted.serverUrl);
     expect(restartedState.getSecretVaultStatus.health).toBe('READY');

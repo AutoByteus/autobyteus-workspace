@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -61,7 +61,7 @@ const MANY = 30;
 describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the CLI's transcript", () => {
   const suffix = `atrc-live-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   const workspace = path.join(runtimeRoot, "workspace");
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let runId = "";
@@ -98,7 +98,7 @@ describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the
     await fs.writeFile(path.join(workspace, "notes.txt"), NOTES);
     await fs.writeFile(path.join(workspace, "big.txt"), Array.from({ length: 2400 }, (_, i) => `big line ${i + 1} ${"x".repeat(40)}`).join("\n") + "\n");
     for (let i = 1; i <= MANY; i += 1) await fs.writeFile(path.join(workspace, `f${String(i).padStart(2, "0")}.txt`), `file ${i}\n${"data ".repeat(i)}\nend ${i}\n`);
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl,
+    server = await startBuiltTestServer({ runtimeRoot,
       environment: { HOME: process.env.HOME, USER: process.env.USER, LOGNAME: process.env.LOGNAME } });
     const models = (await gql<{ providerModelCatalogSnapshots: Array<{ llmModels: Array<{ modelIdentifier: string }> }> }>(
       "query($r: String) { providerModelCatalogSnapshots(runtimeKind: $r) { llmModels { modelIdentifier } } }", { r: AGY }))
@@ -116,7 +116,7 @@ describe.runIf(ENABLED)("LIVE Antigravity native tool results recovered from the
 
   afterAll(async () => {
     for (const socket of sockets) if (socket.readyState === WebSocket.OPEN) socket.close();
-    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); }
+    try { if (server) await server.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
   }, 120_000);
 
   const save = async (label: string) => {

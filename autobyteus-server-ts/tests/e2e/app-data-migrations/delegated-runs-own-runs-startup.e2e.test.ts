@@ -75,7 +75,7 @@ suite("delegated runs own runs: the built server upgrades released app data at s
    * released Org was not admitted.
    */
   const faithfulInstall = (root: string): Promise<FaithfulUpgradeLedger> => faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "production.db"),
+    databaseFile: path.join(root, "db", "test.db"),
     firstStart: async () => {
       const fresh = await studio(root);
       const ids = ((await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Json[]).map((row) => row.migrationId as string);

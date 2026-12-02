@@ -1222,9 +1222,8 @@ maps the launch profile to a policy:
   scratch folders), and Windows system paths, matched case-insensitively.
 
 Both add the Electron-owned values: login-shell `PATH` when available,
-`ELECTRON_RUN_AS_NODE=1`, `DATABASE_URL` and
-`AUTOBYTEUS_DATA_DIR` under the data root, `AUTOBYTEUS_SERVER_HOST`, `DB_TYPE`,
-and the browser-bridge runtime overrides, then, last so that no inherited or
+`ELECTRON_RUN_AS_NODE=1`, `AUTOBYTEUS_SERVER_HOST` and the browser-bridge
+runtime overrides, then, last so that no inherited or
 override value changes it, `AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1` (the server is
 the desktop's own node, the only one that checks and updates the installed agent
 runtimes; see the server's `update_notifications.md`). The server's own port
@@ -1241,6 +1240,13 @@ read-only for provider keys (see [TESTING.md](../../TESTING.md#test-vault)).
 If a server feature needs another
 system variable in isolated mode, add it to the baseline list; never spread
 `process.env` in a platform manager.
+
+The server's data folder is its `--data-dir`, and the server derives its
+database, memory and logs from it (autobyteus-623). The desktop passes no
+location setting, and it drops inherited `DATABASE_URL`, `DB_TYPE`,
+`AUTOBYTEUS_DATA_DIR`, `AUTOBYTEUS_MEMORY_DIR` and `AUTOBYTEUS_LOG_DIR` in both
+policies. A new data folder's `.env` (`AppDataService`) holds `APP_ENV`,
+`LOG_LEVEL` and `AUTOBYTEUS_SERVER_HOST`.
 
 #### Updates in isolated launches
 

@@ -50,7 +50,7 @@ export class SelfCheck {
     for (const dir of [dataDir, path.join(folder, 'workspace'), path.join(folder, 'home')]) mkdirSync(dir, { recursive: true })
     const port = await freePort()
     writeFileSync(path.join(dataDir, '.env'),
-      `APP_ENV=production\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:${port}\nDB_TYPE=sqlite\nLOG_LEVEL=INFO\n`)
+      `APP_ENV=production\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:${port}\nLOG_LEVEL=INFO\n`)
     const env = {
       PATH: process.env.PATH,
       NODE_ENV: 'production',

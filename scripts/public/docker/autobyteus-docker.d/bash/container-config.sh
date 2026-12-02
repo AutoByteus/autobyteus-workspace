@@ -59,7 +59,6 @@ run_container() {
     -e AUTOBYTEUS_SERVER_PORT=8000 \
     -e "AUTOBYTEUS_SERVER_HOST=http://localhost:${BACKEND_PORT}" \
     -e APP_ENV=production \
-    -e DB_TYPE=sqlite \
     -e LOG_LEVEL=INFO \
     -e "AUTOBYTEUS_TEMP_WORKSPACE_DIR=${TEMP_WORKSPACE_ENV_VALUE}" \
     -v "${volume_prefix}-workspace:/app/autobyteus-server-ts/workspace" \

@@ -8,7 +8,7 @@ import {
   readTrackedTestEnvironment,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -18,7 +18,7 @@ type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 const runningServers = new Set<RunningTestServer>();
 const ownedTargets: Array<{
   runtimeRoot: string;
-  database: ReturnType<typeof resolveTestDatabaseLocation>;
+  database: ReturnType<typeof testRuntimeDatabase>;
 }> = [];
 
 const digest = (candidate: string): string =>
@@ -66,7 +66,7 @@ afterEach(async () => {
   }
   runningServers.clear();
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -74,13 +74,12 @@ describe('server restart one-database secret-vault lifecycle', () => {
   it('materializes the immutable template, migrates, and reopens value-free', async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const runtimeRoot = path.join(testRuntimeRoot, `restart-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/restart-${suffix}.db`);
+    const database = testRuntimeDatabase(runtimeRoot);
     ownedTargets.push({ runtimeRoot, database });
     const templateBefore = readTrackedTestEnvironment().bytes;
     const port = await reserveLoopbackPort();
     const materialized = materializeTestRuntime({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
       serverUrlOverride: `http://127.0.0.1:${port}`,
     });
     const runtimeEnvironmentBeforeFirstStart = fs.readFileSync(
@@ -90,7 +89,6 @@ describe('server restart one-database secret-vault lifecycle', () => {
 
     const firstServer = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
       port,
     });
     runningServers.add(firstServer);
@@ -135,7 +133,6 @@ describe('server restart one-database secret-vault lifecycle', () => {
 
     const secondServer = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
       port,
     });
     runningServers.add(secondServer);

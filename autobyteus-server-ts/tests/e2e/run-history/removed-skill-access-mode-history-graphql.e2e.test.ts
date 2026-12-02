@@ -17,7 +17,7 @@ import {
   createSanitizedTestEnvironment,
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -30,7 +30,7 @@ import { faithfulUpgradeLedger, migrationsFrom, migrationsOfStartUnderTest } fro
  * contract, which no longer has the field.
  */
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
+type DatabaseLocation = ReturnType<typeof testRuntimeDatabase>;
 type Json = Record<string, unknown>;
 
 const STORED_MODES = ["PRELOADED_ONLY", "NONE"] as const;
@@ -144,7 +144,7 @@ afterEach(async () => {
     ownedServers.delete(server);
   }
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -152,14 +152,13 @@ describe("run history stored with the removed skillAccessMode through the runnin
   it("opens stored agent, team and agent-org history through a GraphQL contract that no longer has the field", async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const runtimeRoot = path.join(testRuntimeRoot, `stored-skill-access-mode-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/stored-skill-access-mode-${suffix}.db`);
+    const database = testRuntimeDatabase(runtimeRoot);
     const isolatedHome = path.join(runtimeRoot, "isolated-home");
     fs.mkdirSync(isolatedHome, { recursive: true, mode: 0o700 });
     ownedTargets.push({ runtimeRoot, database });
     const start = async () => {
       const started = await startBuiltTestServer({
         runtimeRoot,
-        databaseUrlOverride: database.databaseUrl,
         environment: createSanitizedTestEnvironment({ HOME: isolatedHome }),
       });
       ownedServers.add(started);

@@ -13,7 +13,7 @@ import {
   materializeTestRuntime,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   serverRoot,
   startBuiltTestServer,
   testRuntimeRoot,
@@ -63,13 +63,13 @@ describe('test vault selection E2E', () => {
   let root: string;
   let vaultDirectory: string;
   let vaultFiles: string[];
-  const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
+  const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
 
   const ownedRuntime = (label: string) => {
     const suffix = `${label}-${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const target = {
       runtimeRoot: path.join(testRuntimeRoot, `test-vault-${suffix}`),
-      database: resolveTestDatabaseLocation(`file:./db/test-vault-${suffix}.db`),
+      database: testRuntimeDatabase(path.join(testRuntimeRoot, `test-vault-${suffix}`)),
     };
     owned.push(target);
     return target;
@@ -93,7 +93,7 @@ describe('test vault selection E2E', () => {
   }, 180_000);
 
   afterAll(async () => {
-    for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
     fs.rmSync(root, { recursive: true, force: true });
   });
 
@@ -102,7 +102,6 @@ describe('test vault selection E2E', () => {
     const target = ownedRuntime('selected');
     const server = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
       testVaultSetting: vaultDirectory,
     });
     try {
@@ -123,7 +122,6 @@ describe('test vault selection E2E', () => {
     const port = await reserveLoopbackPort();
     const runtime = materializeTestRuntime({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
       serverUrlOverride: `http://127.0.0.1:${port}`,
     });
     const child = spawn(process.execPath, [
@@ -152,7 +150,6 @@ describe('test vault selection E2E', () => {
     try {
       server = await startBuiltTestServer({
         runtimeRoot: target.runtimeRoot,
-        databaseUrlOverride: target.database.databaseUrl,
       });
       expect(server.output()).toContain('Secret vault: application database');
       expect(await lmStudioConfigured(server)).toBe(false);

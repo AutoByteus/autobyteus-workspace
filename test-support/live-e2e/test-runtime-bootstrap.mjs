@@ -11,18 +11,18 @@ const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 export const workspaceRoot = path.resolve(moduleDirectory, '..', '..');
 export const serverRoot = path.join(workspaceRoot, 'autobyteus-server-ts');
 export const trackedTestEnvironmentPath = path.join(serverRoot, '.env.test');
-export const testDatabaseRoot = path.join(serverRoot, 'db');
 export const testRuntimeRoot = path.join(serverRoot, 'tests', '.tmp');
 export const persistentTestRuntimeRoot = path.join(testRuntimeRoot, 'live-e2e-runtime');
 export const builtServerEntry = path.join(serverRoot, 'dist', 'app.js');
 
 const fixedKeys = Object.freeze([
   'APP_ENV',
-  'DB_TYPE',
-  'DATABASE_URL',
   'AUTOBYTEUS_SERVER_HOST',
 ]);
 const fixedKeySet = new Set(fixedKeys);
+// Former location settings (autobyteus-623): a runtime `.env` written before the change may still hold them; the
+// server retires them too.
+const retiredRuntimeKeys = new Set(['DATABASE_URL', 'DB_TYPE', 'AUTOBYTEUS_LOG_DIR']);
 const inheritedEnvironmentKeys = Object.freeze([
   'PATH',
   'HOME',
@@ -119,7 +119,7 @@ const parseFixedEnvironment = (source) => {
   if (values.size !== fixedKeys.length || fixedKeys.some((key) => !values.has(key))) {
     throw stableError('TEST_ENV_TEMPLATE_SCHEMA_INVALID');
   }
-  if (values.get('APP_ENV') !== 'test' || values.get('DB_TYPE') !== 'sqlite') {
+  if (values.get('APP_ENV') !== 'test') {
     throw stableError('TEST_ENV_TEMPLATE_SCHEMA_INVALID');
   }
   let serverUrl;
@@ -142,24 +142,12 @@ const parseFixedEnvironment = (source) => {
 export const parseTrackedTestEnvironmentSource = (source) =>
   parseFixedEnvironment(source);
 
-export const resolveTestDatabaseLocation = (databaseUrl) => {
-  const value = databaseUrl?.trim();
-  if (!value?.startsWith('file:') || value.length === 5 || /[?#]/.test(value)) {
-    throw stableError('TEST_DATABASE_URL_INVALID');
-  }
-  const configuredPath = value.slice(5);
-  let databasePath;
-  try {
-    databasePath = configuredPath.startsWith('//')
-      ? fileURLToPath(value)
-      : path.resolve(serverRoot, configuredPath);
-  } catch {
-    throw stableError('TEST_DATABASE_URL_INVALID');
-  }
-  databasePath = path.resolve(databasePath);
-  if (!isWithin(databasePath, testDatabaseRoot) || databasePath === testDatabaseRoot) {
-    throw stableError('TEST_DATABASE_PATH_UNSAFE');
-  }
+/**
+ * A test runtime's database (autobyteus-623): always its data folder's own, `<runtimeRoot>/db/test.db`, which the
+ * server opens and migrates (`APP_ENV=test`). Nothing passes a database location to a server.
+ */
+export const testRuntimeDatabase = (runtimeRoot) => {
+  const databasePath = path.join(path.resolve(runtimeRoot), 'db', 'test.db');
   return Object.freeze({
     databasePath,
     databaseUrl: pathToFileURL(databasePath).href,
@@ -175,8 +163,7 @@ export const readTrackedTestEnvironment = () => {
   );
   const bytes = fs.readFileSync(trackedTestEnvironmentPath);
   const values = parseFixedEnvironment(bytes.toString('utf8'));
-  const database = resolveTestDatabaseLocation(values.DATABASE_URL);
-  return Object.freeze({ bytes, values, database });
+  return Object.freeze({ bytes, values });
 };
 
 const assignmentName = (line) => {
@@ -216,9 +203,7 @@ const writeAtomically = (target, content) => {
 export const materializeTestRuntime = (options = {}) => {
   const before = readTrackedTestEnvironment();
   const runtimeRoot = assertSafeRuntimeRoot(options.runtimeRoot ?? persistentTestRuntimeRoot);
-  const database = resolveTestDatabaseLocation(
-    options.databaseUrlOverride ?? before.values.DATABASE_URL,
-  );
+  const database = testRuntimeDatabase(runtimeRoot);
   const serverUrl = options.serverUrlOverride ?? before.values.AUTOBYTEUS_SERVER_HOST;
   let parsedServerUrl;
   try {
@@ -240,13 +225,11 @@ export const materializeTestRuntime = (options = {}) => {
   const retainedLines = readExistingRuntimeLines(runtimeEnvironmentPath)
     .filter((line) => {
       const name = assignmentName(line);
-      return name === null || !fixedKeySet.has(name);
+      return name === null || (!fixedKeySet.has(name) && !retiredRuntimeKeys.has(name));
     });
   while (retainedLines.at(-1) === '') retainedLines.pop();
   const fixed = [
     `APP_ENV=${before.values.APP_ENV}`,
-    `DB_TYPE=${before.values.DB_TYPE}`,
-    `DATABASE_URL=${database.databaseUrl}`,
     `AUTOBYTEUS_SERVER_HOST=${parsedServerUrl.origin}`,
   ];
   const content = `${[...retainedLines, ...fixed].join('\n')}\n`;
@@ -316,17 +299,14 @@ const waitForServer = async (running, timeoutMs) => {
  * process's requests to that server (node access model NA-1, NA-5); the
  * result's `ownerCredential` is that credential.
  */
-/** The paths a built test server would use from its options: runtime root, database and data-root overrides. */
-const builtTestServerPaths = (options) => {
-  const environment = options.environment ?? {};
-  const databaseUrls = [options.databaseUrlOverride, environment.DATABASE_URL].filter(Boolean);
-  return [
-    options.runtimeRoot ?? persistentTestRuntimeRoot,
-    ...databaseUrls.map((url) => (url.startsWith('file://') ? fileURLToPath(url) : url.replace(/^file:/, ''))),
-    ...['AUTOBYTEUS_DATA_DIR', 'AUTOBYTEUS_MEMORY_DIR', 'AUTOBYTEUS_LOG_DIR', 'AUTOBYTEUS_TEMP_WORKSPACE_DIR']
-      .map((name) => environment[name]),
-  ].filter(Boolean).map((candidate) => path.resolve(serverRoot, candidate));
-};
+/**
+ * The paths a built test server would write from its options: its runtime root (its data folder) and an agents'
+ * temp workspace it is given. Its database, memory and logs are inside the runtime root (autobyteus-623).
+ */
+const builtTestServerPaths = (options) => [
+  options.runtimeRoot ?? persistentTestRuntimeRoot,
+  options.environment?.AUTOBYTEUS_TEMP_WORKSPACE_DIR,
+].filter(Boolean).map((candidate) => path.resolve(serverRoot, candidate));
 
 export const startBuiltTestServer = async (options = {}) => {
   assertOutsideAccountDataFolder(builtTestServerPaths(options), { accountHome: options.accountHome });
@@ -335,7 +315,6 @@ export const startBuiltTestServer = async (options = {}) => {
   const host = '127.0.0.1';
   const materialized = materializeTestRuntime({
     runtimeRoot: options.runtimeRoot,
-    databaseUrlOverride: options.databaseUrlOverride,
     serverUrlOverride: `http://${host}:${port}`,
   });
   let output = '';
@@ -406,17 +385,7 @@ export const executeGraphql = async (serverUrl, query, variables = {}) => {
   return payload.data;
 };
 
-export const removeOwnedTestRuntime = async (runtimeRoot, database) => {
-  const safeRuntime = assertSafeRuntimeRoot(runtimeRoot);
-  const safeDatabase = resolveTestDatabaseLocation(database.databaseUrl);
-  await fsPromises.rm(safeRuntime, { recursive: true, force: true });
-  for (const candidate of [
-    safeDatabase.databasePath,
-    safeDatabase.rootKeyPath,
-    `${safeDatabase.databasePath}-wal`,
-    `${safeDatabase.databasePath}-shm`,
-    `${safeDatabase.databasePath}-journal`,
-  ]) {
-    await fsPromises.rm(candidate, { force: true });
-  }
+/** Removes a test runtime, and its database with it (the database is inside the runtime root). */
+export const removeOwnedTestRuntime = async (runtimeRoot) => {
+  await fsPromises.rm(assertSafeRuntimeRoot(runtimeRoot), { recursive: true, force: true });
 };

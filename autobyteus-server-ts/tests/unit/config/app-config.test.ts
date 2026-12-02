@@ -90,76 +90,92 @@ describe("AppConfig", () => {
     await fsPromises.rm(configDir, { recursive: true, force: true });
   });
 
-  it("preserves an explicit DATABASE_URL when sqlite DB config is selected", async () => {
-    const configDir = await createTempConfigDir(
-      "AUTOBYTEUS_SERVER_HOST=http://localhost:8000/\nAPP_ENV=test\nDB_TYPE=sqlite\n",
-    );
-    const explicitDatabaseUrl = "file:/tmp/explicit-autobyteus-test.db";
-    process.env.DATABASE_URL = explicitDatabaseUrl;
-    const config = new AppConfig();
-    config.setCustomAppDataDir(configDir);
-
-    config.initialize();
-
-    expect(config.get("DATABASE_URL")).toBe(
-      toPrismaSqliteUrl(path.resolve("/tmp/explicit-autobyteus-test.db")),
-    );
-    expect(process.env.DATABASE_URL).toBe(explicitDatabaseUrl);
-
-    await fsPromises.rm(configDir, { recursive: true, force: true });
-  });
-
-  it("delivers and projects a persisted SQLite DATABASE_URL", async () => {
-    const explicitDatabaseUrl = "file:/tmp/persisted-autobyteus-test.db";
-    const configDir = await createTempConfigDir(
-      [
-        "AUTOBYTEUS_SERVER_HOST=http://localhost:8000/",
-        "APP_ENV=test",
-        "DB_TYPE=sqlite",
-        `DATABASE_URL=${explicitDatabaseUrl}`,
-        "",
-      ].join("\n"),
-    );
+  // autobyteus-623 (REQ-002, DEC-008): the data folder is the one source of the server's database, memory and logs.
+  it("ignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone", async () => {
+    const configDir = await createTempConfigDir("AUTOBYTEUS_SERVER_HOST=http://localhost:8000/\nAPP_ENV=test\n");
+    process.env.DATABASE_URL = "file:/tmp/made-up-elsewhere/production.db";
     const config = new AppConfig({ appDataDir: configDir });
 
     config.initialize();
 
-    expect(config.getOperationalDatabaseUrl())
-      .toBe(toPrismaSqliteUrl(path.resolve("/tmp/persisted-autobyteus-test.db")));
-    expect(process.env.DATABASE_URL).toBe(explicitDatabaseUrl);
+    const expectedDbPath = path.resolve(configDir, "db", "test.db");
+    expect(config.getOperationalDatabaseUrl()).toBe(toPrismaSqliteUrl(expectedDbPath));
+    expect(config.get("DATABASE_URL")).toBe(toPrismaSqliteUrl(expectedDbPath));
+    expect(process.env.DATABASE_URL).toBe("file:/tmp/made-up-elsewhere/production.db");
 
     await fsPromises.rm(configDir, { recursive: true, force: true });
   });
 
-  it("rejects a persisted non-SQLite DATABASE_URL", async () => {
-    const configDir = await createTempConfigDir(
-      [
-        "AUTOBYTEUS_SERVER_HOST=http://localhost:8000/",
-        "APP_ENV=test",
-        "DB_TYPE=sqlite",
-        "DATABASE_URL=postgresql://localhost/autobyteus",
-        "",
-      ].join("\n"),
-    );
+  it("retires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged)", async () => {
+    const before = [
+      "# a comment the owner wrote",
+      "AUTOBYTEUS_SERVER_HOST=http://localhost:8000/",
+      "DATABASE_URL=postgresql://localhost/made-up",
+      "APP_ENV=test",
+      "DB_TYPE=mysql",
+      "LOG_LEVEL=INFO",
+      "AUTOBYTEUS_LOG_DIR=custom-logs",
+      "UNRELATED_SETTING=keep me",
+      "",
+    ].join("\n");
+    const configDir = await createTempConfigDir(before);
+    process.env.DB_TYPE = "inherited-made-up";
     const config = new AppConfig({ appDataDir: configDir });
-
-    expect(() => config.initialize()).toThrow(AppConfigError);
-    expect(process.env.DATABASE_URL).toBe("postgresql://localhost/autobyteus");
-
-    await fsPromises.rm(configDir, { recursive: true, force: true });
-  });
-
-  it("resolves AUTOBYTEUS_LOG_DIR relative to app data dir", async () => {
-    const configDir = await createTempConfigDir(
-      "AUTOBYTEUS_SERVER_HOST=http://localhost:8000/\nAUTOBYTEUS_LOG_DIR=custom-logs\n",
-    );
-    const config = new AppConfig();
-    config.setCustomAppDataDir(configDir);
 
     config.initialize();
 
-    expect(config.getLogsDir()).toBe(path.resolve(configDir, "custom-logs"));
+    expect(await fsPromises.readFile(path.join(configDir, ".env"), "utf-8")).toBe([
+      "# a comment the owner wrote",
+      "AUTOBYTEUS_SERVER_HOST=http://localhost:8000/",
+      "APP_ENV=test",
+      "LOG_LEVEL=INFO",
+      "UNRELATED_SETTING=keep me",
+      "",
+    ].join("\n"));
+    expect(config.getOperationalDatabaseUrl()).toBe(toPrismaSqliteUrl(path.resolve(configDir, "db", "test.db")));
+    expect(config.getLogsDir()).toBe(path.join(configDir, "logs"));
+    expect(fs.existsSync(path.join(configDir, "custom-logs"))).toBe(false);
+    expect(process.env.DB_TYPE).toBe("inherited-made-up");
+    expect(config.getConfigData()).not.toHaveProperty("DATABASE_URL");
+    expect(config.getConfigData()).not.toHaveProperty("AUTOBYTEUS_LOG_DIR");
 
+    await fsPromises.rm(configDir, { recursive: true, force: true });
+  });
+
+  it.each([
+    ["development", "development.db"],
+    ["test", "test.db"],
+    ["production", "production.db"],
+    ["staging", "production.db"],
+  ])("names the database by APP_ENV=%s: %s", async (appEnv, fileName) => {
+    const configDir = await createTempConfigDir(`AUTOBYTEUS_SERVER_HOST=http://localhost:8000/\nAPP_ENV=${appEnv}\n`);
+    const config = new AppConfig({ appDataDir: configDir });
+
+    config.initialize();
+
+    expect(config.getOperationalDatabaseLocation().databasePath).toBe(path.resolve(configDir, "db", fileName));
+    await fsPromises.rm(configDir, { recursive: true, force: true });
+  });
+
+  it("publishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR", async () => {
+    const configDir = await createTempConfigDir("AUTOBYTEUS_SERVER_HOST=http://localhost:8000/\nAPP_ENV=test\n");
+    process.env.AUTOBYTEUS_MEMORY_DIR = "/tmp/made-up-elsewhere/memory";
+    const config = new AppConfig({ appDataDir: configDir });
+
+    config.initialize();
+
+    expect(process.env.AUTOBYTEUS_MEMORY_DIR).toBe(path.join(configDir, "memory"));
+    expect(config.getMemoryDir()).toBe(path.join(configDir, "memory"));
+    await fsPromises.rm(configDir, { recursive: true, force: true });
+  });
+
+  it.each(["DATABASE_URL", "DB_TYPE", "AUTOBYTEUS_LOG_DIR"])("refuses to set the retired location setting %s", async (key) => {
+    const configDir = await createTempConfigDir("AUTOBYTEUS_SERVER_HOST=http://localhost:8000/\nAPP_ENV=test\n");
+    const config = new AppConfig({ appDataDir: configDir });
+    config.initialize();
+
+    expect(() => config.set(key, "anything")).toThrow(/retired/);
+    expect(await fsPromises.readFile(path.join(configDir, ".env"), "utf-8")).not.toContain(key);
     await fsPromises.rm(configDir, { recursive: true, force: true });
   });
 

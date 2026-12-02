@@ -335,7 +335,6 @@ export abstract class BaseServerManager extends EventEmitter {
         policy: this.launchConfig.environmentPolicy,
         callerEnv: process.env,
         loginShellPath,
-        appDataDir: this.appDataDir,
         publicServerUrl: this.serverUrl,
         developmentRendererOrigin: this.launchConfig.developmentRendererOrigin,
         runtimeOverrides: this.getRuntimeEnvOverrides(),
