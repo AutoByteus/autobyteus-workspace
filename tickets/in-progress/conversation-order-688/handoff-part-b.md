@@ -32,6 +32,8 @@ design-spec.md **Part B**:
 
 ## Constraints
 
+- **context-file-startup-recovery (FU-005, autobyteus-707, the 623 team).** 688 changes only two history reads in that suite, and they run after its failing line 34. Validate them on a base that contains 707's fix (bring it in with a merge of `personal`). If 707 has not landed by B's final validation, record the suite as not verifiable on this base, with its cause (707), and do not fix it in 688. Keep IMP-25 "run 3" until the PM closes 707.
+
 - **Merge note for delivery (the PM, from autobyteus-701's Solution Designer, 2026-12-02).** API/E2E's branch `codex/conversation-order-688-api-e2e` edits `autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts` (reads only; it still delegates to `/worker`). autobyteus-701 reworks that gate and `claude-delegated-background-task` on `origin/personal`. Whichever lands second resolves this test-only conflict by **taking 701's version of both gates**. Do not rework that gate in 688.
 
 - **Working rules for every role (the founder's word, via the PM, 2026-12-02):**
