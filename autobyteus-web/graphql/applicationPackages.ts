@@ -6,22 +6,7 @@ export const ApplicationPackageListFields = gql`
     displayName
     sourceKind
     sourceSummary
-    applicationCount
-    isPlatformOwned
-    isRemovable
-  }
-`
-
-export const ApplicationPackageDetailsFields = gql`
-  fragment ApplicationPackageDetailsFields on ApplicationPackageDetails {
-    packageId
-    displayName
-    sourceKind
-    sourceSummary
-    rootPath
-    source
-    managedInstallPath
-    bundledSourceRootPath
+    fileName
     applicationCount
     isPlatformOwned
     isRemovable
@@ -37,18 +22,18 @@ export const GET_APPLICATION_PACKAGES = gql`
   ${ApplicationPackageListFields}
 `
 
-export const GET_APPLICATION_PACKAGE_DETAILS = gql`
-  query GetApplicationPackageDetails($packageId: String!) {
-    applicationPackageDetails(packageId: $packageId) {
-      ...ApplicationPackageDetailsFields
-    }
-  }
-  ${ApplicationPackageDetailsFields}
-`
-
 export const IMPORT_APPLICATION_PACKAGE = gql`
   mutation ImportApplicationPackage($input: ImportApplicationPackageInput!) {
     importApplicationPackage(input: $input) {
+      ...ApplicationPackageListFields
+    }
+  }
+  ${ApplicationPackageListFields}
+`
+
+export const RELOAD_APPLICATION_PACKAGE = gql`
+  mutation ReloadApplicationPackage($packageId: String!) {
+    reloadApplicationPackage(packageId: $packageId) {
       ...ApplicationPackageListFields
     }
   }
