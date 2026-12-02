@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (SR-003) | SR-001, SR-002, SR-003 | N/A | Fail | AR-001, AR-002, AR-003, AR-004, AR-005 |
 | ARCH-REV-002 | Round 2 / revised design (SR-004) | SR-004 | Fail | Fail | AR-001..AR-005 resolved; AR-006 new |
+| ARCH-REV-003 | Round 3 / revised design (SR-005) | SR-005 | Fail | Pass | AR-006 resolved |
 
 ## Revision Entries
 
@@ -52,3 +53,24 @@ None.
 - Material classification changes: none; Large / High
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: DEC-006; RSK-002; unenforced RELEASE.md devkit-output rule (accepted)
+
+### ARCH-REV-003 — Round 3: minimum checked only when releasing; Pass
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/design-review-report.md`
+- Review round and trigger: round 3; Solution Designer revised design SR-005 (branch at `fc9bbd793f`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-005; AR-006
+- Relevant solution revision IDs: SR-005
+- Prior authoritative decision: `Fail` (ARCH-REV-002)
+- Current authoritative decision: `Pass`
+- What changed: AR-006 verified as resolved in the design spec (release-script row, workflow `verify` step, RELEASE.md content, Change Sequence step 1, Guidance) and in DEC-008. The round-2 nits are fixed. No new findings.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-006 | Open (Medium) | Resolved | SR-005 | `version` computes/writes the minimum and refuses without a carrying release; `verify` (every run) checks versions and ranges only; `verify --tag` (tag only) adds the tag version and the minimum; initial constant `1.5.15-beta.7`, replaced by the first release; tests pass their own minimum; DEC-008 aligned |
+
+- New or remaining finding IDs: none
+- Material classification changes: none; Large / High
+- Recommended recipient: Implementation Engineer (primary); Solution Designer (informational)
+- Remaining risks or uncertainty: DEC-006 (macOS/Windows verified by unit tests only); RSK-002 (autobyteus-39 `config`)

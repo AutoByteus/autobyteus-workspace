@@ -5,16 +5,16 @@
 - Upstream Requirements Doc: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/requirements-doc.md` (SR-004, Approved)
 - Upstream Investigation Notes: `…/application-sdk-npm-publishing/investigation-notes.md`
 - Upstream Solution Revision Record: `…/application-sdk-npm-publishing/solution-revision-record.md`
-- Reviewed Design Spec: `…/application-sdk-npm-publishing/design-spec.md` (SR-004, `Ready`)
+- Reviewed Design Spec: `…/application-sdk-npm-publishing/design-spec.md` (SR-005, `Ready`)
 - Supplemental Task Artifacts Reviewed: none exist; `follow-ups.md` (FU-001, FU-002); worktree `DESIGN.md` rule 9 (third exception)
-- Relevant Solution Revision IDs: SR-001..SR-004
+- Relevant Solution Revision IDs: SR-001..SR-005
 - Architecture Review Revision Record: `…/application-sdk-npm-publishing/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: Solution Designer revised design SR-004 for ARCH-REV-001, 2026-12-02
-- Prior Review Round Reviewed: 1 (ARCH-REV-001, `Fail`)
-- Latest Authoritative Round: 2
-- Current-State Evidence Basis: branch `codex/application-sdk-npm-publishing` at `5f9e42e608`. Round 1 code reads still hold: the revision changes no source, and the base is unchanged. Round 2 adds the diff `1544411459..5f9e42e608` of the ticket documents, the new probe record in the investigation notes (IPC stop and process-group SIGINT with the released v1.5.14 executable), and git: `git tag --contains 8bc8a19c1f -l 'v*'` (empty) and `git log -1 -- <three SDK src>` = `8bc8a19c1f`.
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3
+- Trigger: Solution Designer revised design SR-005 for ARCH-REV-002 AR-006, 2026-12-02
+- Prior Review Round Reviewed: 2 (ARCH-REV-002, `Fail`, AR-006)
+- Latest Authoritative Round: 3
+- Current-State Evidence Basis: branch `codex/application-sdk-npm-publishing` at `fc9bbd793f` (round 3: diff `5f9e42e608..fc9bbd793f`, ticket documents only). Round 2 basis at `5f9e42e608`: Round 1 code reads still hold: the revision changes no source, and the base is unchanged. Round 2 adds the diff `1544411459..5f9e42e608` of the ticket documents, the new probe record in the investigation notes (IPC stop and process-group SIGINT with the released v1.5.14 executable), and git: `git tag --contains 8bc8a19c1f -l 'v*'` (empty) and `git log -1 -- <three SDK src>` = `8bc8a19c1f`.
 
 ## Routing Classification Review
 
@@ -28,7 +28,7 @@
 - Approved requirements / intended behavior understood: Yes. SR-004 changes no intended behavior. It corrects text in DEC-005 and DEC-008 and the verification intent of AC-005 and AC-009, within the direction, with Ryan informed.
 - Relevant existing behavior and evidence confirmed: as round 1. The stop walks now match the code: `waitForDevelopmentShutdown` handles SIGINT/SIGTERM (`development-process-lifetime.ts` l.30-50), `dev` closes before repacking (`standalone-development-session.ts` l.50-54), and the precedent cited is `server-process-shutdown.ts` l.8/l.45 and `managedBackendShutdownClient.ts` l.50.
 - Scope guardrail confirmed: Yes.
-- Every prospective blocking `Design Impact` finding traceable: `Yes` (AR-006 → AC-009, REQ-009).
+- Every prospective blocking `Design Impact` finding traceable: `Yes` (none open; AR-006 traced to AC-009 and REQ-009, now resolved).
 - Remaining material ambiguity: none in the requirements.
 - Statements about existing code opened at their cited lines: Yes. Also confirmed: no `v*` tag contains the latest change to the three SDK `src` folders (`8bc8a19c1f`), which bears on AR-006.
 
@@ -40,7 +40,7 @@
 | BEH-005, BEH-007 | User | Pass | Pass | Pass (AR-001 resolved) | Confirmed | — |
 | BEH-006 | User | Pass | Pass | Pass | Confirmed | — |
 | BEH-008 | Operational | Pass | Pass | Pass | Confirmed | — |
-| BEH-009, BEH-010 | Operational / Contract | Pass | Pass | Fail: the branch-push `verify` checks the minimum, which cannot be computed before an AutoByteus release carries the SDK `src` (AR-006) | Needs Correction | AR-006 |
+| BEH-009, BEH-010 | Operational / Contract | Pass | Pass | Pass (AR-006 resolved: the minimum is checked only by `version` and `verify --tag`) | Confirmed | — |
 | BEH-011 | User | Pass | Pass | Pass | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
@@ -73,7 +73,7 @@ None.
 | DS-002 dev | Primary | Pass | Pass | Pass | Pass | Pass (rebuild: stop → wait exit → pack → start; Ctrl-C: both processes, runner closes once, devkit waits 15 s) | Pass | Pass |
 | DS-003 start | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
 | DS-004 pack | Primary | Pass | Pass | Pass | Pass | Pass | Pass | Pass |
-| DS-005 publish | Primary | Pass | Pass | Pass | Pass | Fail for the branch-push path: `verify` includes a minimum check that a pre-release branch cannot satisfy (AR-006) | Pass | Fail |
+| DS-005 publish | Primary | Pass | Pass | Pass | Pass | Pass (branch/dispatch: versions + ranges + packed check; tag: + tag version + minimum) | Pass | Pass |
 | DS-006 runner | Bounded local | Pass | Pass | N/A | Pass | Pass | Pass | Pass |
 | DS-007 events | Return/event | Pass | Pass | N/A | Pass (engine controller vs engine process) | Pass | Pass | Pass |
 
@@ -99,10 +99,10 @@ Composition and lookups (Principle 16): `Pass`.
 | Interface | Subject | Singular | Identity Explicit | Generic Risk | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | `resolveAutoByteusInstallation(...)` → R1 | Pass | Pass | Pass | Low | Pass |
-| `validateWithEngine` / `startEngineHost` → `EngineHost {url, autobyteusVersion, stop(), exited}` | Pass | Pass | Pass | Low | Pass (nit below) |
+| `validateWithEngine` / `startEngineHost` → `EngineHost {url, autobyteusVersion, stop(), exited}` | Pass | Pass | Pass | Low | Pass |
 | CLI `--autobyteus`, `AUTOBYTEUS_INSTALLATION` | Pass | Pass | Pass | Low | Pass |
 
-Nit (non-blocking): Interface Boundary Mapping still names the first parameter `location` (`validateWithEngine(location, …)`). The Ownership Map names it `installation`, and R1 now has its own `location` field. Use `installation` in code.
+The round-2 nit is resolved: the parameter is named `installation` (SR-005).
 
 Empty indirection check: `Pass`.
 
@@ -136,7 +136,7 @@ Empty indirection check: `Pass`.
 | R1 | Pass | Pass | Pass | N/A | Pass | AR-003 resolved |
 | R3/R4 | Pass | Pass | Pass | N/A | Pass | — |
 
-Derived consumers listed: `Pass`. Vocabulary (Principle 15): `Pass` (AR-004 resolved; see the nit above).
+Derived consumers listed: `Pass`. Vocabulary (Principle 15): `Pass` (AR-004 resolved).
 
 ## File Responsibility Mapping Verdict
 
@@ -145,8 +145,8 @@ Derived consumers listed: `Pass`. Vocabulary (Principle 15): `Pass` (AR-004 reso
 | `src/engine/autobyteus-installation.ts` | Pass | Pass | N/A | Pass | — |
 | `src/engine/autobyteus-engine-controller.ts` | Pass | Pass | N/A | Pass | — |
 | `src/engine/autobyteus-engine-runner.ts` | Pass | Pass | N/A | Pass | — |
-| `src/engine/minimum-autobyteus-version.ts` | Pass | Pass | N/A | Pass | Its pre-release value: AR-006 |
-| `scripts/application-sdk/application-sdk-release.mjs` | Pass | Pass | N/A | Fail | `verify` without `--tag` checks the minimum (AR-006) |
+| `src/engine/minimum-autobyteus-version.ts` | Pass | Pass | N/A | Pass | Initial development value `1.5.15-beta.7`, replaced by the first release step |
+| `scripts/application-sdk/application-sdk-release.mjs` | Pass | Pass | N/A | Pass | `version` writes the minimum and refuses without a carrying release; `verify --tag` checks it |
 | Others | Pass | Pass | N/A | Pass | — |
 
 ## Subsystem / Folder / File Placement Verdict
@@ -181,7 +181,7 @@ Derived consumers listed: `Pass`. Vocabulary (Principle 15): `Pass` (AR-004 reso
 | Area | Sequence Realistic | Seams Explicit | Cleanup Explicit | Verdict |
 | --- | --- | --- | --- | --- |
 | Devkit engine boundary | Pass | Pass | Pass | Pass |
-| Release workflow / dry run | Fail: step 1 sets the minimum constant "to the value the version script computes", and step 5 needs the branch `verify` run to pass. Neither is possible before an AutoByteus release carries the SDK `src` (AR-006) | Pass | Pass | Fail |
+| Release workflow / dry run | Pass (step 1 states the initial constant; step 5's branch `verify` no longer checks the minimum) | Pass | Pass | Pass |
 
 ## Example Adequacy Verdict
 
@@ -205,7 +205,7 @@ Derived consumers listed: `Pass`. Vocabulary (Principle 15): `Pass` (AR-004 reso
 - State at that point: today the latest change to those folders is `8bc8a19c1f`, and `git tag --contains 8bc8a19c1f -l 'v*'` is empty. No release carries the branch's SDK `src`, so the minimum has no value: the script must fail, or it compares against an undefined constant. The same holds after merge on `personal` until the next AutoByteus release, and on every future ticket that changes the SDK `src`.
 - Consequence: the `verify` run fails, so AC-009's verification intent cannot be met, and RELEASE.md's required pre-merge dry run blocks every SDK-changing ticket. The constant to commit in this ticket (Change Sequence step 1) is undefined.
 - Reachability: `Reachable` (this ticket's own next push).
-- Review consequence: AR-006.
+- Review consequence: AR-006, now resolved (SR-005). Branch and dispatch runs no longer check the minimum, and `version` refuses when no carrying release exists.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -213,39 +213,31 @@ None in the requirements basis.
 
 ## Review Decision
 
-`Fail`. AR-001..AR-005 are resolved; see the revision record. The design is ready except for one new, narrow problem in the release script's check. It came with the branch-push dry run added for AR-005 and blocks AC-009 on this branch (AR-006).
+`Pass`. AR-001..AR-006 are resolved (see the revision record). The behavior basis is confirmed, and no in-scope machinery depends on an unsupported premise. The design is ready for implementation.
 
 ## Findings
 
-### AR-006 — Branch `verify` requires a minimum that cannot exist before a release carries the SDK `src`
-
-- Type: `Design Impact`. Severity: Medium (blocking).
-- Protects: AC-009, REQ-009 (the dry run publishes nothing and passes), DEC-008.
-- Scope status: `Within Approved Scope`. Changes approved behavior: No.
-- Problem: `application-sdk-release.mjs verify` (without `--tag`) recomputes the minimum and requires it to equal the constant. The new branch-push trigger runs it for every push that touches the four packages. DEC-008 defines the minimum as an existing `v*` release carrying the SDK `src`, and no such release exists for a branch that changed that `src`. This ticket's branch is one of them today (MP-002). So this ticket's AC-009 `verify` run fails, and so does the post-merge dispatch dry run before the next AutoByteus beta. The constant this ticket commits is also undefined: Change Sequence step 1 says it is set "to the value the version script computes".
-- Evidence: MP-002; design spec, File Mapping row for `application-sdk-release.mjs` and the Change / Refactor Sequence steps 1 and 5; RELEASE.md content, "Dry run" and "When".
-- Required update: decide which checks belong to which run, and what the committed constant holds between releases. One proportionate shape: the minimum is computed and checked only when releasing (`version`, and `verify --tag` on the tag push). Branch and dispatch `verify` runs check the shared version, the template ranges and the packed packages, but not the minimum. Between releases the constant keeps the value the last `version` run wrote, or an explicit "not yet released" value that the release step must replace, which `verify --tag` then enforces. Update the step 1 wording, the release-script row and the RELEASE.md text to match.
-- Why proportionate: it moves one check to the run that can satisfy it. No new component.
-- Recipient: Solution Designer.
+None open. AR-006 is resolved in SR-005: `application-sdk:version` computes and writes the minimum and refuses when no `v*` release carries the SDK `src`. `verify` checks the versions and template ranges on every run. `verify --tag` runs on the tag push only and adds the tag version and the minimum. Between releases the constant keeps the last written value; its initial value is `1.5.15-beta.7`, a development value that the first release replaces and `verify --tag` enforces. Tests pass their own minimum to the check. DEC-008, Change Sequence step 1, the release-script row and the RELEASE.md text agree. The round-2 nits are fixed: the parameter is named `installation`, and the workflow uses one `push` key.
 
 ## Classification
 
-`Design Impact` (AR-006).
+N/A (Pass).
 
 ## Recommended Recipient
 
-Solution Designer (`/solution_designer`).
+Implementation Engineer (`/implementation_engineer`); informational notice to the Solution Designer.
 
 ## Residual Risks
 
 - DEC-006: macOS/Windows discovery and the Windows IPC stop are verified by unit tests only. The stop no longer depends on signal semantics.
 - RSK-002 (autobyteus-39 `config`) as designed.
 - RELEASE.md's new rule, "a devkit change that would alter the generated package without a contracts change is not allowed", is a process rule that no check enforces. Accepted, because the rule is stated and DEC-008 records its reason.
-- Implementation note for the workflow: put `branches`, `tags` and `paths` under one `push` key. GitHub does not apply path filters to tag pushes, so tag runs still trigger.
+- Workflow: one `push` key with `branches`, `tags` and `paths` (adopted in SR-005). GitHub ignores path filters for tag pushes.
+- Between merge and the first SDK release, a devkit built from `personal` carries the development minimum `1.5.15-beta.7`. Nothing is published with it, because `verify --tag` gates publishing.
 - Each `dev` rebuild starts a new engine process (accepted in round 1).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
-- Material-Premise Gate: `Pass` (MP-001 handled; MP-002 Reachable and drives AR-006)
-- Notes: `ARCH-REV-002`; SR-004; AR-001..AR-005 resolved; AR-006 (Medium) open. task_size=Large, architectural_risk=High preserved.
+- Review Decision: `Pass`
+- Material-Premise Gate: `Pass` (MP-001 and MP-002 handled by the design)
+- Notes: `ARCH-REV-003`; SR-005; AR-001..AR-006 resolved. task_size=Large, architectural_risk=High preserved. Implementation guidance in the design spec stands: do not change the server; R2 is frozen by the DESIGN.md rule 9 third exception.
