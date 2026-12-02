@@ -10,6 +10,7 @@ The latest `code-review-report.md` (and, after a passed API/E2E run, `api-e2e-te
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 (IR-002 Local Fix) | Fail | Pass | CR-001, CR-002 (resolved) |
 | CRR-003 | `api-e2e-test-review-report.md` | Post-API/E2E Test-Code Review, round 1 (API-REV-001) | N/A (first test review) | Pass | None |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 3: Round B (IR-003) | Pass (CRR-002, Round A) | Fail (Local Fix, implementation) | CR-003, CR-004 |
+| CRR-005 | `code-review-report.md` | Implementation Review, round 4: Round B (IR-004 Local Fix) | Fail | Pass | CR-003, CR-004 (resolved) |
 
 ## Revision Entries
 
@@ -125,3 +126,31 @@ None for Round B (CR-001 and CR-002 were resolved in CRR-002).
 - Material score or classification changes: Round B baseline, average 9.44. Below the 9.4 bar: Shared-Structure 9.2, Cleanup Completeness 9.2. Medium / High confirmed.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: busy collisions under host write load, the real-terminal hidden prompt and the rendered header remain for API/E2E.
+
+### CRR-005 — Targeted delta review of IR-004: both Local Fixes verified; Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4 (second round of Round B)
+- Review scope: `Targeted Delta Review` of `git diff 55d78eb765..c68b3b2a75`. It is confined to the two findings' files: the server `src/index.ts`, plus the devkit resolver, `start`, `dev` session, `config` and their test.
+- Triggering role, report path, and finding or scenario IDs: Implementation Engineer, `implementation-handoff.md` (IR-004), CR-003, CR-004; code `c68b3b2a75`, HEAD `3d37407b2e`
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-003, IR-004
+- Relevant API/E2E revision IDs: N/A (Round B)
+- Relevant delivery revision IDs: N/A (Round B)
+- Prior authoritative result: Fail (CRR-004)
+- Current authoritative result: Pass
+- What changed in the review result and why: both findings were verified in the code and the tests. Scores: Shared-Structure 9.2 → 9.5, Cleanup 9.2 → 9.5, API clarity 9.4 → 9.5. Every category is now ≥ 9.4. One non-blocking note on comment wording: the packer still reads the config itself, as on base.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-003 | Open | Resolved | IR-004, `c68b3b2a75` | `src/index.ts` no longer exports `StandaloneDataDirBusyError` or `ApplicationConfigurationVaultError`; `git grep` over the devkit finds neither; typechecks at baseline (IMP-21) |
+| CR-004 | Open | Resolved | IR-004, `c68b3b2a75` | `resolveStandaloneApplicationTarget` is synchronous, takes `state` and reads nothing. Each action resolves the state once: `start.ts` l.20, `config.ts` l.177, dev session l.44. The devkit test asserts one config evaluation per `config` run and per `start` (IMP-22: 28/28) |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: decision Fail → Pass; average 9.44 → 9.50; Medium / High unchanged.
+- Recommended recipient: `/api_e2e_engineer` (primary); `/implementation_engineer` (informational)
+- Remaining risks or uncertainty: busy collisions under host write load, the real-terminal hidden prompt, the rendered header in both locales, and the Studio reload journeys for AC-010…AC-012 remain for API/E2E.

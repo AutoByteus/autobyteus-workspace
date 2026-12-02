@@ -14,17 +14,17 @@ This report holds the latest complete source-review result. Round A (application
 - Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-003 Pass; notes N-B1, N-B2, N-B3; MP-B01, MP-B02). The working-tree copy has uncommitted edits by another role; I read it as context only.
 - Architecture Review Revision Record Reviewed As Context: `architecture-review-revision-record.md`
 - Relevant Architecture Review Revision IDs: ARCH-REV-002, ARCH-REV-003
-- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-003; checks IMP-15…IMP-20)
+- Implementation Handoff Reviewed As Context: `implementation-handoff.md` (IR-003, IR-004; checks IMP-15…IMP-22)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-003
+- Relevant Implementation Revision IDs: IR-003, IR-004
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-004`
-- Current Review Round: 3 (first round of Round B)
-- Review Scope: `Full Review` of the Round B code (`git diff 9cd1281f13..c675225437`)
-- Review Scope Evidence (round >1): Round B is a new implementation, not a fix to earlier findings, so it gets a full review. Round A's code is unchanged by this diff (`git diff --name-only` shows no file of Round A's change set apart from `GLOSSARY.md` and docs).
-- Trigger: Implementation Engineer, IR-003, code `c675225437`, HEAD `bb95a792ca`, Round B base `9cd1281f13`
-- Prior Review Round Reviewed: 2 (CRR-002, Round A, Pass)
-- Latest Authoritative Round: 3
+- Current Code Review Revision ID: `CRR-005`
+- Current Review Round: 4 (second round of Round B)
+- Review Scope: round 3 `Full Review` of the Round B code (`git diff 9cd1281f13..c675225437`); round 4 `Targeted Delta Review` of `git diff 55d78eb765..c68b3b2a75`
+- Review Scope Evidence (round 4): the delta touches only the two findings' files. CR-003: `src/index.ts`, 2 export lines removed. CR-004: devkit `standalone-application-target.ts`, `start.ts`, `standalone-development-session.ts`, `config.ts`, plus the devkit test's read-count assertions. No spine, rule, server behavior or shared interface outside the devkit resolver changes. Round-3 evidence for every other check carries forward.
+- Trigger: round 3: Implementation Engineer, IR-003, code `c675225437`. Round 4: IR-004 Local Fix, code `c68b3b2a75`, HEAD `3d37407b2e`. Round B base `9cd1281f13`
+- Prior Review Round Reviewed: 3 (CRR-004, Fail)
+- Latest Authoritative Round: 4
 - Failure-origin fields: N/A
 
 ## Routing Classification Review
@@ -49,6 +49,7 @@ This report holds the latest complete source-review result. Round A (application
 - Run by the reviewer:
   - `git diff --name-only 9cd1281f13..c675225437 | grep /dist/`: empty.
   - `pnpm exec vitest run tests/architecture --testTimeout=180000` on HEAD: `Test Files 14 passed (14)`, `Tests 73 passed (73)`. The implementation's whole-suite run (IMP-16) had architecture timeouts under load.
+- Round 4: read the whole delta and the new test assertions. `git grep` finds no use of the two removed exports. Each action resolves the project state once: `start.ts` l.20, `config.ts` l.177 and the dev session l.44. The resolver is now synchronous and only takes `state`; its import in `config.ts` is type-only for the project state, so it loads no server module. I accepted IMP-21 (typechecks at baseline) and IMP-22 (devkit 28/28 including the read counts; server architecture plus standalone-host units 17/93); their code has not changed since.
 - Explicit exclusions: a real terminal for the hidden prompt, the rendered header, the whole integration and E2E suites, and a host under write load. These are API/E2E's, as the handoff says. I accepted IMP-15…IMP-20 without rerunning them; the code they exercise has not changed since.
 
 ## Upstream Behavior And Production-Path Basis Confirmation
@@ -108,7 +109,7 @@ This report holds the latest complete source-review result. Round A (application
 | Ownership boundary preservation and clarity | Pass | The command owns typing, input and output only; validation, storage and vault belong to the configuration service. The plan owns the gone rule, the service owns removal | — |
 | Off-spine concern clarity | Pass | Busy mapping at the configuration access boundary; console redirect in the command; Prisma output choice in the migration owner | — |
 | Existing capability/subsystem reuse check | Pass | Reuses the host's resolver, validator and data-dir parts, the configuration service, the shared validator and `removeSecretsOfGoneApplications` | — |
-| Reusable owned structures check | Fail | The resolver is the one owner of the target paths, but each caller still resolves the same project state itself first (C-B2) | CR-004 |
+| Reusable owned structures check | Pass | Round 4: the resolver owns the target paths and reads nothing; each action resolves the project state once and passes it in (C-B2 resolved). The devkit test counts one evaluation of the project config per `config` run and per `start` | — |
 | Shared-structure/data-model tightness check | Pass | `goneApplicationIds` is added to the plan, with a doc comment that clarifies `removedApplicationIds`; no overlap | — |
 | Repeated coordination ownership check | Pass | One clean-up rule for every kind, in two call positions that differ for a stated reason | — |
 | Empty indirection check | Pass | `openStandaloneApplicationConfiguration` composes several owners across a process boundary; the data-dir parts are steps called by two roots; `buildApplicationSetupHeader` owns the variant rule | — |
@@ -120,9 +121,9 @@ This report holds the latest complete source-review result. Round A (application
 | Flat-vs-over-split layout judgment | Pass | — | — |
 | Interface/API boundary clarity | Pass | Explicit identity shapes (package root + local id + data dir; mode `start`/`dev`) | — |
 | Naming quality (Principle 15) | Pass | "Gone application" and "standalone data dir" are in the glossary; the rename has no alias | — |
-| No unjustified duplication in changed scope | Fail | C-B2 | CR-004 |
+| No unjustified duplication in changed scope | Pass | Round 4: C-B2 resolved | — |
 | Patch-on-patch complexity control | Pass | — | — |
-| Dead code removed in the touched files (Principle 7) | Fail | C-B1. Removed correctly: `closeRepositoryResources` (moved), the unused host imports and `readApplicationSourceManifest` in `start.ts` | CR-003 |
+| Dead code removed in the touched files (Principle 7) | Pass | Round 4: both exports removed (C-B1 resolved). Also removed correctly: `closeRepositoryResources` (moved), the unused host imports and `readApplicationSourceManifest` in `start.ts` | CR-003 |
 | Relevant test scenarios and assertions are clear and requirement-aligned | Pass | Plan unit tests one per Data Contract row. Real-vault integration tests cover AC-010…AC-012 and both rollback shapes. CLI tests use real data dirs (stopped, running host, `--dev`, read-only vault, busy lock), with no secret in argv, stdout or stderr and exact stdout lines. Header specs cover both locales | — |
 | Test fixtures/helpers reusable, structure coherent | Pass | Reuses `buildConfigurationProbePackage` and the project's `test-vault setup` | — |
 | No stale, duplicated, or compatibility-only tests | Pass | Rename followed in journal-recovery and configuration-service tests | — |
@@ -154,12 +155,14 @@ Effective non-empty lines (`grep -cv '^\s*$'`) on `9cd1281f13` and on HEAD (raw 
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Rename without alias; no dual clean-up path |
 | No legacy old-behavior retention in changed scope | Pass | `kind === "remove"` removed; literal standalone paths gone from `start.ts` and the dev session |
-| Dead code removed in the touched files and modules | Fail | CR-003 |
+| Dead code removed in the touched files and modules | Pass | Round 4: CR-003 resolved |
 | Approved persisted-data transition decision followed | Pass | `Not Affected`; no schema change |
 | No version-specific dual reads/writes or old-shape fallback | Pass | — |
 | Approved transition mechanics match the reviewed design | Pass | N/A (no migration) |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal (Mandatory If Any Exist)
+
+Round 4: none remain. The two items below were removed in IR-004 (`c68b3b2a75`).
 
 | Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
 | --- | --- | --- | --- | --- |
@@ -185,31 +188,31 @@ No new or reclassified premise.
 
 ## Review Scorecard (Mandatory)
 
-- Overall score: 9.44 / 10 (simple average; not the decision rule)
+- Overall score: 9.50 / 10 (simple average; not the decision rule)
 - Pass bar applied: every category ≥ 9.4.
 
 | Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
 | --- | --- | --- | --- | --- | --- |
 | `1` | `Data-Flow Spine Inventory and Clarity` | 9.5 | DS-B1…B3 in the designed order; host order unchanged and asserted | — | — |
 | `2` | `Ownership Clarity and Boundary Encapsulation` | 9.5 | Command, configuration service, plan and data-dir parts each own their part; no boundary bypass | — | — |
-| `3` | `API / Interface / Query / Command Clarity` | 9.4 | Explicit identity shapes; the command's operator contract matches the design | Two unused exports widen the server package's API (CR-003, counted under 10) | — |
+| `3` | `API / Interface / Query / Command Clarity` | 9.5 | Explicit identity shapes; the command's operator contract matches the design; the server package exports only what the devkit uses; the resolver's interface takes the resolved state | — | — |
 | `4` | `Separation of Concerns and File Placement` | 9.5 | One concern per new file, in the owning folders | — | — |
-| `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.2 | `goneApplicationIds` is clean; one resolver owns the target paths | `start` and the `dev` session derive the project state themselves and the resolver derives it again (CR-004) | The resolver takes (or returns) the resolved project state |
+| `5` | `Shared-Structure / Data-Model Tightness and Reusable Owned Structures` | 9.5 | `goneApplicationIds` is clean; one resolver owns the target paths, and each action derives the project state once (CR-004 resolved, read count tested) | — | — |
 | `6` | `Naming Quality and Local Readability` | 9.5 | "Gone application" defined and used consistently; the rename covers the log line and doc comments | — | — |
 | `7` | `API/E2E Readiness` | 9.5 | Real-data-dir CLI tests, real-vault transitions, both rollback shapes, built-server API-29; architecture tests pass on HEAD | — | — |
 | `8` | `Runtime Correctness And Behavioral Fidelity` | 9.5 | The gone rule, clean-up positions, secret input order (read before open; Prisma cannot read stdin first), busy mapping and the stdout contract are correct | — | — |
 | `9` | `No Backward-Compatibility / No Legacy Retention` | 9.6 | Rename without alias; old condition removed | — | — |
-| `10` | `Cleanup Completeness` | 9.2 | Host helper moved, imports removed, literal paths replaced | Two dead exports added in `src/index.ts` (CR-003) | Remove them |
+| `10` | `Cleanup Completeness` | 9.5 | Host helper moved, imports removed, literal paths replaced, unused exports removed (CR-003 resolved) | — | — |
 
 ## Findings
 
-### CR-003 — Two exports of the server package that nothing uses (Local Fix, implementation)
+### CR-003 — Two exports of the server package that nothing uses (Local Fix, implementation) — Resolved in IR-004, verified in CRR-005
 
 - Contract: Principle 7 (no dead code in touched files). `autobyteus-server-ts` is a private workspace package, so only in-repository consumers count.
 - Evidence: `src/index.ts` l.18-24 adds `StandaloneDataDirBusyError` and `ApplicationConfigurationVaultError`. No file in the devkit (`src`, `tests`) or anywhere else imports either through the package. The command relies on the errors' messages, which `cli.ts` prints.
 - Required action: remove both exports. The classes stay where they are used.
 
-### CR-004 — The project state is derived twice per `start` and per `dev` rebuild (Local Fix, implementation)
+### CR-004 — The project state is derived twice per `start` and per `dev` rebuild (Local Fix, implementation) — Resolved in IR-004, verified in CRR-005
 
 - Contract: Principle 11 ("each fact is derived by one owner; other parts read the returned result"). The design names `standalone-application-target.ts` the one owner of these facts.
 - Scenario: SCN-006, any `autobyteus-app start` and every `dev` rebuild.
@@ -229,11 +232,12 @@ No new or reclassified premise.
 
 ## Classification
 
-- `Local Fix` (implementation): CR-003, CR-004. Both are bounded, with no change to requirements or design.
+- Round 4: none (Pass). Round 3 was `Local Fix` (implementation) for CR-003 and CR-004; both are resolved.
+- Non-blocking note: the comments in `standalone-development-session.ts` and the resolver say the config is read once per `dev` rebuild. That holds for the project state. `packApplicationProjectAtomically` → `package-assembler.ts` l.68 reads the config again for packing, as it already did on the base branch, so the comments could say "the project state" rather than "the config". No behavior impact.
 
 ## Recommended Recipient
 
-- `/implementation_engineer`. After the fix, I do a Targeted Delta Review, then the work goes to API/E2E.
+- `/api_e2e_engineer` (implementation review passed); `/implementation_engineer` gets the informational pass note.
 
 ## Residual Risks
 
@@ -243,11 +247,11 @@ No new or reclassified premise.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (CRR-004)
+- Review Decision: `Pass` (CRR-005)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass` (MP-B01, MP-B02 Confirmed)
-- Score Summary: 9.44 average; below the 9.4 bar: Shared-Structure 9.2, Cleanup Completeness 9.2
+- Score Summary: 9.50 average; every category ≥ 9.4
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: Classification Medium / High confirmed. The behavior is correct and well tested: the gone-versus-invalid rule, the clean-up positions with both rollback shapes, the host's unchanged order, the secret input path, the busy line and the stdout contract. The two fixes are small cleanups.
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: Classification Medium / High confirmed. The behavior is correct and well tested: the gone-versus-invalid rule, the clean-up positions with both rollback shapes, the host's unchanged order, the secret input path, the busy line and the stdout contract. Round 4 verified both cleanup fixes (CR-003, CR-004).
