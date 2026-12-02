@@ -1,0 +1,17 @@
+# DEL-H01: both typechecks on the Round E3 delivery tree (code identical to API/E2E's validated 8754accb99; the merged base brought only ticket docs; one heavy run at a time, uptime recorded before each)
+
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start:  9:43  up 16:07, 10 users, load averages: 87.13 38.34 34.33
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.3s
+[typecheck] server tests (tsconfig.tests.json): 969 errors, exit 2, 31.8s
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start:  9:43  up 16:08, 10 users, load averages: 87.02 46.00 37.41
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0

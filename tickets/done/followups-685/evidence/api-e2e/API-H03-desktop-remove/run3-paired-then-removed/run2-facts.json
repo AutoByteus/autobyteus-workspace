@@ -1,0 +1,58 @@
+{
+ "startedAt": "2026-12-02T07:02:59.249Z",
+ "nodeB": {
+  "port": 59408,
+  "nodeId": "srv_KzAoP7rIttSw0eRaVZv6-DoC4eT_hP7M"
+ },
+ "accessCodeObtained": true,
+ "windowUrl": "file:///private/tmp/api685/clone-desk/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html",
+ "credentialRowsBeforeAdd": [],
+ "credentialRowsAfterAdd": [
+  {
+   "credentialId": "owncred_6def414a4211519aa1fa63a53f86f1a5",
+   "desktopName": "MacBookPro"
+  }
+ ],
+ "desktopNode": {
+  "serverPort": 50814,
+  "nodeId": "srv_ipz-f1XmQia_Z7Iqvo4RMOb1UerP7qjx"
+ },
+ "beforeRemove": {
+  "bPeers": [
+   {
+    "nodeId": "srv_ipz-f1XmQia_Z7Iqvo4RMOb1UerP7qjx",
+    "name": "Embedded Node",
+    "paired": true
+   }
+  ],
+  "credentialRowsOnB": [
+   {
+    "credentialId": "owncred_6def414a4211519aa1fa63a53f86f1a5",
+    "desktopName": "MacBookPro"
+   }
+  ],
+  "rowText": "nodeb 127.0.0.1:59408 Paired Unpair Agents on both nodes can work together. Server version unknown 1 Agent"
+ },
+ "removeDialogText": "Remove nodeb from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. It is unpaired first. The node and its data are not touched. Cancel Remove",
+ "removeTimeline": [
+  {
+   "at": 4,
+   "steps": []
+  }
+ ],
+ "dialogClosedAfterMs": 760,
+ "after": {
+  "bPeers": [],
+  "deskPeers": {
+   "status": 200,
+   "body": {
+    "data": {
+     "peerNodes": []
+    }
+   }
+  },
+  "credentialRowsOnB": [],
+  "rowStillListed": false
+ },
+ "finishedAt": "2026-12-02T07:03:18.714Z"
+}

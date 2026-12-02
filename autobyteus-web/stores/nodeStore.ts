@@ -4,8 +4,10 @@ import {
   EMBEDDED_ENTRY_ID,
   NODE_REGISTRY_STORAGE_KEY,
   isNodeId,
+  type NodeCredentialRevocation,
   type NodeEntry,
   type NodeRegistryChange,
+  type NodeRegistryChangeResult,
   type NodeRegistrySnapshot,
 } from '~/types/node';
 import { getBrowserServerBaseUrl } from '~/utils/browserServerConfig';
@@ -193,13 +195,13 @@ export const useNodeStore = defineStore('nodeStore', () => {
     return getEntryById(entryId)?.baseUrl || null;
   }
 
-  async function upsertRegistry(change: NodeRegistryChange): Promise<NodeRegistrySnapshot> {
+  async function upsertRegistry(change: NodeRegistryChange): Promise<NodeRegistryChangeResult> {
     if (!window.electronAPI?.upsertNodeRegistry) {
       throw new Error('Node registry update is only supported in Electron runtime.');
     }
-    const snapshot = await window.electronAPI.upsertNodeRegistry(change);
-    applyRegistrySnapshot(snapshot);
-    return snapshot;
+    const result = await window.electronAPI.upsertNodeRegistry(change);
+    applyRegistrySnapshot(result.snapshot);
+    return result;
   }
 
   /**
@@ -247,22 +249,27 @@ export const useNodeStore = defineStore('nodeStore', () => {
     return node;
   }
 
-  async function removeRemoteNode(entryId: string): Promise<void> {
+  /**
+   * Removes a node from this desktop's list. In the desktop app the answer carries how this app's credential on that
+   * node was revoked (autobyteus-685 E3-1); a browser keeps no credential, so it answers null.
+   */
+  async function removeRemoteNode(entryId: string): Promise<NodeCredentialRevocation | null> {
     if (entryId === EMBEDDED_ENTRY_ID) {
       throw new Error('Embedded node cannot be removed');
     }
 
     if (window.electronAPI) {
-      await upsertRegistry({
+      const result = await upsertRegistry({
         type: 'remove',
         entryId,
       });
-      return;
+      return result.revocation ?? null;
     }
 
     nodes.value = nodes.value.filter((node) => node.id !== entryId);
     registryVersion.value += 1;
     persistCurrentSnapshotToLocalStorage();
+    return null;
   }
 
   async function renameNode(entryId: string, nextName: string): Promise<void> {

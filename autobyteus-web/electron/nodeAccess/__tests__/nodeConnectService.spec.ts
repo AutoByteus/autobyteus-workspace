@@ -71,6 +71,29 @@ describe('NodeConnectService (design DS-003)', () => {
     expect(f.service.credentialFor('http://localhost:8001')).toBeNull()
   })
 
+  // autobyteus-685 E3-1: a removed entry's revocation answers its outcome, for the window that removed it.
+  it.each([
+    ['204: revoked', () => respond(204, null), { outcome: 'revoked' }],
+    ['404: nothing left there, revoked', () => respond(404, null), { outcome: 'revoked' }],
+    ['401: the credential was no longer valid there, revoked', () => respond(401, { code: 'NODE_CREDENTIAL_INVALID' }), { outcome: 'revoked' }],
+    ['500: refused, with the node\'s code and words', () => respond(500, { code: 'INTERNAL', message: 'Something broke.' }), { outcome: 'refused', code: 'INTERNAL', message: 'Something broke.' }],
+    ['no answer: unreachable, with its reason', () => Promise.reject(new Error('net::ERR_CONNECTION_REFUSED')), { outcome: 'unreachable', message: 'net::ERR_CONNECTION_REFUSED', reason: 'refused' }],
+  ] as const)('a removed node\'s revocation, %s; the credential is forgotten here either way', async (_case, revocation, outcome) => {
+    const fetch = vi.fn<NodeAccessFetch>()
+      .mockImplementationOnce(() => respond(201, { credentialId: 'owncred_1', credential: 'own_docker' }))
+      .mockImplementationOnce(revocation as never)
+    const f = service(fetch)
+    await f.service.connect('docker', 'code')
+    await expect(f.service.nodeRemoved('docker', 'http://localhost:8001')).resolves.toEqual(outcome)
+    expect(f.service.credentialFor('http://localhost:8001')).toBeNull()
+  })
+
+  it('a removed node this desktop held no credential for: noCredential, nothing sent', async () => {
+    const fetch = vi.fn<NodeAccessFetch>()
+    await expect(service(fetch).service.nodeRemoved('docker', 'http://localhost:8001')).resolves.toEqual({ outcome: 'noCredential' })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('autobyteus-661 CR-T6-003: a node that is not reached is NODE_UNREACHABLE with a plain-words reason', async () => {
     const timeout = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' })
     for (const [error, reason] of [[timeout, 'timeout'], [new Error('net::ERR_CONNECTION_REFUSED'), 'refused'],

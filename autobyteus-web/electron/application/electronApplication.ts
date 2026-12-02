@@ -12,7 +12,9 @@ import {
 } from '../../shared/embeddedServerClientEndpoint'
 import type { ElectronLaunchProfile } from '../launch-profile/electronLaunchProfile'
 import type {
+  NodeCredentialRevocation,
   NodeRegistryChange,
+  NodeRegistryChangeResult,
   NodeRegistrySnapshot,
   WindowNodeContext,
 } from '../nodeRegistryTypes'
@@ -140,15 +142,28 @@ export class ElectronApplication {
     this.shellWindowRegistry.broadcast('node-registry-updated', this.nodeRegistrySnapshot)
   }
 
-  private commitNodeRegistrySnapshot(snapshot: NodeRegistrySnapshot): void {
+  /** Commits a new list; answers the entries it removed, whose credentials the caller then revokes. */
+  private commitNodeRegistrySnapshot(snapshot: NodeRegistrySnapshot): NodeRegistrySnapshot['nodes'] {
     const removed = this.nodeRegistrySnapshot.nodes.filter((node) => !snapshot.nodes.some((next) => next.id === node.id))
     this.nodeRegistrySnapshot = snapshot
-    // A removed node's credential is revoked on the node and forgotten here (autobyteus-437 REQ-011).
-    for (const node of removed) void this.nodeAccess?.nodeRemoved(node.id, node.baseUrl)
     this.nodeAccess?.refresh()
     saveNodeRegistrySnapshot(app.getPath('userData'), snapshot)
     this.broadcastNodeRegistrySnapshot()
     this.nodeAutoUpdater?.nodesChanged()
+    return removed
+  }
+
+  /**
+   * A removed node's credential is revoked on the node and forgotten here (autobyteus-437 REQ-011). The window that
+   * removed it waits for the outcome and shows it as a step (autobyteus-685 E3-1); the list change is already made.
+   */
+  private async revokeRemoved(removed: NodeRegistrySnapshot['nodes']): Promise<NodeCredentialRevocation | undefined> {
+    let revocation: NodeCredentialRevocation | undefined
+    for (const node of removed) {
+      const outcome = this.nodeAccess ? await this.nodeAccess.nodeRemoved(node.id, node.baseUrl) : { outcome: 'noCredential' as const }
+      if (!revocation || revocation.outcome === 'revoked' || revocation.outcome === 'noCredential') revocation = outcome
+    }
+    return revocation
   }
 
   private getWindowContextByWebContentsId(webContentsId: number): WindowNodeContext {
@@ -286,11 +301,14 @@ export class ElectronApplication {
     ipcMain.handle('list-node-windows', async () => this.shellWindowRegistry.list())
     ipcMain.handle('get-window-context', async (event) =>
       this.getWindowContextByWebContentsId(event.sender.id))
-    ipcMain.handle('upsert-node-registry', async (_event, change: NodeRegistryChange) => {
+    ipcMain.handle('upsert-node-registry', async (_event, change: NodeRegistryChange): Promise<NodeRegistryChangeResult> => {
       const next = this.applyNodeRegistryChange(change)
       // An `identify` with the ID already stored changes nothing, so nothing is written.
-      if (next !== this.nodeRegistrySnapshot) this.commitNodeRegistrySnapshot(next)
-      return this.nodeRegistrySnapshot
+      if (next === this.nodeRegistrySnapshot) return { snapshot: this.nodeRegistrySnapshot }
+      const removed = this.commitNodeRegistrySnapshot(next)
+      const snapshot = this.nodeRegistrySnapshot
+      const revocation = await this.revokeRemoved(removed)
+      return revocation ? { snapshot, revocation } : { snapshot }
     })
     ipcMain.handle('get-node-registry-snapshot', async () => this.nodeRegistrySnapshot)
     registerBrowserShellIpcHandlers(ipcMain, () => this.browserRuntime)

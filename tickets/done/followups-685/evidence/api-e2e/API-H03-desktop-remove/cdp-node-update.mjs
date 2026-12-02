@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module';
+const require = createRequire('/tmp/api685/clone-e/autobyteus-web/package.json');
+const { chromium } = require('playwright-core');
+const [cp, sp] = process.argv.slice(2);
+const b = await chromium.connectOverCDP(`http://127.0.0.1:${cp}`, { timeout: 30000 });
+const p = b.contexts().flatMap((c) => c.pages())[0];
+const r = await p.evaluate(async (port) => { const res = await fetch(`http://127.0.0.1:${port}/rest/node-update`); return { status: res.status, body: await res.json().catch(() => null) }; }, sp);
+const appVersion = await p.evaluate(async () => (await window.electronAPI?.getAppVersion?.()) ?? null).catch(() => null);
+console.log(JSON.stringify({ nodeUpdate: r, appVersion }));
+await b.close();

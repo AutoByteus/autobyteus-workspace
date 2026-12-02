@@ -341,7 +341,8 @@ export abstract class BaseServerManager extends EventEmitter {
         runtimeOverrides: this.getRuntimeEnvOverrides(),
       }),
       [LAUNCH_OWNER_CREDENTIAL_ENV]: this.launchOwnerCredential,
-      // autobyteus-581: the release the node runs, so its sandboxes start from the same server image (DESIGN rule 9).
+      // autobyteus-581: the release the node runs, so its sandboxes start from the same server image (DESIGN rule 9);
+      // autobyteus-685 E3-2: also the version its node-update route answers (the Nodes page's "Server <version>").
       [RELEASE_VERSION_ENV]: this.launchConfig.releaseVersion,
     }
   }

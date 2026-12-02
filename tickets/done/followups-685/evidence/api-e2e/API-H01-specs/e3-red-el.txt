@@ -1,0 +1,14 @@
+at 8754accb99
+start 07:16:45 { 49.84 42.93 37.38 }
+end 07:16:47 exit 1
+   × NodeConnectService (design DS-003) > a removed node's revocation, 204: revoked; the credential is forgotten here either way 5ms
+   × NodeConnectService (design DS-003) > a removed node's revocation, 404: nothing left there, revoked; the credential is forgotten here either way 1ms
+   × NodeConnectService (design DS-003) > a removed node's revocation, 401: the credential was no longer valid there, revoked; the credential is forgotten here either way 1ms
+   × NodeConnectService (design DS-003) > a removed node's revocation, 500: refused, with the node's code and words; the credential is forgotten here either way 1ms
+   × NodeConnectService (design DS-003) > a removed node's revocation, no answer: unreachable, with its reason; the credential is forgotten here either way 1ms
+   × NodeConnectService (design DS-003) > a removed node this desktop held no credential for: noCredential, nothing sent 0ms
+   × a removal answers the new list and the revocation, awaited, after the list change is saved 7ms
+   × without the node-access service there was no credential to revoke 3ms
+   × a change that removes nothing answers the list only 1ms
+ Test Files  2 failed | 1 passed (3)
+      Tests  9 failed | 13 passed (22)
