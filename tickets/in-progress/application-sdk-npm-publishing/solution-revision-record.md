@@ -8,6 +8,7 @@
 | SR-002 | Mixed | Design gate: DESIGN.md rule 9 | N/A | Approved | Ready for Approval (REQ-013) | REQ-013, DEC-007 | Asked Ryan |
 | SR-003 | Mixed | Ryan's DEC-007 decision | N/A | Ready for Approval | Approved; design Ready | REQ-003, REQ-007, REQ-013, AC-007, DEC-007, DEC-008 | Architecture Design Complete, to architecture review |
 | SR-004 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001..AR-005 | Design Ready (SR-003) | Design Ready (revised); requirements Approved (text corrections) | REQ-006, QR-003, AC-005, AC-009, DEC-005, DEC-008 | Revised design back to architecture review |
+| SR-005 | Design | ARCH-REV-002 (Fail, Design Impact) | AR-006 | Design Ready (SR-004) | Design Ready (revised) | DEC-008, AC-009, REQ-009 | Back to architecture review |
 
 ## Revision Entries
 
@@ -81,5 +82,14 @@
   - AR-004: "engine process" means only the child; the devkit owner is the engine controller (`autobyteus-engine-controller.ts`); terminology and GLOSSARY wording follow.
   - Adopted the reviewer's suggestion: the run request goes over IPC (`run` command, replaces `proceed`), not as argv JSON.
 - Intended behavior changed: No (AR-001 restores REQ-006; the rest are text and design corrections). Requirements text corrections by the Solution Designer within the direction; Ryan informed.
+- Task-size/risk: Large / High, unchanged
+- Next action: back to architecture review
+
+### SR-005 — Minimum check only when releasing (ARCH-REV-002 AR-006)
+
+- Phase and classification: Design, `Design Impact`
+- Trigger: ARCH-REV-002, AR-006 (Medium): the branch-push `verify` recomputed the minimum, which cannot exist before an AutoByteus release carries a branch's SDK `src` changes (MP-002: `git tag --contains 8bc8a19c1f -l 'v*'` is empty), so this ticket's own AC-009 run would fail
+- Changes: `application-sdk:version` computes and writes the minimum and refuses when no release exists yet; `verify` (every run) checks versions and template ranges; `verify --tag` (tag push only) also checks the tag version and the minimum. Between releases the constant keeps the last written value; initial value `1.5.15-beta.7` (development value, replaced by the first release step). Tests pass their own minimum to the check. Workflow: one `push` key with tags, branches and paths (paths are ignored for tags). Non-blocking: interface parameter renamed `installation`. DEC-008 text aligned.
+- Intended behavior changed: No (DEC-008 states when its rule is checked; Solution Designer within the direction; Ryan informed)
 - Task-size/risk: Large / High, unchanged
 - Next action: back to architecture review

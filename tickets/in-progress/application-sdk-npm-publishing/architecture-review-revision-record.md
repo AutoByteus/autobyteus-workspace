@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (SR-003) | SR-001, SR-002, SR-003 | N/A | Fail | AR-001, AR-002, AR-003, AR-004, AR-005 |
+| ARCH-REV-002 | Round 2 / revised design (SR-004) | SR-004 | Fail | Fail | AR-001..AR-005 resolved; AR-006 new |
 
 ## Revision Entries
 
@@ -26,3 +27,28 @@ None.
 - Material classification changes: none; Large / High confirmed
 - Recommended recipient: Solution Designer
 - Remaining risks or uncertainty: DEC-006 (macOS/Windows verified by unit tests only); RSK-002; runner exit after `ready` not described
+
+### ARCH-REV-002 — Round 2: stop contract and naming resolved; branch verify vs minimum
+
+- Canonical design review report: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/design-review-report.md`
+- Review round and trigger: round 2; Solution Designer revised design SR-004 (branch at `5f9e42e608`)
+- Triggering role, report path, and finding IDs: Solution Designer, `solution-revision-record.md` SR-004; AR-001..AR-005
+- Relevant solution revision IDs: SR-004
+- Prior authoritative decision: `Fail` (ARCH-REV-001)
+- Current authoritative decision: `Fail` (`Design Impact`, AR-006 only)
+- What changed: all five round-1 findings verified as resolved in the canonical artifacts. One new finding comes from the branch-push dry run added for AR-005: the branch `verify` checks a minimum that cannot exist before a release carries the SDK `src` (MP-002, measured: no `v*` tag contains `8bc8a19c1f`).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (High) | Resolved | SR-004 | Design spec, Data Contract: IPC `stop` command, runner `closeOnce()` on stop/SIGINT/SIGTERM/disconnect (10 s), controller waits 15 s then force-kills and never stops gracefully by signal; `closed` event; Ctrl-C and Windows walks; unexpected-exit rule; DS-002/DS-003/DS-006 corrected; tests listed. Investigation notes: IPC stop and process-group SIGINT measured with the released v1.5.14 executable |
+| AR-002 | Open (Medium) | Resolved | SR-004 | DEC-008, the release-script row and the RELEASE.md text all say three SDK packages' `src`, with the reason |
+| AR-003 | Open (Low) | Resolved | SR-004 | R1 `{kind, location, executable, serverRoot}`; runner `--kind`; DEC-005 text fixed; SR index complete |
+| AR-004 | Open (Low) | Resolved | SR-004 | "Engine process" = the child only; devkit owner `autobyteus-engine-controller.ts`; Terminology updated (parameter-name nit noted) |
+| AR-005 | Open (Medium) | Resolved (its new path raised AR-006) | SR-004 | Path-filtered branch `push` runs `verify` only; dispatch after merge; AC-009 intent updated |
+
+- New or remaining finding IDs: AR-006 (Medium, blocking)
+- Material classification changes: none; Large / High
+- Recommended recipient: Solution Designer
+- Remaining risks or uncertainty: DEC-006; RSK-002; unenforced RELEASE.md devkit-output rule (accepted)

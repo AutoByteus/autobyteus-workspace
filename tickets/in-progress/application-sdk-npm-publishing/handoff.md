@@ -2,7 +2,7 @@
 
 - Result: `Architecture Design Complete`; `task_size=Large`, `architectural_risk=High` → independent architecture review (`/architecture_reviewer`, handoff rules 2026-12-02).
 - Package: Project Task `autobyteus-45` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`); requested by `/project_task_manager` at Ryan's direction (via the autobyteus-36 Solution Designer).
-- Current solution revision: `SR-004` (revised for ARCH-REV-001: AR-001..AR-005 resolved; see solution-revision-record.md SR-004).
+- Current solution revision: `SR-005` (revised for ARCH-REV-001 AR-001..AR-005 and ARCH-REV-002 AR-006; see solution-revision-record.md SR-004, SR-005).
 - Workspace: worktree `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing`, branch `codex/application-sdk-npm-publishing`, base `origin/personal` at `5dd41fbd33`; finalization target `origin/personal`.
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/`
 
@@ -40,3 +40,4 @@ Probes on the released v1.5.14 Linux arm64 desktop (extracted AppImage), all fro
 
 - 2026-12-02: `get_handoff_rules` → Large/High rule → `/architecture_reviewer`.
 - 2026-12-02: ARCH-REV-001 Fail (Design Impact, AR-001..AR-005) received; design revised (SR-004); `get_handoff_rules` → Large/High rule → `/architecture_reviewer` (round 2).
+- 2026-12-02: ARCH-REV-002 Fail (AR-006) received; design revised (SR-005); `get_handoff_rules` → Large/High rule → `/architecture_reviewer` (round 3).
