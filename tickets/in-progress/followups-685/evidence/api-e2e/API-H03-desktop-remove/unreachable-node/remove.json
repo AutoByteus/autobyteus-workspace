@@ -1,0 +1,24 @@
+{
+ "name": "nodeb",
+ "before": "Remove nodeb from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. The node and its data are not touched. Cancel Remove",
+ "timeline": [
+  {
+   "at": 4,
+   "steps": [
+    {
+     "id": "removeFromList",
+     "status": "Done",
+     "text": "✓ Remove nodeb from your list"
+    },
+    {
+     "id": "revokeAccess",
+     "status": "Not done",
+     "text": "✗ Revoke this app's access on nodeb Nothing answers at that address and port."
+    }
+   ]
+  }
+ ],
+ "summary": "Remove nodeb from this AutoByteus? This AutoByteus gives up control of it (its access is revoked on the node). To control it again, paste a new access code. ✓ Remove nodeb from your list ✗ Revoke this app's access on nodeb Nothing answers at that address and port. Not everything could be done. What was done stays done. Close",
+ "closedAfterMs": 92,
+ "rowStillListed": false
+}

@@ -99,3 +99,16 @@ Ticket autobyteus-685 (followups-685), Round A, head `5b0a723b0d`. Working root 
 | 07:04 | API-G07 | Completed: Pass | server unit 9530 passed; typecheck PASS (969) |
 | 07:11 | API-G03 | Completed: Pass | 661's selection 5/5 |
 | 07:12 | API-G02b | Completed: Pass (Reused) | IMP-E2-2-02; E2's commit file lists: no product source, no rule file |
+
+## Round E3 (`8754accb99`; clones `/tmp/api685/clone-e` and `/tmp/api685/clone-desk`)
+
+| Time (2026-12-02) | Case | Event | Note |
+| --- | --- | --- | --- |
+| 07:15 | API-H01 | Completed: Pass | specs green 81/22/13; red 9/9/2 with the product undone |
+| 07:20 | API-H02 | Completed: Pass | nodes probe 11/11 |
+| 07:30 | — | Checkpoint | packaged desktop built; isolated instance started |
+| 07:36–07:55 | API-H03 | Checkpoint | run 1 stopped at the pair step (no timeout set); its stale nodeb used for the unreachable removal |
+| 08:03 | API-H03 | Checkpoint | run 2: removal clean, but no step lines captured (dialog closes on success) |
+| 08:04 | API-H03 | Completed: Pass | run 3 with an in-page observer: no step lines rendered on success (OBS-E3-1); B's peers and credential rows empty; desktop peers empty |
+| 09:04–09:37 | API-H04 | Completed: Pass | web 6617 (started at load 100: my slip), electron 576, server 9533, typechecks, guards |
+| 09:40 | API-H03 | Completed: Pass | packaged embedded server answers version 1.5.15-beta.7; instance stopped |

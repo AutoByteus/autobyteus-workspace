@@ -148,3 +148,16 @@ REQ-E2-1…E2-6, AC-E2-1…AC-E2-7; design SR-013, SR-015, SR-016, SR-017. Testi
 | E2-5 registry order | the test | green at the head; the old version red on the merged branch (BASE-E1); a further released entry appended to a temporary copy of the order file; the assertions compared |
 | E2-6 strict live mode | new spec | the three live suites with a key-less vault: strict, not strict, and strict with the allowlist line undone; the spec |
 | Regression | — | the whole server unit suite and server typecheck at the head |
+
+# API/E2E Coverage Investigation — Round E3 (E3-1, E3-2)
+
+Round E3, Medium / Low, direct, product (web, electron, one server route). Commit `8754accb99`. REQ-E3-1, REQ-E3-2,
+AC-E3-1…AC-E3-3; design SR-018. Testing guideline: `TESTING.md`, and `docs/isolated-app-instances.md` for the desktop. No
+build input changed, so no fresh-start build is needed.
+
+| Item | Existing coverage | Gap | Plan |
+| --- | --- | --- | --- |
+| E3-1 removal steps and dialog texts | connector, dialog and store specs; MN-06 in the browser nodes probe (a fresh pair, then Remove: every step done, no record on either side) | the browser probe holds no desktop credential, so it has **no revocation step**. The handoff says so ("Not run by me: the revocation step in the desktop app's own window") | specs red/green; the whole nodes probe; **a real desktop journey**: the packaged app of `8754accb99` as an isolated instance, a second test node B, add B with its access code, pair, Remove; then B's peer list, the desktop node's peer list and B's `owner-credentials.json` rows (IDs and names only) |
+| E3-1 revocation outcome | `ElectronNodeRemovalRevocation.spec.ts`, `nodeConnectService.spec.ts` | a failed revocation in the real app | the same app: remove a node that no longer answers |
+| E3-2 embedded server version | route spec; MN-E3-2 (a test server with `AUTOBYTEUS_RELEASE_VERSION=9.9.9-probe`) | the packaged app's own embedded server | `GET /rest/node-update` on the isolated instance's embedded server, from its window |
+| Regression | — | — | the whole web, electron and server unit suites, both typechecks, the guards |

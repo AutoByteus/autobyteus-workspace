@@ -509,3 +509,98 @@
 - Notes:
   - Validated head: `770cc00f6f`.
   - BASE-E1 (Round E) is resolved by E2-5, and OBS-E1 by E2-6.
+
+---
+
+# API/E2E Execution Coverage Report — Round E3 (E3-1, E3-2)
+
+## Round
+
+- Coverage investigation: `api-e2e-coverage-investigation.md`, section "Round E3".
+- Revision: `API-REV-E3`.
+- Progress log: section "Round E3".
+- Trigger: IR-E3-1, `8754accb99`.
+- Prior round: Round E2 (`API-REV-E2`, Pass).
+- Deviations: none.
+- Evidence folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685/tickets/in-progress/followups-685/evidence/api-e2e/` (`API-H01…H04`).
+- Load: one heavy run at a time, `--maxWorkers=2`, no wait loops.
+  - **One slip of mine:** the web suite started at a 1-minute load of 100. I chained it after `uptime` without reading the
+    value, where the rule says to run something narrower when the load is high.
+
+## Routing Classification
+
+- Task size: `Medium`. Architectural risk: `Low`. Input route: `Direct Low-Risk`. Successful-output route: `Delivery`.
+- Proportional test-code review decision: `Not Required — direct low-risk route`.
+
+## Tested Builds And Environments
+
+| Env ID | Commit Tested | Platform / OS | Runtime, Browser, Or App Build | Other Settings That Matter |
+| --- | --- | --- | --- | --- |
+| ENV-H1 | `8754accb99` (my clone `/tmp/api685/clone-e`, server built) | macOS arm64, Node 22 | vitest (web, electron, server); the nodes probe (Chrome, `nuxt dev`, test servers) | `env -i`, fresh HOME |
+| ENV-H2 | `8754accb99`, packaged desktop built in its own clone (`/tmp/api685/clone-desk`, `build:electron:mac -- --arm64`) | macOS arm64 | AutoByteus 1.5.15-beta.7 (Electron 42) as an isolated instance (`isolated-app start --from-worktree`, data root `/private/tmp/api685-desk-data`), driven over its loopback control port with Playwright `connectOverCDP`, window 1440×900 | node B: `dist/app.js` from ENV-H1 under its own data dir, HOME and launch owner credential (never printed); the access code from B's `node-access-cli.js access-code`, held in memory only |
+
+## Cases
+
+| Case ID | Criteria | Boundary / Surface | Command Or Steps | Env | Result | Evidence Files | Look For | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-H01 | AC-E3-1, AC-E3-2 (specs) | unit (web, electron, server) | the 6 web, 3 electron and 1 server spec files E3 touches; then with the 15 product files at `770cc00f6f` | ENV-H1 | Pass | `API-H01-specs/*` | green `81` / `22` / `13 passed`; red `9 failed` / `9 failed` / `2 failed` | the specs cover: `PEER_NOT_FOUND` done; refused with its reason; unreachable; a failed revocation; en and zh-CN |
+| API-H02 | AC-E3-1, AC-E3-2 (rendered) | browser probe, two and more test nodes | `node tests/e2e/remote-nodes-page-probe.mjs` (whole) | ENV-H1 | Pass | `API-H02-nodes-probe/summary.txt`, `MN-06-*.png`, `MN-E3-2-desktop-node-version.png` | all 11 cases `Pass`, including MN-06 (no failed step, no record on either side) and MN-E3-2 ("Server 9.9.9-probe", no update button; gamma "Server version unknown") | the browser has no desktop credential, so there is no revocation step here (API-H03) |
+| API-H03 | AC-E3-1 (desktop, revocation), AC-E3-2 (packaged) | the real desktop app and a second node | `desk-remove.mjs` (run 3): the Nodes page; add `nodeb` with its access code; Pair; Remove → Confirm; a MutationObserver records every step line. Then: B's `peerNodes`, the desktop node's `peerNodes` (from its window), and B's owner-credential rows. Also `cdp-remove-row.mjs`: Remove a node that no longer answers. And `GET /rest/node-update` on the embedded server | ENV-H2 | Pass | `API-H03-desktop-remove/run3-paired-then-removed/` (`facts.json`, `04-paired.png`, `05-remove-dialog.png`, `07-after-remove.png`), `unreachable-node/remove.json`, `remove-result.png`, `embedded-node-update.txt` | before: B's peers `[{name:"Embedded Node", paired:true}]`, B's credential rows `["MacBookPro"]`; after: B's peers `[]`, the desktop node's peers `[]`, **B's credential rows `[]`**, the row gone, no failed summary (run 2 the same). Unreachable: "✓ Remove nodeb from your list / ✗ Revoke this app's access on nodeb — Nothing answers at that address and port." Embedded: `{"inPlaceUpdate":"unavailable","version":"1.5.15-beta.7"}`, the app's version | see OBS-E3-1. Run 1 stopped at the pair step and left a `nodeb` whose B was gone; that became the unreachable case |
+| API-H04 | AC-E3-3, regression | suites | web `vitest run --maxWorkers=2`; `vitest run --config ./electron/vitest.config.ts`; server `test:unit` paths; both `typecheck`; the guards and audit | ENV-H1 | Pass | `API-H04-suites/*` | web `6617 passed \| 3 skipped`; electron `576 passed`; server `9533 passed`; typecheck `969` and `85`, both PASS; guards "Passed" | the diff from `770cc00f6f` touches no `prisma/`, app-data migration, contract package or project rule file; the C1 route keeps its shape and fills `version` |
+
+## OBS-E3-1 (for the Solution Designer; not a failure)
+
+- **What I saw.** On a **successful** Remove the dialog closes in under a second without listing its steps. Nothing is
+  shown "Done", the new revocation step included.
+- **Why.** `NodeChangeDialog.vue:19` shows a removal's steps only when it failed. That has been the design since
+  autobyteus-661 T-6 (`d6c28430ee`, 2026-11-30), and E3 did not change it.
+- **How the steps were proven instead.** I checked the result itself (API-H03): B lost the desktop's credential and
+  neither side keeps a record.
+- **Failure path.** A failed revocation is shown as a failed step with its reason (API-H03, the unreachable node).
+- **The question.** If REQ-E3-1's "shown as a step with its real outcome" was meant to include success, that is a design
+  question for the Solution Designer.
+
+## Acceptance-Criteria Proof
+
+| Acceptance-Criteria ID | Critical | Proven By Case IDs | Result | For A User-Only Or Accepted-Risk Part |
+| --- | --- | --- | --- | --- |
+| AC-E3-1 | Yes | API-H01, API-H02 (MN-06), API-H03 | Proven | the success display is the existing design (OBS-E3-1); a real "refused: <reason>" was not produced (no real refusal can be induced from the UI); it is proven by the specs |
+| AC-E3-2 | Yes | API-H01, API-H02 (MN-E3-2), API-H03 (packaged embedded server) | Proven | — |
+| AC-E3-3 | Yes | API-H04 (the diff) | Proven | — |
+
+## Validation Confidence Scorecard (Mandatory)
+
+| Confidence Category | Post-Repository Score | Final Score | What Supports It | Residual Uncertainty | What Could Improve It |
+| --- | --- | --- | --- | --- | --- |
+| Requirement and acceptance-criteria proof | 90% | 95% | H01 red/green; H02; H03 | OBS-E3-1 is a reading question | the designer's reading |
+| Changed-boundary execution directness | 85% | 96% | H03 runs the real desktop main process (IPC, `nodeConnectService`, revocation on B) | — | — |
+| Cross-boundary integration realism and mock gap | 85% | 95% | H03: real nodes, a real access code, real pairing, B's credential store read directly | the "refused" path only by spec | a node that refuses a removal |
+| Environment, configuration, identity, and fixture fidelity | 92% | 95% | isolated instance, `env -i`, its own data root; the packaged build | macOS only | — |
+| Failure, edge-case, lifecycle, and recovery evidence | 92% | 95% | H01 red runs; H03 unreachable revocation | refused only by spec | — |
+| User-surface, browser, and desktop-shell confidence | 85% | 95% | H02 browser; H03 the desktop window | — | — |
+| Durable regression coverage quality and relevance | 95% | 95% | the new specs and MN cases | the desktop journey is temporary (my script, kept in the evidence) | a durable Electron probe for Remove |
+
+- Overall post-repository confidence: 89%. Overall final confidence: 95%. Calculation: a simple average.
+- Every critical acceptance criterion directly proven: `Yes`. Any final category below `90%`: `No`. Target met: `Yes`.
+
+## Broader Validation Decision (Mandatory)
+
+- Decision: `Required`, run. Execution mode: `Project Desktop Validation` (the isolated instance) and `Browser` (the nodes
+  probe).
+- Gap it closed: the revocation step exists only in the desktop app's main process, which the browser probe cannot reach.
+
+## Temporary Methods And Cleanup
+
+| Item | Owned By This Run | Cleanup Action | Result |
+| --- | --- | --- | --- |
+| isolated instances `iso-50813-9ce6`, `iso-57557-d58d` | Yes | `isolated-app stop` | stopped, ports released |
+| node B processes and data (`/private/tmp/api685-nodeb-*`) | Yes | the script kills B and removes its folder | none left |
+| `desk-remove.mjs`, `cdp-remove-row.mjs`, `cdp-node-update.mjs` | Yes | kept in the evidence | — |
+| `iso-55616-43f3` (another agent's instance, listed by `isolated-app list`) | No | left alone | — |
+
+## Latest Authoritative Result
+
+- Result: `Pass`.
+- Not proven, user-only or accepted risk: `None`.
+- Next recipient: `/delivery_engineer`.
+- Notes: validated commit `8754accb99`. OBS-E3-1 is for the designer.

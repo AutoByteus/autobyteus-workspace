@@ -1,0 +1,6 @@
+at 8754accb99
+start 09:20:32 { 39.00 48.19 47.34 }
+end 09:34:45 exit 0
+ Test Files  1143 passed | 5 skipped (1148)
+      Tests  9533 passed | 9 skipped (9542)
+   Duration  851.50s (transform 22.62s, setup 25.83s, import 372.37s, tests 350.33s, environment 896ms)

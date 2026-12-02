@@ -11,6 +11,7 @@
 | API-REV-D2 | Implementation Engineer, `implementation-handoff.md` IR-D2 (direct), Round D2 round 1 | SR-010, IR-D2 | N/A (new round) | Pass / 95% |
 | API-REV-E1 | Implementation Engineer, IR-E1 + E-7/E-8 + IR-E3 (E-9), Round E | SR-011, SR-012, SR-014, IR-E1, IR-E3 | N/A (new round) | Pass / 94% |
 | API-REV-E2 | Implementation Engineer, IR-E2-1 and its additions (E2-5, E2-6), Round E2 | SR-013, SR-015, SR-016, SR-017 | N/A (new round) | Pass / 95% |
+| API-REV-E3 | Implementation Engineer, IR-E3-1, Round E3 | SR-018 | N/A (new round) | Pass / 95% |
 
 ## Revision Entries
 
@@ -144,4 +145,19 @@ None.
 - **BASE-E1** (Round E: the registry-order test failed on the base). Resolved by E2-5. The whole server unit suite passes,
   9530 tests (API-G07).
 - **OBS-E1** (Round E: strict mode stripped). Resolved by E2-6. Strict now fails with the named capability (API-G06).
+- Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-E3 — Round E3: Remove/Unpair reports what happened; a desktop node's server version
+
+- Trigger: IR-E3-1, `8754accb99`. Related: SR-018.
+- Durable test paths changed by me: none.
+- Broader validation: the packaged desktop app as an isolated instance with a second node (API-H03). It proves the
+  revocation the browser probe cannot reach: B's owner-credential rows went from 1 to 0. It also showed the failed-revocation
+  display.
+- New: OBS-E3-1, for the Solution Designer. A successful Remove closes without listing its steps (661's design).
+
+#### Prior Failure Resolution
+
+None.
+
 - Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.

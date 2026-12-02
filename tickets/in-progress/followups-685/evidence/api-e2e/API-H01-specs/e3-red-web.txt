@@ -1,0 +1,14 @@
+at 8754accb99
+start 07:16:27 { 50.13 42.44 37.08 }
+end 07:16:45 exit 1
+   × NodeChangeDialog > removal outcomes (autobyteus-685 E3-1) > a refusal there says "refused" with the node's reason, never "could not be reached" 26ms
+   × NodeChangeDialog > removal outcomes (autobyteus-685 E3-1) > the revocation is a step with its outcome: done, or failed with the node's words 19ms
+   × NodeChangeDialog > removal outcomes (autobyteus-685 E3-1) > zh-CN: the refusal summary and the revocation step 33ms
+   × NodeAutoUpdate > turning it on is a desktop registry change for the row's entry; turning it off removes it (REQ-003, REQ-006) 16ms
+   × removal outcomes (autobyteus-685 E3-1) > PEER_NOT_FOUND on either removal step is done (the other node removed this node first, on being told) 5ms
+   × removal outcomes (autobyteus-685 E3-1) > in the desktop app a remove ends with the revocation step: revoked (or no credential held) is done 1ms
+   × removal outcomes (autobyteus-685 E3-1) > a refused revocation fails its step with the node's words; an unanswered one is PEER_UNREACHABLE; the list entry is gone either way 1ms
+   × nodeStore > one-nodes-tab SR-006: adds a remote node through electron upsert with its node ID, without opening its window 6ms
+   × nodeStore > one-nodes-tab AR-003: identifyNode sends the identify change, and nothing when the ID is already stored 4ms
+ Test Files  4 failed | 2 passed (6)
+      Tests  9 failed | 72 passed (81)
