@@ -325,3 +325,41 @@ They reach `codex/conversation-order-688` by a cherry-pick, in this order, by th
 - F-API-6 and F-API-7 are fixed on `c9572600a4` (APIB-R3-W01, W02, W10's L-011, W08's LRL-001).
 - Server: unchanged since `dcd3419f89`; round 2's server results stand. DEC-017: Claude, Codex and live Antigravity read stored history on this tree with real runtimes (L01, L02, L04).
 - Every run started from my worktree; every background task stopped before routing.
+
+---
+
+# Part B — API/E2E round 4 (API-REV-005)
+
+## Round
+
+- Trigger: CRR-008 Pass (F-API-8, F-API-9 rechecked; review `e152d66b82`). Code validated: `605a13ff9d` (IR-009, web only), which sits on my nine round 3 commits, cherry-picked (`b7a81a256e..610b6647ea`).
+- Tree: my own worktree, branch `codex/conversation-order-688-api-e2e` reset to `605a13ff9d`. `pnpm-lock.yaml`, package manifests and `autobyteus-server-ts/src` are unchanged since `c9572600a4`: the install and the server `dist` stand; `nuxt prepare` and the phone bundle were rebuilt on this commit.
+- Base merged since the prior round: `No`.
+
+## Rerun Plan (reusing-test-results)
+
+- F-API-8 (the Org view's rebuild keeps each agent's own-stream state) reaches every Org view: DCR-002, DCR-003 (Org launch overrides), LRL-002; `agent-org-draft-retention`; the probes with Org members or roots (`response-blocks` RB-004, `person-avatar`, `stopped-delegator-views`, `task-closure-tree` BR-003/007/010/014).
+- F-API-9 (no reconnect after a credential refusal; every member stream closes at session end) acts only where a credential is refused, which only the phone carries: the whole phone probe (MSP-32 and every phone case).
+- No browser probe exercises an Org agent's compaction; the updated `nativeOrgCompactionTermination.spec.ts` and `agentOrgComposerSubmission.spec.ts` are implementation's and the reviewer's (IMP-24, CRR-008), reused.
+- Every other round 3 result stands: the change does not reach Team-only, standalone or server paths except through the credential guard.
+
+## Cases (round 4, my worktree on `605a13ff9d`; start loads in `evidence/API-B4/APIB-R4-run-summary.txt`)
+
+| Case ID | Probe / cases | Result | Notes |
+| --- | --- | --- | --- |
+| APIB-R4-01 | `delegated-launch-defaults` DCR-002, DCR-003, LRL-002 | Pass 3/3 | F-API-8 fixed: the Org manager keeps every turn; the reselected manager shows its conversation and sends |
+| APIB-R4-02 | `agent-org-draft-retention` | Pass (003-A … E) | |
+| APIB-R4-03 | `response-blocks` (RB-004: an Org member) | Pass 5/5 | |
+| APIB-R4-04 | `person-avatar` (an Org member's messages) | Pass 9/9 | |
+| APIB-R4-05 | `stopped-delegator-views` | SDV-01 … 05, 07 Pass; SDV-06 Fail | SDV-06: autobyteus-696 (fails on the base) |
+| APIB-R4-06 | `task-closure-tree` Org cases BR-003, BR-007, BR-010, BR-014 | Pass 4/4 | |
+| APIB-R4-07 | phone: MSP-13, MSP-21 … 23, MSP-32 | Pass 5/5 | F-API-9 fixed: after MSP-13 revoked the phone, it opened no socket and the node refused nothing (round 3: 3,004 refused member-stream opens, 450 of them during MSP-21 … 23) |
+
+The whole phone probe was started and stopped (the user asked to finish sooner); its other cases stand from round 3 (119 Pass on `c9572600a4`): IR-009's credential guard acts only on a credential refusal, and its session-end close only when the phone's session ends, both of which MSP-13 and MSP-32 with the reconnect cases exercise.
+
+## Latest Authoritative Result (round 4)
+
+- Result: `Pass`. Next: `/code_reviewer` (proportional test-code review; Large / High).
+- Every finding F-API-2 … F-API-9 is fixed on `605a13ff9d`. Open outside this ticket: FU-003 (autobyteus-696, SDV-06) and FU-004 (the delegated background-task gate's scenario), both urgent and sent.
+- Not run: the live probes outside DEC-017; `native-video-node` (a simulator or device).
+- No test change this round; every run started from my worktree; no background task left running.

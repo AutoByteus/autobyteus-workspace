@@ -56,3 +56,11 @@
 | 3 | APIB-R3-W04 … W13 | Completed | Pass except F-API-8 (DCR-002, LRL-002), F-API-9 (MSP-32), SDV-06 (696) | each start load in `APIB-R3-run-summary.txt` |
 | 4 | APIB-R3-T01 … T03 | Completed (quiet window) | Pass | read-budget, large-hub timed, task-closure timed |
 | 5 | APIB-R3-L01 … L04 | Completed | L01, L02, L04 Pass; L03 FU-004 | DEC-017 |
+
+## Part B round 4 (API-REV-005), my worktree on `605a13ff9d`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | branch reset to `605a13ff9d`; `nuxt prepare`, phone bundle rebuilt; install and server dist stand (no lockfile, manifest or server change) |
+| 2 | APIB-R4-01 … 06 | Completed | Pass (SDV-06: 696) | F-API-8 |
+| 3 | APIB-R4-07 | Completed | Pass 5/5 | F-API-9; the whole phone run stopped at the user's word, its other cases reused from round 3 |

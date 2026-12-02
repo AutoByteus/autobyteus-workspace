@@ -8,6 +8,7 @@
 | API-REV-002 | Code reviewer, `code-review-report.md` CRR-002 Pass (Part B), round 1 of Part B | IR-005, IR-006, CRR-002, DEC-014 | N/A (Part B) | Fail (F-API-2 … F-API-5) |
 | API-REV-003 | Code reviewer, CRR-004 Pass (IR-007), round 2 of Part B | IR-007, CRR-004, DEC-016, DEC-017, DEC-018, SR-019, SR-020 | Fail (F-API-2 … F-API-5) | Fail (F-API-6, F-API-7); interim |
 | API-REV-004 | Code reviewer, CRR-006 Pass (IR-008), round 3 of Part B | IR-008, CRR-005, CRR-006, DEC-016, DEC-017, DEC-019 | Fail (F-API-6, F-API-7) | Fail (F-API-8, F-API-9) |
+| API-REV-005 | Code reviewer, CRR-008 Pass (IR-009), round 4 of Part B | IR-009, CRR-007, CRR-008 | Fail (F-API-8, F-API-9) | Pass |
 
 ## Revision Entries
 
@@ -67,3 +68,16 @@ None.
 
 - New findings: F-API-8, F-API-9 (evidence in `evidence/API-B3/`). Follow-up: FU-004 (urgent, sent).
 - Round 2's "interim" result was sent before its runs ended; this round is one finished result.
+
+### API-REV-005 — Part B round 4: F-API-8, F-API-9 fixed; Pass
+
+- Trigger: CRR-008 Pass (code `605a13ff9d`, IR-009, web only). My worktree reset to it (it carries my round 3 commits, cherry-picked).
+
+#### Prior Failure Resolution
+
+| Prior ID | Rerun | Result |
+| --- | --- | --- |
+| F-API-8 | DCR-002, DCR-003, LRL-002; draft retention; the Org cases of response-blocks, person-avatar, stopped-delegator-views, task-closure | Pass |
+| F-API-9 | phone MSP-13, MSP-21 … 23, MSP-32 | Pass (no socket after the revocation) |
+
+- No durable test change this round.

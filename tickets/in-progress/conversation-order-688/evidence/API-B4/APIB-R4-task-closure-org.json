@@ -1,0 +1,155 @@
+{
+ "startedAt": "2026-12-02T15:32:38.919Z",
+ "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+ "cases": {
+  "BR-003": {
+   "result": "Pass",
+   "description": "Agent Org root live DONE (same journey; fallback to the delegating Manager)",
+   "details": {
+    "root": {
+     "kind": "org",
+     "rootId": "delivery_org_brorg_2b0c_f7d4d888bde64d2f8c76cf5a5098006d",
+     "managerRunId": "manager_brorg_2b0c_11374e20c3e74ee2a92884c5cf7119c1"
+    },
+    "latencyMs": 313,
+    "leave": {
+     "firstHiddenAt": 40,
+     "goneAt": 271,
+     "leaveMs": 231,
+     "midOpacityFrames": 9,
+     "hiddenAndInertAtOnce": true,
+     "moveClassAtLeaveStart": [
+      false,
+      false,
+      false
+     ],
+     "activeAtFirstHidden": "agent-org-run-open-delivery_org_brorg_2b0c_f7d4d888bde64d2f8c76cf5a5098006d"
+    },
+    "bLeave": {
+     "firstHiddenAt": 53,
+     "goneAt": 287,
+     "leaveMs": 234,
+     "midOpacityFrames": 9,
+     "hiddenAndInertAtOnce": true,
+     "moveClassAtLeaveStart": [
+      false,
+      false,
+      false
+     ],
+     "activeAtFirstHidden": "TEXTAREA"
+    },
+    "selection": "true",
+    "active": "agent-org-run-open-delivery_org_brorg_2b0c_f7d4d888bde64d2f8c76cf5a5098006d",
+    "storedLocalEntriesAfterA": 0,
+    "teamTab": {
+     "beforeA": [
+      "heroicons:paper-airplane | to worker | Status of the release notes?"
+     ],
+     "afterA": [
+      "heroicons:paper-airplane | to worker | Status of the release notes?"
+     ],
+     "beforeB": [
+      "heroicons:paper-airplane | to worker | Status of the release notes?"
+     ],
+     "afterB": [
+      "heroicons:paper-airplane | to worker | Status of the release notes?"
+     ],
+     "duringB": {
+      "frames": 285,
+      "framesDiffering": 0,
+      "firstDiffering": null,
+      "unknownTeammateFrames": 0
+     }
+    }
+   }
+  },
+  "BR-007": {
+   "result": "Pass",
+   "description": "SP-3: stopped Org run expanded from history before hydration renders no closed rows",
+   "details": {
+    "closedIds": 6,
+    "seen": []
+   }
+  },
+  "BR-010": {
+   "result": "Pass",
+   "description": "Agent Org root reactivation (same journey)",
+   "details": {
+    "root": {
+     "kind": "org",
+     "rootId": "delivery_org_raorg_eaca_ea2896a4904b43b896209be47255b1f3",
+     "managerRunId": "manager_raorg_eaca_a20cf9852f684f2fa307c639bf8daca7"
+    },
+    "worker": {
+     "agentRunId": "release_notes_writer_raorg_eaca_ab11db832ec74808bb89ce063455d3bc"
+    },
+    "helperRefs": [
+     {
+      "agentRunId": "fact_checker_raorg_eaca_90cccd94241e4e05b67012345a4eec4b"
+     },
+     {
+      "agentRunId": "researcher_raorg_eaca_6c5251b21cde42e899b0e5cbdbc90ae3"
+     }
+    ],
+    "teamRef": {
+     "teamRunId": "docs_review_team_raorg_eaca_bd13ddd9248445c39ab4e35cae803c37"
+    },
+    "coordinator": "release_notes_writer_raorg_eaca_09c8b87014c144bf81085e7fc6c4c188",
+    "reappearMs": 30,
+    "lazyStatuses": {
+     "coordinator": "idle",
+     "unused": "offline"
+    }
+   }
+  },
+  "BR-014": {
+   "result": "Pass",
+   "description": "Agent Org root follow-up Task to an existing copy (same journey)",
+   "details": {
+    "root": {
+     "kind": "org",
+     "rootId": "delivery_org_exorg_b679_964c8c0c295c40d38e406d1df4ca30c1",
+     "managerRunId": "manager_exorg_b679_199b39329d9644c094542f5a57a26851"
+    },
+    "teamRef": {
+     "teamRunId": "docs_review_team_exorg_b679_d9d81c77231c488ca5ca2568104c439b"
+    },
+    "coordinator": "release_notes_writer_exorg_b679_158595ff2a27428eb54f3ea73e161477",
+    "taskB2": "project_task_282802fa-e535-43da-a839-554ac49be78c",
+    "taskA2": "project_task_5948f42e-a959-45d3-a9de-c31a7b405044",
+    "reappearMs": 78,
+    "b2Root": {
+     "state": "idle",
+     "name": "squad"
+    },
+    "bRoot": {
+     "state": "offline",
+     "name": "squad"
+    }
+   }
+  }
+ },
+ "cleanup": {
+  "browser": "closed",
+  "frontend": {
+   "pid": 75002,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 74634,
+   "status": "terminated",
+   "exit": 0
+  },
+  "dataRootRemoved": true
+ },
+ "failures": [],
+ "stack": {
+  "backendUrl": "http://127.0.0.1:50980",
+  "frontendUrl": "http://127.0.0.1:50981",
+  "dataRoot": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/task-closure-tree-l9SSYN"
+ },
+ "browserVersion": "158.0.8127.89",
+ "result": "Pass",
+ "finishedAt": "2026-12-02T15:33:41.464Z"
+}
