@@ -542,7 +542,26 @@ The first queued entry is the candidate; any other non-queued entry ahead
 stops the walk. With no active turn the candidate becomes `start_turn`. With an
 IDENTIFIED active turn and `activeTurnAppend: "supported"` it becomes
 `append_to_active_turn(T)`. Otherwise it waits. So a message posted while an
-earlier message's turn is still running is delivered into that turn.
+earlier message's turn is still running is delivered into that turn. A queued
+entry that waits for a runtime turn's end (below) also stops the walk, so
+nothing behind it overtakes it.
+
+Which turn a message belongs to (autobyteus-695). Every `TURN_STARTED` carries a
+required `origin`: `"input"`, the turn was opened for a message the platform
+sent, or `"provider"`, the runtime started it on its own (Claude after a
+background task or a Monitor event, Grok Build after a background command).
+`resolveAgentRunTurnStartOrigin` (`domain/agent-run-event-turn-id.ts`) reads it
+and throws on a missing or unknown value: every producer sets it. Claude takes it
+from its turn tracker, ACP from the session's prompt origin; Codex, Antigravity
+and native AutoByteus start turns only for input. The admission never takes a
+provider-origin start as a message's turn: the backend's dispatch result
+(`turnId`) decides, as its turn owner reported it, so a message sent while or
+right after Claude ran a turn of its own joins that turn or opens a new one
+without an error. An input-origin start during a `start_turn` claim is the
+claim's turn and must equal the result's `turnId`; a difference still fails the
+message with `AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION` "Provider input result
+conflicted with the canonical turn identity.". A provider-origin start does not
+associate a forwarded, still-unassociated entry either.
 
 Codex and Claude declare exact active-turn append support. Codex maps the
 dispatch to `turn/steer(expectedTurnId=T)`; Claude writes the message into its
@@ -555,7 +574,20 @@ entry then returns to its FIFO position, marked as never to be appended into T
 again. It starts the next turn after T's terminal, or appends into a different
 later turn. An RPC-level steer rejection or a post-RPC steer id mismatch stays a
 visible failure. Native AutoByteus declares append unsupported, so its input
-waits for the canonical terminal and becomes one later `start_turn`. The
+waits for the canonical terminal and becomes one later `start_turn`.
+
+A runtime that cannot take a message into a running turn (ACP, Grok Build)
+refuses a `start_turn` that meets a turn it started on its own as undelivered:
+`undeliveredRetryAsStart` with `blockingTurnId`, the turn that refused it
+(autobyteus-695). The entry returns to its FIFO place and waits
+(`waitsForTerminalOf`) until the admission has seen that turn end (completed,
+interrupted or failed); then the drain claims it as a start. The wait does not
+depend on when AgentRun learns that the turn started, so the message is refused
+at most once per such turn. If the turn already ended while the claim was in
+flight, there is no wait. The path applies only when the claim saw no
+input-origin start of its own; a start-kind refusal without `blockingTurnId` is
+a backend bug and fails the message loudly. Any other ACP refusal (an inactive
+session, a running input turn) fails as before. The
 `turnId` returned by `postUserMessage` for an append is only a claim-time hint;
 consumers observe input lifecycle facts instead. Provider I/O stays outside
 the serialized critical section, while admission, claims, result application,
@@ -991,6 +1023,10 @@ Canonical turns are derived from the stream by `ClaudeTurnTracker`, the single
 owner of Claude turn identity. Turn ids are `${runId}:turn:${uuid}`.
 - A turn opens on a `start_turn` input, or on `system/init` while idle: that is
   a turn the CLI starts itself, for example after a background task completes.
+  The tracker knows which (`origin`), and `TURN_STARTED` carries it (`"input"` or
+  `"provider"`; autobyteus-695): a message whose start was on its way meanwhile
+  joins the turn the tracker reports for it, never one of Claude's own turns by
+  guess (see input admission above).
 - Every input is an `SDKUserMessage` with its own uuid. A canonical turn may span
   several CLI turns and settles only when no CLI turn is open and every written
   uuid is listed in a `result.user_message_uuids` or cancelled.

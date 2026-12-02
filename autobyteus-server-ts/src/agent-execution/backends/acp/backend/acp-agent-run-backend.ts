@@ -140,7 +140,14 @@ export class AcpAgentRunBackend implements AgentRunBackend {
     if (dispatch.kind !== "start_turn") {
       return { forwarded: false, code: "UNSUPPORTED_RUNTIME_COMMAND", message: "This runtime cannot append to an active turn.", turnId: null };
     }
-    if (!this.active || this.input.owner.session?.activeTurnId) {
+    const running = this.input.owner.session;
+    // autobyteus-695: the agent runs a turn it started on its own, and ACP cannot take a message into it. Nothing
+    // was sent: the message waits at its place for that turn's end, then starts its own.
+    if (this.active && running?.activeTurnId && running.activeTurnOrigin === "provider") {
+      return { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The agent is running a turn it started on its own.",
+        turnId: null, undeliveredRetryAsStart: true, blockingTurnId: running.activeTurnId };
+    }
+    if (!this.active || running?.activeTurnId) {
       return { forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "The runtime is unavailable or already running a turn.", turnId: null };
     }
     // A turn start is where the session takes new tools, and where a failed reopen is retried.

@@ -60,7 +60,8 @@ export class AgyStreamEventConverter {
     this.textSteps.clear(); this.textOpen.clear(); this.toolStarts.clear(); this.toolTerminals.clear(); this.openTools.clear();
     this.firstTextDeltaAtMs.clear();
     this.textSeen = false;
-    return [this.event(AgentRunEventType.TURN_STARTED, { turn_id: turnId })];
+    // Antigravity starts turns only for input (autobyteus-695).
+    return [this.event(AgentRunEventType.TURN_STARTED, { turn_id: turnId, origin: "input" })];
   }
 
   /** Eligibility only: malformed messages still go through the existing convert error boundary. */

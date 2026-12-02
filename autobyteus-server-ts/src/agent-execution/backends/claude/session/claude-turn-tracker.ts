@@ -2,8 +2,7 @@ import { randomUUID } from "node:crypto";
 import { asArray, asObject, asString } from "../claude-runtime-shared.js";
 import { resolveClaudeTurnTerminalError } from "./claude-session-output-events.js";
 import type { ClaudeBackgroundTaskRegistry } from "./claude-background-task-registry.js";
-
-export type ClaudeTurnOrigin = "input" | "provider";
+import type { AgentRunTurnStartOrigin } from "../../../domain/agent-run-event-turn-id.js";
 
 export type ClaudeInputDispatch =
   | Readonly<{ kind: "start_turn" }>
@@ -24,7 +23,7 @@ export type ClaudeInterruptPlan = Readonly<{ sdkInterruptRequired: boolean }>;
 
 /** Callbacks for the session; the tracker performs no SDK calls or I/O itself. */
 export interface ClaudeTurnTrackerListener {
-  turnStarted(turnId: string, origin: ClaudeTurnOrigin): void;
+  turnStarted(turnId: string, origin: AgentRunTurnStartOrigin): void;
   notice(turnId: string, content: string): void;
   turnContent(turnId: string, frame: Record<string, unknown>): void;
   turnResult(turnId: string, frame: Record<string, unknown>, isErrorResult: boolean): void;
@@ -36,7 +35,7 @@ type InputSendState = "unsent" | "sent";
 
 type ActiveCanonicalTurn = {
   turnId: string;
-  origin: ClaudeTurnOrigin;
+  origin: AgentRunTurnStartOrigin;
   written: Map<string, InputSendState>;
   answered: Set<string>;
   cancelled: Set<string>;
@@ -365,7 +364,7 @@ export class ClaudeTurnTracker {
     for (const resolve of waiters) resolve();
   }
 
-  private openTurn(origin: ClaudeTurnOrigin, cliTurnOpen: boolean): ActiveCanonicalTurn {
+  private openTurn(origin: AgentRunTurnStartOrigin, cliTurnOpen: boolean): ActiveCanonicalTurn {
     const turn: ActiveCanonicalTurn = {
       turnId: this.createTurnId(),
       origin,

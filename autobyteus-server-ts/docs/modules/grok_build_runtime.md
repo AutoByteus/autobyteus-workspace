@@ -222,7 +222,8 @@ turn"):
   (`prompt_id`, `stop_reason`) ends a prompt (`prompt_completed`). A queue
   without a running prompt says nothing.
 - **A provider turn.** In `ready`, `prompt_running` opens a turn the session
-  numbers itself (it has no client prompt): `TURN_STARTED`, then one
+  numbers itself (it has no client prompt): `TURN_STARTED` with `origin: "provider"`
+  (an input turn's has `origin: "input"`; autobyteus-695), then one
   `SYSTEM_TASK_NOTIFICATION` (`sender_id: "system.grok_provider_turn"`) with Grok's
   reminder text, for example `Background task "<id>" completed (exit code: 0)`, in
   the same batch. The turn's reasoning, text, tool cards and per-call usage stream as
@@ -234,8 +235,12 @@ turn"):
   history after a reload, like Claude's background-task notice. Replayed history
   of `session/load` still opens no turn: the session is `opening`, not `ready`.
 - **Held input.** A message sent during the turn waits for its end and is sent
-  after it (the session stays `prompting`). Stop sends `session/cancel` and ends
-  the turn interrupted.
+  after it (the session stays `prompting`). When the message's start was already
+  on its way as the turn opened, the backend refuses it undelivered, naming the
+  turn (`undeliveredRetryAsStart`, `blockingTurnId`; autobyteus-695): the message
+  keeps its place and is sent once AgentRun has seen that turn end, never failed.
+  See [Agent Execution](agent_execution.md) (input admission). Stop sends
+  `session/cancel` and ends the turn interrupted.
 - **A job that ends during an input turn.** Grok then ends the input prompt
   (`turn_completed`), queues its own prompt, and only then answers the client's
   `session/prompt`. The session marks the input prompt completed, remembers the

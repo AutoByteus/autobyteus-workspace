@@ -645,4 +645,10 @@ describe("AGY canonical stream conversion", () => {
     expect(canonicalEvents.filter((event) => event.eventType === AgentRunEventType.SEGMENT_CONTENT)).not.toHaveLength(0);
     expect(canonicalEvents.filter((event) => event.eventType === AgentRunEventType.SEGMENT_END)).not.toHaveLength(0);
   });
+
+  // autobyteus-695: Antigravity starts turns only for input.
+  it("marks TURN_STARTED as an input turn", () => {
+    const [started] = new AgyStreamEventConverter("run", "conversation", "gemini-3.8-flash-low").startTurn("turn-1");
+    expect(started).toMatchObject({ eventType: AgentRunEventType.TURN_STARTED, payload: { turn_id: "turn-1", origin: "input" } });
+  });
 });

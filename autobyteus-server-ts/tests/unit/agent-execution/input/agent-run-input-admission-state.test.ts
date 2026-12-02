@@ -23,7 +23,7 @@ const createState = () => {
     admit(content);
     const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
     expect(claim.dispatch.kind).toBe("start_turn");
-    state.observeTurnStarted(turnId);
+    state.observeTurnStarted(turnId, "input");
     expect(state.applyDispatchResult(claim, { forwarded: true, turnId })).toEqual({ forwarded: true, turnId });
   };
   const kinds = (content: string) => facts.get(content)!.map((fact) => fact.kind);
@@ -135,7 +135,7 @@ describe("AgentRunInputAdmissionState definitely-undelivered append (AC-016)", (
 
       const restart = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
       expect(restart.dispatch.kind).toBe("start_turn");
-      state.observeTurnStarted("turn-B");
+      state.observeTurnStarted("turn-B", "input");
       state.applyDispatchResult(restart, { forwarded: true, turnId: "turn-B" });
       expect(kinds("B")).toEqual(["admitted", "forwarded", "turn_associated"]);
 
@@ -169,13 +169,149 @@ describe("AgentRunInputAdmissionState definitely-undelivered append (AC-016)", (
     expect(facts.get("B")!.at(-1)).toMatchObject({ kind: "failed", code: "CODEX_TURN_STEER_REJECTED" });
   });
 
-  it("ignores the undelivered flag on a start_turn dispatch", () => {
+  // autobyteus-695: an undelivered start must name the runtime turn it waits for; without one it is a backend bug.
+  it("fails an undelivered start_turn without a blocking turn loudly", () => {
     const { state, admit, facts } = createState();
     admit("A");
     const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: SUPPORTED })!;
 
     state.applyDispatchResult(claim, { forwarded: false, code: "X", message: "x", turnId: null, undeliveredRetryAsStart: true });
 
-    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "X" });
+    expect(facts.get("A")!.at(-1)).toEqual({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Runtime refused a turn start without naming the turn it waits for.", turnId: null });
+    expect(state.isQuiescentNow).toBe(true);
+  });
+});
+
+/**
+ * autobyteus-695: a turn the runtime started on its own is no message's turn (REQ-001); a start the message caused must
+ * still match (REQ-002, AC-004); a start refused while the runtime runs its own turn waits for that turn's end at its
+ * FIFO place (REQ-003, AC-005 at the admission; SR-002, ARCH-REV-001 AR-001, R-1).
+ */
+describe("AgentRunInputAdmissionState turn origin and refused starts (autobyteus-695)", () => {
+  const claimStart = (state: AgentRunInputAdmissionState) => {
+    const claim = state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: UNSUPPORTED })!;
+    expect(claim.dispatch.kind).toBe("start_turn");
+    return claim;
+  };
+  const refusedFor = (turnId: string) => ({ forwarded: false, code: "AGENT_RUN_NOT_ACCEPTING_INPUT", message: "own turn",
+    turnId: null, undeliveredRetryAsStart: true as const, blockingTurnId: turnId });
+
+  it("never takes a provider-origin start as the claim's turn: the backend's result decides", () => {
+    const { state, admit, kinds, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("own-1", "provider");
+    state.observeTurnTerminal({ kind: "completed", turnId: "own-1" });
+    state.observeTurnStarted("own-2", "provider");
+
+    expect(state.applyDispatchResult(claim, { forwarded: true, turnId: "turn-A" })).toEqual({ forwarded: true, turnId: "turn-A" });
+    expect(kinds("A")).toEqual(["admitted", "forwarded", "turn_associated"]);
+    state.observeTurnTerminal({ kind: "completed", turnId: "turn-A" });
+    expect(facts.get("A")!.at(-1)).toEqual({ kind: "completed", turnId: "turn-A" });
+  });
+
+  it("does not associate a forwarded, unassociated entry with a provider-origin start", () => {
+    const { state, admit, kinds } = createState();
+    admit("A");
+    state.applyDispatchResult(claimStart(state), { forwarded: true, turnId: null });
+    state.observeTurnStarted("own-1", "provider");
+    expect(kinds("A")).toEqual(["admitted", "forwarded"]);
+    state.observeTurnStarted("turn-A", "input");
+    expect(kinds("A")).toEqual(["admitted", "forwarded", "turn_associated"]);
+  });
+
+  it("still fails an input-origin start that differs from the backend's result (AC-004)", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("turn-A", "input");
+
+    expect(state.applyDispatchResult(claim, { forwarded: true, turnId: "turn-B" })).toEqual({ forwarded: false });
+    expect(facts.get("A")!.at(-1)).toEqual({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Provider input result conflicted with the canonical turn identity.", turnId: "turn-A" });
+  });
+
+  it("still fails two input-origin starts during one claim (AC-004 alternate)", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("turn-A", "input");
+    state.observeTurnStarted("turn-B", "input");
+    state.applyDispatchResult(claim, { forwarded: true, turnId: "turn-A" });
+    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Provider published conflicting canonical turn-start identities." });
+  });
+
+  it("keeps a refused start at its FIFO place, not claimable until its blocking turn ended; nothing overtakes it", () => {
+    const { state, admit, kinds } = createState();
+    admit("A");
+    expect(state.applyDispatchResult(claimStart(state), refusedFor("own-1"))).toEqual({ forwarded: false });
+    admit("B");
+    expect(kinds("A")).toEqual(["admitted"]);
+    // AgentRun has not seen the agent's turn: it believes the run is idle, and still claims nothing.
+    expect(state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: UNSUPPORTED })).toBeNull();
+    expect(state.queuedEntryCount).toBe(2);
+    // Another turn's end does not release it.
+    state.observeTurnTerminal({ kind: "completed", turnId: "other" });
+    expect(state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: UNSUPPORTED })).toBeNull();
+
+    state.observeTurnTerminal({ kind: "completed", turnId: "own-1" });
+    const next = claimStart(state);
+    expect(next.dispatch.message.content).toBe("A");
+    expect(state.applyDispatchResult(next, { forwarded: true, turnId: "turn-A" })).toEqual({ forwarded: true, turnId: "turn-A" });
+    expect(kinds("A")).toEqual(["admitted", "forwarded", "turn_associated"]);
+  });
+
+  it.each([
+    ["interrupted", (state: AgentRunInputAdmissionState) => state.observeTurnTerminal({ kind: "interrupted", turnId: "own-1" })],
+    ["failed", (state: AgentRunInputAdmissionState) => state.observeTurnFailure({ turnId: "own-1", code: "RUNTIME_TURN_FAILED", message: "x" })],
+  ] as const)("releases a waiting start when its blocking turn ends %s", (_kind, end) => {
+    const { state, admit } = createState();
+    admit("A");
+    state.applyDispatchResult(claimStart(state), refusedFor("own-1"));
+    end(state);
+    expect(claimStart(state).dispatch.message.content).toBe("A");
+  });
+
+  it("does not wait when the blocking turn ended while the claim was in flight", () => {
+    const { state, admit } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("own-1", "provider");
+    state.observeTurnTerminal({ kind: "completed", turnId: "own-1" });
+    state.applyDispatchResult(claim, refusedFor("own-1"));
+    expect(claimStart(state).dispatch.message.content).toBe("A");
+  });
+
+  it("forgets the ends seen by an earlier claim: a later refusal naming that turn waits", () => {
+    const { state, admit } = createState();
+    admit("A");
+    const first = claimStart(state);
+    state.observeTurnTerminal({ kind: "completed", turnId: "own-1" });
+    state.applyDispatchResult(first, { forwarded: true, turnId: "turn-A" });
+    state.observeTurnTerminal({ kind: "completed", turnId: "turn-A" });
+    admit("B");
+    state.applyDispatchResult(claimStart(state), refusedFor("own-2"));
+    expect(state.claimNext({ activeTurn: NONE, hasPendingTurnStart: false, capabilities: UNSUPPORTED })).toBeNull();
+  });
+
+  it("takes the refusal path only when the claim saw no start of its own (R-1)", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    const claim = claimStart(state);
+    state.observeTurnStarted("turn-A", "input");
+    state.applyDispatchResult(claim, refusedFor("own-1"));
+    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "AGENT_RUN_INPUT_PROVIDER_PROTOCOL_VIOLATION",
+      message: "Provider rejected input after publishing a canonical turn start.", turnId: "turn-A" });
+  });
+
+  it("fails a waiting start when the runtime fails", () => {
+    const { state, admit, facts } = createState();
+    admit("A");
+    state.applyDispatchResult(claimStart(state), refusedFor("own-1"));
+    state.observeRuntimeFailure({ code: "RUNTIME_GLOBAL_FAILURE", message: "gone" });
+    expect(facts.get("A")!.at(-1)).toMatchObject({ kind: "failed", code: "RUNTIME_GLOBAL_FAILURE" });
+    expect(state.isQuiescentNow).toBe(true);
   });
 });
