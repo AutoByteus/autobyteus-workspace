@@ -1,8 +1,8 @@
 import path from "node:path";
 import { isDesktopEmbeddedNode } from "../config/desktop-embedded-node.js";
-import { ExtensionCatalog } from "../extensions/catalog/extension-catalog.js";
+import { SignedList } from "../distribution/signed-list.js";
 import { readExtensionCatalogSource, type ExtensionCatalogSource } from "../extensions/catalog/extension-catalog-source.js";
-import { thisPlatform } from "../extensions/domain/extension-description.js";
+import { readExtensionCatalogEntry, thisPlatform } from "../extensions/domain/extension-description.js";
 import { ExtensionPackageInstaller } from "../extensions/packages/extension-package-installer.js";
 import { ServerPartHost, type PrivateNetworkContext } from "../extensions/server-parts/server-part-host.js";
 import { ExtensionManager } from "../extensions/services/extension-manager.js";
@@ -27,7 +27,10 @@ export const composeExtensions = (input: Readonly<{
   const store = new ExtensionStateStore(path.join(input.dataDir, "extensions"));
   const log = new ExtensionLog((id) => store.logFile(id));
   return new ExtensionManager({
-    catalog: new ExtensionCatalog(input.catalogSource, input.fetch),
+    catalog: new SignedList({
+      url: input.catalogSource.url, publicKeyPem: input.catalogSource.publicKeyPem,
+      listField: "extensions", readEntry: readExtensionCatalogEntry, logName: "EXTENSIONS_CATALOG",
+    }, input.fetch),
     installer: new ExtensionPackageInstaller(input.fetch),
     host: new ServerPartHost({ platform: input.platform, log: (id, line) => log.append(id, line), privateNetwork: input.privateNetwork }),
     store,

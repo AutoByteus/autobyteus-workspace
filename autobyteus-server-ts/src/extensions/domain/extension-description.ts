@@ -4,6 +4,7 @@
  * fields AutoByteus reads, checks their types and ignores the rest, so a description that grew by an optional field
  * still reads (the contract grows only by optional fields).
  */
+import { RELEASE_VERSION } from "../../distribution/release-version.js";
 
 /** The contract version this AutoByteus supports; an extension that needs another one is "not available here". */
 export const SUPPORTED_CONTRACT_VERSION = 1;
@@ -38,7 +39,6 @@ export type ExtensionCatalogEntry = ExtensionDescription & Readonly<{ packageUrl
 export class ExtensionDescriptionError extends Error {}
 
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const VERSION = /^(\d+)\.(\d+)\.(\d+)$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 
 /** An extension id: lowercase letters and digits with single dashes (it names folders and route segments). */
@@ -65,7 +65,7 @@ export const readExtensionDescription = (value: unknown): ExtensionDescription =
   if (typeof value.id !== "string" || !ID.test(value.id)) throw problem("id");
   if (typeof value.name !== "string" || !value.name.trim()) throw problem("name");
   if (typeof value.description !== "string") throw problem("description");
-  if (typeof value.version !== "string" || !VERSION.test(value.version)) throw problem("version");
+  if (typeof value.version !== "string" || !RELEASE_VERSION.test(value.version)) throw problem("version");
   if (!Number.isInteger(value.contractVersion)) throw problem("contractVersion");
   if (value.offeredOn !== "desktop-node" && value.offeredOn !== "every-node") throw problem("offeredOn");
   if (!Array.isArray(value.platforms) || !value.platforms.every((platform) => typeof platform === "string")) {
@@ -105,17 +105,6 @@ export const describesSameExtension = (packaged: ExtensionDescription, entry: Ex
       .map(([locale, text]) => [locale, text.name, text.description]),
   ]);
   return canonical(packaged) === canonical(entry);
-};
-
-/** Semantic versions `x.y.z`: negative when `a` is older than `b`. */
-export const compareExtensionVersions = (a: string, b: string): number => {
-  const parts = (version: string) => (VERSION.exec(version) ?? []).slice(1).map(Number);
-  const [left, right] = [parts(a), parts(b)];
-  for (let index = 0; index < 3; index += 1) {
-    const difference = (left[index] ?? 0) - (right[index] ?? 0);
-    if (difference !== 0) return difference;
-  }
-  return 0;
 };
 
 /** This computer as the contract's `platforms` names it: `<os>-<cpu>`, e.g. `darwin-arm64`. */
