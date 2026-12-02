@@ -17,11 +17,11 @@
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
 - Current Code Review Revision ID: `CRR-015`
-- Current Review Round: 13 (round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Review Round: 14 (round 14: second base refresh, CRR-017; round 13: recheck of IR-012, CRR-015; round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 13
+- Latest Authoritative Round: 14
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -787,16 +787,45 @@ The server is unchanged since IMP-22.
 
 **Scorecard after round 13:** Runtime Correctness is back to 9.4. Overall 9.4; every category ≥ 9.2.
 
+## Round 14 — Review of the second base refresh (IR-013: merge of origin/personal `f50a80e57e`)
+
+- Trigger: `/implementation_engineer`, IR-013 (the delivery engineer's Local Fix). Merge commit `649ed9c482` (parents `96eb0b381f`, `f50a80e57e`; merge base `9a77fba5bc`); documents in `634b1d67b6`; evidence `IMP-28-merge-personal-f50a80e57e.log`.
+- Scope: the merge, by the union check and the three resolved hunks, and the four-group rerun plan (reusing-test-results).
+
+**Union check** (mb `9a77fba5bc`, ticket `96eb0b381f`, base `f50a80e57e`, merge `649ed9c482`):
+- The ticket changed 817 files and the base 294. Four files changed on both sides.
+- `typecheck-baseline.json` merges as an exact union. Every other file of either side is an exact union.
+- The three files that differ are the hand-resolved ones, all test code.
+
+| Resolved file | Resolution | Verdict |
+| --- | --- | --- |
+| `agy-delegated-background-task.e2e.test.ts` | The base's version (701), per merge note `2065c5d758`. The merged file equals the base's. | Correct |
+| `message-sender-upgrade.e2e.test.ts` | Part B's DEC-014 read (`agentRunHistoryPage` through `historyEntriesOfFrames`) and the base's `builtFileSetting` (697 I-4). Part B's own empty-path guard in `realOrEmpty` is superseded by `builtFileSetting`, which returns `""` for an unset setting, so it is dropped with `realpathSync`'s import. | Correct; no unused code |
+| `large-runs-load-less-cases.mjs` (LRL-001) | The base's `ownTeam`/`others` filter (697 I-5) with Part B's C-6 operations (`MemberStream`, `GetTeamMemberFileChanges`). `MemberStream` entries carry `rootRunId` (`:85`) and file-change reads carry `teamRunId`, so `ownTeam` counts both. Part B's "going back" comment is kept. | Correct |
+
+**The base's other changes** (60 files outside tickets) are the application devkit, its templates and SDK contracts, the root `package.json` and lockfile, and server scripts and docs. None touch Part B's source.
+
+**The four groups (IMP-28)** cover where the sides meet:
+1. Frozen install, both typechecks at their baselines, the builds, the case-ID guard, the harness 52/52, and a fresh-clone release build (`build:electron:mac --arm64` with its verify steps).
+2. The resolved files: the AGY gate compiles; message-sender-upgrade compiles and its gate unit passes 3/3; LRL-001/002 pass 2/2.
+3. Part B's tests on fixtures the base changed (message-sender-upgrade).
+4. No incoming tests on code Part B changed.
+
+Everything else stands.
+
+**Result:** the merge is sound. No source finding. The score stands at 9.4 (round 13).
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 13)
-- Review Entry Point: `Implementation Review` (recheck after a failure-origin round)
+- Review Decision: `Pass` (round 14, the second base refresh)
+- Review Entry Point: `Implementation Review` (merge review)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.4 / 10; every category ≥ 9.2
-- Failure Origin: N/A (F-API-10, F-API-11 resolved)
-- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
-- Notes: API/E2E validates `20e6791725` in its own worktree:
-  - DCR-002 + LRL-002 under load, repeated;
-  - the Team cases that exercise a membership change (lazy member start, delegated copies);
-  - the rest of round 5-6's results stand.
+- Score Summary: 9.4 / 10 (unchanged); every category ≥ 9.2
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: API/E2E reruns, in its own worktree on `649ed9c482`, only what the resolutions touch:
+  - LRL-001;
+  - message-sender-upgrade's gate;
+  - the AGY delegated gate, now 701's (FU-004 context).
+  Everything else stands. A test review of any test change follows.

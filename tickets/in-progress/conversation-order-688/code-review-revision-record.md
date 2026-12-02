@@ -20,6 +20,7 @@
 | CRR-014 | [code-review-report.md](code-review-report.md) (§ Round 12) | F-API-10's path and F-API-11's rerun (API-REV-007) from `/api_e2e_engineer` | Fail | Fail (Local Fix) | F-API-10 open; F-API-11 resolved |
 | CRR-015 | [code-review-report.md](code-review-report.md) (§ Round 13) | Recheck of IR-012 (`20e6791725`) from `/implementation_engineer` | Fail | Pass (9.4/10) | F-API-10 resolved |
 | CRR-016 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 3) | Post-API/E2E test review after API-REV-008 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
+| CRR-017 | [code-review-report.md](code-review-report.md) (§ Round 14) | Merge of origin/personal `f50a80e57e` (IR-013) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
 
 ## Revision Entries
 
@@ -499,3 +500,26 @@ None
 - New or remaining finding IDs: none
 - Recommended recipient: `/delivery_engineer`
 - Remaining risks or uncertainty: FU-003, FU-004 and FU-005 are outside the ticket; DEC-019 holds the merge.
+
+### CRR-017 — Review of the second base refresh (IR-013)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 14)
+- Review entry point and round: Implementation Review, round 14 (merge review)
+- Review scope: merge `649ed9c482`: the union check, the three resolved test files and IMP-28's four groups
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-013), `evidence/IMP-28-merge-personal-f50a80e57e.log`
+- Relevant implementation revision IDs: IR-013
+- Prior authoritative result: Pass (CRR-015 source; CRR-016 tests)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The merge is an exact union apart from three hand-resolved test files, each resolved correctly.
+  - The base changed no Part B source.
+  - The four groups are covered, including a fresh-clone release build.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: runner-only release steps are not tested (as recorded)
