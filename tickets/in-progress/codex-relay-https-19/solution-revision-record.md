@@ -8,6 +8,7 @@
 | SR-002 | Requirements | User's answer 2026-12-02 | DEC-001, DEC-006 | Ready for Approval | Approved | REQ-005, AC-001, AC-009, QR-001 | B (no HTTPS) and the test-owned live pair chosen; requirements approved |
 | SR-003 | Design | Architecture design on the SR-002 basis | A-1..A-11 | N/A (no design) | Design Ready; Medium / High | REQ-001..008 | Design complete; classified; handed off by the rules |
 | SR-004 | Evidence | ARCH-REV-001 Pass (design-review-report.md), notes N-1, N-3 | N-1, N-3 | Design Ready | Design Ready (factual corrections) | AC-003; R-1 | Two statements corrected; no design or requirement change |
+| SR-005 | Evidence | API/E2E evidence decision request, round 1 (AC-005 live) | DEC-007 | Approved | Approved (unchanged) | AC-005 | Live Claude/Gemini answers accepted as unverified; closing check FU-002 |
 
 ## Revision Entries
 
@@ -70,3 +71,11 @@
 - Changed: design-spec Data Contract Validation (SCN-003 refusal display: measured only for a refused `codex/responses`; observe once with every path refused, N-1) and Risks R-1 (the unsourced "unknown key fails loudly" sentence replaced, N-3)
 - Intended behavior changed: No. Approval: SR-002 applies. Design/review basis: unchanged decisions; the Pass covers SR-003 and these corrections do not change it
 - Handoff: none (review Pass is informational; the reviewer routed to `/implementation_engineer`)
+
+### SR-005 — Evidence decision DEC-007 (AC-005 live part)
+
+- Phase and classification: Evidence, evidence decision
+- Trigger: `/api_e2e_engineer` (run `api_e2e_engineer_1cddf1ca5f3c4d60b02afb4187b081ee`), round 1 on HEAD `766024702f` (code `ccc09d2282`): no test vault on this machine, so no real Claude login-token or Gemini API-key answer on the DEC-006 pair
+- Decision: DEC-007 = accept the live answers as unverified (low, bounded risk: unchanged code paths per CRR-001; IMP-02, IMP-03, IMP-08; API-12 live routing), closed by the user's check on docker-8001 after the next release (FU-002). Not taken: the test-vault setup (user's credentials, paid turns), still available to the user
+- Intended behavior changed: No; requirements and design unchanged; approval SR-002 applies
+- Handoff: Evidence Decision → `/api_e2e_engineer`
