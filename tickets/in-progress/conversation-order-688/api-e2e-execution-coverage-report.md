@@ -504,3 +504,32 @@ APIB-R8-03 is the gate FU-004 named: 701 reworked its scenario (no delegation to
 
 - Result: `Pass`. Next: `/code_reviewer`.
 - No test change this round; the report commit only. Every run started from my worktree; no background task left running; the temporary release worktree is removed.
+
+---
+
+# Part B — API/E2E round 9 (API-REV-010)
+
+## Round
+
+- Trigger: delivery's evidence request (`/tmp/del688b/probe-gap.md`): six of the base's browser probes that reach surfaces Part B rewrote, and `stopped-delegator-views` after autobyteus-696, had not run on the merged tree (the merge plan's group 4 was computed from imports, which a probe has none of).
+- Tree: my worktree on `649ed9c482` (+ my round 7-8 report commits); the builds of round 8. Every probe under `env -i`, one at a time, the load recorded at each start (`evidence/API-B9/APIB-R9-run-summary.txt`).
+
+## Cases (round 9)
+
+| Case ID | Probe | Start load | Result |
+| --- | --- | --- | --- |
+| APIB-R9-01 | `stop-generation-probe` (Stop and the next send on `/ws/agent` and `/ws/agent-team`) | 53 | Pass: SGD-01 … 08 |
+| APIB-R9-02 | `runtime-switch-probe` | 79 | Pass: RSW-01, RSW-02 |
+| APIB-R9-03 | `runtime-switch-members-probe` | 69; rerun 36 | RSM-04, RSM-06 Pass; RSM-01, RSM-05 Fail (test: a Team member's turn end awaited on the Team stream, which since C-6 carries its status only) → fixed (`3bc865078f`, by its status, in order) → Pass; RSM-02, RSM-03, RSM-07 Fail, not this ticket's: FU-006 (urgent, sent) |
+| APIB-R9-04 | `team-status-live-probe` | 33 | Pass: TS-001 … 009 |
+| APIB-R9-05 | `blocked-team-root-reason-probe` (its data root kept by `team-run-v1-production-upgrade` "keeps the server healthy") | 30 / 22 | Pass: BTR-01 |
+| APIB-R9-06 | `owner-scoped-file-reads-probe` (seeded, then checked; its read bound QR-001 < 500 ms) | 27 / 34 | Pass: T-API, B-001 … 007 |
+| APIB-R9-07 | `stopped-delegator-views-probe`, all cases | 47 | Pass: SDV-01 … 07, **SDV-06 included** (autobyteus-696's fix holds on the merged tree; FU-003 can close) |
+
+FU-006: `runtime-switch-members-probe`'s Org cases read Org members from the Org tree file's pre-11-22 shape (`agentRunId` + `launchConfiguration` nodes); since org-teams-follow-definition (`1c77d18f56`, in Part B's base) the file holds `units`. They fail on the base by that cause (TESTING.md Rule 9: the cause decides).
+
+## Latest Authoritative Result (round 9)
+
+- Result: `Pass` (with FU-006, not this ticket's). Next: `/code_reviewer` (the test change `3bc865078f`), then delivery.
+- Test commit: `3bc865078f`. Report commit: the one carrying this section, `follow-ups.md` FU-006 and `evidence/API-B9`.
+- Every run started from my worktree; no background task left running; the one kept data root (RSM-02's, for the inspection) removed by its exact name.

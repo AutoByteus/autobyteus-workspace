@@ -1,0 +1,61 @@
+{
+ "startedAt": "2026-12-02T22:51:49.928Z",
+ "executablePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+ "cases": {
+  "BTR-01": {
+   "description": "the token-blocked team root: its reason at the connect; the run list leaves it out (461 O-10a)",
+   "details": {
+    "expectedCode": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED",
+    "connect": {
+     "closeCode": 4004,
+     "frames": [
+      {
+       "type": "ERROR",
+       "code": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED",
+       "message": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED: The token-usage history migration has not succeeded yet. Settings \u2192 Migrations shows its status and log."
+      }
+     ]
+    },
+    "listed": {
+     "data": {
+      "listWorkspaceRunHistory": [
+       {
+        "workspaceRootPath": "/Users/normy/autobyteus_org/autobyteus-worktrees/conversation-order-688-api-e2e/autobyteus-server-ts/tests/.tmp/token-consolidation-retry-startup-38357-1796251872553-7ad7d113eefe/degraded-current-workspace",
+        "teamDefinitions": []
+       }
+      ]
+     }
+    },
+    "listedOffersRoot": false,
+    "workspaceRowsShown": 1,
+    "rowOffered": false,
+    "teamRowsShown": [],
+    "schemaErrorShown": false
+   },
+   "result": "Pass"
+  }
+ },
+ "cleanup": {
+  "browser": "closed",
+  "frontend": {
+   "pid": 39673,
+   "status": "terminated",
+   "exit": "SIGTERM"
+  },
+  "backend": {
+   "pid": 39570,
+   "status": "terminated",
+   "exit": 0
+  },
+  "dataRootRemoved": true
+ },
+ "failures": [],
+ "stack": {
+  "backendUrl": "http://127.0.0.1:64189",
+  "frontendUrl": "http://127.0.0.1:64190",
+  "rootTeamRunId": "team-v1-supported-root"
+ },
+ "browserVersion": "158.0.8127.89",
+ "result": "Pass",
+ "finishedAt": "2026-12-02T22:52:19.889Z"
+}

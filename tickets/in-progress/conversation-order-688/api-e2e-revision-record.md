@@ -13,6 +13,7 @@
 | API-REV-007 | Code reviewer, CRR-013 (failure-origin review of API-REV-006), round 6 of Part B | CRR-013 | Fail (F-API-10, F-API-11) | Fail (F-API-10: path found; F-API-11 resolved) |
 | API-REV-008 | Code reviewer, CRR-015 Pass (IR-012), round 7 of Part B | IR-012, CRR-014, CRR-015 | Fail (F-API-10) | Pass |
 | API-REV-009 | Code reviewer, CRR-017 Pass (merge `649ed9c482`), round 8 of Part B | IMP-28, CRR-016, CRR-017 | Pass | Pass |
+| API-REV-010 | Delivery engineer, the base-probe evidence request, round 9 of Part B | `649ed9c482` | Pass | Pass (FU-006) |
 
 ## Revision Entries
 
@@ -120,3 +121,7 @@ None.
 ### API-REV-009 — Part B round 8: the second base refresh; Pass
 
 - Trigger: CRR-017 (merge `649ed9c482`). Reran what the three hand resolutions touch: LRL-001, message-sender-upgrade's gate (v1.5.15-beta.4 base app), the AGY delegated gate (701's version). All Pass. No test change.
+
+### API-REV-010 — Part B round 9: the base's probes on the merged tree; Pass
+
+- Trigger: delivery's request (seven probes). Six pass as they are; `runtime-switch-members` needed a C-6 test fix for its Team cases (`3bc865078f`); its Org cases are FU-006 (stale since 1c77d18f56, failing on the base). SDV-06 passes: FU-003 can close.

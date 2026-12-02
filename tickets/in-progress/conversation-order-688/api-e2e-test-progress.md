@@ -94,3 +94,9 @@
 | --- | --- | --- | --- | --- |
 | 1 | — | Setup | Done | reset; round 7 report cherry-picked; frozen install; builds; integration prerequisites |
 | 2 | APIB-R8-01 … 03 | Completed | Pass | LRL-001; upgrade UP-001/002; AGY delegated gate (701) |
+
+## Part B round 9 (API-REV-010), my worktree on `649ed9c482`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | APIB-R9-01 … 07 | Completed | Pass except RSM-02/03/07 (FU-006) | RSM-01/05 fixed (C-6) |
