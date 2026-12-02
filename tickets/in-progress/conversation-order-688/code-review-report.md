@@ -1,0 +1,284 @@
+# Code Review Report — autobyteus-688 Part B (steps 1-4)
+
+## Review Round Meta
+
+- Review Entry Point: `Implementation Review`
+- Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (Approved, SR-002; DEC-001…DEC-015)
+- Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md)
+- Solution Revision Record Reviewed As Context: [solution-revision-record.md](solution-revision-record.md) (to SR-018)
+- Design Spec Reviewed As Context: [design-spec.md](design-spec.md) Part B (ownership map, C-1…C-8, the fold, walks, executed contract validation, removal plan, steps; DEC-014, DEC-015)
+- Supplemental Task Artifacts Reviewed As Context: [handoff-part-b.md](handoff-part-b.md), [assessment.md](assessment.md), [follow-ups.md](follow-ups.md) (FU-001…FU-004), `evidence/IMP-07…IMP-20`
+- Relevant Solution Revision IDs: SR-006…SR-018
+- Design Review Report Reviewed As Context: [design-review-report.md](design-review-report.md) (ARCH-REV-003 Pass; N-1, N-2)
+- Architecture Review Revision Record Reviewed As Context: [architecture-review-revision-record.md](architecture-review-revision-record.md)
+- Relevant Architecture Review Revision IDs: ARCH-REV-001…ARCH-REV-003
+- Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md) (steps 1-4)
+- Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
+- Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
+- Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
+- Current Code Review Revision ID: `CRR-001`
+- Current Review Round: 1 (Part B's first source review; Part A was Medium/Low, direct route, no code review)
+- Review Scope: `Full Review` of Part B
+- Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
+- Prior Review Round Reviewed: N/A
+- Latest Authoritative Round: 1
+- Failure-origin / delivery fields: N/A
+
+**Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
+
+## Routing Classification Review
+
+- Task size: `Large`; architectural risk: `High`, because of:
+  - changed stream contracts (C-1, C-3, C-6);
+  - members' conversations moving from the root streams to their own streams;
+  - a new access path for member streams;
+  - a GraphQL contract change (six queries removed, `agentRunHistoryPage` added);
+  - the peer `agentProjection` route removed.
+- Selected route: `Implementation Review`
+- Independent source review required by the classification: `Yes`
+- Classification evidence or correction required: None
+
+## Review Scope
+
+- **Read in full:**
+  - **Step 1:**
+    - the input row ledger, rows, payloads and the pipeline transformer;
+    - `AgentRun`'s preface hold, append row and settle;
+    - `AgentRunInputAdmissionState.inputStartingTurn`.
+  - **Step 3:**
+    - `AgentStreamHandler`'s member path and `agent-stream-members.ts`;
+    - the `RunViewStream` view rule and `observe`;
+    - `isTeamRunViewEvent`/`isAgentOrgViewEvent` and every remaining numbered-stream reader of Team and Org roots (they read statuses, token usage and messages only, all kept);
+    - `AgentRunActivity` and `RunStatusService` (C-8).
+  - **Step 4:**
+    - `history-window.ts` (cursor, generation, units, window and page);
+    - `AgentRunHistoryPageResolver`;
+    - the peer relay's `earlier: null`;
+    - the web's `historyWindow.ts`, `earlierHistory.ts`, the trim's call sites and the feed's history states.
+- **Sampled:**
+  - step 1's `history-run-events.ts` and `history-frames.ts`, the recorder change and the envelope module;
+  - step 2's snapshot application and fold;
+  - step 3's web member streams;
+  - the removals.
+- **Leftover search:** no production reference to `getRunProjection`, the member projection queries, the page queries, `agentProjection`, `runProjectionConversation`, `memberLoader` or `interAgentDelivery`; only archived ticket docs name them.
+- **Sizes:** every changed source file measured; see the audit.
+- **Before deciding, I checked:**
+  - Peer runs had no earlier pages before this change either (the base page service threw for `peerRun`), so `earlier: null` on the peer relay loses nothing.
+  - The cursor's generation includes the trace's inode and manifest generation (`local-memory-run-view-projection-provider.ts:32`), so a runtime switch expires it.
+- **Reviewer's own checks:**
+  - `history-window.test.ts` and `agent-run-input-row-order.test.ts`: 2 files, 47 tests passed;
+  - the web's `earlierHistory.spec.ts`: 10 passed;
+  - both run with `--maxWorkers=2` at a load of about 17.
+- **Explicit exclusions:**
+  - the 93 server e2e suites and 43 web probes that still use the removed queries: API/E2E's within this ticket (DEC-014);
+  - live provider journeys.
+
+## Upstream Behavior And Production-Path Basis Confirmation
+
+- **Approved basis:** a conversation is its run's own events, in the run's order, folded by one builder; one owner per fact (the ownership map). UC-1…UC-6; B-001…B-006.
+- **The design's behavior map, verified against the implementation:**
+  - **S-1 and S-2:** `/ws/agent` snapshot `frames` (`historyFrames` of the window, then the unconfirmed turns), then numbered frames, into one web fold.
+  - **S-3:** `agentRunHistoryPage` with `before`/`beforeTurnId`, folded into a fresh context and put first.
+  - **S-4:** member commands are refused on the member stream (`COMMAND_NOT_ON_MEMBER_STREAM`) and keep the root route.
+  - **S-5:** `USER_MESSAGE` is published by the run's row step right after `TURN_STARTED(T)`, then the preface; an appended input's row comes at its forward; the recorder writes the user trace from the row.
+  - **C-6:** members are found through their roots (`hasMember`) and refused with `AGENT_NOT_FOUND`/4004 otherwise. The root views number only their view events (member status and token usage stay), and node readers `observe` every event.
+  - **C-8:** `last_activity_at` comes from `AgentRunActivity`, is told at most once a minute and never earlier.
+- **Design review report and round confirmed:** ARCH-REV-003 Pass.
+- **Behavior-basis status:** `Confirmed`, with CR-688-01 (a C-4 behavior not implemented).
+- **Remaining material ambiguity:** none.
+
+| Behavior ID | Current Status | Current Implementation Path And Lifecycle Evidence | Contradicting / New Evidence |
+| --- | --- | --- | --- |
+| B-001/B-002 | Confirmed | Every agent conversation, a member's included, opens from its own `/ws/agent` stream (with `root_kind`/`root_run_id` for a member); the member merge, loader, reconciler and tracker are removed | — |
+| B-003 | Confirmed | `historyFrames` = replay → run events → the one live mapper (V-1); the projection builders and browse presentation are removed | — |
+| B-004 | Confirmed | `USER_MESSAGE` from the row step; the pending tray drops its entry; the row comes after the turn start (IMP-07, IMP-10) | — |
+| B-005 | Confirmed | C-8 on `/ws/run-status`; the frame `ACTIVITY` effect is removed | — |
+| B-006 | Confirmed with CR-688-01 | Whole-turn window and pages (server `readHistoryByTurns`, web `trimToHistoryWindow`); the harness asserts full equality (IMP-19, 44/44) | An expired cursor stops paging silently instead of taking a new snapshot (C-4) |
+
+## Supported Product Scenario And Reachability Gate (Mandatory)
+
+| Scenario ID | Related Behavior / Contract IDs | Kind | Actor / Initiator | Coherent Goal Or Governing Event | Supported Entry Surface / Event | Scenario Shape | Forward Production Path / Lifecycle | Expected Outcome / Consequence | Independent Evidence | Scenario Validity | Review Use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SC-5 + switch | UC-5, C-4 ("a cursor expires … the view takes a new snapshot") | User + System | The person reading a run's earlier history while the run switches runtime (autobyteus-646's automatic switch on a usage limit, or a person's switch), or compacts | Keep reading earlier history | Scroll to the top after the switch | Normal | The snapshot's cursor binds the trace's device, inode and manifest generation (`local-memory-run-view-projection-provider.ts:32`). A switch rotates the active file and writes the manifest, so the next page read gets `HISTORY_PAGE_EXPIRED`. The web drops the cursor and sets `expired`, which `AgentConversationFeed` does not render (only loading dots and `error` are shown). No snapshot is taken | Earlier history can't be loaded, without a word, until the view is reopened or reconnects, although the switch segments are still readable | Requirements SC-5; design C-4; the handoff's decision 2; `earlierHistory.spec.ts` "an expired cursor stops the reads until the next snapshot" | Supported Normal Scenario | Use |
+| FU-004 | DESIGN rule 11, P7 | Contract | — | No dead test code in files the ticket edits | — | Normal | `runHistoryStore.spec.ts` mocks `hydrateTeamMemberActivitiesFromProjection`/`hydrateFromProjection`, which no module has; this ticket edits that spec (step 4 removed its `GetRunProjection` branches) | Dead mock members | FU-004's own grep | Supported (contract) | Use |
+| FU-003 | C-6 (member frames off the Team stream) | Contract | — | The e2e set follows the changed stream contract | — | Normal | `agy-delegated-background-task.e2e.test.ts` reads a delegated copy's frames on `/ws/agent-team`, which C-6 removes (and `TASK_EXECUTION_STARTED`, gone since autobyteus-461) | A broken live e2e asserting a contract this ticket changes | FU-003 row | Supported (contract) | Use |
+| Trim comment | C-5 | Contract | — | Accurate comments | — | Normal | `recentEventMonitorMutationCoordinator.ts`: "At its latest edge with no earlier page…" while the condition is only `!earlierPagesLoaded` | Comment states a rule the code does not check | The two lines | Supported (contract) | Use |
+
+### Candidate Finding And Mechanism Gate
+
+| Candidate ID | Observation Or Mechanism | Scenario / Contract ID | Independent Trigger | Forward Path / Lifecycle / Consequence | Evidence | Disposition | Scope | Reason / Proportionate Response |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-01 | An expired cursor silently ends earlier history until reopen; the design's "takes a new snapshot" is not implemented | SC-5 + switch | A runtime switch or compaction while the view is open | Above | Above | Promote → CR-688-01 | This ticket (C-4's own behavior) | Implement C-4 (a new snapshot on `HISTORY_PAGE_EXPIRED`), or take the alternative to the SD |
+| C-02 | FU-004's dead mock members | FU-004 | — | Dead test code | Above | Promote → CR-688-02 | This ticket (question 3: a spec this ticket edits; the fix is small) | Remove them here; drop FU-004 |
+| C-03 | FU-003's live e2e asserts member frames on the Team stream, which C-6 removes | FU-003 | — | It joins the e2e files that follow this ticket's contract changes | Above | Promote → CR-688-03 | This ticket (question 2: the Team stream contract this ticket changes; the DEC-014 list already assigns such rewrites to API/E2E within this ticket) | Add it to `evidence/IMP-18-e2e-suites-for-api-e2e.txt` with its reason; drop FU-003 |
+| C-04 | The trim's comment claims "at its latest edge" | Trim comment | — | Misleading | Above | Promote → CR-688-04 (minor) | This ticket | Make the comment state the rule the code applies (no earlier page loaded); the behavior itself matches the base's live trim |
+| C-05 | A preface held for a forwarded input whose turn never starts is never shown | C-3 | The runtime dies between forward and turn start | Notice lost with its input | `AgentRunInputRowLedger.holdPreface`; `settlePreface` drops only an unforwarded one | Reject | — | Interrupted execution (Principle 6); the design accepts that such an input has no row, and its notice rides it |
+| C-06 | `RunStatusService` loops every entry on every agent event | C-8 | Streaming | O(entries) per event with an early `has` check | Code | Reject | — | Cheap; held entries only |
+| C-07 | The member stream without root params | C-6 access | A client naming a member's run id with no root | A member's status projection is MISSING → 4004, as before | `connect` | Reject | — | No new access path; a named root is required |
+| C-08 | 93 server e2e suites and 43 web probes still use the removed queries | DEC-014 | — | Red e2e until rewritten | The two evidence lists | Reject as a finding | — | Assigned to API/E2E within this ticket by DEC-014; the ticket can't pass before |
+
+## Structural / Design Checks
+
+| Check | Result | Evidence | Required Action |
+| --- | --- | --- | --- |
+| Task design health assessment is present, evidence-backed, and preserved by the implementation | Pass | The removal plan done: projection, browse and member merge removed; one fold | — |
+| Implementation matches approved behavior-defining supplemental artifacts | Fail (CR-688-01) | C-4's expiry behavior not implemented | Local Fix |
+| Data-flow spine inventory clarity and preservation under shared principles | Pass | S-1…S-5 as designed | — |
+| Ownership boundary preservation and clarity | Pass | The ownership map holds: rows from the run's events; input rows by the row step; the frame shape by the one mapper (V-1); the envelope by its writer's module (DEC-013); last activity by `RunStatusService` | — |
+| Off-spine concern clarity | Pass | Live-only effects (browser focus, send settlement) in `applyLiveAgentFrame` | — |
+| Existing capability/subsystem reuse check | Pass | `inputStartingTurn` on the existing admission state; `RunViewStream` gains a view rule rather than a second channel | — |
+| Reusable owned structures check | Pass | `historyFrames` serves the snapshot and the page; the fold serves the snapshot, the page and live | — |
+| Shared-structure/data-model tightness check | Pass | The cursor `{version, subject, generation}`; `RunState.lastActivityAt`; `recorded_content` not sent | — |
+| Repeated coordination ownership check | Pass | One trim rule; one window rule on both sides | — |
+| Empty indirection check | Pass | — | — |
+| Scope-appropriate separation of concerns and file responsibility clarity | Pass | — | — |
+| Ownership-driven dependency check | Pass | — | — |
+| Visible dependencies check (P16) | Pass | New handler inputs are constructor parameters with process defaults, as the file already does | — |
+| Authoritative Boundary Rule check | Pass | Member commands go through the root | — |
+| File placement check | Pass | — | — |
+| Flat-vs-over-split layout judgment | Pass | — | — |
+| Interface/API/query/command/service-method boundary clarity | Pass | `agentRunHistoryPage(agentRunId, root, before, beforeTurnId)` with `before` and `beforeTurnId` both given or neither; `/ws/agent` member identity explicit (Principle 10) | — |
+| Naming quality and naming-to-responsibility alignment (P15) | Pass, one note | CR-688-04 (a comment) | — |
+| No unjustified duplication of code / repeated structures in changed scope | Pass | `HISTORY_WINDOW_ROWS` is defined on both sides of the wire by design, and the harness checks they agree | — |
+| Patch-on-patch complexity control | Pass | 5,760 lines removed; no dual paths | — |
+| Dead code removed in the touched files and modules (P7) | Fail (CR-688-02) | FU-004's dead mocks in a spec this ticket edits | Local Fix |
+| Relevant test scenarios and assertions are clear and requirement-aligned | Pass | The order gate (IMP-07, IMP-10), the writer gate (IMP-08), `history-window.test.ts` (including no gap after a live trim), `earlierHistory.spec.ts`, A-1 at full equality | — |
+| Test fixtures/helpers are reasonably reusable and test structure remains coherent | Pass | `tests/helpers/history-entries.ts` | — |
+| No stale, duplicated, or compatibility-only tests are retained in changed scope | Fail (CR-688-03) | FU-003's live e2e asserts a contract this ticket changes; it should be on the DEC-014 list | Local Fix |
+| API/E2E readiness for the next workflow stage | Pass after the fixes | DEC-014's e2e rewrite list is ready for API/E2E | — |
+
+## Source File Size And Structure Audit
+
+Every changed source file was measured at the base (`642e79df6c`) and at the head:
+- none is over 500 non-empty lines;
+- none grows by more than 220 lines.
+
+The ones near the limit:
+
+| Source File | Before | After | `>500` Check | `>220` Delta | SoC / Ownership | Placement | Classification | Required Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `agent-execution/domain/agent-run.ts` | 498 | 498 | Pass (at the limit) | 0 | Pass | Pass | — | No room left |
+| `agent-team-execution/domain/root-team-run.ts` | 498 | 497 | Pass | −1 | Pass | Pass | — | — |
+| `compositions/build-studio-server.ts` | 497 | 497 | Pass | 0 | Pass | Pass | — | — |
+| `remote-collaboration/channel/peer-client.ts` | 493 | 481 | Pass | −12 | Pass | Pass | — | — |
+| `services/agent-streaming/agent-stream-handler.ts` | 457 | 477 | Pass | +20 | Pass | Pass | — | — |
+| `agent-execution/input/agent-run-input-admission-state.ts` | 465 | 476 | Pass | +11 | Pass | Pass | — | — |
+| web `stores/runHistoryStore.ts` | 499 | 498 | Pass | −1 | Pass | Pass | — | — |
+| web `components/workspace/agent/AgentConversationFeed.vue` | 495 | 472 | Pass | −23 | Pass | Pass | — | — |
+| web `services/agentStreaming/handlers/segmentHandler.ts` | 435 | 464 | Pass | +29 | Pass | Pass | — | — |
+
+## Legacy / Backward-Compatibility Verdict
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| No backward-compatibility mechanisms in changed scope | Pass | The forwarded-fact recorder, command observers, notice observers, delivery run event and projection queries are removed, not kept beside the new paths; no cross-version support (rule 9) |
+| No legacy old-behavior retention in changed scope | Pass | — |
+| Dead code removed in the touched files and modules (P7) | Fail | CR-688-02 |
+| Approved persisted-data transition decision is followed without unnecessary migration work | Pass | `Directly Usable — No Migration`; old traces replay through the same converter (the preface rule covers old external data) |
+| No version-specific dual reads/writes or request-time old-shape fallback exists | Pass | — |
+| Approved transition mechanics match the reviewed design | Pass | — |
+
+## Dead / Obsolete / Legacy Items Requiring Removal
+
+| Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
+| --- | --- | --- | --- | --- |
+| `autobyteus-web/stores/__tests__/runHistoryStore.spec.ts` mock members `hydrateTeamMemberActivitiesFromProjection`, `hydrateFromProjection` | UnusedTest (dead mocks) | No module has them (FU-004's grep); this ticket edits the spec | DESIGN rule 11; P7 in a file the ticket edits | Remove them; check its cases still say what they test (CR-688-02) |
+
+## Docs-Impact Verdict
+
+- Docs impact: `Yes`. Updated by the implementation:
+  - web: `agent_execution_architecture.md` ("Event Monitor Window And Earlier History"), `chat.md`, `agent_teams.md`, `agent_management.md`;
+  - server: `run_history.md` "History Read", `codex_integration.md`;
+  - the summary keys contract comment.
+- CR-688-01's fix may need one sentence in "Event Monitor Window And Earlier History" on what the view does when its cursor expires.
+
+## Additional Material Premise Validation
+
+None new. ARCH-REV-003's premises stand; N-2's collaboration adapter move is implemented and gated (IMP-10).
+
+## Review Scorecard (Mandatory)
+
+- Overall score: 9.3 / 10 (simple average; not the decision rule)
+
+| Priority | Category | Score | Why This Score | What Is Weak / Holding It Down | What Should Improve |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Data-Flow Spine Inventory and Clarity | 9.6 | One fold, one converter, one mapper; spines S-1…S-5 exactly | — | — |
+| 2 | Ownership Clarity and Boundary Encapsulation | 9.6 | The ownership map is realized fact by fact; second copies removed | — | — |
+| 3 | API / Interface / Query / Command Clarity | 9.4 | One history read; an explicit member identity; explicit refusals | — | — |
+| 4 | Separation of Concerns and File Placement | 9.3 | — | `agent-run.ts` at 498 | — |
+| 5 | Shared-Structure / Data-Model Tightness and Reusable Owned Structures | 9.4 | — | — | — |
+| 6 | Naming Quality and Local Readability | 9.2 | — | CR-688-04 | Correct the comment |
+| 7 | API/E2E Readiness | 9.2 | The order and writer gates, A-1 full equality, a rendered check on phone and desktop | 93 + 43 e2e files to rewrite (DEC-014); CR-688-03 | — |
+| 8 | Runtime Correctness And Behavioral Fidelity | 9.0 | C-3 order, C-6 access and refusal, C-8 monotone, the whole-turn window and pages verified | CR-688-01: a silent dead end after a cursor expires | Implement C-4's new snapshot |
+| 9 | No Backward-Compatibility / No Legacy Retention | 9.6 | — | — | — |
+| 10 | Cleanup Completeness | 9.0 | A very large removal, done completely | CR-688-02 | Remove the dead mocks |
+
+## Findings
+
+### CR-688-01 — An expired history cursor ends earlier history silently; C-4's "the view takes a new snapshot" is not implemented (`Local Fix`)
+
+- **Where:**
+  - `services/agentStreaming/earlierHistory.ts` (`loadEarlier`): `HISTORY_PAGE_EXPIRED` drops the cursor and sets `expired`.
+  - `AgentConversationFeed.vue` renders nothing for `expired`.
+  - The handoff's decision 2: "the web does not force a reconnect".
+- **Trigger:**
+  - The cursor binds the trace's device, inode and manifest generation (`local-memory-run-view-projection-provider.ts:32`).
+  - A runtime switch (a person's, or autobyteus-646's automatic switch on a usage limit) or a compaction changes them while the view is open.
+  - The next scroll to the top then gets `HISTORY_PAGE_EXPIRED`, although after a switch the earlier history is still readable (the switch segments are read).
+- **Consequence:** earlier history can't be loaded, and the person isn't told, until the view is reopened or happens to reconnect. That breaks SC-5 (UC-5) after a switch, which is a normal event.
+- **Required action:** implement C-4: on `HISTORY_PAGE_EXPIRED` the view takes a new snapshot, so it gets its window and a fresh cursor. For example, the view's agent stream asks for a resync, or reconnects, giving an in-band snapshot. Add a spec, and one doc sentence.
+  - If you think another behavior is better (keeping the shown rows and saying that earlier history needs a reopen), that is a design change: take it to the Solution Designer rather than deciding it inside the design.
+
+### CR-688-02 — FU-004's dead mock members are in a spec this ticket edits (`Local Fix`)
+
+- **Where:** `autobyteus-web/stores/__tests__/runHistoryStore.spec.ts` mocks `hydrateTeamMemberActivitiesFromProjection` and `hydrateFromProjection`, which no module has.
+- **Why this ticket:** step 4 edits this spec. The fix is small (question 3), and DESIGN rule 11 / P7 apply.
+- **Required action:** remove them, check the cases still say what they test, and drop FU-004.
+
+### CR-688-03 — FU-003's live e2e belongs on the DEC-014 rewrite list (`Local Fix`)
+
+- **Where:** `autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts` reads a delegated copy's frames on `/ws/agent-team`, which C-6 removed (on top of `TASK_EXECUTION_STARTED`, gone since autobyteus-461).
+- **Why this ticket:** it asserts the Team stream contract this ticket changes (question 2). DEC-014 already assigns the e2e files that follow this ticket's contract changes to API/E2E within this ticket.
+- **Required action:** add it to `evidence/IMP-18-e2e-suites-for-api-e2e.txt` with its reason (a live AGY gate; read the copy's frames from its own stream), and drop FU-003.
+
+### CR-688-04 — The trim's comment states a rule the code does not check (`Local Fix`, minor)
+
+- **Where:** `services/eventMonitor/recentEventMonitorMutationCoordinator.ts`: "At its latest edge with no earlier page, the view keeps its window…". The condition is only `!context.state.earlierPagesLoaded`, so the view also trims while scrolled up inside its window, as the base's live trim did.
+- **Required action:** make the comment say what the code does (it trims whenever no earlier page is loaded).
+
+## Follow-ups
+
+- Follow-ups this review added: None.
+- FU-003 and FU-004 move into this ticket (CR-688-03, CR-688-02).
+- FU-001 and FU-002 stay follow-ups:
+  - FU-001: a test layer broken by autobyteus-461 that this ticket doesn't use.
+  - FU-002: a dead `autobyteus-ts` entry point outside B's scope.
+
+## Classification
+
+- `Local Fix` (CR-688-01…CR-688-04), owned by implementation. CR-688-01 goes to the Solution Designer only if the implementer proposes a behavior other than C-4's.
+
+## Recommended Recipient
+
+- `/implementation_engineer`
+
+## Residual Risks
+
+- **DEC-014:** 93 server e2e suites and 43 web probes still use the removed queries. API/E2E rewrites them within this ticket, and the ticket can't pass before.
+- **Peer runs:** no earlier pages (as before); a peer member's history is the relay's window only.
+- **A huge newest turn:** a large first screen (DEC-004, phase 2). Very long scrolls keep all pages until the arrow (DEC-006, phase 2 memory cap).
+- **A forwarded input whose turn never starts:** its preface notice is not shown (interrupted execution).
+- **`agent-run.ts`:** at 498 lines.
+
+## Latest Authoritative Result
+
+- Review Decision: `Fail` (Local Fix)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.3 / 10; below 9.2: Runtime Correctness 9.0, Cleanup Completeness 9.0
+- Failure Origin: implementation
+- Recommended Recipient: `/implementation_engineer`
+- Notes:
+  - Part B realizes the design's ownership map faithfully, with a very large and complete removal.
+  - The fixes are one design behavior (CR-688-01), and three small cleanups in this ticket's own files and contracts.
