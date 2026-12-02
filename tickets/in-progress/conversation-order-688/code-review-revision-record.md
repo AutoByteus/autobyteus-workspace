@@ -16,6 +16,7 @@
 | CRR-010 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 2) | Test review of the AGY proof (`aa866e1753`) from `/api_e2e_engineer` | Pass (tests) | Pass (tests) | none |
 | CRR-011 | [code-review-report.md](code-review-report.md) (§ Round 9) | Complete review after the merge of origin/personal (IR-010) from `/implementation_engineer` | Pass | Fail (9.2; 5 Local Fix) | CR-688-05…CR-688-09 |
 | CRR-012 | [code-review-report.md](code-review-report.md) (§ Round 10) | Recheck of IR-011 (`012a434a38`) from `/implementation_engineer` | Fail | Pass (9.4/10) | CR-688-05…CR-688-09 resolved |
+| CRR-013 | [code-review-report.md](code-review-report.md) (§ Round 11) | Failure-origin review of API-REV-006 from `/api_e2e_engineer` | Pass | Fail (API/E2E Local Fix) | F-API-10, F-API-11 |
 
 ## Revision Entries
 
@@ -391,3 +392,29 @@ All earlier findings (CR-688-01…04, F-API-2…9) remain resolved.
 - Material score or classification changes: 9.2 → 9.4; every category ≥ 9.2
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: none new. A cancelled queued entry now leaves the view (matches the reload).
+
+### CRR-013 — Failure-origin review of API/E2E Part B round 5 (API-REV-006)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 11)
+- Review entry point and round: API/E2E Failure-Origin Review, round 11
+- Review scope: the code paths of F-API-10 and F-API-11 at `012a434a38`, and the raw run output in `/tmp/s688/r5/runs`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (round 5); DCR-002, SDD-15
+- Relevant implementation revision IDs: IR-010, IR-011
+- Relevant API/E2E revision IDs: API-REV-006
+- Prior authoritative result: Pass (CRR-012)
+- Current authoritative result: Fail, owned by API/E2E
+- What changed in the review result and why:
+  - **F-API-10:** the Org's "lost while sending" comes only from `AgentOrgPendingCommands.rejectAll`. IR-011's own-send drop does not reach Org sends. The probe has no page console to show which path fired, so API/E2E captures it and reruns. The server's Org mode-switch failure in the same run is the lead.
+  - **F-API-11:** the probe reads once before the member stream reopens after the Team rebuild; it must wait.
+- Supported product scenario / material-premise basis changes: the IR-011 premise for F-API-10 is refuted
+
+#### Prior Finding Resolution
+
+None (new findings)
+
+- New or remaining finding IDs: F-API-10 (evidence pending), F-API-11
+- Material score or classification changes: none to the source score
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty:
+  - F-API-10's cause is open.
+  - A rebuilt member view is briefly empty until the member stream's first snapshot (a note).

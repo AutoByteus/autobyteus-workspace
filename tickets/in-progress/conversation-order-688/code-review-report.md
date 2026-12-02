@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-012`
-- Current Review Round: 10 (round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-013`
+- Current Review Round: 11 (round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 10
+- Latest Authoritative Round: 11
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -690,17 +690,47 @@ The server is unchanged since IMP-22.
 - Ownership 9.1 → 9.5; Runtime Correctness 8.8 → 9.4; Cleanup Completeness 9.0 → 9.4; Shared-Structure 9.3 → 9.4; API/E2E Readiness 9.2 → 9.3.
 - Overall 9.4; every category ≥ 9.2.
 
+## Round 11 — Failure-Origin Review of API/E2E Part B Round 5 (API-REV-006, `012a434a38`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-006. The round is finished, and nothing of API/E2E's is running.
+- Findings: two intermittent ones, F-API-10 and F-API-11 (`evidence/API-B5/` on `codex/conversation-order-688-api-e2e`). The raw run output reviewed is in `/tmp/s688/r5/runs`.
+
+| Finding | Origin | Classification | Owner |
+| --- | --- | --- | --- |
+| F-API-10 | Not established: the evidence does not show which path rejected the send. The suggested IR-011 cause is ruled out. | `Local Fix` (execution evidence) | `/api_e2e_engineer` |
+| F-API-11 | Test timing: the probe reads the member's view once, before the member's own stream has reopened | `Local Fix` (test code) | `/api_e2e_engineer` |
+
+### F-API-10 — An Org send after a resume reported lost (DCR-002, intermittent)
+
+- **Where the notice can come from:** the notice is `agents.send.notDelivered.unknown`. For an Org send it is produced only by `AgentOrgPendingCommands.rejectAll` (`agentOrgPendingCommands.ts:88-95`): a `SEND_MESSAGE` still pending when the Org stream drops its generation. That happens on the socket's close before the acknowledgement (`agentOrgStreamingService.ts:130-140`), on `failClosed` after any error in handling an Org message (`:345-358`; for example `dispatchPresentation`'s identity check, or `publish` throwing), or on a re-sync after the page was hidden (`:390-392`).
+- **The IR-011 candidate is ruled out.** `dropUnconfirmedOwnSends` acts in `AgentStreamingService`'s snapshot, on a standalone or member stream's own sends. An Org agent's send goes on the Org root stream, and its settlement is the Org's pending command. IR-011 did not change that path (its only change to `agentOrgContextsStore.publish` keeps an in-flight send shown in the tray).
+- **Why the evidence cannot decide it:** `delegated-launch-defaults-probe.mjs` records no page console. The failing run's `frontend.log` is the Nuxt server log and `backend.log` shows no Org stream error, so which `rejectAll` path fired is not recorded.
+- **One lead in the same failing run:** the server logged `A run view could not switch modes: … "AgentOrg status identity mismatch."` (×5) during its LRL-002 part (`org-view-session.ts:97`). An Org view session that cannot switch modes leaves its web stream without the in-band snapshot. The passing DCR-002 run alone shows no such line.
+- **Required action (API/E2E):**
+  - Capture the page console with timestamps in the DCR/LRL probe (as `send-delivery-probe.mjs` does).
+  - Rerun DCR-002 under load until it fails or a bounded number of passes is reached.
+  - Report which path rejected the send and whether the mode-switch failure precedes it.
+  - Then it returns here for a classification.
+
+### F-API-11 — The member view after a Team recovery lacks the other window's message (SDD-15, intermittent)
+
+- **The probe:** `send-delivery-probe.mjs:684-687` reads `after = view(marker)` once, right after "the notice gone" (≤10 s), and asserts `after.count >= 1`.
+- **Under C-6:** the member's conversation is its own stream's. After the Team recovery rebuilds the view, the focused member's stream opens on the rebuilt context and fills it at its first snapshot (`showFocusedTeamMember`, IR-008). The other window's message reaches the view only then.
+- **Console log of the failing run:** the recovery completes about 20:20:10 (`recoveredAfterMs` 31,082). The next agent stream connection is at 20:20:14.4, after the read would have been taken at that load (42). The rerun at load 20 passes.
+- **Required action (API/E2E):** wait for the message, `until(after.count >= 1)` with a bounded timeout, as the other cases do for stream content. If it still fails after the wait, it returns here as a product finding.
+- **Note, not a finding:** between the Team rebuild and the member stream's first snapshot, the rebuilt member view is empty for that interval. The design does not require the earlier view to be kept across a rebuild (DEC-016 covers a selection), and the conversation is complete once the snapshot comes.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 10)
-- Review Entry Point: `Implementation Review` (recheck after the complete review)
-- Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
-- Score Summary: 9.4 / 10; every category ≥ 9.2
-- Failure Origin: N/A (CR-688-05…09 resolved)
-- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
-- Notes: API/E2E validates `012a434a38` in its own worktree. It covers:
-  - the merge's touched suites (IMP-25's list);
-  - the tray: queued, held and forwarded input on desktop, Team, Org and phone; an own send lost with its connection;
-  - DEC-009 browser focus.
-  It reuses the results this change does not reach.
+- Review Decision: `Fail` (round 11, failure-origin review of API-REV-006)
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Supported Product Scenario Gate: `Pass` (an Org agent's send after a resume; a Team recovery after refused reads)
+- Material-Premise Gate:
+  - F-API-11: `Pass` (test timing).
+  - F-API-10: the suggested IR-011 premise is refuted; the cause is not established from the evidence.
+- Score Summary: N/A for a failure-origin round. The source score stands at round 10 (9.4).
+- Failure Origin: API/E2E execution and test code, `Local Fix` (F-API-10 evidence, F-API-11 wait)
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes:
+  - F-API-10 comes back here once the page console shows which path rejected the send.
+  - The server's Org mode-switch failure ("AgentOrg status identity mismatch") is the lead to check alongside it.
