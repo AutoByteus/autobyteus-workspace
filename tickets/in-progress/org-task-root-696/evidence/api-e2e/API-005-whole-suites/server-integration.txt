@@ -1,0 +1,6 @@
+at e17fe407b7: server test:integration
+start 15:56:23 { 27.11 24.74 29.75 }
+end 15:59:38 exit 0
+ Test Files  96 passed | 21 skipped (117)
+      Tests  550 passed | 72 skipped (622)
+   Duration  193.40s (transform 10.17s, setup 2.50s, import 84.90s, tests 95.71s, environment 6ms)

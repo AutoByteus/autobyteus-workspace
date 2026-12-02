@@ -1,0 +1,11 @@
+at e17fe407b7: pnpm test:e2e (root: pnpm --filter autobyteus-server-ts test --run tests/e2e), env -i, RUN_AGY_FAILURE_E2E=1
+start 14:01:49 { 46.25 32.99 34.84 }
+end 15:43:23 exit 0
+     × EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date 26288ms
+     × EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes 7754ms
+ FAIL  tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts > an upgrade of runs a released build stored (autobyteus-677, API/E2E)
+ FAIL  tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-05: a start after a pass that never ran, a removed run folder, an agent's only run removed and a hand edit: exactly those catalogs are brought up to date
+ FAIL  tests/e2e/memory/episodic-catalog.e2e.test.ts > Episodic catalogs on a real server (real runs of every kind, GraphQL deletes, built-server restarts; scripted AGY actor) > EC-06: a start with no episodic/ rebuilds every catalog as it was, with a run without a journal and an older manifest; damaged team and org trees, damaged run metadata and a non-JSON manifest are left out with a warning naming each; nothing outside episodic/ changes
+ Test Files  2 failed | 220 passed | 97 skipped (319)
+      Tests  2 failed | 1029 passed | 452 skipped (1483)
+   Duration  6086.42s (transform 21.56s, setup 7.06s, import 433.55s, tests 5616.72s, environment 17ms)
