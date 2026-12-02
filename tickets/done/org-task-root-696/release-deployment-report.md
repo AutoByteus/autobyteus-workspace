@@ -133,3 +133,22 @@ Revert the finalization merge on `personal`: the Task card's `topRun` returns to
 - Successful terminal package eligible for return: `Yes`
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs.
+
+- Bootstrap context source: the Solution Designer's bootstrap and `RELEASE.md` "Finalization Target" (`origin` / `personal`; ticket branch `codex/org-task-root-696`).
+- Ticket branch commit result: `Completed`. The ticket was archived with `git mv tickets/in-progress/org-task-root-696 tickets/done/org-task-root-696` and delivery's documents committed as `9045e865ef` on the delivery branch (after the merge `1b1d6aed5e` of `origin/personal` into the ticket tip `16b0cf472f`).
+- Secret Gate (`scripts/check_secrets.sh origin/personal..HEAD`) before the first push: `PASS` (7 commits). `python3 scripts/check_repository_artifact_hygiene.py`: exit 0.
+- Ticket branch push result: `Completed`: `git push origin delivery/org-task-root-696:refs/heads/codex/org-task-root-696`, `16b0cf472f..9045e865ef` (a fast-forward of the remote ticket branch; the local ticket branch in the ticket worktree is behind it by the merge and delivery's commit).
+- Target advanced after verification / acceptance: `No`. `git fetch origin personal` showed `81e5c8139f` at the start, before the push of the ticket branch, after the merge and before the push of `personal`; the delivery branch contained it each time.
+- Delivery-owned edits protected before re-integration: `Not needed`. Re-integration before final merge result: `Not needed`.
+- Target branch update result: `Completed` (`finalize/org-task-root-696` created from `origin/personal` `81e5c8139f`).
+- Merge into target result: `Completed`: `git merge --no-ff delivery/org-task-root-696` = `3834c28a68` (parents `81e5c8139f` and `9045e865ef`; the merged tree equals the delivery branch's tree, `2cb23b183a`). The diff outside `tickets/` is 11 files (`+163 −41`): the 5 product files, the 4 test files and the 2 docs. Secret Gate on the merged state (8 commits): `PASS`; hygiene: exit 0.
+- Push target branch result: `Completed`: `git push origin HEAD:personal` `81e5c8139f..3834c28a68`; `origin/personal` = `3834c28a68` afterwards.
+- Repository finalization status: `Completed`
+- Release: none (no tag, no version bump, no pipeline). `release-notes.md` is in the archived ticket for the release that carries the fix.
+- This record: committed on `finalize/org-task-root-696` and pushed to `origin/personal` as the commit that follows `3834c28a68`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: delivery's own checkout `/Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696-delivery`, `git worktree prune`, the local branches `finalize/org-task-root-696` and `delivery/org-task-root-696`, and `/tmp/del696`; and, because the ticket is finished, the ticket's own worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696` and its local branch `codex/org-task-root-696`, only after `git status` there shows nothing uncommitted that is a teammate's. The remote branch `origin/codex/org-task-root-696` stays. API/E2E's `/tmp/api696` and the designer's `/tmp/sd696*` are theirs and are left alone.
