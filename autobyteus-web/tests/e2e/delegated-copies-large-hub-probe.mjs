@@ -412,7 +412,8 @@ const storeState = (id = setup.hostId) => page.evaluate((id) => {
   const messages = target?.context.state.conversation.messages ?? [];
   return { selected: stores.get('agentSelection')?.selectedRunId, child: c?.selectedChild(id), target: target?.agentRunId ?? target?.context.state.runId,
     conversationId: target?.context.state.conversation.id, messageCount: messages.length,
-    pending: messages.filter((m) => m.type === 'user' && m.pendingInput).map((m) => ({ text: String(m.text).slice(0, 80), state: m.pendingInput.state })),
+    // Pending input waits in the run's tray after the rows (autobyteus-688 CR-688-05), never among them.
+    pending: (target?.context.state.pendingMessages ?? []).filter((m) => m.pendingInput).map((m) => ({ text: String(m.text).slice(0, 80), state: m.pendingInput.state })),
     // The run's tree rows and its Team rows, as the run-tree store holds them (autobyteus-461; autobyteus-546 A12).
     error: c?.errors?.[id] ?? null, phase: c?.contextFor(id)?.phase ?? null, rows: stores.get('runTree')?.rowsOf({ kind: 'agent', runId: id }).length ?? null,
     teams: stores.get('runTree')?.rowsOf({ kind: 'agent', runId: id }).filter((row) => row.kind === 'team').length ?? null };

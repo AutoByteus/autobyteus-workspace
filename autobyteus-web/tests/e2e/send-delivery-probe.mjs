@@ -499,7 +499,9 @@ try {
         await waitNotice(40_000);
         const first = await view(marker);
         await shot('SDD-10-first-not-delivered');
-        const refused = wire.since(from).filter((f) => f.type === 'REFUSED (path down)' && f.url.startsWith('/ws/agent/') && !f.url.endsWith(target.runId)).map((f) => f.url);
+        // A mounted Team's shown member has its own agent stream (autobyteus-688 C-6), retried with its Team's stream: not the new run.
+        const refused = wire.since(from).filter((f) => f.type === 'REFUSED (path down)' && f.url.startsWith('/ws/agent/') && !f.url.endsWith(target.runId)
+          && !targets.team.runIds.some((id) => f.url.endsWith(id))).map((f) => f.url);
         const upAt = Date.now();
         wire.up();
         await until('the new run\'s stream bound', async () => wire.log.some((f) => f.at >= upAt && f.dir === 'down' && f.type === 'CONNECTED' && refused.includes(f.url)), 90_000).catch(() => undefined);
