@@ -1,0 +1,38 @@
+# IMP-01 autobyteus-698: the decided text applied, and its checks (tree c99c12e510, base 45d6be03be = origin/personal)
+## patch --dry-run (both clean, no fuzz or offset)
+patching file <tmp>/TESTING.md
+patching file <tmp>/RELEASE.md
+## AC-001: each file equals the base plus the Creator's diff
+TESTING.md: identical
+RELEASE.md: identical
+## AC-003: the diff outside tickets/
+ RELEASE.md |   7 +--
+ TESTING.md | 148 ++++++++++++++++++++++++++++++++++++++++++++++++-------------
+ 2 files changed, 120 insertions(+), 35 deletions(-)
+## AC-002: commands (package scripts), paths, anchors, rule numbers
+ok autobyteus-web/package.json: typecheck, codegen:check, guard:web-boundary, guard:localization-boundary, audit:localization-literals, test:e2e:mobile-shell, test:nuxt, test:electron 
+ok autobyteus-server-ts/package.json: typecheck, test:unit, test:integration 
+ok autobyteus-ts/package.json: test 
+ok package.json: check:contract-dist, test:e2e, test:conversation-order 
+ok autobyteus-agent-presentation-contracts/package.json: test 
+ok autobyteus-collaboration-stream-contracts/package.json: test 
+ok autobyteus-team-stream-contracts/package.json: test 
+ok #choosing-the-path (one heading)
+ok #environments-credentials-and-data (one heading)
+ok #test-vault (one heading)
+ok #cheap-gates-and-whole-suites (one heading)
+ok #fresh-start-build (one heading)
+ok rules numbered 1,2,3,4,5,6,7,8,9,10,11,12 (unique, in order)
+ok autobyteus-server-ts/src/app-data-migrations/released-migration-order.json
+ok autobyteus-server-ts/tests/architecture/
+ok autobyteus-server-ts/tests/setup/
+ok autobyteus-server-ts/tests/e2e/helpers/
+ok autobyteus-web/electron/
+ok autobyteus-web/generated/
+ok autobyteus-web/tests/e2e/fixtures/
+ok autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs
+ok test-support/
+ok pnpm-lock.yaml
+RELEASE.md's new text names TESTING.md's "Rerun by impact" (line 109) and its base-refresh step (line 125)
+## AC-004: tables well-formed
+TESTING.md tables: 3 rows with a wrong cell count: 0

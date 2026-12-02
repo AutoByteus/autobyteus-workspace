@@ -1,0 +1,17 @@
+AC-001 (2026-12-02): base 45d6be03be file + tickets/.../source/<FILE>.proposed.diff applied with patch, compared with HEAD 2dac396944
+== TESTING
+patching file TESTING.applied.md
+cmp: identical
+== RELEASE
+patching file RELEASE.applied.md
+cmp: identical
+
+Commits:
+4bbf6386c6 docs(testing): rerun by impact after a merge, cheap gates and whole suites once per ticke
+ 1 file changed, 116 insertions(+), 32 deletions(-)
+c99c12e510 docs(release): after new base commits delivery runs the merge's rerun plan (autobyteus-69
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+AC-003: git diff --name-only 45d6be03be..2dac396944 -- ':!tickets'
+RELEASE.md
+TESTING.md
