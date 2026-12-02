@@ -7,7 +7,8 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture reviewer, ARCH-REV-002 (`design-review-report.md`): design ready | N/A | Initial Baseline | SR-001, SR-002, ARCH-REV-001, ARCH-REV-002 | Implemented; code review CRR-001 Fail (CR-001) |
-| IR-002 | Code reviewer, CRR-001 (`code-review-report.md`) | CR-001 | Local Fix | CRR-001 | `XAUTHORITY` in the isolated baseline; to code review |
+| IR-002 | Code reviewer, CRR-001 (`code-review-report.md`) | CR-001 | Local Fix | CRR-001 | `XAUTHORITY` in the isolated baseline; code review CRR-002 Pass |
+| IR-003 | Architecture reviewer, ARCH-REV-005 (revised scope SR-003/SR-004, the founder's DEC-008) | N/A | Design revision (requirements and design changed upstream) | SR-003, SR-004, ARCH-REV-003…005 | The data folder is the single source of the server's state locations; guard commit dropped; to code review |
 
 ## Revision Entries
 
@@ -54,4 +55,27 @@ The current code and `implementation-handoff.md` are authoritative; this record 
   - Evidence: `evidence/implementation/cr-001-*.log`.
 - Next recipient or routing: `/code_reviewer` (targeted), then API/E2E (QR-002 suites and the Linux isolated launch).
 - Remaining limitations or risks: the Linux isolated launch itself (the window opens; `safeStorage.getSelectedStorageBackend()` is `basic_text`) is left to API/E2E on ryan-ai-linux; it needs a Linux build of the app.
+
+- Source review: **Pass**, CRR-002, no open findings, for IR-002 (`code-review-report.md`). The reviewer forwarded to API/E2E; no duplicate forwarding.
+- 2026-12-02, the founder's scope change (SR-003 pending; Solution Designer): the server guard (DS-1) is superseded and was moved into its own last commit so it can be dropped. Local history was rewritten; the final tree is identical. SHA mapping: `78c968b28a` → `ec52666872` (everything except DS-1) + `b79ce6a949` (DS-1 only: `live-data-folder-guard.ts`, the `app-config.ts` call, their tests, the startup doc paragraph); `bae1c2f342` → `ac4debce3d`; `374783f33c` → `85c55fe2de`; `1b6edfd31a` → `5a59c9a09d`. Backup of the old head: branch `backup/623-before-guard-split`.
+
+### IR-003 — the data folder is the single source of a server's state locations (SR-004)
+
+- Triggering role, report path, and round: `/architecture_reviewer`, `design-review-report.md` (ARCH-REV-005, pass) on the founder's revised scope (DEC-008), 2026-12-02.
+- Triggering finding IDs: N/A (requirements and design revised upstream).
+- Classification: implementation of a revised design (task_size Large, architectural_risk High, from the design spec).
+- Prior authoritative result: IR-002 (`5a59c9a09d` plus the guard commit `b79ce6a949`, now dropped as the design orders).
+- Current authoritative result: `1b7be45124` (after `5a59c9a09d`).
+- Related solution revision IDs: SR-003, SR-004. Related architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004, ARCH-REV-005. Code-review, API/E2E, delivery: N/A.
+- Why recorded: REQ-002 replaced (no guard: the server derives its database, memory and logs from its data folder), REQ-003 narrowed, REQ-010…012 added.
+- Approved behavior or requirement IDs affected: BEH-002, BEH-003; REQ-002, 003, 010, 011, 012; AC-002, 003, 004, 010. REQ-001, 004…009 stand as reviewed in IR-001/IR-002.
+- Implementation delta:
+  - DS-1: `AppConfig` derives `<data dir>/db/<development|test|production>.db`, publishes `AUTOBYTEUS_MEMORY_DIR = <data dir>/memory` by assignment, logs are `<data dir>/logs`. It never reads `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_LOG_DIR` or `AUTOBYTEUS_MEMORY_DIR` as inputs. `retiredLocationSettingNames` lines (`DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_LOG_DIR`) leave the data folder's `.env` at startup, from the file only; `set()` refuses them. The standalone host no longer writes `DATABASE_URL`.
+  - Launchers (REQ-010, 012) write no location: the desktop (`buildServerProcessEnv`, which also drops inherited location names; `AppDataService` template; `prismaSqliteUrl.ts` removed), the dev launcher (still deletes the inherited names it owned, incl. `AUTOBYTEUS_TEMP_WORKSPACE_DIR`), the release gate, Docker entrypoint, compose and example, the public launcher (bash, PowerShell), the Android script, the starter self-check, `.env.example`, `.env.development`, `.env.test`, the server README.
+  - Test infrastructure (REQ-011, DS-2/DS-3): the shared test data folder `tests/.tmp/server-data` (global setup migrates its `db/test.db`; `prisma-env.ts` points `repository_prisma` at it and makes the config provider land on it when no folder is given, test code only); `tests/helpers/migrated-test-database.ts`; the built-test-server helper keeps the database at `<runtimeRoot>/db/test.db` (`testRuntimeDatabase`), drops `databaseUrlOverride`, `resolveTestDatabaseLocation`, `TEST_DATABASE_PATH_UNSAFE`, `testDatabaseRoot`, and refuses only a runtime root or a temp-workspace override inside the account folder; 46 helper callers and 35 built-server spawns updated; 16 startup tests read the database `APP_ENV=test` names; `current-database-import-lifecycle` and the new `startup/data-folder-state-locations.e2e.test.ts` prove the contract.
+  - Docs: the server's startup design doc and the web packaging doc.
+- Changed files or areas: handoff → Key Files.
+- Local validation and result: handoff → Checks Run (IMP-11…IMP-20).
+- Next recipient or routing: `/code_reviewer`.
+- Remaining limitations or risks: handoff → Known Risks; FU-623-02, FU-623-03.
 

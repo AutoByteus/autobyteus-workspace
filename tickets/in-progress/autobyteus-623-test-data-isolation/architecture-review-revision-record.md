@@ -6,6 +6,9 @@
 | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1 / Architecture Design Complete (Medium / High), 2026-12-02 | SR-001 | N/A | Fail (Design Impact) | AR-001 |
 | ARCH-REV-002 | Round 2 / SR-002, 2026-12-02 | SR-001, SR-002 | Fail | Pass | AR-001 resolved |
+| ARCH-REV-003 | Round 3 / SR-003 scope change, 2026-12-02 | SR-001…SR-003 | Pass | Fail (Design Impact) | AR-002, AR-003 new |
+| ARCH-REV-004 | Round 4 / SR-004, 2026-12-02 | SR-001…SR-004 | Fail | Fail (Design Impact) | AR-002 resolved; AR-003 narrowed to two requirement lines |
+| ARCH-REV-005 | Round 5 / two requirement lines, 2026-12-02 | SR-001…SR-004 (round-5 update) | Fail | Pass | AR-003 resolved |
 
 ## Revision Entries
 
@@ -49,4 +52,53 @@ None.
 | AR-001 | Open | Resolved | SR-002; design-spec DS-2; REQ-001; AC-001 | `TEST_KNOBS` keeps `AUTOBYTEUS_VOICE_INPUT_REAL_E2E`, the catalog overrides and `AUTOBYTEUS_LIVE_STRICT`; the folder list is explicit; AC-001 covers `tests/real-release`; my own audit of the covered folders and test-support found no other caller input |
 
 - New finding IDs: none.
+- Recommended recipient: `/implementation_engineer`; `/solution_designer` informational.
+
+### ARCH-REV-003 — Round 3: SR-003 (data folder as the single source)
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/tickets/in-progress/autobyteus-623-test-data-isolation/design-review-report.md`
+- Review round and trigger: round 3; the founder's scope change (DEC-008), now Large / High.
+- Prior authoritative decision: Pass (ARCH-REV-002). Current: Fail.
+- What changed in the review result:
+  - DEC-008 accepted. The explicit Prisma binding was verified in the server runtime, the standalone host, the writable vault target and the migrate child; `repository_prisma` falls back to the environment only when unbound.
+  - Docker data is Directly Usable.
+  - New findings:
+    - AR-002: the settings contract and launcher inventory miss `pnpm dev`. It uses `db/development.db` and sets the retired inputs, so DEC-009's evidence is wrong. They also miss the release gate `verify-packaged-server-startup.mjs` and the other `DB_TYPE` writers and docs.
+    - AR-003: the body still describes the dropped guard.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Resolved | Still resolved | SR-002 | Unchanged by SR-003 (REQ-001 stands) |
+
+- Recommended recipient: `/solution_designer`.
+
+### ARCH-REV-004 — Round 4: SR-004
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/tickets/in-progress/autobyteus-623-test-data-isolation/design-review-report.md`
+- Review round and trigger: round 4; SR-004.
+- Prior authoritative decision: Fail. Current: Fail (AR-003, two lines).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-002 | Open | Resolved | SR-004; design-spec Data Contract and Validation; REQ-012; DEC-009 | Every writer named in round 3 is in the contract and the scope; `APP_ENV` names `development.db`; the temp workspace stays a setting, with a stated reason |
+| AR-003 | Open | Partly resolved; still open | SR-004 | The design body has no guard text; QR-001 and ASM-001 are rewritten. Still stale: requirements SCN-002 (`:106`, "Refused when a root is in the live folder") and DEC-006 (`:148`, "The server must still start") |
+
+- Recommended recipient: `/solution_designer`.
+- Note for implementation: the dev launcher keeps deleting inherited values of the names it owned, especially `AUTOBYTEUS_TEMP_WORKSPACE_DIR`.
+
+### ARCH-REV-005 — Round 5: Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/tickets/in-progress/autobyteus-623-test-data-isolation/design-review-report.md`
+- Prior authoritative decision: Fail. Current: Pass.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-003 | Open (two lines) | Resolved | solution-revision-record round-5 update | SCN-002 (`:106`) states REQ-002's outcome; DEC-006 (`:148`) is scoped to the helper and the e2e profile; BEH-002 is restored; every row is present once |
+
 - Recommended recipient: `/implementation_engineer`; `/solution_designer` informational.

@@ -2,136 +2,143 @@
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: architecture review selected and passed (ARCH-REV-002); Medium / High → `/code_reviewer`.
-- Requirements doc: `tickets/in-progress/autobyteus-623-test-data-isolation/requirements-doc.md` (SR-002, Approved)
+- Upstream review applicability and handoff-rule result: architecture review selected and passed on the revised scope (ARCH-REV-005); Large / High → `/code_reviewer`.
+- Requirements doc: `tickets/in-progress/autobyteus-623-test-data-isolation/requirements-doc.md` (SR-004; SR-003/SR-004 intent the founder's, DEC-008)
 - Investigation notes: `…/investigation-notes.md`
 - Solution revision record: `…/solution-revision-record.md`
-- Design spec: `…/design-spec.md` (SR-002)
+- Design spec: `…/design-spec.md` (SR-004; the Data Contract is the settings contract)
 - Supplemental task artifacts: none
-- Design review report: `…/design-review-report.md` (ARCH-REV-002, pass)
+- Design review report: `…/design-review-report.md` (ARCH-REV-005, pass)
 - Architecture review revision record: `…/architecture-review-revision-record.md`
-- Triggering rework report: N/A (initial)
+- Earlier implementation rounds: IR-001 (CRR-001 Fail, CR-001), IR-002 (CRR-002 Pass)
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Rework` (IR-002)
+- Implementation cycle: `Rework` (IR-003: the revised design)
 - Implementation revision record: `…/implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (Local Fix CR-001 on IR-001)
-- Related solution revision IDs: SR-001, SR-002
-- Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001. API/E2E / delivery: N/A
-- Triggering finding IDs: CR-001 (IR-002)
-- Branch `codex/autobyteus-623-test-data-isolation`, base `origin/personal` `fb5ee68322`; implementation commits `78c968b28a` (IR-001) and `374783f33c` (IR-002, CR-001), local, not pushed.
+- Current implementation revision ID: `IR-003`
+- Related solution revision IDs: SR-001…SR-004
+- Related architecture-review revision IDs: ARCH-REV-001…005
+- Related code-review revision IDs: CRR-001, CRR-002 (IR-001/IR-002). API/E2E, delivery: N/A
+- Triggering finding IDs: N/A (the founder's revised scope)
+- Branch `codex/autobyteus-623-test-data-isolation`, base `origin/personal` `fb5ee68322`. Commits (local, not pushed): `ec52666872` (REQ-001, 003–009 as reviewed), `ac4debce3d` (docs), `85c55fe2de` (CR-001), `5a59c9a09d` (docs), then the IR-003 commits (Commits below). The guard commit `b79ce6a949` is dropped (design: Removal Plan).
 
 ## Routing Classification (Mandatory)
 
-- Task size: `Medium`
+- Task size: `Large`
 - Architecture risk: `High`
 - Design classification section: design-spec.md → "Task Size And Architectural Risk".
 - Classification confirmed or changed: `Confirmed`
-- Evidence: about ten source files in three packages, each change inside its existing owner, plus focused tests. It adds a production startup refusal to the server and changes the Electron e2e profile's startup switches.
+- Evidence: the server's settings contract changed with its writers (desktop, dev launcher, release gate, Docker files, public launcher, Android script, starter self-check, standalone host, templates) and the test infrastructure moved its databases into data folders (setup, helper and 46 callers, 35 built-server spawns, 16 startup tests).
 - Selected route: `Code Review`
 - Lightweight implementation self-review for the direct route: `Not Applicable`
-- New design impact or escalation trigger: `None`. ASM-001 holds: the refusal only hits a data directory outside `<account home>/.autobyteus` with a root inside it. The desktop app has both inside; Docker and tests have neither.
+- New design impact or escalation trigger: `None`. No supported launcher needed a state location outside its data folder (escalation trigger in the design).
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| BEH-002 (DS-1) | A server refuses to start when its database, memory, log or temp-workspace root is inside the app's data folder while its data directory is outside. Desktop and Docker start as today. | `app.ts initializeConfig → AppConfig.initialize()` → (config file, SQLite path, memory path) → `liveDataFolderRefusal(...)` (`src/config/live-data-folder-guard.ts`) → `throw AppConfigError` before `configureLogger()`. The account home comes from `os.userInfo().homedir`, or HOME's folder when that throws (DEC-006). "Inside" is decided after symlink projection and by whole segments. The roots are the database file, and `AUTOBYTEUS_MEMORY_DIR` / `AUTOBYTEUS_LOG_DIR` / `AUTOBYTEUS_TEMP_WORKSPACE_DIR` as `AppConfig.get` reads them (environment first, then the data dir's `.env`). | Done. The message names the setting, the path, the folder and the data directory, plus the remedy, and never a secret (QR-001). A built server runs the same `initialize()`. No built-server e2e for the refusal: a separate process cannot get a fake account home without a test-only production override (DESIGN.md rule 11), and a real-home run is forbidden. |
-| BEH-001 (DS-2) | Server test files outside the isolated folders lose `DATABASE_URL`, `DB_TYPE`, `APP_ENV`, `ENABLE_*` and every `AUTOBYTEUS_*` that is not a test knob. Unit, integration and migration folders keep their allowlist. | `tests/setup/test-environment-isolation.ts`: `TEST_KNOBS` (declared next to the allowlist, with the same "a new caller knob uses a kept prefix or joins the list" rule), `isLiveDataVariable`, `isolateTestEnvironment(testPath, env)`. The setup calls it after `captureTestVaultSelection()` and `stripCredentialEnvironment()`. | Done. The audit, repeated at this head over `tests/e2e`, `real-release`, `release`, `architecture`, `agent-work-journal`, `helpers`, `fixtures`, `setup` and `test-support`, finds no caller knob beyond the reviewed list. Every other `AUTOBYTEUS_*` read is set by the test itself, set by the later launch-credential setup, or is the test `DATABASE_URL` from `prisma-env`. Gates such as `RUN_AUTOBYTEUS_*_E2E` are not `AUTOBYTEUS_*` names, so they stay. |
-| BEH-003 (DS-3) | `startBuiltTestServer` refuses a runtime root, database or data-root override inside the account folder before anything is materialized or spawned. | `test-support/live-e2e/test-runtime-bootstrap.mjs`: `resolveAccountHome`, `assertOutsideAccountDataFolder(paths, { accountHome })` and `builtTestServerPaths(options)`. They check the runtime root, `databaseUrlOverride`, and `DATABASE_URL`, `AUTOBYTEUS_DATA_DIR`, `_MEMORY_DIR`, `_LOG_DIR` and `_TEMP_WORKSPACE_DIR` in `environment`. They run first in `startBuiltTestServer` and throw `TEST_SERVER_LIVE_DATA_REFUSED`. The options gain `accountHome` (test-support only; tests of the refusal). Types are in `.d.mts`. | Done. The existing checks (runtime root under `tests/.tmp`, database under `db/`) are unchanged. |
-| BEH-004 (DS-4) | The isolated Electron main gets only the baseline, the vault selector, extras and the launch values. The e2e app never uses the OS secret store. | `scripts/electron-launch/launchEnvironment.mjs` builds from `electron/server/isolatedBaselineEnv.json` (names, `LC_` prefix, vault selector), then `extraEnv`, then the launch keys. The `...sourceEnv` spread is removed. `electron/launch-profile/e2eSecretStoreIsolation.ts` → `applyE2ESecretStoreIsolation(app.commandLine, process.platform)` is called in `main.ts` right after the profile resolves, for `e2e` only, before bootstrap's first `await` (before ready). | Done. It was proved on this Mac with the in-app switch only (IMP-09). |
-| BEH-005 | `CLAUDE_CONFIG_DIR` is in the isolated server baseline; so is `XAUTHORITY` (IR-002, CR-001), the X display's credential, which the Electron main now needs from this list. | `isolatedBaselineEnv.json`, read by `serverRuntimeEnv.ts` (`ISOLATED_SERVER_BASELINE_ENV_NAMES`, `TEST_VAULT_SETTING_NAME`, the prefix rule) and by `launchEnvironment.mjs`. This is the one list. `electron/tsconfig.json` gains `resolveJsonModule`, and `tsc` copies the JSON into `dist/electron/server/`. | Done. |
-| BEH-006 | e2e protected paths include the account home's production folders as well as HOME's. | `e2eDataRootSafety.ts`: `resolveAccountHome()` and `protectedProductionPaths(home, platform, env)`. This is the former `defaultProtectedPaths`, moved; the launch preparation loads it from the compiled module it already loads. `resolveElectronLaunchProfile` input gains `accountHome` (required; `main.ts` passes `resolveAccountHome()`) and adds `protectedProductionPaths(accountHome, process.platform)`. `prepareElectronE2ELaunch` protects `protectedProductionPaths(HOME…, platform, sourceEnv)` plus `protectedProductionPaths(options.accountHome ?? resolveAccountHome(), platform)`. | Done. `main.ts`'s HOME-derived `app.getPath(...)` paths stay. |
+| BEH-002 (DS-1, REQ-002) | The data folder is the one source of the server's database, memory and logs; `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_MEMORY_DIR`, `AUTOBYTEUS_LOG_DIR` are not inputs; old `.env` lines retired at startup (file only) | `AppConfig.initialize()` → `discardRetiredSettings()` (now also `retiredLocationSettingNames`: removes the lines from the file and `configData`, never touches `process.env`) → `initSqlitePath()` (`<data dir>/db/<development\|test\|production>.db` from `APP_ENV`; no `get("DATABASE_URL")`; the `DB_TYPE` branch and check removed) → `initMemoryPath()` (assigns `<data dir>/memory`) → `getLogsDir()` (`<data dir>/logs`). `get("DATABASE_URL")` still answers the derived location; `set()` refuses the three retired names. Standalone host materializer no longer writes `DATABASE_URL`. Prisma binding stays explicit (`server-runtime.ts`, standalone host, `writable-vault-target.ts`, the migrate child). | Done. `app-config.ts` at 478 effective lines. Built-server proof IMP-16. |
+| BEH-002 (REQ-010) | The desktop passes `--data-dir` only; no `DATABASE_URL`/`DB_TYPE`/`AUTOBYTEUS_DATA_DIR`; a new `.env` names no location | `buildServerProcessEnv` (no own location values; `appDataDir` input removed; inherited `DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_DATA_DIR`, `AUTOBYTEUS_MEMORY_DIR`, `AUTOBYTEUS_LOG_DIR` dropped in both policies), `baseServerManager` call, `AppDataService.buildDefaultEnvFileContents` (`APP_ENV`, `LOG_LEVEL`, `AUTOBYTEUS_SERVER_HOST`). `prismaSqliteUrl.ts` and its spec removed (no user left). | Done. Dropping the inherited names is a decision of this round (Deviations 2). |
+| BEH-002 (REQ-012) | Every launcher passes `--data-dir` and real settings only | Dev launcher (`development-runtime.mjs`: template `APP_ENV`, `AUTOBYTEUS_SERVER_HOST`; writes none of the locations; still deletes the inherited names it owned incl. `AUTOBYTEUS_TEMP_WORKSPACE_DIR` and `AUTOBYTEUS_DATA_DIR`; `.env.development`); release gate (`verify-packaged-server-startup.mjs`: `.env` `APP_ENV=production`, no locations, inherited names dropped as the desktop); Docker `entrypoint.sh`, `docker-compose.yml`, `docker/.env.example`; public launcher `container-config.sh`, `ContainerConfig.ps1` (`-e DB_TYPE=sqlite` removed); `android-run-server-termux.sh`; `starter/self-check.mjs`; `.env.example`; README. Docker's `AUTOBYTEUS_DATA_DIR` stays: it is the entrypoint's own input for `--data-dir`. | Done. `pnpm dev` keeps `db/development.db`. |
+| BEH-003 (DS-3, REQ-003, REQ-011) | Built test servers' database inside the runtime root; refusal only for a runtime root or temp-workspace override inside the account folder | `test-runtime-bootstrap.mjs`: `testRuntimeDatabase(runtimeRoot)` = `<runtimeRoot>/db/test.db`; fixed keys `APP_ENV`, `AUTOBYTEUS_SERVER_HOST` (`.env.test` the same); a runtime `.env`'s stale `DATABASE_URL`/`DB_TYPE`/`AUTOBYTEUS_LOG_DIR` lines dropped; `databaseUrlOverride`, `resolveTestDatabaseLocation`, `TEST_DATABASE_PATH_UNSAFE`, `testDatabaseRoot` removed; `removeOwnedTestRuntime(runtimeRoot)` removes the root and the database with it; refusal paths: runtime root and `environment.AUTOBYTEUS_TEMP_WORKSPACE_DIR`. Live harness derives its database from `AUTOBYTEUS_TEST_RUNTIME_ROOT`; `run-live-e2e.mjs` no longer passes `AUTOBYTEUS_TEST_DATABASE_URL`. 46 callers updated. | Done. |
+| BEH-001 (DS-2, REQ-011) | In-process tests share one migrated test data folder; tests on their own folder get a migrated copy | `prisma-test-config.ts` (`tests/.tmp/server-data`, its `.env` `APP_ENV=test`), global setup migrates its `db/test.db`; `prisma-env.ts` points `repository_prisma`'s `DATABASE_URL`/`DATABASE_URL_TEST` at it and wraps `AppConfigProvider.initialize`/`getConfig` so a config made without a folder lands there (a test that names a folder gets exactly that); `tests/helpers/migrated-test-database.ts` (`useMigratedTestDatabase(location)`: copy + bind Prisma, returns a restore), used by the GitHub and available-runtimes e2e. 35 built-server spawns pass no `DATABASE_URL`; 16 startup tests read the database `APP_ENV=test` names; `current-database-import-lifecycle` restarts its built server with a `DATABASE_URL` in env and `.env` and proves its own database is opened and the line retired. | Done. AC-010: `<server>/db` absent after every run. |
+| BEH-001, 004–006 | REQ-001, 004–009 | As IR-001/IR-002 (`ec52666872`, `85c55fe2de`), unchanged except `isolatedBaselineEnv.json` readers (unchanged) and `serverRuntimeEnv.ts` (above) | Reviewed (CRR-001/002) |
 
-- Changes stayed within the requirements doc's Scope Guardrail: `Yes`. TESTING.md is not edited; FAM-1 is untouched.
+- Changes stayed within the requirements doc's Scope Guardrail: `Yes`. TESTING.md not edited; FU-623-01 (FAM-1) untouched.
 
 ## Key Files Or Areas
 
-- Server: `autobyteus-server-ts/src/config/live-data-folder-guard.ts` (new), `src/config/app-config.ts` (+11 lines, 499 effective lines), `tests/setup/test-environment-isolation.ts`.
-- Test support: `test-support/live-e2e/test-runtime-bootstrap.mjs`, `.d.mts`.
-- Web: `scripts/electron-launch/launchEnvironment.mjs`, `scripts/electron-e2e/electronE2ELaunchPreparation.mjs`, `electron/server/isolatedBaselineEnv.json` (new), `electron/server/serverRuntimeEnv.ts`, `electron/tsconfig.json`, `electron/launch-profile/e2eDataRootSafety.ts`, `electron/launch-profile/electronLaunchProfile.ts`, `electron/launch-profile/e2eSecretStoreIsolation.ts` (new), `electron/main.ts`.
-- Tests (new or extended):
-  - server: `tests/unit/config/live-data-folder-guard.test.ts`, `tests/unit/config/app-config.test.ts` (describe "the app's own data folder"), `tests/unit/setup/test-environment-isolation.test.ts`, `tests/unit/e2e-helpers/built-test-server-live-data.test.ts`;
-  - web: `electron/launch-profile/__tests__/{e2eSecretStoreIsolation,e2eDataRootSafety,electronLaunchProfile}.spec.ts`, `electron/server/__tests__/serverRuntimeEnv.spec.ts`, `scripts/electron-launch/__tests__/launchEnvironment.node-test.mjs` (the old "preserves caller values" test rewritten for the new rule), `scripts/electron-e2e/__tests__/electronE2ELaunchPreparation.node-test.mjs`.
-- Docs (step 5): `autobyteus-server-ts/docs/design/startup_initialization_and_lazy_services.md` → "The app's own data folder (autobyteus-623)"; `autobyteus-web/docs/electron_packaging.md` → the launch environment and isolated server paragraphs.
+- Server: `src/config/app-config.ts`, `src/config/app-config-setting-policy.ts`, `src/standalone-application-host/config/standalone-host-config-materializer.ts`, `.env.example`, `.env.development`, `.env.test`, `README.md`, `docs/design/startup_initialization_and_lazy_services.md`, Docker `entrypoint.sh`, `docker-compose.yml`, `.env.example`, `starter/self-check.mjs`.
+- Server tests: `tests/setup/prisma-test-config.ts`, `prisma-global-setup.ts`, `prisma-env.ts`; `tests/helpers/migrated-test-database.ts` (new); `tests/unit/config/app-config.test.ts`; `tests/unit/secret-management/{live-e2e-harness,legacy-source-non-authority}.test.ts`; `tests/unit/e2e-helpers/built-test-server-live-data.test.ts`; `tests/e2e/startup/data-folder-state-locations.e2e.test.ts` (new); `tests/e2e/secret-management/current-database-import-lifecycle.e2e.test.ts`; ~80 e2e files (helper callers, built-server spawns, startup tests).
+- Test support: `test-support/live-e2e/test-runtime-bootstrap.mjs`, `.d.mts`, `live-e2e-harness.ts`, `run-live-e2e.mjs`.
+- Web/desktop: `electron/server/serverRuntimeEnv.ts`, `baseServerManager.ts`, `services/AppDataService.ts` (+ specs; `prismaSqliteUrl.ts` removed), `scripts/verify-packaged-server-startup.mjs`, `tests/e2e/delegated-launch-defaults-probe.mjs`, `docs/electron_packaging.md`.
+- Repo scripts: `scripts/development/development-runtime.mjs`, `run-dev.test.mjs`, `scripts/public/docker/autobyteus-docker.d/{bash/container-config.sh,powershell/ContainerConfig.ps1}`, `scripts/android-run-server-termux.sh`.
 
 ## Important Assumptions
 
-- ASM-001 (the requirements). The guard compares canonical paths; `<account home>/.autobyteus` need not exist.
-- The launch scripts read the baseline JSON from the worktree (`../../electron/server/isolatedBaselineEnv.json`). They always run from a worktree, even when they launch an installed app.
+- ASM-001 as before; the design's validation holds: desktop `production.db`, Docker `production.db`, `pnpm dev` `development.db`, built test servers and in-process tests `test.db`.
+- A `.env`'s retired line also reached `process.env` through `dotenv` at load; the server neither reads nor deletes it (the design: file only). It no longer reaches the next start because the line is gone from the file.
 
 ## Known Risks
 
-- **An installed build launched by `pnpm isolated-app --app <installed>` from before this change** has no in-app secret-store switch: its main applies none. The isolated-launch contract marker is unchanged (the change is additive, not incompatible). Builds from this change on apply it. The design's fallback (the switch on the launchers' command line) was not needed, because the in-app switch is proved (IMP-09).
-- **An e2e file that relied on an inherited `AUTOBYTEUS_*` setting outside `TEST_KNOBS`** now sees it unset. The audit found none (above). API/E2E runs the e2e suites (QR-002).
-- **`isolated-app stop` forced the test instance** after its 10 s grace in IMP-09. I had opened its main-process inspector, which probably kept it busy. This is not product code of this change; noted only.
+- **The web probes (~51 spawns) still write `DATABASE_URL`/`DB_TYPE` into the servers they start.** The design's Change Scope deliberately leaves the explicit-environment spawns alone, and the server ignores them. The one probe that read its database file directly (`delegated-launch-defaults-probe.mjs`, `probe.db` vs the derived `development.db`) now uses the derived name. AC-010 says "no test passes a database location to a server": read literally, the probes still do; a cleanup of those lines is mechanical if code review or the Solution Designer wants it here.
+- **The PowerShell launcher change** (one `-e` line) has not run on the Windows runner (TESTING.md); left to API/E2E/delivery.
+- **FU-623-02, FU-623-03:** failures that are not this ticket's (see `follow-ups.md`).
+- `isolated-app --app <older installed build>`: as IR-001 (no in-app secret-store switch).
 
 ## Task Design Health Assessment Implementation Check
 
-- Reviewed change posture: bug fix (safety).
-- Reviewed root-cause classification: Missing Invariant.
-- Reviewed refactor decision: No Refactor Needed.
-- Implementation matched the reviewed assessment: Yes. Each owner absorbed one rule.
-- If challenged, routed as `Design Impact`: N/A.
+- Reviewed change posture: bug fix (safety). Reviewed root-cause classification: Missing Invariant (SR-004: one source of the state locations). Reviewed refactor decision: No Refactor Needed. Implementation matched: Yes. Routed as Design Impact: N/A.
 
 ## Legacy / Compatibility Removal Check
 
-- Backward-compatibility mechanisms introduced: None.
-- Legacy old-behavior retained in scope: No. The `...sourceEnv` spread and `defaultProtectedPaths` are removed, and the old launch-environment test asserting the spread is rewritten.
-- Dead code in touched files removed: Yes.
+- Backward-compatibility mechanisms introduced: None (no fallback that reads `DATABASE_URL`, no `DB_TYPE` mode).
+- Legacy old-behavior retained in scope: No.
+- Dead code in touched files removed: Yes (`prismaSqliteUrl.ts`, `buildServerProcessEnv`'s `appDataDir`, the helper's database location API, the release gate's unused `mkdir`, the dev launcher's location values).
 - Dead code found elsewhere: None.
 - Shared structures remain tight: Yes.
-- Canonical shared design guidance reapplied: Yes.
 - **Deviations decided during implementation:**
-  1. **The guard returns its refusal text and `AppConfig` throws `AppConfigError`**, instead of the guard throwing `AppConfigError` itself (design: `checkLiveDataFolder(...): void`). The guard importing `AppConfigError` from `app-config.ts`, which imports the guard, would be an import cycle (Principle 9). The behavior and the error type are as designed.
-  2. **The guard takes `setting: (name) => this.get(name)`** instead of a precomputed roots list. It resolves the log and temp-workspace folders the way `AppConfig` does (`resolveConfiguredDirectoryPath`, without `mkdir`), keeping `app-config.ts` at 499 effective lines, under the 500 limit. `this.get` reads the environment first, then the data dir's `.env`, exactly as the server does.
-  3. **The baseline list owner is a JSON file** (the design's first option), because the launch scripts must work without a compiled `dist/` (an installed app launched by the tool). `serverRuntimeEnv.ts` keeps the exported names as its view of it.
-- Changed source files within size guardrails: Yes. `app-config.ts` is at 499 effective lines; no change is over 220 lines.
+  1. (IR-001, accepted in CRR-001) as recorded there.
+  2. **The desktop and the release gate drop inherited location names** (`DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_DATA_DIR`, `AUTOBYTEUS_MEMORY_DIR`, `AUTOBYTEUS_LOG_DIR`) in both policies, not only their own writes: AC-003 says the desktop's server environment holds none; the server ignores them, and passed on they would only reach agent shells.
+  3. **The in-process provider hook wraps `initialize`/`getConfig`** (test code) instead of re-initializing in `resetForTests`: an eager instance changed tests that name their own folder (`setCustomAppDataDir` created `memory/` early; `general-agent-identity` failed); the lazy hook keeps their behavior exactly.
+  4. **`prisma-env.ts` does not set `APP_ENV=test` in `process.env`** (design DS-2 lists it): the shared folder's `.env` holds `APP_ENV=test`, and a process value would override every test's own `.env` `APP_ENV` (the server reads the environment first).
+- Changed source files within size guardrails: Yes.
 
 ## Persisted Data Transition Check
 
-- Approved decision: `Not Affected` (paths are only read). Implementation follows it: Yes.
+- Approved decision: data files `Directly Usable — No Migration`; the `.env`'s three lines retired by `discardRetiredSettings` (file only). Implementation follows it: Yes (AC-003 unit test: other bytes unchanged; IMP-16 on a built server).
 
 ## Environment Or Dependency Notes
 
-- The fresh worktree needed `pnpm install --frozen-lockfile`, `pnpm -C autobyteus-server-ts run prepare:source` (Prisma client, shared packages) and `pnpm -C autobyteus-web exec nuxi prepare` before tests ran.
-- Every test and app run was under `env -i` with an allowlist (PATH, a fresh temp HOME, TMPDIR; `HOME=/Users/normy` only for install, typecheck and build caches). No `DATABASE_URL`, `ENABLE_*` or `*_API_KEY` was inherited; nothing under `~/.autobyteus` was read; no keychain item was read.
+- Fresh worktree: `pnpm install --frozen-lockfile`, `pnpm -C autobyteus-server-ts run prepare:source`, `pnpm -C autobyteus-server-ts test:integration:prepare` (Brief Studio package), `pnpm -C autobyteus-web exec nuxi prepare`, `pnpm -C autobyteus-server-ts build` before built-server tests.
+- Every run under `env -i` (PATH, a resolved temp HOME, TMPDIR); `HOME=/Users/normy` only for install, typecheck and builds. Nothing under `~/.autobyteus`, no keychain, no `.env` of the founder.
 
 ## Checks Run
 
-Evidence files are in `evidence/implementation/` (ANSI colors stripped); the key lines are quoted here.
+Evidence files are in `evidence/implementation/` (ANSI colors stripped); the key lines are quoted here. IMP-02, 03, 07–10 (IR-001/002) still hold for the code they exercised, which IR-003 did not change except `serverRuntimeEnv.ts` (rerun in IMP-17). IMP-01, 04–06 are superseded by IMP-11…20.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | `pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 tests/unit/config tests/unit/setup tests/unit/e2e-helpers tests/unit/secret-management/live-e2e-harness.test.ts` | `78c968b28a` (working tree before the commit, same content) | macOS 26, Node 22.23, env -i | guard, AppConfig, setup strip, built test server | AC-001…004, AC-009 | Pass | `green-server.log` | `Test Files 19 passed (19)`, `Tests 162 passed \| 1 skipped (163)` |
 | IMP-02 | `pnpm -C autobyteus-web exec vitest run --config electron/vitest.config.ts --maxWorkers=2 electron/launch-profile electron/server` | same | same | launch profile, safety, secret-store switch, server env | AC-006…008 | Pass | `green-electron.log` | `Test Files 21 passed (21)`, `Tests 131 passed (131)` |
 | IMP-03 | `node --test scripts/electron-launch/__tests__/*.node-test.mjs scripts/electron-e2e/__tests__/*.node-test.mjs scripts/isolated-app/__tests__/*.node-test.mjs` (in autobyteus-web) | same | same | launch environment, launch preparation, isolated-app lifecycle | AC-005, AC-008 | Pass | `green-node.log` | `# pass 68`, `# fail 0` |
-| IMP-04 | **Red run**: source files reset to `fb5ee68322` (`git checkout fb5ee68322 -- <source>`, the new source files moved aside), new tests kept; the three suites above (server folders as listed) | `fb5ee68322` source + the new tests | same | as above | AC-009 | **Fail, as required** | `red-server-red.log`, `red-web-electron-red.log`, `red-web-node-red.log` | Server: 16 new tests fail (both AppConfig refusals, all 8 built-test-server cases, all 6 setup cases); `live-data-folder-guard.test.ts` fails at import. Electron: 5 fail (account-home profile refusal, `protectedProductionPaths`, both `resolveAccountHome`, `CLAUDE_CONFIG_DIR`); `e2eSecretStoreIsolation.spec.ts` fails at import. Node: `not ok 6` (account-home launch preparation), `not ok 7` (baseline-only launch environment). The source was restored and IMP-01…03 rerun green. |
-| IMP-05 | `pnpm -C autobyteus-server-ts typecheck` | same | env -i | server src and tests | — | Pass | `server-typecheck.log` | `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`, `PASS` |
-| IMP-06 | `pnpm -C autobyteus-web typecheck` | same | env -i | Nuxt, Electron main (JSON import), build scripts, cross-package tests | — | Pass | `web-typecheck.log` | `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`, `PASS` |
 | IMP-07 | `pnpm -C autobyteus-web build:electron:mac` | same | env -i, HOME this user's (build caches) | the packaged app; `dist/electron/server/isolatedBaselineEnv.json` emitted | REQ-004…006 | Pass | `desktop-build-tail.log` | exit 0; `electron-dist/AutoByteus_enterprise_macos-arm64-1.5.15-beta.7.dmg` |
 | IMP-08 | The isolated app from IMP-07: `node autobyteus-web/scripts/isolated-app/cli.mjs start --from-worktree` under `env -i PATH HOME=<scratch> TMPDIR` plus made-up `DATABASE_URL`, `AUTOBYTEUS_DATA_DIR`, `OPENAI_API_KEY`, `ENABLE_X`, `NODE_OPTIONS`; then `ps eww` on the Electron main | same | macOS, scratch HOME | `buildIsolatedLaunchEnvironment` in a real launch | AC-005 | Pass | (quoted) | Main env names: `AUTOBYTEUS_ELECTRON_DATA_ROOT AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE AUTOBYTEUS_ELECTRON_SERVER_PORT HOME PATH TMPDIR`; none of the made-up names. Its args have no `--use-mock-keychain`. |
 | IMP-09 | **AC-006 on this Mac (the in-app switch only).** SIGUSR1 on that test app's main → inspector 127.0.0.1:9229 → `safeStorage.encryptString('autobyteus-623 probe')`. The result is compared with the ciphertext Chromium's mock keychain gives (PBKDF2-SHA1("mock_password", "saltysalt", 1003, 16), AES-128-CBC, IV of spaces, `v10`). Then the unified log (securityd, secd, SecurityAgent, authd, com.apple.securityd) for the window, SecurityAgent, the scratch HOME and the login keychain's item names. | same | macOS, scratch HOME | `applyE2ESecretStoreIsolation` via `app.commandLine` before ready | AC-006, REQ-005 | Pass | `imp-09-security-log-app-lines.txt`, `main-eval.mjs`, `mock-cipher.mjs` | `mockKeychainSwitch: true`, `encryptionAvailable: true`, ciphertext `7631308fa9…4d` = the mock key's, byte for byte. No SecurityAgent and no dialog. The test app's processes logged only two code-signing checks of the unsigned build (`-67062`); no keychain item call, and no secd/securityd item call at encryption time. No `Library/Keychains` in the scratch HOME. The login keychain's app-related item names are unchanged. The app was stopped and its data root removed. |
-
 | IMP-10 | CR-001: the IR-002 tests with the IR-001 list (red), then with the fix (green): `node --test scripts/electron-launch/__tests__/*.node-test.mjs scripts/electron-e2e/__tests__/*.node-test.mjs scripts/isolated-app/__tests__/*.node-test.mjs`; `vitest run --config electron/vitest.config.ts electron/launch-profile electron/server` | `374783f33c` | macOS, env -i | baseline list | BEH-004, BEH-005, CR-001 | Pass (red then green) | `cr-001-red-node.log`, `cr-001-red-electron.log`, `cr-001-green-node.log`, `cr-001-green-electron.log` | Red: `not ok 1`, `Tests 1 failed \| 20 passed`. Green: `# pass 68`, `Tests 132 passed (132)` |
+| IMP-11 | `pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=2 tests/unit/config tests/unit/secret-management/live-e2e-harness.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/setup` | `1b7be45124` (the tree before the commit, same content) | macOS 26, Node 22.23, env -i | `AppConfig` contract, setting policy, built-test-server helper, setup strip | AC-001, AC-003, AC-004 | Pass | `ir-003-e2e-fix2.log` (the same files, rerun with the final setup hook) | `Tests  1 failed \| 118 passed \| 1 skipped` across that run; the 1 failure is the terminal test (IMP-15), the config/setup/helper files all pass |
+| IMP-12 | `pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=4 tests/unit tests/integration tests/app-data-migrations` (after `test:integration:prepare`), final setup hook | `1b7be45124` (the tree before the commit, same content) | env -i, HOME a resolved temp folder | the whole server unit, integration and migration suites | AC-010, QR-002 | Pass except FU-623-02 | `ir-003-unit-integ-final.log`, `ir-003-registry-order-on-base.log` | `Test Files  1 failed \| 1205 passed \| 25 skipped (1231)`, `Tests  1 failed \| 9742 passed`; the 1 is `app-data-migration-registry-order.test.ts`, which fails on `fb5ee68322` too (`Tests  1 failed \| 5 passed (6)`). `ls autobyteus-server-ts/db` → `No such file or directory` |
+| IMP-13 | `pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=3 tests/e2e tests/real-release tests/release` (needs `pnpm -C autobyteus-server-ts build`; ungated only) | `1b7be45124` before its last fixes (IMP-14) | env -i | every ungated server e2e, real-release and release file | AC-002, AC-003, AC-010, QR-002 | Pass after IMP-14 | `ir-003-e2e-full.log` | `Test Files  5 failed \| 133 passed \| 184 skipped (322)`; the 5 are fixed or explained in IMP-14/15/FU-623-03. `ls db` → `No such file or directory` |
+| IMP-14 | The failing and changed e2e files again after their fixes: `vitest run tests/e2e/agent-collaboration/message-sender-built-server… tests/e2e/app-data-migrations tests/e2e/agent-org-runs/org-container-package… tests/e2e/llm-management/qwen-configuration-lifecycle-graphql…`; then `general-agent-identity`, `github-private-repository-graphql`, `available-agent-runtimes-graphql` | `1b7be45124` (the tree before the commit, same content) | env -i | 16 startup tests now reading `db/test.db`; the migrated-database helper; the lazy provider hook | AC-010, REQ-011 | Pass (except FU-623-03) | `ir-003-e2e-rerun.log`, `ir-003-qwen.log`, `ir-003-e2e-fix2.log` | `Tests  1 failed \| 31 passed \| 24 skipped (56)` (the 1 is the ungated `message-sender-upgrade`, FU-623-03, and Qwen before its fix); Qwen `Tests  1 passed`; the three in-process files pass in `ir-003-e2e-fix2.log` |
+| IMP-15 | `vitest run tests/e2e/terminal/terminal-websocket-lifecycle.e2e.test.ts` with `HOME="$(cd "$(mktemp -d)" && pwd -P)"` | `1b7be45124` (the tree before the commit, same content) | env -i | terminal PTY home | — | Pass | `ir-003-terminal.log` | `Tests  4 passed (4)`; with an unresolved `/var/…` HOME it failed only on `/private/var` vs `/var` |
+| IMP-16 | AC-002: `vitest run tests/e2e/startup/data-folder-state-locations.e2e.test.ts` (built server, clean env, `DATABASE_URL`/`AUTOBYTEUS_MEMORY_DIR`/`AUTOBYTEUS_LOG_DIR` → `<tmp>/elsewhere`, a `.env` with the retired lines) | `1b7be45124` (same content), rebuilt `dist` | env -i | DS-1 in the built server | AC-002, AC-003 | Pass | `ir-003-ac002.log` | `Tests  1 passed (1)` |
+| IMP-17 | Desktop: `pnpm -C autobyteus-web exec vitest run --config electron/vitest.config.ts --maxWorkers=2 electron/server`; dev launcher: `node --test scripts/development/run-dev.test.mjs` | `1b7be45124` (the tree before the commit, same content) | env -i | `buildServerProcessEnv`, `AppDataService`, platform environment handoff, dev launcher | AC-003, REQ-010, REQ-012 | Pass | `ir-003-electron-server.log`, `ir-003-run-dev.log` | `Test Files  16 passed (16)`, `Tests  111 passed (111)`; `# pass 4`, `# fail 0` |
+| IMP-18 | **Red on `fb5ee68322`**: a worktree of the base (`pnpm install --frozen-lockfile`, `prepare:source`, `build`, `nuxi prepare`) with this round's new/changed tests copied in: `app-config.test.ts`, `live-e2e-harness.test.ts`, `data-folder-state-locations.e2e.test.ts`, `serverRuntimeEnv.spec.ts`, `platformServerEnvironment.spec.ts`, `AppDataService.spec.ts`, `run-dev.test.mjs` | `fb5ee68322` + the new tests | env -i | the old contract | AC-009 | **Fail, as required** | `ir-003-red-server-red.log`, `ir-003-red-web-red.log`, `ir-003-red-devrun-red.log` | AC-002 test fails on the base server; all 7 new `AppConfig` cases fail; the 4 harness cases fail; the desktop server-env spec fails throughout (the base composer needs the removed `appDataDir`); dev launcher `# fail 3` |
+| IMP-19 | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | `1b7be45124` (the tree before the commit, same content) | env -i | all server and web code and tests | — | Pass | `ir-003-server-typecheck.log`, `ir-003-web-typecheck.log` | `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)`; `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` |
+| IMP-20 | `pnpm -C autobyteus-server-ts build` | `1b7be45124` (the tree before the commit, same content) | env -i | the server build and its smoke checks | — | Pass | — | `Sanitized built-module/bootstrap smoke passed without DATABASE_URL.` |
 
 - **Not run, and why:**
-  - The server e2e, real-release and probe suites (QR-002): left to API/E2E. They are heavy; one suite at a time.
-  - Linux `password-store=basic` live: no Linux desktop here. A unit test covers the switch; API/E2E or the operator can check it on ryan-ai-linux.
-  - A built-server refusal e2e: not possible without a test-only production override (see BEH-002).
+  - The web probes (heavy; the design leaves their spawns alone) incl. `delegated-launch-defaults-probe.mjs` after its one-line change: left to API/E2E.
+  - Gated live and AGY/Codex suites (skipped in IMP-13): need live opt-ins.
+  - The PowerShell launcher on the Windows runner, Docker image start, the Android script: left to API/E2E/delivery.
+  - Linux isolated launch (`basic_text`): as IR-002, left to API/E2E.
 
 ## Frontend Rendered-Result Check
 
-`Not Applicable`: no rendered UI changes. The desktop app was launched only to prove the environment and secret-store isolation (IMP-08, IMP-09).
+`Not Applicable`: no rendered UI changes.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- Run the server e2e folder and `tests/real-release` from a shell that carries made-up live-data variables (`DATABASE_URL`, `AUTOBYTEUS_AGENT_PACKAGE_ROOTS`, …) plus the kept knobs. Expect the same results as a clean `env -i` run, and gated tests (`RUN_*`, `AUTOBYTEUS_E2E_MODEL`, `AUTOBYTEUS_LIVE_STRICT`) still selected.
-- `node dist/app.js --data-dir /tmp/x` with `DATABASE_URL` pointing at a synthesized folder can't exercise the refusal: the account home is the real one. Use the AppConfig unit tests instead. The Docker image's start (data in `/home/autobyteus/data`) should be unchanged.
-- An isolated launch on Linux (ryan-ai-linux): `safeStorage.getSelectedStorageBackend()` should be `basic_text`.
+- AC-002 by hand: `env -i … DATABASE_URL=file:<tmp>/elsewhere/x.db node dist/app.js --data-dir <tmp>/x` → `<tmp>/x/db/production.db`, nothing in `<tmp>/elsewhere` (IMP-16 automates it).
+- The desktop: first start on an existing data folder whose `.env` holds `DB_TYPE`/`DATABASE_URL` → lines gone, same `production.db`.
+- `pnpm dev` on an existing `.autobyteus/development/server-data` → same `development.db`; runtime `.env` without the location lines.
+- Docker image and the public launcher (bash, PowerShell on the Windows runner): start without `DB_TYPE`; `production.db` unchanged.
+- AC-010 check after the suites: `ls autobyteus-server-ts/db` absent.
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+- QR-002 suites with the live/gated opt-ins API/E2E uses, the web probes, the Windows-runner launcher job, the Docker start, the Linux isolated launch.
 
 ## Commits
 
-- `78c968b28a` fix (the implementation and its tests); the ticket-docs commit follows it (this file, IR-001, evidence).
+- IR-003: `1b7be45124` (implementation and tests); the ticket-docs commit follows it (this file, IR-003, follow-ups, evidence, and the Solution Designer's and reviewer's revised package). Earlier: `ec52666872`, `ac4debce3d`, `85c55fe2de`, `5a59c9a09d`.

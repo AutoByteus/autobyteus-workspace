@@ -43,3 +43,12 @@ Architecture review of SR-001. Findings return to the Solution Designer.
 
 - 2026-12-02: rule "Architecture Design Complete … architectural_risk=High" → sent to `/architecture_reviewer` (run architecture_reviewer_f9a6f86c04c845a6bbcf992f372b835a).
 - 2026-12-02: ARCH-REV-002 Pass (SR-001, SR-002; AR-001 resolved; the reviewer's own audit found no other caller input). The reviewer sent the package to `/implementation_engineer`; no duplicate forwarding.
+
+## SR-003 (2026-12-02): the founder widened the ticket
+
+- The server derives database, memory and log locations only from its data folder; `DATABASE_URL` is only an output for Prisma. This replaces the DS-1 guard (commit `b79ce6a949` is dropped). The desktop passes `--data-dir` only. Test infrastructure moves databases into data folders (REQ-002, 010, 011; DEC-008, 009).
+- Classification: **Large / High**. Route: architecture review of SR-003. The other implementation commits stay valid.
+- Open with the founder: whether "the live server stops passing its own settings to agent shells" (FU-623-01) also joins this ticket.
+- 2026-12-02: ARCH-REV-003 Fail (AR-002, AR-003) → SR-004 sent back to `/architecture_reviewer`.
+- 2026-12-02: ARCH-REV-004 Fail (two rows) → fixed, sent for round 5.
+- 2026-12-02: ARCH-REV-005 Pass → implementation (sent by the reviewer).
