@@ -217,6 +217,9 @@ try {
       socket.connected();
       socket.snapshot(historyFramesOf(agentRunId, entries.map((entry) => ({ role: entry.role, content: entry.content, ts: entry.ts }))));
     });
+    // A WebSocket route takes effect in a page loaded after it (the app's window was loaded at launch): reload the renderer.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => Boolean(document.querySelector('#__nuxt')?.__vue_app__?.config.globalProperties.$pinia), null, { timeout: 120000 });
     await openCopy(scope); await link('Open brief').waitFor(); await page.waitForTimeout(300);
     assert(evidence.memberStreams.some(stream => stream.agentRunId === selectedId && isCopy(stream.root?.runId)),
       'the selected member\'s conversation came from its own stream in the copy (C-6)');
