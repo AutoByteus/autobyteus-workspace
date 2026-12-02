@@ -12,16 +12,16 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Design Review Report: `design-review-report.md` (ARCH-REV-004 Pass)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
 - Implementation Handoff: `implementation-handoff.md` (IR-002; Checks Run IMP-01..IMP-25)
-- Implementation Revision Record: `implementation-revision-record.md`
+- Implementation Revision Record: `implementation-revision-record.md` (IR-003 for round 2)
 - Code Review Report: `code-review-report.md` (CRR-002, Pass; code commit `9214f64a94`, review documents `e994f45b01`)
-- Code Review Revision Record: `code-review-revision-record.md`
+- Code Review Revision Record: `code-review-revision-record.md` (CRR-003 failure origin of API-REV-001; CRR-004 Pass of IR-003)
 - Delivery Revision Record (delivery re-entry only): `N/A — not applicable`
 - Relevant Delivery Revision IDs: `N/A`
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` (until the first result), then `API-REV-001`
-- Current Investigation Round: `1`
-- Trigger: code review `CRR-002` Pass on the `Large` / `High` route; the handoff lists what is left to API/E2E
-- Prior Investigation Reviewed: `None` (first round)
+- Current API/E2E Revision ID: `API-REV-001` (round 1, Fail); round 2 will record `API-REV-002`
+- Current Investigation Round: `2`
+- Trigger: round 1: code review `CRR-002` Pass on the `Large` / `High` route. Round 2: code review `CRR-004` Pass of the targeted delta `IR-003` (code commit `469f029b11`, head `accb11f6c3`), which resolves `CR-005` (starter `pnpm install` on pnpm 11+) and `CR-006` (the starter's `.gitignore` lost by npm pack) that my round-1 `Fail` (API-10, API-20) led to
+- Prior Investigation Reviewed: round 1 of this document and `api-e2e-execution-coverage-report.md` (API-REV-001, Fail: API-10, API-20)
 - Latest Authoritative Investigation: this document
 
 ## Current Requirement And Design Basis
@@ -169,11 +169,35 @@ Narrowest first. Heavy runs one at a time. Case kinds: `Reused` (implementation 
 
 - Test progress log needed (more than one case, or a case that runs long): `Yes` (`api-e2e-test-progress.md`)
 
+## Round 2 Plan (API-REV-002)
+
+What changed since round 1 (`git diff --name-only 00891adc10 HEAD`, non-document paths): `autobyteus-application-devkit/src/template/template-materializer.ts`, `templates/basic/{gitignore,pnpm-workspace.yaml,README.md}`, `tests/application-devkit.test.mjs`, `scripts/application-sdk/verify-packed-packages.mjs`, `RELEASE.md`, the devkit README, `docs/custom-application-development.md`. No lockfile, manifest, workflow, engine, session or Studio file changed.
+
+Reuse decision (`reusing-test-results.md`): the round-1 cases below stand because the files changed since do not touch the code they exercise: API-11 and API-21 (locator and no-installation refusals), API-12 and API-13 (`validate` on the released engines, the v1.5.14 refusal), API-14, API-15, API-16 (dev/start lifecycle on the released engine), API-17 and API-17b (Studio mode), API-20c (the import of a packed package root), API-22 (the desktop job: no lockfile or manifest changed), API-R1..API-R4. They keep their IDs and evidence from round 1.
+
+Rerun, because their code changed: the cases below. Heavy runs one at a time (the verify job's clone, then the registry cases; no desktop build this round).
+
+| Case ID | Criteria | Boundary / Surface | Kind | Planned Command Or Steps | Why |
+| --- | --- | --- | --- | --- | --- |
+| API-01 | AC-001, AC-002, AC-009 (local part); CR-005, CR-006 | Fresh-start build proof of the `verify` job on the new head | Journey (existing tests inside) | as round 1 on `accb11f6c3` (the job's steps in order, `verify-packed --keep`); the script now also runs pnpm 11 and the latest through corepack | `verify-packed-packages.mjs` changed |
+| API-02 | AC-009 | Repository checks | Existing Test | release workflow unit test, `check_licensing.py`, `check_repository_artifact_hygiene.py`; Secret Gate (passed before the push: 20 commits) | cheap whole-tree checks |
+| API-10 | AC-001, AC-002 | The shipped starter from the packed tarballs, no installation discoverable | Journey | as round 1 (through the scoped registry: `create` with the packed devkit; npm install; pnpm install with the default corepack pnpm, and with 10.28.2, 11.29.0, 12.25.1; `pack`; `validate --target package`; installed manifests) with the starter as shipped, no extra file | the failing case of round 1 |
+| API-10b | AC-001 | Does `pnpm install` of the shipped starter pass on pnpm 10.28.2, 11.29.0, 12.25.1; does pnpm 10 read `allowBuilds` (the template's comment says so); how a newly published `@autobyteus` version behaves under pnpm 11+'s release-age rule | Temporary Probe | `scripts/api10b-pnpm-matrix.sh` with the variant "none"; the registry run once with old and once with fresh publication times | the remedy's claims in the template comment; the first-publish moment (AC-011) |
+| API-10c | AC-001, AC-010; CR-006 | The packed devkit's `create` writes `.gitignore` | Journey | `npx --package @autobyteus/application-devkit autobyteus-app create` and `pnpm dlx --package … create` through the registry: the starter has `.gitignore` with `node_modules/`, `dist/`, `.autobyteus/`, a `pnpm-workspace.yaml`, no stray `gitignore`; the tarball lists `package/templates/basic/gitignore` and `…/pnpm-workspace.yaml` | CR-006 was found by code review, not by me: I check the packed form too |
+| API-M1 | QR-003; the durable check for AC-001/AC-010 | The durable check can fail (my own mutation run on a scratch copy) | Temporary Probe | scratch clone: (M1) delete `templates/basic/pnpm-workspace.yaml`; (M2) put the template's `gitignore` back to `.gitignore`: `verify-packed-packages.mjs` must fail naming the pnpm 11 / latest lines, and the tarball, respectively; the unmutated copy passes | the implementation engineer's mutation checks (IMP-28) are a reused result; I run one myself because this script is the durable check I planned |
+| API-18 | AC-008 | In-repository samples | Journey | as round 1 with the devkit rebuilt from the new head | the devkit's `create` changed; cheap |
+| API-19 | AC-009 | The GitHub `verify` run of the new head (also the runner's first use of corepack pnpm@11/latest) | Journey | run `46960679223` (push of `accb11f6c3`): jobs, steps, artifact, credential scan | code review names it as not yet run on a real runner |
+| API-20 | AC-010; REQ-010 | The docs read literally, as merged | Journey | in an empty folder with the scoped registry: `pnpm dlx … create`, `pnpm install`, `pnpm build`, `pnpm validate` (installation via the variable), `pnpm dev --no-open`, `pnpm start`, the literal `pnpm dev` without Chrome, the CI recipe with the real arm64 AppImage download and `validate`; all on the default corepack pnpm (12.25.1) and the `pnpm dev --no-open` line also on 10.28.2; each doc sentence of the changed paragraphs checked against what happened | the failing case of round 1; the docs changed |
+
+Cases added while running round 2 (kept out of the table above because they were not planned): API-02b (the devkit's own 72-test suite, because `template-materializer.ts` changed and it now asserts the starter's `.gitignore` and `pnpm-workspace.yaml`), API-20d (`pnpm dev` with `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` and what Ctrl-C leaves of the controlled browser, run twice), API-20e (the literal `pnpm dev` with a headed Chromium window on a virtual display of my own: it closes the "headless only" limit that API-20d left, and the 90% user-surface uncertainty with it), API-M3 (the mutation that switches the static checks off, so the dynamic pnpm 11 leg is proven on its own).
+
+Not rerun, with the reason: the `GH_TOKEN` step of the CI recipe as GitHub Actions runs it (it is a workflow of the user's repository, not of this one; what `gh` does without a token was observed in round 1, exit 4); API-23 (no Codex credential in the test vault); macOS and Windows (DEC-006).
+
 ## Durable Coverage To Add
 
 | Case ID | Planned Test Path | Why Durable Coverage Is Needed |
 | --- | --- | --- |
-| API-10 / API-20 | `scripts/application-sdk/verify-packed-packages.mjs` (and its call in `.github/workflows/release-application-sdk.yml`): a `pnpm install` leg of the starter for each pnpm major the project supports (at least 10 and the current one) | **Added to the plan after the round-1 `Fail`:** the starter's `pnpm install` exits 1 on pnpm 11 and 12 (`ERR_PNPM_IGNORED_BUILDS`) and the existing check, which runs the repository's pnpm 10.28.2 (as does the runner: "pnpm 10.28.2 (12.25.1 is available)"), passed on both. A test would have caught it, so it is added in the rerun round once the implementation owner has chosen the remedy: the owner's change decides what the check asserts (an install exit code per pnpm major). Not added before the fix because the check would fail the ticket branch's `verify` run until then. |
+| API-10 / API-20 | `scripts/application-sdk/verify-packed-packages.mjs` (changed by IR-003: the starter installed and built with npm and with pnpm 10.28.2, 11 and the latest through corepack; the starter's `.gitignore` and `pnpm-workspace.yaml` and the tarball's `gitignore` entry checked) | **Round 2 decision:** the implementation owner added the check inside `verify-packed-packages.mjs` itself, which is what I had planned to add, so I add no second check. I judge it by its evidence (IMP-27, IMP-28) and by my own mutation run (API-M1). Round 1's text: the starter's `pnpm install` exited 1 on pnpm 11 and 12 while the existing check, run with the repository's pnpm 10.28.2 (as is the runner), passed. |
 | (none other) | — | The durable layers (devkit tests with a fake installation and a pseudo-terminal, release script and workflow tests, server integration test) already prove the code paths; what is missing is evidence on real installations, which needs a downloaded released AppImage and is not suitable for a repository test (350 MB, release-dependent, no FUSE). The CI recipe in the docs is the durable form for an application repository. A durable check is added only if a case fails and a test would have caught it. |
 
 ## Durable Coverage To Update

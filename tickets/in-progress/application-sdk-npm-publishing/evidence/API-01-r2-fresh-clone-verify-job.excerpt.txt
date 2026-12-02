@@ -1,0 +1,55 @@
+# API-01 round 2 (AC-001, AC-002, AC-009 local part; CR-005, CR-006): the SDK workflow's `verify` job from a fresh clone of the new head, including verify-packed's four package-manager lines (excerpt; full log API-01-r2-fresh-clone-verify-job.log)
+# Command / steps: scripts/api01-verify-job.sh <worktree> accb11f6c3… <clone> <runner-temp> (kept as API-01-fresh-clone-verify-job.script.sh, unchanged from round 1): git clone --no-local, pnpm install --frozen-lockfile alone, the job's steps in order, `pnpm application-sdk:verify-packed --keep`, npm publish --dry-run x4
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11)
+# Environment: Linux aarch64 root container; Node v22.23.5; pnpm 10.28.2 (repository pin) and pnpm 11.29.0 / 12.25.1 through corepack
+# Date: 2026-12-02
+2:=== STEP: checkout (git clone --no-local, full history and tags like fetch-depth: 0) (20:12:59)
+3:HEAD accb11f6c396d413d155f0841d03488063ccb610; v* tags: 496; untracked build output: 0
+6:=== STEP: Install dependencies: pnpm install --frozen-lockfile (20:14:55)
+40:=== STEP: Build the four packages (20:14:58)
+58:=== STEP: Test the four packages (20:15:03)
+135:# tests 11
+137:# pass 11
+138:# fail 0
+225:# tests 12
+227:# pass 12
+228:# fail 0
+242:      Tests  10 passed (10)
+692:# tests 72
+694:# pass 72
+695:# fail 0
+780:# tests 13
+782:# pass 13
+783:# fail 0
+789:=== STEP: Check the versions (branch run: no --tag) (20:15:40)
+794:Application SDK versions are consistent.
+796:=== STEP: Pack, inspect and install the packed packages from an empty folder (20:15:40)
+801:[verify-packed] packing the four packages at 0.1.0
+802:[verify-packed] npm: installing the devkit into an empty folder
+803:[verify-packed] npm: create a starter with the installed devkit
+804:[verify-packed] npm: installing the starter
+805:[verify-packed] npm: pack (no AutoByteus installation)
+806:[verify-packed] npm: validate --target package (no AutoByteus installation)
+807:[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+808:[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+809:[verify-packed] pnpm 10.28.2: installing the starter
+810:[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+811:[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+812:[verify-packed] pnpm 11.29.0: installing the devkit into an empty folder
+813:[verify-packed] pnpm 11.29.0: create a starter with the installed devkit
+814:[verify-packed] pnpm 11.29.0: installing the starter
+815:[verify-packed] pnpm 11.29.0: pack (no AutoByteus installation)
+816:[verify-packed] pnpm 11.29.0: validate --target package (no AutoByteus installation)
+817:[verify-packed] pnpm 12.25.1: installing the devkit into an empty folder
+818:[verify-packed] pnpm 12.25.1: create a starter with the installed devkit
+819:[verify-packed] pnpm 12.25.1: installing the starter
+820:[verify-packed] pnpm 12.25.1: pack (no AutoByteus installation)
+821:[verify-packed] pnpm 12.25.1: validate --target package (no AutoByteus installation)
+822:[verify-packed] the packed packages at 0.1.0 install, create a starter, pack and validate
+824:=== STEP: Dry-run npm publish for each tarball (20:15:54)
+856:+ @autobyteus/application-backend-sdk@0.1.0
+1039:+ @autobyteus/application-devkit@0.1.0
+1131:+ @autobyteus/application-frontend-sdk@0.1.0
+1211:+ @autobyteus/application-sdk-contracts@0.1.0
+1213:=== STEP: DONE (20:15:56) (20:15:56)
+1214:JOB EXIT 0
