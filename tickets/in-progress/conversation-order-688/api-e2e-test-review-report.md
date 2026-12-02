@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 3 (round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 4 (round 4: API-REV-009, Not Applicable, CRR-018; round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-016`
+- Current Code Review Revision ID: `CRR-018`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -102,18 +102,27 @@ Findings: none.
 
 Findings: none.
 
+## Round 4 — API/E2E round 8 on the second base refresh (API-REV-009 Pass, `649ed9c482`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-009 Pass. The round is finished, and nothing of API/E2E's is running.
+- Durable test change this round: none. The commits `b7119a0f35` and `47ea375c53` are reports and evidence only.
+- The three hand-resolved test files of the merge (`agy-delegated-background-task`, `message-sender-upgrade`, `large-runs-load-less-cases`) were reviewed as merge hunks in the source review's round 14 (CRR-017).
+- They now pass on their real triggers:
+  - LRL-001;
+  - UP-001 and UP-002 against a v1.5.15-beta.4 build;
+  - the AGY delegated gate in 701's version, with a live Claude delegator on the test vault and an AGY worker (the gate FU-004 named).
+- Result: `Not Applicable` (no durable test changed). No findings.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 3)
+- Result: `Pass` (cumulative). The round 4 entry is `Not Applicable`: no durable test changed.
 - Changed durable test paths reviewed:
-  - round 1: the 11 API/E2E test commits (`c335d858bb` … `3a0b399447`);
-  - round 2: `aa866e1753`;
-  - round 3: `e68aae8e43`, `41a5bc5cb4`, `c5507c73c7`.
+  - rounds 1-3 as listed;
+  - the merge's three resolved test files in source review round 14.
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Code: `20e6791725` (source review round 13 Pass, CRR-015). API/E2E round 7 Pass.
-  - Cherry-pick `cddae3bbdd` (the round 7 report and evidence/API-B7, docs only) from `codex/conversation-order-688-api-e2e`.
-  - DEC-019 holds the Part B merge until stable v1.5.15.
-  - FU-003, FU-004 and FU-005 are open outside the ticket, all urgent and sent.
-  - Accepted untested scope: DEC-020 (DEC-009's rendered check), the live probes outside DEC-017, native-video-node.
+  - Code: `649ed9c482` (+ documents). Source review round 14 Pass (CRR-017, 9.4). API/E2E round 8 Pass.
+  - Cherry-pick `b7119a0f35` (round 7 report) and `47ea375c53` (round 8 report, evidence/API-B8) from `codex/conversation-order-688-api-e2e`.
+  - DEC-019 holds the merge until stable v1.5.15.
+  - FU-003 and FU-005 are open outside the ticket. FU-004's gate passes in 701's version.

@@ -21,6 +21,7 @@
 | CRR-015 | [code-review-report.md](code-review-report.md) (§ Round 13) | Recheck of IR-012 (`20e6791725`) from `/implementation_engineer` | Fail | Pass (9.4/10) | F-API-10 resolved |
 | CRR-016 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 3) | Post-API/E2E test review after API-REV-008 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 | CRR-017 | [code-review-report.md](code-review-report.md) (§ Round 14) | Merge of origin/personal `f50a80e57e` (IR-013) from `/implementation_engineer` | Pass | Pass (9.4/10) | none |
+| CRR-018 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 4) | Post-API/E2E test review after API-REV-009 Pass from `/api_e2e_engineer` | Pass | Not Applicable (no durable test change) | none |
 
 ## Revision Entries
 
@@ -523,3 +524,23 @@ None open
 - New or remaining finding IDs: none
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: runner-only release steps are not tested (as recorded)
+
+### CRR-018 — Test review after API/E2E round 8 (API-REV-009)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 4)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 4
+- Review scope: API/E2E's round 8 commits (`b7119a0f35`, `47ea375c53`): reports and evidence only
+- Prior authoritative result: Pass (CRR-016 tests; CRR-017 source)
+- Current authoritative result: Not Applicable (no durable test changed). The cumulative test review stays Pass.
+- What changed in the review result and why:
+  - The merge's resolved test files were reviewed in CRR-017.
+  - They now pass on their real triggers, including the AGY delegated gate in 701's version.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: FU-003, FU-005 outside the ticket; DEC-019 holds the merge
