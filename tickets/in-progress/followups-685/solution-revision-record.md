@@ -158,3 +158,4 @@
 - **E3-2:** the desktop gives its embedded server its version. C1's `version` field is filled for an embedded server, a growth the frozen contract allows. "Show 'version not reported'" was rejected: the version is knowable, and the founder checks nodes' versions.
 - **FU-D2-1:** at the PM's correction, it stays an item of 685, "needs its own design and the founder's word", with R, F, G and the TESTING.md questions. It is not designed or built unless he says so.
 - **Final follow-up list:** the PM's 11:10 comment's list, as the PM asks.
+- **E3-2 as built (implementation, accepted):** the route reads the existing `AUTOBYTEUS_RELEASE_VERSION`, which the desktop already sets to `app.getVersion()` for its embedded server (`baseServerManager.buildServerEnv`, autobyteus-581; the server's `RELEASE_VERSION_SETTING`), instead of a second variable with the same value. One owner for the fact; the desktop code is unchanged except for a comment.
