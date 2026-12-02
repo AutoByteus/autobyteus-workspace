@@ -10,7 +10,22 @@ The current code and `implementation-handoff.md` are the authority. This record 
 
 | IR-002 | Solution Designer, `handoff-architecture-design-complete.md` "Revision SR-003" (decision on IR-001's Design Impact) | IR-001 AC-008/M2 | `Design Impact` resolved (evidence only) | SR-003; FU-003 | No code change (`1c4038b0e0`). AGY gate red under the revised M2 (IMP-12) → `/api_e2e_engineer` |
 
+| IR-003 | Code reviewer, `code-review-report.md` CRR-001 (failure-origin review of API-REV-001, API-02) | F-01 / CR-001, CR-002 | `Local Fix` | CRR-001; API-REV-001 | Code `833f8040bb`. The AGY full-time check is measured from the daemon's launch, and both headers give load 40 → `/api_e2e_engineer` |
+
 ## Revision Entries
+
+### IR-003 — the AGY full-time check from the daemon's launch (CRR-001)
+
+- Triggering role, report path, and round: code reviewer, `code-review-report.md` / `code-review-revision-record.md` CRR-001, from API-REV-001's API-02 (`evidence/API-02-agy-daemon-timing.log`). Implementation round 3.
+- Classification: `Local Fix` (test code, the AGY gate).
+- Current authoritative result: commit `833f8040bb`, and `implementation-handoff.md` (section "IR-003 Local Fix").
+- Approved behavior or requirement IDs affected: AC-003 (its "the daemon ran its full time" part); REQ-005/DEC-005 (the headers). Assertion strength unchanged.
+- Implementation delta:
+  - `agy-delegated-background-task.e2e.test.ts`: the check `≥ DAEMON_SECONDS*1000 − 15000` now runs on `launchToTaskEndMs`. The launch is the `run_command` step's `TOOL_EXECUTION_STARTED` on the copy's stream, matched by step index to the task. The receipt keeps `idleToTaskEndMs`.
+  - Both gate headers now say "load of 40 or less".
+  - The reviewer's suggested anchor, the task's `started_at`, was not used: for AGY it is stamped at turn end and equals the copy's idle (`agy-background-task-monitor.ts:67`; IMP-05). So `LiveTask` is unchanged.
+- Local validation and result: IMP-13, typecheck PASS (967 baseline). No live run; CRR-001 assigns the one AGY rerun to API/E2E. Reuse of IMP-06..IMP-12 is in the handoff's Checks Run.
+- Next recipient or routing: `get_handoff_rules` → `/api_e2e_engineer`.
 
 ### IR-002 — the revised M2 (SR-003)
 
