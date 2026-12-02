@@ -10,6 +10,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, targeted delta (IR-002, code `9214f64a94`, SR-006) | Fail | Pass | CR-001, CR-002, CR-003, CR-004 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001: API-10, API-20) | Pass | Fail (origin confirmed) | CR-005, CR-006 |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4, targeted delta (IR-003, code `469f029b11`) | Fail (origin confirmed) | Pass | CR-005, CR-006 (resolved) |
+| CRR-005 | `api-e2e-test-review-report.md` | Successful API/E2E Test-Code Review (API-REV-002) | Pass (CRR-004) | Not Applicable (no durable test changed; durable check confirmed) | none |
 
 ## Revision Entries
 
@@ -128,3 +129,27 @@ None.
   - still to run: the registry reruns of API-10/10b/20 and the GitHub `verify` run (it also exercises corepack on the runner);
   - the `latest` pnpm leg (intended);
   - DEC-006, FU-003, API-23, the publish job and AC-011.
+
+### CRR-005 — Test-code review after API-REV-002: Not Applicable, durable check confirmed
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: `N/A` (proportional test review)
+- Triggering role, report path, and finding or scenario IDs: API/E2E Engineer, `api-e2e-execution-coverage-report.md` (API-REV-002), API-M1, CR-005, CR-006, QR-003
+- Relevant solution revision IDs: `SR-006`
+- Relevant architecture-review revision IDs: `ARCH-REV-004`
+- Relevant implementation revision IDs: `IR-003`
+- Relevant API/E2E revision IDs: `API-REV-002`
+- Relevant delivery revision IDs: `N/A`
+- Prior authoritative result: Pass (CRR-004)
+- Current authoritative result: Not Applicable. API/E2E changed no durable test file; only `TESTING.md` changed outside `tickets/`.
+- What changed in the review result and why: I confirmed that implementation's `verify-packed-packages.mjs` is adequate durable coverage for CR-005/CR-006:
+  - it enters through the real trigger;
+  - API-M1 and IMP-28 make it fail when either fix is removed;
+  - it runs in the `verify` job, and API-19 shows corepack pnpm 11/12 on the GitHub runner, which closes CRR-004 C-24.
+  The QR-003 stop tests are unchanged since CRR-002 and pass 72/72 in API-02b.
+- Supported product scenario / material-premise basis changes: none
+- New or remaining finding IDs: none
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: AC-011 and the publish job (delivery); DEC-006; API-23 Not Tested (no OpenAI key in the vault); FU-003, FU-004, FU-005 (FU-005 accepted: the base has the same pattern).
