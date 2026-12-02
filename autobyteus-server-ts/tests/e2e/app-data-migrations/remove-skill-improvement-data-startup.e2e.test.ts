@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -140,7 +141,7 @@ describe("Removal of the Skill Improvement feature's data on startup (built Stud
     // earlier migration recorded, this one and every later one not; made before the feature's data is placed. (SID-1 starts
     // on a new folder: a new install's ledger is empty.)
     await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "test.db"),
+      databaseFile: serverDatabasePath(root, "test"),
       firstStart: async () => { const fresh = await studio(); const ids = await fresh.migrationIds(); await stop(fresh.child); return ids; },
       neverRan: migrationsFrom(MIGRATION_ID),
     });

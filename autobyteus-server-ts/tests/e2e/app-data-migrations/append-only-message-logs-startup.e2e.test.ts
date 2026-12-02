@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -146,7 +147,7 @@ const faithfulRoot = async () => {
   await fs.mkdir(path.join(root, "home")); await fs.mkdir(path.join(root, "workspace", "refs"), { recursive: true });
   await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
   await faithfulUpgradeLedger({
-    databaseFile: path.join(root, "db", "test.db"),
+    databaseFile: serverDatabasePath(root, "test"),
     firstStart: async () => {
       const fresh = await studio(root);
       const ids = ((await fresh.gql("{getAppDataMigrations{migrationId status}}")).getAppDataMigrations as Json[]).map((m) => String(m.migrationId));
@@ -484,7 +485,7 @@ describe("append-only message logs: the built server converts a faithful release
       await put(path.join(dir, `${baseName}.json`), envelope);
     }
     expect(Object.keys(await messageLogFiles(memory)).filter((file) => file.endsWith(".jsonl")), "only released JSON logs remain").toEqual([]);
-    const db = new DatabaseSync(path.join(root, "db", "test.db"));
+    const db = new DatabaseSync(serverDatabasePath(root, "test"));
     // Registered after this conversion, so an install before it never ran them either: the Org units conversion and its follow-ups.
     for (const id of [OURS, AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]) {
       db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);

@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -133,7 +134,7 @@ const studio = async () => {
  * earlier migration recorded, this one and every later one not. Made before the released data is placed.
  */
 const faithfulInstall = () => faithfulUpgradeLedger({
-  databaseFile: path.join(root, "db", "test.db"),
+  databaseFile: serverDatabasePath(root, "test"),
   firstStart: async () => {
     const fresh = await studio();
     const ids = (await fresh.records()).map((item) => item.migrationId as string);

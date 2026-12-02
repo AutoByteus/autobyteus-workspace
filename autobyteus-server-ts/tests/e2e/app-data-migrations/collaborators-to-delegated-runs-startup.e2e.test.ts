@@ -1,3 +1,4 @@
+import { serverDatabasePath } from "../../../src/config/server-database-location.js";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import fsSync from "node:fs";
@@ -204,7 +205,7 @@ describe("collaborators → delegated runs: the built server upgrades released a
     // A faithful upgrade (autobyteus-619): the install of the release before this migration has recorded every earlier one;
     // this migration and every later one never ran there.
     const ledger = await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "test.db"),
+      databaseFile: serverDatabasePath(root, "test"),
       firstStart: async () => {
         const fresh = await studio(root);
         const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);
