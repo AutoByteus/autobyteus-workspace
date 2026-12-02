@@ -97,26 +97,26 @@ Current delivery revision: `DR-001` (the integration, verification, docs sync an
 
 - Bootstrap context source: the Solution Designer's handoff (`handoff.md`): worktree `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing`, branch `codex/application-sdk-npm-publishing`, base and finalization target `origin/personal`
 - Ticket branch: `codex/application-sdk-npm-publishing`
-- Ticket branch commit result: `Completed` (delivery documents commit on top of the merge `c7b26a0069`; see the revision record for the commit ids)
-- Ticket branch push result: filled in after the push (see `delivery-revision-record.md`)
+- Ticket branch commit result: `Completed` (the base-refresh merge `c7b26a0069`, then the delivery documents commit `f1144e6903`)
+- Ticket branch push result: `Completed`: `33a8e1e647..f1144e6903` to `origin/codex/application-sdk-npm-publishing`, after the Secret Gate over `origin/personal..HEAD` (25 commits: `secret gate: PASS (no secrets found)`). GitHub started no run for this push: the push changed none of the workflow's filtered paths (`release-application-sdk.yml` runs on a branch push only when a package, `scripts/application-sdk/`, the workflow or the lockfile changed)
 - Finalization target remote: `origin`
 - Finalization target branch: `personal`
-- Target advanced after verification / acceptance: filled in after the final fetch
-- Delivery-owned edits protected before re-integration: `Not needed` unless the target advances
-- Re-integration before final merge result: filled in after the final fetch
-- Target branch update result: filled in
-- Merge into target result: filled in
-- Push target branch result: filled in
-- User's checkout of the target branch (path): filled in
-- Repository finalization status: filled in
-- Blocker (if applicable): filled in
+- Target advanced after verification / acceptance: `No`: `origin/personal` was `f63dbee98d` at the base refresh, at the Secret Gate before the push of the ticket branch, after creating the finalize branch and immediately before the push of the merge
+- Delivery-owned edits protected before re-integration: `Not needed`
+- Re-integration before final merge result: `Not needed`
+- Target branch update result: `Completed`: `finalize/application-sdk-npm-publishing` created from `origin/personal` (`f63dbee98d`)
+- Merge into target result: `Completed`: `git merge --no-ff codex/application-sdk-npm-publishing` → `1dac456a3c`; the Secret Gate on the merged state (`scripts/check_secrets.sh`, 26 commits) passed
+- Push target branch result: `Completed`: `f63dbee98d..1dac456a3c HEAD -> personal`; then this record on top (the commit id is in `delivery-revision-record.md`)
+- User's checkout of the target branch (path): `/home/autobyteus/workspace/autobyteus-workspace`, on `personal`, no commit the remote lacks: `Updated to 1dac456a3c` by `git merge --ff-only origin/personal` (exit 0); it is brought to the record commit the same way. Its own uncommitted state is untouched (two symlink stat entries and the untracked `.claude/`, `task-plans/`, `web-ui-sites/` and `autobyteus-application-sdk-contracts/dist/`). The stale `.git/index.lock` that blocked this update on 2026-11-21 to 2026-12-01 was not there this time
+- Repository finalization status: `Completed`
+- Blocker (if applicable): None
 
 ## Release / Publication / Deployment
 
 - Applicable: `Yes` (the SDK publication is the ticket's purpose); `No` for the AutoByteus app release (no decision)
 - Method: `Project Release Guide` ("Application SDK packages (npm)"): `pnpm application-sdk:version`, merge, tag `application-sdk-v0.1.0`, the `release-application-sdk.yml` workflow (`verify`, then `publish` from the protected environment), then `pnpm application-sdk:verify-packed --registry`
 - Method reference / command: `RELEASE.md`, "Application SDK packages (npm)", Steps 1 to 5
-- Pipelines triggered and their results: none (no tag). The branch runs of `release-application-sdk.yml` (`46950721229` on `e994f45b01`, `46960679223` on `accb11f6c3`) both ended `success` with `publish` skipped; a run on the delivery head is recorded in the revision record if GitHub starts one for the push.
+- Pipelines triggered and their results: none for a release (no tag). The dry runs of `release-application-sdk.yml`, all `success` with `publish` skipped: on the ticket branch `46950721229` (`e994f45b01`) and `46960679223` (`accb11f6c3`); on `personal` at the merge commit `1dac456a3c` the push run `46972334800` and, as the guide asks after the merge, the dispatched run `46972347786` (`gh workflow run release-application-sdk.yml --ref personal`): `Verify the four packages` success, `Publish to npm` skipped, the four packages built, tested and packed at `0.1.0`, installed with npm and pnpm 10.28.2, 11.29.0 and 12.25.1, created, packed and validated (`DEL-14`); 0 lines naming `NPM_TOKEN`, `NODE_AUTH_TOKEN` or `_authToken` in the 2092-line log.
 - What blocks the publication, measured today (2026-12-02, about 21:05 UTC), three prerequisites outside this ticket's code:
   1. **No AutoByteus release carries the SDK sources.** `node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.1.0` and `pnpm application-sdk:version 0.1.0` print `No AutoByteus release (a v* tag) carries the application SDK sources yet: they last changed in 8bc8a19c1f. Release AutoByteus first, then run this again.` `8bc8a19c1f` (autobyteus-39, 2026-12-01) is on `personal` and in no `v*` tag; the newest tag, `v1.5.15-beta.7`, predates it. The guide: "The minimum must be an existing `v*` release, so SDK changes ship after an AutoByteus release that carries them (the next beta suffices)". Cutting that beta is the user's release decision (`RELEASE.md` "Release Decision"), with its own pre-tag checks (desktop signing readiness, licensing, hygiene, Secret Gate over the release, the release smoke on five runtimes, the extensions catalog check).
   2. **The GitHub environment `npm-publish` does not exist.** `gh api repos/AutoByteus/autobyteus-workspace/environments` lists only `desktop-release-signing`; `…/environments/npm-publish` and its secrets and tag policies return 404. Owner setup: create the environment with the deployment tag rule `application-sdk-v*` and store `NPM_TOKEN` in it. Delivery never sees the token, never prints it and never commits it; only the secret names are listed by the API.
@@ -167,7 +167,7 @@ None: this repository deploys no hosted service, and nothing was published.
 ## Verification Checks
 
 - Rerun plan results: `DEL-01` to `DEL-13` in `evidence/`
-- GitHub `verify` run of the ticket branch on the delivery head: filled in after the push
+- GitHub `verify` runs on `personal` at the merge commit `1dac456a3c`: `46972334800` (push) and `46972347786` (dispatch), both `success` (`DEL-14`)
 
 ## Rollback Criteria
 
@@ -176,7 +176,7 @@ None: this repository deploys no hosted service, and nothing was published.
 ## Final Status
 
 - Verification complete (from the evidence, or the user's check where needed): `Yes`
-- Repository finalization complete: filled in
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `No` (the SDK publication is applicable and blocked on the prerequisites above)
 - Applicable safe cleanup complete or not required: `Not required` this round (deliberately kept for `DR-002`)
 - Unresolved blocker: the release decision for an AutoByteus beta and the owner's setup (npm organization, environment `npm-publish`, `NPM_TOKEN`) with Ryan's go

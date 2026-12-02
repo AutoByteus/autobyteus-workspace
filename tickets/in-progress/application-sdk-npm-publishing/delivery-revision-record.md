@@ -6,7 +6,7 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
-| DR-001 | Code reviewer's handoff after test-code review `CRR-005` (API/E2E `API-REV-002` Pass) | N/A | Verified; base integrated; docs synced; repository finalized (commit ids below); publication `Blocked` on prerequisites outside the ticket's code | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `delivery-revision-record.md`, `evidence/DEL-01…DEL-13` |
+| DR-001 | Code reviewer's handoff after test-code review `CRR-005` (API/E2E `API-REV-002` Pass) | N/A | Verified; base integrated; docs synced; repository finalized (merge `1dac456a3c`); publication `Blocked` on prerequisites outside the ticket's code | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `delivery-revision-record.md`, `evidence/DEL-01…DEL-14` |
 
 ## Revision Entries
 
@@ -19,7 +19,7 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 - Docs sync report: `docs-sync-report.md` (`Updated`: `TESTING.md` rule renumber, `README.md`, `autobyteus-server-ts/docs/modules/applications.md`)
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`
-- Integration and post-integration verification: `origin/personal` `5dd41fbd33` → `f63dbee98d` (58 commits) merged as `c7b26a0069`, no conflict; rerun plan of four groups, all pass (`evidence/DEL-01` to `DEL-13`).
+- Integration and post-integration verification: `origin/personal` `5dd41fbd33` → `f63dbee98d` (58 commits) merged as `c7b26a0069`, no conflict; rerun plan of four groups, all pass (`evidence/DEL-01` to `DEL-14`).
 - Verification (evidence judgement or user check) and finalization state: evidence judged `Sufficient`, no user check needed; finalization commits are listed under "Finalization record" below.
 - Terminal return to the Solution Designer: `Blocked` (sent as this round's one result; not a terminal completion)
 - Terminal return message/reference: the `Blocked` message to the Solution Designer for `DR-001`
@@ -29,4 +29,8 @@ The latest docs sync report, handoff summary, and release/publication/deployment
 
 #### Finalization record
 
-Filled in after the push (see `release-deployment-report.md`, "Repository Finalization").
+- Ticket branch `codex/application-sdk-npm-publishing`: base-refresh merge `c7b26a0069` (`origin/personal` `f63dbee98d` merged, no conflict), delivery documents `f1144e6903`; pushed after the Secret Gate (25 commits, PASS).
+- `origin/personal`: `--no-ff` merge `1dac456a3c` (Secret Gate on the merged state, 26 commits, PASS), pushed `f63dbee98d..1dac456a3c`; the target had not moved since the base refresh. The record commit on top of it carries this entry and the report's finalization fields.
+- GitHub `verify` on `personal` at `1dac456a3c`: runs `46972334800` and `46972347786`, `success`, `publish` skipped (`evidence/DEL-14-…`).
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` (on `personal`): fast-forwarded to `1dac456a3c`, then to the record commit.
+- Kept for `DR-002`: the ticket folder in `tickets/in-progress/`, the worktree and the ticket branch (the local `finalize/` branch is deleted after the ticket branch is fast-forwarded to the delivered state).
