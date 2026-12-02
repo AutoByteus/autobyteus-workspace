@@ -810,7 +810,7 @@ const liveJourneys = async () => {
       if (failed) { ws.connectToServer(); return; }
       failed += 1;
       ws.send(JSON.stringify({ type: 'ERROR', payload: { code: 'AGENT_NOT_FOUND', message: `Agent run '${target.agentRunId}' not found`,
-        error_scope: null, error_effect: null, turn_id: null } }));
+        error_scope: null, error_effect: null, turn_id: null, occurred_at: new Date().toISOString() } }));
       ws.close({ code: 4004 });
     });
     const errorsBefore = errors.length, warningsBefore = warnings.length, start = requests.length;

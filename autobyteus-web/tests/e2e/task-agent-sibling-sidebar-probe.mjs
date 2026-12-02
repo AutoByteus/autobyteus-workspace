@@ -152,6 +152,8 @@ const graphQlData = (operationName, query, variables = {}) => {
   if (operationName === 'GetRunFileChanges' || query.includes('getRunFileChanges')) return { getRunFileChanges: [] };
   // Baseline fix (autobyteus-290 API/E2E): a Team member's file changes are read since autobyteus-278 (`580e1cac5b`).
   if (operationName === 'GetTeamMemberFileChanges' || query.includes('getTeamMemberFileChanges')) return { getTeamMemberFileChanges: [] };
+  // Baseline fix (autobyteus-674, before 688): the window reads the person's profile; no picture here.
+  if (operationName === 'GetPersonProfile' || query.includes('personProfile')) return { personProfile: { avatarUrl: null } };
   // A delegated run opens as its own run (autobyteus-461 rule 2): its resume config, then its own stream.
   if (operationName === 'GetAgentRunResumeConfig' || query.includes('getAgentRunResumeConfig')) {
     return { getAgentRunResumeConfig: { runId: variables.runId, displayName: null, isActive: false,
@@ -253,6 +255,8 @@ try {
   await routeTaskWorkerBoundaries(page);
   // The definitions change feed the Workspaces shell opens; the fixture has no backend (baseline fix).
   await page.routeWebSocket(/\/ws\/agent-package-definitions(\?|$)/, (ws) => ws.send(JSON.stringify({ type: 'connected' })));
+  // Baseline fix (before 688): the window follows run statuses on /ws/run-status since autobyteus-461 SR-082; none here.
+  await page.routeWebSocket(/\/ws\/run-status(\?|$)/, () => undefined);
   // Baseline fix (autobyteus-290 API/E2E): the window opens the update-notifications stream since autobyteus-210.
   await page.routeWebSocket(/\/ws\/update-notifications(\?|$)/, () => undefined);
   await page.goto(`${baseUrl}${routePath}`, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
@@ -401,7 +405,8 @@ try {
     await taskA.waitFor({ state: 'visible' });
     await taskB.waitFor({ state: 'visible' });
     assert((await state(page)).mode === 'retained', 'Retained mode not loaded');
-    assert(await taskA.getAttribute('aria-level') === '1', 'Retained sibling depth changed');
+    // The 461 run tree (as in SIBLING-001): a retained task is still its delegator's child.
+    assert(await taskA.getAttribute('aria-level') === '2', 'Retained sibling depth changed');
     assert(/\boffline\b/i.test(await taskA.getAttribute('aria-label')), 'Retained delegated row is not offline', { label: await taskA.getAttribute('aria-label') });
     await taskA.click();
     await selectedConversation('sibling-task-a');
@@ -421,7 +426,8 @@ try {
     return { retained, empty: await state(page) };
   });
   const browserErrors = evidence.browserEvents.filter(event => event.type === 'pageerror'
-    || (event.type === 'console:error' && !event.text.includes("Agent run 'sibling-worker' not found")));
+    // The injected refusal of the Worker's first open (and the selection's own line for it) are expected.
+    || (event.type === 'console:error' && !/AgentRun 'sibling-worker' could not be opened|Agent run 'sibling-worker' not found/.test(event.text)));
   assert(browserErrors.length === 0, 'Unexpected browser error', browserErrors);
 } catch (error) {
   result = 'Fail';

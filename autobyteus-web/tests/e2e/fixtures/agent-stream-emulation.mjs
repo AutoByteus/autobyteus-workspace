@@ -68,8 +68,9 @@ export const routeAgentStreams = async (page, serve) => {
       snapshot: (frames) => { record.events.push('AGENT_STREAM_SNAPSHOT'); send(storedSnapshot(frames)); },
       refuse: () => {
         record.events.push('AGENT_NOT_FOUND');
+        // As the node's createErrorMessage: a stream's own error carries the node's time (autobyteus-628 D-3).
         send({ type: 'ERROR', payload: { code: 'AGENT_NOT_FOUND', message: `Agent run '${agentRunId}' not found`,
-          error_scope: null, error_effect: null, turn_id: null } });
+          error_scope: null, error_effect: null, turn_id: null, occurred_at: new Date().toISOString() } });
         closed = true;
         ws.close({ code: 4004 });
       },
