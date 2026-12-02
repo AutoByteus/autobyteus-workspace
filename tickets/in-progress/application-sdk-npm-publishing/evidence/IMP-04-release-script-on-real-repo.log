@@ -1,0 +1,29 @@
+# Check: IMP-04
+# Command: pnpm application-sdk:verify; echo "verify exit=$?"; pnpm application-sdk:verify --tag application-sdk-v0.1.0; echo "verify --tag exit=$?"; git stash list | wc -l; pnpm application-sdk:version 0.1.0; echo "version exit=$?"; git status --short -- autobyteus-application-devkit autobyteus-application-sdk-contracts autobyteus-application-frontend-sdk autobyteus-application-backend-sdk | grep -v dist/ ; echo 'status after version (no tracked change expected) done'
+# Commit: 70ff73b05e (code commit 70ff73b05e176dde9f626a83ee386b514194fd97)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T16:16:51Z
+# ----
+
+> autobyteus-workspace@ application-sdk:verify /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.
+verify exit=0
+
+> autobyteus-workspace@ application-sdk:verify /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/application-sdk/application-sdk-release.mjs verify --tag application-sdk-v0.1.0
+
+application-sdk:verify: No AutoByteus release (a v* tag) carries the application SDK sources yet: they last changed in 8bc8a19c1f. Release AutoByteus first, then run this again.
+ ELIFECYCLE  Command failed with exit code 1.
+verify --tag exit=1
+0
+
+> autobyteus-workspace@ application-sdk:version /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing
+> node scripts/application-sdk/application-sdk-release.mjs version 0.1.0
+
+application-sdk-release: No AutoByteus release (a v* tag) carries the application SDK sources yet: they last changed in 8bc8a19c1f. Release AutoByteus first, then run this again.
+ ELIFECYCLE  Command failed with exit code 1.
+version exit=1
+status after version (no tracked change expected) done
+# exit=0

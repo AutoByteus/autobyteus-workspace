@@ -1,0 +1,18 @@
+# Check: IMP-08
+# Command: bash /tmp/ab45/probe-run.sh
+# Commit: 70ff73b05e (code commit 70ff73b05e176dde9f626a83ee386b514194fd97)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T16:19:42Z
+# ----
+installation: {"kind":"serverFolder","location":"/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts"}
+Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+validate: ok in 5101 ms
+Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+host ready at http://127.0.0.1:18805 in 9848 ms
+GET / -> 200
+IPC stop: engine process gone in 28 ms
+connection refused after stop: true
+second stop() returned (idempotent)
+probe exit=0
+engine runner processes left: 0
+# exit=0
