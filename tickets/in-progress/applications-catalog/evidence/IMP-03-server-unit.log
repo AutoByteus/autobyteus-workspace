@@ -1,0 +1,23 @@
+Check: IMP-03 whole server unit suite
+Command: pnpm -C autobyteus-server-ts test:unit
+Commit: 6ac440c1a4 (branch autobyteus-46-applications-catalog)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: excerpt of the failing tests and totals; the full output is IMP-03-server-unit.full.log.gz
+------------------------------------------------------------------------
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+ FAIL  tests/architecture/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+ FAIL  tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts > runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  6 failed | 1146 passed | 5 skipped (1157)
+      Tests  10 failed | 9582 passed | 15 skipped (9607)
+   Start at  17:17:18
+   Duration  1910.70s (transform 44.45s, setup 49.52s, import 1172.92s, tests 373.26s, environment 5.55s)
+exit 1

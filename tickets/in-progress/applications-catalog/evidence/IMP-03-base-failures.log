@@ -1,0 +1,96 @@
+Check: IMP-03 failing files, on the BASE commit
+Command: (in /tmp/base-wt, a worktree of the base with this worktree's node_modules linked) autobyteus-server-ts: pnpm exec vitest run tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/api/rest/user-file-routes.test.ts tests/unit/config/app-config.test.ts tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts tests/architecture/application-framework-boundaries.test.ts --no-watch --testTimeout=60000
+Commit: 5dd41fbd33 (the commit before the ticket's first commit)
+Environment: Linux arm64 container (uid 0), Node v22.23.5, pnpm via corepack; run under `env -i PATH=… HOME=<tmp> TMPDIR=<tmp>`
+Date: 2026-12-02
+Note: the first run of two files failed to load for lack of a linked autobyteus-ts node_modules (the harness, not the code); the second run below is the same two files with it linked.
+------------------------------------------------------------------------
+== run 1 (excerpt)
+ ✓ tests/architecture/application-framework-boundaries.test.ts (20 tests) 5581ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1649ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2501ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  1008ms
+ ✓ tests/app-data-migrations/upgrade-paths/definition-nonmutation-startup.test.ts (4 tests) 1521ms
+   ✓ runs the complete production registry on a fresh pre-ticket data root, preserving authored configs while migrating runtime history  1337ms
+     ✓ reports definition changes per folder and ignores skills and other files 13ms
+     ✓ moves a root to FOLDER_MISSING when it is renamed away and resumes watching when it returns 20ms
+     ✓ re-arms a root whose folder was replaced in place (GitHub update rename swap) 5ms
+     ✓ starts a registered root that is missing as FOLDER_MISSING and arms it when it appears 8ms
+     ✓ reports UNAVAILABLE when watching cannot be set up, and re-arms on the next sync 3ms
+     ✓ reports UNAVAILABLE when a running watcher fails 8ms
+     ✓ stops watching a removed root and releases it 5ms
+     ✓ asks once, after the delay, when a watch is armed (default 300 ms) 5ms
+     ✓ asks once per quiet period after added or removed folders, however many there are 10ms
+     ✓ keeps file events on their own folder report and asks for nothing 4ms
+     ✓ asks for nothing after close() 3ms
+     ✓ stops for a process exit without closing its OS watches, handles no event after it, and a later close() does nothing 4ms
+     ✓ closes its OS watches on close() without a process-exit stop 3ms
+     ✓ asks for nothing once the package folder is missing 3ms
+     ✓ asks for nothing once the watch is UNAVAILABLE 2ms
+     ✓ does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts 6ms
+     ✓ drops the request of a watch that was re-armed and asks again for the new watch 8ms
+     ✓ throws if AUTOBYTEUS_SERVER_HOST is missing 9ms
+     ✓ initializes base URL and sqlite db path when sqlite DB config is selected 5ms
+     ✓ preserves an explicit DATABASE_URL when sqlite DB config is selected 5ms
+     ✓ delivers and projects a persisted SQLite DATABASE_URL 3ms
+     ✓ rejects a persisted non-SQLite DATABASE_URL 2ms
+     ✓ resolves AUTOBYTEUS_LOG_DIR relative to app data dir 2ms
+     ✓ throws if getBaseUrl is called before initialize 1ms
+     ✓ sets custom app data dir when valid 2ms
+     ✓ accepts an initial app data dir in the constructor 3ms
+     ✓ clears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir 5ms
+     ✓ throws when setting custom app data dir after initialize 3ms
+     ✓ throws when setting custom app data dir for non-existent path 1ms
+     ✓ returns additional skills dirs that exist 4ms
+     ✓ returns additional agent package roots that are absolute and exist 2ms
+     ✓ returns every registered agent package root, including missing ones, absolute and deduplicated 2ms
+     ✓ returns additional application package roots that are absolute, existing, and deduplicated 2ms
+     ✓ exposes md-centric agent/team path helpers 3ms
+     ✓ sets and gets config values and updates the env file 3ms
+     ✓ discards the exact retired stream-parser key while preserving unrelated settings 4ms
+     ✓ discards the removed Skill Improvement settings and leaves every other line byte-identical (F-7) 5ms
+     ✓ rejects the exact retired key through normal and durable writes 1ms
+     ✓ durably replaces the env file before publishing runtime state 5ms
+     ✓ preserves the exact env file mode under a restrictive process umask 3ms
+     ✓ keeps file and runtime state unchanged when durable replacement fails before commit 5ms
+     ✓ requires initialization and retains the sensitive-setting guard for durable writes 2ms
+     ✓ creates temp workspace directory under the app data dir by default 1ms
+     ✓ resolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir 1ms
+     ✓ loadEnvironment returns false when .env is missing 1ms
+     ✓ migrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode 11ms
+     ✓ migrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode 9ms
+     ✓ migrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode 5ms
+     ✓ does not rewrite non-retired selection undefined 2ms
+     ✓ does not rewrite non-retired selection  2ms
+     ✓ does not rewrite non-retired selection gemini-3.8-flash-lite-tts 2ms
+     ✓ does not rewrite non-retired selection gpt-4o-mini-tts 2ms
+     ✓ does not rewrite non-retired selection unknown-model 3ms
+     ✓ migrates the file but preserves an inherited current override 3ms
+     ✓ rejects an inherited retired override without rewriting the file 2ms
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts [ tests/unit/agent-package-definitions/unreadable-package-root.test.ts ]
+ FAIL  tests/unit/api/rest/user-file-routes.test.ts [ tests/unit/api/rest/user-file-routes.test.ts ]
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new ready
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed
+AssertionError: expected [ FakeWatch{ …(6) } ] to have a length of 2 but got 1
+ FAIL  tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > checks that the package folder is still there first: a folder renamed away is reported missing, with no coverage repair
+AssertionError: expected 'WATCHING' to be 'FOLDER_MISSING' // Object.is equality
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+ Test Files  4 failed | 2 passed (6)
+      Tests  5 failed | 79 passed | 1 skipped (85)
+   Start at  17:50:05
+   Duration  13.41s (transform 2.61s, setup 305ms, import 2.62s, tests 7.38s, environment 0ms)
+
+== run 2: pnpm exec vitest run tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/api/rest/user-file-routes.test.ts --no-watch --testTimeout=60000 (excerpt)
+ ✓ tests/unit/api/rest/user-file-routes.test.ts (24 tests) 319ms
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AssertionError: expected null to match object { …(3) }
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 24 passed (26)
+   Start at  17:50:27
+   Duration  10.23s (transform 4.17s, setup 132ms, import 8.47s, tests 358ms, environment 0ms)
