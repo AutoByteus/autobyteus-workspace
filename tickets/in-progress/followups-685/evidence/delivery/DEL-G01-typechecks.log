@@ -1,0 +1,20 @@
+# DEL-G01: install and both typechecks on the Round E2 delivery tree (no new base content: origin/personal 9c8ed2856e is already contained; no wait loops, uptime looked at first)
+
+### install: pnpm install --frozen-lockfile --offline
+load at start: 7:15  up 13:40, 10 users, load averages: 35.43 39.18 35.78
+Done in 9.5s using pnpm v10.28.2
+exit 0
+
+### server-typecheck: pnpm -C autobyteus-server-ts typecheck
+load at start: 7:16  up 13:40, 10 users, load averages: 49.84 42.93 37.38
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+exit 0
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 7:17  up 13:41, 10 users, load averages: 51.34 44.62 38.39
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+The typechecks also generate the Prisma client and web/.nuxt/tsconfig.json that a fresh worktree lacks.

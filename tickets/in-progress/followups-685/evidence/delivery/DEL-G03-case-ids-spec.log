@@ -1,0 +1,9 @@
+# DEL-G03: the mobile-shell probe's case-ID guard spec (E2-3 changed the probe), --maxWorkers=2
+
+First attempt (before web typecheck generated web/.nuxt/tsconfig.json in the fresh worktree): the spec did not load (`Cannot find module './.nuxt/tsconfig.json'`, `Tests no tests`). Rerun after the typechecks:
+
+### web-case-ids: env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/mobile-shell-case-ids.spec.ts --maxWorkers=2
+load at start: 7:20  up 13:44, 10 users, load averages: 35.63 39.88 37.49
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit 0

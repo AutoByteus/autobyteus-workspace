@@ -169,3 +169,32 @@ Not run, with the reason:
 - the whole `remote-delegation-two-server` file, the whole server unit suite, the live Claude suites and the desktop stop probe: API/E2E ran them on this code, and no new base content came in;
 - the fresh-start build: no build input among Round E's 15 non-ticket files;
 - Round E2.
+
+---
+
+# Delivery evidence — Round E2, round DR-007
+
+Checks the Delivery Engineer ran for Round E2 on the delivery branch: the ticket branch up to `770cc00f6f` (E2-1 to E2-6, with the implementer's merge of `origin/personal` `9c8ed2856e`, `fb2e509887`) and API/E2E's report commit applied as `e42d12375b` (the ticket branch's `4ed2fe446a`), in a **separate delivery worktree** (`followups-685-delivery-e2`). Round E3's design (`3a185a81a3`), code (`8754accb99`) and note (`31dc73d22f`) are **not** part of this delivery. No new base content came in (`origin/personal` was `9c8ed2856e`, already contained). macOS arm64, Node v22, pnpm 10.28.2. API/E2E's Round E2 evidence is in `../api-e2e/` (`API-G01` to `API-G07`), the implementation's in `../implementation/` (`IMP-E2-01`, `IMP-E2-1-01` to `IMP-E2-6-01`).
+
+Under the PM's machine-load rule as corrected (one heavy run at a time, `--maxWorkers=2`, `uptime` looked at first, no wait loops) every run started at a 1-minute load of 34 to 52; each log records its start load.
+
+| File | Check | Command | What it shows |
+| --- | --- | --- | --- |
+| `DEL-G01-typechecks.log` | install and both typechecks (they also generate the Prisma client and `web/.nuxt/tsconfig.json` that a fresh worktree lacks) | `pnpm install --frozen-lockfile --offline`; both `typecheck` | at baseline (`969 in 298`, `85 in 35`, production 0) |
+| `DEL-G02-server-targeted.log` | the sandbox expiry, the liveness helper, the isolation spec, the registry-order test (BASE-E1's test) and the architecture tests | `vitest run tests/unit/sandboxes/sandbox-manager.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/test-setup/test-environment-isolation.test.ts tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts tests/architecture --maxWorkers=2` | `Test Files 18 passed (18)`, `Tests 96 passed (96)`; the first attempt, before the Prisma client existed in the fresh worktree, failed to load two files (no test failing), and is recorded |
+| `DEL-G03-case-ids-spec.log` | the mobile-shell probe's case-ID guard spec (E2-3 changed the probe) | `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/mobile-shell-case-ids.spec.ts --maxWorkers=2` | `Tests 4 passed (4)`; the first attempt, before `nuxt prepare`, did not load the spec, and is recorded |
+
+What delivery opened itself (not only the report's summary):
+
+- **The tests** (`../api-e2e/API-G01-sandbox/`, `API-G02-liveness/`, `API-G05-registry-order/`, `API-G06-strict/`): the sandbox file `10 passed` ×5; the liveness spec `5 passed` under `PATH=<node dir>:/usr/bin:/bin`; the registry-order file `6 passed`, `1 passed | 5 skipped` with `20271231_api685_future_release` appended to a temporary copy of the order file, `1 failed | 5 passed` for the old file; strict mode with a key-less vault `21 failed | 1 passed` ("LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault …)"), not strict `1 passed | 21 skipped`, strict without the allowlist line `1 passed | 21 skipped`, the isolation spec `2 passed`. The one passing test in the suites is the fake-client test.
+- **The test diffs** (`git diff origin/personal 770cc00f6f`): the sandbox case waits with `vi.waitFor(… toEqual([]), { timeout: EXPIRY_REMOVAL_LIMIT_MS, interval: 5 })` and keeps its folder assertion; the registry-order rule cases keep the same five assertions on a released list defined in the test; `AUTOBYTEUS_LIVE_STRICT` joins `TEST_ENVIRONMENT_ALLOWLIST` and the `requireLiveClaudeKey` comment is corrected.
+- **The doc** (`private_network.md`, `../api-e2e/API-G04-docs-citations/cited-lines.txt`): the new subsection's 18 citations match the fetched lines (36 lines of evidence); delivery re-fetched `relay.go:104`, `tsnet.go:1349` and `magicsock.go:2354` at `25f22aa` and `v1.106.1`; REQ-014 in autobyteus-661's `requirements-doc.md` carries the dated clarification and its original text.
+- **The two reuse claims** (API/E2E's `Reused`): `git diff c66b5f09a2 770cc00f6f` over the server's `src`, `tests/e2e`, `tests/fixtures` and `tests/helpers` lists only `live-claude-home.ts`, which the RC file does not import; `git diff a6ce3141e1 770cc00f6f -- autobyteus-web` is empty.
+- **No product source, no rule file, no build input**: `git diff --name-only origin/personal 770cc00f6f -- . ':!tickets'` lists 11 files (a doc, the liveness helper and its spec, the two-server file, the live helper, the test setup and its spec, the sandbox and registry-order tests, two probe files).
+
+Not run, with the reason:
+
+- the whole server unit suite, the RC file under the minimal PATH, the live Claude suites and the phone probe: API/E2E ran them on this code, and no new base content came in;
+- the whole web suite (no web source changed);
+- the fresh-start build (no build input);
+- Round E3.

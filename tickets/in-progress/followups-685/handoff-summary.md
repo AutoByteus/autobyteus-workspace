@@ -308,3 +308,55 @@
 ## Release
 
 - No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope), `RELEASE.md` makes none the default. Round E makes two things a user could notice (a failed AGY Stop says why; the first request to a restarted peer is no longer refused); if the ticket's last round wants release notes, they cover Rounds B to E together. None were written for Round E.
+
+---
+
+# Handoff Summary — Round E2
+
+## Summary Meta
+
+- Ticket: `followups-685` (Project Task `autobyteus-685`). This summary covers **Round E2 (E2-1 to E2-6)**: autobyteus-661's test and doc follow-ups, a base test failure (BASE-E1) and strict live mode (FU-E1). **Round E3** (a Remove/Unpair outcome and a desktop node's version; design SR-017) is later, and its code is already on the ticket branch; the ticket stays in `tickets/in-progress/` until its last round.
+- Date: `2026-12-02`
+- Classification: `task_size: Small`, `architectural_risk: Low`; route: direct low-risk (no architecture, source or test-code review; the review documents are `N/A — not applicable`). API/E2E `API-REV-E2` `Pass`, confidence 95 %.
+- Current Status: `Round E2 verified from evidence; finalized on personal; no release` (the finalization record is in `release-deployment-report.md`).
+- Branch: Round E2 is the ticket branch up to `770cc00f6f` (code `c66b5f09a2`, `a6ce3141e1`, `1d7b13c589`, `fe3f7a5c1f`, `770cc00f6f`, the designs SR-013 to SR-017 as they stood, and the implementer's merge of `origin/personal` `9c8ed2856e`, `fb2e509887`) plus API/E2E's report commit `4ed2fe446a` (applied to the delivery branch as `e42d12375b`). **Round E3's design (`3a185a81a3`), code (`8754accb99`) and note (`31dc73d22f`) are not in this delivery.**
+- Delivery rounds: `DR-007` (Round E2) delivered (`delivery-revision-record.md`).
+
+## Delivery Summary
+
+- Delivered scope (tests, test helpers and setup, two phone probe files and one module doc; **no product source, no project rule file, no build input**):
+  - **E2-1 (661 FU-04) the sandbox expiry test waits on the record's final state** (`vi.waitFor`, a named 5 s limit) instead of 200 event-loop ticks, and still asserts the folders stay.
+  - **E2-2 (661 FU-11) the two-server file's liveness helper calls `pgrep` and `lsof` by absolute path** (`tests/e2e/helpers/process-liveness.ts`, with a spec): a missing or failing tool throws naming the tool, never "no process". Under a PATH without `/usr/sbin` the old helper reported a live process as not live.
+  - **E2-3 (661 FU-15) the phone probe cases start from the run list** (`startFromRunList`): MSP-124, MSP-685-2 and MSP-685-3 no longer depend on the page MSP-688-1 left open, which was 661's failing selection.
+  - **E2-4 (661 / 692) `private_network.md` says what the network program opens**, with 18 file-and-line citations, and autobyteus-661's archived REQ-014 gains a dated clarification line (the original text unchanged).
+  - **E2-5 (SR-015, SR-017; BASE-E1) the registry-order test's rule cases use a released list defined in the test**, so beta.7's released `20261201_peers_to_node_keys` (which overtook a hard-coded `20261130_a`) no longer fails it, and no later release can; every assertion is unchanged.
+  - **E2-6 (SR-016; FU-E1) strict live mode reaches the server's live suites**: `AUTOBYTEUS_LIVE_STRICT` joins the test setup's allowlist (with a spec), and the comment on `requireLiveClaudeKey` is corrected.
+- Docs synced (`docs-sync-report.md`): the ticket's own `private_network.md` subsection and the REQ-014 clarification checked and kept (three citations re-fetched by delivery); delivery changed no doc and no project rule file (PM rule). TESTING.md's strict-mode sentence is now true, so Round E's proposal about it is withdrawn.
+
+## Verification Summary
+
+- Verified from evidence by delivery. Every Round E2 acceptance criterion (AC-E2-1 to AC-E2-7) is proven; nothing needs the user's check. No evidence decision (`DEC-*`) accepted an unverified risk. Two of API/E2E's checks are `Reused` (declared in its report); I checked by diff that the reuse holds.
+- Final confidence 95 % (the 95 % default target met; no category below 90 %).
+- What I opened myself, and what it showed:
+  - AC-E2-1 (`API-G01`): the sandbox-manager file `10 passed` in each of five runs; the code waits with `vi.waitFor(… toEqual([]), { timeout: EXPIRY_REMOVAL_LIMIT_MS, interval: 5 })` and no tick count is left;
+  - AC-E2-2 (`API-G02`): the liveness spec `5 passed` under `PATH=<node dir>:/usr/bin:/bin` (`lsof` only at `/usr/sbin`), covering a missing `lsof` failing with the tool named, a missing `pgrep` and a tool that does not run. The whole RC file under that PATH is **reused** from the implementation's `IMP-E2-2-02` (61/61 at `c66b5f09a2`): `git diff c66b5f09a2 770cc00f6f` over the server's `src`, `tests/e2e`, `tests/fixtures` and `tests/helpers` lists only `tests/helpers/live-claude-home.ts`, which the RC file does not import;
+  - AC-E2-3 (`API-G03`): 661's failing selection (`MSP-105`, `MSP-688-1`, `MSP-124`, `MSP-685-2`, `MSP-685-3`) passes 5 of 5 at the head; each case alone is **reused** from `IMP-E2-3-01`: `git diff a6ce3141e1 770cc00f6f -- autobyteus-web` is empty;
+  - AC-E2-4 (`API-G04`): the subsection and the dated REQ-014 line are present; I re-fetched `relay.go:104`, `tsnet.go:1349` and `magicsock.go:2354` at the pinned refs and each matches the doc;
+  - AC-E2-6 (`API-G05`, BASE-E1): the registry-order file `6 passed`; with a further released entry `20271231_…` appended to a temporary copy of the order file the rule cases still pass; the old test file on the merged branch `1 failed`; I read the diff: the five assertions are the same, only the list and the dates changed;
+  - AC-E2-7 (`API-G06`): with a key-less vault and `AUTOBYTEUS_LIVE_STRICT=1` the three live Claude suites fail 21 tests, each "LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault …)"; without strict they skip with the reason; with strict but the allowlist line undone they skip again; the isolation spec `2 passed`;
+  - AC-E2-5 (`API-G07`): `git diff --name-only origin/personal 770cc00f6f -- . ':!tickets'` lists 11 files (tests, helpers, test setup, `private_network.md`, the two probe files): no `src/` file, no build input, no project rule file; the whole server unit suite at the head `9530 passed | 9 skipped`, so BASE-E1 is gone.
+- Delivery's own checks on the Round E2 delivery tree (`evidence/delivery/`, `DEL-G01` to `DEL-G03`), with `uptime` looked at first and no wait loops (every start load 34 to 52): both typechecks at baseline (969 in 298, 85 in 35, production 0), the targeted server run (the sandbox expiry, the liveness helper, the isolation spec, the registry-order test and the architecture tests: 18 files / 96 tests passed) and the mobile-shell case-ID guard spec (4 passed). My first targeted attempt, run before the typechecks had generated the Prisma client and `web/.nuxt/tsconfig.json` in the fresh worktree, failed to load two files and the spec (missing prerequisites, no test failing); I reran exactly those after the typechecks, and both logs are kept.
+- Not run by delivery: the whole server unit suite (API/E2E ran it on this code: 9530 passed; I ran its registry-order file), the whole web suite (no web source changed: the probes are `.mjs` and their guard spec passes), the RC file under the minimal PATH, the live Claude suites and the phone probe (API/E2E ran them; no new base content came in). No build input among E2's files, so no fresh-start build.
+- Not tested here: E2-1's original flake depended on load, and five quiet passes do not prove it cannot recur under load (the fixed tick count it relied on is gone); Linux tool paths of the liveness helper (macOS only).
+
+## Residual Risks For The User
+
+- Test code and one doc only: nothing a user runs changes. Reverting the merge restores the old tests, including the registry-order test that fails on `personal` (BASE-E1).
+
+## Follow-ups
+
+`follow-ups.md` (with its status table): Round E2 **resolves** FU-E1 and BASE-E1 (and Round E's OBS-E1), and 661's FU-04, FU-11, FU-15 and the 661 / 692 docs item. Open: **FU-D2-1** only (traced by the Solution Designer to autobyteus-540 D-8, goes with the ticket's final follow-ups). Round E2 adds none.
+
+## Release
+
+- No release: no release was asked for (the requirements' Scope Guardrail lists "any release" as out of scope) and `RELEASE.md` makes none the default. Round E2 changes nothing a user can see; no `release-notes.md` was written.
