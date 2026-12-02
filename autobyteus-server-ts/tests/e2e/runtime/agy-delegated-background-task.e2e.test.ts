@@ -31,7 +31,7 @@ import { startDelegatedCopy, type DelegatedCopy } from "../helpers/delegated-cop
 // the user's `agy` history.
 // Optional AGY_E2E_MODEL (default gemini-4-neon-medium), CLAUDE_E2E_TOOL_MODEL (default haiku) and
 // DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR (keeps a JSON receipt).
-// Run (TESTING.md: one live run at a time, started at a 1-minute load of 20 or less):
+// Run (TESTING.md: one live run at a time, started at a 1-minute load of 40 or less, autobyteus-701 DEC-005):
 //   env -i PATH="$PATH" HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" TMPDIR="$TMPDIR" \
 //     AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1 \
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts --no-watch
@@ -106,6 +106,13 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
       return found;
     }, "the delegated AGY copy's running background task");
     const taskId = running.taskId;
+    // The daemon's launch: the start of its run_command step on the copy's own stream (invocation `agy-tool-<turn>-<step>`,
+    // task `<conversation>/task-<step>`). AGY reports the step as a background task only when its turn ends, so the task's
+    // `started_at` and the copy's idle both come after any further steps the model takes in that turn.
+    const stepIndex = taskId.slice(taskId.lastIndexOf("/task-") + "/task-".length);
+    const launch = copy.copyFrames.find((frame) => frame.type === "TOOL_EXECUTION_STARTED" && frame.payload.tool_name === "run_command"
+      && String(frame.payload.invocation_id ?? "").endsWith(`-${stepIndex}`));
+    if (!launch) throw new Error(`the daemon's run_command start (step ${stepIndex}) is not on the copy's stream`);
     const idle = await copy.until(() => copy.copyStatuses().find((entry) => entry.receivedAt >= running.receivedAt && entry.status === "idle"),
       "the delegated AGY copy idle after ending its turn");
     const pidsBefore = agyPidsOf(childRunId);
@@ -146,7 +153,8 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
       taskRunningAfterQuiet, pidsBefore, pidsAfterQuiet, pidsAfterFollowUp, replyText: replyText.slice(0, 200),
       followUpIdleToTaskEndMs: ended.receivedAt - followUpIdle.receivedAt,
       taskEndStatus: ended.status, taskEndSummary: ended.summary,
-      taskEndToOfflineMs: offline.receivedAt - ended.receivedAt, idleToTaskEndMs: ended.receivedAt - idle.receivedAt,
+      taskEndToOfflineMs: offline.receivedAt - ended.receivedAt, launchToTaskEndMs: ended.receivedAt - launch.receivedAt,
+      idleToTaskEndMs: ended.receivedAt - idle.receivedAt,
     };
     console.log("[AC-002/AC-004 delegated AGY background daemon]", JSON.stringify(evidence));
     if (process.env.DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR) {
@@ -164,8 +172,8 @@ suite("Delegated AGY copy with a background daemon under idle shutdown (live E2E
     expect(evidence.followUpIdleToTaskEndMs as number, "the follow-up's grace period elapsed while the daemon ran").toBeGreaterThan(GRACE_MS);
     expect(ended.status).toBe("completed");
     expect(ended.summary ?? "").toMatch(/exited with code 0/u);
-    // The daemon ran its full time (AGY reports its own exit, not an early stop).
-    expect(evidence.idleToTaskEndMs as number).toBeGreaterThanOrEqual(DAEMON_SECONDS * 1_000 - 15_000);
+    // The daemon ran its full time from its launch (AGY reports its own exit, not an early stop).
+    expect(evidence.launchToTaskEndMs as number, JSON.stringify(evidence)).toBeGreaterThanOrEqual(DAEMON_SECONDS * 1_000 - 15_000);
     expect(evidence.taskEndToOfflineMs as number).toBeGreaterThanOrEqual(SHUTDOWN_WINDOW.min);
     expect(evidence.taskEndToOfflineMs as number).toBeLessThanOrEqual(SHUTDOWN_WINDOW.max);
   }, 900_000);
