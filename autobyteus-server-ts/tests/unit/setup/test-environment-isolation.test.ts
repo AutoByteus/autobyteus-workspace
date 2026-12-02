@@ -52,10 +52,13 @@ describe("isolateTestEnvironment", () => {
     for (const name of KEPT) expect(env[name], name).toBe(inherited()[name]);
   });
 
+  // AUTOBYTEUS_LIVE_STRICT is in the allowlisted folders' list too since autobyteus-685 E2-6 (strict live mode reaches the
+  // server's live suites).
   it("a unit file keeps only its allowlist, as before", () => {
     const env = inherited();
     isolateTestEnvironment(fileIn("unit", "made-up.test.ts"), env);
     expect(Object.keys(env).sort()).toEqual(["AUTOBYTEUS_DOWNLOAD_TEST_URL", "AUTOBYTEUS_GITHUB_AGENT_PACKAGE_TEST_URL",
-      "AUTOBYTEUS_LIVE_E2E_SCENARIOS", "HOME", "PATH", "RUN_AUTOBYTEUS_SEMANTIC_MEMORY_E2E", "RUN_CODEX_E2E"]);
+      "AUTOBYTEUS_LIVE_E2E_SCENARIOS", "AUTOBYTEUS_LIVE_STRICT", "HOME", "PATH", "RUN_AUTOBYTEUS_SEMANTIC_MEMORY_E2E",
+      "RUN_CODEX_E2E"]);
   });
 });

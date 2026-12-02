@@ -120,3 +120,19 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Remaining limitations or risks: handoff → Known Risks (Windows run outstanding; every node recreates once; an override user's `reset`; case (b) stats the real default root).
 
 - Source review: **Pass**, CRR-006, no findings, for IR-005 (`code-review-report.md` Round 5; deviations 6–9 accepted). The reviewer forwarded to API/E2E; no duplicate forwarding.
+
+### IR-006 — one stale expectation after delivery's base refresh
+
+- Triggering role, report path, and round: `/delivery_engineer`, base refresh on head `0628e046ee` (merges `08b4e5c6c4`, `b09ef071e7`), 2026-12-02; Local Fix (test code).
+- Triggering finding IDs: `tests/unit/setup/test-environment-isolation.test.ts` > "a unit file keeps only its allowlist, as before" (expected 7 names, received 8).
+- Classification: Local Fix, test code only (task_size Large, architectural_risk High, unchanged).
+- Prior authoritative result: IR-005 (`294ded8254`; CRR-006 Pass; API-REV-002 Pass).
+- Current authoritative result: the IR-006 commit after `0628e046ee` (handoff → Commits).
+- Related solution revision IDs: N/A. Architecture review: N/A. Code review: CRR-006 (prior). API/E2E: API-REV-002 (prior). Delivery: the base refresh.
+- Why recorded: autobyteus-685 Round E2 (E2-6) added `AUTOBYTEUS_LIVE_STRICT` to the test setup's allowlist on purpose; 623's TEST_KNOBS already lists it, so a unit file now keeps it and only this ticket's expectation was stale.
+- Approved behavior or requirement IDs affected: none changed (REQ-001, AC-001 as before).
+- Implementation delta: the expected sorted list of that case gains `AUTOBYTEUS_LIVE_STRICT`, with a comment naming 685 E2-6. The file's other cases already expect it among the kept knobs. No product code.
+- Changed files or areas: `autobyteus-server-ts/tests/unit/setup/test-environment-isolation.test.ts`.
+- Local validation and result: handoff → IMP-28 (red on `0628e046ee`, then 8/8 with `tests/unit/test-setup`), IMP-29 (server typecheck at baseline).
+- Next recipient or routing: `/code_reviewer` (proportionate test-code check, as delivery proposes); delivery continues.
+- Remaining limitations or risks: none.

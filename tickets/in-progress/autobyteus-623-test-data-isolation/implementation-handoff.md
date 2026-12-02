@@ -15,13 +15,13 @@
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Rework` (IR-005: the launcher ownership and the fake-docker rule, SR-005…SR-007 / ARCH-REV-008, after INC-4; on top of IR-004)
+- Implementation cycle: `Local Fix` (IR-006: delivery's base-refresh finding, one stale expectation; on top of IR-005, the launcher ownership)
 - Implementation revision record: `…/implementation-revision-record.md`
-- Current implementation revision ID: `IR-005`
+- Current implementation revision ID: `IR-006`
 - Related solution revision IDs: SR-001…SR-007
 - Related architecture-review revision IDs: ARCH-REV-001…008
 - Related code-review revision IDs: CRR-001…CRR-004. API/E2E: API-REV-001 (IR-004). Delivery: N/A
-- Triggering finding IDs: N/A (requirements and design revised upstream after INC-4: REQ-013, REQ-014)
+- Triggering finding IDs: delivery's base refresh (head `0628e046ee`): `tests/unit/setup/test-environment-isolation.test.ts` "a unit file keeps only its allowlist, as before" (IR-005 trigger: REQ-013, REQ-014 after INC-4)
 - Branch `codex/autobyteus-623-test-data-isolation`, base `origin/personal` `fb5ee68322`. Commits (local, not pushed): `ec52666872` (REQ-001, 003–009 as reviewed), `ac4debce3d` (docs), `85c55fe2de` (CR-001), `5a59c9a09d` (docs), then the IR-003 commits (Commits below). The guard commit `b79ce6a949` is dropped (design: Removal Plan).
 
 ## Routing Classification (Mandatory)
@@ -138,9 +138,11 @@ Evidence files are in `evidence/implementation/` (ANSI colors stripped); the key
 | IMP-25 | AC-011 inside IMP-24: the real `docker` CLI (`/usr/local/bin/docker`) with the helper's environment: `docker version`, `docker ps -a` | same | macOS | the helper's isolation | AC-011 | Pass | `ir-005-launcher-suites.log` | both exit non-zero, no `Server:` section, no `CONTAINER ID` listing (by hand: `failed to connect to the docker API at unix:///…/no-docker.sock`) |
 | IMP-26 | `pwsh -NoProfile -File scripts/tests/windows/launcher-access-code-smoke.ps1` with portable `pwsh` 7.7.0 (osx-arm64, SHA-256 `76449F07…EF10D` as published) | same | macOS, env -i, scratch HOME and TMPDIR | the PowerShell launcher end to end on the PowerShell fake docker, incl. AC-012 (a), (d) | AC-012, REQ-014 (twin) | Pass | `ir-005-powershell-smoke-macos-pwsh.log` | every `PASS`, `SKIP  step 4 (Get-NetIPConfiguration) runs on Windows only`, `All launcher access-code checks passed.` |
 | IMP-27 | **Red on the base launcher**: `f1f229d24d`'s `scripts/public/docker` (git archive) with this round's `scripts/tests` (`/tmp/623-logs/red4.sh`) | `f1f229d24d` + the new tests | macOS, env -i | the old launcher | AC-012 | **Fail, as required** | `ir-005-red-on-base-launcher.log` | Python `FAILED (failures=4, errors=28)` (the temporary and scratch-home states' `upgrade --all` recreate the three nodes, the next commands find them gone; (c), (d) and both refusals fail); smoke `FAIL  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone` and every later step 5 check |
+| IMP-28 | `pnpm -C autobyteus-server-ts exec vitest run tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup --maxWorkers=2`, before and after the fix | `0628e046ee` (red); IR-006 tree on it (green, same content as the IR-006 commit) | macOS, env -i, resolved temp HOME | the test setup's allowlist after 685 E2-6 added `AUTOBYTEUS_LIVE_STRICT` | AC-001, REQ-001 | Pass (red then green) | `ir-006-red-on-0628e046ee.log`, `ir-006-green.log` | Red: `Tests  1 failed \| 7 passed (8)`, `+   "AUTOBYTEUS_LIVE_STRICT",`. Green: `Test Files  2 passed (2)`, `Tests  8 passed (8)` |
+| IMP-29 | `pnpm -C autobyteus-server-ts typecheck` | IR-006 tree on `0628e046ee` | env -i | server code and tests | — | Pass | `ir-006-server-typecheck.log` | `production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)` |
 | IMP-20 | `pnpm -C autobyteus-server-ts build` | `1b7be45124` (the tree before the commit, same content) | env -i | the server build and its smoke checks | — | Pass | — | `Sanitized built-module/bootstrap smoke passed without DATABASE_URL.` |
 
-- Base merged this round: `No` (the branch is on `fb5ee68322` plus API/E2E's `f1f229d24d`; IMP-02…23 still hold: IR-005 touches only `scripts/public/docker`, `scripts/tests`, the workflow comment and TESTING.md, none of which they exercise).
+- Base merged this round: `Yes`, by delivery: `08b4e5c6c4` (to `45d6be03be`, autobyteus-685 Rounds E, E2, E3) and `b09ef071e7` (to `b624aea78f`, autobyteus-698, docs only); validated before them: `294ded8254` (IR-005, CRR-006, API-REV-002). Delivery's rerun plan and results (cheap gates, the ticket's own tests the base reached, the incoming tests on code this ticket changed) are in its report; the one red it found was this ticket's own stale expectation: IMP-28 (red then green) and IMP-29 (server typecheck). Everything else stands as delivery recorded it.
 
 - **Not run, and why:**
   - The PowerShell launcher on Windows (DEC-010: delivery, through a pull request to `personal`, before the merge).
@@ -172,6 +174,7 @@ Evidence files are in `evidence/implementation/` (ANSI colors stripped); the key
 
 ## Commits
 
+- IR-006: see the IR-006 entry of the revision record (one test expectation; pushed, not merged).
 - IR-005: `294ded8254` (the launcher, its tests, TESTING.md, the workflow comment, this file, IR-005, evidence and the revised package).
 - IR-004: `a28445e787` (one commit: the CRR-003 Local Fixes, this file, the revision record, evidence, and the reviewer's CRR-003 report).
 - IR-003: `1b7be45124` (implementation and tests); the ticket-docs commit follows it (this file, IR-003, follow-ups, evidence, and the Solution Designer's and reviewer's revised package). Earlier: `ec52666872`, `ac4debce3d`, `85c55fe2de`, `5a59c9a09d`.
