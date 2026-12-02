@@ -10,6 +10,7 @@ import {
   Resolver,
   registerEnumType,
 } from "type-graphql";
+import { reportingRefusals } from "../application-package-refusals.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
 import { requireOwner } from "../owner-access.js";
 import {
@@ -177,7 +178,7 @@ export class ApplicationPackageResolver {
   ): Promise<ApplicationPackage[]> {
     requireOwner(context);
     const service = getStudioApplicationPackageCommands();
-    const packages = await service.importApplicationPackage(mapImportInput(input));
+    const packages = await reportingRefusals(() => service.importApplicationPackage(mapImportInput(input)));
     return packages.map(mapApplicationPackage);
   }
 
@@ -188,7 +189,7 @@ export class ApplicationPackageResolver {
   ): Promise<ApplicationPackage[]> {
     requireOwner(context);
     const service = getStudioApplicationPackageCommands();
-    const packages = await service.reloadApplicationPackage(packageId);
+    const packages = await reportingRefusals(() => service.reloadApplicationPackage(packageId));
     return packages.map(mapApplicationPackage);
   }
 
@@ -199,7 +200,7 @@ export class ApplicationPackageResolver {
   ): Promise<ApplicationPackage[]> {
     requireOwner(context);
     const service = getStudioApplicationPackageCommands();
-    const packages = await service.removeApplicationPackage(packageId);
+    const packages = await reportingRefusals(() => service.removeApplicationPackage(packageId));
     return packages.map(mapApplicationPackage);
   }
 }

@@ -25,8 +25,7 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
-import { ApplicationPackageArchiveInstaller } from "../application-packages/installers/application-package-archive-installer.js";
-import { ApplicationPackageCommandService } from "../application-packages/services/application-package-command-service.js";
+import { composeApplicationPackages } from "./application-packages-composition.js";
 import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
 import { buildApplicationPlatformRuntime } from "../application-platform/runtime/build-application-platform-runtime.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
@@ -156,14 +155,11 @@ const createStudioApplicationServices = (input: {
       LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
     staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
   });
-  const packageCommandService = new ApplicationPackageCommandService({
-    registry: input.packages.packageRegistryService,
-    provider: input.packages.bundleProvider,
-    catalogTransition: applicationRuntime.hostManagement.catalogTransition,
-    installer: new ApplicationPackageArchiveInstaller({ dataDir: input.appConfig.getAppDataDir(), fetchUrl: globalThis.fetch }),
-    definitionChanges: input.definitions.agentDefinitionChanges,
+  const { packageCommandService, applicationListingService } = composeApplicationPackages({
+    dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
+    catalogTransition: applicationRuntime.hostManagement.catalogTransition, definitionChanges: input.definitions.agentDefinitionChanges,
   });
-  return { applicationRuntime, packageCommandService };
+  return { applicationRuntime, packageCommandService, applicationListingService };
 };
 
 export const buildStudioServer = async (input: {
@@ -402,6 +398,7 @@ export const buildStudioServer = async (input: {
       }),
       packageQueries: packages.packageRegistryService,
       packageCommands: applicationServices.packageCommandService,
+      applicationListing: applicationServices.applicationListingService,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
       agentOrgDefinitionService: hostDefinitionServices.agentOrgDefinitionService,

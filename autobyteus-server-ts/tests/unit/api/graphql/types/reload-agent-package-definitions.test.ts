@@ -26,6 +26,7 @@ describe("reloadAgentPackageDefinitions GraphQL boundary", () => {
       capabilityService: {} as never,
       packageQueries: {} as ApplicationPackageRegistryService,
       packageCommands: {} as never,
+      applicationListing: {} as never,
     });
     closeConfiguredServices = handle.close;
   });
