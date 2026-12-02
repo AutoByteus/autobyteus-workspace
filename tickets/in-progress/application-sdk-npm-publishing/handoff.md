@@ -44,3 +44,21 @@ Probes on the released v1.5.14 Linux arm64 desktop (extracted AppImage), all fro
 - 2026-12-02: ARCH-REV-003 Pass (SR-005; AR-001..AR-006 resolved; report design-review-report.md). The reviewer handed off to `/implementation_engineer`; no Solution Designer handoff needed.
 - 2026-12-02: Code review CRR-001 Fail (feb098e3c2); CR-003 `Design Impact` accepted. SR-006: terminal close (SIGHUP) added to the stop rule in runner and devkit, terminal write errors never end a stop (pty probe), AC-005 verification aligned with REQ-006, DESIGN.md anti-pattern case. Large/High unchanged → `/architecture_reviewer` for the SR-006 delta; implementation engineer told the design answer (it asked directly) so CR-001..CR-004 land in one round after the review.
 - 2026-12-02: ARCH-REV-004 Pass (SR-006 delta, CR-003 terminal close; no findings; report design-review-report.md). The reviewer handed off to `/implementation_engineer`; no Solution Designer handoff needed.
+
+## Result 2026-12-02 — `Blocked` (`User/External Prerequisite`), after delivery DR-001
+
+- Delivery DR-001 (release-deployment-report.md, handoff-summary.md, docs-sync-report.md, delivery-revision-record.md) ended `Blocked`. Nothing failed. The repository is finalized: `--no-ff` merge 1dac456a3c and record 83229dc3d2 on `origin/personal`; both GitHub verify runs succeeded with publish skipped. AC-001..AC-010 are Proven by evidence; AC-011 (install from npm in an empty folder) is open.
+- Verified by the Solution Designer, read-only, 2026-12-02:
+  - 83229dc3d2 is on `origin/personal`.
+  - No `v*` tag contains 8bc8a19c1f; the newest tag is v1.5.15-beta.7.
+  - The GitHub environments list shows only `desktop-release-signing`.
+  - The npm registry answers `Scope not found` for `autobyteus`.
+- Waiting for (Ryan; the Task makes these his owner actions, asked in the Solution Designer's conversation):
+  1. A release decision: cut the next AutoByteus beta, so the devkit's minimum AutoByteus version names a release that carries the SDK sources (DEC-008; RELEASE.md "Release Decision").
+  2. Create the npm organization `autobyteus`.
+  3. Create the GitHub environment `npm-publish` with the deployment tag rule `application-sdk-v*`, and store the npm token in it as the secret `NPM_TOKEN`, himself. The token never reaches an agent.
+  4. Ryan's go for the first publication (REQ-012).
+- Then: the Solution Designer messages `/delivery_engineer` to run DR-002 (RELEASE.md "Application SDK packages (npm)": `application-sdk:version 0.1.0`, compatibility row, tag `application-sdk-v0.1.0`, `verify-packed --registry`, AC-011 from an empty folder, then archive and cleanup). After `Delivery Completed`: verify the receipt, return `Terminal`, and tell the autobyteus-36 designer through `/project_task_manager`.
+- Kept on purpose: the worktree, the branch `codex/application-sdk-npm-publishing` and the ticket in `tickets/in-progress/`, for DR-002.
+- Follow-ups FU-001..FU-005 (none urgent) sent to `/project_task_manager` with this result.
+- Accepted risks: DEC-006 (macOS/Windows default discovery, unit tests only). Residual: API-23, a live Codex run when the terminal closes, was not run (no OpenAI key in the test vault). The terminal-close stop is proven with the real server folder (DEL evidence).
