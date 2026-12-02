@@ -80,3 +80,10 @@
 | --- | --- | --- | --- | --- |
 | 1 | APIB-R6-01 | Completed | Pass 17/17 | SDD-15 with its bounded wait |
 | 2 | APIB-R6-02 | Completed | DCR-002 Fail (run 1 of up to 4) | the path recorded |
+
+## Part B round 7 (API-REV-008), my worktree on `20e6791725`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | branch reset; server rebuilt |
+| 2 | APIB-R7-01 … 04 | Completed | Pass | F-API-10 fixed; membership and Team-stream cases |

@@ -448,3 +448,34 @@ DEC-009 (CR-688-09): **DEC-020** (the Solution Designer's evidence decision): `A
 - Result: `Fail` (F-API-10: a frame-sequence gap on the Org root stream at a stopped Org's restore rejects the send; F-API-11 resolved as test timing). Next: `/code_reviewer` (classification, as CRR-013 asked).
 - Test commit this round: the SDD-15 wait and the launch-defaults console capture (on my branch after `3bf14ecfd5`), and the commit carrying this report.
 - Every run started from my worktree; no background task left running.
+
+---
+
+# Part B — API/E2E round 7 (API-REV-008)
+
+## Round
+
+- Trigger: CRR-015 Pass (F-API-10 rechecked; review `3f46b25f6f`). Code validated: `20e6791725` (IR-012, server only: a root view numbers only the events it sends a frame for), which carries my five round 5-6 commits (`e68aae8e43..3ac2830a79`).
+- Tree: my worktree, branch reset to `20e6791725`; the server rebuilt (prebuild + build). No web or lockfile change: the web builds and the phone bundle stand.
+- Base merged since the prior round: `No`.
+
+## Rerun Plan (reusing-test-results)
+
+- IR-012 reaches the Org and Team root views' sequences: DCR-002 + LRL-002 repeated (a stopped Org restored by a send); the Team cases that exercise a membership change (lazy member start, delegated copies, a definition change) and the Team stream's sequence (send-delivery's Team cases, SDD-14/15's gap and recovery; LRL-003/005's live Team view).
+- Every other round 5-6 result stands: no web file changed; the server change is confined to the root views' numbering.
+
+## Cases (round 7; start loads in `evidence/API-B7/APIB-R7-run-summary.txt`)
+
+| Case ID | Boundary | Result | Evidence |
+| --- | --- | --- | --- |
+| APIB-R7-01 | server e2e: `delegated-team-lazy-member-activation`, `task-existing-copy-assignment`, `delegated-copy-member-contact-host`, `team-run-follows-definition` | Pass 22 (3 skipped: live gates) | `APIB-R7-server-membership.log` |
+| APIB-R7-02 | DCR-002 + LRL-002, four runs (start loads 18, 19, 23, 79) | Pass 4/4 each; no "Expected change sequence" line in any run's recorded console | `APIB-R7-dcr002-lrl002-x4.log` |
+| APIB-R7-03 | LRL-003, LRL-005 (a live Team view: messages while the stream is down, the reload rule) | Pass 2/2 | `APIB-R7-lrl-team.log` |
+| APIB-R7-04 | `send-delivery` Team cases SDD-02, 08, 09, 12, 14, 15, 16, 17 | Pass 8/8 | `APIB-R7-send-delivery-team.log` |
+
+## Latest Authoritative Result (round 7)
+
+- Result: `Pass`. Next: `/code_reviewer` (the post-API/E2E test review of my test commits since round 4).
+- F-API-10 is fixed on `20e6791725`. Every finding F-API-2 … F-API-11 is closed. Open outside this ticket: FU-003 (autobyteus-696), FU-004, FU-005 (all urgent, sent).
+- Accepted untested scope: DEC-020 (DEC-009's rendered check); the live probes outside DEC-017; `native-video-node`.
+- No test change this round; every run started from my worktree; no background task left running.

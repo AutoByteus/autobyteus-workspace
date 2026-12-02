@@ -11,6 +11,7 @@
 | API-REV-005 | Code reviewer, CRR-008 Pass (IR-009), round 4 of Part B | IR-009, CRR-007, CRR-008 | Fail (F-API-8, F-API-9) | Pass |
 | API-REV-006 | Code reviewer, CRR-012 Pass (IR-010 merge, IR-011), round 5 of Part B | IR-010, IR-011, CRR-011, CRR-012, DEC-020 | Pass | Fail (F-API-10, F-API-11, intermittent) |
 | API-REV-007 | Code reviewer, CRR-013 (failure-origin review of API-REV-006), round 6 of Part B | CRR-013 | Fail (F-API-10, F-API-11) | Fail (F-API-10: path found; F-API-11 resolved) |
+| API-REV-008 | Code reviewer, CRR-015 Pass (IR-012), round 7 of Part B | IR-012, CRR-014, CRR-015 | Fail (F-API-10) | Pass |
 
 ## Revision Entries
 
@@ -102,3 +103,15 @@ None.
 | --- | --- | --- |
 | F-API-11 | send-delivery full run with SDD-15's bounded wait | Pass 17/17 (test timing) |
 | F-API-10 | DCR-002 + LRL-002 under load with the console and Org frames recorded | Fail on run 1; path: `failClosed` on an Org root stream sequence gap (41 missing after the base-40 snapshot) at the stopped Org's restore |
+
+### API-REV-008 — Part B round 7: F-API-10 fixed; Pass
+
+- Trigger: CRR-015 (code `20e6791725`, IR-012, server only).
+
+#### Prior Failure Resolution
+
+| Prior ID | Rerun | Result |
+| --- | --- | --- |
+| F-API-10 | DCR-002 + LRL-002 four times (loads 18 … 79), console recorded | Pass 4/4; no sequence gap |
+
+- Membership-change Team cases (server and web): Pass. No test change.
