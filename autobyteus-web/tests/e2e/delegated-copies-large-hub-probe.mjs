@@ -814,10 +814,9 @@ const liveJourneys = async () => {
   await runCase('L-011', 'A copy whose load fails (its member stream refused before its snapshot) is logged with its identity, stays not loaded, other copies open, reopening loads it (AC-004 alternate; DEC-016)', async () => {
     const team = setup.teams[1], target = team.members[4], other = setup.markers[0];
     const step = (what) => console.log(`  L-011: ${what}`);
-    await coldOpenWorkspace(); await runRow().click(); await quiet(1500);
-    step('hub open');
     // The copy member's own stream (C-6) is refused once, as the node refuses one it cannot find (AGENT_NOT_FOUND, 4004);
-    // later opens reach the node. DEC-016: an open that fails before its first snapshot fails as before 688.
+    // later opens reach the node. DEC-016: an open that fails before its first snapshot fails as before 688. The route is
+    // set before the page loads: the probe's own WebSocket recorder (an init script) wraps the page's WebSocket first.
     let failed = 0;
     await page.routeWebSocket(new RegExp(`/ws/agent/${target.agentRunId}\\?`), (ws) => {
       if (failed) { ws.connectToServer(); return; }
@@ -826,13 +825,17 @@ const liveJourneys = async () => {
         error_scope: null, error_effect: null, turn_id: null, occurred_at: new Date().toISOString() } }));
       ws.close({ code: 4004 });
     });
+    await coldOpenWorkspace(); await runRow().click(); await quiet(1500);
+    step('hub open');
     const errorsBefore = errors.length, warningsBefore = warnings.length, start = requests.length;
     const hydratedNow = (id) => copyLoaded({ teamRunId: teamOfMember(id), id });
     await expandTeam(team.teamRunId);
     step('team expanded'); await memberRow(target.agentRunId).click(); step('copy clicked');
     // A copy is a run of its own since autobyteus-461: its failed open is logged with its own identity, its Team run
     // (`[delegatedRuns] Could not open delegated run 'agent_team:<teamRunId>'`; autobyteus-546 A12).
-    await until('load failure logged', () => warnings.slice(warningsBefore).some((w) => w.text.includes(team.teamRunId)), 30000);
+    await until('load failure logged', () => warnings.slice(warningsBefore).some((w) => w.text.includes(team.teamRunId)), 30000)
+      .catch(async (error) => { throw Object.assign(error, { details: { refusals: failed, hydrated: await hydratedNow(target.agentRunId), state: await storeState(),
+        agentStreams: [...new Set(frames.filter((f) => /\/ws\/agent\//.test(f.url)).map((f) => f.url.replace(/^ws:\/\/[^/]+/, '').replace(/credential=[^&]+/, 'credential=…')))] } }); });
     await quiet(1000);
     const afterFailure = { hydrated: await hydratedNow(target.agentRunId), error: (await storeState()).error, target: (await storeState()).target };
     step('failure logged');
