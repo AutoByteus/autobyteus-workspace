@@ -5,6 +5,9 @@
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-45) | N/A | N/A | Approved (Solution Designer within the direction; Ryan informed) | BEH-001..BEH-011, REQ-001..REQ-012, AC-001..AC-011 | Requirements approved; architecture design next |
+| SR-002 | Mixed | Design gate: DESIGN.md rule 9 | N/A | Approved | Ready for Approval (REQ-013) | REQ-013, DEC-007 | Asked Ryan |
+| SR-003 | Mixed | Ryan's DEC-007 decision | N/A | Ready for Approval | Approved; design Ready | REQ-003, REQ-007, REQ-013, AC-007, DEC-007, DEC-008 | Architecture Design Complete, to architecture review |
+| SR-004 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001..AR-005 | Design Ready (SR-003) | Design Ready (revised); requirements Approved (text corrections) | REQ-006, QR-003, AC-005, AC-009, DEC-005, DEC-008 | Revised design back to architecture review |
 
 ## Revision Entries
 
@@ -63,3 +66,20 @@
 - Design/review basis: complete design at SR-003
 - Task-size/risk classification: Large / High (see design spec)
 - Next action: handoff per rules
+
+### SR-004 — Design revised for ARCH-REV-001
+
+- Phase and classification: Design, `Design Impact`
+- Trigger: architecture review ARCH-REV-001 (`design-review-report.md`), findings AR-001 (High), AR-002, AR-005 (Medium), AR-003, AR-004 (Low); all accepted
+- Prior status: design Ready (SR-003)
+- Current status: design Ready (SR-004); requirements Approved (SR-004 text corrections)
+- Changes:
+  - AR-001: stop is an IPC `stop` command; the runner's one idempotent `closeOnce()` runs on IPC stop, SIGINT, SIGTERM or disconnect within 10 s; the controller waits 15 s, then force-kills; `closed` event; unexpected-exit rule (before `ready`: failure; after: `start` exits 1, `dev` keeps watching); Ctrl-C and Windows walks added. Measured with the released v1.5.14 executable: IPC stop and process-group SIGINT each ran close once and exited cleanly (investigation notes).
+  - AR-002: DEC-008, the release script and RELEASE.md text all say three SDK packages' `src`, with the reason.
+  - AR-005: the workflow also runs `verify` only on path-filtered branch pushes (the pre-merge dry run); `workflow_dispatch` dry run after merge; AC-009's verification intent updated.
+  - AR-003: R1 is `{kind, location, executable, serverRoot}` (no `source`); DEC-005 text without repository detection; this index completed.
+  - AR-004: "engine process" means only the child; the devkit owner is the engine controller (`autobyteus-engine-controller.ts`); terminology and GLOSSARY wording follow.
+  - Adopted the reviewer's suggestion: the run request goes over IPC (`run` command, replaces `proceed`), not as argv JSON.
+- Intended behavior changed: No (AR-001 restores REQ-006; the rest are text and design corrections). Requirements text corrections by the Solution Designer within the direction; Ryan informed.
+- Task-size/risk: Large / High, unchanged
+- Next action: back to architecture review
