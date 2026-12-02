@@ -1,10 +1,20 @@
 import fsPromises from "node:fs/promises";
+import path from "node:path";
 import type { FileApplicationBundleProvider } from "../../application-bundles/providers/file-application-bundle-provider.js";
+import { ApplicationPackageError, errorMessage } from "../application-package-error.js";
+import type {
+  ApplicationPackageArchiveInstaller,
+  StagedApplicationPackage,
+} from "../installers/application-package-archive-installer.js";
+import type { ApplicationListingEntry } from "../listing/application-listing-entry.js";
 import type {
   ApplicationPackageImportInput,
   ApplicationPackageListItem,
+  ApplicationPackageRecord,
 } from "../types.js";
 import {
+  buildFileApplicationPackageId,
+  buildListingApplicationPackageId,
   buildLocalApplicationPackageId,
   validateApplicationPackageRoot,
 } from "../utils/application-package-root-summary.js";
@@ -13,11 +23,29 @@ import type { ApplicationCatalogTransitionService } from "../../application-orch
 import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
 
+/** What an installed package file reports back: the package, the application's name, and whether it replaced an earlier file install. */
+export type InstalledPackageFile = Readonly<{ packageId: string; applicationName: string; replaced: boolean }>;
+
+const FILE_NAME_MAX_LENGTH = 255;
+
+/**
+ * Every lifecycle action of an application package (folder, listing, file): the one caller of the catalog transition.
+ * The listing service decides whether a listed application may be installed; this service decides how: it stages and
+ * checks the files, commits through the transition, and rolls back when the transition fails. One action per package
+ * at a time.
+ */
 export class ApplicationPackageCommandService {
+  private readonly busy = new Set<string>();
+
   constructor(private readonly dependencies: {
     registry: ApplicationPackageRegistryService;
     provider: Pick<FileApplicationBundleProvider, "validatePackageRoot">;
     catalogTransition: Pick<ApplicationCatalogTransitionService, "runPackageTransition">;
+    installer: Pick<
+      ApplicationPackageArchiveInstaller,
+      | "rootOfListing" | "rootOfFile" | "stageListed" | "stageFile" | "moveToPending" | "discardPending"
+      | "discard" | "swapIn" | "swapBack" | "finalizeSwap"
+    >;
     /** Told after a committed import, reload or removal: the package's agents may have changed. */
     definitionChanges?: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
   }) {}
@@ -39,7 +67,7 @@ export class ApplicationPackageCommandService {
     packageId: string,
   ): Promise<ApplicationPackageListItem[]> {
     const target = await this.requirePackage(packageId);
-    await this.dependencies.catalogTransition.runPackageTransition({
+    await this.withBusy(target.packageId, () => this.dependencies.catalogTransition.runPackageTransition({
       kind: "reload",
       packageId: target.packageId,
       applyBeforeStage: async () => {
@@ -53,7 +81,7 @@ export class ApplicationPackageCommandService {
           `Package '${target.packageId}' source cannot be restored automatically after reload failure: ${cause instanceof Error ? cause.message : String(cause)}`,
         );
       },
-    });
+    }));
     this.announceDefinitionChanges();
     return this.dependencies.registry.listApplicationPackages();
   }
@@ -71,7 +99,7 @@ export class ApplicationPackageCommandService {
     const rootPresent = this.dependencies.registry.listAdditionalRootPaths()
       .includes(target.packageRootPath);
 
-    await this.dependencies.catalogTransition.runPackageTransition({
+    await this.withBusy(normalizedPackageId, () => this.dependencies.catalogTransition.runPackageTransition({
       kind: "remove",
       packageId: normalizedPackageId,
       applyBeforeStage: async () => {
@@ -89,9 +117,156 @@ export class ApplicationPackageCommandService {
         if (rootPresent) this.safeAddRoot(target.packageRootPath);
         if (existingRecord) await this.dependencies.registry.restorePackageRecord(existingRecord);
       },
-    });
+    }));
     this.announceDefinitionChanges();
     return this.dependencies.registry.listApplicationPackages();
+  }
+
+  /** Whether an action on this package is running now (the listing view shows its card busy). */
+  isBusy(packageId: string): boolean {
+    return this.busy.has(packageId);
+  }
+
+  /**
+   * Installs a listed application: its package is downloaded and checked against the entry, staged, and committed as the
+   * package `application-listing:<listing ID>`. The caller (the listing service) has decided that the entry may be
+   * installed. Takes busy before the download: the package ID is known from the entry.
+   */
+  async installListedPackage(entry: ApplicationListingEntry): Promise<void> {
+    const packageId = buildListingApplicationPackageId(entry.id);
+    await this.withBusy(packageId, async () => {
+      if (await this.dependencies.registry.findPackageRecord(packageId)) {
+        throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${entry.name} is already installed.`, entry.name);
+      }
+      await this.installListed("import", entry, packageId, null);
+    });
+  }
+
+  /** Replaces an installed listed application with the entry's package, keeping its package ID: data, setup, configuration and secrets stay. */
+  async updateListedPackage(entry: ApplicationListingEntry): Promise<void> {
+    const packageId = buildListingApplicationPackageId(entry.id);
+    await this.withBusy(packageId, async () => {
+      const existing = await this.dependencies.registry.findPackageRecord(packageId);
+      if (existing?.sourceKind !== "LISTING") {
+        throw new ApplicationPackageError("APPLICATION_NOT_INSTALLED", `${entry.name} is not installed.`, entry.name);
+      }
+      await this.installListed("update", entry, packageId, existing);
+    });
+  }
+
+  /**
+   * Installs the application a package file holds as the package `application-file:<application id>`. A second file of
+   * an application already installed from a file replaces it, only when `replace` says so (the caller asked the owner).
+   * The order is the design's "Install from a file": stage → application id → busy → record check → pending → validate
+   * → transition → release; any refusal leaves no staging folder and no `<root>.new`.
+   */
+  async installPackageFile(input: Readonly<{ bytes: Buffer; fileName: string; replace: boolean }>): Promise<InstalledPackageFile> {
+    const fileName = path.basename(input.fileName.trim()).slice(0, FILE_NAME_MAX_LENGTH);
+    if (!fileName) {
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", "The package file has no name.");
+    }
+    const { installer, registry } = this.dependencies;
+    const staged = await installer.stageFile(input.bytes);
+    try {
+      const packageId = buildFileApplicationPackageId(staged.applicationId);
+      const root = installer.rootOfFile(staged.applicationId);
+      return await this.withBusy(packageId, async () => {
+        const existing = await registry.findPackageRecord(packageId);
+        if (existing && !input.replace) {
+          throw new ApplicationPackageError("APPLICATION_ALREADY_INSTALLED", `${staged.applicationName} is already installed from a file.`, staged.applicationName);
+        }
+        await this.installStaged({
+          kind: existing ? "update" : "import", packageId, root, existing, staged,
+          writeRecord: () => registry.upsertFilePackage({ applicationId: staged.applicationId, rootPath: root, fileName }),
+        });
+        return { packageId, applicationName: staged.applicationName, replaced: existing !== null };
+      });
+    } finally {
+      await installer.discard(staged);
+    }
+  }
+
+  private async installListed(
+    kind: "import" | "update",
+    entry: ApplicationListingEntry,
+    packageId: string,
+    existing: ApplicationPackageRecord | null,
+  ): Promise<void> {
+    const { installer, registry } = this.dependencies;
+    const root = installer.rootOfListing(entry.id);
+    const staged = await installer.stageListed(entry);
+    try {
+      await this.installStaged({
+        kind, packageId, root, existing, staged,
+        writeRecord: () => registry.upsertListingPackage({ listingId: entry.id, rootPath: root, name: entry.name, version: entry.version }),
+      });
+    } finally {
+      await installer.discard(staged);
+    }
+  }
+
+  /**
+   * Moves a staged package to `<root>.new`, validates it as the package, and commits it through the catalog transition:
+   * the swap, the root setting and the record happen inside the transition's source mutation, so a failure puts the
+   * previous files, setting and record back and the transition restages them. The caller holds the package's busy.
+   */
+  private async installStaged(input: Readonly<{
+    kind: "import" | "update";
+    packageId: string;
+    root: string;
+    existing: ApplicationPackageRecord | null;
+    staged: StagedApplicationPackage;
+    writeRecord: () => Promise<unknown>;
+  }>): Promise<void> {
+    const { installer, registry, provider, catalogTransition } = this.dependencies;
+    const { packageId, root } = input;
+    await installer.moveToPending(input.staged, root);
+    try {
+      await provider.validatePackageRoot(`${root}.new`, packageId);
+    } catch (error) {
+      await installer.discardPending(root);
+      throw new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", errorMessage(error));
+    }
+    let swapped: Awaited<ReturnType<typeof installer.swapIn>> | null = null;
+    let rootAdded = false;
+    try {
+      await catalogTransition.runPackageTransition({
+        kind: input.kind,
+        packageId,
+        applyBeforeStage: async () => {
+          swapped = await installer.swapIn(root);
+          if (input.kind === "import") {
+            registry.addAdditionalRootPath(root);
+            rootAdded = true;
+          }
+          await input.writeRecord();
+          return undefined;
+        },
+        finalizeAfterCommit: () => installer.finalizeSwap(root),
+        rollbackSource: async () => {
+          await installer.swapBack(root, swapped);
+          if (rootAdded) this.safeRemoveRoot(root);
+          if (input.existing) await registry.restorePackageRecord(input.existing);
+          else await registry.removePackageRecord(packageId).catch(() => undefined);
+        },
+      });
+    } catch (error) {
+      throw error instanceof ApplicationPackageError ? error : new ApplicationPackageError("APPLICATION_PACKAGE_REFUSED", errorMessage(error));
+    }
+    this.announceDefinitionChanges();
+  }
+
+  /** One action per package at a time (REQ-014): a second one is refused, not queued. */
+  private async withBusy<T>(packageId: string, work: () => Promise<T>): Promise<T> {
+    if (this.busy.has(packageId)) {
+      throw new ApplicationPackageError("APPLICATION_BUSY", "Another action on this application is running. Wait for it to finish.");
+    }
+    this.busy.add(packageId);
+    try {
+      return await work();
+    } finally {
+      this.busy.delete(packageId);
+    }
   }
 
   /** After a committed package change: its agents may have new tools. Never fails the command. */
@@ -111,7 +286,7 @@ export class ApplicationPackageCommandService {
     }
     const packageId = buildLocalApplicationPackageId(resolvedPath);
     await this.dependencies.provider.validatePackageRoot(resolvedPath, packageId);
-    await this.dependencies.catalogTransition.runPackageTransition({
+    await this.withBusy(packageId, () => this.dependencies.catalogTransition.runPackageTransition({
       kind: "import",
       packageId,
       applyBeforeStage: async () => {
@@ -123,7 +298,7 @@ export class ApplicationPackageCommandService {
         this.safeRemoveRoot(resolvedPath);
         await this.dependencies.registry.removePackageRecord(packageId).catch(() => undefined);
       },
-    });
+    }));
     this.announceDefinitionChanges();
     return this.dependencies.registry.listApplicationPackages();
   }

@@ -25,6 +25,7 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
+import { ApplicationPackageArchiveInstaller } from "../application-packages/installers/application-package-archive-installer.js";
 import { ApplicationPackageCommandService } from "../application-packages/services/application-package-command-service.js";
 import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
 import { buildApplicationPlatformRuntime } from "../application-platform/runtime/build-application-platform-runtime.js";
@@ -159,6 +160,7 @@ const createStudioApplicationServices = (input: {
     registry: input.packages.packageRegistryService,
     provider: input.packages.bundleProvider,
     catalogTransition: applicationRuntime.hostManagement.catalogTransition,
+    installer: new ApplicationPackageArchiveInstaller({ dataDir: input.appConfig.getAppDataDir(), fetchUrl: globalThis.fetch }),
     definitionChanges: input.definitions.agentDefinitionChanges,
   });
   return { applicationRuntime, packageCommandService };
@@ -464,7 +466,7 @@ export const buildStudioServer = async (input: {
           application: currentApplicationRuntime.rest,
           nodeAccess: currentNodeAccess, remoteCollaboration: remoteCollaboration.services,
           providerRelayPeerHandler: currentCredentialProxyHost.providerRelayPeerHandler,
-          extensions: nodeExtensions, privateNetwork: privateNetwork ?? undefined, pageTokens,
+          extensions: nodeExtensions, applicationPackages: applicationServices.packageCommandService, privateNetwork: privateNetwork ?? undefined, pageTokens,
         }),
         { prefix: "/rest" },
       );
