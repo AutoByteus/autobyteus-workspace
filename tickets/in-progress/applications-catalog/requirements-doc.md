@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-004` (requirements revised: REQ-003 format version replaced by per-entry `requires`; listing vocabulary for REQ-002, DEC-012)
+- Current solution revision ID: `SR-006` (requirements revised at SR-004: REQ-003 format version replaced by per-entry `requires`, listing vocabulary for REQ-002, DEC-012; at SR-006: the "Install it yourself" rows show no version)
 - Package identifier: `applications-catalog`
 - Request / ticket: Task autobyteus-46 (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`)
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), at the autobyteus-36 Solution Designer's request on Ryan's direction (2026-12-02)
 - Requirements owner: Solution Designer (software engineering team)
 - Date: 2026-12-02
 - Approved by and reference: `User` (Ryan), in the Solution Designer's conversation, 2026-12-02: "I like your suggestion 1 2 3" (DEC-001 A, DEC-016 yes, DEC-014 yes), "Basically from the list, install from a folder and install from a file, this is how you planned?" → confirmed, then "as long as the bigger direction is correct you can continue". Earlier in the same conversation: GitHub link install removed (DEC-015), autobyteus.com not involved now (DEC-017).
-- Exact approved requirements baseline / solution revision: this document at SR-004 (SR-002 approved by Ryan; SR-004 amendment approved by the Solution Designer within that direction, Ryan informed — see SR-004)
+- Exact approved requirements baseline / solution revision: this document at SR-006 (SR-002 approved by Ryan; SR-004 and SR-006 amendments approved by the Solution Designer within that direction, Ryan informed — see SR-004, SR-006)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -153,7 +153,7 @@ Vocabulary (SR-004, GLOSSARY.md): "the list" in this document is the **applicati
 - Applicable: `Yes`
 - Linked UI/UX supplement: N/A — not applicable (no Product Design requested; the Extensions page is the visual model)
 - Product ticket / design repo / confirmation: N/A — not applicable
-- Required screens and states: Settings → Applications: header; Applications-off note with link; list state banners (unreachable, unverified); loading; empty list ("No applications are offered yet"); cards (icon, name, publisher, version, description, state, Install / Update / Remove / Open, busy, failed reason); Remove confirmation (secrets removed, data kept); "Install it yourself": folder path field with Install, "Install from a file" with the unchecked warning and replace confirmation, and the rows of applications installed by folder or file (name, version, folder path or package file name, Reload for folders, Remove). Localized en and zh-CN.
+- Required screens and states: Settings → Applications: header; Applications-off note with link; list state banners (unreachable, unverified); loading; empty list ("No applications are offered yet"); cards (icon, name, publisher, version, description, state, Install / Update / Remove / Open, busy, failed reason); Remove confirmation (secrets removed, data kept); "Install it yourself": folder path field with Install, "Install from a file" with the unchecked warning and replace confirmation, and the rows of applications installed by folder or file (name: the folder name, or the application id for a file install; how it was installed; folder path or package file name; Reload for folders, Remove). These rows show no version: folder and file installs carry none (the manifest has no version; only listing entries do, DEC-003) (SR-006, CR-003). Localized en and zh-CN.
 - Product decisions that need the user: none open.
 
 ## Quality And Non-Functional Requirements

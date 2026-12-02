@@ -9,6 +9,7 @@
 | SR-003 | Design | Architecture design after approval | N/A | N/A | Design Ready | all | Large / High; contract validated by prototype |
 | SR-004 | Requirements + Design | ARCH-REV-001 (Fail), round 1 | AR-001..AR-005 | Approved / Design Ready | Approved / Design Ready | REQ-002, REQ-003, REQ-013, DEC-012, DEC-018, AC-012 (wording); BEH-007/SP-5 order | Requirements amended within Ryan's direction; design revised |
 | SR-005 | Design | ARCH-REV-003 (Fail; supersedes ARCH-REV-002 Pass), round 3 | AR-006..AR-009 | Design Ready | Design Ready | REQ-014/AC-013, REQ-006, REQ-016, REQ-013, REQ-012 (ownership only; no behavior change) | One owner per decision |
+| SR-006 | Requirements | CRR-001 (code review Fail), CR-003 | CR-003 | Approved | Approved | REQ-001 (UI row content) | Row wording corrected; no design or code change |
 
 ## Revision Entries
 
@@ -85,3 +86,14 @@
 - Implementation note: implementation is already under way; the implementation engineer adapts the affected code (listing service preconditions, command service record checks, override rule, unpack input) after the re-review passes.
 - Classification: unchanged, Large / High.
 - Next action: re-review by `/architecture_reviewer` (AR-006..AR-009 only).
+
+### SR-006 — "Install it yourself" rows show no version (CR-003)
+
+- Phase and classification: Requirements `Refinement` (Requirement Gap, Low)
+- Trigger: `code-review-report.md` CRR-001, CR-003, from `/code_reviewer`
+- Problem: the UI requirements line (written at SR-004, where I took the reviewer's suggestion to drop "file version" but wrote "name, version, …") listed a version for folder and file install rows. Neither has one: the manifest has no version field and DEC-003 keeps the version only in listing entries and `LISTING` records; C-3 gives `FILE` only `fileName`.
+- Decision: the rows show the name (folder name, or the application id for a file install), how it was installed, the folder path or package file name, Reload for folders and Remove; no version. No new data source is added: reading a display name or version from the package is not something the approved contract provides, and adding it would be a contract change outside this ticket's need.
+- Approval: Solution Designer within Ryan's approved direction; it corrects a detail to what the approved contract can show, no change to what the owner can do. Ryan informed.
+- Design: unchanged (design-spec SR-005; implementation handoff deviation 2 matches). Code and docs: no change needed (`autobyteus-web/docs/applications.md` names no version for these rows).
+- Classification: unchanged, Large / High.
+- Next action: decision to the implementation engineer (round 2 of code review carries it) and reply to the code reviewer; OA-001 still waits for Ryan.
