@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-011`
-- Current Review Round: 9 (round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-012`
+- Current Review Round: 10 (round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 9
+- Latest Authoritative Round: 10
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -652,13 +652,55 @@ The server is unchanged since IMP-22.
 | 9 | No Backward-Compatibility / No Legacy Retention | 9.5 | — | — | — |
 | 10 | Cleanup Completeness | 9.0 | A very large removal | CR-688-07, CR-688-08 | Remove and correct |
 
+## Round 10 — Recheck of CRR-011 (IR-011, `012a434a38`)
+
+- Trigger: `/implementation_engineer`, IR-011 (handoff § "Local Fixes for CRR-011 (IR-011)"; `evidence/IMP-26-crr-011-local-fixes.log`, `IMP-26-MSP-685-3-queued.png`).
+- Scope: `Targeted Delta Review` of `012a434a38` (web only, 74 files, +870/−463), with the paths the tray reaches: the fold, the snapshot, the input state, own sends, the run list's summaries, the status reset and every feed.
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-688-05 | Resolved | See "How CR-688-05 is resolved" below. |
+| CR-688-06 | Resolved | `shownMemberOf` and `shownTeamMemberOf` are removed. The spec and the probes observe streams or the shown target. No reference remains. |
+| CR-688-07 | Resolved | The dead mocks are removed. |
+| CR-688-08 | Resolved | The four passages are corrected, and the tray is documented. No reference to the removed names remains in the docs. |
+| CR-688-09 | Resolved | `applyLiveAgentFrame` focuses the browser only when the frame's context is `activeContextStore.activeAgentContext` (`isShownAgent`). A spec covers a run working unseen. |
+
+**How CR-688-05 is resolved:**
+- **One owner:** pending input is `AgentRunState.pendingMessages`, owned by `pendingTray.ts`. It is never a row of the conversation, which matches the ownership map.
+- **The tray's entries:**
+  - The input state replaces the tray's input-state entries (`applyInputStateToTray`); an input whose row is shown is not in the tray.
+  - Own sends stay until the input state or their row shows them (`showOwnSend`, `withdrawOwnSend`).
+  - A status reset or a Team reset clears the input-state entries (`clearInputStateEntries`).
+- **The row:** `USER_MESSAGE` takes the input's entry out (`takePendingEntry`), keeps its mentions, and lands where the fold reaches it. The "keeps its place" rule and `liesBeforeShownWindow` (placement by time) are gone, as is `overlayPendingUserMessages`.
+- **A snapshot** keeps the tray, replaces the input-state entries when it carries an input state, and drops own sends the node has not shown (`dropUnconfirmedOwnSends`, 540 D-3). Send settlement asks `isInputShown`, which checks the rows and the tray.
+- **Rendering:** every feed renders the tray after the rows (`buildRecentEventMonitorPresentation(…, pending)` via `AgentEventMonitor`, used by the desktop, Team, Org and phone surfaces).
+- **The run list's titles** read rows then the tray (`resolveRunTitleSummary`, `firstPersonText`).
+- **Tests:** `pendingTray.spec.ts`, plus the A-1 harness's H-queued history: a queued input mid-turn, opened mid-turn and at its own turn's start, through E1…E5. It fails without the fix and passes with it.
+- **Behavior change:** a queued entry that leaves the input state without a row (cancelled or failed) leaves the view, as on the reload. This is consistent with the ownership map.
+
+**Size:** the changed source files are all under 500 non-empty lines; the largest is `agentOrgContextsStore.ts` at 479.
+
+**Reviewer's run (load 38-60, `--maxWorkers=1`, `env -i`):**
+- `pendingTray.spec.ts`, `agentInputStateHandler.spec.ts` and `AgentStreamingService.spec.ts`: 51 tests pass.
+- The A-1 conversation-order harness: 52/52, including H-queued.
+
+**Results reused:** IMP-26 (web typecheck at its baseline; 493 files and 4,256 tests in the reached areas; MSP-688-1/2, MSP-21…23, MSP-85…88 and MSP-685-3 pass). The server is unchanged.
+
+**Scorecard after round 10:**
+- Ownership 9.1 → 9.5; Runtime Correctness 8.8 → 9.4; Cleanup Completeness 9.0 → 9.4; Shared-Structure 9.3 → 9.4; API/E2E Readiness 9.2 → 9.3.
+- Overall 9.4; every category ≥ 9.2.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 9, complete review after the merge)
-- Review Entry Point: `Implementation Review` (Full Review)
-- Supported Product Scenario Gate: `Pass` (a person types while the agent works; background runs with `open_tab`)
+- Review Decision: `Pass` (round 10)
+- Review Entry Point: `Implementation Review` (recheck after the complete review)
+- Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.2 / 10; Runtime Correctness 8.8 and Cleanup Completeness 9.0 are below 9.2
-- Failure Origin: implementation, `Local Fix` (CR-688-05…CR-688-09); the merge itself is sound
-- Recommended Recipient: `/implementation_engineer`
-- Notes: after the fixes, a targeted recheck, then API/E2E validates them in its own worktree with the merge's touched suites (IMP-25's list). `origin/personal` has moved to `55717c7bf0` (tests and docs only).
+- Score Summary: 9.4 / 10; every category ≥ 9.2
+- Failure Origin: N/A (CR-688-05…09 resolved)
+- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
+- Notes: API/E2E validates `012a434a38` in its own worktree. It covers:
+  - the merge's touched suites (IMP-25's list);
+  - the tray: queued, held and forwarded input on desktop, Team, Org and phone; an own send lost with its connection;
+  - DEC-009 browser focus.
+  It reuses the results this change does not reach.

@@ -15,6 +15,7 @@
 | CRR-009 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Post-API/E2E test-code review after API-REV-005 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 | CRR-010 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 2) | Test review of the AGY proof (`aa866e1753`) from `/api_e2e_engineer` | Pass (tests) | Pass (tests) | none |
 | CRR-011 | [code-review-report.md](code-review-report.md) (§ Round 9) | Complete review after the merge of origin/personal (IR-010) from `/implementation_engineer` | Pass | Fail (9.2; 5 Local Fix) | CR-688-05…CR-688-09 |
+| CRR-012 | [code-review-report.md](code-review-report.md) (§ Round 10) | Recheck of IR-011 (`012a434a38`) from `/implementation_engineer` | Fail | Pass (9.4/10) | CR-688-05…CR-688-09 resolved |
 
 ## Revision Entries
 
@@ -359,3 +360,34 @@ All earlier findings (CR-688-01…04, F-API-2…9) remain resolved.
 - Remaining risks or uncertainty:
   - CR-688-05 is likely also on the base (not checked).
   - Four files sit at 497-498 lines.
+
+### CRR-012 — Recheck of the CRR-011 fixes (IR-011)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 10)
+- Review entry point and round: Implementation Review, round 10
+- Review scope: `Targeted Delta Review` of `012a434a38` (web only) and the paths the tray reaches
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-011); CR-688-05…09
+- Relevant implementation revision IDs: IR-011
+- Prior authoritative result: Fail (CRR-011)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - Pending input now has one owner, the tray, shown after the rows. The input's row lands where the fold reaches it.
+  - The test-only exports, the dead mocks and the stale docs are gone.
+  - Browser focus follows the shown agent.
+  - The A-1 harness's H-queued history passes 52/52.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-688-05 | Open | Resolved | `012a434a38` | `pendingTray.ts`; `handleUserMessageRow` takes the entry; H-queued 52/52; MSP-685-3 |
+| CR-688-06 | Open | Resolved | `012a434a38` | exports removed; no reference remains |
+| CR-688-07 | Open | Resolved | `012a434a38` | mocks removed |
+| CR-688-08 | Open | Resolved | `012a434a38` | four passages corrected |
+| CR-688-09 | Open | Resolved | `012a434a38` | `isShownAgent` in `applyLiveAgentFrame`; spec |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: 9.2 → 9.4; every category ≥ 9.2
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: none new. A cancelled queued entry now leaves the view (matches the reload).
