@@ -29,12 +29,27 @@ export const upsertEnvironmentAssignment = (content: string, key: string, value:
   if (found) {
     return updated;
   }
+  // The new line follows the file's own convention, so its removal restores the file exactly (autobyteus-705 REQ-002):
+  // a file that ends with a line ending gets the line with one; a file that doesn't gets an ending before the line
+  // and none after it.
   const preferredEnding = content.includes("\r\n") ? "\r\n" : "\n";
-  return `${content}${content.length > 0 && !/[\r\n]$/.test(content) ? preferredEnding : ""}${key}=${value}`;
+  if (content.length === 0) return `${key}=${value}`;
+  return /[\r\n]$/.test(content)
+    ? `${content}${key}=${value}${preferredEnding}`
+    : `${content}${preferredEnding}${key}=${value}`;
 };
 
-export const removeEnvironmentAssignment = (content: string, key: string): string =>
-  linesWithEndings(content).filter((line) => {
-    const { body } = splitLineEnding(line);
-    return assignmentName(body) !== key;
-  }).join("");
+/**
+ * Removes every line that assigns `key`, each with its own ending. A removed last line without an ending also takes
+ * back the ending before it, the one its append added: add then remove gives the original bytes (autobyteus-705 REQ-002).
+ */
+export const removeEnvironmentAssignment = (content: string, key: string): string => {
+  const lines = linesWithEndings(content);
+  const assignsKey = (line: string) => assignmentName(splitLineEnding(line).body) === key;
+  const kept = lines.filter((line) => !assignsKey(line));
+  const last = lines[lines.length - 1];
+  if (kept.length > 0 && last !== undefined && assignsKey(last) && splitLineEnding(last).ending === "") {
+    kept[kept.length - 1] = splitLineEnding(kept[kept.length - 1]).body;
+  }
+  return kept.join("");
+};
