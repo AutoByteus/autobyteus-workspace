@@ -8,6 +8,7 @@
 | SR-002 | Requirements | Ryan's decisions in the conversation, 2026-12-02 | DEC-001, DEC-014..DEC-020 | Ready for Approval | Approved | BEH-001, BEH-007; REQ-001..016; AC-001..015; SCN-005, SCN-008 | Approved by Ryan |
 | SR-003 | Design | Architecture design after approval | N/A | N/A | Design Ready | all | Large / High; contract validated by prototype |
 | SR-004 | Requirements + Design | ARCH-REV-001 (Fail), round 1 | AR-001..AR-005 | Approved / Design Ready | Approved / Design Ready | REQ-002, REQ-003, REQ-013, DEC-012, DEC-018, AC-012 (wording); BEH-007/SP-5 order | Requirements amended within Ryan's direction; design revised |
+| SR-005 | Design | ARCH-REV-003 (Fail; supersedes ARCH-REV-002 Pass), round 3 | AR-006..AR-009 | Design Ready | Design Ready | REQ-014/AC-013, REQ-006, REQ-016, REQ-013, REQ-012 (ownership only; no behavior change) | One owner per decision |
 
 ## Revision Entries
 
@@ -71,3 +72,16 @@
 - Project documents: unchanged (DESIGN.md rule 9 exception and GLOSSARY already use "listing" and say nothing of a format version).
 - Classification: unchanged, Large / High.
 - Next action: re-review by `/architecture_reviewer` (AR-001..AR-003, AR-004/005 text).
+
+### SR-005 — Single owners after architecture review ARCH-REV-003
+
+- Phase and classification: Design `Refinement`; requirements unchanged (Approved, SR-004)
+- Trigger: `design-review-report.md` ARCH-REV-003, `Fail` (Design Impact), which supersedes ARCH-REV-002's Pass under the reviewer's updated scorecard (any Medium finding fails) and the user's request that ownership be checked closely
+- AR-006 (Medium): install state had two owners. Now `ApplicationPackageCommandService` decides busy / already installed / not installed under the busy lock for every kind (listing and file). `ApplicationListingService` keeps only the listing decisions, in order: verified → listed → runnable (`requires`) → (Update) higher version → command; it reads records and `isBusy` for the view only. Design-spec: Task Design Health line, SP-2 narrative, owner table, "Install from the listing" order, busy set, ownership boundaries, tests.
+- AR-007 (Medium): the developer-override rule was copied. Now one `readSignedListSource(env, { url, publicKeyPem, urlVariable, publicKeyVariable })` in `src/distribution/signed-list-source.ts`; `extension-catalog-source.ts` and `application-listing-source.ts` keep only constants. File mapping and S1 updated.
+- AR-008 (Low): the `requires` rule is owned by `application-listing-entry.ts` and applied by the service; the upload size limit is owned by the route's `bodyLimit` (and the download's `maxBytes` for the listing), no longer also by stage step 1.
+- AR-009 (Low): `unpackPackageArchive(bytes, targetDir)` owns the temporary archive file for both installers; LS-1 updated.
+- Intended behavior changed: No. API: unchanged.
+- Implementation note: implementation is already under way; the implementation engineer adapts the affected code (listing service preconditions, command service record checks, override rule, unpack input) after the re-review passes.
+- Classification: unchanged, Large / High.
+- Next action: re-review by `/architecture_reviewer` (AR-006..AR-009 only).

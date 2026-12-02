@@ -2,7 +2,7 @@
 
 - Result: `Architecture Design Complete` (revised after ARCH-REV-001, round 1 `Fail`)
 - Classification: `task_size` **Large**, `architectural_risk` **High** → independent architecture review (`/architecture_reviewer`)
-- Current solution revision: `SR-004` (requirements approved at SR-002 by Ryan, 2026-12-02; SR-004 amendment approved by the Solution Designer within Ryan's direction, Ryan informed)
+- Current solution revision: `SR-005` (design; requirements at SR-004; requirements approved at SR-002 by Ryan, 2026-12-02; SR-004 amendment approved by the Solution Designer within Ryan's direction, Ryan informed)
 - Worktree / branch: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, branch `autobyteus-46-applications-catalog` (see the latest commit on the branch)
 - Base / finalization target: `origin/personal` at `5dd41fbd337f7377a02cbd43bd7e11c3730c39da`
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/`
@@ -11,6 +11,14 @@
 ## Original request (short)
 
 With Applications on, show a list of available applications "like the extensions"; the user installs from it; the list grows; each application lives in its own repository. Signed by AutoByteus; entries point at released packages (URL + checksum); install checks the package and installs only that application, prebuilt files only; update keeps data and configuration; remove follows today's rules including vault secrets. Done when merged on `origin/personal` with tests, a rendered check, docs, cleanup and follow-ups; install/update/remove shown with evidence; the autobyteus-36 designer told when the listing accepts its first entry.
+
+## Revision SR-005 (answers ARCH-REV-003)
+
+- AR-006: install state (busy / already installed / not installed) decided only by `ApplicationPackageCommandService` under the busy lock, for listing and file; the listing service keeps verified → listed → runnable → higher version → command, and reads records and `isBusy` for the view only.
+- AR-007: `readSignedListSource` in `src/distribution/signed-list-source.ts`; both source files keep only constants.
+- AR-008: `requires` rule owned by the entry file; size limit owned by the route's `bodyLimit` / the download's `maxBytes`.
+- AR-009: `unpackPackageArchive(bytes, targetDir)` owns the temporary archive file.
+- No behavior or API change. Re-review scope: AR-006..AR-009.
 
 ## Revision SR-004 (answers ARCH-REV-001)
 
@@ -51,7 +59,7 @@ RSK-001 (downgrade drops new record kinds; accepted), RSK-002 (package format vs
 
 - `requirements-doc.md` (Approved, SR-004)
 - `investigation-notes.md`
-- `design-spec.md` (Ready, SR-004)
+- `design-spec.md` (Ready, SR-005)
 - `design-review-report.md`, `architecture-review-revision-record.md` (reviewer's, round 1)
 - `solution-revision-record.md`
 - `follow-ups.md`

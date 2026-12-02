@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (revision after ARCH-REV-001: AR-001..AR-005)
+- Current solution revision ID: `SR-005` (SR-004 answered ARCH-REV-001 AR-001..AR-005; SR-005 answers ARCH-REV-003 AR-006..AR-009, single owners)
 - Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` at SR-004: SR-002 approved by Ryan in the Solution Designer's conversation on 2026-12-02; SR-004 amends REQ-003 (no file-level format version; per-entry `requires`) and the listing names in REQ-002/DEC-012, approved by the Solution Designer within Ryan's direction, Ryan informed (see the requirements doc's Document Status and SR-004).
 - Behavior-defining supplements and their approval references: none.
 - User approval of the design, when the direction requires it: `Not required` (the Task does not ask for it; Ryan: "as long as the bigger direction is correct you can continue").
@@ -74,7 +74,7 @@ Settings → Applications offers three install paths and nothing else: the signe
   - Several kinds or forms (1): three install kinds share one command service and one transition; each traced (SP-2, SP-5, SP-6); the owner gate is applied to every one (REQ-010), closing the gap FU-001 found where one path had it and the other did not.
   - Legacy cleanup (8): GitHub import removed outright (DEC-015).
   - Vocabulary drift (15): "catalog" already means the set of installed applications in this subsystem (`ApplicationCatalogTransitionService`, catalog snapshot) → the signed list is the **application listing**, its entries **listing entries**, identified by a **listing ID**; GLOSSARY updated.
-  - Empty indirection (13): `SignedList<TEntry>` replaces `ExtensionCatalog` instead of wrapping it (no forwarding class kept); the listing service owns policy (entry choice, compatibility, version compare, busy), not forwarding.
+  - Empty indirection (13): `SignedList<TEntry>` replaces `ExtensionCatalog` instead of wrapping it (no forwarding class kept); the listing service owns listing policy (verified listing, entry choice, applying the `requires` rule, version compare), not forwarding; install state and busy belong to the command service alone (SR-005).
 - Deliberate deviations: (1) the GraphQL import mutation keeps its `sourceKind` input with the single value `LOCAL_PATH` after `GITHUB_REPOSITORY` goes. Cost of following "no one-value option": renaming the mutation breaks the devkit's Studio client, which autobyteus-45 is changing in parallel to publish separately. Why harmless: the field still names what the source is, and a future kind can be added without changing the devkit. (The listing file's lack of a file-level format version is no longer a deviation: approved REQ-003 says so since SR-004.)
 - Root cause classification: `Duplicated Policy Or Coordination` (owner gate on one path only; trust mechanics would be copied).
 - Refactor needed now: `Yes` — extract `src/distribution/` from Extensions; one `requireOwner`.
@@ -230,7 +230,7 @@ Invariants: one record per `packageId`; `LISTING`/`FILE` root folders are owned 
 
 ## Spine Narratives (Mandatory)
 
-- SP-2: the listing service decides *whether* (verified listing, entry exists, runnable here, not installed, not busy); the command service decides *how* (stage, validate, commit through the one transition owner, roll back). The archive installer only turns bytes into a checked staged folder. The transition is unchanged except for the `update` label.
+- SP-2: the listing service decides the listing questions, in this order: listing verified → entry listed → entry runnable here (`requires`, rule owned by the entry file) → for Update, listed version higher than the installed one → call the command service. The command service decides everything about install state, under the busy lock, for every kind: busy (`APPLICATION_BUSY`), already installed (`APPLICATION_ALREADY_INSTALLED`), not installed (`APPLICATION_NOT_INSTALLED`); then *how* (stage, validate, commit through the one transition owner, roll back). The listing service reads records and `isBusy` only to build the view, never to allow or refuse an action. The archive installer only turns bytes into a checked staged folder. The transition is unchanged except for the `update` label.
 - SP-3: identity is preserved because the package ID and root stay; only the files under the root change, inside the transition, which already drains workers and re-enters the application.
 - SP-5: the file has no signature; its checks are C-2's. Its identity comes from the application ID inside it, so a second file of the same application updates it.
 
@@ -244,11 +244,12 @@ Invariants: one record per `packageId`; `LISTING`/`FILE` root folders are owned 
 | --- | --- |
 | `SignedList<TEntry>` (`src/distribution/signed-list.ts`) | fetch of list + `.sig`, Ed25519 verification over exact bytes, entry reading via the given reader, last verified copy, status, single-flight, 10 s bound |
 | `downloadChecked` (`src/distribution/checked-download.ts`) | bounded download, size limit, SHA-256 comparison |
-| `unpackPackageArchive` (`src/distribution/package-archive.ts`) | safe extract (files and folders inside the target only) |
+| `unpackPackageArchive(bytes, targetDir)` (`src/distribution/package-archive.ts`) | safe extract (files and folders inside the target only); owns the temporary archive file (writes it, unpacks it, deletes it) for both installers |
+| `readSignedListSource(env, { url, publicKeyPem, urlVariable, publicKeyVariable })` (`src/distribution/signed-list-source.ts`) | the developer-override rule for every signed list: built-in URL and key unless the named environment variables are set (trimmed, non-empty), read once at startup |
 | `compareReleaseVersions` (`src/distribution/release-version.ts`) | `x.y.z` comparison |
-| `ApplicationListingService` | listing view; install/update preconditions; compatibility (`requires`); update availability |
-| `application-listing-entry.ts` | C-1 entry type, reader, `requires` check |
-| `application-listing-source.ts` | built-in URL and public key; env override |
+| `ApplicationListingService` | listing view; listing decisions before an action (verified, listed, runnable here by applying the entry file's rule, higher version for Update); update availability in the view |
+| `application-listing-entry.ts` | C-1 entry type, reader; owns the `requires` rule (`isRunnableHere`) |
+| `application-listing-source.ts` | the listing's constants only (built-in URL, public key, variable names); the override rule is `readSignedListSource`'s |
 | `ApplicationPackageCommandService` | every package lifecycle action, busy set, transitions, rollback, folder cleanup |
 | `ApplicationPackageArchiveInstaller` | install-root paths for `LISTING`/`FILE`, staging a package file into a unique staging folder and moving it to `<root>.new`, discarding staging, the one-application check, swap and swap-back |
 | `ApplicationPackageRegistryStore` | C-3 rows |
@@ -280,10 +281,10 @@ None beyond the GraphQL responses; the web refreshes the Applications catalog st
 
 ## Bounded Local / Internal Spines
 
-- LS-1 in `ApplicationPackageArchiveInstaller.stage(bytes|download, expectedAppId?)`: `create a unique staging folder <data>/application-packages/.staging/<random>/ → write the archive file there → unpackPackageArchive into <staging>/root → list applications/ (exactly one folder; equals expectedAppId when given) → return { stagingDir, stagedRoot, applicationId }`. The staging area sits under `<data>/application-packages/`, the same filesystem as the `listing/` and `file/` roots, so the later move is a rename. A unique folder per call means two installs (of different applications) never share staging. `moveToPending(staged, root)` clears `<root>.new` and renames the staged root to it; `discard(staged)` removes the staging folder. On any refusal or failure after staging, the command service calls `discard`; the archive file is deleted with the staging folder after the move. Staging folders left by an interrupted run are removed when the command service starts (nothing can be installing then).
-- Install from the listing (SP-2/SP-3): package ID and root are known from the listing ID before anything is downloaded, so the command service takes busy first, then `download → stage(expectedAppId) → moveToPending → validate → transition → release`.
+- LS-1 in `ApplicationPackageArchiveInstaller.stage(bytes|download, expectedAppId?)`: `create a unique staging folder <data>/application-packages/.staging/<random>/ → unpackPackageArchive(bytes, <staging>/root) (it owns its temporary archive file) → list applications/ (exactly one folder; equals expectedAppId when given) → return { stagingDir, stagedRoot, applicationId }`. The staging area sits under `<data>/application-packages/`, the same filesystem as the `listing/` and `file/` roots, so the later move is a rename. A unique folder per call means two installs (of different applications) never share staging. `moveToPending(staged, root)` clears `<root>.new` and renames the staged root to it; `discard(staged)` removes the staging folder. On any refusal or failure after staging, the command service calls `discard`. Size is not checked here: the download's `maxBytes` (listing) and the upload route's `bodyLimit` (file, `413`) own the 100 MiB limit. Staging folders left by an interrupted run are removed when the command service starts (nothing can be installing then).
+- Install from the listing (SP-2/SP-3), owned by `ApplicationPackageCommandService.installListedPackage` / `updateListedPackage`: package ID and root are known from the listing ID before anything is downloaded, so: take busy (busy → `APPLICATION_BUSY`) → look up the record: Install with a record → `APPLICATION_ALREADY_INSTALLED`; Update with no `LISTING` record → `APPLICATION_NOT_INSTALLED` → `download → stage(expectedAppId) → moveToPending → validate → transition → release busy` (in `finally`; `discard` on any refusal after staging). The listing service has already settled verified/listed/runnable/higher version and does not repeat these checks.
 - Install from a file: order (SP-5), owned by `ApplicationPackageCommandService.installPackageFile`:
-  1. `stage(bytes)` into a unique staging folder (C-2 checks: size, one application, safe entries). Refused → `discard`, error to the caller.
+  1. `stage(bytes)` into a unique staging folder (C-2 checks: one application, safe entries; the size was already bounded by the route's `bodyLimit`). Refused → `discard`, error to the caller.
   2. Read the one application id; derive the package ID `application-file:<id>` and root `<data>/application-packages/file/<id>`.
   3. Take busy for that package ID; already busy → `discard`, `APPLICATION_BUSY`.
   4. Look up the registry record for the package ID: none → transition `import`; a `FILE` record and `replace=true` → transition `update`; a `FILE` record and `replace=false` → `discard`, release busy, `409 APPLICATION_ALREADY_INSTALLED` (nothing installed, nothing left behind); a record of another kind with that package ID cannot exist (the prefix is kind-owned).
@@ -294,7 +295,7 @@ None beyond the GraphQL responses; the web refreshes the Applications catalog st
 
 ## Off-Spine Concerns Around The Spine
 
-- Busy set (command service): `Set<packageId>`, taken as soon as the package ID is known (listing: before download; file: after staging reveals the application id, see "Install from a file: order") and released in `finally` when the transition ends or the action is refused; a second action → `APPLICATION_BUSY`; the listing view reads it.
+- Busy set (command service): `Set<packageId>`, taken as soon as the package ID is known (listing: before download; file: after staging reveals the application id, see "Install from a file: order") and released in `finally` when the transition ends or the action is refused; a second action → `APPLICATION_BUSY`. Install-state decisions (busy, already installed, not installed) are made only here, under the lock, for every kind; the listing view reads `isBusy` for display only.
 - Logging: list fetch warnings (`APPLICATIONS_LISTING_UNREACHABLE|UNVERIFIED|UNREADABLE|ENTRY_SKIPPED`), install/update/remove lines naming the listing ID or package ID and version; never the file bytes.
 - Owner gate: `requireOwner` / route table.
 
@@ -302,7 +303,7 @@ None beyond the GraphQL responses; the web refreshes the Applications catalog st
 
 - Web code talks only to GraphQL/REST.
 - Resolvers call `ApplicationListingService` or `ApplicationPackageCommandService`/queries, never the installer, store or transition.
-- `ApplicationListingService` calls `SignedList`, the registry service (records) and the command service; it never stages files or runs transitions.
+- `ApplicationListingService` calls `SignedList`, the registry service (records, for the view only) and the command service; it never stages files, runs transitions or decides install state.
 - Only `ApplicationPackageCommandService` invokes `ApplicationCatalogTransitionService` (AFB-003 unchanged).
 - `src/distribution/*` imports nothing from extensions or application packages.
 
@@ -355,11 +356,12 @@ Server (`autobyteus-server-ts/src/`):
 | `distribution/package-archive.ts` | Add | `unpackPackageArchive` |
 | `distribution/release-version.ts` | Add | `RELEASE_VERSION`, `compareReleaseVersions` |
 | `extensions/catalog/extension-catalog.ts` | Remove | → `SignedList` |
-| `extensions/catalog/extension-catalog-source.ts` | Keep | unchanged |
+| `distribution/signed-list-source.ts` | Add | `readSignedListSource` (the override rule, moved from `extension-catalog-source.ts` lines 33–37) |
+| `extensions/catalog/extension-catalog-source.ts` | Modify | keeps its constants; `readExtensionCatalogSource` calls `readSignedListSource` with the extension URL, key and `AUTOBYTEUS_EXTENSIONS_CATALOG_URL`/`…_PUBLIC_KEY` (behavior unchanged) |
 | `extensions/packages/extension-package-installer.ts` | Modify | use `downloadChecked`, `unpackPackageArchive` |
 | `extensions/domain/extension-description.ts`, `extension-item.ts`, `services/extension-manager.ts` | Modify | import version compare and status from `distribution` |
 | `compositions/extensions-composition.ts` | Modify | construct `SignedList` (log name `EXTENSIONS_CATALOG`, field `extensions`) |
-| `application-packages/listing/application-listing-source.ts` | Add | `APPLICATIONS_LISTING_URL`, `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` (the key from OA-001), env `AUTOBYTEUS_APPLICATIONS_LISTING_URL`, `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY` |
+| `application-packages/listing/application-listing-source.ts` | Add | constants only: `APPLICATIONS_LISTING_URL`, `APPLICATIONS_LISTING_PUBLIC_KEY_PEM` (the key from OA-001), variable names `AUTOBYTEUS_APPLICATIONS_LISTING_URL`, `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`; reads through `readSignedListSource` |
 | `application-packages/listing/application-listing-entry.ts` | Add | C-1 entry type, `readApplicationListingEntry`, `isRunnableHere(entry)` |
 | `application-packages/listing/application-listing-service.ts` | Add | view, install, update |
 | `application-packages/installers/application-package-archive-installer.ts` | Add | LS-1, roots, swap |
@@ -431,7 +433,7 @@ Bad (avoided): `class ApplicationListing { constructor(private list: SignedList)
 
 ## Change / Refactor Sequence
 
-- S1 `src/distribution/` extracted; Extensions switched; all extension tests green (REQ-012).
+- S1 `src/distribution/` extracted (signed list, signed-list source rule `readSignedListSource`, checked download, `unpackPackageArchive(bytes, targetDir)`, version compare); Extensions switched; all extension tests green (REQ-012).
 - S2 `requireOwner` helper; owner gate on package resolvers; registry contract C-3; GitHub removal (server, GraphQL, tests).
 - S3 archive installer; transition `update`; command service file install; upload route + route permission.
 - S4 listing source, entry, service, resolver; composition.
@@ -455,7 +457,7 @@ Bad (avoided): `class ApplicationListing { constructor(private list: SignedList)
 ## Guidance For Implementation
 
 - Start S1 with the existing extension tests as the guard; run them unchanged.
-- Unit tests: entry reader (each field, unknown fields, `requires` unknown key), `SignedList` (verified/unverified/unreachable, single-flight), archive installer (crafted archives: link, `..`, two apps, wrong id, too large), command service (install/update/rollback/busy/remove cleanup by kind), registry store (released local row, GitHub row not read with warning; command-service test: its configured root shows as a folder install), file install order (409 leaves no staging or `<root>.new`; busy refusal discards staging; two different files staged at once do not collide), `downloadChecked` without `maxBytes` (no limit), owner gate (phone refused on every operation, REST route).
+- Unit tests: entry reader (each field, unknown fields, `requires` unknown key), `SignedList` (verified/unverified/unreachable, single-flight), archive installer (crafted archives: link, `..`, two apps, wrong id, too large), command service (install/update/rollback/busy/remove cleanup by kind; `APPLICATION_ALREADY_INSTALLED`/`APPLICATION_NOT_INSTALLED`/`APPLICATION_BUSY` decided under the lock for listing and file installs alike), listing service (refuses only unverified/not listed/needs newer/not higher; passes install-state refusals through from the command service), `readSignedListSource` (built-in values; override trimmed; blank variable ignored) with the extension source test unchanged, registry store (released local row, GitHub row not read with warning; command-service test: its configured root shows as a folder install), file install order (409 leaves no staging or `<root>.new`; busy refusal discards staging; two different files staged at once do not collide), `downloadChecked` without `maxBytes` (no limit), owner gate (phone refused on every operation, REST route).
 - Integration: a real application package file (pack `applications/brief-studio` or a minimal fixture app) through install → configuration with a secret → update → remove, asserting configuration and vault state (AC-004, AC-005).
 - Rendered check: the Settings section with a test listing via the override (AC-001, AC-006, AC-011, AC-015).
 - Reproduction to start from: `None` (new behavior); the contract prototype `probes/listing-contract-prototype.mjs` shows the expected listing and archive behavior.

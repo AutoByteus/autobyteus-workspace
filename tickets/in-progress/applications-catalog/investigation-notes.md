@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: worktree created from the refreshed base; ticket folder `tickets/in-progress/applications-catalog/`
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-004`
+- Current solution revision ID: `SR-005`
 - Authorities read (requirements reading gate; file and date): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md`, `references/project-documents.md` (2026-12-02); design gate: `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, data migration guideline §2 (2026-12-02)
 - Investigation status: complete (requirements and architecture)
 
