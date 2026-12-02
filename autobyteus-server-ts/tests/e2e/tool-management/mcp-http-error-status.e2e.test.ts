@@ -19,7 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -92,7 +92,7 @@ describe("HTTP status in remote MCP connection errors through the built server",
   const suffix = `${process.pid}-${Date.now()}`;
   const target = {
     runtimeRoot: path.join(testRuntimeRoot, `mcp-http-error-status-${suffix}`),
-    database: resolveTestDatabaseLocation(`file:./db/mcp-http-error-status-${suffix}.db`),
+    database: testRuntimeDatabase(path.join(testRuntimeRoot, `mcp-http-error-status-${suffix}`)),
   };
   const statusServers: StatusServer[] = [];
   let server: RunningTestServer | null = null;
@@ -101,7 +101,7 @@ describe("HTTP status in remote MCP connection errors through the built server",
   const responses: unknown[] = [];
 
   beforeAll(async () => {
-    server = await startBuiltTestServer({ runtimeRoot: target.runtimeRoot, databaseUrlOverride: target.database.databaseUrl,
+    server = await startBuiltTestServer({ runtimeRoot: target.runtimeRoot,
       port: await reserveLoopbackPort() });
     url = server.serverUrl;
   }, 120_000);
@@ -109,7 +109,7 @@ describe("HTTP status in remote MCP connection errors through the built server",
   afterAll(async () => {
     if (server && server.child.exitCode === null) server.child.kill("SIGKILL");
     for (const each of statusServers) await each.close();
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }, 60_000);
 
   it("states the HTTP status in the preview and the discover message for 401, 403, 404 and 500", async () => {

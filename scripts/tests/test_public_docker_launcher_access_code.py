@@ -426,8 +426,9 @@ docker() { printf 'x\\n' >> "$HOME/attempts"; sleep 5; printf 'the node did not 
         if not shutil.which("pwsh"):
             self.skipTest("pwsh is not installed")
         paths = [REPO_ROOT / "scripts/public/docker/autobyteus-docker.ps1", POWERSHELL_MODULE_DIR / "Core.ps1",
-                  POWERSHELL_MODULE_DIR / "ContainerConfig.ps1", POWERSHELL_MODULE_DIR / "DockerRuntime.ps1",
-                  POWERSHELL_MODULE_DIR / "NodeUpdate.ps1", POWERSHELL_MODULE_DIR / "Commands.ps1"]
+                  POWERSHELL_MODULE_DIR / "StateOwnership.ps1", POWERSHELL_MODULE_DIR / "ContainerConfig.ps1", POWERSHELL_MODULE_DIR / "DockerRuntime.ps1",
+                  POWERSHELL_MODULE_DIR / "NodeUpdate.ps1", POWERSHELL_MODULE_DIR / "Commands.ps1",
+                  REPO_ROOT / "scripts/tests/windows/docker.ps1", REPO_ROOT / "scripts/tests/windows/launcher-access-code-smoke.ps1"]
         paths_literal = "@(" + ",".join(f"'{path}'" for path in paths) + ")"
         subprocess.run(
             ["pwsh", "-NoLogo", "-NoProfile", "-Command",

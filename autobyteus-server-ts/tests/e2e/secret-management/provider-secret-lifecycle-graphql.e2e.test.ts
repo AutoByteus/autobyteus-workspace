@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -55,7 +55,7 @@ type GeminiCommandResult = {
 describe('provider and Gemini one-vault GraphQL E2E', () => {
   let server: RunningTestServer;
   let runtimeRoot: string;
-  let database: ReturnType<typeof resolveTestDatabaseLocation>;
+  let database: ReturnType<typeof testRuntimeDatabase>;
 
   const execute = <T>(query: string, variables: Record<string, unknown> = {}) =>
     executeGraphql<T>(server.serverUrl, query, variables);
@@ -124,16 +124,15 @@ describe('provider and Gemini one-vault GraphQL E2E', () => {
   beforeAll(async () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     runtimeRoot = path.join(testRuntimeRoot, `provider-graphql-${suffix}`);
-    database = resolveTestDatabaseLocation(`file:./db/provider-graphql-${suffix}.db`);
+    database = testRuntimeDatabase(runtimeRoot);
     server = await startBuiltTestServer({
       runtimeRoot,
-      databaseUrlOverride: database.databaseUrl,
     });
   }, 180_000);
 
   afterAll(async () => {
     if (server?.child.exitCode === null) await server.stop();
-    if (runtimeRoot && database) await removeOwnedTestRuntime(runtimeRoot, database);
+    if (runtimeRoot && database) await removeOwnedTestRuntime(runtimeRoot);
   }, BUILT_SERVER_STOP_HOOK_TIMEOUT_MS);
 
   it('saves and replaces a provider key without value readback', async () => {

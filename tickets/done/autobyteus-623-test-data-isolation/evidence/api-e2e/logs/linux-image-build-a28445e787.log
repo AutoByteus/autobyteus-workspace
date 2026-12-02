@@ -1,0 +1,771 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.29kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-bookworm
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 ...
+
+#5 [ 1/11] FROM docker.io/library/node:22-bookworm@sha256:e13726ca604184d7a91fcacab1fc09eefd642dc28e79ac34e85540dd93b78cfb
+#5 resolve docker.io/library/node:22-bookworm@sha256:e13726ca604184d7a91fcacab1fc09eefd642dc28e79ac34e85540dd93b78cfb 0.0s done
+#5 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 91.77MB 0.9s done
+#4 DONE 0.9s
+
+#6 [ 2/11] RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends       xvfb xauth x11-utils dbus dbus-x11 gnome-keyring libsecret-tools python3-secretstorage imagemagick procps       libgtk-3-0 libnss3 libasound2 libgbm1 libxss1 libxtst6 libatk-bridge2.0-0 libdrm2 libxkbcommon0 libxcomposite1       libxdamage1 libxrandr2 libcups2 libpango-1.0-0 libcairo2 git python3 build-essential ca-certificates     && rm -rf /var/lib/apt/lists/* && corepack enable
+#6 CACHED
+
+#7 [ 3/11] RUN useradd -m tester
+#7 CACHED
+
+#8 [ 4/11] WORKDIR /home/tester/src
+#8 CACHED
+
+#9 [ 5/11] COPY --chown=tester:tester src.tar /tmp/src.tar
+#9 DONE 0.2s
+
+#10 [ 6/11] RUN tar -xf /tmp/src.tar -C /home/tester/src && rm /tmp/src.tar
+#10 DONE 0.6s
+
+#11 [ 7/11] RUN pnpm install --frozen-lockfile
+#11 1.759 Scope: all 13 workspace projects
+#11 1.848 Lockfile is up to date, resolution step is skipped
+#11 1.931 Progress: resolved 1, reused 0, downloaded 0, added 0
+#11 2.044 Packages: +1664
+#11 2.044 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#11 2.369 
+#11 2.369    ╭───────────────────────────────────────────────╮
+#11 2.369    │                                               │
+#11 2.369    │     Update available! 10.28.2 → 12.25.1.      │
+#11 2.369    │     Changelog: https://pnpm.io/v/12.25.1      │
+#11 2.369    │   To update, run: corepack use pnpm@12.25.1   │
+#11 2.369    │                                               │
+#11 2.369    ╰───────────────────────────────────────────────╯
+#11 2.369 
+#11 2.931 Progress: resolved 1664, reused 0, downloaded 59, added 59
+#11 3.932 Progress: resolved 1664, reused 0, downloaded 207, added 209
+#11 4.933 Progress: resolved 1664, reused 0, downloaded 315, added 317
+#11 5.935 Progress: resolved 1664, reused 0, downloaded 369, added 371
+#11 6.935 Progress: resolved 1664, reused 0, downloaded 442, added 444
+#11 7.937 Progress: resolved 1664, reused 0, downloaded 497, added 499
+#11 8.938 Progress: resolved 1664, reused 0, downloaded 569, added 571
+#11 9.938 Progress: resolved 1664, reused 0, downloaded 637, added 639
+#11 10.94 Progress: resolved 1664, reused 0, downloaded 690, added 691
+#11 11.94 Progress: resolved 1664, reused 0, downloaded 745, added 747
+#11 12.94 Progress: resolved 1664, reused 0, downloaded 830, added 832
+#11 13.94 Progress: resolved 1664, reused 0, downloaded 919, added 921
+#11 14.94 Progress: resolved 1664, reused 0, downloaded 963, added 965
+#11 15.94 Progress: resolved 1664, reused 0, downloaded 1020, added 1022
+#11 16.94 Progress: resolved 1664, reused 0, downloaded 1106, added 1108
+#11 17.94 Progress: resolved 1664, reused 0, downloaded 1184, added 1186
+#11 18.94 Progress: resolved 1664, reused 0, downloaded 1274, added 1278
+#11 19.94 Progress: resolved 1664, reused 0, downloaded 1339, added 1343
+#11 20.94 Progress: resolved 1664, reused 0, downloaded 1389, added 1393
+#11 21.94 Progress: resolved 1664, reused 0, downloaded 1453, added 1457
+#11 22.94 Progress: resolved 1664, reused 0, downloaded 1505, added 1509
+#11 23.94 Progress: resolved 1664, reused 0, downloaded 1559, added 1563
+#11 24.95 Progress: resolved 1664, reused 0, downloaded 1616, added 1620
+#11 25.95 Progress: resolved 1664, reused 0, downloaded 1646, added 1650
+#11 26.95 Progress: resolved 1664, reused 0, downloaded 1651, added 1655
+#11 27.95 Progress: resolved 1664, reused 0, downloaded 1653, added 1657
+#11 28.95 Progress: resolved 1664, reused 0, downloaded 1654, added 1658
+#11 29.95 Progress: resolved 1664, reused 0, downloaded 1656, added 1660
+#11 31.27 Progress: resolved 1664, reused 0, downloaded 1657, added 1660
+#11 32.27 Progress: resolved 1664, reused 0, downloaded 1657, added 1661
+#11 34.66 Progress: resolved 1664, reused 0, downloaded 1658, added 1661
+#11 35.67 Progress: resolved 1664, reused 0, downloaded 1658, added 1662
+#11 40.23 Progress: resolved 1664, reused 0, downloaded 1659, added 1662
+#11 41.23 Progress: resolved 1664, reused 0, downloaded 1659, added 1663
+#11 47.17 Progress: resolved 1664, reused 0, downloaded 1660, added 1663
+#11 47.18 Progress: resolved 1664, reused 0, downloaded 1660, added 1664, done
+#11 47.71 .../node_modules/@parcel/watcher install$ node scripts/build-from-source.js
+#11 47.71 .../node-pty@1.1.0/node_modules/node-pty install$ node scripts/prebuild.js || node-gyp rebuild
+#11 47.71 .../node_modules/protobufjs postinstall$ node scripts/postinstall
+#11 47.71 .../node_modules/@prisma/engines postinstall$ node scripts/postinstall.js
+#11 47.87 .../node-pty@1.1.0/node_modules/node-pty install: [32m> Checking prebuilds...[0m
+#11 47.87 .../node-pty@1.1.0/node_modules/node-pty install: [33m> Rebuilding because directory /home/tester/src/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/linux-arm64 does not exist[0m
+#11 47.87 .../node_modules/protobufjs postinstall: Done
+#11 47.87 .../node_modules/@parcel/watcher install: Done
+#11 47.88 .../esbuild@0.27.3/node_modules/esbuild postinstall$ node install.js
+#11 47.92 .../node-pty@1.1.0/node_modules/node-pty install: gyp info it worked if it ends with ok
+#11 47.92 .../node-pty@1.1.0/node_modules/node-pty install: gyp info using node-gyp@11.5.0
+#11 47.92 .../node-pty@1.1.0/node_modules/node-pty install: gyp info using node@22.23.5 | linux | arm64
+#11 47.92 .../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+#11 47.96 .../node_modules/vue-demi postinstall$ node -e "try{require('./scripts/postinstall.js')}catch(e){}"
+#11 47.96 .../node-pty@1.1.0/node_modules/node-pty install: gyp info find Python using Python version 3.11.2 found at "/usr/bin/python3"
+#11 47.96 .../esbuild@0.27.3/node_modules/esbuild postinstall: Done
+#11 48.00 .../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+#11 48.03 .../sharp@0.33.5/node_modules/sharp install$ node install/check
+#11 48.06 .../node-pty@1.1.0/node_modules/node-pty install: gyp http GET https://nodejs.org/download/release/v22.23.5/node-v22.23.5-headers.tar.gz
+#11 48.06 .../node_modules/vue-demi postinstall: Done
+#11 48.12 .../sharp@0.33.5/node_modules/sharp install: Done
+#11 48.14 .../node-pty@1.1.0/node_modules/node-pty install: gyp http 200 https://nodejs.org/download/release/v22.23.5/node-v22.23.5-headers.tar.gz
+#11 50.19 .../node_modules/@prisma/engines postinstall: Done
+#11 51.65 .../node-pty@1.1.0/node_modules/node-pty install: gyp http GET https://nodejs.org/download/release/v22.23.5/SHASUMS256.txt
+#11 51.67 .../node-pty@1.1.0/node_modules/node-pty install: gyp http 200 https://nodejs.org/download/release/v22.23.5/SHASUMS256.txt
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn /usr/bin/python3
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args [
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/tester/.cache/node/corepack/v1/pnpm/10.28.2/dist/node_modules/node-gyp/gyp/gyp_main.py',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args 'binding.gyp',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-f',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args 'make',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-I',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/tester/src/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build/config.gypi',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-I',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/tester/.cache/node/corepack/v1/pnpm/10.28.2/dist/node_modules/node-gyp/addon.gypi',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-I',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '/home/tester/.cache/node-gyp/22.23.5/include/node/common.gypi',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dlibrary=shared_library',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dvisibility=default',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_root_dir=/home/tester/.cache/node-gyp/22.23.5',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_gyp_dir=/home/tester/.cache/node/corepack/v1/pnpm/10.28.2/dist/node_modules/node-gyp',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_lib_file=/home/tester/.cache/node-gyp/22.23.5/<(target_arch)/node.lib',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dmodule_root_dir=/home/tester/src/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Dnode_engine=v8',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '--depth=.',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '--no-parallel',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '--generator-output',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args 'build',
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args '-Goutput_dir=.'
+#11 52.26 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args ]
+#11 52.42 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn make
+#11 52.42 .../node-pty@1.1.0/node_modules/node-pty install: gyp info spawn args [ 'BUILDTYPE=Release', '-C', 'build' ]
+#11 52.42 .../node-pty@1.1.0/node_modules/node-pty install: make: Entering directory '/home/tester/src/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build'
+#11 52.42 .../node-pty@1.1.0/node_modules/node-pty install:   TOUCH Release/obj.target/../../../node-addon-api@7.1.1/node_modules/node-addon-api/node_addon_api_except.stamp
+#11 52.43 .../node-pty@1.1.0/node_modules/node-pty install:   CXX(target) Release/obj.target/pty/src/unix/pty.o
+#11 53.52 .../node-pty@1.1.0/node_modules/node-pty install:   SOLINK_MODULE(target) Release/obj.target/pty.node
+#11 53.57 .../node-pty@1.1.0/node_modules/node-pty install:   COPY Release/pty.node
+#11 53.57 .../node-pty@1.1.0/node_modules/node-pty install: make: Leaving directory '/home/tester/src/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/build'
+#11 53.57 .../node-pty@1.1.0/node_modules/node-pty install: gyp info ok 
+#11 53.58 .../node-pty@1.1.0/node_modules/node-pty install: Done
+#11 53.58 .../node-pty@1.1.0/node_modules/node-pty postinstall$ node scripts/post-install.js
+#11 53.63 .../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Cleaning release folder...[0m
+#11 53.63 .../node-pty@1.1.0/node_modules/node-pty postinstall: [32m> Moving conpty.dll...[0m
+#11 53.63 .../node-pty@1.1.0/node_modules/node-pty postinstall:   SKIPPED (not Windows)
+#11 53.63 .../node-pty@1.1.0/node_modules/node-pty postinstall: Done
+#11 53.83 .../prisma@5.22.0/node_modules/prisma preinstall$ node scripts/preinstall-entry.js
+#11 53.88 .../prisma@5.22.0/node_modules/prisma preinstall: Done
+#11 53.96 .../node_modules/@prisma/client postinstall$ node scripts/postinstall.js
+#11 54.28 .../node_modules/@prisma/client postinstall: prisma:warn We could not find your Prisma schema in the default locations (see: https://pris.ly/d/prisma-schema-location).
+#11 54.28 .../node_modules/@prisma/client postinstall: If you have a Prisma schema file in a custom path, you will need to run
+#11 54.28 .../node_modules/@prisma/client postinstall: `prisma generate --schema=./path/to/your/schema.prisma` to generate Prisma Client.
+#11 54.28 .../node_modules/@prisma/client postinstall: If you do not have a Prisma schema file yet, you can ignore this message.
+#11 54.29 .../node_modules/@prisma/client postinstall: Done
+#11 54.37  WARN  Failed to create bin at /home/tester/src/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/autobyteus-application-devkit/dist/cli.js'
+#11 54.37  WARN  Failed to create bin at /home/tester/src/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/autobyteus-application-devkit/dist/cli.js'
+#11 54.66 
+#11 54.67 autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+#11 54.72 autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+#11 54.72 autobyteus-ts postinstall: Done
+#11 54.83  WARN  Failed to create bin at /home/tester/src/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+#11 54.83  WARN  Failed to create bin at /home/tester/src/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+#11 54.84 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#11 54.84 │                                                                              │
+#11 54.84 │   Ignored build scripts: @google/genai@2.24.0.                               │
+#11 54.84 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#11 54.84 │   to run scripts.                                                            │
+#11 54.84 │                                                                              │
+#11 54.84 ╰──────────────────────────────────────────────────────────────────────────────╯
+#11 54.87 Done in 53.3s using pnpm v10.28.2
+#11 DONE 55.1s
+
+#12 [ 8/11] RUN cd autobyteus-server-ts && pnpm prepare:source && pnpm build
+#12 1.203 
+#12 1.203 > autobyteus-server-ts@0.1.1 prepare:source /home/tester/src/autobyteus-server-ts
+#12 1.203 > pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+#12 1.203 
+#12 1.483 
+#12 1.483 > autobyteus-server-ts@0.1.1 prepare:shared /home/tester/src/autobyteus-server-ts
+#12 1.483 > pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+#12 1.483 
+#12 1.768 Scope: 3 of 13 workspace projects
+#12 1.773 autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+#12 1.774 autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+#12 2.808 autobyteus-application-sdk-contracts build: Done
+#12 7.191 autobyteus-ts build: [verify:runtime-deps] OK
+#12 7.193 autobyteus-ts build: Done
+#12 7.194 autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+#12 7.846 autobyteus-application-backend-sdk build: Done
+#12 8.412 Prisma schema loaded from prisma/schema.prisma
+#12 12.85 
+#12 12.85 ✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 185ms
+#12 12.85 
+#12 12.85 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#12 12.85 
+#12 12.85 Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+#12 12.85 
+#12 13.35 
+#12 13.35 > autobyteus-server-ts@0.1.1 prebuild /home/tester/src/autobyteus-server-ts
+#12 13.35 > pnpm prepare:source
+#12 13.35 
+#12 13.63 
+#12 13.63 > autobyteus-server-ts@0.1.1 prepare:source /home/tester/src/autobyteus-server-ts
+#12 13.63 > pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+#12 13.63 
+#12 13.91 
+#12 13.91 > autobyteus-server-ts@0.1.1 prepare:shared /home/tester/src/autobyteus-server-ts
+#12 13.91 > pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+#12 13.91 
+#12 14.19 Scope: 3 of 13 workspace projects
+#12 14.20 autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+#12 14.20 autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+#12 15.17 autobyteus-application-sdk-contracts build: Done
+#12 19.39 autobyteus-ts build: [verify:runtime-deps] OK
+#12 19.39 autobyteus-ts build: Done
+#12 19.39 autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+#12 20.04 autobyteus-application-backend-sdk build: Done
+#12 20.60 Prisma schema loaded from prisma/schema.prisma
+#12 21.02 
+#12 21.02 ✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 126ms
+#12 21.02 
+#12 21.02 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#12 21.02 
+#12 21.02 Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+#12 21.02 
+#12 21.04 ┌─────────────────────────────────────────────────────────┐
+#12 21.04 │  Update available 5.22.0 -> 8.0.0-rc.36                 │
+#12 21.04 │                                                         │
+#12 21.04 │  This is a major update - please follow the guide at    │
+#12 21.04 │  https://pris.ly/d/major-version-upgrade                │
+#12 21.04 │                                                         │
+#12 21.04 │  Run the following to update                            │
+#12 21.04 │    npm i --save-dev prisma@latest                       │
+#12 21.04 │    npm i @prisma/client@latest                          │
+#12 21.04 └─────────────────────────────────────────────────────────┘
+#12 21.26 
+#12 21.26 > autobyteus-server-ts@0.1.1 build /home/tester/src/autobyteus-server-ts
+#12 21.26 > pnpm run build:full
+#12 21.26 
+#12 21.54 
+#12 21.54 > autobyteus-server-ts@0.1.1 build:full /home/tester/src/autobyteus-server-ts
+#12 21.54 > node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+#12 21.54 
+#12 44.55 AgentFactory (Singleton) initialized.
+#12 44.63 (node:380) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+#12 44.63 (Use `node --trace-warnings ...` to show where the warning was created)
+#12 44.63 Built-in agents bootstrap smoke check passed.
+#12 44.65 Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+#12 DONE 44.8s
+
+#13 [ 9/11] RUN cd autobyteus-web && bash scripts/prepare-server.sh
+#13 0.156 [0;32m=======================================[0m
+#13 0.156 [0;32m   Preparing AutoByteus Server Files   [0m
+#13 0.156 [0;32m=======================================[0m
+#13 0.157 [0;32m✓[0m Linux server preparation target architecture: arm64
+#13 0.160 [0;32m✓[0m Created target directory: /home/tester/src/autobyteus-web/resources/server
+#13 0.160 
+#13 0.160 [0;33mBuilding server and dependencies...[0m
+#13 1.725 Scope: all 13 workspace projects
+#13 2.926  WARN  Failed to create bin at /home/tester/src/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/autobyteus-application-devkit/dist/cli.js'
+#13 2.927  WARN  Failed to create bin at /home/tester/src/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/autobyteus-application-devkit/dist/cli.js'
+#13 3.136 
+#13 3.147 ../autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+#13 3.175 ../autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+#13 3.177 ../autobyteus-ts postinstall: Done
+#13 3.278  WARN  Failed to create bin at /home/tester/src/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+#13 3.279  WARN  Failed to create bin at /home/tester/src/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/tester/src/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+#13 3.283 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#13 3.283 │                                                                              │
+#13 3.283 │   Ignored build scripts: @google/genai@2.24.0.                               │
+#13 3.283 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#13 3.283 │   to run scripts.                                                            │
+#13 3.283 │                                                                              │
+#13 3.283 ╰──────────────────────────────────────────────────────────────────────────────╯
+#13 3.289 Done in 1.8s using pnpm v10.28.1
+#13 3.839 Prisma schema loaded from prisma/schema.prisma
+#13 4.299 
+#13 4.299 ✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 158ms
+#13 4.299 
+#13 4.299 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#13 4.299 
+#13 4.299 Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+#13 4.299 
+#13 4.796 
+#13 4.796 > autobyteus-server-ts@0.1.1 prebuild /home/tester/src/autobyteus-server-ts
+#13 4.796 > pnpm prepare:source
+#13 4.796 
+#13 5.077 
+#13 5.077 > autobyteus-server-ts@0.1.1 prepare:source /home/tester/src/autobyteus-server-ts
+#13 5.077 > pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+#13 5.077 
+#13 5.360 
+#13 5.360 > autobyteus-server-ts@0.1.1 prepare:shared /home/tester/src/autobyteus-server-ts
+#13 5.360 > pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+#13 5.360 
+#13 5.653 Scope: 3 of 13 workspace projects
+#13 5.658 autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+#13 5.658 autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+#13 6.740 autobyteus-application-sdk-contracts build: Done
+#13 11.01 autobyteus-ts build: [verify:runtime-deps] OK
+#13 11.01 autobyteus-ts build: Done
+#13 11.01 autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+#13 11.66 autobyteus-application-backend-sdk build: Done
+#13 12.22 Prisma schema loaded from prisma/schema.prisma
+#13 12.63 
+#13 12.63 ✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 119ms
+#13 12.63 
+#13 12.63 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#13 12.63 
+#13 12.63 Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+#13 12.63 
+#13 12.86 
+#13 12.86 > autobyteus-server-ts@0.1.1 build /home/tester/src/autobyteus-server-ts
+#13 12.86 > pnpm run build:full
+#13 12.86 
+#13 13.14 
+#13 13.14 > autobyteus-server-ts@0.1.1 build:full /home/tester/src/autobyteus-server-ts
+#13 13.14 > node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+#13 13.14 
+#13 35.03 AgentFactory (Singleton) initialized.
+#13 35.10 (node:329) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+#13 35.10 (Use `node --trace-warnings ...` to show where the warning was created)
+#13 35.12 Built-in agents bootstrap smoke check passed.
+#13 35.13 Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+#13 35.14 
+#13 35.14 [0;33mBuilding mobile web assets...[0m
+#13 35.41 
+#13 35.41 > autobyteus@1.5.15-beta.7 build:mobile-web /home/tester/src/autobyteus-web
+#13 35.41 > node ./scripts/build-mobile-web.mjs
+#13 35.41 
+#13 35.72 
+#13 35.72 > autobyteus@1.5.15-beta.7 generate /home/tester/src/autobyteus-web
+#13 35.72 > nuxt generate
+#13 35.72 
+#13 35.82 ┌  Building Nuxt for production...
+#13 36.45 │
+#13 36.45 ●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+#13 36.63 isElectronBuild false
+#13 36.65 [Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+#13 37.26 │
+#13 37.26 ●  Nitro preset: static
+#13 37.43 
+#13 37.43  WARN  Duplicated imports "getters", the one from "/home/tester/src/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/tester/src/autobyteus-web/stores/serverStore.ts" is used
+#13 37.43 
+#13 37.43 
+#13 37.43  WARN  Duplicated imports "getters", the one from "/home/tester/src/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/tester/src/autobyteus-web/stores/serverStore.ts" is used
+#13 37.43 
+#13 37.43 
+#13 37.43  WARN  Duplicated imports "actions", the one from "/home/tester/src/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/tester/src/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+#13 37.43 
+#13 38.15 ℹ Building client...
+#13 38.16 ℹ vite v7.3.7 building client environment for production...
+#13 38.19 ℹ transforming...
+#13 38.21 Duplicated imports "getters", the one from "/home/tester/src/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/tester/src/autobyteus-web/stores/serverStore.ts" is used
+#13 38.21 Duplicated imports "getters", the one from "/home/tester/src/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/tester/src/autobyteus-web/stores/serverStore.ts" is used
+#13 38.21 Duplicated imports "actions", the one from "/home/tester/src/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/tester/src/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+#13 70.00 ℹ ✓ 4851 modules transformed.
+#13 71.42 ℹ rendering chunks...
+#13 72.31 ℹ computing gzip size...
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size3-Regular.CTq5MqoE.woff                    4.42 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.Dl5lxZxV.woff2                   4.93 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.Dy4dx90m.woff2                   5.21 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.mCD8mA8B.woff2                   5.47 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.BF-4gkZK.woff                    5.98 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.oD1tc_U0.woff                    6.19 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.C195tn64.woff                    6.50 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.Di6jR-x-.woff2             6.91 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.Dq_IR9rO.woff2                6.91 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size3-Regular.DgpXs0kz.ttf                     7.59 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.CTRA-rTL.woff              7.66 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.BEiXGLvX.woff                 7.72 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.D3wIWfF6.woff2                  9.64 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.DDBCnlJ7.woff2              10.34 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size4-Regular.DWFBv043.ttf                    10.36 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.D5yQViql.woff                  10.59 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.CTYiF6lA.woff2                11.32 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.CL6g_b3V.woff2                   11.35 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size2-Regular.B7gKUWhC.ttf                    11.51 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.C3H0VqGB.woff2               12.03 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.D1sUS0GD.woff2                 12.22 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_Size1-Regular.Dbsnue_I.ttf                    12.23 kB
+#13 72.78 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.CS6fqUqJ.woff               12.32 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Regular.wX97UBjC.ttf              12.34 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Caligraphic-Bold.ATXxdsX0.ttf                 12.37 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.Dxdc4cR9.woff                 13.21 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.BsDP51OF.woff                    13.30 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.CO6r4hn1.woff2             13.57 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.DN2j7dab.woff                14.11 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.DbIhKOiC.woff                  14.41 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.C0xS9mPB.woff              16.03 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.CZnvNsCZ.woff2                16.40 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.t53AETM-.woff2                    16.44 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Script-Regular.C5JkGWo-.ttf                   16.65 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.DxDJ3AOS.woff2                16.78 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.NWA7e6Wa.woff2                    16.99 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.iY-2wyZ7.woff                 18.67 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.DA0__PXp.woff                     18.75 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.SpSLRI95.woff                 19.41 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Regular.BNo7hRIc.ttf                19.44 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Regular.CB_wures.ttf                  19.57 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Fraktur-Bold.BdnERNNW.ttf                     19.58 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.BMLOBm91.woff                     19.68 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Italic.YYjJ1zSn.ttf                 22.36 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_SansSerif-Bold.CFMepnvq.ttf                   24.50 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.Cx986IdX.woff2                      25.32 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.B22Nviop.woff2                   26.27 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Typewriter-Regular.D3Ib7_Hf.ttf               27.56 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.BQhdFMY1.woff2                    28.08 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.Jm3AIy58.woff                       29.91 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.Dr94JaBh.woff                    30.77 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-BoldItalic.B3XSjfu4.ttf                  31.20 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Math-Italic.flOr_0UB.ttf                      31.31 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-BoldItalic.DzxPMmG6.ttf                  32.97 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.DMm9YOAa.woff                     33.52 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Italic.3WenGoN9.ttf                      33.58 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Bold.waoOVXN0.ttf                        51.34 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_Main-Regular.ypZvNtVU.ttf                     53.58 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/KaTeX_AMS-Regular.DRggAlZN.ttf                      63.63 kB
+#13 72.79 ℹ .nuxt/dist/client/manifest.json                                             95.15 kB │ gzip:     8.87 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/media.yjOJmL4q.css                                   0.23 kB │ gzip:     0.13 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/DefinitionLaunchPreferencesSection.B4uhkLvJ.css      0.28 kB │ gzip:     0.15 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/MobileRemoteAccessShell.OqAg_XjH.css                 0.34 kB │ gzip:     0.24 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/FullScreenImageModal.aod6xn15.css                    0.35 kB │ gzip:     0.17 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/TempTaskBoard.BicCIJ-Q.css                           0.65 kB │ gzip:     0.28 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/ProjectTaskBoard.SVv-V06G.css                        0.74 kB │ gzip:     0.29 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/ProjectTaskRow.BVBxR9uy.css                          0.95 kB │ gzip:     0.30 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/memory.N5TvZETU.css                                  2.51 kB │ gzip:     0.65 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/FileExplorerTabs.B9slUt0t.css                        3.30 kB │ gzip:     1.04 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/nodes.D30UoLdK.css                                   3.52 kB │ gzip:     0.80 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/settings.C-lE1zP7.css                                6.58 kB │ gzip:     1.82 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/default.D2H_vEI9.css                                 7.34 kB │ gzip:     1.35 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/SystemInstructionActivityItem.CFYp8zpr.css           9.20 kB │ gzip:     2.29 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileContentVisible.-63m2nZ9.css         10.27 kB │ gzip:     2.58 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/skills.MJsGu0Fe.css                                 13.94 kB │ gzip:     3.02 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/useWorkspaceFileExplorer.t8PGzb7B.css               53.25 kB │ gzip:    13.51 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/entry.CGdAjFAg.css                                 145.60 kB │ gzip:    23.05 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/Dy1SsMyO.js                                          0.10 kB │ gzip:     0.11 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/Dcj4trc4.js                                          0.12 kB │ gzip:     0.11 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/Gi6I4Gst.js                                          0.15 kB │ gzip:     0.13 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/CUJxdM86.js                                          0.16 kB │ gzip:     0.14 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/BWQQN_ke.js                                          0.18 kB │ gzip:     0.15 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/PySe_JvA.js                                          0.21 kB │ gzip:     0.16 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/CuGVrlmj.js                                          0.22 kB │ gzip:     0.20 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/Do4AIaDs.js                                          0.23 kB │ gzip:     0.20 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/K9zaxkdw.js                                          0.26 kB │ gzip:     0.21 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/C2ltrUTR.js                                          0.27 kB │ gzip:     0.19 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/BxLvSURP.js                                          0.32 kB │ gzip:     0.25 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/wU4j5yV1.js                                          0.35 kB │ gzip:     0.25 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/CjnIeecK.js                                          0.35 kB │ gzip:     0.26 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/x1Uzobm1.js                                          0.38 kB │ gzip:     0.25 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/DZnVK1sN.js                                          0.39 kB │ gzip:     0.26 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/D2gD1hzI.js                                          0.40 kB │ gzip:     0.23 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/CsTv3mQh.js                                          0.41 kB │ gzip:     0.27 kB
+#13 72.79 ℹ .nuxt/dist/client/_nuxt/ABXZvA33.js                                          0.41 kB │ gzip:     0.27 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BwXXVOOk.js                                          0.43 kB │ gzip:     0.28 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/B1Mooa55.js                                          0.44 kB │ gzip:     0.31 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Cn7L6HaX.js                                          0.48 kB │ gzip:     0.23 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/9MVPebpc.js                                          0.48 kB │ gzip:     0.30 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C0j2iAyl.js                                          0.49 kB │ gzip:     0.33 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CAD5lLQe.js                                          0.49 kB │ gzip:     0.35 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C7v8qQUU.js                                          0.52 kB │ gzip:     0.33 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BFTG22XA.js                                          0.57 kB │ gzip:     0.36 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DV6nsql9.js                                          0.58 kB │ gzip:     0.39 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Cp6JK_K0.js                                          0.63 kB │ gzip:     0.41 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Qu4jEtks.js                                          0.63 kB │ gzip:     0.32 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/B1op1liC.js                                          0.66 kB │ gzip:     0.40 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/-mQLZ_19.js                                          0.92 kB │ gzip:     0.52 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CLfIL373.js                                          0.94 kB │ gzip:     0.58 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BHyT_USR.js                                          0.95 kB │ gzip:     0.54 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CJuuwonH.js                                          0.95 kB │ gzip:     0.53 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CyfOB4a_.js                                          1.00 kB │ gzip:     0.57 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/6oImNRCR.js                                          1.10 kB │ gzip:     0.62 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/7qVU_Yl9.js                                          1.13 kB │ gzip:     0.63 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CmKTTxBW.js                                          1.18 kB │ gzip:     0.57 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CWFebbJ9.js                                          1.29 kB │ gzip:     0.66 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Bkojq3Dz.js                                          1.42 kB │ gzip:     0.63 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/D_w8Pgtf.js                                          1.50 kB │ gzip:     0.77 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Cj5ps3Id.js                                          1.58 kB │ gzip:     0.72 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DYXXFxBW.js                                          1.68 kB │ gzip:     0.91 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Dc5PUmSt.js                                          1.78 kB │ gzip:     0.85 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DGKi9sW4.js                                          1.79 kB │ gzip:     0.82 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C9smbmoF.js                                          1.83 kB │ gzip:     0.89 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/5Ow66-Xy.js                                          1.87 kB │ gzip:     0.82 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BEBZjW_i.js                                          1.93 kB │ gzip:     0.88 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DljcTuJz.js                                          1.98 kB │ gzip:     0.84 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DXEfpY8n.js                                          1.99 kB │ gzip:     0.98 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DP4aT1fc.js                                          2.04 kB │ gzip:     0.96 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BAOh2NQs.js                                          2.24 kB │ gzip:     1.03 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BsjgIDnp.js                                          2.29 kB │ gzip:     0.92 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Bv4L8bhO.js                                          2.39 kB │ gzip:     1.01 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/M4lQk0ur.js                                          2.52 kB │ gzip:     1.22 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/htMl_cnx.js                                          2.60 kB │ gzip:     1.26 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CKcyXWs_.js                                          3.08 kB │ gzip:     1.31 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/FMxcsBf3.js                                          3.23 kB │ gzip:     1.24 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BD6eOpYD.js                                          3.24 kB │ gzip:     1.69 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DbQCGlwQ.js                                          3.41 kB │ gzip:     1.46 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/o7zCG0J0.js                                          4.13 kB │ gzip:     1.53 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C4w6Sk7_.js                                          4.19 kB │ gzip:     1.81 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Dq9aGoK-.js                                          4.26 kB │ gzip:     1.65 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/StxYTdV6.js                                          4.39 kB │ gzip:     1.79 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C8rHsSZk.js                                          4.44 kB │ gzip:     1.84 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DX6XiGOO.js                                          4.69 kB │ gzip:     2.18 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/ZFZc8_zb.js                                          4.71 kB │ gzip:     1.87 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BHPH22gn.js                                          4.93 kB │ gzip:     2.01 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/wp5S_mlQ.js                                          5.20 kB │ gzip:     1.96 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CoyN5XOi.js                                          5.35 kB │ gzip:     1.93 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C7MI5wKX.js                                          5.61 kB │ gzip:     2.32 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/1GkPyork.js                                          5.63 kB │ gzip:     2.29 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C1wkZGQc.js                                          5.84 kB │ gzip:     2.14 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CpcyfRoM.js                                          5.92 kB │ gzip:     2.58 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CeZMFcjJ.js                                          6.07 kB │ gzip:     2.59 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DPDxRWhT.js                                          6.26 kB │ gzip:     2.59 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/HdYrCpct.js                                          7.22 kB │ gzip:     1.96 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/YQJsAMHn.js                                          7.64 kB │ gzip:     2.96 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DpUdZ25Z.js                                          7.64 kB │ gzip:     2.94 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BmZTunhf.js                                          7.89 kB │ gzip:     2.81 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BjA91uYq.js                                          7.91 kB │ gzip:     3.37 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DkI5_iPE.js                                          8.11 kB │ gzip:     2.70 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CbVz1j-3.js                                          8.19 kB │ gzip:     3.64 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BRJdHHfb.js                                          8.29 kB │ gzip:     3.05 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/-ygt0dsh.js                                          8.91 kB │ gzip:     2.99 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DjD0jwUq.js                                          9.52 kB │ gzip:     3.79 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BoJkrrRt.js                                         10.08 kB │ gzip:     3.61 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BvrsRIq5.js                                         10.32 kB │ gzip:     3.58 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/ETxfkYhd.js                                         10.69 kB │ gzip:     4.03 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DW2kwriz.js                                         10.70 kB │ gzip:     4.11 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/sdRcyuVd.js                                         10.79 kB │ gzip:     3.99 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/D6lfU3pc.js                                         10.91 kB │ gzip:     3.40 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DPMjCs8v.js                                         12.47 kB │ gzip:     4.65 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C-0sh0Pl.js                                         12.48 kB │ gzip:     2.46 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BaGNG5T-.js                                         13.23 kB │ gzip:     4.40 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DUrv3trU.js                                         14.16 kB │ gzip:     4.47 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CPG74yTH.js                                         14.48 kB │ gzip:     4.62 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/19aXmGV8.js                                         15.72 kB │ gzip:     4.39 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CS4yCjdm.js                                         15.74 kB │ gzip:     4.75 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/nVIgo4mj.js                                         15.90 kB │ gzip:     5.64 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CgU_QHDq.js                                         16.78 kB │ gzip:     4.59 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/iOc9u8cV.js                                         17.04 kB │ gzip:     5.29 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/ffk0n6vP.js                                         17.49 kB │ gzip:     6.65 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BKtbvPa_.js                                         18.44 kB │ gzip:     6.49 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CBeKzOVc.js                                         20.30 kB │ gzip:     7.20 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Dwt96X37.js                                         23.21 kB │ gzip:     8.54 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/KEJ7rNv1.js                                         23.28 kB │ gzip:     8.36 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Ml_7qZGc.js                                         23.46 kB │ gzip:     7.91 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BiR1geXY.js                                         23.56 kB │ gzip:     8.32 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Bo7nBI0t.js                                         25.49 kB │ gzip:     6.77 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BEHLCYck.js                                         27.31 kB │ gzip:     7.79 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BzGD6U5B.js                                         29.39 kB │ gzip:     8.66 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/B9K19Q3r.js                                         30.77 kB │ gzip:    10.56 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BoEUmyZ2.js                                         30.85 kB │ gzip:    10.15 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BtU-3N9L.js                                         30.98 kB │ gzip:     9.71 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DHqjn9Eu.js                                         31.27 kB │ gzip:     8.48 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DiimWBW0.js                                         32.20 kB │ gzip:    11.02 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CijlevGx.js                                         33.78 kB │ gzip:    10.20 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BMKgnE88.js                                         34.00 kB │ gzip:     9.95 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BJTtT_Ly.js                                         34.09 kB │ gzip:    10.51 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CebXDg13.js                                         35.42 kB │ gzip:    12.74 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/JDVBYLUS.js                                         38.03 kB │ gzip:    12.44 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C9IUPsxm.js                                         39.05 kB │ gzip:    12.01 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Q2S-n5Ki.js                                         40.34 kB │ gzip:    10.19 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/JkdZAzqC.js                                         41.75 kB │ gzip:    13.57 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/BSrAW7dg.js                                         41.98 kB │ gzip:    15.70 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/Dx5o6bik.js                                         42.27 kB │ gzip:    10.41 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CvsqC6JA.js                                         44.47 kB │ gzip:    12.48 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/DYg--z93.js                                         49.11 kB │ gzip:    15.68 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/C8C7K9Sx.js                                         51.77 kB │ gzip:    13.44 kB
+#13 72.80 ℹ .nuxt/dist/client/_nuxt/CI5r5I8G.js                                         58.91 kB │ gzip:    15.13 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/xmVM5nj-.js                                         61.76 kB │ gzip:    19.81 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/ApBN77my.js                                         65.47 kB │ gzip:    18.78 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/2rPOTiXj.js                                         69.69 kB │ gzip:    23.54 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/BkIaysqS.js                                         70.01 kB │ gzip:    19.29 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/Ch338sU6.js                                         81.71 kB │ gzip:    22.47 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/BWV3PZ8X.js                                        114.92 kB │ gzip:    26.58 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/DWy99veW.js                                        115.11 kB │ gzip:    30.25 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/7hib6-b8.js                                        115.81 kB │ gzip:    42.52 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/DRtVZ03z.js                                        116.95 kB │ gzip:    31.09 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/DALA5kkP.js                                        127.40 kB │ gzip:    36.20 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/ChosDSSy.js                                        138.69 kB │ gzip:    33.29 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/Bt77Ip3f.js                                        151.80 kB │ gzip:    43.09 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/CGKiR1YO.js                                        235.33 kB │ gzip:    60.37 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/BDaF3Un9.js                                        347.21 kB │ gzip:   102.76 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/C727_zlZ.js                                        413.69 kB │ gzip:    94.53 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/BDkkwuE4.js                                        443.17 kB │ gzip:   141.98 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/C1UdjNOv.js                                        525.76 kB │ gzip:   134.45 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/B6Mcx3wF.js                                        687.72 kB │ gzip:   151.77 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/DwYIOOJX.js                                      2,111.59 kB │ gzip:   573.20 kB
+#13 72.81 ℹ .nuxt/dist/client/_nuxt/yJvVLeid.js                                      3,449.91 kB │ gzip: 1,038.33 kB
+#13 72.82 
+#13 72.82  WARN 
+#13 72.82 (!) Some chunks are larger than 500 kB after minification. Consider:
+#13 72.82 - Using dynamic import() to code-split the application
+#13 72.82 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+#13 72.82 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#13 72.82 
+#13 72.82 ℹ ✓ built in 34.65s
+#13 72.82 ✔ Client built in 34664ms
+#13 72.82 ℹ Building server...
+#13 72.82 ℹ vite v7.3.7 building ssr environment for production...
+#13 72.83 ℹ transforming...
+#13 72.83 ℹ ✓ 1 modules transformed.
+#13 72.83 ℹ rendering chunks...
+#13 72.84 ℹ ✓ built in 13ms
+#13 72.93 ✔ Server built in 114ms
+#13 72.95 [nitro] ℹ Initializing prerenderer
+#13 74.00 [nitro] ℹ Prerendering 21 initial routes with crawler
+#13 74.07 [nitro]   ├─ /tools (60ms)
+#13 74.07 [nitro]   ├─ /nodes (59ms)
+#13 74.07 [nitro]   ├─ /chat (59ms)
+#13 74.07 [nitro]   ├─ /media (59ms)
+#13 74.07 [nitro]   ├─ /settings (60ms)
+#13 74.07 [nitro]   ├─ /skills (61ms)
+#13 74.07 [nitro]   ├─ /agents (60ms)
+#13 74.07 [nitro]   ├─ /workspace (61ms)
+#13 74.07 [nitro]   ├─ /agent-orgs (61ms)
+#13 74.07 [nitro]   ├─ /memory (60ms)
+#13 74.07 [nitro]   ├─ /agent-teams (61ms)
+#13 74.07 [nitro]   ├─ /projects (62ms)
+#13 74.08 [nitro]   ├─ /projects/temp-tasks (62ms)
+#13 74.08 [nitro]   ├─ /applications (62ms)
+#13 74.08 [nitro]   ├─ /integrations (61ms)
+#13 74.08 [nitro]   ├─ / (59ms)
+#13 74.08 [nitro]   ├─ /mobile (60ms)
+#13 74.08 [nitro]   ├─ /200.html (62ms)
+#13 74.08 [nitro]   ├─ /404.html (62ms)
+#13 74.08 [nitro]   ├─ /index.html (62ms)
+#13 74.08 [nitro]   ├─ /projects/new (61ms)
+#13 74.08 [nitro] ℹ Prerendered 21 routes in 1.09 seconds
+#13 74.20 [nitro] ✔ Generated public dist/public
+#13 74.22 [nitro] ✔ You can preview this build using npx serve dist/public
+#13 74.22 │
+#13 74.22 ▲  HTML content not prerendered because ssr: false was set.
+#13 74.22 │
+#13 74.22 ●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+#13 74.22 │
+#13 74.22 └  ✨ You can now deploy dist/public to any static hosting!
+#13 74.58 The /mobile build holds no demo code.
+#13 74.58 Mobile web assets written to /home/tester/src/autobyteus-web/dist-mobile/public
+#13 74.59 
+#13 74.59 [0;33mDeploying server package into Electron resources...[0m
+#13 76.40  WARN  Shared workspace lockfile detected but configuration forces legacy deploy implementation.
+#13 76.48 Packages are copied from the content-addressable store to the virtual store.
+#13 76.48   Content-addressable store is at: /home/tester/.local/share/pnpm/store/v10
+#13 76.48   Virtual store is at:             autobyteus-web/resources/server/node_modules/.pnpm
+#13 76.57 Progress: resolved 1, reused 0, downloaded 0, added 0
+#13 76.79 autobyteus-web                           |  WARN  deprecated crypto-js@4.2.0
+#13 77.60 Progress: resolved 356, reused 0, downloaded 0, added 0
+#13 78.60 Progress: resolved 1621, reused 0, downloaded 0, added 0
+#13 79.60 Progress: resolved 1708, reused 0, downloaded 0, added 0
+#13 80.60 Progress: resolved 1780, reused 0, downloaded 0, added 0
+#13 82.98 Progress: resolved 1781, reused 0, downloaded 0, added 0
+#13 83.98 Progress: resolved 1789, reused 0, downloaded 0, added 0
+#13 84.98 Progress: resolved 1838, reused 0, downloaded 0, added 0
+#13 85.50  WARN  24 deprecated subdependencies found: @babel/plugin-proposal-class-properties@7.18.6, @babel/plugin-proposal-object-rest-spread@7.20.7, @graphql-tools/prisma-loader@8.0.17, @npmcli/move-file@2.0.1, are-we-there-yet@3.0.1, gauge@4.0.4, glob@10.5.0, glob@7.2.3, glob@8.1.0, har-validator@5.1.5, inflight@1.0.6, lodash.get@4.4.2, lodash.isequal@4.5.0, mkdirp@0.5.1, node-domexception@1.0.0, npmlog@6.0.2, phin@3.7.1, request@2.88.2, rimraf@3.0.2, tar@6.2.1, tsconfck@3.1.6, unplugin-vue-router@0.19.2, uuid@3.4.0, whatwg-encoding@3.1.1
+#13 85.50 Progress: resolved 1853, reused 0, downloaded 0, added 0, done
+#13 85.50  WARN  Issues with peer dependencies found
+#13 85.50 applications/brief-studio
+#13 85.50 └─┬ @autobyteus/application-devkit 0.1.0
+#13 85.50   └─┬ autobyteus-server-ts 0.1.1
+#13 85.50     ├─┬ autobyteus-ts 1.0.0
+#13 85.50     │ └─┬ @google/genai 2.24.0
+#13 85.50     │   └── ✕ missing peer @modelcontextprotocol/sdk@^1.25.2
+#13 85.50     └─┬ @anthropic-ai/claude-agent-sdk 0.3.280
+#13 85.50       └── ✕ missing peer @modelcontextprotocol/sdk@^1.29.0
+#13 85.50 Peer dependencies that should be installed:
+#13 85.50   @modelcontextprotocol/sdk@">=1.29.0 <2.0.0-0"
+#13 85.50 
+#13 85.50 applications/socratic-math-teacher
+#13 85.50 └─┬ @autobyteus/application-devkit 0.1.0
+#13 85.50   └── ✕ missing peer @modelcontextprotocol/sdk@^1.29.0
+#13 85.50 Peer dependencies that should be installed:
+#13 85.50   @modelcontextprotocol/sdk@^1.29.0
+#13 85.50 
+#13 85.50 autobyteus-web
+#13 85.50 ├─┬ nuxt 3.21.11
+#13 85.50 │ └─┬ @nuxt/cli 3.37.0
+#13 85.50 │   └── ✕ unmet peer @nuxt/schema@^4.4.6: found 3.21.11
+#13 85.50 └─┬ @nuxt/test-utils 3.23.0
+#13 85.50   └─┬ vitest-environment-nuxt 1.0.1
+#13 85.50     └─┬ @nuxt/test-utils 3.23.0
+#13 85.50       └─┬ vitest-environment-nuxt 1.0.1
+#13 85.50         └─┬ @nuxt/test-utils 3.23.0
+#13 85.50           └─┬ h3 2.0.7
+#13 85.50             └── ✕ unmet peer crossws@^0.4.12: found 0.3.5
+#13 85.54 .                                        | +351 ++++++++++++++++++++++++++++++++
+#13 101.5 ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+#13 101.5 │                                                                              │
+#13 101.5 │   Ignored build scripts: @google/genai@2.24.0,                               │
+#13 101.5 │   autobyteus-ts@file:autobyteus-ts.                                          │
+#13 101.5 │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+#13 101.5 │   to run scripts.                                                            │
+#13 101.5 │                                                                              │
+#13 101.5 ╰──────────────────────────────────────────────────────────────────────────────╯
+#13 101.6 
+#13 101.6 [0;33mCleaning workspace symlinks in deployment...[0m
+#13 101.6 Removed 1 external symlinks from /home/tester/src/autobyteus-web/resources/server/node_modules/.pnpm/node_modules
+#13 101.6 
+#13 101.6 [0;33mRemoving non-runtime test fixtures from deployed dependencies...[0m
+#13 101.6 
+#13 101.6 [0;33mGenerating Prisma client (ensures engines are bundled)...[0m
+#13 101.6 [0;32m✓[0m Using PRISMA_CLI_BINARY_TARGETS=linux-arm64-openssl-3.0.x
+#13 102.0 Environment variables loaded from .env
+#13 102.0 Prisma schema loaded from resources/server/prisma/schema.prisma
+#13 102.5 
+#13 102.5 ✔ Generated Prisma Client (v5.22.0) to ./resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 129ms
+#13 102.5 
+#13 102.5 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#13 102.5 
+#13 102.5 Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+#13 102.5 
+#13 102.7 
+#13 102.7 [0;33mValidating bundled Prisma Linux engine targets...[0m
+#13 102.7 [0;32m✓[0m Prisma Linux arm64 engine targets verified in /home/tester/src/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+#13 102.7 [0;32m✓[0m Prisma client Linux arm64 runtime engines verified in /home/tester/src/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+#13 102.7 
+#13 102.7 [0;33mPruning native prebuilds for host platform...[0m
+#13 102.7 
+#13 102.7 [0;33mPruning onnxruntime-web to its Node build and checking the embedding runtime...[0m
+#13 102.8 Removed 127 MB of onnxruntime-web browser builds
+#13 103.1 Embedding runtime validation passed
+#13 103.1 
+#13 103.1 [0;33mRemoving the Claude Agent SDK's platform binaries (Claude runs use the installed claude)...[0m
+#13 103.2 Removed 459 MB of Claude Agent SDK platform binaries
+#13 103.2 
+#13 103.2 [0;33mRebuilding native modules for Electron...[0m
+#13 103.6 Searching dependency tree
+#13 103.8 Building modules: node-pty, node-pty
+#13 107.5 ✔ Rebuild Complete
+#13 107.5 
+#13 107.5 [0;33mNormalizing node-pty spawn-helper execute bits...[0m
+#13 107.5 [0;32m✓[0m Normalized execute bits on 2 node-pty spawn-helper file(s)
+#13 107.5 
+#13 107.5 [0;33mRemoving symlinks that point outside the bundle...[0m
+#13 107.7 Removed 0 external symlinks from /home/tester/src/autobyteus-web/resources/server
+#13 107.7 
+#13 107.7 [0;32m=======================================[0m
+#13 107.7 [0;32m   Server files prepared successfully!   [0m
+#13 107.7 [0;32m=======================================[0m
+#13 107.7 Target directory: [0;33m/home/tester/src/autobyteus-web/resources/server[0m
+#13 107.7 You can now build the Electron app with the server included
+#13 DONE 108.1s
+
+#14 [10/11] RUN cd autobyteus-web && pnpm transpile-electron
+#14 0.568 
+#14 0.568 > autobyteus@1.5.15-beta.7 transpile-electron /home/tester/src/autobyteus-web
+#14 0.568 > tsc -p electron/tsconfig.json
+#14 0.568 
+#14 DONE 2.6s
+
+#15 [11/11] COPY --chown=tester:tester probe.mjs keyring-items.py run-variant.sh /home/tester/probe/
+#15 DONE 0.1s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 57.5s done
+#16 exporting manifest sha256:15dcd7874dee14f42883f5c266a5d0cccc1fd847e75970819fa77f3914f2a07c done
+#16 exporting config sha256:b81e1513ecdb173b26f38aa2346cdfecccd080d44b47396bb28294b8a0d9ef71 done
+#16 exporting attestation manifest sha256:84919be1ba3aed1f327eacb20a693ad34643214e94af0dea2f00f0d998bb5183 done
+#16 exporting manifest list sha256:8d213112ac39d621b300d00a35890dc530d96c295557ab67256fcfb2144f74aa done
+#16 naming to docker.io/library/api623-linux-probe:a28445e787 done
+#16 unpacking to docker.io/library/api623-linux-probe:a28445e787
+#16 unpacking to docker.io/library/api623-linux-probe:a28445e787 28.1s done
+#16 DONE 85.6s

@@ -52,8 +52,7 @@ const stop = async (child: ChildProcess) => {
 const environment = (): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = Object.fromEntries(["PATH", "USER", "LANG", "LC_ALL", "TMPDIR", "SHELL", "TERM"]
     .flatMap(key => process.env[key] === undefined ? [] : [[key, process.env[key]]]));
-  return Object.assign(env, { HOME: path.join(root, "home"), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-    AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
+  return Object.assign(env, { HOME: path.join(root, "home"),     AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "", LMSTUDIO_HOSTS: "http://127.0.0.1:1" });
 };
 const studio = async () => {
   const child = spawn(process.execPath, [path.resolve("dist/app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
@@ -116,7 +115,7 @@ describe("released Project Tasks get titles at the actual startup (autobyteus-26
     // The ledger of an install of the release before keys-v1 (TESTING.md, autobyteus-619; autobyteus-546 A10): every earlier
     // migration recorded; keys-v1, the titles migration and every later one run on the start under test.
     const install = await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "production.db"),
+      databaseFile: path.join(root, "db", "test.db"),
       firstStart: async () => {
         const fresh = await studio();
         const ids = (await fresh.gql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations.map((m: { migrationId: string }) => m.migrationId);

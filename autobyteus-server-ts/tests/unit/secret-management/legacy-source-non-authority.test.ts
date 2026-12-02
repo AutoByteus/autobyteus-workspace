@@ -59,7 +59,6 @@ describe("legacy source non-authority", () => {
     const source = Buffer.from([
       "AUTOBYTEUS_SERVER_HOST=http://localhost:8000",
       "APP_ENV=test",
-      "DB_TYPE=sqlite",
       "OPENAI_API_KEY=synthetic-file-openai",
       "DASHSCOPE_API_KEY=synthetic-file-qwen",
       "",

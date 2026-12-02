@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -107,7 +107,7 @@ const readWire = (logPrefix: string): WireProcess[] => {
 const liveServer = (label: string, runtimeEnvironment: (root: string) => Promise<Record<string, string>>) => {
   const suffix = `lost-session-live-${label}-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>> | null = null;
   let environment: Record<string, string> = {};
   const sockets: WebSocket[] = [];
@@ -115,7 +115,7 @@ const liveServer = (label: string, runtimeEnvironment: (root: string) => Promise
   const memory = (...parts: string[]) => path.join(runtimeRoot, "memory", ...parts);
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server!.serverUrl, query, variables);
   const launch = async (overrides: Record<string, string> = {}) => {
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl,
+    server = await startBuiltTestServer({ runtimeRoot,
       ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment: { ...environment, ...overrides } });
   };
   const stop = async () => {
@@ -200,7 +200,7 @@ const liveServer = (label: string, runtimeEnvironment: (root: string) => Promise
         expect(spawnSync(recorder, ["--version"], { stdio: "ignore", timeout: 3000, env: { PATH: process.env.PATH, HOME: environment.HOME } }).status, `${recorder} answers --version`).toBe(0);
       }
       await launch(); },
-    tearDown: async () => { try { await stop(); } finally { await removeOwnedTestRuntime(runtimeRoot, database); } },
+    tearDown: async () => { try { await stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); } },
   };
 };
 

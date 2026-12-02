@@ -38,7 +38,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -75,13 +75,13 @@ const EVIDENCE_DIR = process.env.RUNNING_RUNS_EXTERNAL_E2E_EVIDENCE_DIR?.trim() 
 const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<Record<string, string>>) => {
   const suffix = `running-runs-${label}-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>> | null = null;
   let environment: Record<string, string> = {};
   const outputs: string[] = [];
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server!.serverUrl, query, variables);
   const launch = async () => {
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl,
+    server = await startBuiltTestServer({ runtimeRoot,
       ...(TEST_VAULT ? { testVaultSetting: TEST_VAULT } : {}), environment });
   };
   /** SIGTERM (the app's quit) waits for the node's own end; SIGKILL (a crash) leaves none. */
@@ -188,7 +188,7 @@ const liveNode = (label: string, runtimeEnvironment: (root: string) => Promise<R
   return {
     runtimeRoot, launch, stop, pickModel, restartCase,
     setUp: async () => { await fs.mkdir(runtimeRoot, { recursive: true }); environment = await runtimeEnvironment(runtimeRoot); await launch(); },
-    tearDown: async () => { try { await stop("SIGTERM"); } finally { await removeOwnedTestRuntime(runtimeRoot, database); } },
+    tearDown: async () => { try { await stop("SIGTERM"); } finally { await removeOwnedTestRuntime(runtimeRoot); } },
   };
 };
 

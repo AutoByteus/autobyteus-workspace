@@ -46,8 +46,7 @@ suite("SR-018 cost of the Org conversion on the built server's startup (syntheti
     output += `===== ${label}\n`;
     const began = Date.now();
     child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"], { cwd: serverDir,
-      env: { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(), DATABASE_URL: `file:${path.join(root, "db", "production.db")}`,
-        LMSTUDIO_HOSTS: "http://127.0.0.1:1", ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
+      env: { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),         LMSTUDIO_HOSTS: "http://127.0.0.1:1", ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
     child.stdout!.on("data", (chunk) => { output += String(chunk); });
     child.stderr!.on("data", (chunk) => { output += String(chunk); });
     const from = output.length;
@@ -86,7 +85,7 @@ suite("SR-018 cost of the Org conversion on the built server's startup (syntheti
     for (const dir of [path.join(root, "home"), path.join(root, "db"), memory]) await fsp.mkdir(dir, { recursive: true });
     await fsp.writeFile(path.join(root, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     const { neverRan } = await faithfulUpgradeLedger({
-      databaseFile: path.join(root, "db", "production.db"),
+      databaseFile: path.join(root, "db", "test.db"),
       firstStart: async () => {
         const fresh = await start("first start (ledger)");
         const ids = ((await fresh.graphql("{getAppDataMigrations{migrationId}}")).getAppDataMigrations as Rec[]).map((entry) => String(entry.migrationId));

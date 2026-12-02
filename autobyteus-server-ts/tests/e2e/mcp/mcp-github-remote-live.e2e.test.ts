@@ -25,7 +25,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { Client } from "@modelcontextprotocol/client";
 import {
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -43,17 +43,17 @@ type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 describe.skipIf(!GATE)("GitHub remote MCP with its token in the vault (live)", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, `mcp-github-live-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/mcp-github-live-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: RunningTestServer | null = null;
 
   afterAll(async () => {
     if (server && server.child.exitCode === null) await server.stop().catch(() => server?.child.kill("SIGKILL"));
-    await removeOwnedTestRuntime(runtimeRoot, database);
+    await removeOwnedTestRuntime(runtimeRoot);
   }, 60_000);
 
   it("stores the token as a vault reference, discovers the tools and reads the test issue", async (context) => {
     const token = await readLiveTestSecret(context, "test.github.token");
-    server = await startBuiltTestServer({ runtimeRoot, databaseUrlOverride: database.databaseUrl });
+    server = await startBuiltTestServer({ runtimeRoot});
     const responses: string[] = [];
     const gql = async <T>(query: string, variables: Record<string, unknown> = {}): Promise<T> => {
       const response = await fetch(`${server!.serverUrl}/graphql`, {

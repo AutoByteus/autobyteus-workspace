@@ -97,8 +97,8 @@ export class ContextFileProcessFixture {
   async start(options: { interruptAfterTraceCommit?: boolean } = {}) {
     await fs.access(path.resolve("dist/app.js")); // Caller must build current sources first.
     const env = { ...process.env };
-    env.DATABASE_URL = `file:${path.join(this.root, "db", "production.db")}`;
-    delete env.DATABASE_URL_TEST; delete env.AUTOBYTEUS_MEMORY_DIR; delete env.RUST_LOG; // Host logging override breaks Prisma schema-engine bootstrap.
+    // The server opens its data folder's own database (autobyteus-623); no location is passed.
+    delete env.DATABASE_URL; delete env.DATABASE_URL_TEST; delete env.AUTOBYTEUS_MEMORY_DIR; delete env.RUST_LOG; // Host logging override breaks Prisma schema-engine bootstrap.
     env.LMSTUDIO_HOSTS = this.providerOrigin;
     env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = ""; // Never discover unrelated user packages in durable fixtures.
     this.logs = "";
@@ -150,8 +150,8 @@ export class ContextFileProcessFixture {
         if (response.status !== 200) throw Error('Health failed: ' + response.status);
         console.log('STANDALONE_ADMITTED'); await host.close(); process.exit(0);
       } catch(error) { console.error(String(error)); process.exit(91); }`);
-    const env: NodeJS.ProcessEnv = { ...process.env, DATABASE_URL: `file:${path.join(this.root, "db", "production.db")}` };
-    delete env.AUTOBYTEUS_MEMORY_DIR; delete env.DATABASE_URL_TEST; delete env.RUST_LOG;
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    delete env.AUTOBYTEUS_MEMORY_DIR; delete env.DATABASE_URL; delete env.DATABASE_URL_TEST; delete env.RUST_LOG;
     env.LMSTUDIO_HOSTS = this.providerOrigin;
     env.AUTOBYTEUS_AGENT_PACKAGE_ROOTS = ""; // Never discover unrelated user packages in durable fixtures.
     try { const result = await promisify(execFile)(process.execPath, [entry], { env, timeout: 45_000, maxBuffer: 4 * 1024 * 1024 }); return result.stdout + result.stderr; }

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   executeGraphql,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
@@ -102,7 +102,7 @@ const startFakeLmStudio = async () => {
 describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the built server", () => {
   const suffix = `runtime-switch-members-${process.pid}-${Date.now()}`;
   const runtimeRoot = path.join(testRuntimeRoot, suffix);
-  const database = resolveTestDatabaseLocation(`file:./db/${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
   let lm: Awaited<ReturnType<typeof startFakeLmStudio>>;
   let nativeModel = "";
@@ -112,7 +112,7 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
   const gql = async <T = any>(query: string, variables: Record<string, unknown> = {}): Promise<T> => executeGraphql<T>(server.serverUrl, query, variables);
   const launch = async () => {
     server = await startBuiltTestServer({
-      runtimeRoot, databaseUrlOverride: database.databaseUrl,
+      runtimeRoot,
       environment: { HOME: path.join(runtimeRoot, "isolated-home"), LMSTUDIO_HOSTS: lm.origin, ANTIGRAVITY_CLI_COMMAND: FAKE_AGY, AGY_FAKE_CASE: "linked_skills" },
     });
     await gql("mutation($providerId: String!, $runtimeKind: String) { reloadProviderModelCatalog(providerId: $providerId, runtimeKind: $runtimeKind) { llmModels { modelIdentifier } } }", { providerId: "LMSTUDIO", runtimeKind: NATIVE });
@@ -227,7 +227,7 @@ describe.runIf(ENABLED)("agent runtime switch of Team and Org members on the bui
   afterAll(async () => {
     try { if (server) await stop(); } finally {
       if (lm) await lm.close();
-      await removeOwnedTestRuntime(runtimeRoot, database);
+      await removeOwnedTestRuntime(runtimeRoot);
     }
   }, 120_000);
 

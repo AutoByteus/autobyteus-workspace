@@ -28,9 +28,10 @@ function Get-PublishAddresses($State) {
 
 function Get-StateConfigHash($State) {
   $nodeName = [string]$State.nodeName
-  $volumePrefix = Normalize-NodeName $nodeName
+  $volumePrefix = Get-VolumePrefix $nodeName
   $text = @(
     "version=$Script:ConfigHashVersion",
+    "state=$(Get-StateIdentity)",
     "node=$nodeName",
     "image=$($State.imageRef)",
     "backend=$($State.backendPort)",
@@ -55,6 +56,7 @@ function Get-StateConfigHash($State) {
 
 function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$SharedWorkspaceHost) {
   $nodeName = [string]$State.nodeName
+  $volumePrefix = Get-VolumePrefix $nodeName
   $publishArgs = @()
   foreach ($address in @(Get-PublishAddresses $State)) {
     if ($address -eq 'all') { $publishArgs += @('-p', "$($State.backendPort):8000") } else { $publishArgs += @('-p', "${address}:$($State.backendPort):8000") }
@@ -65,20 +67,20 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
     '--restart', 'unless-stopped',
     '--label', "$Script:LauncherLabelKey=$Script:LauncherLabelValue",
     '--label', "$Script:NodeLabelKey=$($State.nodeName)",
+    '--label', "$Script:StateLabelKey=$(Get-StateIdentity)",
     '--label', "$Script:ConfigLabelKey=$($State.configHash)",
     '-e', 'AUTOBYTEUS_DATA_DIR=/home/autobyteus/data',
     '-e', 'AUTOBYTEUS_BIND_HOST=0.0.0.0',
     '-e', 'AUTOBYTEUS_SERVER_PORT=8000',
     '-e', "AUTOBYTEUS_SERVER_HOST=http://localhost:$($State.backendPort)",
     '-e', 'APP_ENV=production',
-    '-e', 'DB_TYPE=sqlite',
     '-e', 'LOG_LEVEL=INFO',
     '-e', "AUTOBYTEUS_TEMP_WORKSPACE_DIR=$Script:TempWorkspaceEnvValue",
-    '-v', "$(Normalize-NodeName $nodeName)-workspace:/app/autobyteus-server-ts/workspace",
-    '-v', "$(Normalize-NodeName $nodeName)-data:/home/autobyteus/data",
-    '-v', "$(Normalize-NodeName $nodeName)-root-home:/root",
-    '-v', "$(Normalize-NodeName $nodeName)-chromium-profile:$Script:ChromiumProfileContainerPath",
-    '-v', "$(Normalize-NodeName $nodeName)-server-packages:$Script:ServerPackagesContainerPath",
+    '-v', "$volumePrefix-workspace:/app/autobyteus-server-ts/workspace",
+    '-v', "$volumePrefix-data:/home/autobyteus/data",
+    '-v', "$volumePrefix-root-home:/root",
+    '-v', "$volumePrefix-chromium-profile:$Script:ChromiumProfileContainerPath",
+    '-v', "$volumePrefix-server-packages:$Script:ServerPackagesContainerPath",
     '--cap-add', 'SYS_ADMIN',
     '--security-opt', 'seccomp=unconfined'
   ) + $publishArgs + @(
@@ -88,7 +90,7 @@ function Get-ContainerRunArgs($State, [string]$NodeWorkspaceHost, [string]$Share
 }
 
 function Write-StorageForNode([string]$NodeName) {
-  $volumePrefix = Normalize-NodeName $NodeName
+  $volumePrefix = Get-VolumePrefix $NodeName
 @"
 AutoByteus Docker storage: $NodeName
 Private Docker named volumes (kept during recreate/destroy/reset):
