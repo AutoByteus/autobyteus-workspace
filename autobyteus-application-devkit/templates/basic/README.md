@@ -22,6 +22,10 @@ pnpm start      # runs an existing build in your AutoByteus installation's engin
 
 (With npm: `npm install`, `npm run build`, and so on.)
 
+`pnpm dev` opens the application in a Chrome or Edge window that it controls. Without Chrome or Edge (a server, a container, a CI job) run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`): it starts the host, prints the URL and keeps running until Ctrl-C.
+
+`pnpm-workspace.yaml` approves esbuild's install script, which pnpm 11 and later require before they install. Keep it; npm ignores it.
+
 `validate`, `dev` and `start` need an AutoByteus installation: the desktop app, found at its standard location, or given with `--autobyteus <path>` or the `AUTOBYTEUS_INSTALLATION` environment variable (Linux: an AppImage extracted with `--appimage-extract`, then `squashfs-root`). `pnpm validate --target package` (npm: `npm run validate -- --target package`) runs only the devkit's checks and needs none.
 
 Do not import this source repository root into AutoByteus. Import `dist/importable-package` after packing: Settings → Application Packages → Import Package.

@@ -73,6 +73,8 @@ pnpm install
 
 With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-autobyteus-app --id my-autobyteus-app --name "My AutoByteus App"`, then `npm install`. The starter's dependencies point at the published version of the packages.
 
+The starter has a `.gitignore` (`node_modules/`, `dist/`, `.autobyteus/`) and a `pnpm-workspace.yaml` that approves esbuild's install script: pnpm 11 and later fail `pnpm install` on a dependency whose build script nobody approved (pnpm 10 only warns). Keep that file in your project; npm ignores it.
+
 The starter frontend calls `startApplication(...)` once. It does not include a dev-only alternate startup path.
 
 Local application ids must start with a letter or number and contain only letters, numbers, underscores, or hyphens. The id becomes the generated package directory name under `applications/<app-id>/`.
@@ -121,6 +123,8 @@ autobyteus-app dev
 
 The default command builds a disposable package, starts the real selected-application standalone host in your AutoByteus installation's engine, prints the URL, opens the browser, and rebuilds and restarts the host when resolved application inputs change. No backend URL or application ID override is required. A failing rebuild keeps the previous package and reports the error. Ctrl-C (or closing the terminal) stops the host; no host process is left running. If the engine process itself stops unexpectedly, `dev` says so and keeps watching; the next change starts a new host.
 
+`dev` opens the application in a Chrome or Edge window that it controls. On a machine without Chrome or Edge (a server, a container, a CI job) a literal `pnpm dev` starts the host and then exits with code 1; run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`) there. It starts the same host, prints the URL and keeps running until Ctrl-C, and you open the URL in your own browser. To use a Chrome or Edge in a non-standard place instead, set `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` to its executable.
+
 ```bash
 autobyteus-app dev --host studio --studio-url http://127.0.0.1:8000
 ```
@@ -166,12 +170,25 @@ Applications inside the AutoByteus repository name the repository's server in th
 npm ci
 npm run build                      # autobyteus-app pack: no AutoByteus needed
 # the engine check, with an extracted Linux AppImage (x64 or arm64) of an AutoByteus release at or above the devkit's minimum
+# (in GitHub Actions this step needs GH_TOKEN, see below)
 gh release download <release-tag> --repo AutoByteus/autobyteus-workspace --pattern '*linux-x64*.AppImage'
 chmod +x ./*.AppImage && ./*.AppImage --appimage-extract
 npx autobyteus-app validate --package-root dist/importable-package --autobyteus squashfs-root
 ```
 
 Skip the last three lines to check only the devkit's rules (`validate --target package`).
+
+In GitHub Actions, `gh` has no credential unless the step passes one, and `gh release download` then fails. Give the step the workflow's own token:
+
+```yaml
+- name: Check the package with the AutoByteus engine
+  env:
+    GH_TOKEN: ${{ github.token }}
+  run: |
+    gh release download <release-tag> --repo AutoByteus/autobyteus-workspace --pattern '*linux-x64*.AppImage'
+    chmod +x ./*.AppImage && ./*.AppImage --appimage-extract
+    npx autobyteus-app validate --package-root dist/importable-package --autobyteus squashfs-root
+```
 
 ## Import into AutoByteus
 

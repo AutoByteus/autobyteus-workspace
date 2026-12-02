@@ -2,12 +2,17 @@
 // The packed-package check for the four application SDK packages (RELEASE.md, "Application SDK
 // packages (npm)"; AC-001, AC-002). Run it after building the four packages.
 //
-//   node scripts/application-sdk/verify-packed-packages.mjs [--keep <dir>]
+//   node scripts/application-sdk/verify-packed-packages.mjs [--keep <dir>] [--installed-pnpm-only]
 //       Packs the four packages (`pnpm pack`, which resolves `workspace:` ranges), inspects each
 //       tarball, then installs them from the tarballs into empty folders with npm and with pnpm,
-//       creates a starter with the packed devkit, and runs `pack` and `validate --target package`
-//       in it. Publishes nothing. `--keep <dir>` leaves the four tarballs in <dir> (the publish
-//       job publishes exactly these files).
+//       creates a starter with the packed devkit, checks the starter's files (.gitignore, the
+//       pnpm build approval) and runs `pnpm install`, `pack` and `validate --target package` in
+//       it. Publishes nothing. `--keep <dir>` leaves the four tarballs in <dir> (the publish job
+//       publishes exactly these files).
+//       pnpm runs once with the pnpm that runs this script and once with each newer pnpm line
+//       (11 and the latest) through corepack, because pnpm 11 and later refuse to install a
+//       dependency whose build script is not approved, where pnpm 10 only warns.
+//       `--installed-pnpm-only` skips the corepack runs (no corepack or no network for pnpm).
 //   node scripts/application-sdk/verify-packed-packages.mjs --registry
 //       The same install and starter steps against the registry, after publishing (AC-011).
 //
@@ -21,16 +26,23 @@ import { SDK_PACKAGES, defaultRepositoryRoot, readSdkVersions } from './applicat
 const CONTRACTS = '@autobyteus/application-sdk-contracts';
 const DEVKIT = '@autobyteus/application-devkit';
 const SMOKE_APPLICATION_ID = 'smoke-app';
+// The starter files npm and pnpm would drop or the install needs; the devkit's `create` writes them.
+const STARTER_GITIGNORE_ENTRIES = ['node_modules/', 'dist/', '.autobyteus/'];
+// pnpm lines checked besides the pnpm that runs this script (pnpm 10 in the repository).
+const NEWER_PNPM_SPECS = ['11', 'latest'];
 const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 const SERVER_IMPORT = /(?:from|import\s*\(|require\s*\()\s*['"]autobyteus-server-ts['"]/;
 
 const log = (message) => console.log(`[verify-packed] ${message}`);
 
 // NODE_ENV=production makes npm and pnpm skip devDependencies (the starter's devkit): the check
-// stands for a developer's own install, so it does not inherit the caller's NODE_ENV.
+// stands for a developer's own install, so it does not inherit the caller's NODE_ENV. Corepack
+// must neither ask before downloading a pnpm nor write a `packageManager` pin into a project.
 const childEnvironment = () => {
   const environment = { ...process.env };
   delete environment.NODE_ENV;
+  environment.COREPACK_ENABLE_DOWNLOAD_PROMPT = '0';
+  environment.COREPACK_ENABLE_AUTO_PIN = '0';
   return environment;
 };
 
@@ -94,6 +106,9 @@ const inspectTarball = (name, tarball, version, scratch, sourceLicense) => {
       'package/dist/cli.js',
       'package/dist/engine/autobyteus-engine-runner.js',
       'package/templates/basic/package.json',
+      // npm and pnpm never pack a file named `.gitignore`; the starter keeps it as `gitignore`.
+      'package/templates/basic/gitignore',
+      'package/templates/basic/pnpm-workspace.yaml',
     ]) {
       if (!entries.includes(required)) problems.push(`${name}: the tarball has no ${required}.`);
     }
@@ -133,6 +148,8 @@ const dependencySpecs = (tarballs, version) => Object.fromEntries(SDK_PACKAGES.m
   tarballs ? `file:${tarballs[name]}` : version,
 ]));
 
+// npm reads the override from package.json. pnpm 11 and later no longer read the `pnpm` field of
+// package.json, so a pnpm project carries it in pnpm-workspace.yaml (pnpm 10 reads both).
 const withPackedDependencies = (manifest, specs, packageManager, tarballs) => {
   const next = { ...manifest };
   for (const section of ['dependencies', 'devDependencies']) {
@@ -141,17 +158,71 @@ const withPackedDependencies = (manifest, specs, packageManager, tarballs) => {
       if (specs[name]) next[section][name] = specs[name];
     }
   }
-  if (tarballs) {
-    const overrides = { [CONTRACTS]: specs[CONTRACTS] };
-    if (packageManager === 'pnpm') next.pnpm = { ...(manifest.pnpm ?? {}), overrides };
-    else next.overrides = overrides;
-  }
+  if (tarballs && packageManager.name === 'npm') next.overrides = { [CONTRACTS]: specs[CONTRACTS] };
   return next;
 };
 
+// Adds the contracts override to the project's pnpm-workspace.yaml, keeping what is already in it
+// (the starter ships the build approval there). A JSON string is a valid YAML string.
+const addPnpmOverride = (folder, specs) => {
+  const file = path.join(folder, 'pnpm-workspace.yaml');
+  const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const separator = existing === '' || existing.endsWith('\n') ? '' : '\n';
+  fs.writeFileSync(file, `${existing}${separator}overrides:\n  ${JSON.stringify(CONTRACTS)}: ${JSON.stringify(specs[CONTRACTS])}\n`);
+};
+
+// One run of the starter's install: a package manager and how to start it. `name` picks the
+// command's flags and where the override lives; `label` names the run in the output.
+const NPM = { name: 'npm', label: 'npm', command: 'npm', prefix: [] };
+
+// The pnpm runs: the pnpm that runs this script, then each newer line through corepack, skipping
+// a line that resolves to the version already listed.
+const resolvePnpmRuns = ({ scratch, installedOnly }) => {
+  const installedVersion = run('pnpm', ['--version'], { cwd: scratch }).trim();
+  const runs = [{ name: 'pnpm', label: `pnpm ${installedVersion}`, command: 'pnpm', prefix: [], version: installedVersion }];
+  if (installedOnly) return runs;
+  for (const spec of NEWER_PNPM_SPECS) {
+    let version;
+    try {
+      version = run('corepack', [`pnpm@${spec}`, '--version'], { cwd: scratch }).trim();
+    } catch (error) {
+      throw new Error(
+        `Could not run pnpm@${spec} through corepack (install corepack, or pass --installed-pnpm-only):\n${error.message}`,
+      );
+    }
+    if (!runs.some((entry) => entry.version === version)) {
+      runs.push({ name: 'pnpm', label: `pnpm ${version}`, command: 'corepack', prefix: [`pnpm@${version}`], version });
+    }
+  }
+  return runs;
+};
+
+const checkStarterFiles = (project, label) => {
+  const problems = [];
+  const gitignoreFile = path.join(project, '.gitignore');
+  if (!fs.existsSync(gitignoreFile)) {
+    problems.push(`${label}: the starter has no .gitignore.`);
+  } else {
+    const entries = fs.readFileSync(gitignoreFile, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean);
+    for (const entry of STARTER_GITIGNORE_ENTRIES) {
+      if (!entries.includes(entry)) problems.push(`${label}: the starter's .gitignore does not list ${entry}.`);
+    }
+  }
+  if (fs.existsSync(path.join(project, 'gitignore'))) problems.push(`${label}: the starter has a stray 'gitignore' file.`);
+  const workspaceFile = path.join(project, 'pnpm-workspace.yaml');
+  if (!fs.existsSync(workspaceFile)) {
+    problems.push(`${label}: the starter has no pnpm-workspace.yaml (pnpm 11 and later need the esbuild build approval).`);
+  } else if (!/^allowBuilds:\n(?:[ \t]+.*\n)*?[ \t]+esbuild: true$/m.test(fs.readFileSync(workspaceFile, 'utf8'))) {
+    problems.push(`${label}: the starter's pnpm-workspace.yaml does not approve esbuild's build script (allowBuilds).`);
+  }
+  return problems;
+};
+
 const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) => {
+  const { label } = packageManager;
+  const runPackageManager = (args, options) => run(packageManager.command, [...packageManager.prefix, ...args], options);
   const specs = dependencySpecs(tarballs, version);
-  const folder = fs.mkdtempSync(path.join(scratch, `${packageManager}-`));
+  const folder = fs.mkdtempSync(path.join(scratch, `${label.replace(/[^A-Za-z0-9.]+/g, '-')}-`));
   const tools = path.join(folder, 'tools');
   fs.mkdirSync(tools);
   writeJson(path.join(tools, 'package.json'), withPackedDependencies(
@@ -160,19 +231,27 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
     packageManager,
     tarballs,
   ));
-  log(`${packageManager}: installing the devkit into an empty folder`);
-  run(packageManager, ['install'], { cwd: tools });
+  if (packageManager.name === 'pnpm') {
+    // The folder stands for `pnpm dlx`, which does not check build scripts; only the starter is
+    // the user's own project, and it must carry its approval itself.
+    fs.writeFileSync(path.join(tools, 'pnpm-workspace.yaml'), 'allowBuilds:\n  esbuild: true\n');
+    if (tarballs) addPnpmOverride(tools, specs);
+  }
+  log(`${label}: installing the devkit into an empty folder`);
+  runPackageManager(['install'], { cwd: tools });
 
   const project = path.join(folder, SMOKE_APPLICATION_ID);
-  log(`${packageManager}: create a starter with the installed devkit`);
+  log(`${label}: create a starter with the installed devkit`);
   run(process.execPath, [
     path.join(tools, 'node_modules', '@autobyteus', 'application-devkit', 'dist', 'cli.js'),
     'create', project, '--id', SMOKE_APPLICATION_ID, '--name', 'SmokeApp',
   ], { cwd: folder });
+  const problems = checkStarterFiles(project, label);
   const starterManifestFile = path.join(project, 'package.json');
   const starterManifest = readJson(starterManifestFile);
   if (tarballs) {
     writeJson(starterManifestFile, withPackedDependencies(starterManifest, specs, packageManager, tarballs));
+    if (packageManager.name === 'pnpm') addPnpmOverride(project, specs);
   } else {
     for (const [name, range] of Object.entries({ ...starterManifest.dependencies, ...starterManifest.devDependencies })) {
       if (specs[name] && range !== `^${version}`) {
@@ -180,10 +259,9 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
       }
     }
   }
-  log(`${packageManager}: installing the starter`);
-  run(packageManager, ['install'], { cwd: project });
+  log(`${label}: installing the starter`);
+  runPackageManager(['install'], { cwd: project });
 
-  const problems = [];
   // The starter depends on three of the packages directly; the contracts package is the devkit's
   // and the SDKs' own dependency, so it sits next to the devkit (flat for npm, in the store for pnpm).
   const devkitFolder = fs.realpathSync(path.join(project, 'node_modules', '@autobyteus', 'application-devkit'));
@@ -191,27 +269,28 @@ const installAndBuildStarter = ({ packageManager, scratch, tarballs, version }) 
     const installed = name === CONTRACTS
       ? path.join(path.dirname(devkitFolder), 'application-sdk-contracts', 'package.json')
       : path.join(project, 'node_modules', ...name.split('/'), 'package.json');
-    if (!fs.existsSync(installed)) problems.push(`${packageManager}: ${name} is not installed for the starter.`);
-    else if (readJson(installed).version !== version) problems.push(`${packageManager}: ${name} is not at ${version} in the starter.`);
+    if (!fs.existsSync(installed)) problems.push(`${label}: ${name} is not installed for the starter.`);
+    else if (readJson(installed).version !== version) problems.push(`${label}: ${name} is not at ${version} in the starter.`);
   }
-  log(`${packageManager}: pack (no AutoByteus installation)`);
-  run(packageManager, ['run', 'build'], { cwd: project });
+  log(`${label}: pack (no AutoByteus installation)`);
+  runPackageManager(['run', 'build'], { cwd: project });
   const manifestFile = path.join(project, 'dist', 'importable-package', 'applications', SMOKE_APPLICATION_ID, 'application.json');
-  if (!fs.existsSync(manifestFile)) problems.push(`${packageManager}: pack did not produce ${manifestFile}.`);
-  log(`${packageManager}: validate --target package (no AutoByteus installation)`);
-  const exec = packageManager === 'pnpm' ? ['exec'] : ['exec', '--no-install', '--'];
-  run(packageManager, [...exec, 'autobyteus-app', 'validate', '--package-root', 'dist/importable-package', '--target', 'package'], {
+  if (!fs.existsSync(manifestFile)) problems.push(`${label}: pack did not produce ${manifestFile}.`);
+  log(`${label}: validate --target package (no AutoByteus installation)`);
+  const exec = packageManager.name === 'pnpm' ? ['exec'] : ['exec', '--no-install', '--'];
+  runPackageManager([...exec, 'autobyteus-app', 'validate', '--package-root', 'dist/importable-package', '--target', 'package'], {
     cwd: project,
   });
   return problems;
 };
 
 const parseArguments = (argv) => {
-  const options = { keep: null, registry: false };
+  const options = { keep: null, registry: false, installedPnpmOnly: false };
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === '--registry') options.registry = true;
+    else if (argv[index] === '--installed-pnpm-only') options.installedPnpmOnly = true;
     else if (argv[index] === '--keep' && argv[index + 1]) options.keep = path.resolve(argv[++index]);
-    else throw new Error('Usage: verify-packed-packages.mjs [--keep <dir>] | --registry');
+    else throw new Error('Usage: verify-packed-packages.mjs [--keep <dir>] [--installed-pnpm-only] | --registry');
   }
   if (options.registry && options.keep) throw new Error('--registry and --keep do not combine.');
   return options;
@@ -238,7 +317,8 @@ const main = () => {
       }
     }
     if (problems.length === 0) {
-      for (const packageManager of ['npm', 'pnpm']) {
+      const packageManagers = [NPM, ...resolvePnpmRuns({ scratch, installedOnly: options.installedPnpmOnly })];
+      for (const packageManager of packageManagers) {
         problems.push(...installAndBuildStarter({ packageManager, scratch, tarballs, version }));
       }
     }

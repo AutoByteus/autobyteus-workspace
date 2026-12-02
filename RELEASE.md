@@ -589,10 +589,11 @@ server code; it runs the engine of the developer's installed AutoByteus.
 - **Checks before publishing** (the workflow's `verify` job, on every run): build the four packages,
   their tests, `pnpm application-sdk:verify` (equal versions, starter ranges; on a tag also the tag
   name and the minimum), `pnpm application-sdk:verify-packed` (packs the four; rejects a `workspace:`
-  range, a server dependency or an unexpected file; installs the tarballs with npm and pnpm in empty
-  folders outside the repository; creates a starter; runs `pack` and `validate --target package`),
-  and `npm publish --dry-run` on each tarball. `publish` then publishes exactly the tarballs
-  `verify` made.
+  range, a server dependency or an unexpected file; installs the tarballs with npm and with pnpm (the
+  repository's, 11 and the latest, the last two through corepack) in empty folders outside the
+  repository; creates a starter, checks its `.gitignore` and `pnpm-workspace.yaml`, installs it and
+  runs `pack` and `validate --target package`), and `npm publish --dry-run` on each tarball.
+  `publish` then publishes exactly the tarballs `verify` made.
 - **Dry run.** Publishing happens only for a tag push. Before merging a change to the four packages,
   `scripts/application-sdk/`, the workflow or the lockfile, push the ticket branch (after the
   [Secret Gate](#secret-gate)) and confirm its `verify` run passed:

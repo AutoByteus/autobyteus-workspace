@@ -20,6 +20,10 @@ pnpm dev        # standalone host in your AutoByteus installation's engine
 
 With npm: `npx --package @autobyteus/application-devkit autobyteus-app create my-app --id my-app --name "My App"`, then `npm install` and `npm run build`.
 
+`pnpm dev` opens the application in a Chrome or Edge window that it controls. On a machine without Chrome or Edge (a server, a container, a CI job), run `pnpm dev --no-open` (npm: `npm run dev -- --no-open`): it starts the same host, prints the URL and keeps running until Ctrl-C. A literal `pnpm dev` there starts the host and then exits with code 1. Set `AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE` to use a Chrome or Edge in a non-standard place.
+
+The starter has a `.gitignore` and a `pnpm-workspace.yaml` that approves esbuild's install script; pnpm 11 and later fail `pnpm install` without that approval (pnpm 10 only warns). Keep the file; npm ignores it.
+
 The generated source project uses editable `src/frontend` and `src/backend` inputs. Generated runnable package output is written under `dist/importable-package/applications/<app-id>/` with the existing AutoByteus runtime `ui/` and `backend/` folders. Import `dist/importable-package` into AutoByteus (Settings → Application Packages → Import Package).
 
 ## Commands
@@ -39,7 +43,7 @@ The generated source project uses editable `src/frontend` and `src/backend` inpu
 
 Each of these commands prints the installation and its AutoByteus version. Each devkit version records the oldest AutoByteus it works with; an older installation is refused before any engine work, with a message that says to update AutoByteus.
 
-The devkit owns project build, validation, watch, and the engine process's lifetime (Ctrl-C stops the host; none is left running); the AutoByteus server owns the standalone host itself. The full journey, a version compatibility table and a CI recipe are in [Custom Application Development](https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/custom-application-development.md).
+The devkit owns project build, validation, watch, and the engine process's lifetime (Ctrl-C stops the host; none is left running); the AutoByteus server owns the standalone host itself. The full journey, a version compatibility table and a CI recipe (in GitHub Actions the `gh release download` step needs `GH_TOKEN: ${{ github.token }}` in its `env`) are in [Custom Application Development](https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/custom-application-development.md).
 
 ## Atomic package publication
 
