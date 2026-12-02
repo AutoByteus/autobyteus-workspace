@@ -1,4 +1,8 @@
-# Docs Sync Report — conversation-order-688 (autobyteus-688), Part A
+# Docs Sync Report — conversation-order-688 (autobyteus-688)
+
+Part A (finalized on `personal`, `4b36098b6c`) first, then Part B (DR-002, below).
+
+# Part A
 
 ## Scope
 
@@ -58,3 +62,86 @@ Delivery edited no long-lived doc: the three above were checked against the code
 - Result: `Pass`
 - Next delivery action: verify from the evidence (done: `release-deployment-report.md` § Verification); the merge into `personal` waits for the condition of REQ-A4 (see `release-deployment-report.md` § Repository Finalization).
 - Notes: no out-of-scope doc problem found; `follow-ups.md` is the Solution Designer's and is unchanged by delivery.
+
+---
+
+# Part B (DR-002)
+
+## Scope
+
+- Ticket: `conversation-order-688` (autobyteus-688), Part B, the last part. `task_size: Large`, `architectural_risk: High`; the reviewed route (architecture review ARCH-REV-001…004 Pass at 9, source review rounds 1–14 Pass at 9.4, API/E2E API-REV-002…010 Pass, test-code review CRR-009/010/016/018/019 Pass).
+- Trigger: the code reviewer's handoffs of 2026-12-02 and 2026-12-03 (the last: CRR-019, `e8e815dce2`), and API/E2E's round 9 (API-REV-010), which closed delivery's own evidence request.
+- Integrated base used for docs sync: `origin/personal` @ `8b912c1ee4`, merged into my delivery branch as `39aba82481` (clean, no conflict). Docs edits started after the integration.
+- Docs sync commit: `1226fc91a1` (on `delivery/conversation-order-688-part-b`; the base merge came after it and touches none of these files).
+
+## Why Docs Were Updated
+
+- Summary: Part B replaced the projection bundle with one history read. A run's stored history reaches every view as history frames in the agent stream's snapshot (`agentRunHistoryPage` for earlier turns); a Team or Org member shows from its own stream; the pending input waits in a tray; the node's time for the run list comes on `/ws/run-status`. About 33 source files, six GraphQL operations and the peer `agentProjection` chain are gone.
+- The implementation engineer wrote the new sections (the web architecture doc's "Event Monitor Window And Earlier History", `run_history.md`'s "History Read", `agent_websocket_streaming_protocol.md`, `agent_streaming.md`, `chat.md`, `workspace_layout.md`). Delivery checked every long-lived doc against the integrated code for what the change made false, and fixed those passages.
+
+## Method (so the next reader can repeat it)
+
+1. Every deleted source file's base name, kebab-case and camelCase, searched across the long-lived docs (`*.md` outside `tickets/` and `docs/design-cases.md`): two names remained (`team-communication-message-event-processor.ts`, `memberRunStateHydration.ts`).
+2. Every removed GraphQL operation name searched case-insensitively (the web's `GetFoo` and the server's `getFoo`): one remained (`GetTeamMemberRunProjection`).
+3. The words that describe the removed flow (projection, hydration, replay bundle, browse) read in context against the code, and rewritten where false. Passages that are still true were left (listed below).
+
+## Long-Lived Docs Reviewed
+
+| Doc Path | Why It Was Reviewed | Result | Notes |
+| --- | --- | --- | --- |
+| `DESIGN.md` | Project design rules; the base added rule 9's third exception and a stop-rule case | No change | Part B adds no rule. Rule 9 (no compatibility between versions) is why the wire contracts change as a clean cut; the release notes say so. Rule 11 was followed (the harness drives the real recorder, reader and handlers). |
+| `TESTING.md` | New layer rows, the base's rerun-by-impact rules | No change | The Part A row for the conversation order layer is still accurate. Its sentence "Known defects are `it.fails` cases named with their finding" is a convention; the harness has none now (the `KNOWN` map is empty, F-2…F-4 are ordinary cases). |
+| `RELEASE.md` | Finalization, Secret Gate, SDK section the base added | No change | Followed as written; see the release/deployment report. |
+| `GLOSSARY.md` | Terms | No change | No term added by the ticket. |
+| `autobyteus-web/docs/agent_execution_architecture.md` | The main doc of the web conversation | Updated (ticket sections kept; delivery fixed eight passages) | Team stream recovery's replacement parts; the mounted task context and fresh Team open (`GetTeamMemberRunProjection` named; "fail-fast" projection); historical conversation content ("replay bundle", "newest 100 canonical replay events", "retain uncovered terminal native Activity"); the reasoning replay sentence; "Run Reopen Projection Hydration" (now "Run Reopen": one snapshot, one fold); the Recorded Non-Media Attachment sentence; the Thinking-block sentence. |
+| `autobyteus-web/docs/agent_teams.md` | Team open and delegated-child selection | Updated | The open no longer fetches an exact member projection through `memberRunStateHydration.ts`: the focused member shows from its own stream, its Artifacts are read when the snapshot is applied, and a failed read is logged, not an open failure. Delegated-child selection commits at the stream's first snapshot (DEC-016). |
+| `autobyteus-web/docs/agent_orgs.md` | Org hydration and history refresh | Updated | `agentOrgContextHydration.ts` builds the context from the execution view; members' conversations and Artifacts come from their own stream and its snapshot; "member projection requests" no longer exist. |
+| `autobyteus-web/docs/agent_artifacts.md` | The artifact owners table | Updated | The row for `memberRunStateHydration.ts` (deleted) became the member file-change read on open (`agentStreamSnapshotApplication.ts` with `runFileChangeHydrationService.ts`). |
+| `autobyteus-web/docs/chat.md`, `workspace_layout.md`, `agent_management.md` | Edited by the ticket | Checked, no change | The ticket's edits match the code (the inter-agent row, the run list's node time, D2's peer-owner rule). |
+| `autobyteus-server-ts/docs/modules/run_history.md` | The history read | Updated | "Local replay normalization" now ends in history frames and names the chat's records (runtime-switch segments, then the active file); the RD-004 bullet describes the `INTER_AGENT_MESSAGE` history frame (no `senderAddress`); the system instruction is a `SYSTEM_INSTRUCTIONS_SUPPLIED` frame and always in the window; the Team message log is written by the root's persistence coordinator and published by `RunMessagesFeed` (the deleted processor is gone from the text). |
+| `autobyteus-server-ts/docs/modules/agent_artifacts.md` | A file list | Updated | The deleted `team-communication-message-event-processor.ts` removed from the list. |
+| `autobyteus-server-ts/docs/modules/codex_integration.md` | History read policy | Updated | "local replay projection" became "reads a run's history from local memory". |
+| `autobyteus-server-ts/docs/design/agent_websocket_streaming_protocol.md`, `modules/agent_streaming.md`, `modules/agent_team_execution.md`, `modules/remote_collaboration.md`, `modules/agent_orgs.md`, `design/codex_raw_event_mapping.md`, `PROJECT_OVERVIEW.md`, `features/artifact_file_serving_design.md`, `autobyteus-web/docs/...` | Edited by the ticket or naming `TEAM_COMMUNICATION_MESSAGE` and member projections | Checked, no change | `TEAM_COMMUNICATION_MESSAGE` and `MEMBER_INPUT_MESSAGE` still exist as Team stream frames, as these docs say; "member projection" in the Org and file-change docs means the Org execution tree's public view, which stays. |
+| `test-support/conversation-order/README.md` | The layer's guide (edited by the ticket) | Checked, no change | Matches the harness (4 histories, E1–E6, full equality). |
+| `docs/design-cases.md` | The Solution Designer's design-case record | Not touched | Delivery neither writes nor edits it. The base's Case 37 is the Solution Designer's. |
+
+## Docs Updated
+
+| Doc Path | Type Of Update | What Changed | Why |
+| --- | --- | --- | --- |
+| `autobyteus-web/docs/agent_execution_architecture.md` | Update (delivery) | Eight stale passages (above) | They named a removed query and the removed projection flow |
+| `autobyteus-web/docs/agent_teams.md` | Update (delivery) | Team open, artifact read, delegated selection | Same |
+| `autobyteus-web/docs/agent_orgs.md` | Update (delivery) | Org hydration, request list | Same |
+| `autobyteus-web/docs/agent_artifacts.md` | Update (delivery) | One table row | A deleted file |
+| `autobyteus-server-ts/docs/modules/run_history.md` | Update (delivery) | Eight passages | The replay bundle, the provider's read, RD-004, system instruction, the message log's writer |
+| `autobyteus-server-ts/docs/modules/agent_artifacts.md` | Update (delivery) | One list line | A deleted file |
+| `autobyteus-server-ts/docs/modules/codex_integration.md` | Update (delivery) | One sentence | "projection" wording |
+| the ticket's own doc edits (17 files, listed in `implementation-handoff.md`) | Update (implementation) | The new design | Part B itself |
+
+## Left As Written, On Purpose
+
+- The general words "saved projection" (`agent_execution_architecture.md` line 17 and the Saved Input Identity section) and "projection" for navigation and execution trees: they name other things and stay true.
+- `run_history.md`'s tool-projection bullet ("the transformer emits one conversation tool item and one Activity per lifecycle"): it describes the replay transformer, which still exists as the step before the history frames. I did not verify its Activity wording against the transformer and did not rewrite it. If it is wrong, it is old wording from before Part B.
+
+## Durable Design / Runtime Knowledge Promoted
+
+| Topic | What Future Readers Need To Understand | Source Ticket Artifact(s) | Target Long-Lived Doc |
+| --- | --- | --- | --- |
+| One owner per fact: a conversation is its run's events, folded once | History frames, the snapshot, the member's own stream, the pending tray, the node's times | `design-spec.md` Part B, `implementation-handoff.md` | `agent_execution_architecture.md`, `run_history.md`, `agent_streaming.md`, `agent_websocket_streaming_protocol.md` (the ticket's own edits) |
+| A refresh of the base for a big removal | Search deleted file and operation names across the docs, then read the passages describing the removed flow | this report | Not promoted to a project doc: it is a delivery habit, kept in the delivery engineer's own notes |
+
+## Removed / Replaced Components Recorded
+
+| Old Component / Path / Concept | What Replaced It | Where The New Truth Is Documented |
+| --- | --- | --- |
+| `getRunProjection`'s view use, `getTeamMemberRunProjection`, `getAgentOrgMemberRunProjection`, the three event-monitor page queries, the peer `agentProjection` | `agentRunHistoryPage` (optional `before`) and the snapshot's `frames` | `run_history.md` "History Read", `agent_execution_architecture.md` "Event Monitor Window And Earlier History" |
+| The projection's `conversation`/`activities` bundle and the member merge | One fold of history frames by the live handlers | `agent_execution_architecture.md` "Run Reopen" |
+| `memberRunStateHydration.ts`, `runProjectionConversation.ts`, `runProjectionActivityHydration.ts` and the other deleted web files | The member's own stream; the snapshot application reads the file changes | `agent_teams.md`, `agent_orgs.md`, `agent_artifacts.md` |
+| `TeamCommunicationMessageProcessor` and its run event | `RunMessagesFeed` at commit | `run_history.md`, `artifact_file_serving_design.md` (the ticket's edit) |
+| The browse view of earlier events | Earlier turns folded into the one conversation | `agent_execution_architecture.md` |
+
+## Delivery Continuation
+
+- Result: `Pass`
+- Next delivery action: verified from the evidence (`release-deployment-report.md` § Verification, Part B); the merge into `personal` is held by DEC-019.
+- Notes: no out-of-scope doc problem was found that is not already a follow-up; I added no row to `follow-ups.md` (it is the Solution Designer's). FU-006 and the follow-up statuses are in the handoff summary.

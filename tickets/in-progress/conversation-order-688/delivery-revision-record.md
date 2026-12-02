@@ -5,6 +5,7 @@
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API/E2E engineer: ready for delivery after API-REV-001 Pass (94%) on the direct route, Part A (2026-12-01) | N/A | Part A verified from evidence and finalized on `personal`, no release; the folder, worktree and branch stay for Part B | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md`, `release-notes.md`, `delivery-revision-record.md` |
+| DR-002 | Code reviewer: validated and ready for delivery after the post-API/E2E test review, Part B (CRR-009, 2026-12-02), re-sent after each of delivery's refreshes and its evidence request (last: CRR-019, `e8e815dce2`, 2026-12-03) | DR-001 (Part A) | Part B verified from the evidence on a reviewed tree merged with `origin/personal` `8b912c1ee4`; **merge into `personal` held by DEC-019**; no release | all five delivery documents, `evidence/DEL-post-integration-partb/` |
 
 ## Revision Entries
 
@@ -24,3 +25,20 @@
 - Why this baseline was recorded: first delivery of the ticket.
 - Next recipient/action: the Solution Designer verifies the package; Part B continues in the same worktree and branch from the merged base.
 - Remaining blockers, rollback concerns, or untested scope: none blocking. F-1's direct-post fallback is not driven on a built node; DEC-010's phone shapes are partial (`handoff-summary.md` § Residual Risks For The User).
+
+### DR-002 — Part B, verified and ready; the merge held by DEC-019
+
+- Delivery round and trigger: the first delivery of Part B. The code reviewer's handoff after the post-API/E2E test review (CRR-009). It came back three times: after the first refresh (implementation's IR-010), after the second (IR-013) and after delivery's own evidence request (API-REV-010, CRR-019).
+- Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (API-REV-002…010), `code-review-report.md` (round 14 Pass 9.4; CRR-001…CRR-017), `api-e2e-test-review-report.md` (CRR-009, 010, 016, 018, 019 Pass), `design-review-report.md` (ARCH-REV-003 and 004 Pass), `implementation-handoff.md` (IR-002…IR-013, IMP-25…28).
+- Prior authoritative result: DR-001, Part A, finalized on `personal` (`4b36098b6c`, record `fd23fe4326`).
+- Current authoritative result: Part B verified from the evidence; docs synced; the third base refresh run by delivery on `39aba82481`; the merge into `personal` not done (DEC-019); no release.
+- Docs sync report: `docs-sync-report.md` (Part B: `Updated`, seven long-lived docs)
+- Handoff summary: `handoff-summary.md` (ticket-level summary, Part A, Part B)
+- Release/publication/deployment report: `release-deployment-report.md` (Part B)
+- Integration and post-integration verification: three refreshes. (1) `9a77fba5bc`: 15 conflicts, routed to implementation (IR-010). (2) `f50a80e57e`: 3 conflicts in test code, routed (IR-013). (3) `8b912c1ee4`: clean, delivery's plan: both typechecks at baseline, server build, case-ID guard 16/16, harness 52/52, the built-server and gated suites the base's 707 change reaches (7 files and 20 tests ungated; 21 tests in the three gated suites), `delegated-launch-defaults-probe` 32/32, and the two incoming server tests.
+- A gap found and closed: the plan's group 4 was computed from imports and missed browser probes. Delivery asked API/E2E to run the six probes that reach rewritten surfaces and SDV-06 after autobyteus-696 landed; API-REV-010 and CRR-019 passed them.
+- Verification and finalization state: AC-B1…B3 and the design's use cases proven; accepted risks DEC-017 (partly) and DEC-020; `native-video-node` untested with no `DEC-*`; no user check needed; no release asked for. Finalization is not done: DEC-019.
+- Terminal return to the Solution Designer: not sent. A `Blocked`-class report ("verified, ready, merge held") goes to the Solution Designer, who tells the PM. The terminal `Delivery Completed` follows the merge.
+- Why this baseline was recorded: it fixes what Part B's verified state was while the PM's hold lasts, so the hold's end starts from a known tree.
+- Next recipient/action: the Solution Designer tells the PM; at the PM's word, delivery does the fourth refresh and finalizes (the handoff summary lists the steps).
+- Remaining blockers, rollback concerns, or untested scope: the hold; the untested scope in the handoff summary (`native-video-node`, DEC-017's other families, DEC-020, runner-only release steps). Rollback: revert the merge; the desktop app and the node together (rule 9).
