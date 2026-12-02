@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-005`
-- Current Review Round: 5 (round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-006`
+- Current Review Round: 6 (round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 5
+- Latest Authoritative Round: 6
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -429,13 +429,55 @@ None new. ARCH-REV-003's premises stand; N-2's collaboration adapter move is imp
   - The snapshot application reads with the view's subject: `teamMember`/`orgMember` from the stream's `memberRoot`, `peerRun` gives none, and a standalone run reads `run`.
   - Specs: one read of the member's kind per applied member snapshot, and none of `run` kind for a member.
 
+## Round 6 — Recheck of CRR-005 (IR-008, `c9572600a4`)
+
+- Trigger: `/implementation_engineer`, IR-008 (handoff § "Local Fixes for CRR-005"; `evidence/IMP-23-crr-005-local-fixes.log`).
+- Scope: `Targeted Delta Review` of `c9572600a4` (36 files, +549/−111; web only).
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| F-API-6 | Resolved | See "How F-API-6 is resolved" below. Specs: `memberAgentStreams.spec.ts` (6) and `teamMemberInspectionCoordinator.spec.ts` (4). |
+| F-API-7 | Resolved | The stream's `readSubject` decides the snapshot's file-change read. A member reads `teamMember` or `agentOrgMember` (Team from `showTeamMember`, Org from `memberSubject`). A peer's run reads none (`peerRunStreams`). A standalone run reads `run`. Spec: "each applied snapshot reads them by the member's kind, never as a run". |
+
+**How F-API-6 is resolved:**
+- `showMemberStream(subject, context, { commit })` opens the member's stream beside the shown one.
+- At the stream's first applied snapshot (the new `snapshot` connection event), the caller's `commit` (its focus) runs. Only then does the member replace the shown entry, and the old stream closes.
+- These fail the open with `MemberOpenFailedError`, and the shown member stays:
+  - `lost` before that point (a refusal is non-retryable);
+  - `snapshot_failed` (a parse or apply failure, which would otherwise have hung).
+- An open of another member ends a waiting one as superseded. An open of the same member joins it.
+- After the first snapshot, `lost` is only the reconnection's: the reconnection listener now ignores every event except `lost`.
+- The callers:
+  - `inspectMountedTeamMember` focuses and commits inside `commit`, checks its intent there, and maps a superseded open to `superseded`. The row's attempt stays loading until then (`aria-busy`). A failure rejects with Retry and keeps the earlier focus.
+  - `reopenTeamRunAfterStreamLoss` and `keepFocusAcrossRecovery` move the focus at the first snapshot.
+  - `delegatedRunsStore.loadMember` awaits the open, also after a Team open.
+  - `agentOrgContextsStore.select` commits at the first snapshot and answers committed, failed or superseded. `useWorkspaceHistorySubjectActions` fails its command on `failed`.
+  - A rebuilt view's own focus only reports a failure, because it is not a new selection.
+
+**Size:** changed source files are all under 500 non-empty lines: `agentOrgContextsStore.ts` 481 (+16), `AgentStreamingService.ts` 435 (+32), `memberAgentStreams.ts` 120.
+
+**Reviewer's run (load about 52-70, so only the new specs, `--maxWorkers=1`, `env -i`):** `memberAgentStreams.spec.ts` and `teamMemberInspectionCoordinator.spec.ts`, 10 tests pass.
+
+**Results reused (not rerun):** IMP-23 on this commit:
+- the web typecheck passes, with the test-file baseline unchanged;
+- 760/762 web spec files pass; the two others pass once they get the shared member-stream mock, because they are not about the stream;
+- the harness passes 44/44.
+
+The server is unchanged since IMP-22.
+
+**Notes (not findings):**
+- An Org agent selection waits without a busy state and reports a failure on the Org's row. That is the implementer's stated limitation. The base committed the Org selection at once and loaded afterwards, so this is no regression of a shown loading state.
+- After a failed open on a rebuilt view, the previous entry's stream keeps folding into the old context until the next open.
+
+**Scorecard after round 6:** Runtime Correctness is back to 9.4. Overall 9.5; every category ≥ 9.2.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 5, failure-origin review of API-REV-003, interim)
-- Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (both are reachable: a refused or slow member open; any stored member's Files tab)
-- Material-Premise Gate: `Pass` (both premises confirmed in code and against the base)
-- Score Summary: N/A for a failure-origin round. Runtime Correctness is below 9.2 until F-API-6 and F-API-7 are fixed; the other categories stand at round 4.
-- Failure Origin: implementation, `Local Fix` (F-API-6, F-API-7)
-- Recommended Recipient: `/implementation_engineer`. The design-spec text for DEC-016 is noted to `/solution_designer` (does not block).
-- Notes: after the fixes, a targeted recheck, then API/E2E reruns SIBLING-001…004, agent-org-draft-retention 003-B and LRL-001/002.
+- Review Decision: `Pass` (round 6)
+- Review Entry Point: `Implementation Review` (recheck after a failure-origin round)
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`
+- Score Summary: 9.5 / 10; every category ≥ 9.2
+- Failure Origin: N/A (F-API-6, F-API-7 resolved)
+- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
+- Notes: the next API/E2E round validates the committed tree `c9572600a4` in its own detached worktree, finished as one round (the working rules). It reruns SIBLING-001…004, agent-org-draft-retention 003-B and LRL-001/002, together with the runs of API-REV-003 that had not finished.

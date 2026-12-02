@@ -9,6 +9,7 @@
 | CRR-003 | [code-review-report.md](code-review-report.md) (§ Round 3) | Failure-origin review of API-REV-002 from `/api_e2e_engineer` | Pass | Fail (3 Local Fix, 1 Design Impact) | F-API-2, F-API-3, F-API-4, F-API-5 |
 | CRR-004 | [code-review-report.md](code-review-report.md) (§ Round 4) | Recheck of IR-007 (`dcd3419f89`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-2…F-API-5 resolved |
 | CRR-005 | [code-review-report.md](code-review-report.md) (§ Round 5) | Failure-origin review of API-REV-003 (interim) from `/api_e2e_engineer` | Pass | Fail (2 Local Fix) | F-API-6, F-API-7 |
+| CRR-006 | [code-review-report.md](code-review-report.md) (§ Round 6) | Recheck of IR-008 (`c9572600a4`) from `/implementation_engineer` | Fail | Pass (9.5/10) | F-API-6, F-API-7 resolved |
 
 ## Revision Entries
 
@@ -178,3 +179,36 @@ None (new findings)
 - Recommended recipient: `/implementation_engineer`; non-blocking design-text note to `/solution_designer` (DEC-016 in the design spec's "A member's open")
 - Remaining risks or uncertainty: other member-open callers (Org, delegated, Team open) must use the same success point.
 - Process note: API-REV-003 was an interim report ("my remaining runs continue"). The founder's rule, which arrived after this round via the Solution Designer, has a reviewer send such a report back. The two findings are confirmed in code and stand. From now on, an interim API/E2E report is returned to `/api_e2e_engineer` without a failure-origin review.
+
+### CRR-006 — Recheck of the CRR-005 fixes (IR-008)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 6)
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Targeted Delta Review` of `c9572600a4` (web only)
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-008); F-API-6, F-API-7
+- Relevant solution revision IDs: SR-019 (DEC-016), DEC-019
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-008
+- Relevant API/E2E revision IDs: API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-005)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - A member's open succeeds at its stream's first applied snapshot, where the caller commits. A refusal, a loss or a failed snapshot before that point fails it and keeps the shown member. Every caller that opens a member follows this.
+  - A member's file changes are read by its kind.
+  - The new specs pass (10). IMP-23's typecheck, wide specs and harness results are reused.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| F-API-6 | Open | Resolved | `c9572600a4` | `showMemberStream` commit at first snapshot; `snapshot`/`snapshot_failed` events; callers; `memberAgentStreams.spec.ts`, `teamMemberInspectionCoordinator.spec.ts` |
+| F-API-7 | Open | Resolved | `c9572600a4` | `readSubject` on the stream; `applyAgentStreamSnapshot` reads by kind; member-kind read spec |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: Runtime Correctness is back to 9.4; overall 9.5
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - The Org agent selection has no busy state (the implementer's stated limitation).
+  - After a failed open on a rebuilt view, a stale stream keeps folding into the old context until the next open.
