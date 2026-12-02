@@ -2,7 +2,7 @@
 
 ## Review Meta
 
-- Review Round: 2 (round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
+- Review Round: 3 (round 3: API/E2E rounds 5-7 test commits, CRR-016; round 2: the AGY proof, CRR-010; round 1: post-API/E2E proportional test-code review, after API-REV-005 Pass)
 - Trigger: `/api_e2e_engineer`, API/E2E round 4 (API-REV-005) Pass on `605a13ff9d`. The round is finished, and nothing of API/E2E's is running.
 - Requirements Doc Reviewed As Context: [requirements-doc.md](requirements-doc.md) (DEC-014…DEC-019)
 - Investigation Notes Reviewed As Context: [investigation-notes.md](investigation-notes.md) (as needed)
@@ -13,7 +13,7 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-006…IR-009)
 - Original Code Review Report: [code-review-report.md](code-review-report.md) (latest: round 8 Pass, CRR-008)
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-010`
+- Current Code Review Revision ID: `CRR-016`
 - Coverage Investigation: [api-e2e-coverage-investigation.md](api-e2e-coverage-investigation.md)
 - Execution Coverage Report: [api-e2e-execution-coverage-report.md](api-e2e-execution-coverage-report.md). Round 4 is on `codex/conversation-order-688-api-e2e` (`4ae70313f6`), for the branch owner to cherry-pick.
 - API/E2E Revision Record Reviewed As Context: [api-e2e-revision-record.md](api-e2e-revision-record.md) (API-REV-002…API-REV-005)
@@ -80,16 +80,40 @@ None.
 
 Findings: none.
 
+## Round 3 — Test commits of API/E2E rounds 5-7 (API-REV-008 Pass on `20e6791725`)
+
+- Trigger: `/api_e2e_engineer`, API-REV-008 Pass. The round is finished, and nothing of API/E2E's is running. It covers F-API-2…11, all closed.
+- Changed durable tests since round 2 of this review:
+
+| Commit | Durable Test Path | Change | Review |
+| --- | --- | --- | --- |
+| `e68aae8e43` | `agy-background-task-live.e2e.test.ts` | Updated | The cherry-pick of `aa866e1753` (`git range-diff`: identical), already passed in round 2 (CRR-010) |
+| `41a5bc5cb4` | `delegated-copies-large-hub-probe.mjs` | Updated | Reads pending input from the run's tray (`context.state.pendingMessages`), the CR-688-05 owner. It asserts the product's state, not the old row placement. |
+| `41a5bc5cb4` | `send-delivery-probe.mjs` (SDD-10) | Updated | The refused-socket check leaves out a mounted Team's member streams. Under C-6 the shown member has its own stream, retried with its Team's; the check still proves that the new run is not opened while the path is down. |
+| `c5507c73c7` | `send-delivery-probe.mjs` (SDD-15) | Updated | A bounded wait (30 s) for the member's message after the recovery, before the unchanged assertion `after.count >= 1`. It matches C-6 (the member's stream reopens on the rebuilt view). |
+| `c5507c73c7` | `delegated-launch-defaults-probe.mjs` | Updated | Records every page's console and the Org root stream's frames with timestamps (evidence only; no assertion changed). It made F-API-10's path decidable. Desktop pages carry no credential, so nothing secret is logged; gitleaks is clean. |
+
+| Check | Result |
+| --- | --- |
+| Assertions prove the requirement | Pass |
+| Real triggers, no setup real use does not produce | Pass |
+| Isolation and determinism | Pass. The waits are bounded, and the evidence capture is passive. |
+| No stale, disabled or weakened tests | Pass. No assertion was loosened; SDD-10's filter is scoped to the member streams C-6 adds. |
+
+Findings: none.
+
 ## Latest Authoritative Result
 
-- Result: `Pass` (round 2)
+- Result: `Pass` (round 3)
 - Changed durable test paths reviewed:
   - round 1: the 11 API/E2E test commits (`c335d858bb` … `3a0b399447`);
-  - round 2: `agy-background-task-live.e2e.test.ts` (`aa866e1753`).
+  - round 2: `aa866e1753`;
+  - round 3: `e68aae8e43`, `41a5bc5cb4`, `c5507c73c7`.
 - Unresolved finding IDs: none
 - Recommended Recipient: `delivery_engineer`
 - Notes:
-  - Cherry-pick onto the ticket branch in order: `4ae70313f6` (round 4 report, evidence/API-B4), then `aa866e1753` (the AGY proof).
+  - Code: `20e6791725` (source review round 13 Pass, CRR-015). API/E2E round 7 Pass.
+  - Cherry-pick `cddae3bbdd` (the round 7 report and evidence/API-B7, docs only) from `codex/conversation-order-688-api-e2e`.
   - DEC-019 holds the Part B merge until stable v1.5.15.
-  - Merge note `2065c5d758`.
-  - FU-003 and FU-004 are open outside the ticket.
+  - FU-003, FU-004 and FU-005 are open outside the ticket, all urgent and sent.
+  - Accepted untested scope: DEC-020 (DEC-009's rendered check), the live probes outside DEC-017, native-video-node.

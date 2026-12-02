@@ -19,6 +19,7 @@
 | CRR-013 | [code-review-report.md](code-review-report.md) (§ Round 11) | Failure-origin review of API-REV-006 from `/api_e2e_engineer` | Pass | Fail (API/E2E Local Fix) | F-API-10, F-API-11 |
 | CRR-014 | [code-review-report.md](code-review-report.md) (§ Round 12) | F-API-10's path and F-API-11's rerun (API-REV-007) from `/api_e2e_engineer` | Fail | Fail (Local Fix) | F-API-10 open; F-API-11 resolved |
 | CRR-015 | [code-review-report.md](code-review-report.md) (§ Round 13) | Recheck of IR-012 (`20e6791725`) from `/implementation_engineer` | Fail | Pass (9.4/10) | F-API-10 resolved |
+| CRR-016 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 3) | Post-API/E2E test review after API-REV-008 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 
 ## Revision Entries
 
@@ -472,3 +473,29 @@ None (new findings)
 - Material score or classification changes: Runtime Correctness back to 9.4; overall 9.4
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: none new
+
+### CRR-016 — Test review of API/E2E rounds 5-7 (API-REV-008 Pass)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md) (§ Round 3)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 3
+- Review scope: `e68aae8e43` (identical to `aa866e1753`), `41a5bc5cb4`, `c5507c73c7`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-008; DCR-002, LRL-002, SDD-10, SDD-15, large-hub
+- Relevant implementation revision IDs: IR-010…IR-012
+- Relevant API/E2E revision IDs: API-REV-006…API-REV-008
+- Prior authoritative result: source Pass (CRR-015); tests Pass (CRR-010)
+- Current authoritative result: tests Pass
+- What changed in the review result and why:
+  - The probes read pending input from the tray.
+  - SDD-10's socket check is scoped to C-6's member streams.
+  - SDD-15 waits, bounded, for the member stream's snapshot.
+  - The launch-defaults probe captures its console and Org frames as evidence.
+  - No assertion is weakened.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: FU-003, FU-004 and FU-005 are outside the ticket; DEC-019 holds the merge.
