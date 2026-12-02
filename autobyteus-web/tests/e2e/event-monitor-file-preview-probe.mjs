@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { historyFramesOf, routeAgentStreams } from './fixtures/agent-stream-emulation.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright-core'), ts = require('typescript');
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -199,11 +200,6 @@ try {
           executionTree: copyTree(variables.teamRunId), modelConfigEditability: { editable: true, reason: null },
           liveSequenceId: null, baseChangeSequence: 0, lastMessageChangeSequence: null } } };
       }
-      if (op === 'GetTeamMemberRunProjection' && isCopy(variables.teamRunId)) {
-        response = { data: { getTeamMemberRunProjection: { agentRunId: variables.agentRunId, summary: 'Owned member', lastActivityAt: '2026-10-06T18:00:00.000Z',
-          conversation: variables.agentRunId === selectedId ? selectedConversation(variables.teamRunId === copyOf(`${scope}-pending`)) : [],
-          activities: [], hasEarlierActiveTraceEvents: false } } };
-      }
       if (op === 'GetTeamMemberFileChanges' && isCopy(variables.teamRunId)) response = { data: { getTeamMemberFileChanges: [] } };
       if (op === 'GetWorkspaceMetadata' && !metadataEnabled) response = { errors: [{ message: 'Controlled initial metadata unavailable' }], data: null };
       if (op === 'GetWorkspaceMetadata' && metadataEnabled && variables.rootPath === holdRoot) {
@@ -214,7 +210,16 @@ try {
       if (response) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) });
       return route.continue();
     });
+    // A copy member's saved conversation is its own stream's snapshot (autobyteus-688 C-6); the node's other streams are real.
+    evidence.memberStreams = await routeAgentStreams(page, ({ socket, agentRunId, root }) => {
+      if (!root || root.kind !== 'agent_team' || !isCopy(root.runId)) return 'passthrough';
+      const entries = agentRunId === selectedId ? selectedConversation(root.runId === copyOf(`${scope}-pending`)) : [];
+      socket.connected();
+      socket.snapshot(historyFramesOf(agentRunId, entries.map((entry) => ({ role: entry.role, content: entry.content, ts: entry.ts }))));
+    });
     await openCopy(scope); await link('Open brief').waitFor(); await page.waitForTimeout(300);
+    assert(evidence.memberStreams.some(stream => stream.agentRunId === selectedId && isCopy(stream.root?.runId)),
+      'the selected member\'s conversation came from its own stream in the copy (C-6)');
     const result = await state(); assert.equal(result.target.root, rootB); assert.equal(result.target.id, null); assert.equal(result.target.metadata, null);
     assert.equal(result.visible, false); assert.equal(result.files.length, 0); return result;
   });

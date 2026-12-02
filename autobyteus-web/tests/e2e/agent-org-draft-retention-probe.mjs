@@ -118,6 +118,7 @@ const evidence = {
   fixturePath,
   scenarios: {},
   uploadRequests: [],
+  memberStreams: [],
   otherRequests: [],
   browserEvents: [],
   cleanup: {},
@@ -157,12 +158,11 @@ const sendJson = (response, status, body) => {
   response.end(JSON.stringify(body));
 };
 const graphQlData = (operationName, query, variables = {}) => {
-  // A member's stored conversation and file changes, read when its Org view opens: none stored in this fixture.
-  if (operationName === 'GetAgentOrgMemberRunProjection') return { getAgentOrgMemberRunProjection: {
-    agentRunId: variables.agentRunId, memberAddress: variables.memberAddress, summary: null, lastActivityAt: null,
-    conversation: [], activities: [], hasEarlierActiveTraceEvents: false,
-  } };
+  // A member's file changes, read when its Org view opens: none in this fixture. Its conversation is its own stream's
+  // snapshot (autobyteus-688 C-6), answered on the upgrade below.
   if (operationName === 'GetAgentOrgMemberFileChanges') return { getAgentOrgMemberFileChanges: [] };
+  // A standalone run's file changes (none here); a member's are its own kind's read (design-spec C-6: `orgMember`).
+  if (operationName === 'GetRunFileChanges') return { getRunFileChanges: [] };
   // The run history the app reads on start (asked by name first: their selections name `agentDefinitions` too).
   if (operationName === 'ListWorkspaceRunHistory') return { listWorkspaceRunHistory: [] };
   if (operationName === 'ListCollaborationRootHistory') return { listCollaborationRootHistory: [] };
@@ -227,8 +227,8 @@ const restServer = http.createServer(async (request, response) => {
       try { payload = JSON.parse((await readBody(request)).toString('utf8')); } catch { payload = {}; }
       const operationName = typeof payload.operationName === 'string' ? payload.operationName : '';
       const query = typeof payload.query === 'string' ? payload.query : '';
-      evidence.otherRequests.push({ method: request.method, url: request.url, operationName, receivedAt: new Date().toISOString() });
       const variables = payload.variables && typeof payload.variables === 'object' ? payload.variables : {};
+      evidence.otherRequests.push({ method: request.method, url: request.url, operationName, variables, receivedAt: new Date().toISOString() });
       sendJson(response, 200, { data: graphQlData(operationName, query, variables) });
       return;
     }
@@ -275,7 +275,18 @@ try {
   // stopped node's are; the probe drives the views through the fixture's contexts, not the streams.
   restServer.on('upgrade', (request, socket, head) => {
     evidence.otherRequests.push({ method: 'UPGRADE', url: request.url, receivedAt: new Date().toISOString() });
-    quietSockets.handleUpgrade(request, socket, head, (client) => client.on('error', () => undefined));
+    // A run's or member's own stream (`/ws/agent/<id>`, a member named with its root): answered as the node does for a
+    // run with nothing stored, CONNECTED then its snapshot (autobyteus-688 C-1, C-6). Other streams stay quiet.
+    const agentStream = /^\/ws\/agent\/([^/?]+)(?:\?(.*))?$/.exec(request.url ?? '');
+    quietSockets.handleUpgrade(request, socket, head, (client) => {
+      client.on('error', () => undefined);
+      if (!agentStream) return;
+      const agentRunId = decodeURIComponent(agentStream[1]);
+      const query = new URLSearchParams(agentStream[2] ?? '');
+      evidence.memberStreams.push({ agentRunId, rootKind: query.get('root_kind'), rootRunId: query.get('root_run_id'), openedAt: new Date().toISOString() });
+      client.send(JSON.stringify({ type: 'CONNECTED', payload: { agent_id: agentRunId, session_id: `quiet-${evidence.memberStreams.length}` } }));
+      client.send(JSON.stringify({ type: 'AGENT_STREAM_SNAPSHOT', payload: { frames: [], earlier: null, input_state: null, base_sequence: 0, live_sequence_id: null } }));
+    });
   });
   const restPort = await listenOnFreePort(restServer);
   const restBaseUrl = `http://127.0.0.1:${restPort}`;
@@ -364,7 +375,16 @@ try {
     await assertTextarea('Org A director exact draft', 'Org A director second return');
 
     const snapshot = await state();
-    assert(snapshot.orgA.retainedRoot && snapshot.orgB.retainedRoot, 'Ordinary root navigation released a retained root', snapshot);
+    // A shown Org member reads its file changes with its own kind's read (design-spec C-6: the member view "reads its file
+    // changes with the existing file-change read for its kind"); the run-kind read answers nothing for a member.
+    const reads = evidence.otherRequests.filter((entry) => /FileChanges$/.test(entry.operationName ?? ''));
+    const shownMembers = [...new Set(evidence.memberStreams.map((stream) => stream.agentRunId))];
+    const memberReads = Object.fromEntries(shownMembers.map((id) => [id, {
+      own: reads.filter((entry) => entry.operationName === 'GetAgentOrgMemberFileChanges' && entry.variables?.agentRunId === id).length,
+      runKind: reads.filter((entry) => entry.operationName === 'GetRunFileChanges' && entry.variables?.runId === id).length,
+    }]));
+    assert(shownMembers.length >= 3 && Object.values(memberReads).every((r) => r.own >= 1 && r.runKind === 0),
+      'Each shown Org member reads its file changes as an Org member, never as a standalone run', memberReads);
     assert(snapshot.orgA.director.retainedContext && snapshot.orgA.writer.retainedContext && snapshot.orgB.reviewer.retainedContext,
       'Ordinary navigation replaced an exact member context', snapshot);
     await page.screenshot({ path: orgScreenshotPath, fullPage: true });

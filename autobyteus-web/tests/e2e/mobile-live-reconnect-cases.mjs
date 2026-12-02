@@ -28,8 +28,8 @@
 //                  stream. Hidden 35 s while the open streams die silently and the agent answers a marker: no stream is
 //                  opened while hidden; within 5 s of visible each phone shows the marker, the next within 1 s. Hidden while
 //                  the node is refused: no attempt of the run shown while hidden (Team phone: its Team socket; agent phone:
-//                  its catch-up read `GetRunProjection` or its socket), one within 2 s of visible (the agent's catch-up read
-//                  first); once the node passes, the phones catch up.
+//                  its stream or a history read; since autobyteus-688 C-6 the Team phone's shown member's own stream too),
+//                  one within 2 s of visible (the stream, whose snapshot catches it up); once the node passes, the phones catch up.
 //   MSP-23 AC-005  A phone sends "LONG-… HOLD_MS:30000" to the Team member and another to the agent run (a 30 s turn
 //                  with a tool call). Each sending phone shows it once. A second phone opening each run during the turn
 //                  shows it once, before the tool call; again after the turn. The node's stored user record of each
@@ -214,10 +214,10 @@ export const runLiveReconnectCases = async (probe) => {
       });
       const page = await context.newPage();
       phone.page = page;
-      // Every GraphQL read the phone starts (a refused one too): the agent stream's catch-up is a `GetRunProjection` read.
+      // Every GraphQL read the phone starts (a refused one too); a run's stored history is `AgentRunHistoryPage` (autobyteus-688 C-4).
       page.on('request', (request) => {
         if (request.method() !== 'POST' || !request.url().includes('/graphql')) return;
-        try { const body = JSON.parse(request.postData() ?? '{}'); phone.reads.push({ op: body.operationName ?? null, runId: body.variables?.runId ?? null, at: now() }); } catch { /* not JSON */ }
+        try { const body = JSON.parse(request.postData() ?? '{}'); phone.reads.push({ op: body.operationName ?? null, runId: body.variables?.runId ?? body.variables?.agentRunId ?? null, at: now() }); } catch { /* not JSON */ }
       });
       page.on('websocket', (ws) => {
         const entry = { url: redact(ws.url()).replace(phoneOrigin.replace(/^http/, 'ws'), ''), openedAt: now(), closedAt: null };
@@ -293,13 +293,16 @@ export const runLiveReconnectCases = async (probe) => {
     const streamAttemptsOf = (phone, from) => phone.attempts.filter(entry => entry.at >= from && /\/ws\/agent(-team|-org)?\//.test(entry.url));
     /**
      * The reconnect attempts of the run a phone shows, and nothing of the other streams it keeps: the Team phone's Team
-     * stream; the agent phone's catch-up reads of that run (`GetRunProjection`, read before the stream opens) and its stream.
+     * stream and its shown member's own stream (autobyteus-688 C-6: `/ws/agent/<member>?root_kind=agent_team&root_run_id=<team>`);
+     * the agent phone's history reads of that run (`AgentRunHistoryPage`) and its stream (whose snapshot is its catch-up).
      */
     const ownAttempts = (phone, from, to = Infinity) => {
       const inWindow = at => at >= from && at < to;
-      if (phone.kind === 'team') return phone.attempts.filter(e => inWindow(e.at) && e.url.startsWith(`/ws/agent-team/${team.teamRunId}`)).map(e => ({ socket: '/ws/agent-team/…', at: e.at - from }));
+      if (phone.kind === 'team') return phone.attempts.filter(e => inWindow(e.at) && (e.url.startsWith(`/ws/agent-team/${team.teamRunId}`)
+        || (e.url.startsWith('/ws/agent/') && e.url.includes(`root_run_id=${encodeURIComponent(team.teamRunId)}`))))
+        .map(e => ({ socket: e.url.startsWith('/ws/agent-team/') ? '/ws/agent-team/…' : '/ws/agent/<member>', at: e.at - from }));
       return [
-        ...phone.reads.filter(e => inWindow(e.at) && e.op === 'GetRunProjection' && e.runId === agentRun).map(e => ({ read: 'GetRunProjection', at: e.at - from })),
+        ...phone.reads.filter(e => inWindow(e.at) && e.op === 'AgentRunHistoryPage' && e.runId === agentRun).map(e => ({ read: 'AgentRunHistoryPage', at: e.at - from })),
         ...phone.attempts.filter(e => inWindow(e.at) && e.url.startsWith(`/ws/agent/${agentRun}`)).map(e => ({ socket: '/ws/agent/…', at: e.at - from })),
       ].sort((a, b) => a.at - b.at);
     };
@@ -419,7 +422,7 @@ export const runLiveReconnectCases = async (probe) => {
       assert(Object.values(openedWhileHidden).every(count => count === 0), 'no stream opened while hidden (AC-003, QR-003)', details);
       assert(Object.values(shownAfterVisible).every(ms => ms !== null && ms <= 5_000), 'within 5 s of visible each phone shows what happened meanwhile (AC-003)', details);
       assert(Object.values(hiddenNext).every(ms => ms !== null && ms <= 1_000), 'the next marker within 1 s (AC-003)', details);
-      assert(Object.values(attemptsWhileHidden).every(list => list.length === 0), 'no reconnect attempt of the shown run while hidden and unreachable: no Team socket, no agent catch-up read or socket (AC-004)', details);
+      assert(Object.values(attemptsWhileHidden).every(list => list.length === 0), 'no reconnect attempt of the shown run while hidden and unreachable: no Team socket, no member or agent stream, no history read (AC-004)', details);
       assert(Object.values(attemptsWithin2sOfVisible).every(list => list.length >= 1), 'an attempt of the shown run within 2 s of visible: the Team socket; the agent stream (AC-004)', details);
       // autobyteus-461 SR-087: the agent stream's own snapshot carries what it missed (the separate catch-up read is gone), so the
       // agent run's attempt is its stream.

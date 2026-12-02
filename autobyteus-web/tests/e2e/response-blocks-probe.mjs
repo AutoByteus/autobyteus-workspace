@@ -424,11 +424,12 @@ const main = async () => {
     await waitFor('the desktop\'s Team stream ready', () => desk.evaluate((id) => document.querySelector('#__nuxt').__vue_app__.config.globalProperties.$pinia._s.get('agentTeamRun')?.isTeamStreamReady(id), team.id), 60_000);
     await sendOver(`agent-team/${team.id}`, { agent_run_id: team.worker, content: 'CASE:TEAM Read the notes, ten at a time.' });
     await waitFor('the worker\'s 13 batches, then the held answer', () => model.isHolding('TEAM'), 240_000);
-    const stored = await waitFor('the worker\'s stored window has earlier events', async () => {
-      // The worker's stored window through its Team (autobyteus-688 C-4, C-5): its rows, and whether history lies before it.
+    const stored = await waitFor('the worker\'s stored window holds its whole running turn', async () => {
+      // The worker's stored window through its Team (autobyteus-688 C-4, C-5): whole turns only, so its one running turn is
+      // in it with every call stored so far, and no earlier page lies before it (the pre-688 read trimmed inside the turn).
       const read = (await gql('query($t:String!,$a:String!){agentRunHistoryPage(agentRunId:$a,root:{kind:"agent_team",runId:$t}){frames earlier}}', { t: team.id, a: team.worker })).agentRunHistoryPage;
       const p = { conversation: historyEntriesOfFrames(read.frames), hasEarlierActiveTraceEvents: read.earlier !== null };
-      return p.hasEarlierActiveTraceEvents && p.conversation.filter((e) => e.kind === 'tool_call').length > 0 ? p : null;
+      return !p.hasEarlierActiveTraceEvents && p.conversation.filter((e) => e.kind === 'tool_call').length === TEAM_BATCHES * BATCH ? p : null;
     }, 60_000);
     d.stored = { entries: stored.conversation.length, toolCalls: stored.conversation.filter((e) => e.kind === 'tool_call').length, hasEarlier: stored.hasEarlierActiveTraceEvents,
       kinds: [...new Set(stored.conversation.map((e) => e.kind))] };

@@ -411,7 +411,15 @@ const observe = async () => {
   for (const event of ['requestfinished', 'requestfailed']) page.on(event, (r) => page.__inflight.delete(r));
   page.on('pageerror', (e) => { errors.push(e.message); errorDetails.push({ at: Date.now(), message: e.message, stack: e.stack ?? null }); });
   page.on('console', (m) => { if (m.type() === 'error') { errors.push(m.text()); errorDetails.push({ at: Date.now(), message: m.text(), location: m.location() }); } if (m.type() === 'warning' && (m.text().includes('agentRunCollaboration') || m.text().includes('[delegatedRuns]'))) warnings.push({ at: Date.now(), text: m.text() }); });
-  page.on('websocket', (ws) => ws.on('framereceived', (f) => { try { const v = JSON.parse(String(f.payload)); frames.push({ at: Date.now(), url: ws.url(), type: v.type, kind: v.payload?.event?.kind }); } catch { /* protocol */ } }));
+  page.on('websocket', (ws) => {
+    // A member's view opens its own stream (autobyteus-688 C-6): logged with the GraphQL requests as a `MemberStream` open,
+    // so a member's loads are counted as before (they were reads of its removed projection query).
+    const url = new URL(ws.url());
+    const member = /^\/ws\/agent\/([^/]+)$/.exec(url.pathname);
+    if (member && url.searchParams.get('root_kind')) requests.push({ at: Date.now(), operationName: 'MemberStream',
+      variables: { agentRunId: decodeURIComponent(member[1]), rootKind: url.searchParams.get('root_kind'), teamRunId: url.searchParams.get('root_run_id') } });
+    ws.on('framereceived', (f) => { try { const v = JSON.parse(String(f.payload)); frames.push({ at: Date.now(), url: ws.url(), type: v.type, kind: v.payload?.event?.kind }); } catch { /* protocol */ } });
+  });
   const recordSockets = () => { if (window.__probeSockets) return; const Original = window.WebSocket; window.__probeSockets = [];
     window.WebSocket = class extends Original { constructor(...args) { super(...args); window.__probeSockets.push(this); } }; };
   await page.addInitScript(recordSockets);
@@ -469,10 +477,16 @@ const CHILD_READY = `const t = p._s.get('activeContext')?.activeWorkspaceTarget;
 /** Whether the app has loaded a copy (its member loader marks it loaded for the hub's root; autobyteus-358 moved this
  * state from the hub context to the shared MemberLoader). Read through the Nuxt dev server's module, the instance the app
  * uses; a --desktop-instance build has no such module. */
-/** A copy's member conversation is loaded under its own Team run since autobyteus-461 (autobyteus-546 A12). */
-const copyLoadedInPage = async ({ teamRunId, id }) => {
-  const { memberLoader } = await import('/_nuxt/services/runHydration/memberLoader.ts');
-  return memberLoader().isHydrated(`agent_team:${teamRunId}`, id);
+/** A copy's member conversation is loaded under its own Team run since autobyteus-461 (autobyteus-546 A12); since
+ * autobyteus-688 C-6 from the member's own stream: its Team's view shows it from that stream, and the stream's snapshot
+ * arrived (the member loader is gone). */
+const copyLoaded = async ({ teamRunId, id }) => {
+  const shown = await page.evaluate(async ({ teamRunId, id }) => {
+    const { shownMemberOf } = await import('/_nuxt/services/agentStreaming/memberAgentStreams.ts');
+    return shownMemberOf({ kind: 'agent_team', runId: teamRunId }) === id;
+  }, { teamRunId, id });
+  return shown && frames.some((f) => f.type === 'AGENT_STREAM_SNAPSHOT' && f.url.includes(`/ws/agent/${id}?`)
+    && f.url.includes(`root_run_id=${encodeURIComponent(teamRunId)}`));
 };
 /** The hub's stored participant messages (its Messages tab's whole list), counted on the server over every page. */
 const hubMessageCount = async () => (await hostMessagesFor(setup.hostId)).length;
@@ -481,8 +495,8 @@ const hubFirstPageCount = async () => (await hostMessagesPage(setup.hostId)).mes
 /** Team-tab participant-list requests since `start`, by participant (large-runs-load-less). */
 const participantOps = (start) => requests.slice(start).filter((r) => r.operationName === 'CollaborationParticipantMessages')
   .reduce((m, r) => ({ ...m, [r.variables?.agentRunId ?? '-']: (m[r.variables?.agentRunId ?? '-'] || 0) + 1 }), {});
-const memberOps = (start, id) => opsSince(start, (r) => ['GetTeamMemberRunProjection', 'GetTeamMemberFileChanges', 'GetRunFileChanges'].includes(r.operationName) && (r.variables?.agentRunId === id || r.variables?.runId === id));
-const allMemberOps = (start) => opsSince(start, (r) => ['GetTeamMemberRunProjection', 'GetTeamMemberFileChanges'].includes(r.operationName) || (r.operationName === 'GetRunFileChanges' && r.variables?.runId !== setup.hostId));
+const memberOps = (start, id) => opsSince(start, (r) => ['MemberStream', 'GetTeamMemberFileChanges', 'GetRunFileChanges'].includes(r.operationName) && (r.variables?.agentRunId === id || r.variables?.runId === id));
+const allMemberOps = (start) => opsSince(start, (r) => ['MemberStream', 'GetTeamMemberFileChanges'].includes(r.operationName) || (r.operationName === 'GetRunFileChanges' && r.variables?.runId !== setup.hostId));
 const expandTeam = async (teamRunId, id = setup.hostId) => {
   const row = await teamRowFor(teamRunId, id);
   await row.waitFor({ timeout: 60000 });
@@ -533,8 +547,9 @@ const apiTimings = async () => {
   const query = {
     hubView: ['query($id:String!){agentRunCollaboration(runId:$id)}', { id: setup.hostId }],
     hubConversation: ['query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}', { id: setup.hostId }],
-    copyProjection: marker.teamRunId ? ['query($t:String!,$r:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$r){conversation activities}}', { t: marker.teamRunId, r: marker.agentRunId }]
-      : ['query($r:String!){getRunProjection(runId:$r){conversation activities}}', { r: marker.agentRunId }],
+    // The copy member's stored window (C-4, C-5): what its own stream's snapshot carries.
+    copyHistory: marker.teamRunId ? ['query($t:String!,$r:String!){agentRunHistoryPage(agentRunId:$r, root: { kind: "agent_team", runId: $t }){frames earlier}}', { t: marker.teamRunId, r: marker.agentRunId }]
+      : ['query($r:String!){agentRunHistoryPage(agentRunId:$r){frames earlier}}', { r: marker.agentRunId }],
     copyArtifactsGeneric: ['query($r:String!){getRunFileChanges(runId:$r){id}}', { r: marker.agentRunId }],
     copyArtifactsScoped: ['query($r:String!){getRunFileChanges(runId:$r){id}}', { r: marker.agentRunId }],
   };
@@ -661,11 +676,11 @@ const liveJourneys = async () => {
     await expandTeam(setup.teams[5].teamRunId);
     const start = requests.length;
     await timedClick(memberRow(queuedTarget.agentRunId), CHILD_READY, { id: queuedTarget.agentRunId });
-    await until('copy loaded', async () => (memberOps(start, queuedTarget.agentRunId).GetTeamMemberRunProjection ?? 0) >= 1, 30000);
+    await until('copy loaded', async () => (memberOps(start, queuedTarget.agentRunId).MemberStream ?? 0) >= 1, 30000);
     await quiet(1500);
     const after = await storeState();
     const centerText = await page.locator('[data-test="workspace-center-pane"]').innerText();
-    const hydrated = await page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(queuedTarget.agentRunId), id: queuedTarget.agentRunId });
+    const hydrated = await copyLoaded({ teamRunId: teamOfMember(queuedTarget.agentRunId), id: queuedTarget.agentRunId });
     assert(hydrated && after.pending.some((p) => p.text.includes(queuedText) && p.state === 'queued') && centerText.includes(queuedText), 'Queued input not shown after opening', { after, hydrated, centerHasText: centerText.includes(queuedText) });
     await shot('live-queued-after-reload');
     return { serverInputStates, after: after.pending, hydrated, messageCount: after.messageCount, ops: memberOps(start, queuedTarget.agentRunId), status: await statusOf(queuedTarget.agentRunId) };
@@ -703,7 +718,7 @@ const liveJourneys = async () => {
     await until('burst processed (server)', async () => { const c = JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? teamOfMember(target.agentRunId))); return texts.every((t) => c.includes(`ECHO:\\\"${t}`) || c.split(t).length > 2); }, 120000).catch(() => {});
     await quiet(2000);
     const host = setup.hostId, id = target.agentRunId;
-    const hydratedNow = () => page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(id), id });
+    const hydratedNow = () => copyLoaded({ teamRunId: teamOfMember(id), id });
     let hydrated = await hydratedNow(), reselected = false;
     const firstOps = memberOps(start, id), loadWarnings = warnings.slice(warningsBefore);
     if (!hydrated) { // The policy: a failed load is logged and the next selection retries.
@@ -716,7 +731,7 @@ const liveJourneys = async () => {
     assert(hydrated && shown === texts.length, 'Busy copy did not end loaded with its complete conversation', { hydrated, shown, firstOps, loadWarnings, reselected });
     return { firstOps, allOps: memberOps(start, id), loadWarnings, reselected, hydrated, messagesShown: shown, status: await statusOf(id) };
   });
-  await runCase('L-010', 'Opening a copy whose stored conversation is several MB: shown within QR-002 with one projection and one artifact request', async () => {
+  await runCase('L-010', 'Opening a copy whose stored conversation is several MB: shown within QR-002 with one member stream and one artifact request', async () => {
     await ensureHubRunning();
     // A member carries no Team of its own (`runTree` rows): its Team is the copy's (autobyteus-546 A12).
     const team = setup.teams[1], target = { ...team.members[3], teamRunId: team.teamRunId };
@@ -730,8 +745,9 @@ const liveJourneys = async () => {
       await until(`large turn ${i + 1} stored`, async () => JSON.stringify(await childProjection(setup.hostId, target.address, target.agentRunId, target.teamRunId ?? teamOfMember(target.agentRunId))).includes(`Large ${i + 1} ECHO_INPUT`), 60000);
     }
     await sleep(3000);
-    const projection = target.teamRunId ? await gqlRaw('query($t:String!,$r:String!){getTeamMemberRunProjection(teamRunId:$t,agentRunId:$r){conversation activities}}', { t: target.teamRunId, r: target.agentRunId })
-      : await gqlRaw('query($r:String!){getRunProjection(runId:$r){conversation activities}}', { r: target.agentRunId });
+    // The stored window the member's snapshot carries (C-4, C-5): its bytes and the node's time to read it.
+    const projection = target.teamRunId ? await gqlRaw('query($t:String!,$r:String!){agentRunHistoryPage(agentRunId:$r, root: { kind: "agent_team", runId: $t }){frames earlier}}', { t: target.teamRunId, r: target.agentRunId })
+      : await gqlRaw('query($r:String!){agentRunHistoryPage(agentRunId:$r){frames earlier}}', { r: target.agentRunId });
     await coldOpenWorkspace();
     await runRow().click(); await until('live', async () => (await storeState()).phase === 'live', 120000); await quiet(1500);
     await expandTeam(team.teamRunId);
@@ -752,7 +768,7 @@ const liveJourneys = async () => {
     const result = { clickToStoreLoadedMs: large.loaded - large.click, clickToLastMessageInDomMs: large.shown - large.click,
       projectionBytes: projection.bytes, projectionServerMs: Number(projection.ms.toFixed(1)), ops, state: await storeState() };
     await shot(`${label}-large-copy-open`);
-    if (!label.startsWith('base')) assert(ops.GetTeamMemberRunProjection === 1 && ops.GetTeamMemberFileChanges === 1, 'Unexpected requests', result);
+    if (!label.startsWith('base')) assert(ops.MemberStream === 1 && ops.GetTeamMemberFileChanges === 1, 'Unexpected requests', result);
     if (getArg('large-shape', 'words') === 'unbroken') {
       // large-runs-load-less AC-007: the long-token messages still wrap, select (copy) whole and are found by find-in-page,
       // and the conversation ends scrolled to its latest message.
@@ -782,20 +798,23 @@ const liveJourneys = async () => {
     }
     return result;
   });
-  await runCase('L-011', 'A copy whose load fails (network error on its projection) is logged with its identity, stays not loaded, other copies open, reopening loads it (AC-004 alternate)', async () => {
+  await runCase('L-011', 'A copy whose load fails (its member stream refused before its snapshot) is logged with its identity, stays not loaded, other copies open, reopening loads it (AC-004 alternate; DEC-016)', async () => {
     const team = setup.teams[1], target = team.members[4], other = setup.markers[0];
     const step = (what) => console.log(`  L-011: ${what}`);
     await coldOpenWorkspace(); await runRow().click(); await quiet(1500);
     step('hub open');
+    // The copy member's own stream (C-6) is refused once, as the node refuses one it cannot find (AGENT_NOT_FOUND, 4004);
+    // later opens reach the node. DEC-016: an open that fails before its first snapshot fails as before 688.
     let failed = 0;
-    const handler = async (route) => {
-      let body = null; try { body = route.request().postDataJSON(); } catch { /* not JSON */ }
-      if (!failed && body?.operationName === 'GetTeamMemberRunProjection' && body.variables?.agentRunId === target.agentRunId) { failed += 1; return route.abort('failed'); }
-      return route.continue();
-    };
-    await page.route('**/graphql', handler);
+    await page.routeWebSocket(new RegExp(`/ws/agent/${target.agentRunId}\\?`), (ws) => {
+      if (failed) { ws.connectToServer(); return; }
+      failed += 1;
+      ws.send(JSON.stringify({ type: 'ERROR', payload: { code: 'AGENT_NOT_FOUND', message: `Agent run '${target.agentRunId}' not found`,
+        error_scope: null, error_effect: null, turn_id: null } }));
+      ws.close({ code: 4004 });
+    });
     const errorsBefore = errors.length, warningsBefore = warnings.length, start = requests.length;
-    const hydratedNow = (id) => page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(id), id });
+    const hydratedNow = (id) => copyLoaded({ teamRunId: teamOfMember(id), id });
     await expandTeam(team.teamRunId);
     step('team expanded'); await memberRow(target.agentRunId).click(); step('copy clicked');
     // A copy is a run of its own since autobyteus-461: its failed open is logged with its own identity, its Team run
@@ -803,7 +822,7 @@ const liveJourneys = async () => {
     await until('load failure logged', () => warnings.slice(warningsBefore).some((w) => w.text.includes(team.teamRunId)), 30000);
     await quiet(1000);
     const afterFailure = { hydrated: await hydratedNow(target.agentRunId), error: (await storeState()).error, target: (await storeState()).target };
-    step('failure logged'); await page.unroute('**/graphql', handler);
+    step('failure logged');
     await expandTeam(other.teamRunId);
     await timedClick(memberRow(other.agentRunId), CHILD_READY, { id: other.agentRunId, marker: other.marker });
     const otherOk = await hydratedNow(other.agentRunId); step('other copy opened');
@@ -812,11 +831,11 @@ const liveJourneys = async () => {
     await until('reopened copy loaded', () => hydratedNow(target.agentRunId), 30000); // a never-started member: empty conversation
     await quiet(1000);
     const retried = { hydrated: await hydratedNow(target.agentRunId), ops: memberOps(retryStart, target.agentRunId) };
-    // The aborted request's own console line is the injected failure, not a product error.
-    const injected = errors.splice(errorsBefore).filter((e) => !/ERR_FAILED|Failed to fetch|NetworkError|Failed to load resource/i.test(e));
+    // The refusal's own console lines are the injected failure, not a product error.
+    const injected = errors.splice(errorsBefore).filter((e) => !e.includes(`Agent run '${target.agentRunId}' not found`));
     errors.push(...injected);
     const logged = warnings.slice(warningsBefore).map((w) => w.text.slice(0, 300));
-    assert(failed === 1 && afterFailure.hydrated === false && !afterFailure.error && otherOk && retried.hydrated && retried.ops.GetTeamMemberRunProjection === 1,
+    assert(failed === 1 && afterFailure.hydrated === false && !afterFailure.error && otherOk && retried.hydrated && retried.ops.MemberStream === 1,
       'Failure path differs', { failed, afterFailure, otherOk, retried, logged });
     return { injectedFailures: failed, logged, afterFailure, otherCopyOpened: otherOk, retried, firstOps: memberOps(start, target.agentRunId) };
   });
@@ -830,8 +849,8 @@ const liveJourneys = async () => {
     const ms = await timedClick(memberRow(target.agentRunId, setup.otherHostId), `const t = p._s.get('activeContext')?.activeWorkspaceTarget; return t?.agentRunId === arg && t.context.state.conversation.id === arg;`, target.agentRunId);
     await quiet(2000);
     const ops = memberOps(start, target.agentRunId);
-    assert((ops.GetTeamMemberRunProjection ?? 0) >= 1 && (ops.GetTeamMemberRunProjection ?? 0) <= 2, 'Unexpected load count', ops);
-    const hydrated = await page.evaluate(copyLoadedInPage, { teamRunId: teamOfMember(target.agentRunId), id: target.agentRunId });
+    assert((ops.MemberStream ?? 0) >= 1 && (ops.MemberStream ?? 0) <= 2, 'Unexpected load count', ops);
+    const hydrated = await copyLoaded({ teamRunId: teamOfMember(target.agentRunId), id: target.agentRunId });
     assert(hydrated === true, 'Copy did not end loaded', { hydrated, ops });
     return { clickToTargetMs: ms, ops, hydrated, selected: (await storeState(setup.otherHostId)).selected };
   });

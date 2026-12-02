@@ -112,6 +112,8 @@ const probe = {
   state: () => ({
     mode: retained ? 'retained' : empty ? 'empty' : 'live',
     focus: context.view.getFocusedAgentRunId(),
+    // A delegated row is shown in its delegator's view, opened as its own run (autobyteus-461 SR-084, rule 2).
+    delegated: teamStore.delegatedRows[ROOT]?.target?.agentRunId ?? null,
     rows: historyTeams.value[0]?.executionRows.map(row => ({ key: row.rowKey, depth: row.depth,
       children: row.hasChildren, agent: row.agentRunId })),
     ancestors: runHistoryStore.getTeamMemberNavigationAncestorRowKeys(ROOT, NESTED),
