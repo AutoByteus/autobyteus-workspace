@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-003` (requirements unchanged since SR-002)
+- Current solution revision ID: `SR-004` (requirements revised: REQ-003 format version replaced by per-entry `requires`; listing vocabulary for REQ-002, DEC-012)
 - Package identifier: `applications-catalog`
 - Request / ticket: Task autobyteus-46 (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`)
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), at the autobyteus-36 Solution Designer's request on Ryan's direction (2026-12-02)
 - Requirements owner: Solution Designer (software engineering team)
 - Date: 2026-12-02
 - Approved by and reference: `User` (Ryan), in the Solution Designer's conversation, 2026-12-02: "I like your suggestion 1 2 3" (DEC-001 A, DEC-016 yes, DEC-014 yes), "Basically from the list, install from a folder and install from a file, this is how you planned?" → confirmed, then "as long as the bigger direction is correct you can continue". Earlier in the same conversation: GitHub link install removed (DEC-015), autobyteus.com not involved now (DEC-017).
-- Exact approved requirements baseline / solution revision: this document at SR-002
+- Exact approved requirements baseline / solution revision: this document at SR-004 (SR-002 approved by Ryan; SR-004 amendment approved by the Solution Designer within that direction, Ryan informed — see SR-004)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -94,11 +94,13 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 
 ## Requirements
 
+Vocabulary (SR-004, GLOSSARY.md): "the list" in this document is the **application listing**; one item in it is a **listing entry**, named by its **listing ID** `<publisher id>/<application id>`. "Catalog" keeps its existing meaning: the applications installed on the node.
+
 | Requirement ID | Requirement | Related Behavior IDs | Priority | Rationale | Feasibility Evidence | Source / Decision Reference |
 | --- | --- | --- | --- | --- | --- | --- |
 | REQ-001 | With Applications on, Settings has an **Applications** section (replacing Application Packages; no "package" wording): first the list of available applications, each card with icon, name, description, publisher and version and its state (not installed; installed with version; update available; needs a newer AutoByteus; busy; failed with reason), then an "Install it yourself" part (REQ-011, REQ-016). With Applications off, the section says so and links to the switch. | BEH-006 | Must | User direction | N/A | Task; DEC-007 |
-| REQ-002 | The list is a file signed with AutoByteus's applications key (Ed25519; its own key, the public half built into AutoByteus), published on the fixed release `catalog` of `AutoByteus/autobyteus-applications`. The node fetches it when the section opens and at the start of Install and Update, each fetch bounded at 10 s; a list that does not verify is not used. | BEH-006 | Must | Same trust model as Extensions; separate key | Extensions catalog in production | DEC-001, DEC-002, DEC-017 |
-| REQ-003 | The list file carries a format version; each entry names one application by `<publisher id>/<application id>` with name, description, publisher name, version, icon, optional translations of name and description, and the contract versions it needs, plus one released package (HTTPS URL and SHA-256) from the application's own repository. Fields a reader does not know are ignored. A new application or version is a list change only. | BEH-006 | Must | Grows without AutoByteus releases; ready for a marketplace | N/A | DEC-003, DEC-008, DEC-009, DEC-018 |
+| REQ-002 | The list (the **application listing**) is a file signed with AutoByteus's applications key (Ed25519; its own key, the public half built into AutoByteus), published as `applications-listing.json` (with `applications-listing.json.sig`) on the fixed release `listing` of `AutoByteus/autobyteus-applications`. The node fetches it when the section opens and at the start of Install and Update, each fetch bounded at 10 s; a list that does not verify is not used. | BEH-006 | Must | Same trust model as Extensions; separate key | Extensions catalog in production | DEC-001, DEC-002, DEC-017 |
+| REQ-003 | The listing file carries no file-level format version; instead each entry declares the contract versions it needs (`requires`), and an entry with a `requires` key the node does not know shows as "Needs a newer AutoByteus" instead of installing. Each entry names one application by `<publisher id>/<application id>` with name, description, publisher name, version, icon, optional translations of name and description, plus one released package (HTTPS URL and SHA-256) from the application's own repository. Fields a reader does not know are ignored. A new application or version is a list change only. | BEH-006 | Must | Grows without AutoByteus releases; ready for a marketplace | N/A | DEC-003, DEC-008, DEC-009, DEC-018 |
 | REQ-004 | Install from the list downloads the entry's package, refuses it unless its SHA-256 matches, unpacks only plain files and folders inside its target, and accepts it only if it holds exactly one application, whose id is the entry's application id, valid by today's validation. Nothing from the package runs during install (no scripts, builds or dependency installs). | BEH-005, BEH-006 | Must | Integrity; FW-003 | N/A | DEC-005 |
 | REQ-005 | After any install the application appears in Applications as any installed application, with its setup page and configuration. | BEH-002 | Must | User direction | N/A | Task outcome 1 |
 | REQ-006 | Update is offered when the list's version of an installed application is higher (semantic version). Update keeps the application's identity, so its data, setup, configuration values and secrets stay. A failed update leaves the previous version installed and working, with the reason shown. | BEH-006 | Must | Task outcome 4 | Identity derivation read (notes) | DEC-004, DEC-011 |
@@ -130,7 +132,7 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 | AC-011 | REQ-001 | SCN-001 | Applications off | Section shows "Applications is off" and a link to the switch; no list | — | Web component |
 | AC-012 | REQ-013 | SCN-007 | Environment points at a test list signed with a test key | The node uses that list | Without override, the built-in URL and key | Server unit |
 | AC-013 | REQ-014 | SCN-002 | An action in progress | Busy shown; a second action on the same application refused | — | Server unit; web component |
-| AC-014 | REQ-015 | SCN-007 | Docs | Module docs and the catalog repository README describe the list, entry and package formats, signing, release, and file sharing | — | Docs review |
+| AC-014 | REQ-015 | SCN-007 | Docs | Module docs and the applications repository README describe the list, entry and package formats, signing, release, and file sharing | — | Docs review |
 | AC-015 | REQ-016 | SCN-008 | A released application file on the desktop | Warning → Install → app appears with setup; a second file of the same application → confirm replace → new version, data and configuration kept | A file failing a check → refused, nothing installed; works for a Docker node window too | Server integration; web component; rendered check |
 
 ## Relevant Scenarios And Journeys
@@ -143,7 +145,7 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 | SCN-004 | User | Owner | Use AutoByteus without internet | Same | No network | Open section | Installed shown; "cannot reach the list" | Bad signature → warning | Supported Explicit Edge Scenario | Task: "what happens on a node with no internet" | REQ-008; AC-006 |
 | SCN-005 | User | Developer | Install own build | Same, "Install it yourself" → folder | Built folder on the node | Enter path → Install; rebuild → Reload | App in Applications | Invalid folder → reason | Supported Normal Scenario | Task outcome 5; DEC-015 | REQ-011; AC-009 |
 | SCN-006 | User | Owner | See an app this AutoByteus cannot run | Same | Entry needs newer contract | — | "Needs a newer AutoByteus" | — | Supported Explicit Edge Scenario | Safe growth | REQ-009; AC-007 |
-| SCN-007 | Operational | Maintainer / developer | Add an entry; test a list | Catalog repository; node environment | Released package | Add entry → check → sign → release (Ryan's word); developer sets override | Nodes show it at next open | — | Supported Normal Scenario | Task outcome 2 | REQ-003, 013, 015; AC-012, 014 |
+| SCN-007 | Operational | Maintainer / developer | Add an entry; test a list | Applications repository; node environment | Released package | Add entry → check → sign → release (Ryan's word); developer sets override | Nodes show it at next open | — | Supported Normal Scenario | Task outcome 2 | REQ-003, 013, 015; AC-012, 014 |
 | SCN-008 | User | Owner | Use an app a developer sent | Same, "Install it yourself" → file | Released file on the desktop | Choose file → warning → Install | App in Applications | Fails a check → reason; same app again → replace | Supported Normal Scenario | Ryan, 2026-12-02 (DEC-016) | REQ-016, 010; AC-015, 008 |
 
 ## UI, Interaction, And Experience Requirements
@@ -151,7 +153,7 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 - Applicable: `Yes`
 - Linked UI/UX supplement: N/A — not applicable (no Product Design requested; the Extensions page is the visual model)
 - Product ticket / design repo / confirmation: N/A — not applicable
-- Required screens and states: Settings → Applications: header; Applications-off note with link; list state banners (unreachable, unverified); loading; empty list ("No applications are offered yet"); cards (icon, name, publisher, version, description, state, Install / Update / Remove / Open, busy, failed reason); Remove confirmation (secrets removed, data kept); "Install it yourself": folder path field with Install, "Install from a file" with the unchecked warning and replace confirmation, and the rows of applications installed by folder or file (name, folder path or file version, Reload for folders, Remove). Localized en and zh-CN.
+- Required screens and states: Settings → Applications: header; Applications-off note with link; list state banners (unreachable, unverified); loading; empty list ("No applications are offered yet"); cards (icon, name, publisher, version, description, state, Install / Update / Remove / Open, busy, failed reason); Remove confirmation (secrets removed, data kept); "Install it yourself": folder path field with Install, "Install from a file" with the unchecked warning and replace confirmation, and the rows of applications installed by folder or file (name, version, folder path or package file name, Reload for folders, Remove). Localized en and zh-CN.
 - Product decisions that need the user: none open.
 
 ## Quality And Non-Functional Requirements
@@ -175,7 +177,7 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 
 | Contract / Dependency | Required Behavior Or Constraint | Evidence / Authority | Uncertainty Or Risk |
 | --- | --- | --- | --- |
-| `AutoByteus/autobyteus-applications` and its signing key | Hosts the signed list on release `catalog`; signs on release | DEC-001; OA-001 | Created by Ryan (owner action) |
+| `AutoByteus/autobyteus-applications` and its signing key | Hosts the signed listing on release `listing`; signs on release | DEC-001; OA-001 | Created by Ryan (owner action) |
 | Application's own repository release | Publishes the package file (REQ-015 format) | autobyteus-45 | Lead Radar not yet released |
 | GitHub release downloads | Reachable over HTTPS | Extensions | Offline handled (REQ-008) |
 
@@ -207,13 +209,13 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 | DEC-009 | Growth of contract versions | Older AutoByteus must not install what it cannot run | Exact versions today | Entry declares manifest, frontend SDK and backend contract versions; unsupported → "Needs a newer AutoByteus" | Solution Designer | Decided |
 | DEC-010 | Same app installed two ways | Duplicate | Different package identities | Separate installs; each card or row reflects its own install | Solution Designer | Decided |
 | DEC-011 | Update, failure, concurrency | Consistency | Transition service serializes and rolls back | One action per app; failed update keeps old version | Solution Designer | Decided |
-| DEC-012 | Testing before release | Prove with a test entry | Extensions env override | `AUTOBYTEUS_APPLICATIONS_CATALOG_URL` and `AUTOBYTEUS_APPLICATIONS_CATALOG_PUBLIC_KEY`, read at startup | Solution Designer | Decided |
+| DEC-012 | Testing before release | Prove with a test entry | Extensions env override | `AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`, read at startup ("listing", because "catalog" already means the installed applications; SR-004) | Solution Designer | Decided |
 | DEC-013 | Remove and data | Today keeps data | Task: today's rules | Keep; confirmation states it | Solution Designer | Decided |
 | DEC-014 | First release of the list | Without a release every node shows "cannot reach the list" | Repo rule: nothing released without the founder's word | Release an empty list when this ticket is delivered; Lead Radar's entry in a later list release; test entries never released | Ryan | Decided by Ryan: yes (the release run itself still on his word at delivery, OA-002) |
 | DEC-015 | Keep folder and GitHub link install? | Removes behavior | Folder install used by `autobyteus-app dev` Studio mode; GitHub link unused by devkit/guide, unsafe (FW-003, no checksum, system `tar`, phone-reachable); Applications off by default so nobody has GitHub installs | Keep folder install; remove GitHub link install completely, no compatibility | Ryan | Decided by Ryan |
 | DEC-016 | Using an app another person built | Sharing outside the list | (1) Entry in the list pointing at his repository; (2) file install with warning | Both | Ryan | Decided by Ryan: yes |
 | DEC-017 | URL of the list | Future marketplace | GitHub vs autobyteus.com | GitHub release URL now; autobyteus.com not involved (Ryan) | Ryan | Decided by Ryan |
-| DEC-018 | Prepare the list format for a marketplace | Identity cannot change later without losing data | — | `<publisher id>/<application id>` identity; format version; unknown fields ignored; install takes entry + bytes | Solution Designer | Decided |
+| DEC-018 | Prepare the list format for a marketplace | Identity cannot change later without losing data | — | `<publisher id>/<application id>` identity; no file-level format version: per-entry `requires` with the unknown-key rule (SR-004); unknown fields ignored; install takes entry + bytes | Solution Designer | Decided |
 | DEC-019 | Owner-only for folder install, reload, remove too (FU-001) | Security consistency; this ticket reworks these actions | Phones reach unguarded GraphQL mutations today | All application install/update/reload/remove actions are owner actions; FU-001 absorbed | Solution Designer | Decided |
 | DEC-020 | Identity of a file install | Replace keeps data | Archive has `applications/<id>/` only | One package identity per application id for file installs (`application-file:<id>`); a second file of the same id replaces it after confirmation | Solution Designer | Decided |
 
@@ -242,7 +244,7 @@ Owner actions (not prerequisites; needed before delivery): OA-001 Ryan creates `
 
 - Approved scenarios: SCN-001..SCN-008.
 - Constraints: Extensions unchanged; manifest unchanged; package changes through `ApplicationCatalogTransitionService`; owner-only; prebuilt-only.
-- Deferred to architecture: icon delivery; shared signed-list and unpack code; install folders; registry row shape; GraphQL/REST shape (file upload); web store and components; the catalog repository's contents and workflows; the key setup script for OA-001.
+- Deferred to architecture: icon delivery; shared signed-list and unpack code; install folders; registry row shape; GraphQL/REST shape (file upload); web store and components; the applications repository's contents and workflows; the key setup script for OA-001.
 - Technical facts to verify: update and file replace as a transition with swap and rollback; secrets removal on Remove; semantic-version compare; GitHub installer removal surface.
 - Risks: RSK-001, RSK-002.
 

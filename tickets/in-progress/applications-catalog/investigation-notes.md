@@ -11,7 +11,7 @@
 - Finalization target remote / branch: `origin/personal`
 - Bootstrap result: worktree created from the refreshed base; ticket folder `tickets/in-progress/applications-catalog/`
 - Bootstrap blocker: None
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004`
 - Authorities read (requirements reading gate; file and date): `references/requirements-engineering.md`, `references/ticket-scope.md`, `references/finding-the-cause.md`, `references/handoff.md`, `references/project-documents.md` (2026-12-02); design gate: `references/architecture-design.md`, `references/design-principles.md`, `DESIGN.md`, data migration guideline §2 (2026-12-02)
 - Investigation status: complete (requirements and architecture)
 
@@ -171,6 +171,8 @@ N/A — not requested.
 | 2026-12-02 | `src/api/rest/upload-file.ts`, `extensions.ts` 57, `remote.ts` 73 | Body parsers per scope with `bodyLimit` | Octet-stream upload route with its own limit |
 | 2026-12-02 | `tickets/done/autobyteus-657-extensions-release/founder-setup-extensions-repository.sh`, `check-signing-key.yml`, investigation notes | Proven founder setup path (repo, key, secret, check workflow; stub-validated) | Adapt for `autobyteus-applications` (S6, OA-001) |
 | 2026-12-02 | `node probes/listing-contract-prototype.mjs` (Node 22, real `node:crypto`, `tar` 7.5.9) | Measured: signature/tamper, `requires` rule, checksum, safe extract, hostile symlink refused, version-independent storage keys | Contract C-1..C-3 validated; output `probes/listing-contract-prototype-output.txt` |
+| 2026-12-02 (ARCH-REV-001, AR-004, confirmed) | `application-package-registry-store.ts` 63; `application-package-command-service.ts` 126, 170; `application-package-registry-service.ts` 66–73; `application-package-registry-entry-utils.ts` 56–60 | The released reader keeps only rows with `normalizedSource`; a GitHub install's root is also in the roots setting; a configured root with no record maps to a folder entry whose package ID is `application-local:<path>`, the same derivation the folder import uses (126) | A GitHub row not read is rediscovered as a folder install under a new package ID; on downgrade, folder installs keep their package ID (data attached) while `LISTING`/`FILE` rows are lost; design-spec Persisted Data and RSK-001 corrected |
+| 2026-12-02 (ARCH-REV-001, AR-005) | `extension-package-installer.ts` 200–214 | Extension download has no size limit | `downloadChecked` `maxBytes` optional; Extensions pass none |
 
 Temporary diagnostics: none. The prototype ran in `/tmp` and was deleted after copying the script and output into `probes/`.
 

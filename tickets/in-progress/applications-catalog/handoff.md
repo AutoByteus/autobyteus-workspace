@@ -1,9 +1,9 @@
 # Handoff — applications-catalog (Task autobyteus-46)
 
-- Result: `Architecture Design Complete`
+- Result: `Architecture Design Complete` (revised after ARCH-REV-001, round 1 `Fail`)
 - Classification: `task_size` **Large**, `architectural_risk` **High** → independent architecture review (`/architecture_reviewer`)
-- Current solution revision: `SR-003` (requirements approved at SR-002 by Ryan, 2026-12-02, in the Solution Designer's conversation)
-- Worktree / branch: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, branch `autobyteus-46-applications-catalog` (commit `956bcaf064`)
+- Current solution revision: `SR-004` (requirements approved at SR-002 by Ryan, 2026-12-02; SR-004 amendment approved by the Solution Designer within Ryan's direction, Ryan informed)
+- Worktree / branch: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog`, branch `autobyteus-46-applications-catalog` (see the latest commit on the branch)
 - Base / finalization target: `origin/personal` at `5dd41fbd337f7377a02cbd43bd7e11c3730c39da`
 - Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/applications-catalog/tickets/in-progress/applications-catalog/`
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), at the autobyteus-36 Solution Designer's request on Ryan's direction
@@ -11,6 +11,15 @@
 ## Original request (short)
 
 With Applications on, show a list of available applications "like the extensions"; the user installs from it; the list grows; each application lives in its own repository. Signed by AutoByteus; entries point at released packages (URL + checksum); install checks the package and installs only that application, prebuilt files only; update keeps data and configuration; remove follows today's rules including vault secrets. Done when merged on `origin/personal` with tests, a rendered check, docs, cleanup and follow-ups; install/update/remove shown with evidence; the autobyteus-36 designer told when the listing accepts its first entry.
+
+## Revision SR-004 (answers ARCH-REV-001)
+
+- AR-001: REQ-003 and DEC-018 amended: no file-level format version; per-entry `requires` with the unknown-key rule ("Needs a newer AutoByteus"). Approval recorded in SR-004.
+- AR-002: REQ-002 names `applications-listing.json` (+ `.sig`) on release `listing`; DEC-012/REQ-013/AC-012 use `AUTOBYTEUS_APPLICATIONS_LISTING_URL` / `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`; vocabulary note in Requirements; UI line says package file name.
+- AR-003: design-spec LS-1 (unique staging folder under `<data>/application-packages/.staging/`, `moveToPending`, `discard`), "Install from the listing" order, "Install from a file: order" (7 steps), busy-set text.
+- AR-004: Persisted Data (GitHub row's root rediscovered as a folder install under a new package ID) and RSK-001 (older reader needs `normalizedSource`) corrected, with evidence rows in investigation-notes.
+- AR-005: `downloadChecked` `maxBytes` optional; Extensions pass none; extension wording kept.
+- Re-review scope per the reviewer: AR-001..AR-003, plus AR-004/005 text.
 
 ## What was decided (approved requirements, SR-002)
 
@@ -26,7 +35,7 @@ Data contract first (C-1 listing file, C-2 package file, C-3 `registry.json` rec
 
 ## Points for the reviewer's attention
 
-- Deliberate deviations recorded in the design spec: the import mutation keeps `sourceKind` with one value (devkit compatibility while autobyteus-45 runs in parallel); no listing-level format version (per-entry `requires`).
+- Deliberate deviation recorded in the design spec: the import mutation keeps `sourceKind` with one value (devkit compatibility while autobyteus-45 runs in parallel). The missing listing-level format version is now approved requirement text (REQ-003, SR-004).
 - Owner action OA-001 (Ryan runs the founder setup script that creates the repository and key) sits inside implementation slice S6; the built-in public key must be the real one before code review passes.
 - Persisted data: `Directly Usable — No Migration` with the data migration guideline §2 answered.
 
@@ -40,9 +49,10 @@ RSK-001 (downgrade drops new record kinds; accepted), RSK-002 (package format vs
 
 ## Documents
 
-- `requirements-doc.md` (Approved, SR-002)
+- `requirements-doc.md` (Approved, SR-004)
 - `investigation-notes.md`
-- `design-spec.md` (Ready, SR-003)
+- `design-spec.md` (Ready, SR-004)
+- `design-review-report.md`, `architecture-review-revision-record.md` (reviewer's, round 1)
 - `solution-revision-record.md`
 - `follow-ups.md`
 - `probes/listing-contract-prototype.mjs`, `probes/listing-contract-prototype-output.txt`

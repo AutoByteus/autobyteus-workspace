@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-46) | N/A | N/A | Ready for Approval | BEH-001..006; REQ-001..015; AC-001..014 | Waiting for Ryan on DEC-001 |
 | SR-002 | Requirements | Ryan's decisions in the conversation, 2026-12-02 | DEC-001, DEC-014..DEC-020 | Ready for Approval | Approved | BEH-001, BEH-007; REQ-001..016; AC-001..015; SCN-005, SCN-008 | Approved by Ryan |
 | SR-003 | Design | Architecture design after approval | N/A | N/A | Design Ready | all | Large / High; contract validated by prototype |
+| SR-004 | Requirements + Design | ARCH-REV-001 (Fail), round 1 | AR-001..AR-005 | Approved / Design Ready | Approved / Design Ready | REQ-002, REQ-003, REQ-013, DEC-012, DEC-018, AC-012 (wording); BEH-007/SP-5 order | Requirements amended within Ryan's direction; design revised |
 
 ## Revision Entries
 
@@ -54,3 +55,19 @@
 - Classification: `task_size` Large, `architectural_risk` High (design-spec "Task Size And Architectural Risk").
 - Follow-ups: FU-002, FU-003 (FU-001 absorbed).
 - Next action: handoff per rules (Architecture Design Complete).
+
+### SR-004 — Revision after architecture review ARCH-REV-001
+
+- Phase and classification: Requirements `Refinement` (AR-001, AR-002) and Design `Refinement` (AR-003..AR-005)
+- Trigger: `design-review-report.md` round 1, `Fail`, from `/architecture_reviewer`
+- Prior status: requirements Approved (SR-002), design Ready (SR-003). Current: requirements Approved (SR-004), design Ready (SR-004).
+- AR-001 (Requirement Gap): REQ-003 and DEC-018 said the listing file carries a format version; the design has none. Decided: REQ-003 now says the listing file carries **no file-level format version**; each entry declares what it needs in `requires`, and an entry with a `requires` key the node does not know shows "Needs a newer AutoByteus". DEC-018 updated. Reason: a file-level version would have no reader that changes behavior (Principle 17); per-entry `requires` covers growth and future paid apps (prototype shows the rule).
+- Approval of the amendment: by the Solution Designer within Ryan's approved direction ("as long as the bigger direction is correct you can continue"). It changes no user-visible behavior and meets the goal Ryan approved (older AutoByteus versions keep working while the listing grows: they show newer entries as "Needs a newer AutoByteus"). Ryan informed in the Solution Designer's conversation. SR-003's "Requirements impact: none" was wrong and is superseded by this entry.
+- AR-002 (wording): REQ-002 now names `applications-listing.json` (+ `.sig`) on release `listing` of `AutoByteus/autobyteus-applications`; DEC-012/REQ-013/AC-012 use `AUTOBYTEUS_APPLICATIONS_LISTING_URL` and `AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY`; a vocabulary note maps "the list" to the application listing; external-contract row, AC-014, SCN-007 and the UI line (reviewer suggestion: package file name instead of "file version") follow. No behavior change.
+- AR-003 (Design Impact): design-spec LS-1 now stages into a unique folder under `<data>/application-packages/.staging/` (same filesystem as the roots), with `moveToPending` and `discard`; new "Install from a file: order" (stage → application id → package ID → busy → record check → 409 with discard | move to `<root>.new` → validate → transition → release, discard on any refusal); listing order stated; busy-set text corrected; leftover staging cleared at start.
+- AR-004 (non-blocking): Persisted Data now says a GitHub row's root is rediscovered as a folder install under a new package ID; RSK-001 widened (older reader needs `normalizedSource`, so it drops all rows after the new writer writes; folder installs keep their path-derived package ID).
+- AR-005 (non-blocking): `downloadChecked` `maxBytes` optional, Extensions pass none, extension message wording kept.
+- Canonical sections changed: requirements-doc Document Status, Requirements (vocabulary note, REQ-002, REQ-003), UI line, External Contracts row, AC-014, SCN-007, DEC-012, DEC-018, Architecture Phase Input; design-spec Approval Basis, deliberate deviations, validation note, SP-5, LS-1, listing order, file-install order, busy set, owner table row, `downloadChecked`, Persisted Data, RSK-001, tests; investigation-notes findings (AR-004, AR-005 evidence).
+- Project documents: unchanged (DESIGN.md rule 9 exception and GLOSSARY already use "listing" and say nothing of a format version).
+- Classification: unchanged, Large / High.
+- Next action: re-review by `/architecture_reviewer` (AR-001..AR-003, AR-004/005 text).
