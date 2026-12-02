@@ -41,7 +41,6 @@
   "tests/e2e/runtime/autobyteus-team-runtime-graphql.e2e.test.ts": 1,
   "tests/e2e/runtime/available-agent-runtimes-graphql.e2e.test.ts": 3,
   "tests/e2e/runtime/claude-agent-compaction-rotation.e2e.test.ts": 2,
-  "tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts": 2,
   "tests/e2e/runtime/claude-team-inter-agent-roundtrip.e2e.test.ts": 1,
   "tests/e2e/runtime/codex-team-inter-agent-roundtrip.e2e.test.ts": 1,
   "tests/e2e/runtime/configured-skill-on-demand-loading.e2e.test.ts": 2,

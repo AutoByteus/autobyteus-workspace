@@ -1,0 +1,28 @@
+# IMP-I3 MRP-01/02/04/05/06 (model-routing-settings-probe.mjs; autobyteus-697 I-3)
+# cd autobyteus-web && env -i PATH="$PATH" HOME="$HOME" TMPDIR USER node tests/e2e/model-routing-settings-probe.mjs --skip-server-build --output-dir=<dir>/out
+# (each probe owns its temp data roots, ports and Chrome; PATH includes ~/.local/bin, where the real dsh is); 2026-12-02,
+# macOS Darwin 25.5, headless Chrome; tree 9a77fba5bc/99ba1dd86f + the probe's change as each section says
+## the head, the probe unchanged (99ba1dd86f)
+Fail MRP-01 Open from the Settings menu: every runtime row, limits and reset times, blocked models, the limits note, provider sub-rows; the 
+Fail MRP-02 Check again: rows kept and the button busy while reading, then sign-in not checked, limits unknown, models unknown, a provider's
+Pass MRP-03 Narrow window (420 px): limits above models, nothing overflows
+Fail MRP-04 zh-CN: section texts, limits, models and providers in Chinese: Timed out waiting for rows
+Fail MRP-05 A remote node window shows that node: all CLIs signed out or missing and no key → AutoByteus without providers; rebinding back r
+Fail MRP-06 A node that can't be read: the load error with Check again: Timed out waiting for own rows again
+Pass MRP-07 No key, e-mail or account value in the page, its GraphQL responses, the nodes' output, logs or data files; providers asked only 
+Result: Fail (/Users/normy/autobyteus_org/autobyteus-worktrees/base-reds-697/autobyteus-web/test-results/model-routing-settings-2026-12-02T1
+Cause: the page shows a sixth row, DeepSeek Harness (head-red-MRP-01-failure.png), so `rowsShown() === 5` never holds.
+The node found a real dsh on this computer's PATH: ~/.local/bin/dsh -> ../lib/node_modules/@deepseek-ai/dsh/lib/bin.js (installed 2026-11-19), and the probe's DeepSeek key signs it in.
+437's green run (2026-11-08) reported: codex_app_server, claude_agent_sdk, antigravity_cli, grok_build, autobyteus.
+The probe pins every other runtime's command to a fake or a not-installed path, but not dsh's (DeepSeek Harness came with autobyteus-387, 8136e251c2, 2026-11-06).
+Neither the page nor the product changed: an isolation gap in the probe.
+## the probe with DEEPSEEK_HARNESS_COMMAND pinned to a not-installed path (no assertion changed)
+Pass MRP-01 Open from the Settings menu: every runtime row, limits and reset times, blocked models, the limits note, provider sub-rows; the 
+Pass MRP-02 Check again: rows kept and the button busy while reading, then sign-in not checked, limits unknown, models unknown, a provider's
+Pass MRP-03 Narrow window (420 px): limits above models, nothing overflows
+Pass MRP-04 zh-CN: section texts, limits, models and providers in Chinese
+Pass MRP-05 A remote node window shows that node: all CLIs signed out or missing and no key → AutoByteus without providers; rebinding back r
+Pass MRP-06 A node that can't be read: the load error with Check again
+Pass MRP-07 No key, e-mail or account value in the page, its GraphQL responses, the nodes' output, logs or data files; providers asked only 
+Result: Pass (<out>/out/result.json)
+MRP-01's node report: codex_app_server, claude_agent_sdk, antigravity_cli, grok_build, autobyteus

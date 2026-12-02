@@ -1,0 +1,27 @@
+{
+  "delegatorRunId": "delegator_3ca9fc58_31075b4d62174084ab85bdf68fb36f18",
+  "childRunId": "delegated_worker_3ca9fc58_008c158b47324895ae3ffc2377cab691",
+  "copyRuntimeKind": "claude_agent_sdk",
+  "taskId": "bkfljwuxw",
+  "model": "haiku",
+  "graceMs": 60000,
+  "outcome": "report",
+  "idleToOutcomeMs": 90399,
+  "quietToOfflineMs": 60608,
+  "statuses": [
+    "running@-3745",
+    "running@-700",
+    "idle@0",
+    "idle@89326",
+    "running@89341",
+    "idle@90931",
+    "offline@151539"
+  ],
+  "backgroundTask": [
+    "running@-700",
+    "running@-700",
+    "completed@89326",
+    "completed@89326"
+  ],
+  "markerContent": "done\n"
+}

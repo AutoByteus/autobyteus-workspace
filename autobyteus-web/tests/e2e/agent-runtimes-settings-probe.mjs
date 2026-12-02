@@ -136,6 +136,10 @@ const createNode = async (ownedRoot, fakes, { name = 'backend', desktop = false,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     CODEX_APP_SERVER_COMMAND: path.join(fakes.binDir, 'codex'), CLAUDE_CODE_EXECUTABLE_PATH: path.join(fakes.binDir, 'claude'),
     ANTIGRAVITY_CLI_COMMAND: path.join(fakes.binDir, 'agy'), GROK_BUILD_COMMAND: grokInstalled ? path.join(fakes.binDir, 'grok') : path.join(ownedRoot, 'not-installed', 'grok'),
+    // DeepSeek Harness (autobyteus-387) is not installed for the node: its command is pinned, so a `dsh` on this computer's
+    // PATH (one installed here on 2026-11-19) never adds a row, or its networked update check, the cases do not set up
+    // (autobyteus-697 I-2).
+    DEEPSEEK_HARNESS_COMMAND: path.join(ownedRoot, 'not-installed', 'dsh'),
     FAKE_RUNTIME_STATE_DIR: fakes.stateDir, CLAUDE_CONFIG_DIR: path.join(fakes.stateDir, 'claude-config'), FAKE_VENDOR_SOURCES_FILE: fakes.sourcesFile,
   };
   await fs.writeFile(path.join(dataRoot, '.env'), ['APP_ENV=development', `AUTOBYTEUS_SERVER_HOST=${url}`].join('\n') + '\n');
@@ -474,7 +478,9 @@ try {
   const REMOTE_DESKTOP_NOTE = "Sign-in opens the browser on that node; finish it in the VNC Viewer. Update these runtimes on that node's computer.";
   const remoteDesktopRowsRead = async () => {
     await waitFor('remote desktop note', async () => (await present('agent-runtimes-remote-note')) && (await text('agent-runtimes-remote-note')) === REMOTE_DESKTOP_NOTE, 20000);
-    await waitFor('desktop node rows read', async () => (await rowState(AGY)) === 'up_to_date' && (await text(`runtime-${GROK}-signin`)) === 'Not signed in', 30000);
+    // Every account the case reads next is read (Rule 12): Codex's as well as Grok's (autobyteus-697 I-2).
+    await waitFor('desktop node rows read', async () => (await rowState(AGY)) === 'up_to_date' && (await text(`runtime-${GROK}-signin`)) === 'Not signed in'
+      && (await text(`runtime-${CODEX}-signin`)) === 'Not signed in', 30000);
   };
 
   await kase('ARP-11', "A remote node window on a node with a desktop browser: the VNC note, Sign in for Codex and Grok, the command-line hint \"on that node\", no Update or blocked line even with a running agent; Sign in runs on that node with the remote waiting text and Cancel, then ends Signed in, announced; rebinding to a headless node is status only (remote-node-runtime-sign-in AC-001…AC-005, REQ-005)", async () => {

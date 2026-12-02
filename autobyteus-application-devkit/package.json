@@ -15,22 +15,35 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --test tests/application-devkit.test.mjs"
+    "test": "pnpm build && node --test tests/application-devkit.test.mjs tests/autobyteus-installation.test.mjs tests/autobyteus-engine.test.mjs tests/autobyteus-cli-engine.test.mjs"
   },
   "dependencies": {
     "@autobyteus/application-sdk-contracts": "workspace:*",
-    "autobyteus-server-ts": "workspace:*",
     "chokidar": "^4.0.3",
     "esbuild": "^0.27.3",
-    "playwright-core": "^1.48.0"
+    "playwright-core": "^1.48.0",
+    "semver": "^7.7.4"
   },
   "devDependencies": {
     "@autobyteus/application-backend-sdk": "workspace:*",
     "@autobyteus/application-frontend-sdk": "workspace:*",
     "@types/node": "^25.0.10",
+    "@types/semver": "^7.7.1",
     "typescript": "^5.9.3"
   },
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AutoByteus/autobyteus-workspace.git",
+    "directory": "autobyteus-application-devkit"
+  },
+  "homepage": "https://github.com/AutoByteus/autobyteus-workspace/tree/personal/autobyteus-application-devkit#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     ".": {
       "import": "./dist/index.js",

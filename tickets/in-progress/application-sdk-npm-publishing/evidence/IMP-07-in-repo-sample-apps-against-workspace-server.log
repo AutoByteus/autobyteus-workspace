@@ -1,0 +1,83 @@
+# Check: IMP-07
+# Command: bash /tmp/ab45/ac008.sh
+# Commit: 70ff73b05e (code commit 70ff73b05e176dde9f626a83ee386b514194fd97)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T16:17:43Z
+# ----
+== brief-studio: pnpm build
+
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package/applications/brief-studio
+build exit=0
+== brief-studio: pnpm validate
+AgentFactory (Singleton) initialized.
+(node:28640) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/dist/importable-package
+validate exit=0
+== socratic-math-teacher: pnpm build
+
+Generated importable package at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher/dist/importable-package
+Generated application root at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher/dist/importable-package/applications/socratic-math-teacher
+build exit=0
+== socratic-math-teacher: pnpm validate
+AgentFactory (Singleton) initialized.
+(node:28739) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Package is valid: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/socratic-math-teacher/dist/importable-package
+validate exit=0
+== brief-studio: pnpm start --port 18801
+start: ready
+Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+Standalone application ready: http://127.0.0.1:18801
+GET / -> 200
+processes in the session before Ctrl-C:
+  28760 28760 node /usr/bin/corepack pnpm start --port 18801
+  28760 28775 sh -c autobyteus-app start --autobyteus ../../autobyteus-server-ts --port 18801
+  28760 28776 node /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/node_modules/.bin/../@autobyteus/applica
+  28760 28792 /usr/bin/node /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-application-devkit/dist/engine/autobyteus-engi
+processes in the session after Ctrl-C: 0
+port 18801 after stop: 000
+no shutdown error lines
+== brief-studio: pnpm dev --no-open --port 18803
+dev: ready
+GET / -> 200
+dev: saw the source change
+ready lines: 2
+GET / after restart -> 200
+reverted the edit: 0 changed files in frontend-src
+processes in the session after Ctrl-C: 0
+port 18803 after stop: 000
+no shutdown error lines
+--- dev output (head) ---
+> @autobyteus-example/brief-studio-authoring@ dev /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio
+> autobyteus-app dev --autobyteus ../../autobyteus-server-ts --no-open --port 18803
+Using the AutoByteus server at /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+AgentFactory (Singleton) initialized.
+(node:29327) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data
+Config file path: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/.env
+Loading environment from: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/.env
+◇ injected env (0) from .autobyteus/dev/data/.env // tip: ◈ secrets for agents [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:18803
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:18803
+APP ROOT DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/autobyteus-server-ts
+APP DATA DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data
+DB DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/db
+LOGS DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/logs
+DOWNLOAD DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/download
+MEMORY DIRECTORY: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/memory
+============================================================
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=lib
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "production.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/applications/brief-studio/.autobyteus/dev/data/db/production.db"
+27 migrations found in prisma/migrations
+# exit=0

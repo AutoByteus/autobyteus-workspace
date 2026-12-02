@@ -1,0 +1,30 @@
+# Check: IMP-23
+# Command: bash /tmp/ab45/mutations2.sh
+# Commit: f14b24d1da (code commit f14b24d1da3dc671fd9094a5a97dae4b6c76a80b)
+# Environment: Linux aarch64, Ubuntu 24.04.5 LTS container, root, Node v22.23.5, NODE_ENV=production
+# Date: 2026-12-02T17:19:21Z
+# ----
+=== M1: the runner has no SIGHUP trigger (terminal close must close the host)
+ 1 file changed, 1 deletion(-)
+not ok 1 - terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left
+not ok 2 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+# pass 0
+# fail 2
+=== M2: the runner does not ignore write errors on its stdout/stderr
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 1 - a write error on the runner's stdout during close does not end the close
+# pass 0
+# fail 1
+=== M3: the devkit's shutdown helper has no SIGHUP trigger (a wedged engine would be orphaned)
+ 1 file changed, 1 deletion(-)
+ok 1 - an engine that never finishes closing is force-killed after the stop timeout
+not ok 2 - terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+# pass 1
+# fail 1
+=== M4: the command's shutdown budget equals the controller's force-kill wait (the CR-001 defect)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+not ok 1 - Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+# pass 0
+# fail 1
+files still changed after restore: 0
+# exit=0

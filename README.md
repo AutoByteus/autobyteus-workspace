@@ -50,7 +50,11 @@ pnpm install
 ## Custom application development
 
 New external custom applications should start with the reusable
-`@autobyteus/application-devkit` CLI and the canonical source/output layout:
+`@autobyteus/application-devkit` CLI and the canonical source/output layout. The
+four application packages (`@autobyteus/application-sdk-contracts`, `-frontend-sdk`,
+`-backend-sdk` and `-devkit`) are published to npm, so an application lives in a
+repository of its own and needs no checkout of this one; the devkit runs the
+engine of the AutoByteus you have installed:
 
 - editable source under `src/frontend`, `src/backend`, optional `src/agents`,
   and optional `src/agent-teams`;

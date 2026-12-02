@@ -177,8 +177,15 @@ export function registerLargeRunsLoadLessCases(h) {
       await openTeamRun(cold, r.teamRunId, r.teamDefinitionId)
       await quiet(watch)
       r.openMs = Date.now() - openStart
-      r.openOps = countBy(watch.since(openMark, [...TEAM_OPS, PARTICIPANT_OP]))
-      const memberLoads = watch.since(openMark, TEAM_OPS)
+      // Only this Team's requests count: when earlier cases of the whole probe run left Team runs active, the page also opens
+      // each of them with its coordinator, by design (the run history's sync, `reconcileDiscoveredActiveRuns` in
+      // stores/runHistoryLoadActions.ts), which LRL-001 never set up. They are kept in `othersAtOpen` (autobyteus-697 I-5,
+      // FU-623-05).
+      const ownTeam = (entries) => entries.filter((e) => (e.v.teamRunId ?? e.v.rootRunId) === r.teamRunId)
+      const others = (entries) => entries.filter((e) => (e.v.teamRunId ?? e.v.rootRunId) !== r.teamRunId)
+      r.othersAtOpen = countBy(others(watch.since(openMark, [...TEAM_OPS, PARTICIPANT_OP])))
+      r.openOps = countBy(ownTeam(watch.since(openMark, [...TEAM_OPS, PARTICIPANT_OP])))
+      const memberLoads = ownTeam(watch.since(openMark, TEAM_OPS))
       r.loadedAtOpen = [...new Set(memberLoads.map((e) => e.v.agentRunId))]
       assert(r.loadedAtOpen.length === 1 && memberLoads.filter((e) => e.op === TEAM_OPS[0]).length === 1 && memberLoads.filter((e) => e.op === TEAM_OPS[1]).length === 1,
         'open: one member stream and one file-change request, for one member', r.openOps)
@@ -192,15 +199,16 @@ export function registerLargeRunsLoadLessCases(h) {
       const otherMark = watch.mark()
       await memberRowOf(cold, r.teamRunId, Object.keys(r.members).find((k) => r.members[k] === other)).click()
       await quiet(watch)
-      r.otherOps = countBy(watch.since(otherMark, TEAM_OPS))
+      r.otherOps = countBy(ownTeam(watch.since(otherMark, TEAM_OPS)))
       assert(JSON.stringify(Object.keys(r.otherOps).sort()) === JSON.stringify(TEAM_OPS.map((op) => `${op}:${other}`).sort())
         && Object.values(r.otherOps).every((n) => n === 1), 'another member: one member stream and one file-change request, for it only', r.otherOps)
       const backMark = watch.mark()
       await memberRowOf(cold, r.teamRunId, Object.keys(r.members).find((k) => r.members[k] === r.focused)).click()
       await quiet(watch)
-      r.backOps = countBy(watch.since(backMark, TEAM_OPS))
-      // C-6: the view keeps one member stream; going back opens that member's stream again, and its snapshot reads the
-      // member's file changes by its kind (design C-6: as a run's snapshot does); nothing is loaded for another member.
+      // Another Team's operations stay out of the count (autobyteus-697). C-6: the view keeps one member stream; going back
+      // opens that member's stream again, and its snapshot reads the member's file changes by its kind (as a run's snapshot
+      // does); nothing is loaded for another member.
+      r.backOps = countBy(ownTeam(watch.since(backMark, TEAM_OPS)))
       assert(JSON.stringify(r.backOps) === JSON.stringify({ [`MemberStream:${r.focused}`]: 1, [`GetTeamMemberFileChanges:${r.focused}`]: 1 }),
         'going back to a member opens its stream and reads its file changes once, and loads nothing else', r.backOps)
 

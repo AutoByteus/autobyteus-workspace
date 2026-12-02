@@ -1,0 +1,13 @@
+# API-20 Part C: Import into AutoByteus (the GraphQL call the Settings → Application Packages → Import Package dialog makes), test-owned node
+# Command / steps: scripts/api20c-import.sh (kept as API-20c-import.script.sh); the credential is read from its 0600 file and never printed
+# Commit: e994f45b01 (code 9214f64a94) (devkit and SDK packages from the tarballs of API-01, served by the local scoped registry)
+# Environment: Linux aarch64 root container; Node v22.23.5, npm 10.9.9, pnpm 12.25.1 (corepack default) and 10.28.2 (Part A2); engine = extracted released AutoByteus v1.5.15-beta.7 (Electron Node 24.19.0); import target = the test-owned beta.7 node on port 18990 (launch credential in a 0600 file, never printed); the production AutoByteus on port 8000 is not used
+# Date: 2026-12-02
+(the first walkthrough run imported this same path and the folder was recreated by the rerun; the node still holds that stale entry)
+-- remove the stale entry of my own earlier import (test data on the test-owned node): {"data":null,"errors":[{"message":"Application package not found: application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fwalk%2Fb%2Fci-app%2Fdist%2Fimportable-package","locations":[{"line":1
+absolute path entered: /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/dist/importable-package
+-- import: {"data":{"importApplicationPackage":[{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fp17%2Fdist%2Fimportable-package"},{"packageId":"application-local:%2Froot%2F.autobyteus-e2e%2Fab45-api%2Ffinal%2Fwalk%2Fb%2Fci-app%2Fdist%2Fimportable-package"}]}}
+-- the node lists the package and the application:
+packages: /root/.autobyteus-e2e/ab45-api/final/p17/dist/importable-package | /root/.autobyteus-e2e/ab45-api/final/walk/b/ci-app/dist/importable-package
+applications: ci-app, p17
+-- importing the source project root instead (the docs: never import it): {"data":null,"errors":[{"message":"Application package must contain an 'applications' directory.","locations":[{"line":1,"column":51}],"path":["importApplicationPackage"]}]}

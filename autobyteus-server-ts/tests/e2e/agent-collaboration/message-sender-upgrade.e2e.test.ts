@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -12,6 +12,7 @@ import WebSocket from "ws";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sendE2eSendMessageCommand } from "../helpers/websocket-command-helpers.js";
 import { builtServerLaunchEnvironment } from "../helpers/built-server-launch-credential.js";
+import { builtFileSetting } from "../helpers/released-build-gate.js";
 
 import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history-entries.js";
 // The upgrade of real data (autobyteus-677 REQ-004, AC-004; API/E2E). A RELEASED build writes the runs: two paired nodes,
@@ -40,12 +41,9 @@ import { historyEntriesOfFrames, type HistoryFrame } from "../../helpers/history
 //     pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/message-sender-upgrade.e2e.test.ts --no-watch
 // Optional: MESSAGE_SENDER_E2E_EVIDENCE_DIR=<dir> keeps a JSON receipt; MESSAGE_SENDER_UPGRADE_KEEP=1 keeps the data roots.
 
-// Real paths: a build's app.js starts only when its `import.meta.url` equals `process.argv[1]` (on macOS `/tmp` is
-// `/private/tmp`), so the path given to node must be the file's real path.
-// An empty path is no build: `realpathSync("")` is the working directory, which would open the gate with no released build.
-const realOrEmpty = (file: string) => { if (!file) return ""; try { return realpathSync(file); } catch { return ""; } };
-const BASE_APP = realOrEmpty(process.env.MESSAGE_SENDER_UPGRADE_BASE_APP?.trim() || "");
-const THIS_APP = realOrEmpty(path.resolve("dist/app.js"));
+// Real paths, and an unset setting is no build (autobyteus-697 I-4, FU-623-03): see builtFileSetting.
+const BASE_APP = builtFileSetting(process.env.MESSAGE_SENDER_UPGRADE_BASE_APP);
+const THIS_APP = builtFileSetting(path.resolve("dist/app.js"));
 const ENABLED = Boolean(BASE_APP) && Boolean(THIS_APP);
 const EVIDENCE_DIR = process.env.MESSAGE_SENDER_E2E_EVIDENCE_DIR?.trim() || "";
 const NATIVE = "autobyteus";

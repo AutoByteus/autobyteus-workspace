@@ -1,0 +1,26 @@
+# API-20e round 2 (AC-010, REQ-010; closes the API-20d limit "headless"): the literal `pnpm dev` opens the controlled Chromium WINDOW (headed) on a virtual display this run started, shows the starter app, and ends clean on Ctrl-C
+# Command / steps: scripts/api20e-headed-window.sh (kept as API-20e-headed-window.script.sh): my own Xvnc :87 (loopback only, no other agent's display), then in the starter made by API-20 (pnpm 12.25.1 install): AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE=/usr/bin/chromium AUTOBYTEUS_INSTALLATION=<beta.7 squashfs-root> pnpm dev (no --no-open), window list, screenshot, Ctrl-C
+# Commit: accb11f6c396d413d155f0841d03488063ccb610 (code commit 469f029b11); starter created by the devkit tarball packed in API-01 round 2
+# Environment: Linux aarch64 root container; Node v22.23.5, pnpm 12.25.1 (empty corepack home); extracted released AutoByteus v1.5.15-beta.7; Chromium (distribution package) headed, started by the devkit's controlled-browser code with Playwright; Xvnc :87 with no window manager
+# Date: 2026-12-02
+== start my own virtual display :87 (Xvnc, loopback only)
+display up: yes; windows before: 3
+== the literal 'pnpm dev' (DISPLAY=:87, AUTOBYTEUS_DEVELOPMENT_BROWSER_EXECUTABLE=/usr/bin/chromium, no --no-open)
+Standalone application ready: http://127.0.0.1:43124
+-- windows on :87 now:
+     0x200003 "My App - Chromium": ("chromium (/tmp/playwright_chromiumdev_profile-8zvOaU)" "Chromium")  1288x805+10+10  +10+10
+     0x400001 "chromium": ("chromium" "Chromium")  10x10+10+10  +10+10
+     0x200000 "Chromium clipboard": ()  10x10+-100+-100  +-100+-100
+-- window titles (xdotool):
+  2097155: My App - Chromium  geometry: Window 2097155   Position: 10,10 (screen: 0)   Geometry: 1288x805 
+screenshot bytes: 190849
+-- served page (curl) while it runs:
+url: http://127.0.0.1:43124
+GET / -> 200
+chromium processes under the devkit: 9; headless flag among their arguments: 0
+-- Ctrl-C (SIGINT to the command's group)
+group processes left: 0; engines left: 0; port refused: yes
+recorded chromium pids alive after up to 10 s: none (waited 0 s in total); windows left on :87: 0
+== stop my display (pid 64359)
+Xvnc stopped
+X99 
