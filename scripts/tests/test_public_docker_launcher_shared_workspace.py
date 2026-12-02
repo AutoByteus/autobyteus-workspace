@@ -277,7 +277,7 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
         with fake_docker_environment(controlled_busy_ports=()) as env:
             result = run_launcher(env, "new-container", "--allow-local-network", "--image", "autobyteus/test", "--tag", "v1")
             self.assertEqual(["8001:8000"], published_ports(read_last_run_args(env)))
-            self.assertIn("Setup code for autobyteus-server-0: fake-setup-code-autobyteus-server-0", result.stdout)
+            self.assertIn("Access code for autobyteus-server-0: abps_fake-autobyteus-server-0", result.stdout)
             state = state_path(env, "autobyteus-server-0").read_text(encoding="utf-8")
             self.assertEqual("1", read_state_value(state, "ALLOW_LOCAL_NETWORK"))
             refused = run_launcher_unchecked(env, "upgrade", "--all", "--allow-local-network")
@@ -300,23 +300,23 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             state = state_path(env, "autobyteus-server-0").read_text(encoding="utf-8")
             self.assertEqual("1", read_state_value(state, "ALLOW_LOCAL_NETWORK"))
 
-    def test_nas_03_nas_32_setup_code_prints_a_code_from_the_node_and_writes_it_nowhere(self) -> None:
+    def test_nas_03_nas_32_access_code_prints_a_code_from_the_node_and_writes_it_nowhere(self) -> None:
         with fake_docker_environment(controlled_busy_ports=()) as env:
             created = run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
-            self.assertIn("Setup code for autobyteus-server-0: fake-setup-code-autobyteus-server-0", created.stdout)
+            self.assertIn("Access code for autobyteus-server-0: abps_fake-autobyteus-server-0", created.stdout)
             self.assertIn("Valid once, until 2026-11-08T10:30:00.000Z", created.stdout)
-            again = run_launcher(env, "setup-code", "--name", "autobyteus-server-0")
-            self.assertIn("Setup code for autobyteus-server-0: fake-setup-code-autobyteus-server-0", again.stdout)
+            again = run_launcher(env, "access-code", "--name", "autobyteus-server-0")
+            self.assertIn("Access code for autobyteus-server-0: abps_fake-autobyteus-server-0", again.stdout)
             self.assertEqual(1, len(read_run_arg_records(env)))  # nothing changed: no recreate
             for path in Path(env["AUTOBYTEUS_DOCKER_STATE_DIR"]).rglob("*"):
                 if path.is_file():
-                    self.assertNotIn("fake-setup-code", path.read_text(encoding="utf-8", errors="ignore"))
+                    self.assertNotIn("abps_fake", path.read_text(encoding="utf-8", errors="ignore"))
 
-    def test_nas_34_setup_code_first_recreates_a_node_published_by_an_older_launcher(self) -> None:
+    def test_nas_34_access_code_first_recreates_a_node_published_by_an_older_launcher(self) -> None:
         with fake_docker_environment(controlled_busy_ports=()) as env:
             write_v8_node(env, "autobyteus-server-0", backend_port=8001)
-            result = run_launcher(env, "setup-code", "--name", "autobyteus-server-0")
-            self.assertIn("Setup code for autobyteus-server-0", result.stdout)
+            result = run_launcher(env, "access-code", "--name", "autobyteus-server-0")
+            self.assertIn("Access code for autobyteus-server-0", result.stdout)
             records = read_run_arg_records(env)
             self.assertEqual(1, len(records))
             self.assertEqual(["127.0.0.1:8001:8000"], published_ports(records[0]))
@@ -1314,15 +1314,16 @@ case "${1:-}" in
     exit 0
     ;;
   exec)
-    # `exec <container> node -e <client> <socket>`: the node's local control socket answering `setup-code`
-    # (autobyteus-437); FAKE_SETUP_CODE_FAIL makes the node not answer.
+    # `exec <container> node -e <client> <socket> <published address>`: the node's local control socket answering
+    # `access-code` (autobyteus-437, autobyteus-661), printed as the launcher's client prints it ("<code> <expiresAt>
+    # <address>", the address the launcher passed); FAKE_ACCESS_CODE_FAIL makes the node not answer.
     if [[ "$3" == "node" && "$4" == "-e" ]]; then
       name="$2"
       read_meta "$name" || exit 1
       [[ "$6" == "/home/autobyteus/data/node-access/local-control.sock" ]] || exit 1
-      [[ -z "${FAKE_SETUP_CODE_FAIL:-}" ]] || exit 1
-      printf '%s\n' "$name" >> "$root/setup-code-requests"
-      printf 'fake-setup-code-%s 2026-11-08T10:30:00.000Z\n' "$name"
+      [[ -z "${FAKE_ACCESS_CODE_FAIL:-}" ]] || exit 1
+      printf '%s\n' "$name" >> "$root/access-code-requests"
+      printf 'abps_fake-%s 2026-11-08T10:30:00.000Z %s\n' "$name" "$7"
       exit 0
     fi
     # `exec <container> sh -c <script> <arg0> <starter cli> <args...>`: runs the launcher's own

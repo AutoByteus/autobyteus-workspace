@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import { Transform } from "node:stream";
 import cors from "@fastify/cors";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import { PEER_BODY_SHA256_HEADER } from "../../node-access/domain/credential-verification.js";
 import { NODE_ACCESS_REFUSALS } from "../../node-access/domain/node-access-refusal.js";
 import { getNodeBrowserAccess } from "./node-browser-access.js";
 import { admitRequest, getClientIdentity, setWebSocketRefusal, type NodeAccessGate } from "./node-access-gate.js";
 import { logRequestRefusal, refuseRequest, toLoggableRequestValue, type RequestRefusal } from "./request-refusal.js";
 import { createRequestOriginPolicy } from "./remote-access-request-origin.js";
+import { admitsApplicationPageOrigin } from "./application-page-origin.js";
 
 const CORS_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
 const EMPTY_BODY_SHA256 = createHash("sha256").update("").digest("hex");
@@ -38,17 +39,25 @@ declare module "fastify" {
  */
 export async function registerNodeAccessPlugin(app: FastifyInstance, gate: NodeAccessGate): Promise<void> {
   const originPolicy = createRequestOriginPolicy(getNodeBrowserAccess().allowedOrigins);
+  // The one origin decision, for the origin hook and the CORS grant alike: the origin rule, or `Origin: null` on an
+  // application page route (an application page runs in an opaque origin; its routes check the page token).
+  const isOriginAllowed = (request: FastifyRequest): boolean => originPolicy.isAllowed(request.headers)
+    || (request.headers.origin === "null" && admitsApplicationPageOrigin({
+      method: request.method,
+      route: request.routeOptions.url,
+      path: request.url.split("?", 1)[0] ?? "",
+    }));
 
   // Callback form: @fastify/cors fails every request for a one-argument synchronous delegator.
   // `origin: true` reflects the request's Origin, and grants nothing to a request without one.
   await app.register(cors, {
     delegator: (request, callback) => {
-      callback(null, { origin: originPolicy.isAllowed(request.headers), methods: CORS_METHODS });
+      callback(null, { origin: isOriginAllowed(request), methods: CORS_METHODS });
     },
   });
 
   app.addHook("onRequest", async (request, reply) => {
-    if (!originPolicy.isAllowed(request.headers)) {
+    if (!isOriginAllowed(request)) {
       const origin = toLoggableRequestValue(String(request.headers.origin));
       return refuseRequest(request, reply, ORIGIN_REFUSED, `origin ${origin}`);
     }

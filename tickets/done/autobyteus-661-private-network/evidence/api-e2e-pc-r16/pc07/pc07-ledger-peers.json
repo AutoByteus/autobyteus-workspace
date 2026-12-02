@@ -1,0 +1,222 @@
+{
+ "alpha-released": {
+  "ledger": {
+   "cols": [
+    "id",
+    "migration_id",
+    "display_name",
+    "status",
+    "attempts",
+    "started_at",
+    "completed_at",
+    "summary",
+    "error_message",
+    "log_path",
+    "created_at",
+    "updated_at"
+   ],
+   "rows": []
+  },
+  "peers": {
+   "topLevelKeys": [
+    "peers"
+   ],
+   "peers": [
+    {
+     "fields": [
+      "addedAt",
+      "baseUrl",
+      "name",
+      "nodeId",
+      "peerSecret"
+     ],
+     "nodeId": "srv_Vx9q56CHxzxCkOc3N7VPXJne5PKhaPz2",
+     "name": "beta"
+    }
+   ]
+  },
+  "envKeys": [
+   "APP_ENV",
+   "AUTOBYTEUS_SERVER_HOST",
+   "ENABLE_REMOTE_COLLABORATION"
+  ]
+ },
+ "beta-released": {
+  "ledger": {
+   "cols": [
+    "id",
+    "migration_id",
+    "display_name",
+    "status",
+    "attempts",
+    "started_at",
+    "completed_at",
+    "summary",
+    "error_message",
+    "log_path",
+    "created_at",
+    "updated_at"
+   ],
+   "rows": []
+  },
+  "peers": {
+   "topLevelKeys": [
+    "peers"
+   ],
+   "peers": [
+    {
+     "fields": [
+      "addedAt",
+      "baseUrl",
+      "name",
+      "nodeId",
+      "peerSecret"
+     ],
+     "nodeId": "srv_ekefAxl9mmRFiaHdnIBs52t562C5nOiJ",
+     "name": "alpha"
+    }
+   ]
+  },
+  "envKeys": [
+   "APP_ENV",
+   "AUTOBYTEUS_SERVER_HOST",
+   "ENABLE_REMOTE_COLLABORATION"
+  ]
+ },
+ "alpha": {
+  "ledger": {
+   "cols": [
+    "id",
+    "migration_id",
+    "display_name",
+    "status",
+    "attempts",
+    "started_at",
+    "completed_at",
+    "summary",
+    "error_message",
+    "log_path",
+    "created_at",
+    "updated_at"
+   ],
+   "rows": [
+    {
+     "id": 73,
+     "migration_id": "20261130_message_sender_marks",
+     "display_name": "Conversation rows name who wrote each message",
+     "status": "SUCCEEDED",
+     "attempts": 1,
+     "started_at": 1796118248970,
+     "completed_at": 1796118248975,
+     "error_message": null,
+     "log_path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-upgrade-rlWmVw/alpha/logs/app-data-migrations/20261130_message_sender_marks-2026-12-01T09-44-08-975Z.log",
+     "created_at": "2026-12-01 09:44:08",
+     "updated_at": "2026-12-01 09:44:08"
+    },
+    {
+     "id": 74,
+     "migration_id": "20261201_peers_to_node_keys",
+     "display_name": "Peers to node keys migration",
+     "status": "SUCCEEDED",
+     "attempts": 1,
+     "started_at": 1796118248977,
+     "completed_at": 1796118248980,
+     "error_message": null,
+     "log_path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-upgrade-rlWmVw/alpha/logs/app-data-migrations/20261201_peers_to_node_keys-2026-12-01T09-44-08-980Z.log",
+     "created_at": "2026-12-01 09:44:08",
+     "updated_at": "2026-12-01 09:44:08"
+    }
+   ]
+  },
+  "peers": {
+   "topLevelKeys": [
+    "peers"
+   ],
+   "peers": [
+    {
+     "fields": [
+      "addedAt",
+      "address",
+      "name",
+      "nodeId"
+     ],
+     "nodeId": "srv_Vx9q56CHxzxCkOc3N7VPXJne5PKhaPz2",
+     "name": "beta",
+     "address": "http://127.0.0.1:56501"
+    }
+   ]
+  },
+  "envKeys": [
+   "APP_ENV",
+   "AUTOBYTEUS_SERVER_HOST"
+  ]
+ },
+ "beta": {
+  "ledger": {
+   "cols": [
+    "id",
+    "migration_id",
+    "display_name",
+    "status",
+    "attempts",
+    "started_at",
+    "completed_at",
+    "summary",
+    "error_message",
+    "log_path",
+    "created_at",
+    "updated_at"
+   ],
+   "rows": [
+    {
+     "id": 73,
+     "migration_id": "20261130_message_sender_marks",
+     "display_name": "Conversation rows name who wrote each message",
+     "status": "SUCCEEDED",
+     "attempts": 2,
+     "started_at": 1796118255535,
+     "completed_at": 1796118255572,
+     "error_message": null,
+     "log_path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-upgrade-rlWmVw/beta/logs/app-data-migrations/20261130_message_sender_marks-2026-12-01T09-44-15-571Z.log",
+     "created_at": "2026-12-01 09:44:13",
+     "updated_at": "2026-12-01 09:44:15"
+    },
+    {
+     "id": 74,
+     "migration_id": "20261201_peers_to_node_keys",
+     "display_name": "Peers to node keys migration",
+     "status": "SUCCEEDED",
+     "attempts": 1,
+     "started_at": 1796118253548,
+     "completed_at": 1796118253551,
+     "error_message": null,
+     "log_path": "/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/message-sender-upgrade-rlWmVw/beta/logs/app-data-migrations/20261201_peers_to_node_keys-2026-12-01T09-44-13-550Z.log",
+     "created_at": "2026-12-01 09:44:13",
+     "updated_at": "2026-12-01 09:44:13"
+    }
+   ]
+  },
+  "peers": {
+   "topLevelKeys": [
+    "peers"
+   ],
+   "peers": [
+    {
+     "fields": [
+      "addedAt",
+      "address",
+      "name",
+      "nodeId"
+     ],
+     "nodeId": "srv_ekefAxl9mmRFiaHdnIBs52t562C5nOiJ",
+     "name": "alpha",
+     "address": "http://127.0.0.1:56443"
+    }
+   ]
+  },
+  "envKeys": [
+   "APP_ENV",
+   "AUTOBYTEUS_SERVER_HOST"
+  ]
+ }
+}

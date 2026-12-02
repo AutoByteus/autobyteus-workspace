@@ -106,12 +106,17 @@ node autobyteus-server-ts/dist/app.js --data-dir /path/to/data --host 0.0.0.0 --
 ```
 
 Every request to a node needs a credential ([Node Access Model](docs/design/node_access_model.md)). To connect the
-desktop app to a server you started yourself, get a one-time setup code on the server's computer and enter it on the
-desktop's **Nodes** page:
+desktop app to a server you started yourself, get a one-time access code on the server's computer and paste it on the
+desktop under **Manage Nodes → Add node → Access code**:
 
 ```bash
-node autobyteus-server-ts/dist/node-access-cli.js setup-code --data-dir /path/to/data
+node autobyteus-server-ts/dist/node-access-cli.js access-code --data-dir /path/to/data
 ```
+
+The code carries the node's ID and the address the desktop connects to: the node's private-network address when it
+has joined one, else an address it listens on that another computer reaches (its Tailscale address, or its
+local-network address when that network is allowed). A server listening on `127.0.0.1` only has none: pass one with
+`--address <host>:<port>`. The code works once, for 30 minutes.
 
 The node accepts connections from this computer, its Tailscale address and local networks its owner allowed; list
 other networks (a company VPN) in `AUTOBYTEUS_ALLOWED_CLIENT_NETWORKS` (comma-separated CIDR, e.g.
@@ -373,9 +378,8 @@ autobyteus-docker new-container
 
 Repeated `new-container` calls create `autobyteus-server-0`, then `autobyteus-server-1`, then `autobyteus-server-2`, and so on.
 
-Use the printed Backend URL in **Nodes -> Manage Nodes -> Add Remote Node** and
-connect it with the setup code `new-container` printed (`autobyteus-docker
-setup-code` prints another). The node is published on this computer and its
+Paste the access code `new-container` printed in **Manage Nodes → Add node → Access code**
+(`autobyteus-docker access-code` prints another). The node is published on this computer and its
 Tailscale address (`--allow-local-network` for every address); do not expose
 the backend directly to the public internet. Paired phones receive separate
 `mra_...` phone credentials, which do not open owner actions. Current server

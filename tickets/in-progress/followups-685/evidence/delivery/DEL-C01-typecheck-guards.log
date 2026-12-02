@@ -1,0 +1,26 @@
+# DEL-C01: the web typecheck and the three guards on the merged Round C delivery tree (install: `pnpm install --frozen-lockfile --offline`, exit 0)
+
+### web-typecheck: pnpm -C autobyteus-web typecheck
+load at start: 13:36  up 9 days, 23:53, 9 users, load averages: 34.66 39.59 37.17
+waited for the load to fall below 40: 0 s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+
+### guard-web-boundary: pnpm -C autobyteus-web guard:web-boundary
+load at start: 13:37  up 9 days, 23:55, 9 users, load averages: 32.86 38.46 37.04
+waited for the load to fall below 40: 0 s
+[guard:web-boundary] Passed.
+exit 0
+
+### guard-localization: pnpm -C autobyteus-web guard:localization-boundary
+load at start: 13:37  up 9 days, 23:55, 9 users, load averages: 32.86 38.46 37.04
+waited for the load to fall below 40: 0 s
+[guard:localization-boundary] Passed.
+exit 0
+
+### literal-audit: pnpm -C autobyteus-web audit:localization-literals
+load at start: 13:37  up 9 days, 23:55, 9 users, load averages: 32.86 38.46 37.04
+waited for the load to fall below 40: 0 s
+[audit:localization-literals] Passed with zero unresolved findings.
+exit 0

@@ -254,6 +254,7 @@ const baseConfig: NuxtConfig = {
         '../tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts',
         '../tests/integration/novnc-node-desktop-filter-contract.integration.test.ts',
         '../tests/integration/voice-input-extension.integration.test.ts',
+        '../tests/integration/private-network-one-click-pair.integration.test.ts',
         '../tests/integration/server-setting-descriptions-catalog.integration.test.ts',
         // Build outputs inside the package, not app source; they stay after a desktop, mobile or demo build (and the
         // release job reruns the chain), and would otherwise enter the project (allowJs): prepare-server's bundled

@@ -1,0 +1,14 @@
+import { ui } from "./ui.mjs";
+import { pages } from "./cdp.mjs";
+const [port, targetId] = [Number(process.argv[2]), process.argv[3]];
+const list = await pages(port); const p = list.find((x) => x.id === targetId);
+const w = await ui(port, p.url, list.filter((x) => x.url === p.url).findIndex((x) => x.id === targetId));
+const other = await w.js(`[...document.querySelectorAll('[data-testid^="this-node-revoke-"]')].map((e) => e.dataset.testid).find((t) => !t.includes('confirm') && !t.includes('yes'))`);
+await w.click(other);
+await new Promise((r) => setTimeout(r, 600));
+const confirmText = await w.text(other.replace("this-node-revoke-", "this-node-revoke-confirm-"));
+await w.click(other.replace("this-node-revoke-", "this-node-revoke-yes-"));
+await new Promise((r) => setTimeout(r, 3000));
+const left = await w.js(`[...document.querySelectorAll('[data-testid^="this-node-controller-"]')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim())`);
+console.log(JSON.stringify({ confirmText, controllersAfter: left }, null, 1));
+await w.js(`document.querySelector('[data-testid="this-node-controllers"]')?.scrollIntoView({ block: 'center' })`); await w.shot("shots/d1-b-window-after-revoke.png");

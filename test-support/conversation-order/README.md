@@ -1,0 +1,52 @@
+# Conversation order invariant (autobyteus-688 A-1)
+
+Run from the workspace root:
+
+```sh
+pnpm test:conversation-order
+```
+
+One synthetic run history is played through every way a conversation is opened, and every way must show the same rows
+in the same order. Every order bug of this family (628, 681, 688, the sender rows of 585 and 677) was one way of
+opening a conversation fitting partial copies of the history together differently from the others.
+
+## What runs
+
+- **The histories** (`syntheticRunHistory.ts`, invented content only): the run's timeline as its `AgentRun` delivers
+  it, each step at its node time.
+  - **H-long:** 45 ordinary turns, more than three stored windows.
+  - **H-handover:** the founder's shape: a runtime switch (its marker, its hand-over notice as the next input's preface),
+    one turn of eleven `run_bash` journal reads, then later turns that push it out of the stored window.
+  - **H-toolheavy:** one turn of 120 tool calls.
+  - **H-mixed:** a preface notice with its input, a standalone notice, an inter-agent message and a compaction.
+- **The node** is real: the external runtime's memory recorder (`RuntimeMemoryEventAccumulator`,
+  `ExternalRuntimeMemoryWriter`, `RuntimeSwitchRecorder`) writes a temporary memory folder; the stored window
+  (`LocalMemoryRunViewProjectionProvider`), the run's stream sequence and snapshot (`AgentStreamSequence`,
+  `activeRunSnapshot`, `storedRunSnapshot`), the earlier pages, and the Team and Org presentation adapters read it.
+- **The view** is real: the frames are sent as JSON and parsed by the web's own parsers, then applied by the stream
+  handlers, the snapshot application, the member loader and the feed builder (`buildRecentEventMonitorPresentation`,
+  as `AgentConversationFeed` shows it; earlier pages through the browse presentation).
+- **Between them** there is no HTTP and no socket. Two GraphQL layers are restated in the harness because there is no
+  GraphQL server: the page visuals' `__typename` (the union's `resolveType`), and the member projection, which is the
+  provider's projection passed through as the query returns it.
+
+## Entry points
+
+| ID | Way of opening | Path |
+| --- | --- | --- |
+| E1 | Live from the start | a page on the run's own stream from step 0; it reconnects at a runtime switch (a new activation) |
+| E2 | Stopped run, opened or reloaded | `storedRunSnapshot`, then `applyAgentStreamSnapshot`: the reference |
+| E3 | Active run opened at a turn boundary, and mid-turn | the same page, connected at step k |
+| E4 | Team member opened while its Team runs | the Team's frames into the member since step 0; `memberLoader.ensure` at step k with live tool authority |
+| E5 | Org member | E4 through the Org's presentation adapter |
+| E6 | Earlier pages | every page, browsed from the newest back: its newest rows are E2's window, and it holds every input and tool call |
+
+Today's windows are cut differently (the node counts 100 stored events, the view 100 visual rows), so a comparison
+starts at the first row both show, and the only difference allowed is rows missing at the oldest edge.
+
+## Rules
+
+- Synthesized data only; temporary folders are removed after each case.
+- No production hook: every path is driven through code the app runs.
+- Run it under `env -i` with an allowlist: it imports server code.
+- A case that fails for a reason other than the window difference is a product defect: report it with its cause.

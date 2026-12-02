@@ -1,0 +1,12 @@
+# IMP-11 refusal lines of the probe node (excerpt of backend.log)
+# command: node tickets/in-progress/application-configuration-follow-ups/probes/IMP-11-isolated-page-probe.mjs --output-dir=/tmp/imp11
+# commit: cd18cbb897 (code), probe added in the ticket commit
+# environment: Linux aarch64, Node v22.23.5, Chromium /usr/bin/chromium headless, root
+# date: 2026-12-01T20:29:54Z
+
+Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null
+Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/applications/bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246746d70253246696d702d31312d69736f6c617465642d706167652d6d61704d55422532467061636b616765__636f6e66696775726174696f6e2d70726f6265/configuration from 127.0.0.1 origin null
+Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /rest/node-access from 127.0.0.1 origin null
+Node request refused APPLICATION_PAGE_NOT_FOUND /rest/application-pages/other-app/[REDACTED]/backend/graphql from 127.0.0.1
+Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /ws/projects from 127.0.0.1 origin null
+Node request refused REMOTE_ACCESS_ORIGIN_REFUSED /graphql from 127.0.0.1 origin null

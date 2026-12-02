@@ -10,9 +10,8 @@ import { registerUpdateNotificationsWebsocket } from "./update-notifications.js"
 import { registerAgentPackageDefinitionsWebsocket } from "./agent-package-definitions.js";
 import type { AgentPackageDefinitionChangeHub } from "../../agent-package-definitions/changes/agent-package-definition-change-hub.js";
 import { registerAgentWebsocket } from "./agent.js";
-import { registerApplicationBackendNotificationWebsocket } from "./application-backend-notifications.js";
-import { registerApplicationBackendWebsocket } from "./application-backends.js";
-import { registerApplicationAgentCommunicationWebsocket } from "./application-agent-communication.js";
+import { registerApplicationPageWebsocketRoutes } from "./application-pages.js";
+import type { ApplicationPageTokens } from "../../application-platform/page-access/application-page-tokens.js";
 import type { ApplicationPlatformLifecycleReadiness, ApplicationPlatformRealtimeContracts } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 import type { AgentOrgRunService } from "../../agent-org-execution/services/agent-org-run-service.js";
 import { AgentOrgStreamHandler } from "../../services/agent-streaming/agent-org-stream-handler.js";
@@ -41,6 +40,8 @@ export async function registerWebsocketRoutes(
     remoteChannel: RemoteRunChannel;
     /** The agent stream's handler, with the composed command coordinator (autobyteus-500 FU-011). */
     agentStreamHandler: AgentStreamHandler;
+    /** The application page tokens: an application page's WebSockets live under its page path. */
+    pageTokens: ApplicationPageTokens;
   },
 ): Promise<void> {
   await registerFileExplorerWebsocket(app);
@@ -62,16 +63,9 @@ export async function registerWebsocketRoutes(
       { streams: views.streams, rows: views.rows, registrations: views.registrations, readStoredTree: views.readStoredOrgTree }),
     new AgentCollaborationStreamHandler(dependencies.standaloneRoots, views.rows),
   );
-  await registerApplicationBackendNotificationWebsocket(app, {
-    notificationHub: dependencies.application.notifications,
-    lifecycle: dependencies.lifecycleReadiness,
-  });
-  await registerApplicationBackendWebsocket(app, {
-    gateway: dependencies.application.backend,
-    lifecycle: dependencies.lifecycleReadiness,
-  });
-  await registerApplicationAgentCommunicationWebsocket(app, {
-    agentCommunicationService: dependencies.application.agentCommunication,
+  await registerApplicationPageWebsocketRoutes(app, {
+    pageTokens: dependencies.pageTokens,
+    application: dependencies.application,
     lifecycle: dependencies.lifecycleReadiness,
   });
 }

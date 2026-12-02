@@ -75,7 +75,6 @@ export class ApplicationBundleService {
   private withAssetPaths(bundle: ApplicationBundle): ApplicationBundle {
     return {
       ...bundle,
-      entryHtmlAssetPath: this.assetPath(bundle.id, bundle.entryHtmlRelativePath),
       iconAssetPath: bundle.iconRelativePath ? this.assetPath(bundle.id, bundle.iconRelativePath) : null,
     };
   }

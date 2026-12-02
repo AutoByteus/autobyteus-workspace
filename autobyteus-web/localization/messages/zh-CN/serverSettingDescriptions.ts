@@ -11,7 +11,6 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE": "可选：压缩预算使用的有效上下文上限覆盖值，以 token 计",
   "settings.server.description.AUTOBYTEUS_COMPACTION_DEBUG_LOGS": "启用详细的压缩与 token 预算诊断日志",
   "settings.server.description.ENABLE_APPLICATIONS": "控制此节点运行时是否提供“应用”模块。",
-  "settings.server.description.ENABLE_REMOTE_COLLABORATION": "控制此节点是否与已注册的对等节点协作（仅限受信任的私有网络）。默认关闭。",
   "settings.server.description.ENABLE_UPDATE_CHECKS": "控制此节点是否在后台检查其导入的 GitHub 智能体包和技能源（在桌面应用自身的节点上，还包括其智能体运行时）的更新，并应用自动更新。默认开启。",
   "settings.server.description.UPDATE_CHECK_INTERVAL_AGENT_PACKAGES_MINUTES": "此节点检查智能体包更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",
   "settings.server.description.UPDATE_CHECK_INTERVAL_SKILL_SOURCES_MINUTES": "此节点检查技能源更新的频率，以分钟计（15 到 1440）。在“服务器设置 → 基本 → 更新检查”中设置。",
@@ -40,6 +39,9 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES": "在被中继的节点上：使用中继节点登录令牌运行的运行时（claude_agent_sdk、grok_build）。重启后生效。",
   "settings.server.description.AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS": "在中继节点上：为 true 时，被中继的调用使用此节点的登录令牌（Claude、Grok）而不是 API 密钥。默认关闭。",
   "settings.server.description.AUTOBYTEUS_SANDBOX_IMAGE": "沙箱启动所用的服务器镜像；默认：此节点自身的版本（autobyteus/autobyteus-server:<version>）。",
+  // autobyteus-661：Manage Nodes → 此节点的两个可见性开关（措辞同 nodes.privateNetwork.findable.label、nodes.localNetwork.label）。
+  "settings.server.description.PRIVATE_NETWORK_VISIBLE": "在我的私有网络中可见：私有网络中的其他 AutoByteus 节点可以看到此节点的名称并请求配对。默认关闭。",
+  "settings.server.description.LOCAL_NETWORK_VISIBLE": "在我的局域网中可见：此节点在其局域网中公布自己的名称和地址。需要允许局域网连接。默认关闭。",
 } satisfies TranslationCatalog;
 
 export default serverSettingDescriptionMessages;

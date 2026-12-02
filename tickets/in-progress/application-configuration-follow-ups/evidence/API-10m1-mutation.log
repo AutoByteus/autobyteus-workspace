@@ -1,0 +1,60 @@
+# negative control m1 of API-10: the built dist was mutated, the suite run, then dist restored verbatim (diff -q against the backup)
+# M1: dist/api/security/application-page-origin.js line 21 replaced by "return true;" (Origin null admitted on every route)
+# commit: 578523e59c + the new test file; Linux aarch64, Node v22.23.5, root, clean env (env -i); 2026-12-01T22:52:10Z; case API-10m
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/application-configuration-follow-ups/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+ ❯ tests/e2e/applications/application-page-isolation.e2e.test.ts (8 tests | 2 failed) 13573ms
+     × API-10a gives Studio the page descriptor, serves the page and its icon under the sandbox policy wherever the URL is opened, and refuses the descriptor to Origin null 21ms
+     ✓ API-10b admits Origin null on the page's own routes: preflight with a grant, backend query, and the notifications, backend-route and agent-communication WebSockets (AC-002 node side)  3145ms
+     × API-10c refuses Origin null with the owner credential on /graphql, Studio REST, an owner action, Studio WebSockets and the old unscoped application routes, and no handler runs (AC-001, QR-001) 8ms
+     ✓ API-10d refuses another application's page path, a guessed token and another application's token with 404 and runs no handler; the credential is checked first (AC-003, AC-004) 220ms
+     ✓ API-10e removed the old routes and the old GraphQL field (clean cut) 8ms
+     ✓ API-10f keeps every page token out of the server output, and refusal lines name the page path with the token redacted (NA-8) 1ms
+     ✓ API-10g rotates the tokens on a node restart (the old one gives 404, the descriptor gives a working new one) and keeps the page working on re-entry (AC-007)  4686ms
+     ✓ API-10h makes the descriptor 404 and the page routes refuse once the application's package is removed, and the other application keeps working (AC-007) 170ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/e2e/applications/application-page-isolation.e2e.test.ts > application page isolation through the built Studio server > API-10a gives Studio the page descriptor, serves the page and its icon under the sandbox policy wherever the URL is opened, and refuses the descriptor to Origin null
+AssertionError: expected { status: 200, code: undefined } to deeply equal { status: 403, …(1) }
+- Expected
++ Received
+  {
+-   "code": "REMOTE_ACCESS_ORIGIN_REFUSED",
+-   "status": 403,
++   "code": undefined,
++   "status": 200,
+  }
+ ❯ tests/e2e/applications/application-page-isolation.e2e.test.ts:262:65
+    260|     // Studio's descriptor route is Studio's, not the page's
+    261|     const refused = await studio.asNullOrigin(`/rest/applications/${en…
+    262|     expect({ status: refused.status, code: refused.body.code }).toEqua…
+       |                                                                 ^
+    263|     receipt["API-10a"] = { pagePathShape: redactTokens(page.pagePath),…
+    264|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  tests/e2e/applications/application-page-isolation.e2e.test.ts > application page isolation through the built Studio server > API-10c refuses Origin null with the owner credential on /graphql, Studio REST, an owner action, Studio WebSockets and the old unscoped application routes, and no handler runs (AC-001, QR-001)
+AssertionError: graphql: expected { status: 200, code: undefined } to deeply equal { status: 403, …(1) }
+- Expected
++ Received
+  {
+-   "code": "REMOTE_ACCESS_ORIGIN_REFUSED",
+-   "status": 403,
++   "code": undefined,
++   "status": 200,
+  }
+ ❯ tests/e2e/applications/application-page-isolation.e2e.test.ts:313:78
+    311|     for (const call of calls) {
+    312|       const answer = await studio.asNullOrigin(call.route, { method: c…
+    313|       expect({ status: answer.status, code: answer.body?.code }, call.…
+       |                                                                              ^
+    314|       expect(answer.headers["access-control-allow-origin"], call.label…
+    315|       outcomes[call.label] = answer.status;
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 6 passed (8)
+   Start at  22:51:26
+   Duration  14.43s (transform 119ms, setup 105ms, import 87ms, tests 13.57s, environment 0ms)

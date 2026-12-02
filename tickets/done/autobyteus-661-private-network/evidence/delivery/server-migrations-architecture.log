@@ -1,0 +1,12 @@
+ [32m✓[39m tests/unit/app-data-migrations/app-data-migration-summary-formatter.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m95 passed[39m[22m[90m (95)[39m
+[2m      Tests [22m [1m[32m771 passed[39m[22m[90m (771)[39m
+[2m   Start at [22m 21:31:59
+[2m   Duration [22m 108.43s[2m (transform 7.61s, setup 2.44s, import 28.85s, tests 67.39s, environment 5ms)[22m
+
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

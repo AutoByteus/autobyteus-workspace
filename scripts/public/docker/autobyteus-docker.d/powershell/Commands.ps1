@@ -102,19 +102,50 @@ function Stop-Nodes([string]$FilterName, [bool]$StopAll) {
   if (-not $any) { Fail-Launcher 'No matching managed Docker node was found.' }
 }
 
-# The node's local control socket answers "setup-code" with a fresh one-time code (node access model NA-5). The
-# client runs inside the container (docker exec); the code is printed here only, never written to a file or a log.
-$Script:SetupCodeSocket = '/home/autobyteus/data/node-access/local-control.sock'
+# The node's local control socket answers "access-code" with the parts of a fresh access code (node access model
+# NA-5, autobyteus-661): the node's ID, its own private-network address when it has one, and a one-time setup code. The
+# client runs inside the container (docker exec) and builds the code (`abps_` + base64url JSON, pairing-contract section 6)
+# with the node's own address, else the address the launcher published it on (its second argument). It prints
+# "<code> <expiresAt> <address>"; the code is printed here only, never written to a file or a log. A node older than
+# access codes answers UNKNOWN_REQUEST: exit 3, and the launcher asks to update it instead of waiting.
+$Script:AccessCodeSocket = '/home/autobyteus/data/node-access/local-control.sock'
 # Single quotes only: Windows PowerShell drops double quotes inside native command arguments.
-$Script:SetupCodeClientJs = 'const s=require(''net'').createConnection(process.argv[1],()=>s.write(''setup-code\n''));s.setTimeout(5000,()=>{console.error(''the node did not answer within 5 seconds'');process.exit(1)});let d='''';s.setEncoding(''utf8'');s.on(''data'',(c)=>{d+=c});s.on(''end'',()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode){console.error(r.error||''no setup code'');process.exit(1)}console.log(r.setupCode+'' ''+r.expiresAt)});s.on(''error'',(e)=>{console.error(e.message);process.exit(1)})'
-$Script:SetupCodeWaitSeconds = 90
+$Script:AccessCodeClientJs = 'const s=require(''net'').createConnection(process.argv[1],()=>s.write(''access-code\n''));s.setTimeout(5000,()=>{console.error(''the node did not answer within 5 seconds'');process.exit(1)});let d='''';s.setEncoding(''utf8'');s.on(''data'',(c)=>{d+=c});s.on(''end'',()=>{let r={};try{r=JSON.parse(d)}catch{}if(r.error===''UNKNOWN_REQUEST''){console.error(''the node does not know access codes'');process.exit(3)}if(!r.setupCode||!r.nodeId){console.error(r.error||''no access code'');process.exit(1)}const a=String(r.address||process.argv[2]).replace(/^https?:\/\//,'''').replace(/\/+$/,'''');console.log(''abps_''+Buffer.from(JSON.stringify({nodeId:r.nodeId,address:a,setupCode:r.setupCode,expiresAt:r.expiresAt})).toString(''base64url'')+'' ''+r.expiresAt+'' ''+a)});s.on(''error'',(e)=>{console.error(e.message);process.exit(1)})'
+$Script:AccessCodeWaitSeconds = 90
+
+# This computer's local-network IPv4 address (the one its default route leaves from), when it can tell; $null otherwise.
+function Get-HostLocalNetworkAddress {
+  try {
+    if (Get-Command Get-NetIPConfiguration -ErrorAction SilentlyContinue) {
+      $config = Get-NetIPConfiguration -ErrorAction Stop | Where-Object { $_.IPv4DefaultGateway } | Select-Object -First 1
+      $address = if ($config) { [string](@($config.IPv4Address)[0].IPAddress) } else { '' }
+    } elseif (Get-Command ip -ErrorAction SilentlyContinue) {
+      $route = [string](@(& ip -4 route get 1.1.1.1 2>$null)[0])
+      $address = if ($route -match ' src (\d+\.\d+\.\d+\.\d+)') { $Matches[1] } else { '' }
+    } else { $address = '' }
+  } catch { $address = '' }
+  if ($address -match '^\d+\.\d+\.\d+\.\d+$') { return $address }
+  $null
+}
+
+# Where another computer reaches the node through the port the launcher published (Get-PublishAddresses): this
+# computer's Tailscale address (published with or without --allow-local-network); else, with --allow-local-network, its
+# local-network address; else 127.0.0.1, this computer only.
+function Get-AccessCodePublishedAddress($State) {
+  $address = Get-HostTailscaleAddress
+  if (-not $address -and [bool]$State.allowLocalNetwork) { $address = Get-HostLocalNetworkAddress }
+  if (-not $address) { $address = '127.0.0.1' }
+  $port = if ($State -and $State.backendPort) { $State.backendPort } else { 8000 }
+  "${address}:$port"
+}
 
 # One attempt is bound by the client's own 5 s socket timeout; the wait itself is bound by wall-clock time, not
 # attempt count (one attempt in progress may finish past the deadline). A waiting message prints as soon as the
 # first attempt fails, then at least every 10 s with the elapsed time; nothing prints when the first attempt answers.
-function Show-SetupCodeOfRunningNode([string]$NodeName) {
+function Show-AccessCodeOfRunningNode([string]$NodeName) {
   $state = Read-NodeState $NodeName
   $container = if ($state -and $state.containerName) { $state.containerName } else { $NodeName }
+  $published = Get-AccessCodePublishedAddress $state
   $stopwatch = [Diagnostics.Stopwatch]::StartNew()
   $lastMessageAt = -1
   while ($true) {
@@ -126,44 +157,52 @@ function Show-SetupCodeOfRunningNode([string]$NodeName) {
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-      $answer = & docker exec $container node -e $Script:SetupCodeClientJs $Script:SetupCodeSocket 2>&1
+      $answer = & docker exec $container node -e $Script:AccessCodeClientJs $Script:AccessCodeSocket $published 2>&1
     } finally {
       $ErrorActionPreference = $previousErrorActionPreference
     }
     $line = ([string](@($answer)[0])).Trim()
     if ($LASTEXITCODE -eq 0 -and $line) {
-      $parts = $line.Split(' ', 2)
+      $parts = $line.Split(' ', 3)
       $expiresAt = if ($parts.Count -gt 1) { $parts[1] } else { '' }
+      $address = if ($parts.Count -gt 2) { $parts[2] } else { $published }
       Write-Host ''
-      Write-Host "Setup code for ${NodeName}: $($parts[0])"
-      Write-Host "Valid once, until $expiresAt. In the AutoByteus desktop app, open Nodes, and enter it at $NodeName (http://localhost:$($state.backendPort))."
+      Write-Host 'Paste this access code in Manage Nodes > Add node > Access code:'
+      Write-Host "Access code for ${NodeName}: $($parts[0])"
+      Write-Host "Valid once, until $expiresAt. It connects to $address."
+      if ($address.StartsWith('127.0.0.1:')) {
+        Write-Host 'Only AutoByteus on this computer can use it: the node is published on this computer only. For another computer, run Tailscale here, or create the node with --allow-local-network.'
+      }
       return
+    }
+    if ($LASTEXITCODE -eq 3) {
+      Fail-Launcher "$NodeName runs a server older than access codes: update it (autobyteus-docker update --name $NodeName), then try again."
     }
     $elapsed = [int]$stopwatch.Elapsed.TotalSeconds
     if ($lastMessageAt -eq -1) {
-      Write-LauncherInfo "Waiting for $NodeName to start (up to $Script:SetupCodeWaitSeconds seconds)..."
+      Write-LauncherInfo "Waiting for $NodeName to start (up to $Script:AccessCodeWaitSeconds seconds)..."
       $lastMessageAt = $elapsed
     } elseif (($elapsed - $lastMessageAt) -ge 10) {
       Write-LauncherInfo "Still waiting for $NodeName to start ($elapsed s)..."
       $lastMessageAt = $elapsed
     }
-    if ($stopwatch.Elapsed.TotalSeconds -ge $Script:SetupCodeWaitSeconds) {
-      Fail-Launcher "$NodeName did not answer with a setup code within $Script:SetupCodeWaitSeconds seconds (last attempt: $line). Check: autobyteus-docker logs --name $NodeName"
+    if ($stopwatch.Elapsed.TotalSeconds -ge $Script:AccessCodeWaitSeconds) {
+      Fail-Launcher "$NodeName did not answer with an access code within $Script:AccessCodeWaitSeconds seconds (last attempt: $line). Check: autobyteus-docker logs --name $NodeName"
     }
     Start-Sleep -Seconds 1
   }
 }
 
-# setup-code: applies the current launcher configuration first (a node created by an older launcher is recreated
+# access-code: applies the current launcher configuration first (a node created by an older launcher is recreated
 # once with its named volumes and port, design M-8a), then asks the running node for a code. Start-Node's own
-# progress (image check/pull, recreate/start) goes to host output here, and its URL block is skipped (the setup
-# code message below already names the node's backend URL); setup-code's own output holds only the code.
-function Show-SetupCode([string]$NodeName) {
+# progress (image check/pull, recreate/start) goes to host output here, and its URL block is skipped (the access
+# code message below already names the node's address); access-code's own output holds only the code.
+function Show-AccessCode([string]$NodeName) {
   $state = Read-NodeState $NodeName
   if (-not $state) { Fail-Launcher "No launcher state found for $NodeName. Run new-container first." }
   $imageRef = if ($state.imageRef) { $state.imageRef } else { Get-ImageRef $Script:DefaultImage $Script:DefaultTag }
   Start-Node $NodeName $imageRef ($NodeName -eq $Script:DefaultNodeName) -NoUrls
-  Show-SetupCodeOfRunningNode $NodeName
+  Show-AccessCodeOfRunningNode $NodeName
 }
 
 function Show-Logs([string]$NodeName, [string[]]$ExtraArgs) {
@@ -203,13 +242,14 @@ function Invoke-AutoByteusDocker {
       '--allow-local-network' { $allowLocalNetwork = $true }
       { $_ -in @('-h', '--help') } { Show-AutoByteusDockerHelp; return }
       default {
-        if (-not $nameArg -and $cmd -in @('urls', 'ports', 'status', 'ps', 'stop', 'logs', 'setup-code')) { $nameArg = $CommandArgs[$i] }
+        if (-not $nameArg -and $cmd -in @('urls', 'ports', 'status', 'ps', 'stop', 'logs', 'access-code')) { $nameArg = $CommandArgs[$i] }
         else { $extra += $CommandArgs[$i] }
       }
     }
   }
 
-  if ($cmd -notin @('new-container', 'upgrade', 'destroy', 'reset', 'workspace', 'storage', 'urls', 'ports', 'status', 'ps', 'stop', 'logs', 'update', 'setup-code')) {
+  if ($cmd -eq 'setup-code') { Fail-Launcher 'setup-code is now access-code: autobyteus-docker access-code --name <node>' }
+  if ($cmd -notin @('new-container', 'upgrade', 'destroy', 'reset', 'workspace', 'storage', 'urls', 'ports', 'status', 'ps', 'stop', 'logs', 'update', 'access-code')) {
     Show-AutoByteusDockerHelp
     exit 1
   }
@@ -284,10 +324,10 @@ function Invoke-AutoByteusDocker {
       Update-Nodes $nodeName $stopAll $version
     }
     'logs' { Show-Logs $nodeName $extra }
-    'setup-code' {
-      if ($extra.Count -gt 0) { Fail-Launcher "Unknown setup-code option(s): $($extra -join ' ')" }
-      if ($stopAll) { Fail-Launcher 'setup-code is for one node; use --name <node>.' }
-      Show-SetupCode $nodeName
+    'access-code' {
+      if ($extra.Count -gt 0) { Fail-Launcher "Unknown access-code option(s): $($extra -join ' ')" }
+      if ($stopAll) { Fail-Launcher 'access-code is for one node; use --name <node>.' }
+      Show-AccessCode $nodeName
     }
     default { Show-AutoByteusDockerHelp; exit 1 }
   }

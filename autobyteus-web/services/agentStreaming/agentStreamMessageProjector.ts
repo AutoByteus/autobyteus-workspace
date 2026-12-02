@@ -2,6 +2,7 @@ import { handleAgentInputState } from './handlers/agentInputStateHandler';
 import { refreshConversationUpdatedAt } from '~/utils/conversation/conversationRowTimes';
 import type { AgentContext } from '~/types/agent/AgentContext';
 import type { ServerMessage } from './protocol';
+import type { AgentInputStateDto } from '@autobyteus/agent-presentation-contracts';
 import type { AgentTeamAddress } from '~/types/agent/AgentTeamAddress';
 import {
   handleSegmentStart,
@@ -61,12 +62,17 @@ export type AgentStreamProjectionTarget =
 const conversationResult = (
   changed: boolean,
   eventMonitor: RecentEventMonitorEffect,
+  occurredAt: string | null,
 ): AgentStreamMutationEffects => changed
   ? {
-      ...conversationMutationEffects(eventMonitor === 'NONE' ? 'PRESENTATION' : eventMonitor),
+      ...conversationMutationEffects(eventMonitor === 'NONE' ? 'PRESENTATION' : eventMonitor, occurredAt),
       eventMonitor,
     }
   : NO_AGENT_STREAM_MUTATION;
+
+/** The newest admission time among an input state's entries: the node's time of the input it shows (DEC-005). */
+const newestAcceptedAt = (state: AgentInputStateDto): string | null => state.entries.reduce<string | null>(
+  (newest, entry) => newest === null || Date.parse(entry.accepted_at) > Date.parse(newest) ? entry.accepted_at : newest, null);
 
 const dispatchToHandler = (
   message: ServerMessage,
@@ -79,18 +85,18 @@ const dispatchToHandler = (
         : NO_AGENT_STREAM_MUTATION;
     case 'SEGMENT_START': {
       const effect = handleSegmentStart(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
     }
     case 'SEGMENT_CONTENT': {
       const effect = handleSegmentContent(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
     }
     case 'SEGMENT_END': {
       const effect = handleSegmentEnd(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, null);
     }
     case 'MEMBER_INPUT_MESSAGE':
-      return conversationResult(handleMemberInputMessage(message.payload, context), 'STRUCTURAL');
+      return conversationResult(handleMemberInputMessage(message.payload, context), 'STRUCTURAL', message.payload.received_at);
     case 'TOOL_APPROVAL_REQUESTED':
     case 'TOOL_APPROVED':
     case 'TOOL_DENIED':
@@ -117,13 +123,13 @@ const dispatchToHandler = (
       if (message.type === 'TOOL_EXECUTION_SUCCEEDED') {
         void handleBrowserToolExecutionSucceeded(message.payload);
       }
-      return conversationResult(result.conversationChanged, result.eventMonitor);
+      return conversationResult(result.conversationChanged, result.eventMonitor, message.payload.occurred_at);
     }
     case 'AGENT_STATUS': {
       const result = handleAgentStatus(message.payload, context);
       return mergeAgentStreamMutationEffects(
         result.statusChanged ? presentationMutationEffects() : NO_AGENT_STREAM_MUTATION,
-        conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect),
+        conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect, null),
       );
     }
     case 'AGENT_COMMAND_ACK': {
@@ -138,7 +144,7 @@ const dispatchToHandler = (
         );
         effects = mergeAgentStreamMutationEffects(
           effects,
-          conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect),
+          conversationResult(result.conversationEffect !== 'NONE', result.conversationEffect, message.payload.occurred_at),
         );
       }
       // A rejected add posted nothing: the notice above the composer reports it, not the conversation.
@@ -153,13 +159,13 @@ const dispatchToHandler = (
         }, context);
         effects = mergeAgentStreamMutationEffects(
           effects,
-          conversationResult(eventMonitor !== 'NONE', eventMonitor),
+          conversationResult(eventMonitor !== 'NONE', eventMonitor, message.payload.occurred_at),
         );
       }
       return effects;
     }
     case 'AGENT_INPUT_STATE':
-      return conversationResult(handleAgentInputState(message.payload, context), 'STRUCTURAL');
+      return conversationResult(handleAgentInputState(message.payload, context), 'STRUCTURAL', newestAcceptedAt(message.payload));
     case 'COMPACTION_BLOCKED':
     case 'COMPACTION_RESUMED':
       // The revisioned input state reconciles recovery; diagnostic facts cannot clear a newer epoch.
@@ -168,7 +174,7 @@ const dispatchToHandler = (
       const result = handleCompactionStatus(message.payload, context);
       return {
         ...(result.conversationChanged
-          ? conversationMutationEffects('STRUCTURAL')
+          ? conversationMutationEffects('STRUCTURAL', message.payload.occurred_at)
           : NO_AGENT_STREAM_MUTATION),
         eventMonitor: result.eventMonitor,
       };
@@ -179,24 +185,24 @@ const dispatchToHandler = (
         : NO_AGENT_STREAM_MUTATION;
     case 'TURN_COMPLETED': {
       const effect = handleTurnCompleted(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, null);
     }
     case 'TURN_INTERRUPTED': {
       const effect = handleTurnInterrupted(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, null);
     }
     case 'ASSISTANT_COMPLETE': {
       const effect = handleAssistantComplete(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, null);
     }
     case 'ERROR': {
       const effect = handleError(message.payload, context);
-      return conversationResult(effect !== 'NONE', effect);
+      return conversationResult(effect !== 'NONE', effect, message.payload.occurred_at);
     }
     case 'INTER_AGENT_MESSAGE':
-      return conversationResult(handleInterAgentMessage(message.payload, context), 'STRUCTURAL');
+      return conversationResult(handleInterAgentMessage(message.payload, context), 'STRUCTURAL', message.payload.occurred_at);
     case 'SYSTEM_TASK_NOTIFICATION':
-      return conversationResult(handleSystemTaskNotification(message.payload, context), 'STRUCTURAL');
+      return conversationResult(handleSystemTaskNotification(message.payload, context), 'STRUCTURAL', message.payload.occurred_at);
     case 'BACKGROUND_TASK_UPDATED':
       handleBackgroundTaskUpdated(message.payload, context);
       return NO_AGENT_STREAM_MUTATION;

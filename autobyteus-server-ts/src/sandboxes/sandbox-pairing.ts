@@ -1,8 +1,7 @@
 import path from "node:path";
 import type { AvailableCollaboratorEntry } from "../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type { PeerNodeDiscovery } from "../remote-collaboration/discovery/peer-node-discovery.js";
-import type { PeerDirectory } from "../remote-collaboration/settings/peer-directory.js";
-import type { PeerPairingService } from "../remote-collaboration/settings/peer-pairing-service.js";
+import type { PeerPairing } from "../remote-collaboration/pairing/peer-pairing.js";
 import type { SandboxDocker } from "./sandbox-docker.js";
 import { DATA_IN_SANDBOX } from "./sandbox-folders.js";
 
@@ -11,8 +10,8 @@ const LOCAL_CONTROL_SOCKET = `${DATA_IN_SANDBOX}/node-access/local-control.sock`
 /** How long one health request may wait for an answer, and the pause between requests. */
 const HEALTH_REQUEST_TIMEOUT_MS = 5_000;
 const HEALTH_RETRY_PAUSE_MS = 250;
-/** Asks the socket for a setup code and prints only the code (run with `node -e` inside the sandbox). */
-const SETUP_CODE_SCRIPT = 'const s=require("net").createConnection(process.argv[1],()=>s.write("setup-code\\n"));'
+/** Asks the socket for an access code's parts and prints only its setup code (run with `node -e` inside the sandbox). */
+const SETUP_CODE_SCRIPT = 'const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\\n"));'
   + 's.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});'
   + 's.on("end",()=>{let r={};try{r=JSON.parse(d)}catch{}if(!r.setupCode)process.exit(1);process.stdout.write(r.setupCode)});'
   + 's.on("error",()=>process.exit(1))';
@@ -35,17 +34,18 @@ export class SandboxPairingError extends Error {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * A new sandbox node's setup as its host performs it (DS-003): its owner credential from a setup code read over
- * `docker exec` (kept in memory for the creation only, never stored, V-4), pairing with this host from an invite
- * marked `sandbox` (C11: the host's exchange saves the peer with the mark), and the requested agent packages copied in
- * and imported. Never puts a credential, key or peer secret into the sandbox.
+ * A new sandbox node's setup as its host performs it (DS-003; autobyteus-661 AR-001): its owner credential from a
+ * setup code read over `docker exec` (kept in memory for the creation only, never stored, V-4), pairing with this host
+ * (the host has the sandbox make a grant, then pairs with it under node keys, saving it marked `sandbox`), and the
+ * requested agent packages copied in and imported. Never puts a credential or key into the sandbox.
  */
 export class SandboxPairing {
   constructor(private readonly deps: Readonly<{
     docker: Pick<SandboxDocker, "exec" | "copyInto" | "makeDirectory">;
-    pairing: Pick<PeerPairingService, "createInvite">;
-    peers: Pick<PeerDirectory, "findByName">;
+    pairing: Pick<PeerPairing, "pair">;
     discovery: Pick<PeerNodeDiscovery, "listAvailableAgents">;
+    /** This host's node ID: the grant the sandbox makes is for this node only (CR-001). */
+    hostNodeId(): Promise<string>;
     fetch?: typeof fetch;
   }>) {}
 
@@ -105,24 +105,30 @@ export class SandboxPairing {
   }
 
   /**
-   * Pairs the sandbox with this host: an invite marked `sandbox` here, accepted on the sandbox (its name for this host
-   * is `host`; this host's name for it is `sandboxId`). Returns the sandbox's node ID as this host saved it.
+   * Pairs the sandbox with this host (AR-001 steps 2–5): the sandbox makes a grant for an `own` node it names `host`;
+   * this host pairs with the sandbox at once with the grant (the sandbox keeps the first of this host's addresses that
+   * answers as this host from inside its container, `host.docker.internal` for a host on loopback) and saves it as `sandboxId`,
+   * marked `sandbox`. Returns the sandbox's node ID.
    */
   async pair(session: SandboxNodeSession, sandboxId: string): Promise<string> {
-    const invite = await this.deps.pairing.createInvite({ role: "sandbox" });
+    const failed = (error: unknown) => new SandboxPairingError("SANDBOX_START_FAILED",
+      `The sandbox could not pair with this node: ${error instanceof Error ? error.message : String(error)}`);
+    let grant: string;
     try {
-      await session.graphql(
-        "mutation($inviteText: String!, $name: String!, $nameOnInviter: String) { acceptPeerInvite(inviteText: $inviteText, name: $name, nameOnInviter: $nameOnInviter) { nodeId } }",
-        { inviteText: invite.inviteText, name: "host", nameOnInviter: sandboxId },
-      );
+      grant = (await session.graphql<{ createPairingGrant: { grant: string } }>(
+        'mutation($host: String!) { createPairingGrant(relation: "own", forNodeId: $host, nameForAsker: "host") { grant } }',
+        { host: await this.deps.hostNodeId() },
+      )).createPairingGrant.grant;
     } catch (error) {
-      throw new SandboxPairingError("SANDBOX_START_FAILED", `The sandbox could not pair with this node: ${error instanceof Error ? error.message : String(error)}`);
+      throw failed(error);
     }
-    const peer = await this.deps.peers.findByName(sandboxId);
-    if (!peer?.paired || peer.role !== "sandbox") {
-      throw new SandboxPairingError("SANDBOX_START_FAILED", "The sandbox paired, but this node did not save it as its sandbox peer.");
+    try {
+      const outcome = await this.deps.pairing.pair({ address: session.baseUrl, grant, name: sandboxId, sandbox: true });
+      if (outcome.state !== "paired" || !outcome.peer.sandbox) throw new Error("this node did not save it as its sandbox peer");
+      return outcome.peer.nodeId;
+    } catch (error) {
+      throw failed(error);
     }
-    return peer.nodeId;
   }
 
   /**

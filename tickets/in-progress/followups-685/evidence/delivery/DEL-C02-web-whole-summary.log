@@ -1,0 +1,16 @@
+# DEL-C02: the whole web suite on the merged Round C delivery tree, --maxWorkers=2 (the full log is not kept)
+### web-whole: pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+load at start: 13:37  up 9 days, 23:55, 9 users, load averages: 32.86 38.46 37.04
+waited for the load to fall below 40: 0 s
+ ✓ stores/__tests__/runHistoryStore.spec.ts (64 tests) 397ms
+ ✓ services/runOpen/__tests__/teamRunOpenCoordinator.spec.ts (23 tests) 15ms
+ ✓ stores/__tests__/projectTaskStore.spec.ts (20 tests) 338ms
+ ✓ stores/__tests__/runHistorySelectionActions.spec.ts (19 tests) 14ms
+ ✓ stores/__tests__/delegatedRunsStore.spec.ts (10 tests) 14ms
+ ✓ services/workspace/__tests__/workspaceNavigationService.spec.ts (10 tests) 6ms
+ ✓ components/settings/nodes/__tests__/AddNodePanel.spec.ts (3 tests) 28ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts (2 tests) 4ms
+ Test Files  836 passed (836)
+      Tests  6515 passed | 2 skipped (6517)
+   Duration  813.21s (transform 21.95s, setup 1158.62s, collect 88.70s, tests 84.25s, environment 115.46s, prepare 70.92s)
+exit 0

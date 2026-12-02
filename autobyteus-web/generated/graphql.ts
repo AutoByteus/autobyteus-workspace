@@ -728,7 +728,6 @@ export type Application = {
   __typename?: 'Application';
   bundleResources: Array<ApplicationExecutionResource>;
   description?: Maybe<Scalars['String']['output']>;
-  entryHtmlAssetPath: Scalars['String']['output'];
   executionResourceSlots: Array<ApplicationExecutionResourceSlotSummary>;
   iconAssetPath?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
@@ -1386,6 +1385,43 @@ export type ExtensionProgressGql = {
   percent?: Maybe<Scalars['Float']['output']>;
 };
 
+export type FoundMachineGql = {
+  __typename?: 'FoundMachineGql';
+  account?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  sharedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type FoundNodesGql = {
+  __typename?: 'FoundNodesGql';
+  localNetwork: Array<FoundOnLocalNetworkGql>;
+  privateNetwork: FoundOnPrivateNetworkListGql;
+};
+
+export type FoundOnLocalNetworkGql = {
+  __typename?: 'FoundOnLocalNetworkGql';
+  address: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  nodeId: Scalars['String']['output'];
+};
+
+export type FoundOnPrivateNetworkGql = {
+  __typename?: 'FoundOnPrivateNetworkGql';
+  address: Scalars['String']['output'];
+  machine: FoundMachineGql;
+  mine: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  nodeId: Scalars['String']['output'];
+};
+
+export type FoundOnPrivateNetworkListGql = {
+  __typename?: 'FoundOnPrivateNetworkListGql';
+  message: Scalars['String']['output'];
+  nodes: Array<FoundOnPrivateNetworkGql>;
+  state: Scalars['String']['output'];
+};
+
 export type GeminiConfigurationCommandResult = {
   __typename?: 'GeminiConfigurationCommandResult';
   credentialSetting: ProviderCredentialSettingObject;
@@ -1942,7 +1978,7 @@ export type MoveMcpSecretsToVaultResult = {
 
 export type Mutation = {
   __typename?: 'Mutation';
-  acceptPeerInvite: PeerNodeGql;
+  acceptPairRequest: PeerNodeGql;
   addProjectTaskComment: ProjectTask;
   addProjectWorkspace: Project;
   addSkillSource: Array<SkillSource>;
@@ -1952,6 +1988,7 @@ export type Mutation = {
   archiveStoredTeamRun: ArchiveStoredTeamRunMutationResult;
   cancelAgentRuntimeSignIn: Scalars['Boolean']['output'];
   cancelEmbeddingModelDownload: Scalars['Boolean']['output'];
+  cancelPairRequest: Scalars['Boolean']['output'];
   cancelPreparedAgentRun: CancelPreparedAgentRunResult;
   changePeerAddress: PeerNodeGql;
   checkAgentPackageUpdates: Array<AgentPackage>;
@@ -1970,7 +2007,7 @@ export type Mutation = {
   createCustomProvider: ProviderCredentialSettingObject;
   createFileOrFolder: Scalars['String']['output'];
   createMemoryHubSourceCredential: MemoryHubCredentialMutationResultGql;
-  createPeerInvite: PeerInviteGql;
+  createPairingGrant: PairingGrantGql;
   createProject: Project;
   createProjectTask: ProjectTask;
   createSkill: Skill;
@@ -2008,11 +2045,13 @@ export type Mutation = {
   moveFileOrFolder: Scalars['String']['output'];
   moveMcpSecretsToVault: MoveMcpSecretsToVaultResult;
   openModelRouterAgent: Scalars['String']['output'];
+  pairWithNode: PairOutcomeGql;
   prepareAgentRun: PrepareAgentRunResult;
   probeCustomProvider: CustomProviderProbeResultObject;
   rebuildMemoryIndex: Scalars['Boolean']['output'];
   rebuildProjectTaskIndex: Scalars['Boolean']['output'];
   regenerateMemoryHubSourceCredential: MemoryHubCredentialMutationResultGql;
+  rejectPairRequest: Scalars['Boolean']['output'];
   reloadAgentPackage: Array<AgentPackage>;
   reloadAgentPackageDefinitions: Scalars['Boolean']['output'];
   reloadApplicationPackage: Array<ApplicationPackage>;
@@ -2025,7 +2064,6 @@ export type Mutation = {
   removeExtension?: Maybe<ExtensionItemGql>;
   removeGitHubSkillSource: SkillSourceOperationResult;
   removeIntegrationSource: IntegrationSourceRemoval;
-  removePeerNode: Scalars['Boolean']['output'];
   removeProjectWorkspace: Project;
   removeSkillSource: Array<SkillSource>;
   removeWorkspace: RemoveWorkspaceResultInfo;
@@ -2047,8 +2085,8 @@ export type Mutation = {
   setExtensionEnabled?: Maybe<ExtensionItemGql>;
   setModelRouterLaunch: Scalars['JSON']['output'];
   setModelRoutingEnabled: Scalars['JSON']['output'];
+  setNodeVisibility: NodeVisibilityGql;
   setPersonAvatar: PersonProfile;
-  setRemoteCollaborationEnabled: RemoteCollaborationCapabilityGql;
   setSearchConfig: Scalars['String']['output'];
   setUpdateCheckInterval: UpdateAutomationSettings;
   setUpdateChecksEnabled: UpdateChecksCapability;
@@ -2060,6 +2098,7 @@ export type Mutation = {
   terminateAgentTeamRun: TerminateAgentTeamRunResult;
   testIntegration: IntegrationView;
   testMemoryHubConnection: MemoryHubConnectionTestResultGql;
+  unpairPeerNode: Scalars['Boolean']['output'];
   updateAgentDefinition: AgentDefinition;
   updateAgentOrgDefinition: AgentOrgDefinition;
   updateAgentPackage: Array<AgentPackage>;
@@ -2085,10 +2124,9 @@ export type Mutation = {
 };
 
 
-export type MutationAcceptPeerInviteArgs = {
-  inviteText: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  nameOnInviter?: InputMaybe<Scalars['String']['input']>;
+export type MutationAcceptPairRequestArgs = {
+  id: Scalars['String']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2138,13 +2176,18 @@ export type MutationCancelEmbeddingModelDownloadArgs = {
 };
 
 
+export type MutationCancelPairRequestArgs = {
+  requestId: Scalars['String']['input'];
+};
+
+
 export type MutationCancelPreparedAgentRunArgs = {
   agentRunId: Scalars['String']['input'];
 };
 
 
 export type MutationChangePeerAddressArgs = {
-  baseUrl: Scalars['String']['input'];
+  address: Scalars['String']['input'];
   nodeId: Scalars['String']['input'];
 };
 
@@ -2225,6 +2268,14 @@ export type MutationCreateFileOrFolderArgs = {
 
 export type MutationCreateMemoryHubSourceCredentialArgs = {
   input?: InputMaybe<CreateMemoryHubCredentialInput>;
+};
+
+
+export type MutationCreatePairingGrantArgs = {
+  forMachine?: InputMaybe<Scalars['String']['input']>;
+  forNodeId: Scalars['String']['input'];
+  nameForAsker?: InputMaybe<Scalars['String']['input']>;
+  relation: Scalars['String']['input'];
 };
 
 
@@ -2398,6 +2449,16 @@ export type MutationMoveMcpSecretsToVaultArgs = {
 };
 
 
+export type MutationPairWithNodeArgs = {
+  address: Scalars['String']['input'];
+  addresses?: InputMaybe<Array<Scalars['String']['input']>>;
+  grant?: InputMaybe<Scalars['String']['input']>;
+  machine?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  nodeId?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type MutationPrepareAgentRunArgs = {
   input: CreateAgentRunInput;
 };
@@ -2415,6 +2476,11 @@ export type MutationRebuildProjectTaskIndexArgs = {
 
 export type MutationRegenerateMemoryHubSourceCredentialArgs = {
   credentialId: Scalars['String']['input'];
+};
+
+
+export type MutationRejectPairRequestArgs = {
+  id: Scalars['String']['input'];
 };
 
 
@@ -2466,11 +2532,6 @@ export type MutationRemoveGitHubSkillSourceArgs = {
 
 export type MutationRemoveIntegrationSourceArgs = {
   sourceId: Scalars['String']['input'];
-};
-
-
-export type MutationRemovePeerNodeArgs = {
-  nodeId: Scalars['String']['input'];
 };
 
 
@@ -2589,13 +2650,14 @@ export type MutationSetModelRoutingEnabledArgs = {
 };
 
 
-export type MutationSetPersonAvatarArgs = {
-  avatarUrl?: InputMaybe<Scalars['String']['input']>;
+export type MutationSetNodeVisibilityArgs = {
+  localNetwork?: InputMaybe<Scalars['Boolean']['input']>;
+  privateNetwork?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
-export type MutationSetRemoteCollaborationEnabledArgs = {
-  enabled: Scalars['Boolean']['input'];
+export type MutationSetPersonAvatarArgs = {
+  avatarUrl?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -2646,6 +2708,11 @@ export type MutationTestIntegrationArgs = {
 
 export type MutationTestMemoryHubConnectionArgs = {
   input: TestMemoryHubConnectionInput;
+};
+
+
+export type MutationUnpairPeerNodeArgs = {
+  nodeId: Scalars['String']['input'];
 };
 
 
@@ -2763,10 +2830,32 @@ export type MutationWriteFileContentArgs = {
   workspaceId: Scalars['String']['input'];
 };
 
-export type PeerInviteGql = {
-  __typename?: 'PeerInviteGql';
+export type NodeVisibilityGql = {
+  __typename?: 'NodeVisibilityGql';
+  localNetwork: Scalars['Boolean']['output'];
+  privateNetwork: Scalars['Boolean']['output'];
+};
+
+export type OutstandingPairRequestGql = {
+  __typename?: 'OutstandingPairRequestGql';
+  address: Scalars['String']['output'];
+  createdAt: Scalars['String']['output'];
+  requestId: Scalars['String']['output'];
+  state: Scalars['String']['output'];
+};
+
+export type PairOutcomeGql = {
+  __typename?: 'PairOutcomeGql';
+  peer?: Maybe<PeerNodeGql>;
+  requestId?: Maybe<Scalars['String']['output']>;
+  state: Scalars['String']['output'];
+};
+
+export type PairingGrantGql = {
+  __typename?: 'PairingGrantGql';
+  addresses: Array<Scalars['String']['output']>;
   expiresAt: Scalars['String']['output'];
-  inviteText: Scalars['String']['output'];
+  grant: Scalars['String']['output'];
 };
 
 export type PeerNodeAvailabilityGql = {
@@ -2778,12 +2867,15 @@ export type PeerNodeAvailabilityGql = {
 
 export type PeerNodeGql = {
   __typename?: 'PeerNodeGql';
+  account?: Maybe<Scalars['String']['output']>;
   addedAt: Scalars['String']['output'];
-  baseUrl: Scalars['String']['output'];
+  address: Scalars['String']['output'];
+  machine?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   nodeId: Scalars['String']['output'];
   paired: Scalars['Boolean']['output'];
-  role?: Maybe<Scalars['String']['output']>;
+  relation?: Maybe<Scalars['String']['output']>;
+  sandbox: Scalars['Boolean']['output'];
 };
 
 export type PeerNodeOfferEntryGql = {
@@ -2798,6 +2890,17 @@ export type PeerNodeOfferGql = {
   entries?: Maybe<Array<PeerNodeOfferEntryGql>>;
   refusalCode?: Maybe<Scalars['String']['output']>;
   unreachableReason?: Maybe<Scalars['String']['output']>;
+};
+
+export type PendingPairRequestGql = {
+  __typename?: 'PendingPairRequestGql';
+  account?: Maybe<Scalars['String']['output']>;
+  address: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+  machine?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  nodeId: Scalars['String']['output'];
+  receivedAt: Scalars['String']['output'];
 };
 
 export type PersonProfile = {
@@ -2817,6 +2920,12 @@ export enum PersonalSettingsBase {
   Package = 'PACKAGE'
 }
 
+export type PossiblyBlockedNodeGql = {
+  __typename?: 'PossiblyBlockedNodeGql';
+  name: Scalars['String']['output'];
+  nodeId: Scalars['String']['output'];
+};
+
 export type PrepareAgentRunResult = {
   __typename?: 'PrepareAgentRunResult';
   activationState?: Maybe<Scalars['String']['output']>;
@@ -2824,6 +2933,33 @@ export type PrepareAgentRunResult = {
   preparedExpiresAt?: Maybe<Scalars['String']['output']>;
   runId?: Maybe<Scalars['String']['output']>;
   success: Scalars['Boolean']['output'];
+};
+
+export type PrivateNetworkGql = {
+  __typename?: 'PrivateNetworkGql';
+  machine?: Maybe<PrivateNetworkThisMachineGql>;
+  machines: Array<PrivateNetworkMachineGql>;
+  message: Scalars['String']['output'];
+  possiblyBlocked: Array<PossiblyBlockedNodeGql>;
+  state: Scalars['String']['output'];
+};
+
+export type PrivateNetworkMachineGql = {
+  __typename?: 'PrivateNetworkMachineGql';
+  account?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  ip: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  online: Scalars['Boolean']['output'];
+  sharedBy?: Maybe<Scalars['String']['output']>;
+};
+
+export type PrivateNetworkThisMachineGql = {
+  __typename?: 'PrivateNetworkThisMachineGql';
+  account?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  ip: Scalars['String']['output'];
+  name: Scalars['String']['output'];
 };
 
 export type Project = {
@@ -3007,6 +3143,7 @@ export type Query = {
   extensions: ExtensionListGql;
   fileContent: Scalars['String']['output'];
   folderChildren: Scalars['String']['output'];
+  foundNodes: FoundNodesGql;
   getAgentOrgExecutionCheckpoint: AgentOrgExecutionCheckpointPayload;
   getAgentOrgMemberEventMonitorActiveTracePage: EventMonitorActiveTracePage;
   getAgentOrgMemberFileChanges: Array<RunFileChangeEntryObject>;
@@ -3065,11 +3202,15 @@ export type Query = {
   modelRoutingDecisions: Scalars['JSON']['output'];
   modelRoutingStatistics: Scalars['JSON']['output'];
   modelRoutingStatus: Scalars['JSON']['output'];
+  nodeVisibility: NodeVisibilityGql;
+  outstandingPairRequests: Array<OutstandingPairRequestGql>;
   peerNodeAvailability: PeerNodeAvailabilityGql;
   peerNodeOffer: PeerNodeOfferGql;
   peerNodes: Array<PeerNodeGql>;
+  pendingPairRequests: Array<PendingPairRequestGql>;
   personProfile: PersonProfile;
   previewMcpServerTools: Array<ToolDefinitionDetail>;
+  privateNetwork: PrivateNetworkGql;
   project?: Maybe<Project>;
   projectRunHistory: ProjectRunHistoryObject;
   projectTaskIndexes: Array<ProjectTaskIndex>;
@@ -3078,7 +3219,6 @@ export type Query = {
   providerCredentialSettings: Array<ProviderCredentialSettingObject>;
   providerModelCatalogSnapshots: Array<ProviderModelCatalogSnapshotObject>;
   qwenSetupStatus: QwenSetupStatus;
-  remoteCollaborationCapability: RemoteCollaborationCapabilityGql;
   runFolderWorkJournal?: Maybe<WorkJournalView>;
   runTree: Scalars['JSON']['output'];
   runtimeAvailability: RuntimeAvailabilityObject;
@@ -3643,13 +3783,6 @@ export type ReloadToolSchemaResult = {
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
   tool?: Maybe<ToolDefinitionDetail>;
-};
-
-export type RemoteCollaborationCapabilityGql = {
-  __typename?: 'RemoteCollaborationCapabilityGql';
-  enabled: Scalars['Boolean']['output'];
-  settingKey: Scalars['String']['output'];
-  source: Scalars['String']['output'];
 };
 
 export type RemoveProjectWorkspaceInput = {
@@ -5358,6 +5491,36 @@ export type SetPersonAvatarMutationVariables = Exact<{
 
 export type SetPersonAvatarMutation = { __typename?: 'Mutation', setPersonAvatar: { __typename?: 'PersonProfile', avatarUrl?: string | null } };
 
+export type SetNodeVisibilityMutationVariables = Exact<{
+  privateNetwork?: InputMaybe<Scalars['Boolean']['input']>;
+  localNetwork?: InputMaybe<Scalars['Boolean']['input']>;
+}>;
+
+
+export type SetNodeVisibilityMutation = { __typename?: 'Mutation', setNodeVisibility: { __typename?: 'NodeVisibilityGql', privateNetwork: boolean, localNetwork: boolean } };
+
+export type AcceptPairRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  name?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type AcceptPairRequestMutation = { __typename?: 'Mutation', acceptPairRequest: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
+
+export type RejectPairRequestMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type RejectPairRequestMutation = { __typename?: 'Mutation', rejectPairRequest: boolean };
+
+export type CancelPairRequestMutationVariables = Exact<{
+  requestId: Scalars['String']['input'];
+}>;
+
+
+export type CancelPairRequestMutation = { __typename?: 'Mutation', cancelPairRequest: boolean };
+
 export type CreateProjectMutationVariables = Exact<{
   input: CreateProjectInput;
 }>;
@@ -5428,26 +5591,27 @@ export type DeleteProjectTaskMutationVariables = Exact<{
 
 export type DeleteProjectTaskMutation = { __typename?: 'Mutation', deleteProjectTask: boolean };
 
-export type SetRemoteCollaborationEnabledMutationVariables = Exact<{
-  enabled: Scalars['Boolean']['input'];
+export type CreatePairingGrantMutationVariables = Exact<{
+  relation: Scalars['String']['input'];
+  forNodeId: Scalars['String']['input'];
+  forMachine?: InputMaybe<Scalars['String']['input']>;
+  nameForAsker?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type SetRemoteCollaborationEnabledMutation = { __typename?: 'Mutation', setRemoteCollaborationEnabled: { __typename?: 'RemoteCollaborationCapabilityGql', enabled: boolean, settingKey: string, source: string } };
+export type CreatePairingGrantMutation = { __typename?: 'Mutation', createPairingGrant: { __typename?: 'PairingGrantGql', grant: string, expiresAt: string, addresses: Array<string> } };
 
-export type CreatePeerInviteMutationVariables = Exact<{ [key: string]: never; }>;
-
-
-export type CreatePeerInviteMutation = { __typename?: 'Mutation', createPeerInvite: { __typename?: 'PeerInviteGql', inviteText: string, expiresAt: string } };
-
-export type AcceptPeerInviteMutationVariables = Exact<{
-  inviteText: Scalars['String']['input'];
-  name: Scalars['String']['input'];
-  nameOnInviter?: InputMaybe<Scalars['String']['input']>;
+export type PairWithNodeMutationVariables = Exact<{
+  address: Scalars['String']['input'];
+  addresses?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
+  grant?: InputMaybe<Scalars['String']['input']>;
+  nodeId?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  machine?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type AcceptPeerInviteMutation = { __typename?: 'Mutation', acceptPeerInvite: { __typename?: 'PeerNodeGql', nodeId: string, name: string, baseUrl: string, addedAt: string, paired: boolean, role?: string | null } };
+export type PairWithNodeMutation = { __typename?: 'Mutation', pairWithNode: { __typename?: 'PairOutcomeGql', state: string, requestId?: string | null, peer?: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } | null } };
 
 export type RenamePeerNodeMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -5455,22 +5619,22 @@ export type RenamePeerNodeMutationVariables = Exact<{
 }>;
 
 
-export type RenamePeerNodeMutation = { __typename?: 'Mutation', renamePeerNode: { __typename?: 'PeerNodeGql', nodeId: string, name: string, baseUrl: string, addedAt: string, paired: boolean, role?: string | null } };
+export type RenamePeerNodeMutation = { __typename?: 'Mutation', renamePeerNode: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
 
 export type ChangePeerAddressMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
-  baseUrl: Scalars['String']['input'];
+  address: Scalars['String']['input'];
 }>;
 
 
-export type ChangePeerAddressMutation = { __typename?: 'Mutation', changePeerAddress: { __typename?: 'PeerNodeGql', nodeId: string, name: string, baseUrl: string, addedAt: string, paired: boolean, role?: string | null } };
+export type ChangePeerAddressMutation = { __typename?: 'Mutation', changePeerAddress: { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean } };
 
-export type RemovePeerNodeMutationVariables = Exact<{
+export type UnpairPeerNodeMutationVariables = Exact<{
   nodeId: Scalars['String']['input'];
 }>;
 
 
-export type RemovePeerNodeMutation = { __typename?: 'Mutation', removePeerNode: boolean };
+export type UnpairPeerNodeMutation = { __typename?: 'Mutation', unpairPeerNode: boolean };
 
 export type DeleteStoredRunMutationVariables = Exact<{
   runId: Scalars['String']['input'];
@@ -5627,23 +5791,23 @@ export type GetApplicationsCapabilityQueryVariables = Exact<{ [key: string]: nev
 
 export type GetApplicationsCapabilityQuery = { __typename?: 'Query', applicationsCapability: { __typename?: 'ApplicationsCapability', enabled: boolean, scope: ApplicationsCapabilityScope, settingKey: string, source: ApplicationsCapabilitySource } };
 
-export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, entryHtmlAssetPath: string, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }> };
+export type ApplicationCatalogFieldsFragment = { __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }> };
 
 export type ApplicationTechnicalDetailsFieldsFragment = { __typename: 'Application', localApplicationId: string, packageId: string, writable: boolean, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
 
-export type ApplicationDetailFieldsFragment = { __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, entryHtmlAssetPath: string, localApplicationId: string, packageId: string, writable: boolean, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }>, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
+export type ApplicationDetailFieldsFragment = { __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, localApplicationId: string, packageId: string, writable: boolean, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }>, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> };
 
 export type ListApplicationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, entryHtmlAssetPath: string, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }> }> };
+export type ListApplicationsQuery = { __typename?: 'Query', listApplications: Array<{ __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }> }> };
 
 export type GetApplicationByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
 
-export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, entryHtmlAssetPath: string, localApplicationId: string, packageId: string, writable: boolean, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }>, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> } | null };
+export type GetApplicationByIdQuery = { __typename?: 'Query', application?: { __typename: 'Application', id: string, name: string, description?: string | null, iconAssetPath?: string | null, localApplicationId: string, packageId: string, writable: boolean, executionResourceSlots: Array<{ __typename?: 'ApplicationExecutionResourceSlotSummary', slotKey: string, required: boolean }>, bundleResources: Array<{ __typename?: 'ApplicationExecutionResource', kind: ApplicationExecutionResourceKind, localId: string, definitionId: string }> } | null };
 
 export type AvailableAgentRuntimesQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -5969,6 +6133,31 @@ export type GetPersonProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetPersonProfileQuery = { __typename?: 'Query', personProfile: { __typename?: 'PersonProfile', avatarUrl?: string | null } };
 
+export type GetPrivateNetworkOverviewQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPrivateNetworkOverviewQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, message: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', name: string, ip: string, id: string, account?: string | null } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', name: string, ip: string, id: string, account?: string | null, sharedBy?: string | null, online: boolean }>, possiblyBlocked: Array<{ __typename?: 'PossiblyBlockedNodeGql', nodeId: string, name: string }> } };
+
+export type GetPrivateNetworkMachinesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPrivateNetworkMachinesQuery = { __typename?: 'Query', privateNetwork: { __typename?: 'PrivateNetworkGql', state: string, machine?: { __typename?: 'PrivateNetworkThisMachineGql', id: string } | null, machines: Array<{ __typename?: 'PrivateNetworkMachineGql', id: string }> } };
+
+export type GetNodeVisibilityQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetNodeVisibilityQuery = { __typename?: 'Query', nodeVisibility: { __typename?: 'NodeVisibilityGql', privateNetwork: boolean, localNetwork: boolean } };
+
+export type GetFoundNodesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetFoundNodesQuery = { __typename?: 'Query', foundNodes: { __typename?: 'FoundNodesGql', privateNetwork: { __typename?: 'FoundOnPrivateNetworkListGql', state: string, message: string, nodes: Array<{ __typename?: 'FoundOnPrivateNetworkGql', nodeId: string, name: string, address: string, mine: boolean, machine: { __typename?: 'FoundMachineGql', id: string, name: string, account?: string | null, sharedBy?: string | null } }> }, localNetwork: Array<{ __typename?: 'FoundOnLocalNetworkGql', nodeId: string, name: string, address: string }> } };
+
+export type GetPairRequestsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetPairRequestsQuery = { __typename?: 'Query', pendingPairRequests: Array<{ __typename?: 'PendingPairRequestGql', id: string, nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, receivedAt: string }>, outstandingPairRequests: Array<{ __typename?: 'OutstandingPairRequestGql', requestId: string, address: string, state: string, createdAt: string }> };
+
 export type ProjectFieldsFragment = { __typename?: 'Project', projectId: string, name: string, description: string, createdAt: string, updatedAt: string, taskCount: number, openTaskCount: number, workspaces: Array<{ __typename?: 'ProjectWorkspace', workspaceRootPath: string, displayName: string, description: string, availability: ProjectWorkspaceAvailability }> };
 
 export type GetProjectsQueryVariables = Exact<{ [key: string]: never; }>;
@@ -6023,19 +6212,12 @@ export type SearchProjectTasksQueryVariables = Exact<{
 
 export type SearchProjectTasksQuery = { __typename?: 'Query', searchProjectTasks: { __typename?: 'ProjectTaskSearchResult', matches: Array<{ __typename?: 'ProjectTaskSearchMatch', taskId: string, match: ProjectTaskMatchKind }>, meaningSearch: { __typename?: 'MeaningSearchStatus', state: MeaningSearchState, phase?: MeaningSearchPhase | null, done?: number | null, total?: number | null, reason?: string | null } } };
 
-export type RemoteCollaborationCapabilityFieldsFragment = { __typename?: 'RemoteCollaborationCapabilityGql', enabled: boolean, settingKey: string, source: string };
-
-export type PeerNodeFieldsFragment = { __typename?: 'PeerNodeGql', nodeId: string, name: string, baseUrl: string, addedAt: string, paired: boolean, role?: string | null };
-
-export type GetRemoteCollaborationCapabilityQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetRemoteCollaborationCapabilityQuery = { __typename?: 'Query', remoteCollaborationCapability: { __typename?: 'RemoteCollaborationCapabilityGql', enabled: boolean, settingKey: string, source: string } };
+export type PeerNodeFieldsFragment = { __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean };
 
 export type GetRemoteCollaborationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetRemoteCollaborationSettingsQuery = { __typename?: 'Query', peerNodes: Array<{ __typename?: 'PeerNodeGql', nodeId: string, name: string, baseUrl: string, addedAt: string, paired: boolean, role?: string | null }> };
+export type GetRemoteCollaborationSettingsQuery = { __typename?: 'Query', peerNodes: Array<{ __typename?: 'PeerNodeGql', nodeId: string, name: string, address: string, machine?: string | null, account?: string | null, relation?: string | null, sandbox: boolean, addedAt: string, paired: boolean }> };
 
 export type GetPeerNodeOfferQueryVariables = Exact<{
   nodeId: Scalars['String']['input'];
@@ -6833,7 +7015,6 @@ export const ApplicationCatalogFieldsFragmentDoc = gql`
   name
   description
   iconAssetPath
-  entryHtmlAssetPath
   executionResourceSlots {
     slotKey
     required
@@ -7074,21 +7255,17 @@ export const ProjectTaskFieldsFragmentDoc = gql`
   }
 }
     ${TaskRootFieldsFragmentDoc}`;
-export const RemoteCollaborationCapabilityFieldsFragmentDoc = gql`
-    fragment RemoteCollaborationCapabilityFields on RemoteCollaborationCapabilityGql {
-  enabled
-  settingKey
-  source
-}
-    `;
 export const PeerNodeFieldsFragmentDoc = gql`
     fragment PeerNodeFields on PeerNodeGql {
   nodeId
   name
-  baseUrl
+  address
+  machine
+  account
+  relation
+  sandbox
   addedAt
   paired
-  role
 }
     `;
 export const EventMonitorActiveTracePageFieldsFragmentDoc = gql`
@@ -10319,6 +10496,121 @@ export function useSetPersonAvatarMutation(options: VueApolloComposable.UseMutat
   return VueApolloComposable.useMutation<SetPersonAvatarMutation, SetPersonAvatarMutationVariables>(SetPersonAvatarDocument, options);
 }
 export type SetPersonAvatarMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetPersonAvatarMutation, SetPersonAvatarMutationVariables>;
+export const SetNodeVisibilityDocument = gql`
+    mutation SetNodeVisibility($privateNetwork: Boolean, $localNetwork: Boolean) {
+  setNodeVisibility(privateNetwork: $privateNetwork, localNetwork: $localNetwork) {
+    privateNetwork
+    localNetwork
+  }
+}
+    `;
+
+/**
+ * __useSetNodeVisibilityMutation__
+ *
+ * To run a mutation, you first call `useSetNodeVisibilityMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useSetNodeVisibilityMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useSetNodeVisibilityMutation({
+ *   variables: {
+ *     privateNetwork: // value for 'privateNetwork'
+ *     localNetwork: // value for 'localNetwork'
+ *   },
+ * });
+ */
+export function useSetNodeVisibilityMutation(options: VueApolloComposable.UseMutationOptions<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables>(SetNodeVisibilityDocument, options);
+}
+export type SetNodeVisibilityMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetNodeVisibilityMutation, SetNodeVisibilityMutationVariables>;
+export const AcceptPairRequestDocument = gql`
+    mutation AcceptPairRequest($id: String!, $name: String) {
+  acceptPairRequest(id: $id, name: $name) {
+    ...PeerNodeFields
+  }
+}
+    ${PeerNodeFieldsFragmentDoc}`;
+
+/**
+ * __useAcceptPairRequestMutation__
+ *
+ * To run a mutation, you first call `useAcceptPairRequestMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useAcceptPairRequestMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useAcceptPairRequestMutation({
+ *   variables: {
+ *     id: // value for 'id'
+ *     name: // value for 'name'
+ *   },
+ * });
+ */
+export function useAcceptPairRequestMutation(options: VueApolloComposable.UseMutationOptions<AcceptPairRequestMutation, AcceptPairRequestMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<AcceptPairRequestMutation, AcceptPairRequestMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<AcceptPairRequestMutation, AcceptPairRequestMutationVariables>(AcceptPairRequestDocument, options);
+}
+export type AcceptPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<AcceptPairRequestMutation, AcceptPairRequestMutationVariables>;
+export const RejectPairRequestDocument = gql`
+    mutation RejectPairRequest($id: String!) {
+  rejectPairRequest(id: $id)
+}
+    `;
+
+/**
+ * __useRejectPairRequestMutation__
+ *
+ * To run a mutation, you first call `useRejectPairRequestMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useRejectPairRequestMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useRejectPairRequestMutation({
+ *   variables: {
+ *     id: // value for 'id'
+ *   },
+ * });
+ */
+export function useRejectPairRequestMutation(options: VueApolloComposable.UseMutationOptions<RejectPairRequestMutation, RejectPairRequestMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<RejectPairRequestMutation, RejectPairRequestMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<RejectPairRequestMutation, RejectPairRequestMutationVariables>(RejectPairRequestDocument, options);
+}
+export type RejectPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<RejectPairRequestMutation, RejectPairRequestMutationVariables>;
+export const CancelPairRequestDocument = gql`
+    mutation CancelPairRequest($requestId: String!) {
+  cancelPairRequest(requestId: $requestId)
+}
+    `;
+
+/**
+ * __useCancelPairRequestMutation__
+ *
+ * To run a mutation, you first call `useCancelPairRequestMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useCancelPairRequestMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useCancelPairRequestMutation({
+ *   variables: {
+ *     requestId: // value for 'requestId'
+ *   },
+ * });
+ */
+export function useCancelPairRequestMutation(options: VueApolloComposable.UseMutationOptions<CancelPairRequestMutation, CancelPairRequestMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<CancelPairRequestMutation, CancelPairRequestMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<CancelPairRequestMutation, CancelPairRequestMutationVariables>(CancelPairRequestDocument, options);
+}
+export type CancelPairRequestMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CancelPairRequestMutation, CancelPairRequestMutationVariables>;
 export const CreateProjectDocument = gql`
     mutation CreateProject($input: CreateProjectInput!) {
   createProject(input: $input) {
@@ -10605,96 +10897,90 @@ export function useDeleteProjectTaskMutation(options: VueApolloComposable.UseMut
   return VueApolloComposable.useMutation<DeleteProjectTaskMutation, DeleteProjectTaskMutationVariables>(DeleteProjectTaskDocument, options);
 }
 export type DeleteProjectTaskMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<DeleteProjectTaskMutation, DeleteProjectTaskMutationVariables>;
-export const SetRemoteCollaborationEnabledDocument = gql`
-    mutation SetRemoteCollaborationEnabled($enabled: Boolean!) {
-  setRemoteCollaborationEnabled(enabled: $enabled) {
-    ...RemoteCollaborationCapabilityFields
-  }
-}
-    ${RemoteCollaborationCapabilityFieldsFragmentDoc}`;
-
-/**
- * __useSetRemoteCollaborationEnabledMutation__
- *
- * To run a mutation, you first call `useSetRemoteCollaborationEnabledMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useSetRemoteCollaborationEnabledMutation` returns an object that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
- *
- * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
- *
- * @example
- * const { mutate, loading, error, onDone } = useSetRemoteCollaborationEnabledMutation({
- *   variables: {
- *     enabled: // value for 'enabled'
- *   },
- * });
- */
-export function useSetRemoteCollaborationEnabledMutation(options: VueApolloComposable.UseMutationOptions<SetRemoteCollaborationEnabledMutation, SetRemoteCollaborationEnabledMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetRemoteCollaborationEnabledMutation, SetRemoteCollaborationEnabledMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<SetRemoteCollaborationEnabledMutation, SetRemoteCollaborationEnabledMutationVariables>(SetRemoteCollaborationEnabledDocument, options);
-}
-export type SetRemoteCollaborationEnabledMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetRemoteCollaborationEnabledMutation, SetRemoteCollaborationEnabledMutationVariables>;
-export const CreatePeerInviteDocument = gql`
-    mutation CreatePeerInvite {
-  createPeerInvite {
-    inviteText
+export const CreatePairingGrantDocument = gql`
+    mutation CreatePairingGrant($relation: String!, $forNodeId: String!, $forMachine: String, $nameForAsker: String) {
+  createPairingGrant(
+    relation: $relation
+    forNodeId: $forNodeId
+    forMachine: $forMachine
+    nameForAsker: $nameForAsker
+  ) {
+    grant
     expiresAt
+    addresses
   }
 }
     `;
 
 /**
- * __useCreatePeerInviteMutation__
+ * __useCreatePairingGrantMutation__
  *
- * To run a mutation, you first call `useCreatePeerInviteMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useCreatePeerInviteMutation` returns an object that includes:
+ * To run a mutation, you first call `useCreatePairingGrantMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useCreatePairingGrantMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useCreatePeerInviteMutation();
+ * const { mutate, loading, error, onDone } = useCreatePairingGrantMutation({
+ *   variables: {
+ *     relation: // value for 'relation'
+ *     forNodeId: // value for 'forNodeId'
+ *     forMachine: // value for 'forMachine'
+ *     nameForAsker: // value for 'nameForAsker'
+ *   },
+ * });
  */
-export function useCreatePeerInviteMutation(options: VueApolloComposable.UseMutationOptions<CreatePeerInviteMutation, CreatePeerInviteMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<CreatePeerInviteMutation, CreatePeerInviteMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<CreatePeerInviteMutation, CreatePeerInviteMutationVariables>(CreatePeerInviteDocument, options);
+export function useCreatePairingGrantMutation(options: VueApolloComposable.UseMutationOptions<CreatePairingGrantMutation, CreatePairingGrantMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<CreatePairingGrantMutation, CreatePairingGrantMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<CreatePairingGrantMutation, CreatePairingGrantMutationVariables>(CreatePairingGrantDocument, options);
 }
-export type CreatePeerInviteMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CreatePeerInviteMutation, CreatePeerInviteMutationVariables>;
-export const AcceptPeerInviteDocument = gql`
-    mutation AcceptPeerInvite($inviteText: String!, $name: String!, $nameOnInviter: String) {
-  acceptPeerInvite(
-    inviteText: $inviteText
+export type CreatePairingGrantMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<CreatePairingGrantMutation, CreatePairingGrantMutationVariables>;
+export const PairWithNodeDocument = gql`
+    mutation PairWithNode($address: String!, $addresses: [String!], $grant: String, $nodeId: String, $name: String, $machine: String) {
+  pairWithNode(
+    address: $address
+    addresses: $addresses
+    grant: $grant
+    nodeId: $nodeId
     name: $name
-    nameOnInviter: $nameOnInviter
+    machine: $machine
   ) {
-    ...PeerNodeFields
+    state
+    requestId
+    peer {
+      ...PeerNodeFields
+    }
   }
 }
     ${PeerNodeFieldsFragmentDoc}`;
 
 /**
- * __useAcceptPeerInviteMutation__
+ * __usePairWithNodeMutation__
  *
- * To run a mutation, you first call `useAcceptPeerInviteMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useAcceptPeerInviteMutation` returns an object that includes:
+ * To run a mutation, you first call `usePairWithNodeMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `usePairWithNodeMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useAcceptPeerInviteMutation({
+ * const { mutate, loading, error, onDone } = usePairWithNodeMutation({
  *   variables: {
- *     inviteText: // value for 'inviteText'
+ *     address: // value for 'address'
+ *     addresses: // value for 'addresses'
+ *     grant: // value for 'grant'
+ *     nodeId: // value for 'nodeId'
  *     name: // value for 'name'
- *     nameOnInviter: // value for 'nameOnInviter'
+ *     machine: // value for 'machine'
  *   },
  * });
  */
-export function useAcceptPeerInviteMutation(options: VueApolloComposable.UseMutationOptions<AcceptPeerInviteMutation, AcceptPeerInviteMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<AcceptPeerInviteMutation, AcceptPeerInviteMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<AcceptPeerInviteMutation, AcceptPeerInviteMutationVariables>(AcceptPeerInviteDocument, options);
+export function usePairWithNodeMutation(options: VueApolloComposable.UseMutationOptions<PairWithNodeMutation, PairWithNodeMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<PairWithNodeMutation, PairWithNodeMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<PairWithNodeMutation, PairWithNodeMutationVariables>(PairWithNodeDocument, options);
 }
-export type AcceptPeerInviteMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<AcceptPeerInviteMutation, AcceptPeerInviteMutationVariables>;
+export type PairWithNodeMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<PairWithNodeMutation, PairWithNodeMutationVariables>;
 export const RenamePeerNodeDocument = gql`
     mutation RenamePeerNode($nodeId: String!, $name: String!) {
   renamePeerNode(nodeId: $nodeId, name: $name) {
@@ -10726,8 +11012,8 @@ export function useRenamePeerNodeMutation(options: VueApolloComposable.UseMutati
 }
 export type RenamePeerNodeMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<RenamePeerNodeMutation, RenamePeerNodeMutationVariables>;
 export const ChangePeerAddressDocument = gql`
-    mutation ChangePeerAddress($nodeId: String!, $baseUrl: String!) {
-  changePeerAddress(nodeId: $nodeId, baseUrl: $baseUrl) {
+    mutation ChangePeerAddress($nodeId: String!, $address: String!) {
+  changePeerAddress(nodeId: $nodeId, address: $address) {
     ...PeerNodeFields
   }
 }
@@ -10747,7 +11033,7 @@ export const ChangePeerAddressDocument = gql`
  * const { mutate, loading, error, onDone } = useChangePeerAddressMutation({
  *   variables: {
  *     nodeId: // value for 'nodeId'
- *     baseUrl: // value for 'baseUrl'
+ *     address: // value for 'address'
  *   },
  * });
  */
@@ -10755,33 +11041,33 @@ export function useChangePeerAddressMutation(options: VueApolloComposable.UseMut
   return VueApolloComposable.useMutation<ChangePeerAddressMutation, ChangePeerAddressMutationVariables>(ChangePeerAddressDocument, options);
 }
 export type ChangePeerAddressMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<ChangePeerAddressMutation, ChangePeerAddressMutationVariables>;
-export const RemovePeerNodeDocument = gql`
-    mutation RemovePeerNode($nodeId: String!) {
-  removePeerNode(nodeId: $nodeId)
+export const UnpairPeerNodeDocument = gql`
+    mutation UnpairPeerNode($nodeId: String!) {
+  unpairPeerNode(nodeId: $nodeId)
 }
     `;
 
 /**
- * __useRemovePeerNodeMutation__
+ * __useUnpairPeerNodeMutation__
  *
- * To run a mutation, you first call `useRemovePeerNodeMutation` within a Vue component and pass it any options that fit your needs.
- * When your component renders, `useRemovePeerNodeMutation` returns an object that includes:
+ * To run a mutation, you first call `useUnpairPeerNodeMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useUnpairPeerNodeMutation` returns an object that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
  *
  * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
  *
  * @example
- * const { mutate, loading, error, onDone } = useRemovePeerNodeMutation({
+ * const { mutate, loading, error, onDone } = useUnpairPeerNodeMutation({
  *   variables: {
  *     nodeId: // value for 'nodeId'
  *   },
  * });
  */
-export function useRemovePeerNodeMutation(options: VueApolloComposable.UseMutationOptions<RemovePeerNodeMutation, RemovePeerNodeMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<RemovePeerNodeMutation, RemovePeerNodeMutationVariables>> = {}) {
-  return VueApolloComposable.useMutation<RemovePeerNodeMutation, RemovePeerNodeMutationVariables>(RemovePeerNodeDocument, options);
+export function useUnpairPeerNodeMutation(options: VueApolloComposable.UseMutationOptions<UnpairPeerNodeMutation, UnpairPeerNodeMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<UnpairPeerNodeMutation, UnpairPeerNodeMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<UnpairPeerNodeMutation, UnpairPeerNodeMutationVariables>(UnpairPeerNodeDocument, options);
 }
-export type RemovePeerNodeMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<RemovePeerNodeMutation, RemovePeerNodeMutationVariables>;
+export type UnpairPeerNodeMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<UnpairPeerNodeMutation, UnpairPeerNodeMutationVariables>;
 export const DeleteStoredRunDocument = gql`
     mutation DeleteStoredRun($runId: String!) {
   deleteStoredRun(runId: $runId) {
@@ -13601,6 +13887,199 @@ export function useGetPersonProfileLazyQuery(options: VueApolloComposable.UseQue
   return VueApolloComposable.useLazyQuery<GetPersonProfileQuery, GetPersonProfileQueryVariables>(GetPersonProfileDocument, {}, options);
 }
 export type GetPersonProfileQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPersonProfileQuery, GetPersonProfileQueryVariables>;
+export const GetPrivateNetworkOverviewDocument = gql`
+    query GetPrivateNetworkOverview {
+  privateNetwork {
+    state
+    message
+    machine {
+      name
+      ip
+      id
+      account
+    }
+    machines {
+      name
+      ip
+      id
+      account
+      sharedBy
+      online
+    }
+    possiblyBlocked {
+      nodeId
+      name
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPrivateNetworkOverviewQuery__
+ *
+ * To run a query within a Vue component, call `useGetPrivateNetworkOverviewQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPrivateNetworkOverviewQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPrivateNetworkOverviewQuery();
+ */
+export function useGetPrivateNetworkOverviewQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>(GetPrivateNetworkOverviewDocument, {}, options);
+}
+export function useGetPrivateNetworkOverviewLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>(GetPrivateNetworkOverviewDocument, {}, options);
+}
+export type GetPrivateNetworkOverviewQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkOverviewQuery, GetPrivateNetworkOverviewQueryVariables>;
+export const GetPrivateNetworkMachinesDocument = gql`
+    query GetPrivateNetworkMachines {
+  privateNetwork {
+    state
+    machine {
+      id
+    }
+    machines {
+      id
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetPrivateNetworkMachinesQuery__
+ *
+ * To run a query within a Vue component, call `useGetPrivateNetworkMachinesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPrivateNetworkMachinesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPrivateNetworkMachinesQuery();
+ */
+export function useGetPrivateNetworkMachinesQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>(GetPrivateNetworkMachinesDocument, {}, options);
+}
+export function useGetPrivateNetworkMachinesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>(GetPrivateNetworkMachinesDocument, {}, options);
+}
+export type GetPrivateNetworkMachinesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPrivateNetworkMachinesQuery, GetPrivateNetworkMachinesQueryVariables>;
+export const GetNodeVisibilityDocument = gql`
+    query GetNodeVisibility {
+  nodeVisibility {
+    privateNetwork
+    localNetwork
+  }
+}
+    `;
+
+/**
+ * __useGetNodeVisibilityQuery__
+ *
+ * To run a query within a Vue component, call `useGetNodeVisibilityQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetNodeVisibilityQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetNodeVisibilityQuery();
+ */
+export function useGetNodeVisibilityQuery(options: VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>(GetNodeVisibilityDocument, {}, options);
+}
+export function useGetNodeVisibilityLazyQuery(options: VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>(GetNodeVisibilityDocument, {}, options);
+}
+export type GetNodeVisibilityQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetNodeVisibilityQuery, GetNodeVisibilityQueryVariables>;
+export const GetFoundNodesDocument = gql`
+    query GetFoundNodes {
+  foundNodes {
+    privateNetwork {
+      state
+      message
+      nodes {
+        nodeId
+        name
+        address
+        mine
+        machine {
+          id
+          name
+          account
+          sharedBy
+        }
+      }
+    }
+    localNetwork {
+      nodeId
+      name
+      address
+    }
+  }
+}
+    `;
+
+/**
+ * __useGetFoundNodesQuery__
+ *
+ * To run a query within a Vue component, call `useGetFoundNodesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetFoundNodesQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetFoundNodesQuery();
+ */
+export function useGetFoundNodesQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+}
+export function useGetFoundNodesLazyQuery(options: VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetFoundNodesQuery, GetFoundNodesQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetFoundNodesQuery, GetFoundNodesQueryVariables>(GetFoundNodesDocument, {}, options);
+}
+export type GetFoundNodesQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetFoundNodesQuery, GetFoundNodesQueryVariables>;
+export const GetPairRequestsDocument = gql`
+    query GetPairRequests {
+  pendingPairRequests {
+    id
+    nodeId
+    name
+    address
+    machine
+    account
+    receivedAt
+  }
+  outstandingPairRequests {
+    requestId
+    address
+    state
+    createdAt
+  }
+}
+    `;
+
+/**
+ * __useGetPairRequestsQuery__
+ *
+ * To run a query within a Vue component, call `useGetPairRequestsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetPairRequestsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useGetPairRequestsQuery();
+ */
+export function useGetPairRequestsQuery(options: VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<GetPairRequestsQuery, GetPairRequestsQueryVariables>(GetPairRequestsDocument, {}, options);
+}
+export function useGetPairRequestsLazyQuery(options: VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetPairRequestsQuery, GetPairRequestsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<GetPairRequestsQuery, GetPairRequestsQueryVariables>(GetPairRequestsDocument, {}, options);
+}
+export type GetPairRequestsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetPairRequestsQuery, GetPairRequestsQueryVariables>;
 export const GetProjectsDocument = gql`
     query GetProjects {
   projects {
@@ -13875,33 +14354,6 @@ export function useSearchProjectTasksLazyQuery(variables?: SearchProjectTasksQue
   return VueApolloComposable.useLazyQuery<SearchProjectTasksQuery, SearchProjectTasksQueryVariables>(SearchProjectTasksDocument, variables, options);
 }
 export type SearchProjectTasksQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<SearchProjectTasksQuery, SearchProjectTasksQueryVariables>;
-export const GetRemoteCollaborationCapabilityDocument = gql`
-    query GetRemoteCollaborationCapability {
-  remoteCollaborationCapability {
-    ...RemoteCollaborationCapabilityFields
-  }
-}
-    ${RemoteCollaborationCapabilityFieldsFragmentDoc}`;
-
-/**
- * __useGetRemoteCollaborationCapabilityQuery__
- *
- * To run a query within a Vue component, call `useGetRemoteCollaborationCapabilityQuery` and pass it any options that fit your needs.
- * When your component renders, `useGetRemoteCollaborationCapabilityQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useGetRemoteCollaborationCapabilityQuery();
- */
-export function useGetRemoteCollaborationCapabilityQuery(options: VueApolloComposable.UseQueryOptions<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>(GetRemoteCollaborationCapabilityDocument, {}, options);
-}
-export function useGetRemoteCollaborationCapabilityLazyQuery(options: VueApolloComposable.UseQueryOptions<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>(GetRemoteCollaborationCapabilityDocument, {}, options);
-}
-export type GetRemoteCollaborationCapabilityQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetRemoteCollaborationCapabilityQuery, GetRemoteCollaborationCapabilityQueryVariables>;
 export const GetRemoteCollaborationSettingsDocument = gql`
     query GetRemoteCollaborationSettings {
   peerNodes {

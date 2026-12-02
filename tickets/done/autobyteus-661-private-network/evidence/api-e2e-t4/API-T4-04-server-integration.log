@@ -1,0 +1,5 @@
+# API-T4-04 server test:integration at 1bd18104ff (the extension host and manager changed in 168b42bb24)
+# Clone /tmp/661-api/clone4 (test:integration:prepare done); pnpm -C autobyteus-server-ts test:integration; 2026-11-27
+ Test Files  93 passed | 22 skipped (115)
+      Tests  534 passed | 72 skipped (606)
+   Duration  185.33s (transform 9.38s, setup 2.56s, import 82.48s, tests 90.03s, environment 6ms)

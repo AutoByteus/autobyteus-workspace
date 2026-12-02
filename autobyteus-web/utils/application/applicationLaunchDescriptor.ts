@@ -4,19 +4,17 @@ import {
 } from '@autobyteus/application-sdk-contracts'
 import {
   appendApplicationIframeLaunchHints,
-  resolveApplicationAssetOrigin,
   resolveApplicationAssetUrl,
 } from '~/utils/application/applicationAssetUrl'
 
-export {
-  doesApplicationHostOriginMatch,
-  normalizeApplicationHostOrigin,
-} from '@autobyteus/application-sdk-contracts'
+export { normalizeApplicationHostOrigin } from '@autobyteus/application-sdk-contracts'
 
+/** One launch of an application page. The page runs in an opaque origin, so the host knows it by its window. */
 export type ApplicationIframeLaunchDescriptor = {
   applicationId: string
+  /** The node's page path of this application; the bootstrap transport is built from it. */
+  pagePath: string
   entryHtmlUrl: string
-  expectedIframeOrigin: string
   normalizedHostOrigin: string
   contractVersion: typeof APPLICATION_IFRAME_CONTRACT_VERSION
   iframeLaunchId: string
@@ -24,7 +22,10 @@ export type ApplicationIframeLaunchDescriptor = {
 
 export type ApplicationIframeLaunchDescriptorInputs = {
   applicationId: string
-  entryHtmlAssetPath: string
+  /** The page path from the node's page descriptor; the bootstrap transport is built from it. */
+  pagePath: string
+  /** The page's entry file under its page path (REST-base-relative), from the same descriptor. */
+  entryAssetPath: string
   restBaseUrl: string
   normalizedHostOrigin: string
   contractVersion?: typeof APPLICATION_IFRAME_CONTRACT_VERSION
@@ -35,7 +36,8 @@ export const areApplicationIframeDescriptorInputsEqual = (
   right: ApplicationIframeLaunchDescriptorInputs | null,
 ): boolean => (
   left?.applicationId === right?.applicationId
-  && left?.entryHtmlAssetPath === right?.entryHtmlAssetPath
+  && left?.pagePath === right?.pagePath
+  && left?.entryAssetPath === right?.entryAssetPath
   && left?.restBaseUrl === right?.restBaseUrl
   && left?.normalizedHostOrigin === right?.normalizedHostOrigin
   && (left?.contractVersion ?? APPLICATION_IFRAME_CONTRACT_VERSION)
@@ -51,15 +53,10 @@ export const buildApplicationIframeLaunchDescriptor = (
   inputs: ApplicationIframeLaunchDescriptorInputs,
   iframeLaunchId: string,
 ): ApplicationIframeLaunchDescriptor => {
-  const entryHtmlUrl = resolveApplicationAssetUrl(
-    inputs.entryHtmlAssetPath,
-    inputs.restBaseUrl,
-  )
-
   return {
     applicationId: inputs.applicationId,
-    entryHtmlUrl,
-    expectedIframeOrigin: resolveApplicationAssetOrigin(entryHtmlUrl),
+    pagePath: inputs.pagePath,
+    entryHtmlUrl: resolveApplicationAssetUrl(inputs.entryAssetPath, inputs.restBaseUrl),
     normalizedHostOrigin: inputs.normalizedHostOrigin,
     contractVersion: inputs.contractVersion ?? APPLICATION_IFRAME_CONTRACT_VERSION,
     iframeLaunchId,

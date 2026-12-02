@@ -1,0 +1,13 @@
+# DEL-E02: the whole web suite on the merged Round D2 delivery tree, --maxWorkers=2 (the full log is not kept)
+
+### web-whole: pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+load at start: 16:40  up 10 days,  2:58, 9 users, load averages: 34.44 34.38 31.21
+waited for the load to fall below 40: 0 s
+ ✓ components/workspace/agent/__tests__/AgentConversationFeed.spec.ts (19 tests) 120ms
+ ✓ components/conversation/__tests__/UserMessage.spec.ts (12 tests) 40ms
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (4 tests) 70ms
+ ✓ tests/e2e/__tests__/mobile-shell-case-ids.spec.ts (4 tests) 11ms
+ Test Files  837 passed (837)
+      Tests  6529 passed | 2 skipped (6531)
+   Duration  738.95s (transform 19.67s, setup 1043.48s, collect 75.19s, tests 82.96s, environment 109.59s, prepare 65.55s)
+exit 0

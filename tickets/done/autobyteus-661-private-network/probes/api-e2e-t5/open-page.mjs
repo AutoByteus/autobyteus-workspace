@@ -1,0 +1,13 @@
+import { uiEntry } from "./ui.mjs";
+import { pages } from "./cdp.mjs";
+const port = Number(process.argv[2]);
+const m = await uiEntry(port);
+await m.nav("#/nodes"); await m.wait("this-node-card", 20000); await new Promise((r) => setTimeout(r, 2000));
+console.log("this node:", (await m.text("this-node-card"))?.slice(0, 260));
+const btn = await m.js(`(() => { const b = [...document.querySelectorAll('[data-testid="this-node-card"] button, [data-testid="this-node-card"] a')].find((x) => /Open Private Network/.test(x.textContent)); if (!b) return null; b.click(); return b.textContent.trim(); })()`);
+await new Promise((r) => setTimeout(r, 3000));
+console.log("clicked:", btn, "hash:", await m.js("location.hash"));
+const frames = await m.js(`[...document.querySelectorAll('iframe')].map((f) => ({ src: f.getAttribute('src')?.slice(0, 120), title: f.title }))`);
+console.log("iframes:", JSON.stringify(frames));
+console.log("targets:", JSON.stringify((await pages(port)).map((p) => p.url.slice(0, 100))));
+await m.shot("shots/pn-page.png");

@@ -11,7 +11,7 @@ The authoritative runtime contract lives in:
 - the browser host owns launch readiness and iframe bootstrap
 - each route entry/reload gets one ephemeral `iframeLaunchId` for iframe bootstrap correlation only
 - the iframe app sends `autobyteus.application.ui.ready`
-- the host replies with `autobyteus.application.host.bootstrap`
+- the host replies with `autobyteus.application.host.bootstrap`; the page has an opaque origin, so the host accepts the ready message by the iframe's window (origin `"null"`) only while it waits for that launch, and posts the bootstrap once per launch with target origin `*` (the bootstrap carries no secret beyond the page's own URLs)
 - bundle-side startup ownership belongs to `startApplication(...)` in `@autobyteus/application-frontend-sdk`
 - the bootstrap payload carries exact fixed desktop bases for backend request/response, notifications, optional custom backend WebSockets, and standard agent communication
 - app business APIs derive GraphQL, route, query, and command endpoints from `backendBaseUrl`
@@ -19,6 +19,20 @@ The authoritative runtime contract lives in:
 - `applicationClient.backend.connectWebSocket(path, options)` derives optional custom business sessions from `backendWebSocketBaseUrl`
 - the bootstrap and client expose no application authentication field
 - normal app backend request context contains only the durable `applicationId`
+
+## Isolation of the application page
+
+Since autobyteus-39 the host loads the application's page in an iframe with
+`sandbox="allow-scripts allow-forms allow-modals"` and the node serves it under the same sandbox policy, so the page
+runs in an opaque origin (`"null"`). That is why the ready message is accepted by the iframe's window, and why the
+bootstrap `transport` URLs, which live under the application's own page path, are the page's only node endpoints.
+
+What the isolation means for application authors (no browser storage or cookies, no access to node APIs, traffic only
+through the SDK's transport, a page path that changes when the node restarts) is written once, in
+[Application page isolation](../../docs/custom-application-development.md#application-page-isolation).
+
+The wire contract (v4 hints, ready/bootstrap, payload shape) is unchanged by the isolation, so already-built
+applications need no change.
 
 ## URL launch hints
 

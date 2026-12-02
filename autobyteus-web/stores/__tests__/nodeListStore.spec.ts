@@ -8,12 +8,14 @@ const D3 = 'srv_node8003CCCCCCCCCCCCCCCCCCCCCCCCCCCC'
 const NAS = 'srv_nasNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN'
 
 const h = vi.hoisted(() => ({
+  refusedCredential: new Set<string>(),
+  refusal: (() => new Error('refused')) as () => Error,
+  reportRefused: (() => Promise.resolve()) as (entryId: string) => Promise<void>,
   probes: new Map<string, unknown>(),
   remote: new Map<string, unknown>(),
   nodeStore: null as any,
   peers: null as any,
   offers: null as any,
-  capability: null as any,
   connector: { plan: vi.fn(), run: vi.fn() },
 }))
 
@@ -23,28 +25,28 @@ vi.mock('~/utils/nodeIdentityProbe', async (original) => ({
 }))
 vi.mock('~/services/nodeCollaboration/nodeCollaborationApi', () => ({
   createNodeCollaborationApi: (url: string) => {
-    const state = h.remote.get(url) as { switchOn: boolean; peers: unknown[] } | undefined
+    const state = h.remote.get(url) as { peers: unknown[] } | undefined
     return {
-      capability: async () => { if (!state) throw new Error('down'); return { enabled: state.switchOn } },
-      peers: async () => { if (!state) throw new Error('down'); return state.peers },
+      peers: async () => { if (h.refusedCredential.has(url)) throw h.refusal(); if (!state) throw new Error('down'); return state.peers },
       peerNodeAvailability: async () => ({ available: true }),
     }
   },
 }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => h.nodeStore }))
+vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ reportRefused: (entryId: string) => h.reportRefused(entryId) }) }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => ({ entryId: 'embedded-local' }) }))
 vi.mock('~/stores/remoteCollaborationStore', () => ({ useRemoteCollaborationStore: () => h.peers }))
 vi.mock('~/stores/remoteCollaborationOffersStore', () => ({ useRemoteCollaborationOffersStore: () => h.offers }))
-vi.mock('~/stores/remoteCollaborationCapabilityStore', () => ({ useRemoteCollaborationCapabilityStore: () => h.capability }))
 vi.mock('~/services/nodeCollaboration/windowNodeCollaborationConnector', () => ({ useNodeCollaborationConnector: () => h.connector }))
 
 import { useNodeListStore } from '../nodeListStore'
+import { usePrivateNetworkNodesStore } from '../privateNetworkNodesStore'
 
 const entry = (id: string, name: string, baseUrl: string, extra: Record<string, unknown> = {}) => ({
   id, name, baseUrl, nodeType: id === 'embedded-local' ? 'embedded' : 'remote',
   createdAt: `2026-10-0${extra.order ?? 1}T00:00:00.000Z`, updatedAt: 'x', ...extra,
 })
-const peer = (nodeId: string, name: string, baseUrl: string) => ({ nodeId, name, baseUrl, addedAt: 'x', paired: true, role: null })
+const peer = (nodeId: string, name: string, address: string) => ({ nodeId, name, address, machine: null, account: null, relation: 'own' as const, sandbox: false, addedAt: 'x', paired: true })
 const flush = async () => { for (let i = 0; i < 10; i += 1) await Promise.resolve() }
 
 /** one-nodes-tab DS-001, DS-002, DS-004 (REQ-702, REQ-704, REQ-711; AR-003, AR-008, AR-009; DEC-705, DEC-706). */
@@ -77,12 +79,11 @@ describe('nodeListStore', () => {
       load: vi.fn(async () => undefined),
     })
     h.offers = reactive({ peers: {} as Record<string, unknown>, ask: vi.fn(async (id: string) => { h.offers.peers[id] = { phase: 'available', entries: [], checkedAt: 'x' } }), clear: vi.fn() })
-    h.capability = reactive({ isEnabled: true, status: 'resolved', ensureResolved: vi.fn(async () => null), setEnabled: vi.fn(async () => null) })
     h.probes.set('http://127.0.0.1:29695', { ok: true, nodeId: A })
     h.probes.set('http://localhost:8001', { ok: true, nodeId: D1 })
     h.probes.set('http://localhost:8003', { ok: true, nodeId: D3 })
-    h.remote.set('http://localhost:8001', { switchOn: true, peers: [peer(A, 'electron', 'http://host.docker.internal:29695')] })
-    h.remote.set('http://localhost:8003', { switchOn: false, peers: [] })
+    h.remote.set('http://localhost:8001', { peers: [peer(A, 'electron', 'http://host.docker.internal:29695')] })
+    h.remote.set('http://localhost:8003', { peers: [] })
     Object.defineProperty(window, 'electronAPI', { configurable: true, writable: true, value: { openNodeWindow: vi.fn() } })
   })
 
@@ -97,6 +98,57 @@ describe('nodeListStore', () => {
       [NAS, 'nas', [], 'nas'],
     ])
     expect(store.thisNodeId).toBe(A)
+  })
+
+  it('autobyteus-661 CR-T5-002: a controlled node at a listed online private address that does not answer is possibly blocked; offline is offline', async () => {
+    const network = usePrivateNetworkNodesStore()
+    network.thisComputerMachines = [{ ip: '100.64.0.7', online: true }, { ip: '100.64.0.8', online: false }]
+    const PN = 'srv_pnPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP'
+    const OFF = 'srv_offOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO'
+    const GONE = 'srv_goneGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG'
+    h.nodeStore.nodes.push(entry('remote-pn', 'mini', 'http://100.64.0.7:8000', { order: 5, nodeId: PN }), entry('remote-off', 'nas', 'http://100.64.0.8:8000', { order: 6, nodeId: OFF }),
+      entry('remote-gone', 'gone', 'http://100.64.0.9:8000', { order: 7, nodeId: GONE }))
+    for (const ip of ['100.64.0.7', '100.64.0.8', '100.64.0.9']) h.probes.set(`http://${ip}:8000`, { ok: false, cause: 'timeout' })
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'possiblyBlocked' })
+    expect(store.facts[OFF]?.probe).toEqual({ ok: false, cause: 'offline' })
+    expect(store.facts[GONE]?.probe).toEqual({ ok: false, cause: 'timeout' })
+  })
+
+  it('CR-T5-004: a remote-bound window whose computer\'s node is not on the bound node\'s network keeps the transport\'s reason', async () => {
+    const network = usePrivateNetworkNodesStore()
+    // The bound node is joined and lists the machine online; the probe went DIRECT (this computer's node is not joined).
+    network.overview = { state: 'joined', message: '', machine: null, possiblyBlocked: [],
+      machines: [{ name: 'mini', ip: '100.64.0.7', id: 'm1', account: null, sharedBy: null, online: true }] }
+    network.thisComputerMachines = []
+    const PN = 'srv_pnPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP'
+    h.nodeStore.nodes.push(entry('remote-pn', 'mini', 'http://100.64.0.7:8000', { order: 5, nodeId: PN }))
+    h.probes.set('http://100.64.0.7:8000', { ok: false, cause: 'timeout' })
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'timeout' })
+
+    // This computer's node is on another network: its list does not hold the address → still the transport's reason.
+    network.thisComputerMachines = [{ ip: '100.99.1.1', online: true }]
+    await store.open()
+    await flush()
+    expect(store.facts[PN]?.probe).toEqual({ ok: false, cause: 'timeout' })
+  })
+
+  it('autobyteus-661 CR-T6-004: a controlled node refusing this desktop\'s credential is reported (the main process checks it)', async () => {
+    const { NodeSettingsError } = await import('~/utils/nodeSettingsError')
+    h.refusal = () => new NodeSettingsError({ code: 'NODE_CREDENTIAL_INVALID', message: 'refused' })
+    h.refusedCredential.add('http://localhost:8003')
+    h.reportRefused = vi.fn(async () => undefined)
+    const store = useNodeListStore()
+    await store.open()
+    await flush()
+    expect(h.reportRefused).toHaveBeenCalledWith('remote-8003')
+    expect(h.reportRefused).toHaveBeenCalledTimes(1)
+    h.refusedCredential.clear()
   })
 
   it('a node never reached is its own row until it is reached (REQ-702)', async () => {
@@ -120,9 +172,9 @@ describe('nodeListStore', () => {
     const store = useNodeListStore()
     await store.open()
     await flush()
-    expect(store.facts[D1]!.remote!.peers[0]!.baseUrl).toBe('http://host.docker.internal:29695')
+    expect(store.facts[D1]!.remote!.peers[0]!.address).toBe('http://host.docker.internal:29695')
     expect(store.views[D1]).toMatchObject({ out: { state: 'working' }, in: { state: 'working' }, line: null })
-    expect(store.views[D3]!.line).toEqual({ kind: 'agentsOff', tone: 'info', fix: 'turnOn' })
+    expect(store.views[D3]!.line).toEqual({ kind: 'agentsOff', tone: 'info', fix: null })
   })
 
   it('AR-008: an address already listed is refused even when its node is down, and the row is highlighted', async () => {
@@ -160,11 +212,11 @@ describe('nodeListStore', () => {
 
   it('TR-704/705/712: keeps each row\'s unfinished step until a later run clears it, and shows it as the row\'s line', async () => {
     h.peers.peers.push(peer(D3, '8003', 'http://localhost:8003'))
-    h.remote.set('http://localhost:8003', { switchOn: false, peers: [] })
+    h.remote.set('http://localhost:8003', { peers: [] })
     const store = useNodeListStore()
     await store.open()
     await flush()
-    const step = { id: 'turnOnThere' as const, status: 'failed' as const, error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'refused' as const } }
+    const step = { id: 'pair' as const, status: 'failed' as const, error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'refused' as const } }
     store.setUnfinishedStep(D3, step)
     expect(store.unfinishedStepOf(D3)).toEqual(step)
     expect(store.views[D3]!.line).toMatchObject({ kind: 'partial', fix: 'tryAgain' })

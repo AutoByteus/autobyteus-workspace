@@ -55,7 +55,7 @@ Each catalog entry carries only:
 
 - stable application id
 - name and description
-- transport-neutral `iconAssetPath` and `entryHtmlAssetPath`
+- transport-neutral `iconAssetPath`
 - manifest-declared setup requirements exposed as `executionResourceSlots[]`
 
 The detail fetch extends that catalog record with `technicalDetails`, which contains:
@@ -234,7 +234,7 @@ Direct/raw bundle entry without valid host launch context is intentionally unsup
 
 ## Iframe Bootstrap v4
 
-The host resolves `entryHtmlAssetPath` against the bound REST base, appends the versioned iframe launch hints, and bootstraps the child iframe only after it receives the matching ready event.
+Before it commits a launch, `ApplicationSurface` asks the node where the application's page lives: `GET /rest/applications/:applicationId/page` returns `{ pagePath, entryAssetPath }` (autobyteus-39). The host resolves `entryAssetPath` against the bound REST base, appends the versioned iframe launch hints, and loads it in a sandboxed iframe (`sandbox="allow-scripts allow-forms allow-modals"`, `allow="clipboard-write"`), so the page runs in an opaque origin. `ApplicationIframeHost` accepts the ready event only from the iframe's own window with origin `"null"`, only for the current `iframeLaunchId` while the launch waits for it, and posts the bootstrap once per launch with target origin `*`. The bootstrap transport is built from `pagePath` (`buildApplicationHostTransport`). Neither component logs the iframe src or the transport, which hold the page token. If the descriptor cannot be fetched, the surface shows its failure state with Retry. See the [iframe contract](application-bundle-iframe-contract.md#isolation-of-the-application-page) and the node's [application page rule](../../autobyteus-server-ts/docs/design/node_access_model.md#application-pages).
 
 The shared contract definitions live in `@autobyteus/application-sdk-contracts`.
 

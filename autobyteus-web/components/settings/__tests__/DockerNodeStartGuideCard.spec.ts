@@ -57,6 +57,19 @@ describe('DockerNodeStartGuideCard', () => {
     expect(wrapper.text()).toContain('autobyteus-docker stop');
   });
 
+  it('extensions-ui-516 UIS-010, autobyteus-661 T-7: the access-code command card and the connect steps; no Add Remote Node, no design-only printed output', () => {
+    const wrapper = mount(DockerNodeStartGuideCard);
+
+    expect(wrapper.text()).toContain('autobyteus-docker access-code <node-name>');
+    expect(wrapper.text()).toContain('settings.components.settings.DockerNodeStartGuideCard.commands.accessCode.title');
+    const connect = wrapper.get('[data-testid="docker-guide-connect"]');
+    expect(connect.findAll('li').map((step) => step.text())).toEqual([
+      '__nodes.dockerGuide.connectStep1__', '__nodes.dockerGuide.connectStep2__', '__nodes.dockerGuide.connectStep3__',
+    ]);
+    expect(wrapper.text()).not.toContain('DockerNodeStartGuideCard.nextStep');
+    expect(wrapper.find('[data-testid="docker-guide-simulate"]').exists()).toBe(false);
+  });
+
   it('copies the selected install command and shows copied feedback', async () => {
     const wrapper = mount(DockerNodeStartGuideCard);
 

@@ -37,7 +37,7 @@ import { randomUUID } from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocketUrl, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
+import { attachToBrowserContext, attachToProbeProcess, ownerHeaders, ownerSocketUrl, pairNodes, redactCredentials, withNodeCredential } from './fixtures/probe-node-access.mjs';
 import { waitForDevServerReady } from './fixtures/dev-server-ready.mjs';
 import { waitRunSocketReady } from './fixtures/run-socket-ready.mjs';
 
@@ -417,10 +417,9 @@ const main = async () => {
   const crew = await channel(`agent-team/${ids.crewRun}`); await crew.send(ids.coordinatorRun, PERSON_OWN); crew.close();
 
   // Alpha: paired; its agent delegates to beta's analyst; alpha's owner writes into that peer run.
-  for (const baseUrl of [stack.baseUrl, alpha.baseUrl]) await gqlAt(baseUrl, 'mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}');
-  const invite = await gql('mutation{createPeerInvite{inviteText}}');
-  const paired = (await gqlAt(alpha.baseUrl, 'mutation($t:String!,$n:String!,$m:String){acceptPeerInvite(inviteText:$t,name:$n,nameOnInviter:$m){nodeId}}',
-    { t: invite.createPeerInvite.inviteText, n: 'beta', m: 'alpha' })).acceptPeerInvite;
+  // autobyteus-661: own nodes pair with one grant (beta grants, alpha pairs); no collaboration switch, no invite.
+  const paired = await pairNodes({ granter: { gql: (query, variables) => gqlAt(stack.baseUrl, query, variables), address: stack.baseUrl },
+    asker: { gql: (query, variables) => gqlAt(alpha.baseUrl, query, variables), address: alpha.baseUrl }, granterName: 'beta', askerName: 'alpha' });
   ids.analyst = await agentAt(stack.baseUrl, 'Beta Analyst', []);
   const alphaLeadDefinition = await agentAt(alpha.baseUrl, 'Alpha Lead', ['delegate_task']);
   const alphaLead = (await gqlAt(alpha.baseUrl, 'mutation($input:CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}', { input: { agentDefinitionId: alphaLeadDefinition,

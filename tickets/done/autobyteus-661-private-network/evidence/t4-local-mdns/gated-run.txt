@@ -1,0 +1,3 @@
+ ✓ tests/integration/private-network/local-network-mdns.integration.test.ts > local network discovery on real multicast DNS > AC-013 announced: found with its name, node ID and address; switched off: gone 2313ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

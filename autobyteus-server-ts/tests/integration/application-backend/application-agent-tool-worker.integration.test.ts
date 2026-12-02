@@ -17,7 +17,6 @@ const createBundle = (applicationRootPath: string): ApplicationBundle => ({
   name: "Agent Tool Worker",
   description: "Real child-worker fixture for application-owned Agent Tools",
   iconAssetPath: null,
-  entryHtmlAssetPath: "/application-bundles/agent-tool-worker/assets/ui/index.html",
   runtimeTarget: { kind: "AGENT", localId: "agent", definitionId: "agent-def" },
   writable: true,
   applicationRootPath,

@@ -358,6 +358,8 @@ const settingsMessages = {
   'settings.components.settings.DockerNodeStartGuideCard.commands.install.description': 'Installs or replaces the local launcher and prints direct-path, current-shell PATH, and persistent profile/update or copy-paste setup guidance.',
   'settings.components.settings.DockerNodeStartGuideCard.commands.newContainer.title': 'Create Docker node',
   'settings.components.settings.DockerNodeStartGuideCard.commands.newContainer.description': 'Pulls the latest image and creates the next indexed Docker container, preferring friendly sequential host ports when available.',
+  'settings.components.settings.DockerNodeStartGuideCard.commands.accessCode.title': 'Create access code',
+  'settings.components.settings.DockerNodeStartGuideCard.commands.accessCode.description': 'Prints a new access code for one Docker node (works once, for 30 minutes). Use it to connect the node to AutoByteus, or to connect it again.',
   'settings.components.settings.DockerNodeStartGuideCard.commands.upgradeAll.title': 'Upgrade all Docker nodes',
   'settings.components.settings.DockerNodeStartGuideCard.commands.upgradeAll.description': "Recreates all managed containers with each node's saved image ref while keeping named volumes.",
   'settings.components.settings.DockerNodeStartGuideCard.commands.updateAll.title': 'Update the server in all Docker nodes',
@@ -386,7 +388,6 @@ const settingsMessages = {
   'settings.components.settings.DockerNodeStartGuideCard.copied': 'Copied',
   'settings.components.settings.DockerNodeStartGuideCard.copyCommandAria': 'Copy {{command}} command',
   'settings.components.settings.DockerNodeStartGuideCard.copyFailed': 'Could not copy command: {{error}}',
-  'settings.components.settings.DockerNodeStartGuideCard.nextStep': 'After new-container prints Backend, paste that URL into Add Remote Node and open the Docker node window over your trusted private network. For Phone Access, create the QR there with a verified phone-facing HTTPS or acknowledged trusted private HTTP /mobile URL that the phone can reach.',
 
   "settings.components.settings.CompactionConfigCard.description": "Choose when context compaction runs. Compaction always summarizes with the agent's own model.",
   "settings.components.settings.CompactionConfigCard.settingsError": "Could not load compaction settings.",

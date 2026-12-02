@@ -219,6 +219,9 @@
 //                  "Owner of node beta-node" with the default icon: `mobile-person-avatar-cases.mjs`.
 //   MSP-685-3 autobyteus-685 REQ-D2  D2-2's remaining steps on the phone: a peer Team member run (beta's Studio Team), and
 //                  queued messages while beta's run is held (live; OBS-D2-1 after a reload): each keeps its writer: `mobile-person-avatar-cases.mjs`.
+//   MSP-688-1 autobyteus-688 REQ-A1, DEC-007, DEC-010  A Team member's reading turn (four tool calls) pushed out of its stored window by later
+//                  turns while the phone has the Team open; the member then opened while its Team runs ends with its newest
+//                  text, never a tool card of the earlier reading turn: `mobile-conversation-order-688-cases.mjs`.
 //   MSP-67…72 autobyteus-522  Settings for every run the phone opens, decided by the run that holds the opened agent: a
 //                  PTM's task team member (the founder's case) and task agent, a Team lead's task agent (its own settings, not
 //                  the lead's), an Org's task agent and task team member (each stop stops that delegated run, not the Org),
@@ -267,6 +270,7 @@ import { runActivityDetailsCases } from './mobile-activity-details-cases.mjs';
 import { runStoppedCallTraceCases } from './desktop-stopped-call-trace-cases.mjs';
 import { runEarlierPageNoticeCases } from './earlier-page-notice-cases.mjs';
 import { runConversationOrderCases } from './mobile-conversation-order-cases.mjs';
+import { runConversationOrder688Cases } from './mobile-conversation-order-688-cases.mjs';
 import { runConversationOrderLiveCases } from './mobile-conversation-order-live-cases.mjs';
 import { runHeadingLinksCases } from './mobile-heading-links-cases.mjs';
 import { runCodeWrapCases } from './mobile-code-wrap-cases.mjs';
@@ -442,8 +446,7 @@ const setUp = async () => {
   const team = async (node, name, coordinatorMemberName, nodes, launch) => (await node.gql('mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}',
     { i: { name, description: `${name} (phone probe)`, instructions: 'Work together.', coordinatorMemberName, nodes, ...(launch ? { defaultLaunchConfig: launch } : {}) } })).createAgentTeamDefinition.id;
 
-  for (const node of [alpha, beta]) await node.gql('mutation{setRemoteCollaborationEnabled(enabled:true){enabled}}');
-  await pairNodes({ inviter: beta.gql, accepter: alpha.gql, inviterName: PEER, accepterName: 'alpha-node' }); // by invite (autobyteus-437)
+  await pairNodes({ granter: { gql: beta.gql, address: beta.baseUrl }, asker: { gql: alpha.gql, address: alpha.baseUrl }, granterName: PEER, askerName: 'alpha-node' }); // one click (autobyteus-661)
 
   // Beta: what the PTM delegates to on another node.
   const publisher = await def(beta, 'Publisher', { launch: agy });
@@ -1893,6 +1896,7 @@ const runCases = async () => {
   await runEarlierPageNoticeCases({ runCase, page, stack, alpha, browser, toList, openRow, ensureUnfolded, shot, waitFor, sleep, assert, selected });
   // autobyteus-628: the conversation keeps its order whatever the phone's clock (`mobile-conversation-order-cases.mjs`).
   await runConversationOrderCases({ runCase, page, stack, alpha, openPhone, paired, shot, waitFor, sleep, assert, selected, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
+  await runConversationOrder688Cases({ runCase, page, stack, alpha, shot, waitFor, sleep, assert, selected, sendOver, toList, ensureUnfolded, openRow, rowsOf, childRow });
   // autobyteus-628, gated (real models): the order and the node's row times on Claude and native runs (`mobile-conversation-order-live-cases.mjs`).
   await runConversationOrderLiveCases({ runCase, serverAt, freePort, chromium, executablePath, root, waitFor, sleep, assert, selected, shot, sendOver, ensureUnfolded, openRow, rowsOf, childRow });
 

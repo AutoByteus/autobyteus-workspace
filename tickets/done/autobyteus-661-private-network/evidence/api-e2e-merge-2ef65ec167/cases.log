@@ -1,0 +1,677 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/private/tmp/661-api/t6d/clone/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "autobyteus-server-test.db" at "file:/private/tmp/661-api/t6d/clone/autobyteus-server-ts/tests/.tmp/autobyteus-server-test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ [32m✓[39m tests/e2e/private-network/private-network-two-server.e2e.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 10401[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN) [33m 349[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404 [33m 4678[2mms[22m[39m
+     [33m[2m✓[22m[39m PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) [33m 1515[2mms[22m[39m
+ [32m✓[39m tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 38281[2mms[22m[39m
+     [33m[2m✓[22m[39m PRQ-01 AC-005/AC-007, NAS-49: Pair by plain address waits for the other owner; Accept pairs both as teammates with each other's actual key; signed requests work both ways [33m 5154[2mms[22m[39m
+     [33m[2m✓[22m[39m PRQ-02 AC-005, NAS-50: Reject tells the asking node ("declined") and stores nothing on either side [33m 5057[2mms[22m[39m
+     [33m[2m✓[22m[39m PRQ-03 AC-005, NAS-50: after Cancel, the other owner's Accept is refused as withdrawn and nothing stays stored [33m 5084[2mms[22m[39m
+     [33m[2m✓[22m[39m PRQ-05 NAS-53, CR-001: with a grant made for alpha, another key is refused 409 PEER_KEY_CONFLICT; the grant presented by another node is refused 403 PAIRING_GRANT_INVALID; alpha (same key) pairs again with it, once (its row keeps its name) [33m 20112[2mms[22m[39m
+(node:20416) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mPlatform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/661-api/t6d/clone/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39m[2026-11-30T18:42:39.404Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mAgentRunManager initialized.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Project Task Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Successfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Registered required tool unit: Agent Communication Tools
+Registered required tool unit: Sandbox Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mAgent Definition created successfully with ID: own-stream-manager-8fab07
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mAgent Definition created successfully with ID: own-stream-worker-8fab07
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreated and registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAGY compaction detection off for run own_stream_manager_8fab07_a0eb91fd471943a48426d43937215939: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_manager_8fab07_a0eb91fd471943a48426d43937215939/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_manager_8fab07_a0eb91fd471943a48426d43937215939
+Created agent session b4dd2782-2b3a-4b23-bba1-ef00786529b0 for run own_stream_manager_8fab07_a0eb91fd471943a48426d43937215939
+Agent WebSocket connected: session=b4dd2782-2b3a-4b23-bba1-ef00786529b0, run=own_stream_manager_8fab07_a0eb91fd471943a48426d43937215939
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_manager_8fab07_a0eb91fd471943a48426d43937215939/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAGY compaction detection off for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Created agent session e635e312-2182-4d4a-a6d3-58767ed59f4f for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Agent WebSocket connected: session=e635e312-2182-4d4a-a6d3-58767ed59f4f, run=own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Created agent session 3ef5dde6-b037-4a0b-8919-4311f4036595 for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Agent WebSocket connected: session=3ef5dde6-b037-4a0b-8919-4311f4036595, run=own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mClosed agent session 3ef5dde6-b037-4a0b-8919-4311f4036595
+Agent WebSocket disconnected: 3ef5dde6-b037-4a0b-8919-4311f4036595
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreated agent session cb2d90b5-98e8-4dd7-9146-7c125ac6fe67 for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Agent WebSocket connected: session=cb2d90b5-98e8-4dd7-9146-7c125ac6fe67, run=own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mClosed agent session cb2d90b5-98e8-4dd7-9146-7c125ac6fe67
+Agent WebSocket disconnected: cb2d90b5-98e8-4dd7-9146-7c125ac6fe67
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAGY compaction detection off for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Created agent session 7933073f-da83-4219-b52b-2215ecae2869 for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Agent WebSocket connected: session=7933073f-da83-4219-b52b-2215ecae2869, run=own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mClosed agent session 7933073f-da83-4219-b52b-2215ecae2869
+Agent WebSocket disconnected: 7933073f-da83-4219-b52b-2215ecae2869
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mClosed agent session e635e312-2182-4d4a-a6d3-58767ed59f4f
+Agent WebSocket disconnected: e635e312-2182-4d4a-a6d3-58767ed59f4f
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreated agent session 9ab907b3-64fd-4404-b656-7d149e65da18 for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Agent WebSocket connected: session=9ab907b3-64fd-4404-b656-7d149e65da18, run=own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mClosed agent session 9ab907b3-64fd-4404-b656-7d149e65da18
+Agent WebSocket disconnected: 9ab907b3-64fd-4404-b656-7d149e65da18
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAGY compaction detection off for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Created agent session 039931df-5844-4834-968f-fa697ab6e0eb for run own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+Agent WebSocket connected: session=039931df-5844-4834-968f-fa697ab6e0eb, run=own_stream_worker_8fab07_068349b66cc749df87322b501b057d96
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_068349b66cc749df87322b501b057d96/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once
+[22m[39mClosed agent session 039931df-5844-4834-968f-fa697ab6e0eb
+Agent WebSocket disconnected: 039931df-5844-4834-968f-fa697ab6e0eb
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/workspace.
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mReusing registered workspace ID: agent_ws_4ac30e4c852279763f14a767f343693ef0341794baa070df04ff6ee5d65f3980
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mAGY compaction detection off for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+Created agent session c08def8d-ddbd-4b75-8f0c-57585b7b3f21 for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+Agent WebSocket connected: session=c08def8d-ddbd-4b75-8f0c-57585b7b3f21, run=own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+Created agent session f909d67d-1b3a-4c74-addd-6fdcae16413b for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+Agent WebSocket connected: session=f909d67d-1b3a-4c74-addd-6fdcae16413b, run=own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mClosed agent session c08def8d-ddbd-4b75-8f0c-57585b7b3f21
+Agent WebSocket disconnected: c08def8d-ddbd-4b75-8f0c-57585b7b3f21
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mClosed agent session f909d67d-1b3a-4c74-addd-6fdcae16413b
+Agent WebSocket disconnected: f909d67d-1b3a-4c74-addd-6fdcae16413b
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mAgent websocket attached for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mCreated agent session d7e2ae42-ee85-4005-aa30-fca97f53d6d6 for run own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+Agent WebSocket connected: session=d7e2ae42-ee85-4005-aa30-fca97f53d6d6, run=own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f
+
+[90mstderr[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)[2m > [22m[2mOST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/own-stream-e2e-W594GF/memory/agents/own_stream_worker_8fab07_dcf93df07060405ea4773e0d590ace2f/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mClosed agent session b4dd2782-2b3a-4b23-bba1-ef00786529b0
+Agent WebSocket disconnected: b4dd2782-2b3a-4b23-bba1-ef00786529b0
+
+[90mstdout[2m | tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts[2m > [22m[2mA run's own stream shows each turn once: delegated, reconnected, stopped, restored, interrupted, error-ended (SR-087/089; scripted AGY)
+[22m[39mClosed agent session d7e2ae42-ee85-4005-aa30-fca97f53d6d6
+Agent WebSocket disconnected: d7e2ae42-ee85-4005-aa30-fca97f53d6d6
+
+ [32m✓[39m tests/e2e/projects/own-stream-turns-read-once.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 12796[2mms[22m[39m
+     [33m[2m✓[22m[39m OST-1 / OST-2: a delegated run opened from its tree row, reconnected, stopped, restored and interrupted shows each turn once [33m 10003[2mms[22m[39m
+     [33m[2m✓[22m[39m OST-3: an error-ended turn reads the same live, in a reconnect's snapshot and in the stopped run's full stored read [33m 2448[2mms[22m[39m
+(node:28903) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts
+[22m[39mAgentFactory (Singleton) initialized.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mPlatform detection: Windows=false
+App root directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+App data directory: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+Custom app data directory set to: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm
+Updated config file path to /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/.env
+Loading environment from: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/.env
+◇ injected env (2) from ../../../../../../var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/.env // tip: ⌁ auth for agents [www.vestauth.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /private/tmp/661-api/t6d/clone/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /private/tmp/661-api/t6d/clone/autobyteus-server-ts
+APP DATA DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm
+DB DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/db
+LOGS DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/logs
+DOWNLOAD DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/download
+MEMORY DIRECTORY: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/memory
+============================================================
+Initialized server settings service with 40 predefined settings
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39m[2026-11-30T18:42:55.147Z] [WARN] [sandboxes] The sandbox start sweep did not finish: NodeIdentityNotMigratedError: This node's identity is waiting for its data migration.
+
+[90mstderr[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mNode access: local control socket not opened. The node's local control socket path is 111 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/node-access/local-control.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mAgentRunManager initialized.
+
+[90mstderr[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mPrivate network: caller socket not opened. The private network's caller socket path is 108 bytes, longer than the 103 bytes a Unix socket path may have: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/private-network/caller.sock. Use a shorter data folder path.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mLoading workspace packages to trigger registration...
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully loaded workspace packages.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mCreating temp workspace at: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/temp_workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/temp_workspace.
+Initialized TempWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Core Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Agent Discovery Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'create_sandbox'
+Successfully registered tool definition: 'run_in_sandbox'
+Successfully registered tool definition: 'destroy_sandbox'
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Sandbox Tools
+Registered required tool unit: Agent Communication Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'search_memory'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Memory Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Media Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'publish_artifacts'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Published Artifact Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Agent Runtime Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Browser Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mSuccessfully registered tool definition: 'search_web'
+
+[90mstderr[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mOverwriting existing tool definition for name: 'search_web'
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mRegistered required tool unit: Search Tools
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mAgent Definition created successfully with ID: work-journal-restore-f52654f8-19ae-476d-a4ff-2a8db3a14d71
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mCreated and registered workspace ID: agent_ws_6c7f466d654b850dd613b1f44f8d20381d2093e22d25f00490aa0bb464a5c6bc
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mReusing registered workspace ID: agent_ws_6c7f466d654b850dd613b1f44f8d20381d2093e22d25f00490aa0bb464a5c6bc
+
+[90mstderr[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/memory/agents/work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mAgent websocket attached for run work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c
+Created agent session a9aee82e-445a-4798-bd11-76cf5afa4447 for run work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c
+Agent WebSocket connected: session=a9aee82e-445a-4798-bd11-76cf5afa4447, run=work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c
+
+[90mstderr[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mMemory file missing: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/memory/agents/work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c/raw_traces_manifest.json
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mClosed agent session a9aee82e-445a-4798-bd11-76cf5afa4447
+Agent WebSocket disconnected: a9aee82e-445a-4798-bd11-76cf5afa4447
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mCreating new workspace for rootPath: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/workspace
+Created metadata-only FileSystemWorkspace at /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/work-journal-restore-e2e-rcEAIm/workspace.
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mReusing registered workspace ID: agent_ws_6c7f466d654b850dd613b1f44f8d20381d2093e22d25f00490aa0bb464a5c6bc
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore[2m > [22m[2mupdates the open file per turn, writes the closed file once, and regenerates both after restore
+[22m[39mAgent websocket attached for run work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c
+Created agent session 8b2b15c6-931b-4e80-9c29-cfa7003f8140 for run work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c
+Agent WebSocket connected: session=8b2b15c6-931b-4e80-9c29-cfa7003f8140, run=work_journal_restore_f52654f8_19ae_476d_a4ff_2a8_c14944e4fc2c43c9b752ea940aa73e2c
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mClosed agent session 8b2b15c6-931b-4e80-9c29-cfa7003f8140
+Agent WebSocket disconnected: 8b2b15c6-931b-4e80-9c29-cfa7003f8140
+
+[90mstdout[2m | tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts[2m > [22m[2mWork Journal kept current, closed files written once, and rebuilt for an older run on restore
+[22m[39mAgent Definition with ID work-journal-restore-f52654f8-19ae-476d-a4ff-2a8db3a14d71 deleted successfully.
+
+ [32m✓[39m tests/e2e/runtime/work-journal-restore-transport.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1230[2mms[22m[39m
+     [33m[2m✓[22m[39m updates the open file per turn, writes the closed file once, and regenerates both after restore [33m 856[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 19:41:36
+[2m   Duration [22m 79.36s[2m (transform 9.14s, setup 146ms, import 15.70s, tests 62.71s, environment 0ms)[22m
+

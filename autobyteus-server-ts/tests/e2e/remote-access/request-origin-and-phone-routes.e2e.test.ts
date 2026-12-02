@@ -265,9 +265,9 @@ describe("Node allowed-origin gate and phone WebSocket routes", () => {
     for (const pathname of [
       "/ws/terminal/phone-probe",
       "/ws/update-notifications",
-      "/ws/applications/app-1/backend/notifications",
-      "/ws/applications/app-1/backend/routes/x",
-      "/ws/applications/app-1/agent-communication/x",
+      "/ws/application-pages/app-1/page-token/backend/notifications",
+      "/ws/application-pages/app-1/page-token/backend/routes/x",
+      "/ws/application-pages/app-1/page-token/agent-communication/x",
     ]) {
       expect({ pathname, outcome: await upgrade(`${pathname}?${query}`) }).toEqual({
         pathname,

@@ -9,6 +9,7 @@ vi.mock('~/stores/nodeChangeDialogStore', () => ({ useNodeChangeDialogStore: () 
 
 import NodeRow from '../NodeRow.vue'
 import { useNodeAccessStore } from '~/stores/nodeAccessStore'
+import { usePrivateNetworkNodesStore } from '~/stores/privateNetworkNodesStore'
 
 /**
  * one-nodes-tab UIS-002 (VIS-013, VIS-015, VIS-019, VIS-024, VIS-027): one row per node, one line, one fixing button.
@@ -17,7 +18,8 @@ import { useNodeAccessStore } from '~/stores/nodeAccessStore'
  */
 
 const B = 'srv_studioBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB'
-const peer = { nodeId: B, name: 'studio', baseUrl: 'http://192.168.2.31:29695', addedAt: 'x', paired: true, role: null as 'sandbox' | null }
+const peer = { nodeId: B, name: 'studio', address: 'http://192.168.2.31:29695', machine: null, account: null, relation: 'own' as const,
+  sandbox: false, addedAt: 'x', paired: true }
 const row = (overrides: Partial<Row> = {}): Row => ({
   key: B, nodeId: B, entryIds: ['remote-1'], windowAddress: 'http://192.168.2.31:29695', peer, name: 'studio', isEmbedded: false, ...overrides,
 })
@@ -39,27 +41,29 @@ const noticeIcon = (wrapper: ReturnType<typeof mountRow>) => get(wrapper, 'node-
 describe('NodeRow', () => {
   beforeEach(() => {
     h.list = reactive({
-      views: {} as Record<string, RowView>, facts: {}, expanded: {}, flashKey: null, switchOn: true, thisName: 'Embedded Node', thisNodeId: 'srv_a',
+      views: {} as Record<string, RowView>, facts: {}, expanded: {}, flashKey: null, thisName: 'Embedded Node', thisNodeId: 'srv_a',
       canOpen: vi.fn(() => true), openNode: vi.fn(), askAgain: vi.fn(), renameNode: vi.fn(), changeAddress: vi.fn(), unfinishedStepOf: vi.fn(() => null),
     })
-    h.dialog = reactive({ preparing: null, request: vi.fn() })
+    h.dialog = reactive({ preparing: null, request: vi.fn(), pairing: [] as string[], pairDirect: vi.fn(), unpairDirect: vi.fn() })
   })
 
-  it('working: green dot, green icon, switch on, Open and Remove icons, the address without scheme, the offer summary', () => {
+  it('working and paired: green dot, the Paired mark with Unpair, Open and Remove icons, the address without scheme, the offer summary', () => {
     const wrapper = mountRow(row(), settled({ offers: [{ name: 'Writer', kind: 'agent' }] }))
     expect(get(wrapper, 'node-dot').attributes('aria-label')).toBe('Reachable now')
     expect(get(wrapper, 'node-url').text()).toBe('192.168.2.31:29695')
-    expect(get(wrapper, 'node-agents-switch').attributes('aria-checked')).toBe('true')
-    expect(get(wrapper, 'node-agents-switch').attributes('aria-label')).toBe('Let agents work with studio')
+    expect(get(wrapper, 'node-paired-mark').text()).toBe('Paired')
+    expect(get(wrapper, 'node-paired').text()).toContain('Agents on both nodes can work together.')
+    expect(wrapper.find(`[data-testid="node-pair-${B}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="node-agents-switch-${B}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="node-disconnect-${B}"]`).exists()).toBe(false)
     expect(get(wrapper, 'node-open').attributes('aria-label')).toBe('Open studio in its own window')
-    expect(get(wrapper, 'node-remove').attributes('aria-label')).toBe('Remove studio')
+    expect(get(wrapper, 'node-remove').attributes('aria-label')).toBe('Remove studio from this AutoByteus')
     expect(wrapper.find(`[data-testid="node-line-${B}"]`).exists()).toBe(false)
     expect(summary(wrapper)).toBe('1 Agent')
   })
 
-  // autobyteus-581 AC-015: a sandbox this node created is labelled; a normal peer is not.
   it('labels a sandbox peer "sandbox" next to its name, and a normal peer not', () => {
-    const sandbox = mountRow(row({ peer: { ...peer, name: 'sbx_0a1b2c3d4e', role: 'sandbox' }, name: 'sbx_0a1b2c3d4e' }), settled())
+    const sandbox = mountRow(row({ peer: { ...peer, name: 'sbx_0a1b2c3d4e', sandbox: true }, name: 'sbx_0a1b2c3d4e' }), settled())
     expect(get(sandbox, 'node-sandbox-label').text()).toBe('sandbox')
     // autobyteus-670 REQ-002: it sizes by the app's rem scale (11 px at the default Text size, 100% = 16 px), not by pixels.
     const classes = get(sandbox, 'node-sandbox-label').classes()
@@ -74,15 +78,15 @@ describe('NodeRow', () => {
     expect(mountRow(row({ isEmbedded: true }), settled()).findComponent({ name: 'NodeServerUpdate' }).exists()).toBe(false)
   })
 
-  it('checking: spinner dot, "Checking … up to 20 seconds.", switch disabled', () => {
-    const wrapper = mountRow(row(), settled({ checking: true }))
+  it('checking: spinner dot, "Checking … up to 20 seconds.", Pair disabled', () => {
+    const wrapper = mountRow(row({ peer: null }), settled({ checking: true }))
     expect(get(wrapper, 'node-line').text()).toBe('Checking studio… up to 20 seconds.')
-    expect(get(wrapper, 'node-agents-switch').attributes('disabled')).toBeDefined()
+    expect(get(wrapper, 'node-pair').attributes('disabled')).toBeDefined()
   })
 
-  it('off there: amber line; Turn on there opens the finish confirmation; connection details instead of the counts', async () => {
-    const wrapper = mountRow(row(), settled({ out: { state: 'offThere' }, offers: null, line: { kind: 'offThere', tone: 'warn', fix: 'turnOnThere' } }))
-    expect(line(wrapper)).toBe('Remote collaboration is off on studio.Turn on there')
+  it('not paired there: amber line; Pair again opens the finish confirmation; connection details instead of the counts', async () => {
+    const wrapper = mountRow(row(), settled({ out: { state: 'notRegisteredThere' }, offers: null, line: { kind: 'notRegisteredThere', tone: 'warn', fix: 'pairAgain' } }))
+    expect(line(wrapper)).toBe("studio doesn't know this node yet.Pair again")
     expect(noticeIcon(wrapper).find('path').attributes('d')).toBe('M10 3.4 17.6 16.6H2.4L10 3.4Z')
     expect(get(wrapper, 'node-line').classes()).toContain('bg-amber-50')
     expect(summary(wrapper)).toBe('Connection details')
@@ -100,24 +104,30 @@ describe('NodeRow', () => {
     expect((get(wrapper, 'node-address-input').element as HTMLInputElement).value).toBe('http://192.168.2.31:29695')
   })
 
-  it('VIS-013: not reachable and not collaborating: hollow dot, the cause, Check again; the switch is off and disabled with its tooltip', async () => {
+  it('VIS-013: not reachable and not paired: hollow dot, the cause, Check again; Pair is disabled with its reason', async () => {
     const wrapper = mountRow(row({ peer: null }), settled({ reachable: false, out: { state: 'notRegisteredHere' }, line: { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: 'refused', host: 'localhost:8005' } }))
     expect(get(wrapper, 'node-dot').attributes('aria-label')).toBe('Not reachable now')
     expect(line(wrapper)).toBe('Not reachable. Nothing answers at that address and port.Check again')
     expect(get(wrapper, 'node-line').classes()).toEqual(expect.arrayContaining(['border-slate-200', 'bg-slate-50']))
     expect(noticeIcon(wrapper).find('circle').exists()).toBe(true)
-    const toggle = get(wrapper, 'node-agents-switch')
-    expect(toggle.attributes('aria-checked')).toBe('false')
-    expect(toggle.attributes('disabled')).toBeDefined()
-    expect(toggle.element.parentElement!.getAttribute('title')).toBe('studio is not reachable, so agents cannot start working with it yet.')
+    const pair = get(wrapper, 'node-pair')
+    expect(pair.attributes('disabled')).toBeDefined()
+    expect(pair.attributes('title')).toBe('studio is not reachable, so it cannot be paired now.')
     await get(wrapper, 'node-fix').trigger('click')
     expect(h.list.askAgain).toHaveBeenCalledWith(B)
   })
 
+  it('autobyteus-661 REQ-017: a peer online on the private network that does not answer says so as a guess; an offline one says offline', () => {
+    const blocked = mountRow(row(), settled({ reachable: false, out: { state: 'unreachable' }, line: { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: 'possiblyBlocked' } }))
+    expect(line(blocked)).toBe('Not reachable. studio is online on your private network but doesn’t answer AutoByteus. Your tailnet’s access rules may block it.Check again')
+    const offline = mountRow(row(), settled({ reachable: false, out: { state: 'unreachable' }, line: { kind: 'unreachable', tone: 'info', fix: 'checkAgain', cause: 'offline' } }))
+    expect(line(offline)).toBe('Not reachable. studio is offline on your private network.Check again')
+  })
+
   it('VIS-015: a step not finished: amber line with its cause and Try again', async () => {
-    const wrapper = mountRow(row(), settled({ out: { state: 'offThere' }, offers: null,
+    const wrapper = mountRow(row(), settled({ out: { state: 'notRegisteredThere' }, offers: null,
       line: { kind: 'partial', tone: 'warn', fix: 'tryAgain', error: { code: 'PEER_UNREACHABLE', message: 'x', reason: 'refused' } } }))
-    expect(line(wrapper)).toContain('Turned on here, but not finished on studio. Nothing answers at that address and port.')
+    expect(line(wrapper)).toContain('Paired here, but not finished on studio. Nothing answers at that address and port.')
     await get(wrapper, 'node-fix').trigger('click')
     expect(h.dialog.request).toHaveBeenCalledWith('finish', B)
   })
@@ -125,39 +135,105 @@ describe('NodeRow', () => {
   it('VIS-015 / § Naming Rule 4: a name taken there between plan and run names the name on the row\'s line', () => {
     const wrapper = mountRow(row({ name: 'mu' }), settled({ out: { state: 'working' }, in: { state: 'notRegisteredThere' }, offers: null,
       line: { kind: 'partial', tone: 'warn', fix: 'tryAgain', error: { code: 'PEER_NAME_TAKEN', message: 'x' }, stepName: 'Embedded Node' } }))
-    expect(line(wrapper)).toContain('Turned on here, but not finished on mu. mu already has a node named Embedded Node.')
+    expect(line(wrapper)).toContain('Paired here, but not finished on mu. mu already has a node named Embedded Node.')
     expect(line(wrapper)).toContain('Try again')
   })
 
-  it('not collaborating: grey icon, the line with Turn on; the switch and Turn on open the confirmation', async () => {
-    const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: 'turnOn' } }))
-    expect(get(wrapper, 'node-collab-icon').classes()).toContain('text-slate-400')
-    expect(get(wrapper, 'node-line').text()).toContain("Agents here can't work with studio yet.")
-    await get(wrapper, 'node-fix').trigger('click')
-    await get(wrapper, 'node-agents-switch').trigger('click')
-    expect(h.dialog.request.mock.calls).toEqual([['connect', B], ['connect', B]])
+  it('UI-001 an unpaired controlled row has exactly one Pair: its own; the line keeps its text without a button', () => {
+    const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
+    const pairs = wrapper.findAll('button').filter((button) => button.text().trim() === 'Pair')
+    expect(pairs).toHaveLength(1)
+    expect(pairs[0]!.attributes('data-testid')).toBe(`node-pair-${B}`)
+    expect(wrapper.find(`[data-testid="node-fix-${B}"]`).exists()).toBe(false)
+    expect(line(wrapper)).toContain("Agents here can't work with studio yet.")
   })
 
-  it('switching a working row off opens "stop"; the trash icon opens remove', async () => {
+  it('UI-001 an unpaired row that needs connecting shows Connect (the notice) and no Pair, neither the row\'s nor the line\'s', () => {
+    useNodeAccessStore().states = { 'remote-1': 'needs_connecting' }
+    try {
+      const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
+      expect(wrapper.find(`[data-testid="node-access-connect-${B}"]`).exists()).toBe(true)
+      expect(wrapper.find(`[data-testid="node-pair-${B}"]`).exists()).toBe(false)
+      expect(wrapper.find(`[data-testid="node-fix-${B}"]`).exists()).toBe(false)
+      expect(wrapper.findAll('button').filter((button) => button.text().trim() === 'Pair')).toHaveLength(0)
+    } finally {
+      useNodeAccessStore().states = {}
+    }
+  })
+
+  it('TR-011 not paired: Pair is one click for a node this AutoByteus controls (no confirmation); Pairing… while it runs', async () => {
+    const wrapper = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: null } }))
+    expect(get(wrapper, 'node-pair').attributes('aria-label')).toBe('Pair with studio')
+    await get(wrapper, 'node-pair').trigger('click')
+    expect(h.dialog.pairDirect).toHaveBeenCalledWith(B)
+    expect(h.dialog.request).not.toHaveBeenCalled()
+    h.dialog.pairing = [B]
+    await flushPromises()
+    expect(get(wrapper, 'node-pairing').text()).toBe('Pairing…')
+  })
+
+  it('TR-019 Unpair asks below the row, then unpairs both sides; TR-020 the trash icon opens Remove', async () => {
     const wrapper = mountRow(row(), settled())
-    await get(wrapper, 'node-agents-switch').trigger('click')
+    await get(wrapper, 'node-unpair').trigger('click')
+    expect(get(wrapper, 'node-unpair-confirm').text()).toContain('Unpair studio?')
+    await get(wrapper, 'node-unpair-yes').trigger('click')
+    await flushPromises()
+    expect(h.dialog.unpairDirect).toHaveBeenCalledWith(B)
     await get(wrapper, 'node-remove').trigger('click')
-    expect(h.dialog.request.mock.calls).toEqual([['disconnect', B], ['remove', B]])
+    expect(h.dialog.request.mock.calls).toEqual([['remove', B]])
   })
 
-  it('VIS-005: this node off: a collaborating row\'s capsule is dimmed', () => {
-    h.list.switchOn = false
-    const wrapper = mountRow(row(), settled({ out: { state: 'offHere' }, in: { state: 'offHere' }, offers: null }))
-    expect(get(wrapper, 'node-agents-switch').element.parentElement!.classList).toContain('opacity-60')
+  it('someone else\'s node (paired only): teammate line, no Open, no Remove, no server version; over the private network it is tagged', () => {
+    const teammate = row({ entryIds: [], peer: { ...peer, relation: 'teammate', account: 'carol@example.com', machine: 'm-carol' } })
+    const wrapper = mountRow(teammate, settled())
+    expect(get(wrapper, 'node-paired').text()).toContain('carol@example.com')
+    expect(get(wrapper, 'node-private').text()).toBe('Private network')
+    expect(wrapper.find(`[data-testid="node-open-${B}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(false)
+    expect(wrapper.findAllComponents({ name: 'NodeServerUpdate' })).toEqual([])
   })
 
-  it('363 capsule: green when collaborating, grey when not; the icon keeps its role and the hint as its label', () => {
-    const on = mountRow(row(), settled())
-    const capsule = get(on, 'node-agents-switch').element.parentElement!
-    expect([...capsule.classList]).toEqual(expect.arrayContaining(['rounded-full', 'border-emerald-200', 'bg-emerald-50', 'h-9']))
-    expect(get(on, 'node-collab-icon').attributes()).toMatchObject({ role: 'img', 'aria-label': 'Remote collaboration: let agents on this node and on that node work together' })
-    const off = mountRow(row({ peer: null }), settled({ out: { state: 'notRegisteredHere' }, line: { kind: 'agentsOff', tone: 'info', fix: 'turnOn' } }))
-    expect([...get(off, 'node-agents-switch').element.parentElement!.classList]).toEqual(expect.arrayContaining(['border-slate-200', 'bg-white']))
+  it('autobyteus-661 CR-T6-006: whose node it is comes from the pairing record only; peer-only own rows read own; nothing reads "you\'s"', async () => {
+    const network = usePrivateNetworkNodesStore()
+    network.overview = { state: 'joined', message: '', machine: { name: 'home-mac', ip: '100.88.10.10', id: 'm', account: 'alex@example.com' }, machines: [], possiblyBlocked: [] } as never
+    const peerOnly = (relation: 'own' | 'teammate', account: string | null, machine: string | null) => row({ entryIds: [], peer: { ...peer, relation, account, machine } })
+    const texts = async (current: Row) => {
+      const wrapper = mountRow(current, settled())
+      const paired = get(wrapper, 'node-paired').text()
+      await get(wrapper, 'node-unpair').trigger('click')
+      return { wrapper, paired, unpair: get(wrapper, 'node-unpair-confirm').text() }
+    }
+    // Own, paired by an own grant, not in this desktop's list: own over the private network (the owner's account) and by address.
+    for (const current of [peerOnly('own', 'alex@example.com', 'm-b'), peerOnly('own', null, null)]) {
+      const { wrapper, paired, unpair } = await texts(current)
+      expect(paired).toContain('Agents on both nodes can work together.')
+      expect(paired).not.toContain('Teammate')
+      expect(unpair).toContain('It leaves your list')
+      // Not controlled from this desktop: no owner actions.
+      expect(wrapper.find(`[data-testid="node-open-${B}"]`).exists()).toBe(false)
+      expect(wrapper.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(false)
+      expect(wrapper.text()).not.toMatch(/you[’']s/)
+    }
+    // Someone else's: the teammate line with their account; a teammate record on the owner's own account never reads "you's".
+    const carol = await texts(peerOnly('teammate', 'carol@example.com', 'm-c'))
+    expect(carol.paired).toContain('Teammate · carol@example.com’s node · peer only')
+    expect(carol.unpair).toContain('carol@example.com’s node has to ask to pair again')
+    const ownAccount = await texts(peerOnly('teammate', 'alex@example.com', 'm-d'))
+    expect(ownAccount.paired).toContain('Teammate · peer only')
+    expect(ownAccount.wrapper.text()).not.toMatch(/you[’']s/)
+    // An own node this desktop controls: the own line and its owner actions, as before.
+    const controlled = mountRow(row({ peer: { ...peer, relation: 'own', account: 'alex@example.com', machine: 'm-b' } }), settled())
+    expect(get(controlled, 'node-paired').text()).not.toContain('Teammate')
+    expect(controlled.find(`[data-testid="node-remove-${B}"]`).exists()).toBe(true)
+  })
+
+  it('D-3 a pairing made before node keys: Pair again (own node: one click), no fixing line', async () => {
+    const wrapper = mountRow(row({ peer: { ...peer, paired: false } }), settled({ line: { kind: 'notRegisteredThere', tone: 'warn', fix: 'pairAgain' } }))
+    expect(get(wrapper, 'node-legacy-mark').text()).toBe('Paired before the update')
+    expect(get(wrapper, 'node-pair-again').text()).toBe('Pair again')
+    expect(wrapper.find(`[data-testid="node-line-${B}"]`).exists()).toBe(false)
+    await get(wrapper, 'node-pair-again').trigger('click')
+    expect(h.dialog.pairDirect).toHaveBeenCalledWith(B)
   })
 
   it('363 TR-902: the offer toggle opens one framed panel with the list and the connection details; the names are its tooltip', async () => {

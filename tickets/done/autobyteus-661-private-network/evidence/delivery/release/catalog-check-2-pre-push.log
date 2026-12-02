@@ -1,0 +1,12 @@
+== catalog check: pre-tag-2-right-before-the-push (2026-12-01T21:06:51Z)
+extensions-catalog.json	1941	2026-12-01T21:04:18Z
+extensions-catalog.json.sig	88	2026-12-01T21:04:18Z
+catalog-public-key.pem
+extensions-catalog.json
+extensions-catalog.json.sig
+built-in key non-empty: true | equals catalog-public-key.pem: true
+fingerprint built-in: 75d4d2f80ed35374e7956d736aed66111e3eac76b911eb2367428a27dc64ad4c | remote: 75d4d2f80ed35374e7956d736aed66111e3eac76b911eb2367428a27dc64ad4c
+Ed25519 signature over the exact bytes verifies with the built-in key: true | one byte more verifies: false
+catalog lists: voice-input@1.0.0, private-network@1.0.0
+RESULT: PASS
+exit 0

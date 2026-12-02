@@ -36,10 +36,15 @@ vi.mock("../../../src/application-backend-api-gateway/services/application-backe
   };
 });
 
-import { registerApplicationBackendWebsocket } from "../../../src/api/websocket/application-backends.js";
+import { registerApplicationPageWebsocketRoutes } from "../../../src/api/websocket/application-pages.js";
+import { ApplicationPageTokens } from "../../../src/application-platform/page-access/application-page-tokens.js";
 
 const APPLICATION_ID = "custom-websocket-app";
 const DISABLED_APPLICATION_ID = "custom-websocket-disabled";
+const pageTokens = new ApplicationPageTokens();
+/** An application's page path: its backend routes and WebSockets live under it. */
+const pagePathOf = (applicationId: string): string =>
+  `/application-pages/${encodeURIComponent(applicationId)}/${pageTokens.tokenFor(applicationId)}`;
 
 const createBundle = (
   applicationRootPath: string,
@@ -52,7 +57,6 @@ const createBundle = (
   name: "Custom WebSocket Integration",
   description: "Exercises the real custom application WebSocket worker path",
   iconAssetPath: null,
-  entryHtmlAssetPath: `/application-bundles/${applicationId}/assets/ui/index.html`,
   runtimeTarget: {
     kind: "AGENT",
     localId: "sample-agent",
@@ -184,8 +188,9 @@ export default {
 
     app = fastify();
     await app.register(websocket);
-    await registerApplicationBackendWebsocket(app, {
-      gateway: gatewayState.service,
+    await registerApplicationPageWebsocketRoutes(app, {
+      pageTokens,
+      application: { notifications: {}, backend: gatewayState.service, agentCommunication: {} },
       lifecycle: { awaitReady: async () => undefined },
     } as never);
     await app.listen({ host: "127.0.0.1", port: 0 });
@@ -206,9 +211,9 @@ export default {
 
   const createClient = (applicationId: string) => {
     const transport = createApplicationBackendMountTransport({
-      backendBaseUrl: `${baseUrl}/rest/applications/${applicationId}/backend`,
+      backendBaseUrl: `${baseUrl}/rest${pagePathOf(applicationId)}/backend`,
       backendWebSocketBaseUrl:
-        `${baseUrl.replace("http://", "ws://")}/ws/applications/${applicationId}/backend/routes`,
+        `${baseUrl.replace("http://", "ws://")}/ws${pagePathOf(applicationId)}/backend/routes`,
       applicationWebSocketFactory: (url) => new WebSocket(url) as never,
     });
     return createApplicationClient({ applicationId, transport });
@@ -257,7 +262,7 @@ export default {
 
   it("rejects early raw frames and disabled exposure before opening the worker path", async () => {
     const raw = new WebSocket(
-      `${baseUrl.replace("http://", "ws://")}/ws/applications/${APPLICATION_ID}/backend/routes/rooms/slow`,
+      `${baseUrl.replace("http://", "ws://")}/ws${pagePathOf(APPLICATION_ID)}/backend/routes/rooms/slow`,
     );
     const rawClose = new Promise<{ code: number; reason: string }>((resolve, reject) => {
       raw.once("open", () => raw.send("too early"));

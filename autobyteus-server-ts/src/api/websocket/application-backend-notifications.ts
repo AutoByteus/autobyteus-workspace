@@ -17,7 +17,7 @@ export async function registerApplicationBackendNotificationWebsocket(
 ): Promise<void> {
   registerGatedWebSocketRoute<FastifyRequest<{ Params: Params }>>(
     app,
-    "/ws/applications/:applicationId/backend/notifications",
+    "/ws/application-pages/:applicationId/:pageToken/backend/notifications",
     (socket, req) => {
       const pendingSocket = observePendingWebSocketState(socket);
       void dependencies.lifecycle.awaitReady()

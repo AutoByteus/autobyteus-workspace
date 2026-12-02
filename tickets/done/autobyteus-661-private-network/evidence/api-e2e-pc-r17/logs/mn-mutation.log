@@ -1,0 +1,19 @@
+[probe] MN-01 started
+[probe] MN-01 Pass
+[probe] MN-02 started
+[probe] MN-02 Pass
+[probe] MN-03 started
+[probe] MN-03 Pass
+[probe] MN-04 started
+[probe] MN-04 Pass
+[probe] MN-05 started
+[probe] MN-05 Pass
+[probe] MN-06 started
+[probe] MN-06 Pass
+[probe] MN-07 started
+[probe] MN-07 Pass
+[probe] MN-08 started
+[probe] MN-08 Pass
+[probe] MN-P started
+[probe] MN-P Fail: smallest default en: text squeezed beside a button: [{"text":"Find your other AutoByteus nodes and pair with other people’","width":145,"card":429,"lines":9}] | smallest large en: text squeezed beside a button: [{"text":"Find your other AutoByteus nodes and pair with other people’","width":107,"card":423,"lines":14}] | smallest extra-large en: text squeezed beside a button: [{"text":"Find your other AutoByteus nodes and pair with other people’","width":69,"card":417,"lines":20}] | smallest extra-large zh-CN: text squeezed beside a button: [{"text":"无需输入地址即可找到你的其他 AutoByteus 节点并与他人的节点配对。需要在本节点上安装私有网络扩展。","width":149,"card":417,"lines":7}]
+remote-nodes-page probe: Fail

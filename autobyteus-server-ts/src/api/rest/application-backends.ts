@@ -4,6 +4,8 @@ import type {
 } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationBackendRestContract, ApplicationPlatformLifecycleReadiness } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
 import { sendApplicationRouteError } from "./application-route-error.js";
+import { APPLICATION_PAGE_ROUTE_BASE } from "../security/application-page-origin.js";
+import { APPLICATION_PAGE_SANDBOX_POLICY, CONTENT_SECURITY_POLICY_HEADER } from "./application-page-sandbox-policy.js";
 import {
   invokeApplicationCommand,
   invokeApplicationGraphql,
@@ -11,8 +13,12 @@ import {
   invokeApplicationRoute,
 } from "./application-backend-route-handlers.js";
 
-const APPLICATION_BACKEND_ROUTE_BASE = "/applications/:applicationId/backend";
+const APPLICATION_BACKEND_ROUTE_BASE = `${APPLICATION_PAGE_ROUTE_BASE}/backend`;
 
+/**
+ * An application page's backend gateway routes: queries, commands, GraphQL and the application's own routes, under the
+ * page path. Registered by the application page routes, whose hook has checked the page token before these run.
+ */
 export async function registerApplicationBackendRoutes(
   app: FastifyInstance,
   dependencies: {
@@ -96,6 +102,8 @@ export async function registerApplicationBackendRoutes(
             reply.header(key, value);
           }
         }
+        // Last, over any policy the application route set: its HTML runs as the application page does.
+        reply.header(CONTENT_SECURITY_POLICY_HEADER, APPLICATION_PAGE_SANDBOX_POLICY);
         reply.code(routeResponse.status ?? 200);
         return reply.send(routeResponse.body ?? null);
       } catch (error) {

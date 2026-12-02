@@ -1,0 +1,15 @@
+import { uiEntry } from "./ui.mjs";
+const [port, eBase, cBase] = [Number(process.argv[2]), process.argv[3], process.argv[4]];
+const main = await uiEntry(port);
+const snap = await main.js(`window.electronAPI.getNodeRegistrySnapshot()`);
+const idOf = (b) => (snap.nodes ?? snap).find((n) => (n.baseUrl ?? "").replace(/\/$/, "") === b).id;
+const e = await uiEntry(port, idOf(eBase)); const c = await uiEntry(port, idOf(cBase));
+await e.js(`document.querySelector('[data-testid="private-network-requests"]')?.scrollIntoView({ block: 'center' })`);
+await e.shot("shots/e-asking-to-pair.png");
+const clicked = await e.js(`(() => { const box = document.querySelector('[data-testid^="private-network-request-"]'); const b = [...box.querySelectorAll('button')].find((x) => x.textContent.trim().endsWith('Accept')); b?.click(); return b?.textContent.trim() ?? null; })()`);
+await new Promise((r) => setTimeout(r, 6000));
+const ePaired = (await e.text("paired-list-card"))?.slice(-260);
+await c.nav("#/chat"); await c.nav("#/nodes"); await new Promise((r) => setTimeout(r, 3000));
+const cPaired = (await c.text("paired-list-card"))?.slice(-260);
+await c.js(`document.querySelector('[data-testid="paired-list-card"]')?.scrollIntoView({ block: 'center' })`); await c.shot("shots/c-paired-with-e.png");
+console.log(JSON.stringify({ clicked, ePaired, cPaired }, null, 1));

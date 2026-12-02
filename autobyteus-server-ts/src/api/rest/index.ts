@@ -12,18 +12,21 @@ import { registerContextFileRoutes } from "./context-files.js";
 import { registerRunFileChangeRoutes } from "./run-file-changes.js";
 import { registerCollaborationMessageReferenceRoutes } from "./collaboration-message-references.js";
 import { registerApplicationBundleRoutes } from "./application-bundles.js";
-import { registerApplicationBackendRoutes } from "./application-backends.js";
+import { registerApplicationPageRestRoutes } from "./application-pages.js";
 import { registerApplicationAvailabilityRoutes } from "./application-availability.js";
 import { registerApplicationConfigurationRoutes } from "./application-configuration.js";
 import { registerApplicationExecutionResourceRoutes } from "./application-execution-resources.js";
 import { registerRemoteAccessRoutes } from "./remote-access.js";
 import { registerMemorySyncRoutes } from "./memory-sync.js";
 import { registerRemoteCollaborationRoutes } from "./remote.js";
+import { registerPrivateNetworkRoutes } from "./private-network.js";
+import type { PrivateNetwork } from "../../compositions/private-network-composition.js";
 import { registerNodeUpdateRoutes } from "../../node-update/node-update-routes.js";
 import { registerNodeDesktopRoutes } from "./node-desktop.js";
 import { registerNodeAccessRoutes } from "./node-access.js";
 import { registerMcpGatewayTokenRoutes } from "./mcp-gateway-token.js";
 import { registerExtensionRoutes } from "./extensions.js";
+import type { ApplicationPageTokens } from "../../application-platform/page-access/application-page-tokens.js";
 import type { ExtensionManager } from "../../extensions/services/extension-manager.js";
 import type { NodeAccess } from "../../compositions/node-access-composition.js";
 import type { ApplicationPlatformLifecycleReadiness, ApplicationPlatformRestContracts } from "../../application-platform/runtime/application-platform-runtime-contracts.js";
@@ -35,13 +38,17 @@ export async function registerRestRoutes(
   dependencies: {
     lifecycleReadiness: ApplicationPlatformLifecycleReadiness;
     application: ApplicationPlatformRestContracts;
-    nodeAccess: Pick<NodeAccess, "setupCodes" | "ownerCredentials" | "mcpGatewayTokens">;
+    nodeAccess: Pick<NodeAccess, "setupCodes" | "accessCodes" | "ownerCredentials" | "launchController" | "mcpGatewayTokens">;
     /** The studio's remote collaboration, behind `/rest/remote/*` (autobyteus-500 FU-011). */
     remoteCollaboration: RemoteCollaborationServices;
+    /** autobyteus-661: the private network's routes (`/rest/remote/info`, `/rest/private-network/relay`); a host without one has none. */
+    privateNetwork?: Pick<PrivateNetwork, "info" | "role">;
     /** autobyteus-581: this node as a relay node, behind `/rest/remote/provider-relays/*`. */
     providerRelayPeerHandler: ProviderRelayPeerHandler;
     /** The node's extensions, behind `/rest/extensions/*` (autobyteus-516). */
     extensions: ExtensionManager;
+    /** The application page tokens: application pages and their backend routes live under each page path. */
+    pageTokens: ApplicationPageTokens;
   },
 ): Promise<void> {
   await registerHealthRoutes(app);
@@ -52,6 +59,7 @@ export async function registerRestRoutes(
   await registerNodeDesktopRoutes(app);
   await registerMemorySyncRoutes(app);
   await registerRemoteCollaborationRoutes(app, dependencies.remoteCollaboration, dependencies.providerRelayPeerHandler);
+  if (dependencies.privateNetwork) await registerPrivateNetworkRoutes(app, dependencies.privateNetwork);
   await registerExtensionRoutes(app, { extensions: dependencies.extensions });
   await registerFileRoutes(app);
   await registerDefinitionAvatarRoutes(app);
@@ -64,7 +72,9 @@ export async function registerRestRoutes(
   await registerRunFileChangeRoutes(app);
   await registerCollaborationMessageReferenceRoutes(app);
   await registerApplicationBundleRoutes(app, dependencies.application.assets);
-  await registerApplicationBackendRoutes(app, {
+  await registerApplicationPageRestRoutes(app, {
+    pageTokens: dependencies.pageTokens,
+    assets: dependencies.application.assets,
     gateway: dependencies.application.backend,
     lifecycle: dependencies.lifecycleReadiness,
   });

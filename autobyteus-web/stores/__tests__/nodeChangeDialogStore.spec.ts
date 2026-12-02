@@ -57,14 +57,27 @@ describe('nodeChangeDialogStore', () => {
     expect(store.plan).toBeNull()
   })
 
-  it('turning this node on asks every row again (TR-713)', async () => {
+  it('extensions-ui-516 TR-011/TR-019: Pair and Unpair on a row run their plan with no confirmation; Pairing… while it runs', async () => {
     const store = useNodeChangeDialogStore()
-    h.connector.plan.mockResolvedValueOnce(planOf('connect', [{ id: 'turnOnHere', status: 'todo' }, { id: 'pair', status: 'todo' }]))
-    await store.request('connect', 'srv_b')
-    h.connector.run.mockImplementationOnce(async (plan: any) => { plan.steps.forEach((step: any) => { step.status = 'done' }); plan.phase = 'done' })
-    const done = store.confirm()
-    await vi.advanceTimersByTimeAsync(700)
-    await done
-    expect(h.list.askAll).toHaveBeenCalled()
+    const connect = planOf('connect', [{ id: 'pair', status: 'todo' }])
+    let release!: () => void
+    h.connector.plan.mockResolvedValueOnce(connect)
+    h.connector.run.mockImplementationOnce(() => new Promise<void>((resolve) => { release = () => { connect.steps[0]!.status = 'done'; resolve() } }))
+    const running = store.pairDirect('srv_b')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.pairing).toEqual(['srv_b'])
+    expect(store.plan).toBeNull()
+    release()
+    await running
+    expect(store.pairing).toEqual([])
+    expect(h.list.setUnfinishedStep).toHaveBeenCalledWith('srv_b', null)
+    h.connector.plan.mockResolvedValueOnce(planOf('disconnect', [{ id: 'unpair', status: 'todo' }]))
+    h.connector.run.mockResolvedValueOnce(undefined)
+    await store.unpairDirect('srv_b')
+    expect(h.connector.plan).toHaveBeenLastCalledWith('disconnect', subject.target, subject.here)
+    expect(store.plan).toBeNull()
+    h.connector.plan.mockRejectedValueOnce(new Error('down'))
+    await store.pairDirect('srv_b')
+    expect(h.list.askAgain).toHaveBeenCalledWith('srv_b')
   })
 })

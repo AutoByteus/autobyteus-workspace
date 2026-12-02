@@ -1,0 +1,22 @@
+# DEL-post-integration 5: server dist rebuilt on the merged state, then the built-node message-sender suite (MS-E2E-001..005)
+# commit: eeaab8671b
+# date: 2026-12-01T13:59:26Z  load: 212.93 98.55 70.04
+## build
+
+AgentFactory (Singleton) initialized.
+(node:86884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+## build exit: 0
+## suite: pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts --maxWorkers=2
+## date: 2026-12-01T14:09:28Z  load: 36.46 63.07 68.44
+ [32m✓[39m tests/e2e/agent-collaboration/message-sender-built-server.e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 32610[2mms[22m[39m
+     [33m[2m✓[22m[39m MS-E2E-001: a delegated agent run opens with a New task notice (on opening and read back), never a user message; the model still reads the packet [33m 799[2mms[22m[39m
+     [33m[2m✓[22m[39m MS-E2E-002: a delegated Team's coordinator records and reads back a New task notice, and is no member input on the Team stream; the model still reads the packet [33m 2283[2mms[22m[39m
+     [33m[2m✓[22m[39m MS-E2E-003: alpha delegates to an agent and a Team on beta (their packets: New task notices); alpha's owner's message into each names alpha on beta, live and read back; the model still reads the heading [33m 5004[2mms[22m[39m
+     [33m[2m✓[22m[39m MS-E2E-005: a message between two standalone runs (the receiver on an external runtime) is stored with its sender and read back as from that agent (688 REQ-A5) [33m 674[2mms[22m[39m
+     [33m[2m✓[22m[39m MS-E2E-004: a stored run in the released shapes is converted at startup, once; the next startup changes nothing [33m 17613[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+## suite exit: 0

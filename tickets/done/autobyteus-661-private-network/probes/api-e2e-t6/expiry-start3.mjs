@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import { uiEntry } from "./ui.mjs";
+const m = await uiEntry(Number(process.argv[2]));
+await m.nav("#/nodes"); await m.wait("this-node-card", 20000); await new Promise((r) => setTimeout(r, 2000));
+if (!(await m.exists("node-code-make"))) await m.click("this-node-control-toggle");
+await m.wait("node-code-make", 10000); await m.click("node-code-make"); await m.wait("node-code", 15000);
+const code = await m.js(`(() => { const e = document.querySelector('[data-testid="node-code-text"]'); return e?.value ?? e?.textContent?.trim() ?? null; })()`);
+fs.writeFileSync("expiry-code.txt", code, { mode: 0o600 });
+const f = JSON.parse(Buffer.from(code.slice(5), "base64url").toString());
+console.log(JSON.stringify({ madeAt: new Date().toISOString(), expiresAt: f.expiresAt, state: await m.text("node-code-state") }));
