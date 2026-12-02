@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-002` (DEC-005: live-run start bound)
+- Current solution revision ID: `SR-003` (DEC-005 start bound; M2 revised)
 - Approved requirements baseline: `requirements-doc.md` SR-001 (REQ-001..007, AC-001..009), approved by the Solution Designer within the direction, user informed 2026-12-02
 - Behavior-defining supplements: idle-shutdown-background-tasks requirements SR-003 (the original ACs, unchanged)
 - User approval of the design: `Not required` (the Task does not ask for it; test code only)
@@ -32,7 +32,8 @@ Both live gates build a Team (Claude `/coordinator`, `/worker` on the gate's run
 | Launch base | `collaborator-launch-resolver.ts:367-370` | Copy's workspace and `autoExecuteTools` from the launch base | Delegator runs with `autoExecuteTools: true` and a temp workspace | ASM-002, asserted by the run |
 | Runtime of the copy | `collaborator-entry-builder.ts:102` (`agentDefault` from `defaultLaunchConfig`) | A definition's default runtime and model feed the copy's launch | Worker definitions carry `defaultLaunchConfig` | ASM-001, asserted (AC-001) |
 | Copy reads | `run-tree-delegated.ts`; `run-status-service.ts`; `task-copy-idle-lifetime.e2e.test.ts:122,348-349` | Tree row under the delegator; statuses on `/ws/run-status` by run ID | Reuse these reads | None |
-| Rule points | `agent-run-termination.ts:80-83`; `delegated-run-idle-shutdown.ts:50-53` | The two halves of the rule | Mutations M1, M2 | None |
+| Rule points | `agent-run-termination.ts:80-83`; `delegated-run-idle-shutdown.ts:48-55` | The two halves of the rule | Mutations M1, M2 | None |
+| Re-arm path (SR-003, IR-001) | `lifecycle-status-event-transformer.ts:53` (a canonical `AGENT_STATUS` before every backend event); `task-execution-idle-shutdown-schedule.ts` `arm` (replaces the pending timer); `delegated-run-idle-shutdown.ts:48-51` | A task's end reaches the idle schedule first as `AGENT_STATUS` idle (`background_tasks_running` 0), which re-arms; the `BACKGROUND_TASK_UPDATED` branch (52-55) re-arms a second time. Read; confirmed by IMP-11 (green under the first M2) | M2 must remove the re-arm on both paths | None |
 | 688 overlap | `codex/conversation-order-688-api-e2e` (unmerged) | Same two files edited there; 688 changes Team/member streams | Standalone root so the gate does not read Team or member streams | Merge conflict (test-only) |
 
 ## Intended Change
@@ -44,7 +45,7 @@ Rewrite both live gates so that a standalone Claude agent (the delegator) delega
 - In scope: UC-001, UC-002, UC-003. Test code under `autobyteus-server-ts/tests/e2e/`: the two gate files and one new helper.
 - Derived consumers: `N/A` (no stored or shared product structure changes).
 - Deliberately left alone: all product source (the two rule points are only mutated temporarily for AC-007/AC-008 and reverted); `task-copy-idle-lifetime.e2e.test.ts` (scripted proof, already current); the collaboration contract; 688's suites; 546 Round C.
-- Follow-ups: `None` at design time.
+- Follow-ups: FU-001 (autobyteus-702), FU-002 (autobyteus-706), FU-003 (redundant re-arm branch, product cleanup).
 
 ## Relevant Behavior And Production-Path Map (Mandatory)
 
@@ -222,7 +223,7 @@ As above; no folders added.
 | Finding the copy | `until(() => one(delegatedRunsTree(graphql, "agent", delegatorRunId).taskExecutions))`, then `expect(copy.launch.runtimeKind).toBe("antigravity_cli")` | Waiting for `TASK_EXECUTION_STARTED` | Removed event |
 | Claude report | the copy sends with `send_message_to {"target_agent_run_id":"<delegatorRunId>","content":"<token>"}`; the gate waits for the token in the delegator's own stream frames | `TEAM_COMMUNICATION_MESSAGE` | Receiver's own conversation (Rule 12) |
 | Mutation M1 (temporary) | `agent-run-termination.ts`: drop the `runningBackgroundTaskCount(...) > 0` clause | Committing it | AC-007; reverted, diff kept in evidence |
-| Mutation M2 (temporary) | `delegated-run-idle-shutdown.ts`: drop the `BACKGROUND_TASK_UPDATED` re-arm branch | — | AC-008 (AGY only: Claude re-arms through its next idle) |
+| Mutation M2 (temporary; revised SR-003) | `delegated-run-idle-shutdown.ts` `watch`: drop the `BACKGROUND_TASK_UPDATED` branch **and** make the status branch arm only on a change into a quiet status (keep the last normalized status; arm when the previous one was `running`/`initializing` or there was none; a quiet status after a quiet status arms nothing). Expected: AGY gate red at AC-003 (no `offline` after the daemon exits, because the exit arrives as idle after idle) | Dropping only the `BACKGROUND_TASK_UPDATED` branch (SR-001's M2): the canonical idle status before every backend event still re-arms, so the gate stays green (IMP-11) and the mutation proves nothing | AC-008 (AGY only: Claude's completion starts a turn, running → idle re-arms legitimately) |
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -236,7 +237,7 @@ As above; no folders added.
 1. Run the AGY gate's red evidence check (the Task's log already shows the refusal for AGY; on the base the gate fails the same way, also at the copy step). Run the Claude gate once on the base to record its red (AC-006). Record both commands, loads, outcomes.
 2. Add the helper; rewrite the AGY gate; typecheck (`pnpm -C autobyteus-server-ts typecheck` scoped as the project does) and run it green (AC-001..AC-003).
 3. Rewrite the Claude gate on the helper; run it green (AC-001, AC-004, AC-005).
-4. Mutations, one at a time, never committed: M1 → AGY gate red (AC-002 part), Claude gate red (AC-004); revert. M2 → AGY gate red (AC-003 part); revert. `git diff -- autobyteus-server-ts/src` must be empty after each revert. Keep the mutation diffs in `evidence/`.
+4. Mutations, one at a time, never committed: M1 → AGY gate red (AC-002 part), Claude gate red (AC-004); revert. M2 as revised in SR-003 (Concrete Examples) → AGY gate red (AC-003 part); revert. IMP-11 (green under SR-001's M2) stays in evidence as the record of why M2 was revised. `git diff -- autobyteus-server-ts/src` must be empty after each revert. Keep the mutation diffs in `evidence/`.
 5. Verdict (REQ-006) in the implementation handoff: works / does not work, per runtime, with the evidence JSON receipts (`DELEGATED_BACKGROUND_E2E_EVIDENCE_DIR`).
 6. Headers (REQ-007): purpose, the `env -i` command, gate variables (`RUN_AGY_BACKGROUND_E2E=1 RUN_CLAUDE_E2E=1`, `AUTOBYTEUS_TEST_VAULT`), cost, that AGY runs on the host login and adds to the user's `agy` history.
 

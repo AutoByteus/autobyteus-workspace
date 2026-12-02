@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-002` (DEC-005: live-run start bound)
+- Current solution revision ID: `SR-003` (DEC-005 start bound; M2 revised)
 - Package identifier: `agy-background-gate-701`
 - Request / ticket: Project Task `autobyteus-701` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`); urgent follow-up FU-004 of autobyteus-688
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)

@@ -8,7 +8,19 @@ The current code and `implementation-handoff.md` are the authority. This record 
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, `design-spec.md` SR-001/SR-002 (direct route) | N/A | `Initial Baseline` | SR-001, SR-002; ARCH-REV N/A; CRR N/A; API-REV N/A; DR N/A | Code `1c4038b0e0`. Both gates green; M1 red on both; M2 green, so AC-008 cannot be met → `Design Impact` to the Solution Designer |
 
+| IR-002 | Solution Designer, `handoff-architecture-design-complete.md` "Revision SR-003" (decision on IR-001's Design Impact) | IR-001 AC-008/M2 | `Design Impact` resolved (evidence only) | SR-003; FU-003 | No code change (`1c4038b0e0`). AGY gate red under the revised M2 (IMP-12) → `/api_e2e_engineer` |
+
 ## Revision Entries
+
+### IR-002 — the revised M2 (SR-003)
+
+- Triggering role, report path, and round: Solution Designer, `handoff-architecture-design-complete.md` "Revision SR-003", implementation round 2.
+- Classification: `Design Impact` resolved by the design; no code change.
+- Current authoritative result: code `1c4038b0e0` (unchanged), and `implementation-handoff.md`.
+- Approved behavior or requirement IDs affected: AC-008 (wording unchanged).
+- Implementation delta: none committed. Temporary M2 as revised by SR-003 (`evidence/IMP-12-M2-revised.diff`): no `BACKGROUND_TASK_UPDATED` branch, and a status arms only on a change into a quiet status. Reverted; `git diff -- autobyteus-server-ts/src` is empty.
+- Local validation and result: IMP-12. The AGY gate is red at AC-003: the task completed at 20:32:48.702Z and no `offline` followed within 120 s. IMP-11 stays as the record of why M2 changed.
+- Next recipient or routing: `get_handoff_rules` → `/api_e2e_engineer` (Small/Low, direct).
 
 ### IR-001 — both live gates rebuilt on a standalone delegator and a catalog copy
 

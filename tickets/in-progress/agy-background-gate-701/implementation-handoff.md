@@ -1,18 +1,18 @@
 # Implementation Handoff — agy-background-gate-701 (autobyteus-701)
 
-Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701`, branch `codex/agy-background-gate-701`, base `origin/personal` @ `81e5c8139f`. Code commit `1c4038b0e0`; documents and evidence in the commit after it (the handoff message names it).
+Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/agy-background-gate-701`, branch `codex/agy-background-gate-701`, base `origin/personal` @ `81e5c8139f`. Code commit `1c4038b0e0` (unchanged in IR-002); documents and evidence in the latest commit on the branch (the handoff message names it).
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: direct route (Small/Low), no architecture review. This round ends in a `Design Impact` (AC-008, below), so `get_handoff_rules` → `/solution_designer`
-- Requirements doc: `tickets/in-progress/agy-background-gate-701/requirements-doc.md` (SR-001)
+- Upstream review applicability and handoff-rule result: direct route (Small/Low), no architecture review. IR-001 ended in a `Design Impact` (AC-008); the Solution Designer decided it in SR-003, and IR-002 completes the round, so `get_handoff_rules` → `/api_e2e_engineer`
+- Requirements doc: `tickets/in-progress/agy-background-gate-701/requirements-doc.md`
 - Investigation notes: `tickets/in-progress/agy-background-gate-701/investigation-notes.md`
-- Solution revision record: `tickets/in-progress/agy-background-gate-701/solution-revision-record.md` (SR-001, SR-002 / DEC-005)
-- Design spec (required on every route): `tickets/in-progress/agy-background-gate-701/design-spec.md` (SR-002)
-- Supplemental task artifacts: Task context `FU-agy-delegated-background-self-target.log` (688's AGY base red, AC-006); `follow-ups.md`
+- Solution revision record: `tickets/in-progress/agy-background-gate-701/solution-revision-record.md` (SR-001, SR-002 / DEC-005, SR-003)
+- Design spec (required on every route): `tickets/in-progress/agy-background-gate-701/design-spec.md` (SR-003)
+- Supplemental task artifacts: Task context `FU-agy-delegated-background-self-target.log` (688's AGY base red, AC-006); `follow-ups.md` (FU-001..FU-003)
 - Design review report: `N/A — not applicable`
 - Architecture review revision record: `N/A — not applicable`
-- Triggering rework report, revision record, or evidence, when applicable: N/A (initial)
+- Triggering rework report, revision record, or evidence, when applicable: `handoff-architecture-design-complete.md` section "Revision SR-003" (the revised M2)
 
 ## Current Implementation Summary
 
@@ -24,10 +24,10 @@ The gates keep their original assertions (AGY: AC-002/AC-004 of idle-shutdown-ba
 
 Credentials: both Claude runs in `api-key` mode on the test vault's `provider.anthropic.api-key` (`initializeLiveServerVault`, `requireLiveCapability`), with a throwaway `CLAUDE_CONFIG_DIR`. AGY runs on the host login with the real `HOME`. The AGY gate's default model is now `gemini-4-neon-medium`: agy 1.5.22 no longer offers `gemini-3.8-flash-*` (IMP-03; FU-002).
 
-- Implementation cycle: `Initial`
+- Implementation cycle: `Rework` (IR-002: the revised M2 run only; no code change)
 - Implementation revision record: `tickets/in-progress/agy-background-gate-701/implementation-revision-record.md`
-- Current implementation revision ID: `IR-001`
-- Related solution revision IDs: `SR-001`, `SR-002`
+- Current implementation revision ID: `IR-002`
+- Related solution revision IDs: `SR-001`, `SR-002`, `SR-003`
 - Related architecture-review revision IDs: `N/A`
 - Related code-review revision IDs: `N/A`
 - Related API/E2E revision IDs: `N/A`
@@ -46,9 +46,11 @@ Credentials: both Claude runs in `api-key` mode on the test vault's `provider.an
   - The copy's `run_in_background` `sleep 90` task stayed `running` past the grace period with no `offline`, then ended `completed` at 89.3 s, and the marker was written.
   - The copy reported to its delegator (90.4 s), and went `offline` 60.6 s after it was quiet again.
 - **"Not while running" half:** both gates see it. Under M1 the AGY copy was shut down 60.2 s after idle with its task `stopped` (IMP-09), and the Claude copy's task was `stopped` at 60.0 s (IMP-10).
-- **"Re-arm after the end" half:** it holds live (both greens), but **M2 does not break it** (IMP-11, below). AC-008 cannot be shown as approved.
+- **"Re-arm after the end" half:** the AGY gate sees it too.
+  - Under M2 as revised by SR-003 (`IMP-12-M2-revised.diff`), the copy's task completed at 20:32:48.702Z and no `offline` followed within 120 s. The gate failed at AC-003, "the copy shut down after its task ended" (IMP-12).
+  - The first M2 (IMP-11, below) could not show this. It is kept as the record of why M2 changed.
 
-### Design Impact: AC-008 / M2 cannot make a gate red
+### IR-001 Design Impact (decided in SR-003, option a): the first M2 could not make a gate red
 
 - **The approved M2** (`IMP-M2.diff`) removes the `BACKGROUND_TASK_UPDATED` branch from `DelegatedRunIdleShutdown.watch` (`delegated-run-idle-shutdown.ts:52-55`).
 - **Result:** under M2 the AGY gate **passed**, with `taskEndToOfflineMs` 60148 (IMP-11).
@@ -61,7 +63,8 @@ Credentials: both Claude runs in `api-key` mode on the test vault's `provider.an
   - (a) Change M2 into a mutation that removes the task end's re-arm on both paths. For example, remove the `BACKGROUND_TASK_UPDATED` branch **and** have the status branch arm only on a change to a quiet status, not on an `idle` that repeats `idle`. The refused shutdown at the follow-up's grace period does not re-arm, so the AGY copy would then stay up after the daemon exits, and the gate would time out on `offline`.
   - (b) Accept the AGY gate's green under M2 as showing that the re-arm has two paths, and restate AC-008.
   - (c) Treat the redundant `BACKGROUND_TASK_UPDATED` branch as a design question about the product (a follow-up), outside this test-only ticket.
-- **What I did and didn't do:** I did not run a mutation outside the approved design. Everything else in the round is done.
+- **What I did and didn't do (IR-001):** I did not run a mutation outside the approved design.
+- **SR-003 decision: option (a).** The redundant branch is FU-003, a product cleanup that is not fixed here. IR-002 ran the revised M2 (IMP-12).
 
 ## Routing Classification (Mandatory)
 
@@ -70,16 +73,16 @@ Credentials: both Claude runs in `api-key` mode on the test vault's `provider.an
 - Design classification section / evidence reference: `design-spec.md` "Task Size And Architectural Risk"
 - Classification confirmed or changed: `Confirmed`
 - Evidence and rationale for confirmation or change: the diff is test code only (`git diff --stat 81e5c8139f 1c4038b0e0`: three test files and `typecheck-baseline.json`); no product source changed (`git diff 81e5c8139f 1c4038b0e0 -- autobyteus-server-ts/src` is empty); the mutations were temporary and reverted.
-- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Solution Designer` (Design Impact: AC-008/M2); after its decision, the Small/Low route continues to API/E2E
+- Selected route (`Direct API/E2E`/`Code Review`/`Solution Designer`): `Direct API/E2E` (IR-001's Design Impact went to the Solution Designer and was decided in SR-003)
 - Lightweight implementation self-review completed for the direct route: `Yes`: the helper owns only the copy's creation and reads, and each gate keeps its runtime-specific steps; no Team, `TASK_EXECUTION_STARTED`, `/coordinator` or Team-stream read remains (`grep` of both gates); every wait is a bounded, labelled condition wait; the assertions match the base gates' (diffed against `origin/personal`); the cleanup closes the sockets, terminates both runs and deletes both definitions; no credential reaches a log, receipt or evidence file (grep of `evidence/`).
-- New design impact or escalation trigger: `Design Impact`: the approved mutation M2 does not break the rule's re-arm half, so AC-008 cannot be met (Verdict section). ASM-001 held: the copy ran on `antigravity_cli` (IMP-06) and `claude_agent_sdk` (IMP-08). ASM-002 held: the copy's tools ran without approval. No red on unmutated code had a product cause (IMP-03 environment; IMP-04, IMP-05, IMP-07 test defects fixed in `1c4038b0e0`).
+- New design impact or escalation trigger: `None` open. IR-001's Design Impact (AC-008: the first M2 did not break the re-arm half) was decided in SR-003, and the revised M2 makes the AGY gate red (IMP-12). ASM-001 held: the copy ran on `antigravity_cli` (IMP-06) and `claude_agent_sdk` (IMP-08). ASM-002 held: the copy's tools ran without approval. No red on unmutated code had a product cause (IMP-03 environment; IMP-04, IMP-05, IMP-07 test defects fixed in `1c4038b0e0`).
 
 ## Reviewed Behavior Implementation Trace
 
 | Behavior ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
 | BEH-001 | The gates delegate to a catalog agent outside the delegator (preserved refusal of own-Team targets) | `delegated-copy-live-gate.ts` `startDelegatedCopy` (worker at `/` + `segment(name)`) | AC-001 asserted each run: one tree row, delegator = root, runtime = the gate's (IMP-06, IMP-08) |
-| BEH-002 | Idle shutdown waits while a background task runs; it is re-armed when the task ends | Product unchanged (`agent-run-termination.ts:80-83`, `delegated-run-idle-shutdown.ts:50-53`); proven by both gates | Green on the change (IMP-06, IMP-08); red under M1 (IMP-09, IMP-10); **green under M2** (IMP-11: Design Impact) |
+| BEH-002 | Idle shutdown waits while a background task runs; it is re-armed when the task ends | Product unchanged (`agent-run-termination.ts:80-83`, `delegated-run-idle-shutdown.ts:50-53`); proven by both gates | Green on the change (IMP-06, IMP-08); red under M1 (IMP-09, IMP-10); red under the revised M2 (IMP-12); the first M2 left the gate green (IMP-11, why M2 changed) |
 | BEH-003 | Copy read from the run tree, its own stream and `/ws/run-status` | `delegated-copy-live-gate.ts` (`copyStatuses`, `copyTasks`, `readTaskView`) | No `TASK_EXECUTION_STARTED`; pre-start `offline` excluded |
 
 - Changes stayed within the requirements doc's Scope Guardrail: `Yes`
@@ -156,9 +159,11 @@ Each live run: one at a time, under `env -i` with the allowlist (Environment not
 | IMP-08 | Claude | `1c4038b0e0` | load 37.05 → 44.75 | helper, Claude gate; product rule both halves | AC-001, AC-004, AC-005 | Pass | `evidence/IMP-08-claude-green.log`, `evidence/IMP-08-claude-green-receipt.json` | `Tests  1 passed (1)`; receipt `"outcome": "report"`, `"idleToOutcomeMs": 90399`, `"quietToOfflineMs": 60608`, `"markerContent": "done\n"` |
 | IMP-09 | AGY under M1 | `1c4038b0e0` + `IMP-M1.diff` (reverted) | load 39.37 → 80.32 | AGY gate vs. mutated `agent-run-termination.ts` | AC-007 | Fail (expected red) | `evidence/IMP-09-agy-m1-red.log`, `evidence/IMP-M1.diff` | timeline `{"at":"2026-12-02T17:40:06.061Z","status":"offline"}` and `"taskStatus":"stopped"` at the same time |
 | IMP-10 | Claude under M1 | `1c4038b0e0` + `IMP-M1.diff` (reverted) | load 36.36 → 59.76 | Claude gate vs. mutated `agent-run-termination.ts` | AC-007 | Fail (expected red) | `evidence/IMP-10-claude-m1-red.log` | `copy was shut down or its task stopped`; `"outcome":"stopped","idleToOutcomeMs":60004` |
-| IMP-11 | AGY under M2 | `1c4038b0e0` + `IMP-M2.diff` (reverted) | load 21.46 → 32.26 | AGY gate vs. mutated `delegated-run-idle-shutdown.ts` | AC-008 | **Pass (red expected: Design Impact)** | `evidence/IMP-11-agy-m2-green.log`, `evidence/IMP-11-agy-m2-green-receipt.json`, `evidence/IMP-M2.diff` | `Tests  1 passed (1)`; receipt `"taskEndToOfflineMs": 60148`, statuses `"idle@172134"` with task `"completed@172134"` |
+| IMP-11 | AGY under M2 | `1c4038b0e0` + `IMP-M2.diff` (reverted) | load 21.46 → 32.26 | AGY gate vs. mutated `delegated-run-idle-shutdown.ts` (first M2) | AC-008 | **Pass (red expected: Design Impact, decided in SR-003)** | `evidence/IMP-11-agy-m2-green.log`, `evidence/IMP-11-agy-m2-green-receipt.json`, `evidence/IMP-M2.diff` | `Tests  1 passed (1)`; receipt `"taskEndToOfflineMs": 60148`, statuses `"idle@172134"` with task `"completed@172134"` |
 
-After the mutations: `git diff -- autobyteus-server-ts/src` is empty (0 lines).
+| IMP-12 | AGY under M2 as revised by SR-003 (IR-002) | `1c4038b0e0` + `IMP-12-M2-revised.diff` (reverted) | load 25.72 → 44.41 | AGY gate vs. mutated `delegated-run-idle-shutdown.ts` (no `BACKGROUND_TASK_UPDATED` branch; arms only on a change into a quiet status) | AC-008 | Fail (expected red) | `evidence/IMP-12-agy-m2-revised-red.log`, `evidence/IMP-12-M2-revised.diff` | `Timed out after 120000 ms waiting for the copy shut down after its task ended`; timeline ends `{"at":"2026-12-02T20:32:48.702Z","status":"idle"}`, `"taskStatus":"completed"`, with no `offline` after |
+
+After the mutations: `git diff -- autobyteus-server-ts/src` is empty (0 lines; checked again after IMP-12).
 
 - Base merged this round: `No`
 - Not run, and why: the AGY base red (AC-006) was not rerun; it is 688's recorded log (Task context `FU-agy-delegated-background-self-target.log`: `COLLABORATION_SELF_TARGET_REJECTED`). Nothing else.

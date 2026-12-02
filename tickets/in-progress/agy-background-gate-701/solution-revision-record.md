@@ -38,3 +38,17 @@
 - Approval: Solution Designer within the direction (the Task's own bound "the 1-minute load under 40 for the timed parts"); user informed 2026-12-02; DEC-005
 - Design impact: design spec "Change / Refactor Sequence" and the approval-basis note updated; classification unchanged (Small / Low)
 - Next action: implementation resumes the live runs
+
+| SR-003 | Design (evidence) | Implementation IR-001 Design Impact: AGY gate green under SR-001's M2 (IMP-11) | IR-001 | Design Ready (SR-002) | Design Ready (SR-003) | AC-008 | M2 redefined to remove the re-arm on both paths; FU-003 recorded |
+
+### SR-003 — M2 that really removes the re-arm
+
+- Phase and classification: Design Impact (evidence-only for requirements)
+- Trigger: `/implementation_engineer` IR-001, 2026-12-02 (`implementation-handoff.md` Verdict, `evidence/IMP-11-agy-m2-green.log`, `evidence/IMP-M2.diff`)
+- Finding: SR-001's M2 removed only the `BACKGROUND_TASK_UPDATED` re-arm; the canonical `AGENT_STATUS` the lifecycle transformer emits before every backend event re-arms first (`lifecycle-status-event-transformer.ts:53`, `delegated-run-idle-shutdown.ts:48-51`, schedule `arm` replaces). Read and confirmed by IMP-11
+- Change: design spec Concrete Examples (M2) and Change Sequence step 4; investigation evidence row; handoff section "Revision SR-003". AC-008 wording unchanged
+- Intended behavior changed: No; no renewed approval needed
+- Round result so far (IR-001): the rule works on live AGY (IMP-06) and live Claude (IMP-08); M1 red on both (IMP-09, IMP-10); base Claude red (IMP-02); ASM-001/ASM-002 held
+- Follow-ups: FU-003 (non-urgent product cleanup)
+- Classification: unchanged, Small / Low
+- Next action: implementation runs the revised M2 once on the AGY gate
