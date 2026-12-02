@@ -5,6 +5,7 @@ export type ApplicationPackageRegistryEntry = {
   displayName: string;
   packageRootPath: string;
   sourceKind: ApplicationPackageSourceKind;
+  /** What the package came from: the folder, the listing ID, or the package file's name. */
   source: string;
   applicationCount: number;
   isPlatformOwned: boolean;

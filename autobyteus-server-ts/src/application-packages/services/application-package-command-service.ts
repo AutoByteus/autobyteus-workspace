@@ -1,21 +1,14 @@
-import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import type { FileApplicationBundleProvider } from "../../application-bundles/providers/file-application-bundle-provider.js";
-import { GitHubApplicationPackageInstaller } from "../installers/github-application-package-installer.js";
 import type {
   ApplicationPackageImportInput,
   ApplicationPackageListItem,
 } from "../types.js";
-import { normalizeGitHubRepositorySource } from "../utils/github-repository-source.js";
 import {
-  buildGitHubApplicationPackageId,
   buildLocalApplicationPackageId,
   validateApplicationPackageRoot,
 } from "../utils/application-package-root-summary.js";
-import {
-  GITHUB_SOURCE_KIND,
-  LOCAL_PATH_SOURCE_KIND,
-} from "./application-package-registry-entry-utils.js";
+import { LOCAL_PATH_SOURCE_KIND } from "./application-package-registry-entry-utils.js";
 import type { ApplicationCatalogTransitionService } from "../../application-orchestration/services/application-catalog-transition-service.js";
 import type { ApplicationPackageRegistryService } from "./application-package-registry-service.js";
 import type { AgentDefinitionChangeSignal } from "../../agent-definition/services/agent-definition-change-signal.js";
@@ -25,14 +18,9 @@ export class ApplicationPackageCommandService {
     registry: ApplicationPackageRegistryService;
     provider: Pick<FileApplicationBundleProvider, "validatePackageRoot">;
     catalogTransition: Pick<ApplicationCatalogTransitionService, "runPackageTransition">;
-    installer?: GitHubApplicationPackageInstaller;
     /** Told after a committed import, reload or removal: the package's agents may have changed. */
     definitionChanges?: Pick<AgentDefinitionChangeSignal, "notifyChanged"> | null;
   }) {}
-
-  private get installer(): GitHubApplicationPackageInstaller {
-    return this.dependencies.installer ?? new GitHubApplicationPackageInstaller();
-  }
 
   async importApplicationPackage(
     input: ApplicationPackageImportInput,
@@ -43,9 +31,6 @@ export class ApplicationPackageCommandService {
     }
     if (input.sourceKind === LOCAL_PATH_SOURCE_KIND) {
       return this.importLocalPathPackage(source);
-    }
-    if (input.sourceKind === GITHUB_SOURCE_KIND) {
-      return this.importGitHubPackage(source);
     }
     throw new Error(`Unsupported application package source kind: ${input.sourceKind}`);
   }
@@ -95,7 +80,8 @@ export class ApplicationPackageCommandService {
         return { rootPresent, existingRecord };
       },
       finalizeAfterCommit: async () => {
-        if (target.sourceKind === GITHUB_SOURCE_KIND && target.managedInstallPath) {
+        // AutoByteus owns the folder of a listing or file package; a linked folder stays where it is.
+        if (target.managedInstallPath && !target.isPlatformOwned) {
           await fsPromises.rm(target.managedInstallPath, { recursive: true, force: true });
         }
       },
@@ -140,60 +126,6 @@ export class ApplicationPackageCommandService {
     });
     this.announceDefinitionChanges();
     return this.dependencies.registry.listApplicationPackages();
-  }
-
-  private async importGitHubPackage(
-    source: string,
-  ): Promise<ApplicationPackageListItem[]> {
-    const repository = normalizeGitHubRepositorySource(source);
-    const existing = await this.dependencies.registry
-      .findGitHubPackageBySource(repository.normalizedRepository);
-    if (existing) {
-      throw new Error(`GitHub application package already exists: ${existing.source}`);
-    }
-    const managedInstallPath = this.installer.getManagedInstallDir(repository.installKey);
-    if (
-      fs.existsSync(managedInstallPath)
-      || this.dependencies.registry.listAdditionalRootPaths().includes(managedInstallPath)
-    ) {
-      throw new Error(`GitHub application package already exists: ${repository.canonicalUrl}`);
-    }
-    const installed = await this.installer.installPackage(repository);
-    const packageId = buildGitHubApplicationPackageId(repository.normalizedRepository);
-    try {
-      validateApplicationPackageRoot(installed.rootPath);
-      await this.dependencies.provider.validatePackageRoot(installed.rootPath, packageId);
-      await this.dependencies.catalogTransition.runPackageTransition({
-        kind: "import",
-        packageId,
-        applyBeforeStage: async () => {
-          this.dependencies.registry.addAdditionalRootPath(installed.rootPath);
-          await this.dependencies.registry.upsertManagedGitHubPackage({
-            normalizedSource: repository.normalizedRepository,
-            source: installed.canonicalSourceUrl,
-            rootPath: installed.rootPath,
-            managedInstallPath: installed.managedInstallPath,
-          });
-          return undefined;
-        },
-        rollbackSource: async () => {
-          this.safeRemoveRoot(installed.rootPath);
-          await this.dependencies.registry.removePackageRecord(packageId).catch(() => undefined);
-          await fsPromises.rm(installed.managedInstallPath, {
-            recursive: true,
-            force: true,
-          }).catch(() => undefined);
-        },
-      });
-      this.announceDefinitionChanges();
-      return this.dependencies.registry.listApplicationPackages();
-    } catch (error) {
-      await fsPromises.rm(installed.managedInstallPath, {
-        recursive: true,
-        force: true,
-      }).catch(() => undefined);
-      throw error;
-    }
   }
 
   private async requirePackage(packageId: string) {

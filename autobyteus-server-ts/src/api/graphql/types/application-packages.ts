@@ -1,5 +1,6 @@
 import {
   Arg,
+  Ctx,
   Field,
   InputType,
   Int,
@@ -9,6 +10,8 @@ import {
   Resolver,
   registerEnumType,
 } from "type-graphql";
+import type { GraphqlRequestContext } from "../graphql-request-context.js";
+import { requireOwner } from "../owner-access.js";
 import {
   getStudioApplicationPackageCommands,
   getStudioApplicationPackageQueries,
@@ -22,12 +25,12 @@ import type {
 enum ApplicationPackageSourceKindEnum {
   BUILT_IN = "BUILT_IN",
   LOCAL_PATH = "LOCAL_PATH",
-  GITHUB_REPOSITORY = "GITHUB_REPOSITORY",
+  LISTING = "LISTING",
+  FILE = "FILE",
 }
 
 enum ApplicationPackageImportSourceKindEnum {
   LOCAL_PATH = "LOCAL_PATH",
-  GITHUB_REPOSITORY = "GITHUB_REPOSITORY",
 }
 
 registerEnumType(ApplicationPackageSourceKindEnum, {
@@ -50,6 +53,10 @@ export class ApplicationPackage {
 
   @Field(() => String, { nullable: true })
   sourceSummary!: string | null;
+
+  /** The package file installed last: only for a package installed from a file. */
+  @Field(() => String, { nullable: true })
+  fileName!: string | null;
 
   @Field(() => Int)
   applicationCount!: number;
@@ -111,6 +118,7 @@ const mapApplicationPackage = (pkg: ApplicationPackageListItemModel): Applicatio
   displayName: pkg.displayName,
   sourceKind: pkg.sourceKind as ApplicationPackageSourceKindEnum,
   sourceSummary: pkg.sourceSummary ?? null,
+  fileName: pkg.fileName,
   applicationCount: pkg.applicationCount,
   isPlatformOwned: pkg.isPlatformOwned,
   isRemovable: pkg.isRemovable,
@@ -139,10 +147,12 @@ const mapImportInput = (
   source: input.source,
 });
 
+/** Installing, reloading and removing applications runs code on the node: every operation here is an owner action (REQ-010). */
 @Resolver()
 export class ApplicationPackageResolver {
   @Query(() => [ApplicationPackage])
-  async applicationPackages(): Promise<ApplicationPackage[]> {
+  async applicationPackages(@Ctx() context: GraphqlRequestContext): Promise<ApplicationPackage[]> {
+    requireOwner(context);
     const service = getStudioApplicationPackageQueries();
     const packages = await service.listApplicationPackages();
     return packages.map(mapApplicationPackage);
@@ -151,7 +161,9 @@ export class ApplicationPackageResolver {
   @Query(() => ApplicationPackageDetails, { nullable: true })
   async applicationPackageDetails(
     @Arg("packageId", () => String) packageId: string,
+    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackageDetails | null> {
+    requireOwner(context);
     const service = getStudioApplicationPackageQueries();
     const packageDetails = await service.getApplicationPackageDetails(packageId);
     return packageDetails ? mapApplicationPackageDetails(packageDetails) : null;
@@ -161,7 +173,9 @@ export class ApplicationPackageResolver {
   async importApplicationPackage(
     @Arg("input", () => ImportApplicationPackageInput)
     input: ImportApplicationPackageInput,
+    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackage[]> {
+    requireOwner(context);
     const service = getStudioApplicationPackageCommands();
     const packages = await service.importApplicationPackage(mapImportInput(input));
     return packages.map(mapApplicationPackage);
@@ -170,7 +184,9 @@ export class ApplicationPackageResolver {
   @Mutation(() => [ApplicationPackage])
   async reloadApplicationPackage(
     @Arg("packageId", () => String) packageId: string,
+    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackage[]> {
+    requireOwner(context);
     const service = getStudioApplicationPackageCommands();
     const packages = await service.reloadApplicationPackage(packageId);
     return packages.map(mapApplicationPackage);
@@ -179,7 +195,9 @@ export class ApplicationPackageResolver {
   @Mutation(() => [ApplicationPackage])
   async removeApplicationPackage(
     @Arg("packageId", () => String) packageId: string,
+    @Ctx() context: GraphqlRequestContext,
   ): Promise<ApplicationPackage[]> {
+    requireOwner(context);
     const service = getStudioApplicationPackageCommands();
     const packages = await service.removeApplicationPackage(packageId);
     return packages.map(mapApplicationPackage);

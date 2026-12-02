@@ -6,6 +6,7 @@ import type { PeerNode, PeerRelation } from "../../../remote-collaboration/domai
 import type { PeerRefusal } from "../../../remote-collaboration/domain/peer-refusal.js";
 import type { PairOutcome } from "../../../remote-collaboration/pairing/peer-pairing.js";
 import type { GraphqlRequestContext } from "../graphql-request-context.js";
+import { requireOwner } from "../owner-access.js";
 
 @ObjectType()
 export class PeerNodeGql {
@@ -107,13 +108,6 @@ const settingsError = (error: unknown): GraphQLError => error instanceof RemoteC
   : new GraphQLError(error instanceof Error ? error.message : String(error), { extensions: { code: "REMOTE_COLLABORATION_SETTINGS_FAILED" } });
 const guarded = async <T>(operation: () => Promise<T> | T): Promise<T> => {
   try { return await operation(); } catch (error) { throw settingsError(error); }
-};
-
-/** Pairing and changing the peers is an owner action (node access model NA-7): a phone's credential is refused. */
-const requireOwner = (context: GraphqlRequestContext): void => {
-  if (context.clientIdentity?.kind !== "owner") {
-    throw new GraphQLError("This credential does not open this action.", { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } });
-  }
 };
 
 const relationOf = (value: string): PeerRelation => {
