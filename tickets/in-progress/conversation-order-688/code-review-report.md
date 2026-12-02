@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1 (Part B's first source review; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2 (round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Latest Authoritative Round: 2
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -270,15 +270,30 @@ None new. ARCH-REV-003's premises stand; N-2's collaboration adapter move is imp
 - **A forwarded input whose turn never starts:** its preface notice is not shown (interrupted execution).
 - **`agent-run.ts`:** at 498 lines.
 
+## Round 2 — Recheck of the Local Fixes (IR-006, `6819358de4`)
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-688-01 | Resolved | On `HISTORY_PAGE_EXPIRED`, `useEarlierHistory` drops the dead cursor and calls `renewViewSnapshot(context)`. That finds the open stream folding into the view, a standalone run's or the shown member's, by comparing raw contexts. A connected stream resynchronizes (drop and reopen, as the page-hidden resync does); a reconnecting one gets its snapshot from that reconnection. The state is `renewing`, shown with the loading dots and `aria-busy`. `applyAgentStreamSnapshot` assigns a new conversation (the window and a fresh cursor), which the state's watch reads to return to `idle`. A view with no open stream stays as it is. The doc sentence is in `agent_execution_architecture.md`. Specs: renewal and no-stream cases (`earlierHistory.spec.ts`), drop-and-reopen with the snapshot replacing the view (`agentRunStreamReconnection.spec.ts`), the dots while renewing (`AgentConversationFeed.spec.ts`) |
+| CR-688-02 | Resolved | The dead mocks are removed from `runHistoryStore.spec.ts`; no case asserted them; FU-004 is dropped |
+| CR-688-03 | Resolved | `runtime/agy-delegated-background-task.e2e.test.ts` is on `evidence/IMP-18-e2e-suites-for-api-e2e.txt` with its reason and the way to fix it; FU-003 is dropped |
+| CR-688-04 | Resolved | The comment states the rule: the view trims while no earlier page is loaded, wherever it is scrolled |
+
+**Reviewer's run:**
+- `earlierHistory.spec.ts`, `agentRunStreamReconnection.spec.ts`, `AgentConversationFeed.spec.ts` and `runHistoryStore.spec.ts`: 4 files, 106 tests passed, at a load of about 6.
+- The implementer's evidence (IMP-21): the web typecheck passes; 243 files and 2,343 tests pass; the harness passes 44/44.
+
+**Scorecard after round 2:** Runtime Correctness 9.0 → 9.4; Cleanup Completeness 9.0 → 9.4; Naming 9.2 → 9.4; API/E2E Readiness 9.2 → 9.3. Overall 9.5; every category is now ≥ 9.2.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (Local Fix)
+- Review Decision: `Pass` (round 2)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score Summary: 9.3 / 10; below 9.2: Runtime Correctness 9.0, Cleanup Completeness 9.0
-- Failure Origin: implementation
-- Recommended Recipient: `/implementation_engineer`
+- Score Summary: 9.5 / 10; every category ≥ 9.2
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`, with an informational notice to `/implementation_engineer`
 - Notes:
-  - Part B realizes the design's ownership map faithfully, with a very large and complete removal.
-  - The fixes are one design behavior (CR-688-01), and three small cleanups in this ticket's own files and contracts.
+  - CR-688-01…04 are resolved.
+  - API/E2E owns DEC-014's rewrite of the e2e files on `evidence/IMP-18-e2e-suites-for-api-e2e.txt` (now 94, with the AGY gate) and `evidence/IMP-19-web-e2e-probes-for-api-e2e.txt` (43), before the ticket can pass.
