@@ -15,3 +15,10 @@ export type {
 export {
   validateStandaloneApplicationPackage,
 } from "./application-platform/launch-configuration/application-standalone-package-validator.js";
+export {
+  openStandaloneApplicationConfiguration,
+  StandaloneDataDirBusyError,
+  type StandaloneApplicationConfiguration,
+} from "./standalone-application-host/standalone-application-configuration.js";
+export { ApplicationConfigurationChangeError } from "./application-platform/configuration/application-configuration-service.js";
+export { ApplicationConfigurationVaultError } from "./application-platform/configuration/application-configuration-secrets.js";

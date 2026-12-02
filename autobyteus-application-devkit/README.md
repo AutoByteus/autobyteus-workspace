@@ -24,12 +24,39 @@ The generated source project uses editable `src/frontend` and `src/backend` inpu
 - `autobyteus-app dev [--host standalone|studio] [options]` watches and repacks through the real package owner. Standalone is the default; Studio uses its public local-package import/reload API.
 - `autobyteus-app start [--project-root <path>] [--package-root <path>] [--data-dir <path>] [--host <bind-host>] [--port <n>] [--public-base-url <origin>]` validates and runs an existing build without packing it.
 
+- `autobyteus-app config <list | set <key> <value> | set-secret <key> | clear <key>> [--project-root <path>] [--package-root <path>] [--data-dir <path>] [--dev]` lists and changes a standalone application's configuration (see below).
+
 `dev`, `dev --host studio`, and `start` all use real runtime hosts. Mock bootstrap and backend behavior are test fixtures only and are never selected as a command fallback.
 
 The server package owns `startStandaloneApplicationHost` and its
 `buildStandaloneApplicationServer` assembly boundary. The devkit owns project
 build, validation, watch, and host-process orchestration; it does not construct
 the server's `ApplicationPlatformRuntime` or start agent/team runs itself.
+
+## Standalone configuration
+
+A standalone host has no setup page: `autobyteus-app config` lists and changes the application's declared
+configuration in its standalone data dir, whether or not the host is running.
+
+```bash
+autobyteus-app config list                      # every field, its kind and state, then Ready / Not ready
+autobyteus-app config set maxLeads 25           # typed by the field's kind; multiChoice: "reddit, hackernews"
+autobyteus-app config set-secret tavilyApiKey   # hidden prompt on a terminal; or pipe it: ... < key-file
+autobyteus-app config clear greeting            # back to the default (a secret: Not set)
+```
+
+- It works on the data dir `start` uses (`.autobyteus/standalone-data`, or `--package-root`/`--data-dir` as you give
+  them to `start`), or with `--dev` on the `dev` session's own package and data dir.
+- Values are checked against the declarations exactly as Studio checks them; a refused change prints one line per
+  field (`<key>: <message>`), exits with code 1 and changes nothing.
+- A secret is never an argument: `set-secret` reads it from a hidden prompt, or from piped stdin (one trailing newline
+  is dropped). It is stored only in the data dir's vault and never printed. `set` on a secret field is refused.
+- A running host reads the new values and secrets on its next read; no restart is needed. If the host is writing at
+  the same moment the command prints `The standalone data dir is busy; run the command again.` and changes nothing.
+- The command opens the same vault as a host of that data dir started in the same environment: `AUTOBYTEUS_TEST_VAULT`
+  from the environment, else from the data dir's `.env`. A shell and a host started with different
+  `AUTOBYTEUS_TEST_VAULT` values use different vaults. A test vault is read-only: `set-secret` is refused there.
+- stdout carries only the command's lines; the server's own lines (data dir, migrations, vault) go to stderr.
 
 ## Atomic package publication
 

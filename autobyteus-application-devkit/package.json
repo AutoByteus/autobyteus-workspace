@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "test": "pnpm build && node --test tests/application-devkit.test.mjs"
+    "test": "pnpm build && node --test tests/application-devkit.test.mjs tests/application-config-command.test.mjs"
   },
   "dependencies": {
     "@autobyteus/application-sdk-contracts": "workspace:*",

@@ -378,6 +378,17 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **`ApplicationSecret`:** what `context.configuration.resolveSecret(key)`
   returns inside the worker: it renders as the redaction marker when
   stringified, serialized or inspected; only `reveal()` gives the value.
+- **Gone application:** an application that a committed catalog transition left
+  out of its package entirely: neither a valid application nor an invalid one
+  (a catalog diagnostic) in the new catalog, for example its folder deleted or
+  its `application.json` missing. Its configuration secrets are removed; its
+  values stay. An **invalid application** (manifest present but invalid) is
+  not gone and keeps its secrets.
+- **Standalone data dir:** the folder a standalone application host keeps its
+  mutable state in: `.env`, database and vault, logs and application data
+  (`.autobyteus/standalone-data` for `autobyteus-app start`,
+  `.autobyteus/dev/data` for `dev`). `autobyteus-app config` writes an
+  application's configuration there; it is not the node's own data dir.
 
 ## Extensions
 

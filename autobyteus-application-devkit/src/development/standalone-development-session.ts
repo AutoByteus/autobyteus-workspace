@@ -4,6 +4,7 @@ import {
   type StandaloneApplicationHostHandle,
 } from 'autobyteus-server-ts';
 import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
+import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
 import { packApplicationProjectAtomically } from './atomic-application-pack.js';
 import { watchApplicationProject } from './application-project-watch.js';
 import {
@@ -23,8 +24,6 @@ export const runStandaloneDevelopmentSession = async (input: {
   openBrowser: boolean;
 }): Promise<void> => {
   const projectRoot = path.resolve(input.projectRoot);
-  const packageRoot = path.join(projectRoot, '.autobyteus', 'dev', 'package');
-  const appDataDir = path.join(projectRoot, '.autobyteus', 'dev', 'data');
   let hostHandle: StandaloneApplicationHostHandle | null = null;
   let browserSession: DevelopmentBrowserSession | null = null;
   let watcher: Awaited<ReturnType<typeof watchApplicationProject>> | null = null;
@@ -51,11 +50,12 @@ export const runStandaloneDevelopmentSession = async (input: {
       await closeWithinTimeout(hostHandle.close, 'Standalone development host');
       hostHandle = null;
     }
-    await packApplicationProjectAtomically({ projectRoot, packageRoot });
+    const target = await resolveStandaloneApplicationTarget({ projectRoot, mode: 'dev' });
+    await packApplicationProjectAtomically({ projectRoot, packageRoot: target.packageRoot });
     hostHandle = await startStandaloneApplicationHost({
-      packageRoot,
-      localApplicationId: state.manifest.id,
-      appDataDir,
+      packageRoot: target.packageRoot,
+      localApplicationId: target.localApplicationId,
+      appDataDir: target.appDataDir,
       host: input.host,
       port: input.portOverride ?? state.config.config.dev.port,
       publicBaseUrl: input.publicBaseUrl,

@@ -10,6 +10,7 @@ Commands:
   validate [--package-root <path>]             Validate a generated package root
   dev [--host standalone|studio] [options]      Build/watch in a real application host
   start [--project-root <path>] [options]      Run an existing build standalone
+  config <list|set|set-secret|clear> [options]  Configure a standalone app (start data dir, or --dev)
 `;
 
 export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<void> => {
@@ -38,6 +39,10 @@ export const runCli = async (argv: string[] = process.argv.slice(2)): Promise<vo
     case 'start':
       const { runStartCommand } = await import('./commands/start.js');
       await runStartCommand(args);
+      return;
+    case 'config':
+      const { runConfigCommand } = await import('./commands/config.js');
+      await runConfigCommand(args);
       return;
     default:
       throw new Error(`Unknown command '${command}'.\n\n${HELP}`);

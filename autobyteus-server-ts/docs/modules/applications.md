@@ -130,7 +130,7 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
   `REQUIRED_MISSING`, `INVALID_VALUE`, `SECRET_NOT_SET`, `SECRET_UNAVAILABLE`), applies a save (validates every change
   against the *current* declaration before writing anything; saves new secrets to the vault first; writes all rows in one
   transaction; then removes the replaced or cleared entries), serves the backend (`readForBackend`,
-  `resolveSecretForBackend`) and removes the secrets of removed applications. The application ID is always the host's.
+  `resolveSecretForBackend`) and removes the secrets of gone applications. The application ID is always the host's.
 - `ApplicationConfigurationValueStore` keeps one row per saved field in the application's `platform.sqlite`
   (`__autobyteus_application_configuration_values`: `field_key`, `value_json` or `vault_secret_id`, exactly one of the
   two). It validates nothing. A row for a field that is no longer declared, or of another kind, is ignored.
@@ -144,14 +144,27 @@ These are authoring/sample roots, not current shipped built-ins. Future built-in
 - Backend: the worker capability `configuration` (`read`, `resolveSecret`), see [Application Engine](./application_engine.md).
 - Defaults are never stored: they come from the current declaration. After a package update an invalid saved value blocks
   entry until corrected and the backend sees `null` for it; a secret whose field is no longer declared cannot be resolved.
-- Package removal: after the remove transition commits and its readiness has succeeded,
-  `ApplicationCatalogTransitionService` passes the removed application IDs to
-  `removeSecretsOfRemovedApplications`, which removes every vault entry the application's secret rows reference and deletes
-  those rows (through the `withExisting…` platform-state methods: the application has left the catalog). Value rows stay with
-  the application's other platform state. A vault that cannot be reached does not fail the removal: the entry is logged
-  value-free and stays unreferenced. A package reload that drops a whole application does not remove its secrets (FU-004).
-- Standalone host: the same service runs with no rows, so the backend sees the declared defaults and every secret `NOT_SET`;
-  there is no configuration entry and no gate (FU-002).
+- Secrets of gone applications (autobyteus-39): after every committed catalog transition (package import, reload or
+  removal, and a single-application reload) whose readiness has succeeded, `ApplicationCatalogTransitionService` passes
+  the plan's `goneApplicationIds` to `removeSecretsOfGoneApplications`, which removes every vault entry the application's
+  secret rows reference and deletes those rows (through the `withExisting…` platform-state methods: the application has
+  left the catalog). Value rows stay with the application's other platform state. A vault that cannot be reached does not
+  fail the transition: the entry is logged value-free and stays unreferenced.
+  - **Gone versus invalid.** `buildApplicationCatalogTransitionPlan` names an application gone when it was in the slice
+    before (valid, or invalid with a catalog diagnostic) and the candidate has it neither as a valid application nor as a
+    diagnostic. A folder whose `application.json` is missing or unreadable as a whole counts as gone, and so does a deleted
+    package root; a present but invalid manifest counts as invalid, and an invalid application keeps its secrets (they
+    read `Set` again once it is fixed).
+  - **Rollback removes nothing.** The clean-up runs only after the forward commit: in a package transition after the
+    `try` (never on the restoring commit's plan), in a single-application reload directly after its commit. A failure
+    before the commit (staging throws) or after it (readiness fails) rolls back and removes no secret.
+- Standalone: `openStandaloneApplicationConfiguration` (`src/standalone-application-host/standalone-application-configuration.ts`)
+  composes the same service for an operator command in its own process (`autobyteus-app config`): it validates the package
+  and derives the application ID as the host does, opens the standalone data dir with the host's own parts
+  (`standalone-data-dir.ts`: Part 1 `loadStandaloneDataDirConfig`, Part 2 `migrateStandaloneDatabase`, then Prisma and the
+  same vault), and builds no platform runtime. A running host reads the rows and entries it writes on its next read. An
+  `SQLITE_BUSY` from a running host's write is the fixed, value-free `StandaloneDataDirBusyError`. Without configuration
+  the backend sees the declared defaults and every secret `NOT_SET`; the standalone host has no entry gate.
 
 ## Package Source Presentation
 

@@ -37,10 +37,17 @@ const configurationView = (name: string | null): ApplicationConfigurationView =>
     : { status: 'INCOMPLETE', issues: [{ fieldKey: 'disclosureName', code: 'REQUIRED_MISSING', message: 'Your name is required.' }] },
 })
 
-const respond = (routes: { configuration: () => unknown }) => {
+/** One optional slot, enough for the panel to list it (its editor is stubbed in the header cases). */
+const SLOT_VIEW = {
+  slot: { slotKey: 'team', name: 'Team', required: false, allowedExecutionResourceKinds: ['AGENT_TEAM'], defaultExecutionResourceRef: null },
+  packageBaseline: null, selectedResourceBaseline: null, savedOverride: null, savedOverrideState: 'ABSENT',
+  effectiveConfiguration: null, issues: [], canResetToPackageDefaults: false, updatedAt: null,
+}
+
+const respond = (routes: { configuration: () => unknown; slots?: unknown[] }) => {
   fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
     const body = url.endsWith('/execution-resource-configurations')
-      ? { applicationId: 'app-1', slots: [], readiness: { status: 'RUNNABLE', issues: [] } }
+      ? { applicationId: 'app-1', slots: routes.slots ?? [], readiness: { status: 'RUNNABLE', issues: [] } }
       : url.endsWith('/available-execution-resources')
         ? []
         : url.endsWith('/configuration') && (init?.method ?? 'GET') in { GET: 1, PUT: 1 }
@@ -91,5 +98,49 @@ describe('ApplicationLaunchSetupPanel with application configuration', () => {
     expect(wrapper.find('[data-testid="application-configuration-section"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('No slots title')
     expect(lastGate(wrapper)).toEqual({ phase: 'ready', isLaunchReady: true, blockingReason: null })
+  })
+
+  // The template's $t is the test setup's: the key's last word(s), humanized ("headingSettings" → "Heading settings").
+  const headerOf = (wrapper: ReturnType<typeof mount>) => [
+    wrapper.find('[data-testid="application-launch-setup-title"]').text(),
+    wrapper.find('[data-testid="application-launch-setup-heading"]').exists() ? wrapper.get('[data-testid="application-launch-setup-heading"]').text() : null,
+    wrapper.find('[data-testid="application-launch-setup-description"]').exists() ? wrapper.get('[data-testid="application-launch-setup-description"]').text() : null,
+  ]
+  const stubs = { ApplicationExecutionResourceSlotEditor: { template: '<div />' } }
+
+  it('AC-013 shows the settings header for a settings-only application, on the page and in the Configure panel', async () => {
+    for (const presentation of ['page', 'panel'] as const) {
+      respond({ configuration: () => configurationView('Ryan') })
+      const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1', presentation }, global: { stubs } })
+      await flushPromises()
+      expect(headerOf(wrapper), presentation).toEqual(['Title app setup', 'Heading settings', 'Description settings'])
+    }
+  })
+
+  it('AC-013 shows the combined header for an application with slots and settings, and today\'s for slots only', async () => {
+    respond({ configuration: () => configurationView('Ryan'), slots: [SLOT_VIEW] })
+    const both = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1' }, global: { stubs } })
+    await flushPromises()
+    expect(headerOf(both)).toEqual(['Title app setup', 'Heading both', 'Description both'])
+
+    respond({ configuration: () => ({ fields: [], readiness: { status: 'READY', issues: [] } }), slots: [SLOT_VIEW] })
+    const slotsOnly = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1' }, global: { stubs } })
+    await flushPromises()
+    expect(headerOf(slotsOnly)).toEqual(['Title', 'Heading', 'Description'])
+  })
+
+  it('AC-013 shows only the "App setup" pill while the setup loads', async () => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    respond({ configuration: () => configurationView('Ryan') })
+    const answer = fetchMock.getMockImplementation()!
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => { await held; return answer(url, init) })
+    const wrapper = mount(ApplicationLaunchSetupPanel, { props: { applicationId: 'app-1' }, global: { stubs } })
+    await flushPromises()
+    expect(headerOf(wrapper)).toEqual(['Title app setup', null, null])
+
+    release()
+    await flushPromises()
+    expect(headerOf(wrapper)).toEqual(['Title app setup', 'Heading settings', 'Description settings'])
   })
 })

@@ -13,18 +13,26 @@ const application = (id: string, packageId = "pkg-a") => ({
   agentTools: [],
 });
 
-const candidate = (applications: ReturnType<typeof application>[], scope: "package" | "application" = "package") => ({
+/** An invalid-manifest diagnostic of a catalog or candidate. */
+const invalid = (applicationId: string, packageId = "pkg-a") => ({ applicationId, packageId });
+
+const candidate = (
+  applications: ReturnType<typeof application>[],
+  scope: "package" | "application" = "package",
+  diagnostics: ReturnType<typeof invalid>[] = [],
+) => ({
   owner: {} as never,
   scope: scope === "package"
     ? { kind: "package" as const, packageId: "pkg-a" }
     : { kind: "application" as const, applicationId: applications[0]?.id ?? "app-a", packageId: "pkg-a" },
   applications,
-  diagnostics: [],
+  diagnostics,
   refreshedAt: "2026-08-27T00:00:00.000Z",
 });
 
 const buildHarness = (input: {
   oldApplications?: ReturnType<typeof application>[];
+  oldDiagnostics?: ReturnType<typeof invalid>[];
   packageCandidate?: ReturnType<typeof candidate>;
   applicationCandidate?: ReturnType<typeof candidate>;
   stagePackage?: () => Promise<ReturnType<typeof candidate>>;
@@ -53,7 +61,7 @@ const buildHarness = (input: {
     getCatalogSnapshot: vi.fn(async () => {
       snapshotCount += 1;
       order.push(snapshotCount === 1 ? "snapshot.live" : "snapshot.committed");
-      return { applications: oldApplications, diagnostics: [], refreshedAt: "now" };
+      return { applications: oldApplications, diagnostics: input.oldDiagnostics ?? [], refreshedAt: "now" };
     }),
     stagePackageCatalog: vi.fn(input.stagePackage ?? (async () => {
       order.push("stage.package");
@@ -95,7 +103,7 @@ const buildHarness = (input: {
     })),
   };
   const configuration = {
-    removeSecretsOfRemovedApplications: vi.fn(async (ids: readonly string[]) => {
+    removeSecretsOfGoneApplications: vi.fn(async (ids: readonly string[]) => {
       order.push(`secrets:${ids.join(",")}`);
     }),
   };
@@ -277,6 +285,8 @@ describe("ApplicationCatalogTransitionService", () => {
       "reconcile",
       "readiness",
       "recover:app-a,app-b::{}",
+      // After every committed transition: gone applications' secrets (none on this import).
+      "secrets:",
     ]);
   });
 
@@ -335,7 +345,7 @@ describe("ApplicationCatalogTransitionService", () => {
     expect(harness.order.indexOf("readiness")).toBeLessThan(harness.order.indexOf(`recover:app-a,app-b:app-b=${detail}:{}`));
   });
 
-  it("removes the secrets of the removed applications only on a package removal, after readiness and recovery", async () => {
+  it("removes the secrets of the gone applications after a package removal, after readiness and recovery", async () => {
     const harness = buildHarness({ packageCandidate: candidate([application("app-a")]) });
 
     await harness.service.runPackageTransition({
@@ -345,12 +355,12 @@ describe("ApplicationCatalogTransitionService", () => {
       rollbackSource: async () => undefined,
     });
 
-    expect(harness.configuration.removeSecretsOfRemovedApplications).toHaveBeenCalledExactlyOnceWith(["app-b"]);
+    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith(["app-b"]);
     expect(harness.order.indexOf("secrets:app-b")).toBeGreaterThan(harness.order.indexOf("readiness"));
     expect(harness.order.indexOf("secrets:app-b")).toBeGreaterThan(harness.order.findIndex((entry) => entry.startsWith("recover:")));
   });
 
-  it.each(["import", "reload"] as const)("does not touch configuration secrets on a package %s", async (kind) => {
+  it.each(["import", "reload", "remove"] as const)("removes the secrets of applications a package %s leaves gone (autobyteus-39 DEC-005)", async (kind) => {
     const harness = buildHarness({ packageCandidate: candidate([]) });
 
     await harness.service.runPackageTransition({
@@ -360,10 +370,40 @@ describe("ApplicationCatalogTransitionService", () => {
       rollbackSource: async () => undefined,
     });
 
-    expect(harness.configuration.removeSecretsOfRemovedApplications).not.toHaveBeenCalled();
+    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith(["app-a", "app-b"]);
   });
 
-  it("keeps the secrets when a removal is rolled back after a readiness failure", async () => {
+  it("keeps the secrets of an application whose manifest only became invalid in a package reload", async () => {
+    const harness = buildHarness({ packageCandidate: candidate([application("app-a")], "package", [invalid("app-b")]) });
+
+    await harness.service.runPackageTransition({
+      kind: "reload",
+      packageId: "pkg-a",
+      applyBeforeStage: async () => "reloaded",
+      rollbackSource: async () => undefined,
+    });
+
+    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith([]);
+  });
+
+  it("removes the secrets of an application that is invalid in the live catalog when its package is removed (AC-012)", async () => {
+    const harness = buildHarness({
+      oldApplications: [application("app-b")],
+      oldDiagnostics: [invalid("app-a"), invalid("app-x", "pkg-other")],
+      packageCandidate: candidate([]),
+    });
+
+    await harness.service.runPackageTransition({
+      kind: "remove",
+      packageId: "pkg-a",
+      applyBeforeStage: async () => "removed",
+      rollbackSource: async () => undefined,
+    });
+
+    expect(harness.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith(["app-a", "app-b"]);
+  });
+
+  it("keeps the secrets when a removal is rolled back after a readiness failure (after the commit)", async () => {
     const harness = buildHarness({ packageCandidate: candidate([]) });
     const failure = new Error("readiness failed");
     harness.readiness.prepare.mockRejectedValueOnce(failure);
@@ -376,6 +416,61 @@ describe("ApplicationCatalogTransitionService", () => {
     })).rejects.toBe(failure);
 
     expect(harness.order).toContain("rollback.source");
-    expect(harness.configuration.removeSecretsOfRemovedApplications).not.toHaveBeenCalled();
+    expect(harness.configuration.removeSecretsOfGoneApplications).not.toHaveBeenCalled();
+  });
+
+  it("keeps the secrets when a removal fails before its commit (staging throws) and the source is rolled back", async () => {
+    const failure = new Error("staging failed");
+    let staged = 0;
+    const harness = buildHarness({
+      stagePackage: async () => {
+        staged += 1;
+        if (staged === 1) throw failure;
+        return candidate([application("app-a"), application("app-b")]);
+      },
+    });
+
+    await expect(harness.service.runPackageTransition({
+      kind: "remove",
+      packageId: "pkg-a",
+      applyBeforeStage: async () => "removed",
+      rollbackSource: async () => { harness.order.push("rollback.source"); },
+    })).rejects.toBe(failure);
+
+    expect(harness.order).toContain("rollback.source");
+    expect(harness.configuration.removeSecretsOfGoneApplications).not.toHaveBeenCalled();
+  });
+
+  it("removes the secrets of an application a single-application reload finds deleted, and keeps those of an invalid one", async () => {
+    const deleted = buildHarness({ oldApplications: [application("app-a")], applicationCandidate: candidate([], "application") });
+    await deleted.service.reloadAndReenter("app-a");
+    expect(deleted.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith(["app-a"]);
+    expect(deleted.order.indexOf("secrets:app-a")).toBeGreaterThan(deleted.order.findIndex((entry) => entry.startsWith("recover:")));
+
+    const madeInvalid = buildHarness({
+      oldApplications: [application("app-a")],
+      applicationCandidate: candidate([], "application", [invalid("app-a")]),
+    });
+    await madeInvalid.service.reloadAndReenter("app-a");
+    expect(madeInvalid.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith([]);
+
+    // An application invalid in the live catalog and still invalid: not gone.
+    const stillInvalid = buildHarness({
+      oldApplications: [],
+      oldDiagnostics: [invalid("app-a")],
+      applicationCandidate: candidate([], "application", [invalid("app-a")]),
+    });
+    await stillInvalid.service.reloadAndReenter("app-a");
+    expect(stillInvalid.configuration.removeSecretsOfGoneApplications).toHaveBeenCalledExactlyOnceWith([]);
+  });
+
+  it("removes nothing when a single-application reload fails after its commit", async () => {
+    const harness = buildHarness({ oldApplications: [application("app-a")], applicationCandidate: candidate([], "application") });
+    harness.readiness.prepare.mockRejectedValueOnce(new Error("readiness failed"));
+
+    await harness.service.reloadAndReenter("app-a");
+
+    expect(harness.reentryService.quarantineParticipants).toHaveBeenCalledTimes(1);
+    expect(harness.configuration.removeSecretsOfGoneApplications).not.toHaveBeenCalled();
   });
 });

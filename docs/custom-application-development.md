@@ -324,9 +324,31 @@ Limits, so that you can rely on them correctly:
   (for example a binding ID `b-1234` for a secret `1234`). Protocol fields and numbers are never changed.
 - Application backends are trusted code running as the same OS user (see the boundary below). The platform guards its own
   delivery paths; it does not stop an application from sending a secret elsewhere on purpose.
-- Removing an application's package removes the vault entries of its secrets. Non-secret values are kept with the
-  application's other platform state. After a re-import the secrets read `Not set`.
-- Standalone hosts have no setup page yet: there the backend sees the declared defaults and every secret `Not set`.
+- Removing an application's package removes the vault entries of its secrets. So does a package reload or a
+  single-application reload after which the application is gone from its package (its folder deleted, or its
+  `application.json` missing). An application whose manifest is present but invalid is not gone: its secrets are kept
+  and read `Set` again once the manifest is fixed. Non-secret values are kept with the application's other platform
+  state. After a re-import the secrets read `Not set`. A transition that fails and is rolled back removes nothing.
+- Standalone hosts have no setup page: configure a standalone application with `autobyteus-app config` (below). Until
+  then its backend sees the declared defaults and every secret `Not set`.
+
+### Standalone configuration
+
+`autobyteus-app config` lists and changes a standalone application's configuration in its standalone data dir, with
+the host stopped or running:
+
+```bash
+autobyteus-app config list
+autobyteus-app config set draftTone direct
+autobyteus-app config set-secret tavilyApiKey < tavily-key.txt   # or type it at the hidden prompt
+autobyteus-app config clear draftTone
+autobyteus-app config list --dev                                  # the `dev` session's data dir
+```
+
+It validates with the same rules as Studio, stores values in the application's platform state and secrets in the data
+dir's vault, and never takes a secret as an argument or prints one. A running host sees the change on its next read.
+It opens the vault a host of that data dir would open in the same environment (`AUTOBYTEUS_TEST_VAULT`, else the data
+dir's `.env`); a read-only test vault refuses `set-secret`. See the devkit README for every option.
 
 ## Application page isolation
 

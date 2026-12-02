@@ -22,6 +22,11 @@
  * - AC-008: removing the package removes the application's vault entry, a re-import reads `NOT_SET` with the values
  *   kept; a vault that cannot take the delete (a read-only test vault) lets the removal complete with a value-free
  *   warning; saving a secret into a read-only vault fails value-free (409).
+ * - autobyteus-39 AC-010…AC-012 (secrets of gone applications), with the real catalog deciding gone versus invalid: in a
+ *   package with apps A and B, A's manifest made invalid keeps A's entry through a package reload and a single-application
+ *   reload, and the fixed A reads Set again; A's `application.json` removed (its folder stays) makes A gone, so a reload
+ *   removes A's entry and secret row and keeps its value row and B's secret; a package removal while A is invalid removes
+ *   both applications' entries.
  *
  * Boundary: the built server (`dist/app.js`, a child process) on a test-owned runtime root, its own database vault,
  * real worker processes, a loopback fake HTTP service, and the scripted AGY CLI (`tests/fixtures/agy-failure-cli.mjs`,
@@ -708,4 +713,96 @@ describe("application configuration with a locked vault", () => {
     expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath)], SECRET)).toEqual([]);
     await studio.stop();
   }, 600_000);
+});
+
+describe("secrets of gone applications (autobyteus-39 AC-010…AC-012)", () => {
+  const runtime = makeRuntime("gone");
+
+  /** Every configuration row of every application's platform.sqlite (field key, value JSON, vault reference). */
+  const configurationRows = (studio: Studio) => studio.platformDatabases().flatMap((file) => {
+    const database = new DatabaseSync(file, { readOnly: true });
+    try {
+      return database.prepare("SELECT field_key, value_json, vault_secret_id FROM __autobyteus_application_configuration_values").all() as
+        Array<{ field_key: string; value_json: string | null; vault_secret_id: string | null }>;
+    } catch { return []; } finally { database.close(); }
+  });
+
+  it("API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012)", async () => {
+    const packageRoot = path.join(tempFolder("gone-pkg"), "package");
+    buildConfigurationProbePackage({ destination: packageRoot, applicationId: "gone-a" });
+    buildConfigurationProbePackage({ destination: packageRoot, applicationId: "gone-b" });
+    const manifestA = path.join(packageRoot, "applications", "gone-a", "application.json");
+    const validManifestA = fs.readFileSync(manifestA, "utf8");
+    const invalidManifestA = JSON.stringify({
+      ...JSON.parse(validManifestA),
+      configurationFields: [...FIELDS, { key: "badDefault", label: "Bad", kind: "secret", default: "dummy-default-in-package" }],
+    }, null, 2);
+
+    const studio = await startStudio(runtime);
+    const imported = await studio.importPackage(packageRoot);
+    expect(imported.ok, imported.error).toBe(true);
+    const packageId = imported.packageId!;
+    const a = (await studio.applicationIdOf("gone-a"))!;
+    const b = (await studio.applicationIdOf("gone-b"))!;
+    expect(a && b).toBeTruthy();
+    expect((await studio.save(a, [{ key: "greeting", action: "SET_VALUE", value: "kept-a" }, { key: "apiKey", action: "SET_SECRET", secret: SECRET }])).status).toBe(200);
+    expect((await studio.save(b, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET_2 }])).status).toBe(200);
+    expect(studio.vaultEntryIds()).toHaveLength(2);
+    const reloadPackage = async () => {
+      const reloaded = await studio.graphql("mutation($id: String!) { reloadApplicationPackage(packageId: $id) { packageId } }", { id: packageId });
+      expect(reloaded.errors, json(reloaded.errors)).toBeUndefined();
+    };
+    const secretState = async (id: string) => (await studio.configuration(id)).body.fields
+      .find((entry: Json) => entry.field.key === "apiKey")?.state;
+
+    // AC-011: A's manifest is present but invalid. A is invalid, not gone: its entry stays through a package reload
+    // and a single-application reload.
+    fs.writeFileSync(manifestA, invalidManifestA);
+    await reloadPackage();
+    expect(await studio.applicationIdOf("gone-a"), "the invalid A is not listed").toBeUndefined();
+    expect(studio.vaultEntryIds()).toHaveLength(2);
+    const singleReload = await studio.rest("POST", `/applications/${encodeURIComponent(a)}/backend/reload`);
+    note("API-29", { invalidSingleReloadStatus: singleReload.status });
+    expect(studio.vaultEntryIds(), "a single-application reload of the invalid A keeps its entry").toHaveLength(2);
+    fs.writeFileSync(manifestA, validManifestA);
+    await reloadPackage();
+    expect(await studio.applicationIdOf("gone-a")).toBe(a);
+    expect(await secretState(a)).toEqual({ kind: "SECRET", secretState: "SET" });
+    expect((await studio.query(a, "resolveOutcome", { key: "apiKey" })).body.result).toEqual({ resolved: true, length: SECRET.length });
+
+    // AC-010: A's application.json is removed (the folder stays): A is gone. The reload removes A's entry and secret
+    // row, keeps A's value row, and B's secret still resolves.
+    fs.rmSync(manifestA);
+    await reloadPackage();
+    expect(await studio.applicationIdOf("gone-a")).toBeUndefined();
+    expect(studio.vaultEntryIds()).toHaveLength(1);
+    const rows = configurationRows(studio);
+    expect(rows.filter((row) => row.field_key === "apiKey").map((row) => row.vault_secret_id)).toEqual(studio.vaultEntryIds());
+    expect(rows.some((row) => row.field_key === "greeting" && row.value_json === JSON.stringify("kept-a")), "A's value row stays").toBe(true);
+    expect((await studio.query(b, "resolveOutcome", { key: "apiKey" })).body.result).toEqual({ resolved: true, length: SECRET_2.length });
+
+    // Back again: A reads Not set with its value kept; a new secret is saved.
+    fs.writeFileSync(manifestA, validManifestA);
+    await reloadPackage();
+    expect(await secretState(a)).toEqual({ kind: "SECRET", secretState: "NOT_SET" });
+    expect((await studio.configuration(a)).body.fields.find((entry: Json) => entry.field.key === "greeting").state).toMatchObject({ source: "SAVED", value: "kept-a" });
+    expect((await studio.save(a, [{ key: "apiKey", action: "SET_SECRET", secret: SECRET }])).status).toBe(200);
+    expect(studio.vaultEntryIds()).toHaveLength(2);
+
+    // AC-012: A is invalid in the live catalog; removing the package removes A's and B's entries.
+    fs.writeFileSync(manifestA, invalidManifestA);
+    await reloadPackage();
+    expect(studio.vaultEntryIds()).toHaveLength(2);
+    const removed = await studio.graphql("mutation($id: String!) { removeApplicationPackage(packageId: $id) { packageId } }", { id: packageId });
+    expect(removed.errors, json(removed.errors)).toBeUndefined();
+    expect(studio.vaultEntryIds()).toEqual([]);
+    expect(configurationRows(studio).filter((row) => row.vault_secret_id !== null)).toEqual([]);
+
+    const output = studio.server.output();
+    expect(occurrences(output, SECRET)).toBe(0);
+    expect(occurrences(output, SECRET_2)).toBe(0);
+    for (const piece of captured) expect(occurrences(piece.text, SECRET), piece.label).toBe(0);
+    await studio.stop();
+    expect(filesHolding([runtime.runtimeRoot, path.dirname(runtime.database.databasePath), packageRoot], SECRET)).toEqual([]);
+  }, 900_000);
 });

@@ -60,7 +60,7 @@ const isEmptyValue = (value: unknown): boolean =>
 /**
  * The one owner of an application's configuration: the declarations (from the catalog), the saved rows, the vault
  * references of secret fields, the Studio view with its readiness, the save order, the backend snapshot and
- * resolution, and the removal of removed applications' secrets. The application ID is always the host's.
+ * resolution, and the removal of gone applications' secrets. The application ID is always the host's.
  */
 export class ApplicationConfigurationService {
   constructor(
@@ -136,10 +136,11 @@ export class ApplicationConfigurationService {
   }
 
   /**
-   * After a package removal: for each removed application, removes every vault entry its secret rows reference,
-   * then deletes the secret rows. Value rows stay. Never throws: a failure is logged and the removal stands.
+   * After a committed package removal, package reload or single-application reload: for each gone application (no
+   * longer in its package, valid or invalid), removes every vault entry its secret rows reference, then deletes the
+   * secret rows. Value rows stay. Never throws: a failure is logged and the transition stands.
    */
-  async removeSecretsOfRemovedApplications(applicationIds: readonly string[]): Promise<void> {
+  async removeSecretsOfGoneApplications(applicationIds: readonly string[]): Promise<void> {
     for (const applicationId of applicationIds) {
       try {
         const references = await this.dependencies.store.listSecretReferencesOfExisting(applicationId);
@@ -147,7 +148,7 @@ export class ApplicationConfigurationService {
         await this.dependencies.store.deleteSecretRowsOfExisting(applicationId);
       } catch (error) {
         const reason = error instanceof Error ? error.name : "error";
-        logger.warn(`Could not remove the configuration secrets of removed application '${applicationId}' (${reason}).`);
+        logger.warn(`Could not remove the configuration secrets of gone application '${applicationId}' (${reason}).`);
       }
     }
   }

@@ -117,6 +117,9 @@ const mocks = vi.hoisted(() => {
     buildStandaloneApplicationServer: vi.fn(async () => app),
     configureDeniedPaths: vi.fn(),
     loggerWarn: vi.fn(),
+    initializeAppConfigProvider: vi.fn(() => appConfig),
+    initializeRuntimeLoggerBootstrap: vi.fn(() => ({ logFilePath: "/tmp/standalone.log" })),
+    initializeServerAppLogger: vi.fn(),
   };
 });
 
@@ -131,7 +134,7 @@ vi.mock("repository_prisma", async (importOriginal) => ({
 }));
 vi.mock("../../../src/config/app-config-provider.js", () => ({
   appConfigProvider: {
-    initialize: vi.fn(() => mocks.appConfig),
+    initialize: mocks.initializeAppConfigProvider,
   },
 }));
 vi.mock("../../../src/config/logging-config.js", () => ({
@@ -142,7 +145,7 @@ vi.mock("../../../src/config/logging-config.js", () => ({
   })),
 }));
 vi.mock("../../../src/logging/runtime-logger-bootstrap.js", () => ({
-  initializeRuntimeLoggerBootstrap: vi.fn(() => ({ logFilePath: "/tmp/standalone.log" })),
+  initializeRuntimeLoggerBootstrap: mocks.initializeRuntimeLoggerBootstrap,
 }));
 vi.mock("../../../src/logging/server-app-logger.js", () => ({
   createServerLogger: () => ({
@@ -151,7 +154,7 @@ vi.mock("../../../src/logging/server-app-logger.js", () => ({
     warn: mocks.loggerWarn,
     debug: vi.fn(),
   }),
-  initializeServerAppLogger: vi.fn(),
+  initializeServerAppLogger: mocks.initializeServerAppLogger,
 }));
 vi.mock("../../../src/startup/migrations.js", () => ({
   runMigrations: mocks.runDatabaseMigrations,
@@ -275,6 +278,40 @@ describe("standalone application host latest-Personal prerequisite lifecycle", (
     vi.clearAllMocks();
     mocks.runPending.mockResolvedValue(successfulStatuses());
     mocks.capabilityReadiness.mockResolvedValue({ token_usage_history: true, custom_llm_providers: true, node_identity: true, memory_sync: true });
+  });
+
+  it("opens the data dir in the host's order (design case 37): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data", async () => {
+    const handle = await startStandaloneApplicationHost(input);
+
+    const order = [
+      mocks.validatePackage,
+      // Part 1: the data dir and its .env, then the app config.
+      mocks.materializeConfig,
+      mocks.initializeAppConfigProvider,
+      mocks.appConfig.initialize,
+      // Logging, between the parts.
+      mocks.initializeRuntimeLoggerBootstrap,
+      mocks.initializeServerAppLogger,
+      // Part 2: the database migrations (the vault is selected right after them).
+      mocks.runDatabaseMigrations,
+      // The host's own steps after the parts.
+      mocks.configureDeniedPaths,
+      mocks.initializePrisma,
+      mocks.assertTokenUsageCurrentSchema,
+      mocks.initializeSecretVault,
+      mocks.runPending,
+    ].map((step) => {
+      expect(step).toHaveBeenCalledTimes(1);
+      return step.mock.invocationCallOrder[0]!;
+    });
+    expect(order).toEqual([...order].sort((left, right) => left - right));
+    // Part 2 writes the Prisma CLI's lines where the host always has: inherited (only the config command moves them).
+    expect(mocks.runDatabaseMigrations).toHaveBeenCalledWith({
+      appRoot: "/tmp/standalone-lifecycle",
+      databaseUrl: "file:/tmp/standalone-lifecycle/operational.db",
+      output: undefined,
+    });
+    await handle.close();
   });
 
   it("runs phases 5-10 in order before event-pipeline and application construction", async () => {
