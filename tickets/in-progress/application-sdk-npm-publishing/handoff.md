@@ -1,0 +1,41 @@
+# Handoff — application-sdk-npm-publishing (autobyteus-45): Architecture Design Complete
+
+- Result: `Architecture Design Complete`; `task_size=Large`, `architectural_risk=High` → independent architecture review (`/architecture_reviewer`, handoff rules 2026-12-02).
+- Package: Project Task `autobyteus-45` (Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`); requested by `/project_task_manager` at Ryan's direction (via the autobyteus-36 Solution Designer).
+- Current solution revision: `SR-003`.
+- Workspace: worktree `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing`, branch `codex/application-sdk-npm-publishing`, base `origin/personal` at `5dd41fbd33`; finalization target `origin/personal`.
+- Ticket folder: `/home/autobyteus/workspace/.codex/worktrees/application-sdk-npm-publishing/tickets/in-progress/application-sdk-npm-publishing/`
+
+## Original request (summary)
+
+Let an application be built outside the AutoByteus repository: publish `@autobyteus/application-sdk-contracts`, `-frontend-sdk`, `-backend-sdk` and `-devkit` to npm, give the devkit a standalone host that needs no server source, record versioning and publishing in `RELEASE.md`, and show the outside-project path in the docs and the starter. Owner actions (npm org, publish credential) are Ryan's; the credential is never printed, committed or sent to anyone. Do not break in-repo apps or contract versions. Done when merged, published after Ryan's owner actions, verified from a clean empty folder, cleaned up, and the autobyteus-36 designer told.
+
+## Approval basis
+
+- REQ-001..REQ-012, REQ-003/REQ-007 refinements, DEC-001..DEC-006, DEC-008: Solution Designer within the direction, Ryan informed (2026-12-02).
+- REQ-013 / DEC-007 (third exception to DESIGN.md rule 9: the devkit's engine entry stays stable across versions; a deliberate break only through a new major devkit version with a raised minimum AutoByteus): **Ryan**, 2026-12-02 (quote in requirements-doc.md, Document Status).
+- DESIGN.md rule 9 exception text already written in the worktree (Solution Designer owns DESIGN.md).
+
+## Key decisions
+
+- DEC-001: the devkit runs the AutoByteus engine of the developer's installation in a separate process (a runner shipped in the devkit calls the server's existing exports `validateStandaloneApplicationPackage` / `startStandaloneApplicationHost`); no server in the devkit.
+- DEC-002: `pack` needs no installation; `validate` (standalone), `dev`, `start` do; `--target package` engine-free.
+- DEC-003/DEC-004: one shared semver version, first `0.1.0`; GitHub Actions workflow on `application-sdk-v*` tags with a dry run, provenance, token only in the `npm-publish` environment secret.
+- DEC-008: refuse installations older than the devkit's recorded minimum AutoByteus version (earliest `v*` release whose SDK `src` equals the release commit's).
+
+## Evidence
+
+Probes on the released v1.5.14 Linux arm64 desktop (extracted AppImage), all from outside any checkout: engine validate (`VALID`), engine host (`READY`, `GET 200`, `CLOSED`), version from `app.asar` (`1.5.14`), old-engine refusal text, IPC in Node mode, child exit on parent `kill -9`. Details: investigation-notes.md.
+
+## Open risks and expected next steps
+
+- RSK-001: the `@autobyteus` npm scope is unclaimed; Ryan asked to create the org (owner action).
+- RSK-002: autobyteus-39 Round B's `config` command imports the server in-process; whichever lands second routes it through the engine process (design spec, Risks).
+- DEC-006: macOS/Windows default discovery verified by unit tests only; explicit `--autobyteus` always works.
+- The first publish needs an AutoByteus release that carries the current application contracts (next beta after merge), then Ryan's owner actions.
+- Follow-ups: FU-001 (FW-012 in-repo bin), FU-002 (managed Linux discovery), in `follow-ups.md`.
+- Next: architecture review of the design; on Pass, implementation.
+
+## Route record
+
+- 2026-12-02: `get_handoff_rules` → Large/High rule → `/architecture_reviewer`.

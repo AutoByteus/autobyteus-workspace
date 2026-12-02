@@ -115,6 +115,23 @@ how to apply them; they do not replace user-approved product requirements.
    and page routes, `state.json`) is one release with the app and stays a clean
    cut.
 
+   **The third exception: the devkit's engine entry** (Ryan's decision DEC-007,
+   autobyteus-45). The application SDKs and the devkit are published to npm
+   separately from the app, and the devkit runs the AutoByteus engine of the
+   developer's installed AutoByteus in a separate process. What the devkit's
+   runner relies on stays stable across versions: the server's main entry
+   `dist/index.js` exports `validateStandaloneApplicationPackage` and
+   `startStandaloneApplicationHost` with their inputs and the `{ url, close }`
+   they return, the server's place in an installation (`resources/server`),
+   starting the installation's executable in Node mode (`ELECTRON_RUN_AS_NODE=1`),
+   and the version in `resources/app.asar/package.json`. It grows only by
+   optional fields; nothing is renamed or removed. When a refactor needed for the
+   right architecture must break it, the break is deliberate: a new major version
+   of the devkit with a raised minimum AutoByteus version, which the devkit
+   enforces with a message to update; never a silent break. The application
+   package format itself (manifest, backend bundle and SDK contract versions)
+   stays a clean cut.
+
    Every other contract stays a clean cut.
 11. **Tests follow the code; they never hold it back.** Production code keeps no
    method, field, parameter, branch or value that only tests read, such as a request
