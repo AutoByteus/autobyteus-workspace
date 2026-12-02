@@ -8,6 +8,8 @@
 | IR-B1 | `/solution_designer`, `design-spec.md` Round B (SR-002 `bb75067eb2`; SR-005 `c49e1ffd72`) | B-1 findings: the Org delete defect, §5.3 vs the 461 model (both decided in SR-005) | `Initial Baseline` (Round B) | SR-002, SR-005 | B-1…B-4 implemented; B-3 is the one product line; next `/api_e2e_engineer` |
 | IR-C1 | `/solution_designer`, `design-spec.md` Round C (SR-003, SR-006, SR-008) | C-3's cause not reproduced (decided in SR-008, option b) | `Initial Baseline` (Round C) | SR-003, SR-006, SR-008 | C-1…C-4 implemented and green; origin/personal 373d9e42cd merged; next `/api_e2e_engineer` |
 | IR-D1 | `/solution_designer`, `design-spec.md` Round D1 (SR-004) | N/A | `Initial Baseline` (Round D1) | SR-004 | D1-1…D1-3 implemented; red, then green; MSP-685-1 Pass; next `/api_e2e_engineer` |
+| IR-E2 | `/solution_designer`, SR-012 (`65487dd2bf`): decisions on IR-E1's two findings | E-7, E-8 | `Design-Decided Addition` (Round E) | SR-012 | E-7 one more `ps` read on a timeout; E-8 the proxy without an agent; next `/api_e2e_engineer` |
+| IR-E1 | `/solution_designer`, `design-spec.md` Round E (SR-011, `0dbe78f161`) | E-2's named cause seen live (`ps` over 2 s): a new item for the designer | `Initial Baseline` (Round E) | SR-011 | E-1…E-6 implemented; E-4 traced, no product cause (branch 3); next `/api_e2e_engineer` |
 | IR-D2 | `/solution_designer`, `design-spec.md` Round D2 (SR-010, `0c2eef3293`) | N/A | `Initial Baseline` (Round D2) | SR-009 (withdrawn), SR-010 | D2-1…D2-3 implemented; red, then green; MSP-124 and MSP-685-2 Pass; next `/api_e2e_engineer` |
 
 ## Revision Entries
@@ -66,3 +68,26 @@
   - The whole web suite passes.
 - Approved behavior affected: REQ-D2; AC-D2.
 - Implementation delta: `implementation-handoff.md` "Round D2".
+
+### IR-E1 — Round E: load-sensitive tests and two product candidates
+
+- Classification: `Initial Baseline` for Round E.
+- Current authoritative result:
+  - **E-1:** RC-57 reads the 413 without racing its write, and asserts status and code.
+  - **E-2:** the Stop names the process table's cause.
+  - **E-3:** RC-33 wakes the Team first and asserts it.
+  - **E-4:** traced. The product client does not reuse a stale socket; the test proxy does. RC-60 waits for beta on alpha's path; no product change.
+  - **E-5:** the live Claude suites skip on a missing key, with the reason.
+  - **E-6:** SGD-05/06 (b) is judged on the recorded sequence, proven with mutated recordings.
+- **New item:** `ps` exceeded the 2 s limit once, live, at load about 59.
+- Approved behavior affected: REQ-E1…E6; AC-E1…E7.
+- Implementation delta: `implementation-handoff.md` "Round E".
+
+### IR-E2 — Round E additions: one more `ps` read on a timeout; the proxy without an agent
+
+- Classification: the designer's decisions on IR-E1's findings (SR-012).
+- Current authoritative result:
+  - **E-7:** the AGY Stop's discovery reads `ps` once more on a timeout only; red, then green.
+  - **E-8:** the RC proxy forwards with `agent: false`; FU-A4 is closed as not reproduced.
+- Approved behavior affected: REQ-E7, REQ-E8; AC-E8, AC-E9.
+- Implementation delta: `implementation-handoff.md` "E-7 and E-8".

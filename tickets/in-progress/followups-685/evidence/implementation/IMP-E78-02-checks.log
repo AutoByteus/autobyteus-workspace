@@ -1,0 +1,10 @@
+# IMP-E78-02 E-7 and E-8 checks (SR-012); each heavy step one at a time, uptime looked at first
+## server typecheck (load averages: 22.78 27.21 18.24)
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+## server build: exit 0 (17:14, holds E-7)
+## the two-server RC file with E-8 (proxy agent: false): start load averages: 25.62 26.72 18.68, exit 0, end load averages: 9.78 13.94 16.30
+ Test Files  1 passed (1)
+      Tests  62 passed (62)
+   Duration  767.75s (transform 647ms, setup 99ms, import 719ms, tests 766.02s, environment 0ms)
+RC-60 answeredAfterRestart ["200 beta"] | RC-33 coordinatorLiveAtStart true | RC-57 tooBig 413

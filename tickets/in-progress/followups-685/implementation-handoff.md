@@ -2,6 +2,74 @@
 
 The newest round comes first. Round A (IR-A1) was handed to API/E2E earlier; its section follows unchanged.
 
+# Round E (IR-E1)
+
+## Upstream Artifact Package
+
+- Upstream review applicability and handoff-rule result: Medium / Low, direct. Next: `/api_e2e_engineer`.
+- **Requirements:** REQ-E1…E6 and AC-E1…E7 (FU-A1…A4, FU-B1, FU-C1).
+- **Design spec:** `design-spec.md`, Round E (E-1…E-6), SR-011 (`0dbe78f161`).
+
+## Current Implementation Summary
+
+- Implementation cycle: `Initial` (Round E). Revision `IR-E1`.
+- **One product change:** E-2, the AGY Stop's error names the process table's cause.
+- E-4's trace found no product cause, so `peer-client.ts` is unchanged and there is no retry.
+- The rest is test code.
+
+## Routing Classification
+
+- Task size: `Medium`. Architecture risk: `Low`, confirmed: E-4 needed no behavior change; E-2 changes an error's text only.
+- Selected route: `Direct`.
+- **New design impact: one new item for the designer** (below): E-2's named cause showed up live, with `ps` over the 2 s limit. The designer decided it in SR-012 (E-7), and also E-8.
+
+## Implementation Trace
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| E-1 (FU-A1) | RC-57's oversize piece goes as a raw request. It is signed for all 8 MiB + 1 KiB and declares that length, but writes only the first 64 KiB, then reads the answer with the write still open. Fastify 5 refuses on the declared `content-length` before reading the body (`content-type-parser.js` `rawBody`), after the gate's header checks. So no write races the early close. The assertion is now status **and** code (`413`, `FST_ERR_CTP_BODY_TOO_LARGE`) | `remote-delegation-two-server.e2e.test.ts` (`putDeclaredPiece`) | RC-57 passes (`IMP-E-01`) |
+| E-2 (FU-A2) | `readProcessTable` throws a readable error with the original as `cause`: "ps did not answer within 2 s" (ETIMEDOUT), "ps could not start (<code>)", or "ps exited with <code or signal>". The Stop's `AggregateError` message ends with that cause: "AGY exact background ownership discovery remains unconfirmed: <cause>." The 2 s limit is unchanged | `src/utils/process-tree.ts`, `src/agent-execution/backends/antigravity/stream/agy-stream-process.ts`; specs in `process-tree.test.ts` and `agy-stream-process.test.ts` (the second runs the real `readProcessTable` on a mocked `spawnSync`) | Red on HEAD (5 fail), then green 28/28 (`IMP-E2-01`) |
+| E-3 (FU-A3) | Before the live wait, RC-33 has beta's owner wake the studio coordinator and waits for the wake's own answer, then asserts the coordinator runs, as RC-12 does. The 30 s live wait is unchanged | `remote-delegation-two-server.e2e.test.ts` | RC-33 passes; its precondition is asserted and recorded (`coordinatorLiveAtStart`) |
+| E-4 (FU-A4) | **Trace first** (`IMP-E4-trace/trace-notes.md`, deterministic, no load). Real Fastify peers were restarted on the same port and sent to at once: graceful and SIGKILL, each also with the client's event loop blocked through the restart. alpha's client (undici `fetch`) **never** reused a stale socket (12/12 ok). The RC file's capturing proxy (`http` global agent) **does**, when it has not read the close: `socket hang up`, which alpha sees as FU-A4's "fetch failed". **Design branch 3:** no product change; the candidate is closed as not reproduced. RC-60 now waits for beta to answer a signed peer request through the proxy before delegating (`betaAnswersThroughProxy`) | `IMP-E4-trace/*`; `remote-delegation-two-server.e2e.test.ts` | RC-60 passes; beta answered at the first attempt (`answeredAfterRestart: ["200 beta"]`) |
+| E-5 (FU-B1) | The gate is `RUN_CLAUDE_E2E=1` alone. Each live test's `beforeEach` calls the shared `requireLiveCapability(ctx, "provider.anthropic.api-key")` (`requireLiveClaudeKey` in `live-claude-home.ts`): a vault without the key gives a skip with TESTING.md's reason, and `AUTOBYTEUS_LIVE_STRICT=1` gives a failure. `liveClaudeTestVault` is removed | `tests/helpers/live-claude-home.ts` and the three suites | **Red on HEAD:** a synthetic vault without the key fails 5/5 (SDK client suite). **Green with the same vault:** 21 skipped, each with "missing capability provider.anthropic.api-key (test vault <dir>)", plus 1 non-live pass. No gate: skipped. Gate without a vault: skipped with the run-database reason (`IMP-E5-01`). **With the key (paid):** 22/22 pass, `~/.claude` unchanged (`IMP-E5-02`) |
+| E-6 (FU-C1) | SGD-05/06 (b) is judged on the recorder's button states from the press on (`lostStopSequence` in the wire fixture), not one read at 300 ms. "Stopping…" (busy, disabled) comes first; only "Stopping…" until Stop is offered again (enabled); the offer comes after the drop; no Send in between | `tests/e2e/fixtures/stop-generation-wire.mjs`, `stop-generation-probe.mjs`, `__tests__/stop-generation-wire.spec.ts` | Spec 12/12: three good recordings, including a 263 ms reconnect that the old sample failed, and **seven mutated recordings, each failing with its reason**. Probe, 3 runs each started below 40: **SGD-06 3/3 Pass**, and the sequence holds in all six (b) recordings (`IMP-E6-02`). SGD-05 failed once, on the follow-up Stop, not on the sequence: see below |
+
+## E-7 and E-8 (SR-012, the designer's decisions on the two findings)
+
+| Item | Change | Files | Result |
+| --- | --- | --- | --- |
+| E-7 (REQ-E7, AC-E8) | The AGY Stop's group discovery reads the process table **once more on a timeout**, with the same 2 s limit (`readProcessTableOnceMoreOnTimeout`). An exit or a spawn error is not retried; a second timeout is the named cause. The timeout is recognized by the error's cause code, ETIMEDOUT (`processTableTimedOut` in `process-tree.ts`), not by its text. The shutdown sweep and the limit are unchanged. **Note on the 5 s deadline:** as before E-7, the stop's 5 s deadline starts after discovery, so discovery can now take up to two `ps` limits (about 4 s) before it | `agy-stream-process.ts`, `process-tree.ts`; specs | Red on the old stop code (2 fail), then green 33/33 (`IMP-E7-01`): a timeout then an answer stops the groups the answer shows (two reads, each with the 2 s limit); two timeouts give the named cause; an exit or a spawn error is read once |
+| E-8 (REQ-E8, AC-E9) | The RC file's capturing proxy forwards with `agent: false` (a new connection per forwarded request). RC-60's wait stays. FU-A4's product candidate is closed as not reproduced (`IMP-E4-trace`) | `remote-delegation-two-server.e2e.test.ts` | The RC file 62/62, built with E-7 (`IMP-E78-02`); server typecheck PASS at 969 |
+
+Machine load: from SR-012 on, the PM's corrected rule applies. I look at `uptime` before each heavy run and run one at a time, with no wait loops. The host rebooted during the first E-7/E-8 check run, so typecheck and the RC file were run again (`IMP-E78-02`).
+
+## New item for the designer: the 2 s `ps` limit (E-2's named cause, live)
+
+In stop-probe run 3 (started at load 39.6, which other sessions raised to about 59), SGD-05's **follow-up** Stop was answered `failed: INTERRUPT_EXECUTION_FAILED`, with the toast "Could not stop Stopper 37af. Please try again.". The node log, now with E-2's message:
+
+`AGY_EXACT_STOP_FAILED AggregateError: AGY exact background ownership discovery remains unconfirmed: ps did not answer within 2 s.`
+
+- Right afterwards, ten `ps` reads took 23–27 ms (881 processes, load 58), so this was a rare stall over 2 s, not the usual speed.
+- A user's Stop then fails and has to be pressed again.
+- The design left the 2 s limit unchanged "unless E-2's named cause later shows otherwise; that would be a new item". It now has, once.
+- Not changed here.
+
+## Checks Run
+
+- Server typecheck: PASS at baseline (969).
+- Server build: rebuilt with E-2, before the e2e runs.
+- The two-server RC file: **62/62** at load 20–25, no induced load (`IMP-E-01`).
+- Specs: E-2 red, then green; E-5 red, then green; E-6 spec 12/12.
+- The stop probe (`IMP-E6-02`) and the live Claude suites (`IMP-E5-02`): as above.
+- Server `test:unit --maxWorkers=2`: 1127 files, 9413 passed (`IMP-E-03`).
+- Web typecheck: PASS at baseline (85).
+- Load: every heavy run started at `vm.loadavg` below 40, one at a time. The probe runs rose above 40 from other sessions' work.
+
+## API / E2E Still Required
+
+- RC-33's wake path, with the coordinator actually idle-stopped. In this run it was already running at the start (`coordinatorLiveAtStart: true`); the assertion holds either way.
+- SGD-06 repeated further at load ≤ 40.
+
 # Round D2 (IR-D2)
 
 ## Upstream Artifact Package

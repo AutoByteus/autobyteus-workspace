@@ -106,3 +106,52 @@
 | AC | REQ | Expected | Verification |
 | --- | --- | --- | --- |
 | AC-D2 | D2 | The web specs and the rendered two-node check of design-spec D2 "Tests". 677's label specs for this node's runs stay green. RC-35 (the refusal of a non-delegating node on every route) passes unchanged | Specs; rendered screenshots; RC-35 |
+
+## Requirements: Round E (load-sensitive tests and two product candidates; SR-011, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-E1 | RC-57's oversize check proves that a piece over 8 MiB is refused, without racing its own write against the route's early refusal | FU-A1 |
+| REQ-E2 | A failed AGY Stop whose cause is the process table names that cause in its message: `ps` timed out, exited with a code, or could not start. Today the Stop says only "AGY exact background ownership discovery remains unconfirmed." The 2 s `ps` limit stays unless the named cause shows it is too short | FU-A2 (product) |
+| REQ-E3 | RC-33 does not depend on how long an idle-stopped Team takes to restore under load: it wakes the Team first, as RC-12 now does, or proves the restore's duration and uses a named limit | FU-A3 |
+| REQ-E4 | The first peer request after a peer restarts on the same address is not refused because of a stale connection, **if** that is the cause (traced first). If a retry is the fix, it never delivers a delegation or message twice | FU-A4 (product candidate) |
+| REQ-E5 | The live Claude suites skip, with the reason "missing capability `<secret id>` (test vault `<dir>`)", when the vault lacks the Anthropic key, as TESTING.md § Test vault says; they no longer fail | FU-B1 |
+| REQ-E6 | The stop probe's SGD-06 (b) observes the Stop button from the click on, and asserts the sequence the product defines rather than one sample at 300 ms | FU-C1 |
+
+| REQ-E4 (SR-014 outcome) | API/E2E reproduced FU-A4 (3 of 18 blocked-loop trials, `fetch failed [ECONNRESET]` on the first request after a same-port restart): Node's pooled `fetch` socket goes stale when its event loop is busy across the restart. Direct peer requests therefore use **no keep-alive** (a fresh connection each), so no peer request can meet a stale socket. No retry | API-F03 |
+| REQ-E7 | A rare stall of the process-table read (over 2 s) does not fail a user's Stop of an AGY run on the first try: the read is retried once, with the same limit, before the Stop reports the named cause (SR-012) | E-2's named cause, seen live (IMP-E6-02) |
+| REQ-E8 | The two-server file's capturing proxy forwards without a pooled keep-alive agent, so no case after a peer restart meets a stale socket on the proxy's hop (SR-012) | E-4 trace (IMP-E4-trace) |
+
+## Acceptance Criteria: Round E
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-E1 | E1 | RC-57 passes, and the refusal of more than 8 MiB is still asserted (status and code) | Run log |
+| AC-E2 | E2 | A spec where `readProcessTable` times out, exits non-zero or fails to spawn: the Stop's error names each cause | Specs |
+| AC-E3 | E3 | RC-33 passes, and its precondition is asserted | Run log |
+| AC-E4 | E4 | The trace is written down: a reproduction (a peer restarted on the same port, then an immediate request) shows whether a pooled socket is reused. If yes, a fix with a spec, and a proof that a retried request is delivered once (the receiver's dedupe). If no, the cause found, or "not reproduced" with the evidence | Trace notes; specs; run log |
+| AC-E5 | E5 | With a vault without the Anthropic key, the three suites report skips with the reason; with the key, they run; without the gate, they skip | Run logs |
+| AC-E6 | E6 | SGD-06 passes repeatedly at load ≤ 40, and its new check fails when the button's sequence is wrong (a mutated fixture) | Run logs |
+| AC-E10 | E4 (SR-014) | With the connector's direct dispatcher, the trace script's blocked variants (kill and graceful) pass every trial (at least 18). The global-dispatcher client still fails in the same script, which shows the trace can reproduce the problem. A spec: a direct target's `fetch` options carry the no-keep-alive dispatcher; a relayed target is unchanged. The whole RC file passes, peer WebSockets (`/ws/peer-run`, the observation) included | Trace run; spec; RC run |
+| AC-E8 | E7 | A spec where the first `ps` read times out and the second answers: the Stop succeeds. Where both time out: the Stop fails with the named cause | Specs |
+| AC-E9 | E8 | The RC file passes, and the proxy's forwarding uses no keep-alive agent | Run log; code |
+| AC-E7 | all | All runs follow the machine-load rule. No induced load: the load-sensitive cases are fixed by removing the race, not by proving behavior under load | Logs with `vm.loadavg` |
+
+## Requirements: Round E2 (tests and one docs item from autobyteus-661; SR-013, approved within the direction)
+
+| ID | Requirement | Basis |
+| --- | --- | --- |
+| REQ-E2-1 | `tests/unit/sandboxes/sandbox-manager.test.ts` "removes a sandbox at its expiry …" waits for the removal itself (the manager's removal promise or the record's final state), not a fixed 200 `setImmediate` ticks | 661 FU-04 |
+| REQ-E2-2 | The two-server file's liveness check (`processLive` / `liveAgyCwds`, `pgrep` + `lsof`) does not read "no process" when `lsof` cannot run: it uses the tool's absolute path, or fails with a message naming the missing tool. A missing tool is never a silent "not live" | 661 FU-11 |
+| REQ-E2-3 | Each `mobile-shell-probe.mjs` case starts from a known page state (the run list, or a reload), so a case passes in any selection and order. MSP-688-1 followed by MSP-124, MSP-685-2 and MSP-685-3 passes | 661 FU-15 |
+| REQ-E2-4 | `autobyteus-server-ts/docs/modules/private_network.md` says, in one paragraph, what the Private Network program opens, and why that meets "nothing exposed to the public internet". The facts are those of the Task comment (2026-12-02), checked against the program's code:<br>(a) one TCP listener, on 127.0.0.1 only;<br>(b) two UDP sockets on all interfaces (magicsock, WireGuard's transport), accepting only authenticated peer packets, sealed disco messages and replies to its own STUN requests;<br>(c) outbound HTTPS to Tailscale's control plane and DERP, with no listener; the node's API reachable only through the authenticated tunnel.<br>autobyteus-661's archived REQ-014 gains a dated clarification (not a silent edit): the rule applies to listening services, and WireGuard's UDP transport is inherent | 661 / 692 docs item |
+
+## Acceptance Criteria: Round E2
+
+| AC | REQ | Expected | Verification |
+| --- | --- | --- | --- |
+| AC-E2-1 | E2-1 | The test passes repeatedly, with no fixed tick count | Run log; code |
+| AC-E2-2 | E2-2 | The file passes under `env -i` with a minimal PATH. With `lsof` unavailable, the check fails with the tool named | Run logs |
+| AC-E2-3 | E2-3 | The probe passes with the order-dependent selection that failed (`m4-05-phone.log`'s set) and with each case alone | Probe logs |
+| AC-E2-4 | E2-4 | The paragraph and the clarification are present; each fact cites its code or source | Diff; citations |
+| AC-E2-5 | all | No product code. No project rule file. Runs follow the current load rule (no wait loops) | Diff; logs |

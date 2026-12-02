@@ -9,6 +9,7 @@
 | API-REV-C1 | Implementation Engineer, `implementation-handoff.md` IR-C1 (direct), Round C round 1 | SR-003, SR-006, SR-008, DEC-C2, IR-C1 | N/A (new round) | Pass / 95% |
 | API-REV-D1 | Implementation Engineer, `implementation-handoff.md` IR-D1 (direct), Round D1 round 1 | SR-004, IR-D1 | N/A (new round) | Pass / 95% |
 | API-REV-D2 | Implementation Engineer, `implementation-handoff.md` IR-D2 (direct), Round D2 round 1 | SR-010, IR-D2 | N/A (new round) | Pass / 95% |
+| API-REV-E1 | Implementation Engineer, IR-E1 + E-7/E-8 + IR-E3 (E-9), Round E | SR-011, SR-012, SR-014, IR-E1, IR-E3 | N/A (new round) | Pass / 94% |
 
 ## Revision Entries
 
@@ -112,3 +113,20 @@ None.
 None.
 
 - Current: `Pass`, 95%. Recommended owner: `/delivery_engineer`.
+
+### API-REV-E1 — Round E: load-sensitive tests without races, the named `ps` cause, peer requests without keep-alive
+
+- Trigger: IR-E1 (`71851cea6e`), E-7/E-8 (`960a28f887`), E-9 (`c4fbff6be3`). Related: SR-011, SR-012, SR-014.
+- Durable test paths changed by me: none.
+- Finding during the round: API-F03 reproduced FU-A4 in alpha's own client, 3 of 18 blocked trials. That led to SR-014
+  (E-9), which API-F07 proves: 0 of 24.
+- New items:
+  - BASE-E1, a base failure (the registry-order test's synthetic dates), sent to the Solution Designer and placed in E2
+    (SR-015);
+  - OBS-E1, strict mode stripped from the integration live suites.
+
+#### Prior Failure Resolution
+
+None.
+
+- Current: `Pass`, 94%. Recommended owner: `/delivery_engineer`.

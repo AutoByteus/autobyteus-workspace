@@ -285,3 +285,103 @@ Beta's owner's message is unmarked at every step, so it shows "Owner of node <be
   - stored data;
   - the peer access rules;
   - project rule files.
+
+## Round E: load-sensitive tests and two product candidates (SR-011)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Medium**. Four test fixes, one error message, and one trace with a possible fix in the peer client.
+- `architectural_risk`: **Low**. E-4's possible retry is the only behavior change; it is bounded by AC-E4's delivered-once proof and comes back to me if it needs more than a narrowly scoped retry.
+- Route: **direct**. It starts after Round D2 is handed to API/E2E.
+
+### Design
+
+**E-1 (FU-A1).** The route refuses an oversize piece before reading its body and closes while the client is still writing, so the client can see `ECONNRESET` before the 413. Make the case read the refusal without the race:
+- declare the oversize length and send a short body, if the route refuses on the declared length; or
+- use a raw request that reads the response while writing.
+
+Keep the assertion of the refusal (status and code).
+
+**E-2 (FU-A2).** `agy-stream-process.ts` stores the discovery error (`groupDiscoveryFailure`) and throws an `AggregateError` with a fixed message (line 134). Make the Stop's message include the cause from `readProcessTable` (`process-tree.ts:25`):
+- a `spawnSync` timeout ("`ps` did not answer within 2 s");
+- a non-zero exit ("`ps` exited with …");
+- a spawn error.
+
+It is the same error, made readable, with no new branch. The 2 s limit stays: `ps` took 48–237 ms at load 115–233.
+
+**E-3 (FU-A3).** Make RC-33 wake the studio Team's coordinator before its live-answer wait and assert that precondition, as Round A did for RC-12. Do not lengthen the 30 s wait.
+
+**E-4 (FU-A4).**
+1. **Trace first, deterministically, with no load.** In a spec or a small two-process check:
+   - restart a peer on the same port;
+   - send the next peer request immediately;
+   - observe whether the client reuses a pooled keep-alive socket to the old process, and which error it gets.
+2. **If it does:** the fix belongs in the one peer HTTP client (`remote-collaboration/channel/peer-client.ts` or its fetch dispatcher). Retry **once**, only on the error that proves the request did not reach a live server (a socket closed before any response byte).
+   - Show that every retried request is delivered once, through the receiver's existing dedupe (message id or dedupe key), before relying on it.
+   - If any request lacks a dedupe, stop and report: that is a design addition.
+3. **If it does not:** record what the trace found. RC-60 then waits for beta to answer a peer request after RC-52's restart before delegating, and the product candidate is closed as not reproduced.
+
+**E-7 (SR-012, REQ-E7).** E-2's named cause appeared live: "ps did not answer within 2 s" at load about 59, while ten reads right afterwards took 23–27 ms, so it is a rare transient stall.
+- In the AGY stop's process-group discovery (`agy-stream-process.ts`, where `groupDiscoveryFailure` is caught), retry `readProcessTable` **once** on a timeout, with the same 2 s limit, before recording the failure.
+- Other errors (a non-zero exit, a spawn error) are not retried.
+- The stop's existing 5 s deadline still bounds the whole stop.
+- No change to the limit, and no other caller (the shutdown sweep keeps its own behavior).
+
+**E-8 (SR-012, REQ-E8).** The E-4 trace closed the product candidate: undici `fetch` never reused a stale socket. The file's capturing proxy (the `http` global agent) did, and its `socket hang up` reached alpha as "fetch failed". The proxy forwards with `agent: false`. RC-60's wait for beta stays.
+
+**E-9 (SR-014, REQ-E4's outcome).** API/E2E's rerun of the trace (API-F03) reproduced the stale socket with Node's global `fetch`: 3 of 18 trials with the client's event loop blocked across the restart. E-4's branch 3 is withdrawn.
+- **The owner:** `PeerConnector` (`src/remote-collaboration/channel/peer-connector.ts`), which already picks every peer request's dispatcher (`fetchOptionsOf`). A direct target today gets `dispatcher: null`, Node's shared pooled dispatcher.
+- **The change:** the connector holds one `undici` `Agent({ pipelining: 0 })` (keep-alive off) for direct targets and returns it as their dispatcher. It closes it in the connector's existing close path. Relayed targets keep their per-relay `Agent`: they reach the local relay, which is replaced on each relay start.
+- **Why not a retry:** a reset can come from a live server that refused mid-write (RC-57). A safe retry needs every peer request deduplicated on the receiving side, which is not true of all of them (piece uploads, owner commands).
+- **Why not a follow-up:** a delegation that fails right after a peer restart is a user-visible failure.
+- **Cost:** a new TCP connection per direct peer request. Peer traffic is low-rate, and the WebSockets are long-lived.
+- **Proof:** AC-E10.
+
+**E-5 (FU-B1).** The three suites gate on `liveClaudeTestVault() !== ""` (vault given). Gate on the capability instead:
+- the vault holds `provider.anthropic.api-key`;
+- otherwise skip with TESTING.md's reason text, using the shared capability helper if the server tests have one (find it; e.g. what other live suites use).
+
+**E-6 (FU-C1).** `stop-generation-probe.mjs:358` samples the Stop button once, 300 ms after the click. Observe it from the click on: record its state transitions until the case's own end condition, then assert the product's sequence (pending → stopped, or the reconnect variant). Prove it with a mutated fixture.
+
+### Change Scope
+
+- **Changed:**
+  - `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (E-1, E-3, E-4's test side);
+  - `src/agent-execution/backends/antigravity/stream/agy-stream-process.ts` and possibly `src/utils/process-tree.ts` (E-2);
+  - `src/remote-collaboration/channel/peer-connector.ts` (E-9: a no-keep-alive dispatcher for direct peers);
+  - the three live Claude suites or `tests/helpers/live-claude-home.ts` (E-5);
+  - `autobyteus-web/tests/e2e/stop-generation-probe.mjs` (E-6);
+  - `agy-stream-process.ts` (E-7, one retry on a `ps` timeout);
+  - the RC file's capturing proxy (E-8);
+  - specs.
+- **Not changed:**
+  - project rule files;
+  - stored data;
+  - the 2 s `ps` limit (unless E-2's named cause later shows otherwise; that would be a new item).
+
+## Round E2: tests and one docs item from autobyteus-661 (SR-013)
+
+### Task Size And Architectural Risk
+
+- `task_size`: **Small**. Three test files and two documents. No product code.
+- `architectural_risk`: **Low**.
+- Route: **direct**. It starts after Round E is handed to API/E2E, in the same worktree. The name E2 avoids clashing with the founder's items F and G.
+
+### Design
+
+- **E2-1 (661 FU-04).** Replace the 200-tick wait with a wait on the removal: await the manager's removal promise if the test can reach it through the public API, or poll the record's state with a bounded, labelled limit. Keep the assertion that the folders stay.
+- **E2-2 (661 FU-11).** In the two-server file's liveness helper, call `lsof` and `pgrep` by absolute path (`/usr/sbin/lsof`, `/usr/bin/pgrep` on macOS; resolve once, fail clearly if missing), or check them in the file's setup and fail with the tool named. Never treat an exec error as "no process".
+- **E2-3 (661 FU-15).** Give `mobile-shell-probe.mjs` cases one shared "start from the run list" step, by navigation or a reload, at the start of each case that needs it, starting with MSP-124, MSP-685-2 and MSP-685-3. MSP-688-1 may also restore the page at its end, but the start step is what makes order irrelevant.
+- **E2-4 (661 / 692 docs).**
+  - Write the paragraph in `private_network.md` from the Task comment's facts. Check each against the network program's code or its pinned dependency (listener addresses, the magicsock sockets, the control and DERP URLs), and cite them.
+  - In `tickets/done/autobyteus-661-private-network/requirements-doc.md` REQ-014, add a dated clarification line: "Clarified 2026-12-02 (autobyteus-685): applies to listening services; WireGuard's UDP transport (magicsock) is inherent and accepts only authenticated peer packets." Do not rewrite the original text. This is a record clarification asked by the Task, not a project rule file.
+
+### Change Scope
+
+- **Changed:**
+  - `autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts`;
+  - `autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` (its liveness helper);
+  - `autobyteus-web/tests/e2e/mobile-shell-probe.mjs`;
+  - `autobyteus-server-ts/docs/modules/private_network.md`;
+  - `tickets/done/autobyteus-661-private-network/requirements-doc.md` (one dated line).
+- **Not changed:** product code; project rule files.

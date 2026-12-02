@@ -1,14 +1,19 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { capturedTestVaultSetting } from "../../../test-support/test-vault/test-vault-selection.js";
-import { closeLiveServerVault, initializeLiveServerVault } from "../../../test-support/test-vault/live-server-vault.js";
+import type { TestContext } from "vitest";
+import { closeLiveServerVault, initializeLiveServerVault, requireLiveCapability } from "../../../test-support/test-vault/live-server-vault.js";
+
+/** The vault key a live Claude suite needs: the CLI runs with it in api-key mode (TESTING.md § Test vault). */
+export const LIVE_CLAUDE_CAPABILITY = "provider.anthropic.api-key";
 
 /**
- * The test vault a live Claude suite runs on (the test setup takes `AUTOBYTEUS_TEST_VAULT` out of the environment and keeps
- * it for live suites); "" when none was given, so a gate reads `RUN_CLAUDE_E2E=1` and a vault together (TESTING.md#test-vault).
+ * A live Claude suite's `beforeEach` (autobyteus-685 E-5, FU-B1): the suite is gated by `RUN_CLAUDE_E2E=1` alone, and each
+ * test needs the capability, not just a vault. When the selected vault (the test vault from `AUTOBYTEUS_TEST_VAULT`, else
+ * the run database) lacks the Anthropic key, the test is skipped with TESTING.md's reason
+ * ("missing capability provider.anthropic.api-key (test vault <dir>)"); `AUTOBYTEUS_LIVE_STRICT=1` fails it instead.
  */
-export const liveClaudeTestVault = (): string => capturedTestVaultSetting()?.trim() || "";
+export const requireLiveClaudeKey = (context: TestContext): Promise<void> => requireLiveCapability(context, LIVE_CLAUDE_CAPABILITY);
 
 const CLAUDE_HOME_VARIABLES = ["HOME", "CLAUDE_CONFIG_DIR", "CLAUDE_AGENT_SDK_AUTH_MODE"] as const;
 

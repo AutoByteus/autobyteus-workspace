@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ClaudeSdkClient,
   type ClaudeSdkCanUseTool,
@@ -14,14 +14,15 @@ import {
   buildStandaloneClaudeProcessEnv,
   resolveClaudeCliExecutableCandidates,
 } from "../../../../helpers/claude-cli-executable-candidates.js";
-import { liveClaudeTestVault, startLiveClaudeHome, type LiveClaudeHome } from "../../../../helpers/live-claude-home.js";
+import { requireLiveClaudeKey, startLiveClaudeHome, type LiveClaudeHome } from "../../../../helpers/live-claude-home.js";
 
 const claudeBinaryReady = spawnSync("claude", ["--version"], {
   stdio: "ignore",
 }).status === 0;
-// Live: RUN_CLAUDE_E2E=1 with the test vault (AUTOBYTEUS_TEST_VAULT, its `provider.anthropic.api-key`); the CLI runs on a
+// Live: RUN_CLAUDE_E2E=1; each test needs the vault's `provider.anthropic.api-key` (the test vault, AUTOBYTEUS_TEST_VAULT)
+// and is skipped with TESTING.md's reason without it (`requireLiveClaudeKey`, autobyteus-685 E-5). The CLI runs on a
 // throwaway HOME and CLAUDE_CONFIG_DIR with the vault's key, never on the user's ~/.claude (TESTING.md, autobyteus-685 B-2).
-const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1" && liveClaudeTestVault() !== "";
+const liveClaudeTestsEnabled = process.env.RUN_CLAUDE_E2E === "1";
 let claudeHome: LiveClaudeHome | null = null;
 beforeAll(async () => {
   if (liveClaudeTestsEnabled) claudeHome = await startLiveClaudeHome("claude-sdk-client-live");
@@ -119,6 +120,7 @@ const resultMentions = (live: LiveSession, token: string): boolean =>
   live.frames.some((frame) => JSON.stringify(frame).includes(token));
 
 describeClaudeSdkClientIntegration("ClaudeSdkClient integration (live streaming transport)", () => {
+  beforeEach(requireLiveClaudeKey);
   const createdWorkspaces = new Set<string>();
   const openSessions: LiveSession[] = [];
 
@@ -260,6 +262,7 @@ const cliCandidates = resolveClaudeCliExecutableCandidates();
 const describeCancelQueued = liveClaudeTestsEnabled && cliCandidates.length > 0 ? describe : describe.skip;
 
 describeCancelQueued("Claude CLI Stop contract (interrupt with cancelQueued)", () => {
+  beforeEach(requireLiveClaudeKey);
   afterEach(() => {
     vi.unstubAllEnvs();
   });

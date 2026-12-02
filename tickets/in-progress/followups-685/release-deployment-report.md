@@ -597,3 +597,111 @@ Written after the push of the merge, the way earlier tickets recorded theirs. Th
 - This record: committed on `finalize/followups-685-round-d2` and pushed to `origin/personal` as the commit that follows `2223276ce6`.
 - The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
 - Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-d2`, `git worktree prune`, the local branches `finalize/followups-685-round-d2` and `delivery/followups-685-round-d2`, and `/tmp/del685e`. **Kept**, for Round E: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
+
+---
+
+# Delivery / Release / Deployment Report — autobyteus-685 (followups-685), Round E
+
+Delivery ran in one round for Round E, `DR-006`: assembled the round without Round E2's code, confirmed no new base content, reran the typechecks, a targeted server run and the stop probe's spec under the PM's corrected load rule (no wait loops), opened the evidence (the E-9 trace counted by delivery among it), updated two product docs, finalized, no release. The ticket continues with Round E2.
+
+## Release / Publication / Deployment Scope
+
+Finalize Round E on `origin/personal`, without a release. API/E2E's handoff names "ready for delivery" and no release; no document of the ticket and no message from the user or the Solution Designer asks for one (the requirements' Scope Guardrail lists "any release" as out of scope), and `RELEASE.md` makes none the default, so none was made. No release notes were written for Round E (a ticket-level `release-notes.md` for Rounds B to E, if wanted, belongs to the last round).
+
+## Project Release Guide
+
+- Release guide path and revision: `RELEASE.md` at the repository root, read from the delivery branch (`origin/personal` `fb5ee68322`; the ticket never changed it). Not created by this delivery.
+- Deviations from the guide and why: the ticket was **not** moved to `tickets/done/` and its worktree and local branch were **not** removed (Round E2 remains, and its implementer works on the same branch and worktree; the Solution Designer confirmed this: "the ticket is archived once, at its last round's delivery"). The round was built from a subset of the ticket branch's commits and API/E2E's commit applied on top, because Round E2's code sits between Round E's last code commit and API/E2E's report (see `delivery-revision-record.md`). The full-suite reruns RELEASE.md allows delivery to skip were skipped (see below). The guide's other steps were followed: the Secret Gate ran before the push and on the merged state, the finalization used a `finalize/` branch and a `--no-ff` merge from a fresh `origin/personal`, and the user's checkout was brought up to date.
+- Proposed guide fixes, and whether the user agreed: **none were made; the founder owns the project rule files (PM rule).** One proposal for him: `TESTING.md` § Test vault says "`AUTOBYTEUS_LIVE_STRICT=1` turns them into failures". In the server's integration live suites it does not: `tests/setup/test-environment-isolation.ts` strips every variable outside its allowlist, and `AUTOBYTEUS_LIVE_STRICT` is not on it (API/E2E's OBS-E1; FU-E1). Either the setup allows the variable (a test change), or the sentence says it holds for the other live suites and not for these.
+
+## Handoff Summary
+
+- Handoff summary artifact: `handoff-summary.md`
+- Handoff summary status: `Updated` (Round E section)
+- Delivery revision record: `delivery-revision-record.md`
+- Current delivery revision ID: `DR-006`
+- Notes: `docs-sync-report.md` is current.
+
+## Delivery Round History
+
+- **DR-001** to **DR-005.** Rounds A, B, C, D1 and D2 (above).
+- **DR-006.** Round E (E-1 to E-9): API/E2E's handoff after `API-REV-E1` `Pass`. The ticket branch had already merged the base and gone on to Round E2. No `Local Fix`, no request to another role. One follow-up (FU-E1) and one base failure (BASE-E1, Round E2's).
+
+## Delivery Integration Refresh (Round E)
+
+- Bootstrap base reference: `origin/personal` `fb362a7e57` (my Round D2 record, at the start of Round E)
+- Latest tracked remote base reference checked: `origin/personal` `fb5ee68322` (`git fetch origin personal`, 2026-12-02, at the start of the round, after the checks, and before the merge and each push)
+- Base advanced since bootstrap or previous refresh: `Yes` (autobyteus-661, 688 and later, beta.7, autobyteus-39), but **the ticket branch already contained it**: the implementer merged `fb5ee68322` (`98530a1f99`, with the merge fix `3890401ff3` for RC-57's declared oversize piece), and API/E2E validated E-9 and the RC file after that merge, at `c4fbff6be3`. No file E-1 to E-8 touch changed in the merge.
+- New base commits integrated into the ticket branch: `No` (nothing newer than `fb5ee68322` had arrived)
+- Local checkpoint commit result: `Not needed` (no untracked ticket document of Round E; the shared worktree's uncommitted files are Round E2's)
+- Integration method: `None needed` (already merged by the ticket's implementer)
+- Integration result: `Completed` (already current)
+- Post-integration executable checks rerun: `Yes`, though no merge was made by delivery (commands and results below; evidence in `evidence/delivery/`). TESTING.md "Rerun by impact": a run that passed stays valid for the code it ran on; the delivery tree's code is `c4fbff6be3`'s, which API/E2E ran.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typechecks | `pnpm -C autobyteus-server-ts typecheck`; `pnpm -C autobyteus-web typecheck` | `969 in 298 files (baseline 969 in 298 files)`; `85 in 35 files (baseline 85 in 35 files)`; production errors 0, `exit 0` (`DEL-F01`) |
+| Targeted server run | `vitest run tests/unit/utils/process-tree.test.ts tests/unit/agent-execution/backends/antigravity/agy-stream-process.test.ts tests/unit/remote-collaboration tests/architecture --maxWorkers=2` | `Test Files 48 passed (48)`, `Tests 359 passed (359)` (`DEL-F02`) |
+| Stop probe's spec | `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run tests/e2e/__tests__/stop-generation-wire.spec.ts --maxWorkers=2` | `Tests 12 passed (12)` (`DEL-F03`) |
+
+Under the PM's rule as corrected (one heavy run at a time, `--maxWorkers=2`, `uptime` looked at first, no wait loops) every run started at a 1-minute load of 17 to 42 (the log of each records it).
+
+**Fresh-start check.** Round E changes no build input (`git diff --name-only origin/personal c4fbff6be3 -- . ':!tickets'` lists 15 files, none among TESTING.md's "Fresh-start build" paths), so none was run.
+
+Not run, with the reason: the whole `remote-delegation-two-server` file (about 14 minutes; API/E2E ran it on this code: 61 of 61, peer WebSockets included), the whole server unit suite (API/E2E ran it on this code: 9522 passed, 1 failed, the failure being BASE-E1), the live Claude suites (a run costs real tokens; API/E2E ran them with and without the key), the desktop stop probe (API/E2E ran it four times), and Round E2.
+
+**BASE-E1, a base failure, not Round E.** The server unit suite fails one test on `origin/personal` `fb5ee68322` itself: `app-data-migration-registry-order.test.ts:57` ("AC-009 … appending one dated earlier breaks the rule"), whose made-up later entry `20261130_a` now dates before beta.7's released `20261201_peers_to_node_keys`. Round E neither causes nor touches it. The Solution Designer decided to fix it in Round E2 (SR-015, AC-E2-6). It stays failing on `personal` until Round E2 lands, which this delivery states rather than hides.
+
+## Verification (Round E)
+
+- Evidence judgement: `Sufficient`. API/E2E's cases prove the criteria:
+  - AC-E2 and AC-E8: API-F01 (the process-table and Stop units 33 passed; 10 fail with the two product files reverted);
+  - AC-E1, AC-E3, AC-E9, AC-E10 (RC): API-F02 (the whole RC file 61 of 61, RC-57 asserting `413` and `FST_ERR_CTP_BODY_TOO_LARGE`, RC-33's precondition asserted, RC-60 answered at its first attempt);
+  - AC-E4 and AC-E10 (the trace and the connector): API-F03 and API-F07 (global `fetch` 11 of 24 failing, pooled `http` 24 of 24, the connector 0 of 24; the connector's spec 7 passed and 4 fail when reverted); delivery counted the trace itself;
+  - AC-E5: API-F04 (21 skipped naming the capability without the key, without a vault and without the gate; 22 passed with the key and the gate);
+  - AC-E6: API-F05 (the stop probe 8 of 8 in four runs, the judge rejecting 24 mutated recordings and accepting Round C's falsely failed one);
+  - AC-E7: every run's start load is recorded; no load was induced.
+- Opened by delivery: the execution coverage report, the process-table and connector red/green results, the RC file's receipt, the E-9 trace (counted), the product diff of the four server files, and the implementation's Round E trace.
+- Findings: none against this ticket. No `Local Fix`, no `Design Impact`, no `Requirement Gap`. FU-E1 (API/E2E's OBS-E1) and BASE-E1 are outside Round E's acceptance.
+- Accepted unverified risks (`DEC-*`): none.
+- Needs the user's own check: no.
+
+## Release Decision (Round E)
+
+- Release asked for: `No`. Release made: `No`.
+- Reason: no request, the requirements' Scope Guardrail excludes it, and `RELEASE.md` makes none the default.
+
+## Docs Sync Result (Round E)
+
+- Result: `Updated` (`docs-sync-report.md`, Round E): `antigravity_cli_runtime.md` and `remote_collaboration.md`. No project rule file was changed.
+
+## Ticket State Transition (Round E)
+
+- Ticket moved to `tickets/done/followups-685`: `No`, deliberately (Round E2 remains). The folder stays at `tickets/in-progress/followups-685` on `personal`.
+
+## Repository Finalization (Round E)
+
+- Ticket branch: `codex/followups-685`; delivery pushes nothing to it. Round E's code is already on the remote branch (`origin/codex/followups-685` was `1d7b13c589` when I started, with Round E2's commits after it); API/E2E's `1ea93b1ac6` is there too, and its content reaches `personal` as `7e94075b4f`.
+- Finalization target remote / branch: `origin` / `personal`, `--no-ff` merge from a `finalize/followups-685-round-e` branch (RELEASE.md), of the delivery branch, not of the moving ticket branch.
+- The outcome (commits, push, the user's checkout, cleanup) is in the "Round E Finalization Record" at the end of this report, written after the push.
+
+## Environment Or Persisted-Data Transition Notes (Round E)
+
+- Approved persisted-data decision: `None needed`. Nothing stored changes, no migration. (The migration registry-order test of BASE-E1 is about an existing test's synthetic dates, not about any migration of this ticket.)
+- Delivery action required: `None`.
+- Result and evidence: API/E2E's runs were under `env -i` on test-owned data; the live suites ran on a throwaway Claude home and the test vault, never on `~/.claude`.
+
+## Rollback Criteria (Round E)
+
+Revert the finalization merge on `personal`. Two small server changes (the AGY Stop's read and message, the peer connector's dispatcher) and tests: nothing needs repair, and no stored data was rewritten.
+
+## Final Status (Round E)
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (Round E)
+- Repository finalization complete: `Yes` (Round E; the Round E Finalization Record below)
+- Applicable release/deployment/rollout complete or not required: `Yes` (not required)
+- Applicable safe cleanup complete or not required: run after the record commit's push; the ticket's own worktree and branch are deliberately kept for Round E2 (the Round E Finalization Record, last bullet)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes` (for Round E)
+- Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
+- Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`

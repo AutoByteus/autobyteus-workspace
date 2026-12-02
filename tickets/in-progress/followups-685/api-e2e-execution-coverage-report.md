@@ -326,3 +326,85 @@
   - the queued step after a reload is not shown at all (OBS-D2-1, outside D2);
   - the Team member and queued steps were rendered on the phone only, though the desktop uses the same
     `AgentEventMonitor` rule as MSP-685-2.
+
+---
+
+# API/E2E Execution Coverage Report — Round E (E-1…E-9)
+
+## Round
+
+- Triggers:
+  - IR-E1, `71851cea6e`;
+  - E-7/E-8, `960a28f887` (SR-012);
+  - E-9, `c4fbff6be3` (SR-014; IR-E3).
+- Revision `API-REV-E1`.
+- **Validated commits:**
+  - E-1…E-8 at `960a28f887`;
+  - E-9, and the RC file, the suites and the repeated checks, at `c4fbff6be3`.
+  - Between them: the base merge `98530a1f99` (`origin/personal` `fb5ee68322`) and the merge fix `3890401ff3`.
+  - No Round E file changed in the merge (`git diff 960a28f887 c4fbff6be3` on every file E-1…E-8 touches: empty).
+- Where I ran: my clone `/tmp/api685/clone-e`: a frozen install (`CI=true` after the merge, for pnpm 10.28.2), the server
+  build, `test:integration:prepare`.
+- A machine restart at 16:38 on 12-01 wiped `/tmp`. The clone, the logs and the two control vaults were recreated; each
+  run's evidence is now copied into the ticket as soon as the run ends.
+- **Load (the PM's rule as corrected on 12-01):** one heavy run at a time, `--maxWorkers=2`, `uptime` checked before each,
+  no wait loops, no induced load. Start loads were 13–41, except stop-probe run 3 at 67 (from other sessions).
+- Durable test changes by me: none. Temporary: my addition to the trace script (`API-F03`, kept in the evidence).
+
+## Cases
+
+| Case ID | Criteria | Command Or Steps | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- |
+| API-F01 | AC-E2, AC-E8 | `process-tree.test.ts`, `agy-stream-process.test.ts` at `960a28f887`; then with `process-tree.ts` and `agy-stream-process.ts` at `b35ca9c69b` | Pass | `API-F01-ps-cause/` | green `33 passed`; red `10 failed` (the three named causes; first timeout then an answer; two timeouts; exit and spawn error not retried; timeout told apart) |
+| API-F02 | AC-E1, AC-E3, AC-E9, AC-E10 (RC) | the whole `remote-delegation-two-server.e2e.test.ts` at `c4fbff6be3`, `REMOTE_E2E_EVIDENCE_DIR` set | Pass | `API-F02-rc-file/` (summary, load, receipt) | `Tests 61 passed (61)`, peer WebSockets included (05:45–05:59, load 7–43); RC-57 ✓ (asserts `413` and `FST_ERR_CTP_BODY_TOO_LARGE`); RC-33 ✓, receipt `coordinatorLiveAtStart: true`; RC-60 ✓, `answeredAfterRestart: ["200 beta"]`, its first attempt |
+| API-F03 | AC-E4 | the implementer's `peer-restart-trace.mjs` against my clone (`960a28f887`): run 1 unmodified, 3 rounds; run 2 with my client forwarding as E-8 does (`agent: false`), 6 rounds | Pass (led to SR-014) | `API-F03-peer-restart-trace/` | blocked client: global `fetch` **failed 3 of 18** (`fetch failed [ECONNRESET]`; the trace notes then said 0/12); `http` global agent 18/18 failed; `agent: false` 0/12 failed; unblocked 0 failures |
+| API-F04 | AC-E5 | the three live Claude suites under `env -i`, at `71851cea6e` (E-5's files are unchanged to `c4fbff6be3`): (a) gate with the no-key vault; (b) gate with no vault; (c) the real vault without the gate; (d) (a) with `AUTOBYTEUS_LIVE_STRICT=1`; (e) gate with the real vault. Then (a) and (e) again at `c4fbff6be3` | Pass | `API-F04-live-claude/` | (a) `21 skipped`, "missing capability provider.anthropic.api-key (test vault /tmp/api685/vault-nokey)"; (b) 21 skipped, "(run database; …)"; (c) 21 skipped; (e) `22 passed`; again at `c4fbff6be3`: 21 skipped with the reason, 22 passed; no `~/.claude/projects` folder for the suites' workspaces. **(d) still 21 skipped**: OBS-E1 |
+| API-F05 | AC-E6 | `stop-generation-wire.spec.ts`; the desktop stop probe three times at `960a28f887` and once at `c4fbff6be3`; `lostStopSequence` on the eight real (b) recordings and on 24 copies I mutated (Stop offered before the drop, Send between, never "Stopping…", no drop), plus Round C's falsely failed recording | Pass | `API-F05-stop-probe/` | spec `12 passed`; probe `8/8` in all four runs; every (b) `sequence.ok: true` (Stopping 40–52 ms, drop 55–74 ms, offered 755–1104 ms); the mutated copies are all rejected with a reason; Round C's recording (Stop offered at 263 ms) is accepted |
+| API-F06 | regression | at `c4fbff6be3`: server `test:unit` paths with `--maxWorkers=2`; server and web `typecheck` (web also at `960a28f887`) | Pass for Round E; **one base failure** | `API-F06-suites/` | `9522 passed, 1 failed` (BASE-E1); server typecheck `969 (baseline 969)` PASS; web `85 (baseline 85)` PASS |
+| API-F07 | AC-E10 | `peer-connector.test.ts` at `c4fbff6be3`, then with `peer-connector.ts` and `peer-run-observation-client.ts` at `c4fbff6be3^`; the trace (the implementer's third client is the built `PeerConnector` direct target), `--rounds 12` | Pass | `API-F07-e9-connector/` | spec green `7 passed`, red `4 failed`; trace (load 35): blocked client, **connector 0 of 24**, global `fetch` 11 of 24 (`ECONNRESET`, `UND_ERR_SOCKET`), `http` 24 of 24; unblocked 0 failures; the next request always ok |
+
+## BASE-E1: a server unit test fails on the base branch (reported to the Solution Designer)
+
+- **The failure.** `tests/unit/app-data-migrations/app-data-migration-registry-order.test.ts:57`, "AC-009 … appending one
+  dated earlier breaks the rule". The test's made-up later entry `20261130_a` now dates before the newest released
+  migration, `20261201_peers_to_node_keys`, which v1.5.15-beta.7 released (661).
+- **On the base too.** The test file and `released-migration-order.json` are identical on `origin/personal` `fb5ee68322`,
+  so it fails there as well. It is not Round E.
+- **The fix,** test only: derive the synthetic dates from `RELEASED`. Decided (a) by the Solution Designer: fixed in
+  Round E2 (SR-015, REQ-E2-5 / AC-E2-6), and validated with E2.
+
+## Observations
+
+- **OBS-E1 (follow-up candidate):** `AUTOBYTEUS_LIVE_STRICT=1` has no effect in the server's integration live suites.
+  - Cause: `tests/setup/test-environment-isolation.ts` deletes every variable outside its allowlist in `tests/integration`
+    files, and `AUTOBYTEUS_LIVE_STRICT` is not on it.
+  - So TESTING.md's "`AUTOBYTEUS_LIVE_STRICT=1` turns them into failures" does not hold there, and `live-claude-home.ts`'s
+    comment ("`AUTOBYTEUS_LIVE_STRICT=1` fails it instead") is inaccurate.
+  - This predates Round E.
+- **RC-33's wake-from-idle path was not exercised:** the coordinator was live at the case's start in my run, as in the
+  implementer's. The premise is asserted either way.
+- **Not repeated:** the fake-key control of the live suites. It was interrupted, and Round B (API-B04) already proved the
+  key comes from the vault.
+
+## Acceptance-Criteria Proof
+
+| AC | Proven By | Result |
+| --- | --- | --- |
+| AC-E1 | API-F02 RC-57 | Proven |
+| AC-E2 | API-F01 | Proven |
+| AC-E3 | API-F02 RC-33 (premise asserted; the idle path not exercised) | Proven |
+| AC-E4 | API-F03; the trace notes, as corrected; led to SR-014 | Proven: reproduced, so fixed by E-9 |
+| AC-E5 | API-F04 | Proven (strict mode: OBS-E1) |
+| AC-E6 | API-F05 | Proven |
+| AC-E7 | every `.time` file's start load; no induced load | Proven |
+| AC-E8 | API-F01 | Proven |
+| AC-E9 | API-F02 (RC 61/61); the code (`agent: false`); API-F03 (`agent: false` 0/12) | Proven |
+| AC-E10 | API-F07 (spec; trace 0/24), API-F02 (RC with peer WebSockets) | Proven |
+
+## Confidence
+
+- **Pass, 94%.**
+- What lowers it:
+  - BASE-E1 keeps the server unit suite red on the base and the branch until E2 fixes it;
+  - OBS-E1;
+  - RC-33's idle path was not exercised.

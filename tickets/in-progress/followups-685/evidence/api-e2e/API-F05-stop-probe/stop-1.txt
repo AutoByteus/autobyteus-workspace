@@ -1,0 +1,11 @@
+start 05:21:18 { 31.22 29.63 23.92 }
+end 05:23:43 exit 0
+[stop-generation] SGD-01 Pass
+[stop-generation] SGD-03 Pass
+[stop-generation] SGD-05 Pass
+[stop-generation] SGD-07 Pass
+[stop-generation] SGD-02 Pass
+[stop-generation] SGD-04 Pass
+[stop-generation] SGD-06 Pass
+[stop-generation] SGD-08 Pass
+[stop-generation] result Pass; evidence /tmp/api685/f-stop-1

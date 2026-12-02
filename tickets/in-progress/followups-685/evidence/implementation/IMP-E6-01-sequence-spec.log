@@ -1,0 +1,15 @@
+# IMP-E6-01 the lost-Stop sequence judge: good and mutated recordings (loadavg 7.8)
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > stop-generation wire log > logs a root execution event by its type and event kind only, and still delivers it whole 3ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > stop-generation wire log > logs the counted frames as before: a Stop up and its answer down 1ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > passes the product's sequence: a reconnect slower than 300 ms 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > passes the product's sequence: a reconnect done in 263 ms, before the old 300 ms sample 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > passes the product's sequence: the pressed Stop still seen first 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: never "Stopping…" 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: "Stopping…" but not busy 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: Send between (the run shown stopped) 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: Stop offered again before the drop 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: Stop never offered again 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: no drop seen 0ms
+ ✓ tests/e2e/__tests__/stop-generation-wire.spec.ts > a lost Stop's button sequence > fails a wrong sequence: something else before "Stopping…" 0ms
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
