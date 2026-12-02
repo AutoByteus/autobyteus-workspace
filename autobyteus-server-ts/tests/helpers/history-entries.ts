@@ -66,8 +66,10 @@ export const historyEntriesOfFrames = (frames: readonly HistoryFrame[]): History
       const outcome = TOOL_OUTCOMES[type]!;
       if (!entry) continue;
       entry.toolStatus = outcome.status;
-      if (outcome.field === "result") entry.toolResult = payload.result ?? null;
-      else entry.toolError = payload[outcome.field] ?? null;
+      // An outcome frame carries the stored result of every outcome that stored one (F-API-4: failed, denied and
+      // interrupted ones too), and the error or reason of a call that did not succeed.
+      entry.toolResult = payload.result ?? null;
+      if (outcome.field !== "result") entry.toolError = payload[outcome.field] ?? null;
     } else if (type === "SYSTEM_TASK_NOTIFICATION") {
       entries.push({ kind: "system_task_notification", role: null, content: payload.content, senderId: payload.sender_id,
         ...(payload.message_id ? { messageId: payload.message_id } : {}) });

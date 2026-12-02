@@ -74,7 +74,12 @@ const filesUnder = (dir: string): string[] => {
   const walk = (current: string) => {
     let names: string[] = [];
     try { names = readdirSync(current); } catch { return; }
-    for (const name of names) { const full = path.join(current, name); if (statSync(full).isDirectory()) walk(full); else found.push(full); }
+    // A live node writes its folder meanwhile: an atomic write's temporary file can be renamed away after it was listed.
+    for (const name of names) {
+      const full = path.join(current, name);
+      const entry = statSync(full, { throwIfNoEntry: false });
+      if (entry?.isDirectory()) walk(full); else if (entry) found.push(full);
+    }
   };
   walk(dir);
   return found;

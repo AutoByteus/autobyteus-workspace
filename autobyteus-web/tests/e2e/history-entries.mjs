@@ -48,8 +48,9 @@ export const historyEntriesOfFrames = (frames) => {
       if (!entry) continue;
       const outcome = TOOL_OUTCOMES[type];
       entry.toolStatus = outcome.status;
-      if (outcome.field === 'result') entry.toolResult = payload.result ?? null;
-      else entry.toolError = payload[outcome.field] ?? null;
+      // Every outcome that stored a result carries it (autobyteus-688 F-API-4); a call that did not succeed, its error or reason.
+      entry.toolResult = payload.result ?? null;
+      if (outcome.field !== 'result') entry.toolError = payload[outcome.field] ?? null;
     } else if (type === 'SYSTEM_TASK_NOTIFICATION') {
       entries.push({ kind: 'system_task_notification', role: null, content: payload.content, senderId: payload.sender_id,
         messageId: payload.message_id ?? null });
