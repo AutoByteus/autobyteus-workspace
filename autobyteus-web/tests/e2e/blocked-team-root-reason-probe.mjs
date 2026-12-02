@@ -1,13 +1,18 @@
 #!/usr/bin/env node
-// A team root its restore admission refuses shows the admission's reason in the web (autobyteus-461 CR-461-069, CR-461-073;
-// API-REV-010): real Nuxt dev frontend + built backend + fresh headless Chrome, on a released-shape data root that a server
-// test kept while its token consolidation was still blocked (synthesized data, never user data):
+// A team root its restore admission refuses: its reason at the connect, and no row in the run list (autobyteus-461
+// CR-461-069, CR-461-073, O-10a; API-REV-010): real Nuxt dev frontend + built backend + fresh headless Chrome, on a
+// released-shape data root that a server test kept while its token consolidation was still blocked (synthesized data,
+// never user data):
 //   cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR USER TEAM_RUN_V1_KEEP_BLOCKED=<dir> pnpm exec vitest run \
 //     tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts -t "keeps the server healthy" --no-watch
 // Then, from the repository root: node autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs --kept <dir> --output-dir <fresh dir>
-// BTR-01: the backend's answer at the team view's connect (its own stream: the admission's code and text, then 4004); the
-// user opens the root from the run list; the page shows that reason (its code or its text), not a schema error.
-// If the run list does not offer the root, the probe records what it lists instead.
+// BTR-01: the backend's answer at the team view's connect (its own stream: the admission's code and its text, then close
+// 4004), the one place the refusal can arrive; and the run list does not offer the refused root, neither the backend's
+// listing nor the page. That is the base's decided behavior: autobyteus-461 code review, round 10 (CRR-039), O-10a "Reject
+// (base's behavior)": the team history catalog lists only roots its admission accepts (team-run-history-catalog-service.ts,
+// `listWorkspaceRunHistory`). Until autobyteus-697 I-1 the probe asserted a page row for the root and was never green: 461's
+// round 10 recorded it Unclear, and it is red at 461's merge d5d4fc7c81, at cb5e1c80f3 and at 9a77fba5bc (697 IMP-I1-01).
+// Listing a refused root with its reason would be new product behavior, not this probe's.
 // The probe owns a copy of the kept root, free ports, the backend and Nuxt process groups and Chrome, and removes them in
 // finally. It never uses the installed app or user data.
 import fs from 'node:fs';
@@ -122,15 +127,22 @@ try {
   const kept = JSON.parse(await fsp.readFile(path.join(keptDir, 'kept.json'), 'utf8'));
   await startStack(kept);
   const details = { expectedCode: kept.expectedCode };
-  evidence.cases['BTR-01'] = { description: "the token-blocked team root's reason, at the connect and in the page", details };
+  evidence.cases['BTR-01'] = { description: "the token-blocked team root: its reason at the connect; the run list leaves it out (461 O-10a)", details };
   details.connect = await connectAnswer(kept.rootTeamRunId);
   const error = details.connect.frames.find((f) => f.type === 'ERROR');
-  if (!error || error.code !== kept.expectedCode || /missing required field|rootTeam\.members/.test(error.message ?? '')) {
-    throw Object.assign(new Error(`the connect does not answer ${kept.expectedCode}`), { details: details.connect });
+  // The admission's code and its own text (token-usage-capability.ts), then close 4004.
+  const admissionText = 'The token-usage history migration has not succeeded yet. Settings → Migrations shows its status and log.';
+  if (!error || error.code !== kept.expectedCode || !(error.message ?? '').includes(admissionText)
+    || /missing required field|rootTeam\.members/.test(error.message ?? '') || details.connect.closeCode !== 4004) {
+    throw Object.assign(new Error(`the connect does not answer ${kept.expectedCode} with its text and close 4004`), { details: details.connect });
   }
   details.listed = await fetch(`${stack.backendUrl}/graphql`, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ query: '{listWorkspaceRunHistory{workspaceRootPath teamDefinitions{teamDefinitionId teamDefinitionName runs{teamRunId}}}}' }) })
     .then((r) => r.json()).catch((e) => ({ error: String(e) }));
+  const listedRuns = details.listed?.data?.listWorkspaceRunHistory?.flatMap((w) => w.teamDefinitions.flatMap((d) => d.runs.map((run) => run.teamRunId)));
+  if (!Array.isArray(listedRuns)) throw Object.assign(new Error('the run history listing did not answer'), { details: details.listed });
+  details.listedOffersRoot = listedRuns.includes(kept.rootTeamRunId);
+  if (details.listedOffersRoot) throw Object.assign(new Error('the run history listing offers the refused root (O-10a: only admitted roots)'), { details });
   browser = await chromium.launch({ headless: true, executablePath });
   evidence.browserVersion = browser.version();
   const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, locale: 'en-US' });
@@ -139,26 +151,20 @@ try {
   try {
     await page.goto(`${stack.frontendUrl}/workspace`, { waitUntil: 'networkidle', timeout: 120000 });
     await sleep(3000);
-    // Expand every workspace and team definition the run list offers, then look for the root's row.
+    // Expand every workspace and team definition the run list offers: none of them is the refused root's row.
     for (const row of await page.locator('[data-test="workspace-row"]').all()) await row.click().catch(() => undefined);
     await sleep(1000);
     for (const row of await page.locator('[data-test^="workspace-team-definition-row-"]').all()) await row.click().catch(() => undefined);
     await sleep(1500);
-    const rowSelector = `[data-test="workspace-team-row-${kept.rootTeamRunId}"]`;
-    details.rowOffered = (await page.locator(rowSelector).count()) > 0;
+    details.workspaceRowsShown = await page.locator('[data-test="workspace-row"]').count();
+    details.rowOffered = (await page.locator(`[data-test="workspace-team-row-${kept.rootTeamRunId}"]`).count()) > 0;
     details.teamRowsShown = await page.locator('[data-test^="workspace-team-row-"]').evaluateAll((els) => els.map((el) => el.getAttribute('data-test')));
-    if (!details.rowOffered) {
-      await page.screenshot({ path: path.join(outputDir, 'BTR-01-run-list.png'), fullPage: true });
-      throw Object.assign(new Error('the run list does not offer the blocked root'), { details });
-    }
-    await page.locator(rowSelector).first().click();
-    const reason = new RegExp(`${kept.expectedCode}|token usage|migration`, 'i');
-    await until('the reason shown', async () => reason.test(await page.locator('body').innerText()), 30000).catch(() => undefined);
     const body = await page.locator('body').innerText();
-    await page.screenshot({ path: path.join(outputDir, 'BTR-01-opened.png'), fullPage: true });
-    details.shown = body.split('\n').filter((line) => reason.test(line) || /cannot|not available|error/i.test(line)).slice(0, 12);
+    await page.screenshot({ path: path.join(outputDir, 'BTR-01-run-list.png'), fullPage: true });
     details.schemaErrorShown = /missing required field|rootTeam\.members/.test(body);
-    if (!reason.test(body) || details.schemaErrorShown) throw Object.assign(new Error('the page does not show the admission\'s reason'), { details });
+    if (details.workspaceRowsShown < 1) throw Object.assign(new Error('the run list did not render its workspace'), { details });
+    if (details.rowOffered) throw Object.assign(new Error('the run list offers the refused root (O-10a: only admitted roots)'), { details });
+    if (details.schemaErrorShown) throw Object.assign(new Error('the page shows a schema error'), { details });
   } finally { await context.close(); }
   evidence.cases['BTR-01'].result = 'Pass';
 } catch (error) {

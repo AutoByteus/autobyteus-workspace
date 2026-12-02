@@ -1,0 +1,12 @@
+# IMP-I1-02 BTR-01 on the decided behavior (autobyteus-697 I-1, SR-002 option (a)), 2026-12-02, macOS Darwin 25.5, headless Chrome
+# The kept root: cd autobyteus-server-ts && env -i PATH HOME=<temp> TMPDIR USER NO_COLOR=1 TEAM_RUN_V1_KEEP_BLOCKED=<dir> npx vitest run \
+#   tests/e2e/app-data-migrations/team-run-v1-production-upgrade.e2e.test.ts -t "keeps the server healthy" --no-watch   (1 passed | 3 skipped)
+# env -i PATH HOME=<fresh temp> TMPDIR USER LANG PLAYWRIGHT_BROWSERS_PATH PLAYWRIGHT_CHROME_EXECUTABLE_PATH \
+#   node autobyteus-web/tests/e2e/blocked-team-root-reason-probe.mjs --kept <dir> --output-dir <fresh dir>
+# tree 9a77fba5bc + this round's changes; screenshot IMP-I1-02-BTR-01-run-list.png (the workspace and its agent run, no Team row)
+start 17:56:08 load 65.02 57.37 50.78
+exit 0 end 17:56:37 load 54.92 55.59 50.33
+Blocked team root reason probe: Pass. Evidence: <out>/evidence.json
+connect: {"closeCode": 4004, "frames": [{"type": "ERROR", "code": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED", "message": "TOKEN_USAGE_EXISTING_RUN_RESTORE_MIGRATION_REQUIRED: The token-usage history migration has not succeeded yet. Settings → Migrations shows its status and log."}]}
+listedOffersRoot: False ; workspaceRowsShown: 1 ; rowOffered: False ; teamRowsShown: [] ; schemaErrorShown: False
+cleanup: {"browser": "closed", "frontend": {"pid": 68901, "status": "terminated", "exit": "SIGTERM"}, "backend": {"pid": 68827, "status": "terminated", "exit": 0}, "dataRootRemoved": true}
