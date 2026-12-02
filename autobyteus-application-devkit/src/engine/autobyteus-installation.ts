@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import type { EngineKind } from './engine-protocol.js';
 
 // An AutoByteus installation: a place on the developer's machine that carries a built
 // AutoByteus server (the engine) the devkit can run.
@@ -9,7 +10,7 @@ import path from 'node:path';
 //   serverFolder: a built `autobyteus-server-ts` folder (a repository checkout). The
 //                 developer's own Node runs the engine; there is no version.
 export type AutoByteusInstallation = Readonly<{
-  kind: 'installation' | 'serverFolder';
+  kind: EngineKind;
   location: string;
   executable: string;
   serverRoot: string;

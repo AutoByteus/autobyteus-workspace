@@ -19,6 +19,14 @@ const researcherConfigRelativePath = path.join(
   "agent-config.json",
 );
 
+const teamConfigRelativePath = path.join(
+  "applications",
+  "brief-studio",
+  "agent-teams",
+  "brief-studio-team",
+  "team-config.json",
+);
+
 describe("standalone package portable launch defaults", () => {
   const tempRoots: string[] = [];
 
@@ -91,6 +99,35 @@ describe("standalone package portable launch defaults", () => {
     expect(result.selection.applicationRoot).toContain(packageRoot);
     expect(getAgentDefinitions).not.toHaveBeenCalled();
     expect(getTeamDefinitions).not.toHaveBeenCalled();
+  });
+
+  // The devkit's `pack` no longer runs this check (it runs in `validate`, in the engine), so this
+  // is where the rejection of incomplete Team-scope defaults is proven.
+  it("rejects a Team slot whose Team-scope defaults are incomplete and accepts it once they are complete", async () => {
+    const { packageRoot } = await copyBriefPackage();
+    const teamConfigPath = path.join(packageRoot, teamConfigRelativePath);
+    const teamConfig = JSON.parse(await fs.readFile(teamConfigPath, "utf8")) as {
+      defaultLaunchConfig: Record<string, unknown> | null;
+    };
+    const completeDefaults = teamConfig.defaultLaunchConfig;
+    expect(completeDefaults).not.toBeNull();
+    const writeTeamConfig = (defaultLaunchConfig: Record<string, unknown> | null) =>
+      fs.writeFile(
+        teamConfigPath,
+        `${JSON.stringify({ ...teamConfig, defaultLaunchConfig }, null, 2)}\n`,
+      );
+
+    await writeTeamConfig(null);
+    await expect(
+      validateStandaloneApplicationPackage({ packageRoot, localApplicationId: "brief-studio" }),
+    ).rejects.toThrow(/slot 'draftingTeam' has unknown package runtime 'null'/);
+
+    await writeTeamConfig(completeDefaults);
+    const result = await validateStandaloneApplicationPackage({
+      packageRoot,
+      localApplicationId: "brief-studio",
+    });
+    expect(result.selection.localApplicationId).toBe("brief-studio");
   });
 
   it.each([

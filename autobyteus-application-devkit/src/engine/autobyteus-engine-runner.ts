@@ -7,8 +7,15 @@
 // the desktop app's Electron both run it.
 //
 // Stop rule: one idempotent closeOnce() closes the host, within the server's own 10 s
-// shutdown budget, and exits. IPC `stop`, SIGINT, SIGTERM and a lost IPC channel (the devkit
-// died) all start it, so a host never outlives its devkit command on any operating system.
+// shutdown budget, and exits. IPC `stop`, SIGINT, SIGTERM, SIGHUP (terminal close) and a lost
+// IPC channel (the devkit died) all start it, so a host never outlives its devkit command on
+// any operating system.
+//
+// Output never ends a stop: stdout and stderr are the developer's terminal, and once that is
+// gone every write fails (EIO, EPIPE). Node raises such a failure as an unhandled error that
+// ends the process, and the host logs through process.stdout, so the first log line of close()
+// would end this process mid-close. The runner ignores write errors on both streams from its
+// start.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -21,6 +28,8 @@ import type {
   EngineValidateRequest,
 } from './engine-protocol.js';
 
+// The first of the stop rule's budgets (see ENGINE_STOP_TIMEOUT_MS in the controller): this one
+// is the shortest, so a host that will not close ends the runner before the controller force-kills.
 const CLOSE_BUDGET_MS = 10_000;
 
 type EngineHostHandle = { url: string; close: () => Promise<void> };
@@ -186,7 +195,16 @@ const run = async (command: EngineRunCommand): Promise<void> => {
   }
 };
 
+// (The devkit's shutdown helper has the same few lines for the devkit's own output: the runner
+// imports no devkit module, only Node built-ins and the engine entry.)
+const ignoreOutputErrors = (): void => {
+  for (const stream of [process.stdout, process.stderr]) {
+    stream.on('error', () => undefined);
+  }
+};
+
 const main = async (): Promise<void> => {
+  ignoreOutputErrors();
   const kind = readKind();
   if (!process.send) {
     throw new Error('The engine runner is started by the AutoByteus devkit, with an IPC channel.');
@@ -202,6 +220,9 @@ const main = async (): Promise<void> => {
   process.on('disconnect', () => void closeOnce());
   process.on('SIGINT', () => void closeOnce());
   process.on('SIGTERM', () => void closeOnce());
+  // `on`, never `once`: SIGHUP can arrive twice (the shell forwards it and the hang-up follows),
+  // and a second one with no listener would take the default action, which kills this process.
+  process.on('SIGHUP', () => void closeOnce());
   let autobyteusVersion: string | null = null;
   if (kind === 'installation') {
     try {

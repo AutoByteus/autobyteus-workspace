@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,9 +20,15 @@ import {
   pidFromLog,
   readEngineLog,
 } from './helpers/fake-autobyteus.mjs';
+import {
+  commandLine,
+  openTerminalWindow,
+  terminalWindowSkipReason,
+} from './helpers/terminal-window.mjs';
 
 const testsRoot = path.dirname(fileURLToPath(import.meta.url));
 const parentScript = path.join(testsRoot, 'helpers', 'engine-host-parent.mjs');
+const runnerScript = path.join(testsRoot, '..', 'dist', 'engine', 'autobyteus-engine-runner.js');
 
 const tempDirectory = async (name) => fs.mkdtemp(path.join(os.tmpdir(), `abx-engine-${name}-`));
 
@@ -285,6 +291,74 @@ test('Ctrl-C: SIGINT to the process group closes the host once and leaves no pro
     (await readEngineLog(fake.logPath)).filter((line) => line.startsWith('close')),
     [`close pid=${enginePid}`],
   );
+});
+
+test('terminal close with the terminal gone: the host closes once, the engine process and the devkit exit, no process is left', { skip: terminalWindowSkipReason, timeout: 150_000 }, async () => {
+  // The stand-in `start` runs as a job in a real pseudo-terminal; closing the terminal hangs up
+  // the session (SIGHUP, more than once) and every later write to it fails with EIO. The host
+  // logs while it closes, as the real one does.
+  const fake = await createFakeInstallation(await tempDirectory('terminal-close'), { behavior: { writeOnClose: true } });
+  const window = await openTerminalWindow(commandLine(process.execPath, parentScript, fake.location), 'READY');
+  try {
+    const enginePid = pidFromLog(await readEngineLog(fake.logPath), 'start');
+    const devkitPid = Number(spawnSync('ps', ['-o', 'ppid=', '-p', String(enginePid)], { encoding: 'utf8' }).stdout.trim());
+    assert.equal(isProcessAlive(enginePid), true);
+    assert.equal(isProcessAlive(devkitPid), true);
+
+    await window.closeWindow();
+
+    await waitUntil(() => !isProcessAlive(enginePid) && !isProcessAlive(devkitPid), 'the engine process and the devkit to end', 30_000);
+    assert.deepEqual(
+      (await readEngineLog(fake.logPath)).filter((line) => line.startsWith('close')),
+      [`close pid=${enginePid}`],
+    );
+  } finally {
+    window.kill();
+  }
+});
+
+test('terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits', { skip: terminalWindowSkipReason, timeout: 150_000 }, async () => {
+  // The engine's event loop is blocked in close(), so only the devkit's force-kill (after the
+  // controller's 15 s wait) ends it. A devkit that died at once on SIGHUP would orphan it.
+  const fake = await createFakeInstallation(await tempDirectory('terminal-close-wedged'), { behavior: { blockOnClose: true } });
+  const window = await openTerminalWindow(commandLine(process.execPath, parentScript, fake.location), 'READY');
+  try {
+    const enginePid = pidFromLog(await readEngineLog(fake.logPath), 'start');
+    const devkitPid = Number(spawnSync('ps', ['-o', 'ppid=', '-p', String(enginePid)], { encoding: 'utf8' }).stdout.trim());
+
+    await window.closeWindow();
+
+    await waitUntil(() => !isProcessAlive(enginePid) && !isProcessAlive(devkitPid), 'the force-killed engine process and the devkit to end', 40_000);
+    assert.deepEqual(
+      (await readEngineLog(fake.logPath)).filter((line) => line.startsWith('close')),
+      [`close pid=${enginePid}`],
+    );
+  } finally {
+    window.kill();
+  }
+});
+
+test('a write error on the runner\'s stdout during close does not end the close', async () => {
+  // The runner is started directly with a stdout pipe whose reading end is then destroyed: the
+  // host's log lines written during close() fail with EPIPE, as they do on a closed terminal.
+  const fake = await createFakeServerFolder(path.join(await tempDirectory('stdout-error'), 'autobyteus-server-ts'), { writeOnClose: true });
+  const runner = spawn(process.execPath, [runnerScript, '--kind', 'serverFolder'], { stdio: ['ignore', 'pipe', 'inherit', 'ipc'] });
+  const events = [];
+  const exited = new Promise((resolve) => runner.on('exit', (code, signal) => resolve({ code, signal })));
+  runner.on('message', (message) => {
+    events.push(message.event);
+    if (message.event === 'engine') {
+      runner.send({ command: 'run', operation: 'host', serverRoot: fake.serverRoot, ...hostInput }, () => undefined);
+    }
+  });
+  await waitUntil(() => events.includes('ready'), `the host to be ready (${events})`);
+
+  runner.stdout.destroy();
+  runner.send({ command: 'stop' }, () => undefined);
+
+  assert.deepEqual(await exited, { code: 0, signal: null });
+  assert.ok(events.includes('closed'), `the runner reported the close (${events})`);
+  assert.equal((await readEngineLog(fake.logPath)).filter((line) => line.startsWith('close')).length, 1);
 });
 
 test('SIGTERM to the devkit stops the host once through IPC', async () => {

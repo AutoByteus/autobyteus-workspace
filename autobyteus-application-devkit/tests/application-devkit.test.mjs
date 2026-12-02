@@ -166,7 +166,9 @@ test('pack builds a Team slot package without the engine\'s standalone Team-scop
   await fs.writeFile(teamConfigPath, `${JSON.stringify(teamConfig, null, 2)}\n`, 'utf8');
 
   // The engine's standalone check (Team-scope defaults must be complete) runs in `validate`
-  // inside an AutoByteus installation; `pack` needs no installation and does not run it.
+  // inside an AutoByteus installation; `pack` needs no installation and does not run it. The
+  // engine's rejection itself is proven in the server's
+  // tests/integration/application-backend/standalone-package-portable-defaults.integration.test.ts.
   const incompleteDefaults = await packApplicationProject({ projectRoot: target });
   assert.equal(incompleteDefaults.validation.valid, true);
 

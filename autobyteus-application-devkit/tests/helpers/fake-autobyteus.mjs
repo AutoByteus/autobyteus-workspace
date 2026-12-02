@@ -22,7 +22,17 @@ export const startStandaloneApplicationHost = async (input) => {
     url: 'http://127.0.0.1:' + (input.port ?? 1234),
     close: async () => {
       log('close pid=' + process.pid);
+      // The real host logs while it closes (to process.stdout). With the terminal gone each of
+      // these writes fails; the runner must keep closing.
+      if (behavior.writeOnClose) {
+        for (let index = 0; index < 20; index += 1) {
+          process.stdout.write('closing the host, line ' + index + '\\n');
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        }
+      }
       if (behavior.hangOnClose) await new Promise(() => {});
+      // A close that never yields: the engine's event loop is blocked, so only a kill ends it.
+      if (behavior.blockOnClose) { const end = Date.now() + 120000; while (Date.now() < end) {} }
     },
   };
 };

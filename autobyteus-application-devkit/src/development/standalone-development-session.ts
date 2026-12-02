@@ -1,5 +1,6 @@
 import path from 'node:path';
 import {
+  ENGINE_COMMAND_SHUTDOWN_BUDGET_MS,
   startEngineHost,
   type EngineHost,
 } from '../engine/autobyteus-engine-controller.js';
@@ -84,7 +85,7 @@ export const runStandaloneDevelopmentSession = async (input: {
         await buildAndStart(true);
       },
     });
-    await waitForDevelopmentShutdown(closeSession);
+    await waitForDevelopmentShutdown(closeSession, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS);
   } catch (error) {
     await closeSession();
     throw error;

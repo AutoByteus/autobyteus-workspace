@@ -16,6 +16,11 @@ import {
   pidFromLog,
   readEngineLog,
 } from './helpers/fake-autobyteus.mjs';
+import {
+  commandLine,
+  openTerminalWindow,
+  terminalWindowSkipReason,
+} from './helpers/terminal-window.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(packageRoot, 'dist', 'cli.js');
@@ -23,11 +28,21 @@ const cliPath = path.join(packageRoot, 'dist', 'cli.js');
 const tempRoot = path.join(packageRoot, '.tmp-tests', `cli-engine-${process.pid}`);
 
 let sharedHome;
+// Every command a test starts in its own process group. A failed assertion must not leave one
+// running: its open pipes would keep this test file (and the whole suite) from ever finishing.
+const startedCommands = [];
 before(async () => {
   await fs.mkdir(tempRoot, { recursive: true });
   sharedHome = await fs.mkdtemp(path.join(os.tmpdir(), 'abx-cli-home-'));
 });
 after(async () => {
+  for (const child of startedCommands) {
+    try {
+      process.kill(-child.pid, 'SIGKILL');
+    } catch {
+      // already gone
+    }
+  }
   await fs.rm(tempRoot, { recursive: true, force: true });
   await fs.rm(sharedHome, { recursive: true, force: true });
 });
@@ -161,6 +176,7 @@ const spawnCli = (args, cwd) => {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let output = '';
+  startedCommands.push(child);
   child.stdout.on('data', (chunk) => { output += chunk; });
   child.stderr.on('data', (chunk) => { output += chunk; });
   const exited = new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })));
@@ -223,6 +239,64 @@ test('dev reports an engine crash, keeps watching and starts a new host on the n
 
   process.kill(-child.pid, 'SIGINT');
   assert.deepEqual(await exited, { code: 0, signal: null }, output());
+});
+
+test('Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process', async () => {
+  // The engine's event loop is blocked in close(): neither its own 10 s budget nor any signal
+  // can end it. The controller's 15 s wait then force-kills it, inside the command's budget.
+  const runOne = async (command, port) => {
+    const project = await createStarter(`wedge-${command}`);
+    const fake = await createFakeInstallation(path.join(tempRoot, `wedge-${command}-install`), { behavior: { blockOnClose: true } });
+    const extra = command === 'dev' ? ['--no-open'] : [];
+    const { child, exited, output } = spawnCli([command, ...extra, '--autobyteus', fake.location, '--port', String(port)], project);
+    await waitUntil(() => output().includes(`Standalone application ready: http://127.0.0.1:${port}`), `${command} ready (${output()})`);
+    const enginePid = pidFromLog(await readEngineLog(fake.logPath), 'start');
+    assert.equal(isProcessAlive(enginePid), true);
+
+    process.kill(-child.pid, 'SIGINT');
+
+    const exit = await exited;
+    return { command, exit, output: output(), enginePid };
+  };
+
+  const runs = await Promise.all([runOne('dev', 4605), runOne('start', 4606)]);
+
+  for (const { command, exit, output, enginePid } of runs) {
+    assert.deepEqual(exit, { code: 0, signal: null }, `${command}: ${output}`);
+    assert.match(output, /The AutoByteus engine did not close within 15000ms\. It was force-stopped\./, command);
+    assert.doesNotMatch(output, /Application process did not close/, command);
+    await waitUntil(() => !isProcessAlive(enginePid), `${command}: the engine process to end`, 5_000);
+  }
+});
+
+test('closing the terminal that runs dev or start closes the host once and leaves no process', { skip: terminalWindowSkipReason, timeout: 150_000 }, async () => {
+  // Each command runs as a job in a real pseudo-terminal that is then closed: SIGHUP to the
+  // devkit and the engine process, and every later write to the terminal fails.
+  const runOne = async (command, port) => {
+    const project = await createStarter(`terminal-${command}`);
+    const fake = await createFakeInstallation(path.join(tempRoot, `terminal-${command}-install`), { behavior: { writeOnClose: true } });
+    const extra = command === 'dev' ? ['--no-open'] : [];
+    const line = `cd ${commandLine(project)} && ${commandLine(process.execPath, cliPath, command, ...extra, '--autobyteus', fake.location, '--port', String(port))}`;
+    const window = await openTerminalWindow(line, `Standalone application ready: http://127.0.0.1:${port}`, { env: cleanEnvironment() });
+    try {
+      const enginePid = pidFromLog(await readEngineLog(fake.logPath), 'start');
+      const devkitPid = Number(spawnSync('ps', ['-o', 'ppid=', '-p', String(enginePid)], { encoding: 'utf8' }).stdout.trim());
+      assert.equal(isProcessAlive(devkitPid), true, `${command}: the devkit is running`);
+
+      await window.closeWindow();
+
+      await waitUntil(() => !isProcessAlive(enginePid) && !isProcessAlive(devkitPid), `${command}: the engine process and the devkit to end`, 40_000);
+      assert.deepEqual(
+        (await readEngineLog(fake.logPath)).filter((entry) => entry.startsWith('close')),
+        [`close pid=${enginePid}`],
+        command,
+      );
+    } finally {
+      window.kill();
+    }
+  };
+
+  await Promise.all([runOne('dev', 4607), runOne('start', 4608)]);
 });
 
 test('start exits 1 when the engine stops by itself', async () => {

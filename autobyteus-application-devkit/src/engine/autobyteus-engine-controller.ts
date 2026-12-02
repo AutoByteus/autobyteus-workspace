@@ -18,11 +18,19 @@ import { MINIMUM_AUTOBYTEUS_VERSION } from './minimum-autobyteus-version.js';
 //
 // One engine process per operation. It is stopped by the IPC `stop` command, the stop that
 // works on every operating system; the controller waits for the process to exit (the runner
-// closes the host within 10 s), and only after STOP_TIMEOUT_MS force-kills it. It never uses a
-// signal as the graceful stop.
+// closes the host within 10 s), and only after ENGINE_STOP_TIMEOUT_MS force-kills it. It never
+// uses a signal as the graceful stop.
 
 const RUNNER_PATH = fileURLToPath(new URL('./autobyteus-engine-runner.js', import.meta.url));
-const STOP_TIMEOUT_MS = 15_000;
+
+// The stop rule's budgets, in the order they fire:
+//   the runner gives up closing the host         10 s  (autobyteus-engine-runner.ts)
+//   < the controller waits, then force-kills     15 s  ENGINE_STOP_TIMEOUT_MS
+//   < the command's whole shutdown               30 s  ENGINE_COMMAND_SHUTDOWN_BUDGET_MS
+// A command that waits for Ctrl-C passes the last one to waitForDevelopmentShutdown, so its own
+// budget can never fire before the force-kill and leave an engine that did not close.
+export const ENGINE_STOP_TIMEOUT_MS = 15_000;
+export const ENGINE_COMMAND_SHUTDOWN_BUDGET_MS = 2 * ENGINE_STOP_TIMEOUT_MS;
 
 export type EngineOptions = Readonly<{
   // Defaults to the minimum this devkit version records; tests pass their own.
@@ -204,7 +212,7 @@ class EngineProcess {
       await closeWithinTimeout(
         async () => { await this.ended; },
         'The AutoByteus engine',
-        this.options.stopTimeoutMs ?? STOP_TIMEOUT_MS,
+        this.options.stopTimeoutMs ?? ENGINE_STOP_TIMEOUT_MS,
       );
     } catch (error) {
       if (!(error instanceof ProcessShutdownTimeoutError)) {

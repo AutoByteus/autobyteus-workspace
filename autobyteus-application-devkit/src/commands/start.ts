@@ -1,6 +1,9 @@
 import path from 'node:path';
 import { resolveAutoByteusInstallation } from '../engine/autobyteus-installation.js';
-import { startEngineHost } from '../engine/autobyteus-engine-controller.js';
+import {
+  ENGINE_COMMAND_SHUTDOWN_BUDGET_MS,
+  startEngineHost,
+} from '../engine/autobyteus-engine-controller.js';
 import { loadApplicationDevkitConfig } from '../config/load-application-devkit-config.js';
 import { readApplicationSourceManifest } from '../package/package-assembler.js';
 import { validateApplicationPackage } from '../validation/package-validator.js';
@@ -52,7 +55,7 @@ export const runStartCommand = async (args: string[]): Promise<void> => {
   console.log(`Standalone application ready: ${host.url}`);
   // An engine that stops without a requested stop ends `start` with an error (exit 1).
   await Promise.race([
-    waitForDevelopmentShutdown(host.stop),
+    waitForDevelopmentShutdown(host.stop, ENGINE_COMMAND_SHUTDOWN_BUDGET_MS),
     host.exited.then((error) => { throw error; }),
   ]);
 };
