@@ -653,6 +653,18 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const interrupt = () => { const id = randomUUID(); socket.send(JSON.stringify({ type: "INTERRUPT_GENERATION", payload: { command_id: id } })); return ack("command_id", id); };
     return { socket, frames, count, liveSince, send, interrupt, snapshots: () => frames.filter((frame) => frame.type === "AGENT_STREAM_SNAPSHOT").length };
   };
+  /**
+   * A run on beta (a peer Agent, or a member of beta's Team), read through alpha as the web reads it (autobyteus-688 C-4: the
+   * peer agent-projection route is gone): a /ws/peer-run session's snapshot, its rows as text.
+   */
+  const peerStored = async (runKind: "agent" | "agent_team", runId: string, agentRunId: string): Promise<string> => {
+    const session = await peerRun(runKind, runId, agentRunId);
+    try {
+      return JSON.stringify(historyEntriesOfFrames(((session.frames.find((frame) => frame.type === "AGENT_STREAM_SNAPSHOT")!.payload as Rec).frames ?? []) as HistoryFrame[]));
+    } finally {
+      session.socket.close();
+    }
+  };
   /** A peer Agent run's stored conversation, read through alpha as the web reads it: a /ws/peer-run session's snapshot. */
   const storedThroughAlpha = async (runId: string): Promise<string> => {
     const session = await peerRun("agent", runId, runId);
@@ -700,11 +712,31 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     return JSON.parse(lists[before]!) as Rec[];
   };
   /** The string of the actor's conversation that holds `marker` (a message it received). */
+  /** The user trace records of an agent run on its node (its own memory folder, wherever its root keeps it). */
+  const inputRecords = async (node: NodeServer, runId: string): Promise<Rec[]> => {
+    const files: string[] = [];
+    const walk = async (dir: string): Promise<void> => {
+      for (const entry of await fsp.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) await walk(full);
+        else if (path.basename(dir) === runId && /^raw_traces.*\.jsonl$/.test(entry.name)) files.push(full);
+      }
+    };
+    await walk(node.memory);
+    return (await Promise.all(files.map((file) => fsp.readFile(file, "utf8"))))
+      .flatMap((text) => text.split("\n").filter(Boolean).map((line) => JSON.parse(line) as Rec)).filter((record) => record.trace_type === "user");
+  };
+  /**
+   * The actor's conversation shows a row holding `marker`; the result is what the agent read for it (autobyteus-688: a
+   * delivered message's row shows its sender apart from its text, and the delivery header the agent read is in its input,
+   * the stored trace). Falls back to the row's text when no trace holds it (a stored-only row).
+   */
   const receives = async (actor: Actor, marker: string, ms = 60_000): Promise<string> => {
     let found: string | undefined;
     await until(async () => Boolean(found = stringsOf(await actor.conversation()).find((value) => value.includes(marker) && !value.includes("CALL_TOOL"))),
       `${actor.label} receives ${marker}`, ms);
-    return found!;
+    const read = (await inputRecords(actor.node, actor.runId)).map((record) => String(record.content ?? "")).find((content) => content.includes(marker) && !content.includes("CALL_TOOL"));
+    return read ?? found!;
   };
   const neverReceives = async (actor: Actor, marker: string, ms = 5_000) => {
     await wait(ms);
@@ -2991,17 +3023,15 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     await teamActor(beta, ids.studio.teamRunId, ids.studio.coord, "beta studio coordinator").send(`LIVE-TEAM-COORDINATOR ${await replyWith("rc33-live", "RC33-LIVE-ANSWER")}`);
     await until(() => coordinator.liveSince(beforeLive, "RC33-LIVE-ANSWER"), "a peer Team member's live output on alpha's /ws/peer-run", 30_000);
     const liveSeen = coordinator.liveSince(beforeLive, "RC33-LIVE-ANSWER");
-    // A member's stored conversation through alpha.
-    const checkerProjection = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
-      { id: ids.team.teamRunId, a: ids.studio.checker })).getTeamMemberRunProjection?.conversation ?? []) ?? null);
+    // A member's stored conversation through alpha (its /ws/peer-run snapshot).
+    const checkerProjection = await peerStored("agent_team", ids.studio.teamRunId, ids.studio.checker);
     expect(checkerProjection, "the remote member's conversation, read through alpha").toContain("TO-CHECKER-1");
     // The owner messages the checker (a member) from the window: its row opened by its own identity.
     const checkerRow = await peerRun("agent_team", ids.studio.teamRunId, ids.studio.checker);
     expect(await checkerRow.send("Owner of alpha here. Marker OWNER-TO-CHECKER."), "the member message's ack").toMatchObject({ accepted: true });
     const atChecker = await receives(teamActor(beta, ids.studio.teamRunId, ids.studio.checker, "beta studio checker"), "OWNER-TO-CHECKER");
     // The remote Agent's projection through the Team delegator.
-    const agentProjection = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
-      { id: ids.team.teamRunId, a: ids.team.r2 })).getTeamMemberRunProjection?.conversation ?? []) ?? null);
+    const agentProjection = await peerStored("agent", ids.team.r2, ids.team.r2);
     expect(agentProjection).toContain("TEAM-PACKET");
     for (const socket of [studioStatus.socket, r2Status.socket, coordinator.socket, checkerRow.socket]) socket.close();
     record("RC-33", { agentRow, teamRow, memberRows, liveSeen, atChecker: atChecker.slice(0, 300) });
@@ -3015,8 +3045,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       peer: { nodeId: beta.nodeId, nodeName: LABEL.beta, reachable: true, title: expect.stringContaining("ORG-PACKET") } });
     expect((tree.rows.find((parent) => parent.key === row.parentKey)?.openTarget as Rec | undefined)?.agentRunId, "under the Org's lead").toBe(ids.org.lead);
     expect(r5Status.agents().map((agent) => agent.agentRunId), "its statuses by its run ID").toEqual([ids.org.r5]);
-    const projection = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
-      { id: ids.org.orgRunId, a: ids.org.r5, m: row.address })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? null);
+    const projection = await peerStored("agent", ids.org.r5, ids.org.r5);
     expect(projection).toContain("ORG-PACKET");
     // The owner's message from the Org view (base's command shape, kept: the server finds the run's handle), and its answer
     // live on the row opened by its own identity (G-D1).
@@ -3104,8 +3133,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     teamView.socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), context_file_paths: [], image_urls: [], agent_run_id: a2,
       content: "Owner of alpha here. Marker A16-OWNER-TEAMVIEW." } }));
     await receives(composeOnBeta(a2), "A16-OWNER-TEAMVIEW");
-    const teamStored = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getTeamMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_team", runId: $id }) { conversation: frames }}`,
-      { id: teamRunId, a: a2 })).getTeamMemberRunProjection?.conversation ?? []) ?? null);
+    const teamStored = await peerStored("agent", a2, a2);
     expect(teamStored).toContain("A16-OWNER-TEAMVIEW");
     expect((await alpha.gql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}`, { id: a2 })).terminateAgentRun).toMatchObject({ success: true });
     await until(async () => !(await processLive(a2)), "a2's CLI gone on beta", 20_000);
@@ -3131,8 +3159,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const orgSent = await ackOf(orgView, rootCommand(orgView, orgRoot, "SEND_MESSAGE", a3, ownerText("status? Marker A16-OWNER-ORG")));
     expect(orgSent, JSON.stringify(orgSent)).toMatchObject({ state: "accepted" });
     await receives(composeOnBeta(a3), "A16-OWNER-ORG");
-    const orgStored = JSON.stringify(historyEntriesOfFrames((await alpha.gql(`query($id:String!,$a:String!){getAgentOrgMemberRunProjection: agentRunHistoryPage(agentRunId: $a, root: { kind: "agent_org", runId: $id }) { conversation: frames }}`,
-      { id: orgRunId, a: a3, m: "/publisher" })).getAgentOrgMemberRunProjection?.conversation ?? []) ?? null);
+    const orgStored = await peerStored("agent", a3, a3);
     expect(orgStored).toContain("A16-OWNER-ORG");
     expect((await alpha.gql(`mutation($id:String!){terminateAgentRun(agentRunId:$id){success message}}`, { id: a3 })).terminateAgentRun).toMatchObject({ success: true });
     await until(async () => !(await processLive(a3)), "a3's CLI gone on beta", 20_000);
