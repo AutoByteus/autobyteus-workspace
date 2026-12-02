@@ -1,0 +1,16 @@
+# DEL-03 the machine-load bullet's factual claims (delivery, 2026-12-02)
+## web: vitest 3.2.7 (autobyteus-web/package.json: "vitest": "^3.2.7"); default worker count, source lines of createForksPool
+	const numCpus = typeof nodeos.availableParallelism === "function" ? nodeos.availableParallelism() : nodeos.cpus().length;
+	const threadsCount = vitest.config.watch ? Math.max(Math.floor(numCpus / 2), 1) : Math.max(numCpus - 1, 1);
+	const poolOptions = vitest.config.poolOptions?.forks ?? {};
+	const maxThreads = poolOptions.maxForks ?? vitest.config.maxWorkers ?? threadsCount;
+## server: vitest 4.1.12 (autobyteus-server-ts/package.json: "vitest": "^4.1.12"); API/E2E read min(12, cpus-1) in its cli-api chunk (evidence/api-e2e/API-002-claims.txt); not repeated by delivery
+## this machine: cores = 10; twice the core count = 20
+## server config runs one file at a time:
+15:    pool: "forks",
+16:    fileParallelism: false,
+## root test:e2e script:
+11:    "test:e2e": "pnpm --filter autobyteus-server-ts test --run tests/e2e",
+## the text's other whole-suite claim, step 6: the phone probe's case-ID guard and its spec
+autobyteus-web/tests/e2e/__tests__/mobile-shell-case-ids.spec.ts
+autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs
