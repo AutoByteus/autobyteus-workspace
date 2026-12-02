@@ -825,3 +825,16 @@ Revert the finalization merge on `personal`. Tests, helpers, test setup, probes 
 - Successful terminal package eligible for return: `Yes` (for Round E2)
 - Terminal package sent to the Solution Designer: by `send_message_to` after the record commit's push and the cleanup
 - Terminal message/reference: the `send_message_to` message to the Solution Designer, address from `get_handoff_rules`
+
+## Round E2 Finalization Record
+
+Written after the push of the merge, the way earlier tickets recorded theirs. This is Round E2's finalization; the ticket continues with Round E3.
+
+- Ticket branch `codex/followups-685`: delivery pushed nothing to it and never wrote to it. Round E2's code is already on the remote branch (`origin/codex/followups-685` was `31dc73d22f` when I started, with Round E3's commits among them); API/E2E's `4ed2fe446a` is there too, and its content reached `personal` as `e42d12375b`. Secret Gate on `origin/personal..HEAD` of the delivery branch before the merge: `PASS`, 12 commits. Hygiene check (`scripts/check_repository_artifact_hygiene.py`): `passed`.
+- Target refreshed before the merge: `git fetch origin personal` showed `9c8ed2856e`, which the delivery branch already contained (the implementer's merge `fb2e509887`); it was fetched again after the delivery commit, after the merge and before the push, and had not moved.
+- Merge: on `finalize/followups-685-round-e2` (from `origin/personal` `9c8ed2856e`), `git merge --no-ff delivery/followups-685-round-e2` = `63ceab0627` (parents `9c8ed2856e` and `1e10ff4bd3`; the merged tree equals the delivery branch's tree, `55f778cc0c`). The delivery branch holds Round E2's commits up to `770cc00f6f` (with the implementer's merge of `9c8ed2856e`), API/E2E's report commit as `e42d12375b` and the delivery documents and evidence (`1e10ff4bd3`). **Round E3's design (`3a185a81a3`), code (`8754accb99`) and note (`31dc73d22f`) are not in it**, nor is E3's uncommitted work. Secret Gate on the merged state: `PASS`, 13 commits. Hygiene check on the merged tree: `passed`.
+- Push: `git push origin HEAD:personal` `9c8ed2856e..63ceab0627`; `origin/personal` = `63ceab0627` afterwards.
+- Release: none (no tag, no version bump, no pipeline). There is no `release-notes.md` for Round E2.
+- This record: committed on `finalize/followups-685-round-e2` and pushed to `origin/personal` as the commit that follows `63ceab0627`.
+- The user's checkout (`/Users/normy/autobyteus_org/autobyteus-workspace-superrepo`, on `personal`): `git fetch`, then `git merge --ff-only origin/personal` after this record's push, only if it is on `personal` with no local commits and git accepts it; nothing is stashed, reset or checked out there. The result (commit, or why not) is in the terminal message.
+- Cleanup, after this record's push: only delivery's own: `git worktree remove --force` of the delivery worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-e2`, `git worktree prune`, the local branches `finalize/followups-685-round-e2` and `delivery/followups-685-round-e2`, and `/tmp/del685g`. **Kept**, for Round E3: the ticket's worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/followups-685`, its local branch `codex/followups-685` and the remote branch. API/E2E keeps its own temporary files.
