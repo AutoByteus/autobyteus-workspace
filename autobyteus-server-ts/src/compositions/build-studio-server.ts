@@ -25,7 +25,7 @@ import { registerRestRoutes } from "../api/rest/index.js";
 import { registerWebsocketRoutes } from "../api/websocket/index.js";
 import { registerGraphql } from "../api/graphql/index.js";
 import { ApplicationPackageRegistryService } from "../application-packages/services/application-package-registry-service.js";
-import { composeApplicationPackages } from "./application-packages-composition.js";
+import { composeNodeApplicationPackages } from "./application-packages-composition.js";
 import { ApplicationCapabilityService } from "../application-capability/services/application-capability-service.js";
 import { buildApplicationPlatformRuntime } from "../application-platform/runtime/build-application-platform-runtime.js";
 import type { ApplicationPlatformRuntime } from "../application-platform/runtime/application-platform-runtime.js";
@@ -155,7 +155,7 @@ const createStudioApplicationServices = (input: {
       LLMFactory.requireCurrentModelIdentifier(modelIdentifier),
     staticAdapterToolNames: input.agentToolsMcpHost.staticAdapterToolNames,
   });
-  const { packageCommandService, applicationListingService } = composeApplicationPackages({
+  const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
     dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,
     catalogTransition: applicationRuntime.hostManagement.catalogTransition, definitionChanges: input.definitions.agentDefinitionChanges,
   });

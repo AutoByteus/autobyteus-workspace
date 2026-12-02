@@ -9,7 +9,8 @@ import { ApplicationPackageCommandService } from "../application-packages/servic
 /**
  * The application packages' lifecycle owners (design-spec Ownership Map): the command service, which stages, commits
  * and rolls back every install, update, reload and removal, and the listing service, which decides what the signed
- * application listing offers. The listing's URL and key are read once, here, at startup.
+ * application listing offers. As for the Extensions, the signed list's address and key and the fetch are inputs;
+ * `composeNodeApplicationPackages` supplies the running node's.
  */
 export const composeApplicationPackages = (input: Readonly<{
   dataDir: string;
@@ -17,24 +18,28 @@ export const composeApplicationPackages = (input: Readonly<{
   provider: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["provider"];
   catalogTransition: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["catalogTransition"];
   definitionChanges: ConstructorParameters<typeof ApplicationPackageCommandService>[0]["definitionChanges"];
-  listingSource?: SignedListSource;
-  fetch?: typeof fetch;
+  listingSource: SignedListSource;
+  fetch: typeof fetch;
 }>) => {
-  const fetchUrl = input.fetch ?? globalThis.fetch;
   const packageCommandService = new ApplicationPackageCommandService({
     registry: input.registry,
     provider: input.provider,
     catalogTransition: input.catalogTransition,
-    installer: new ApplicationPackageArchiveInstaller({ dataDir: input.dataDir, fetchUrl }),
+    installer: new ApplicationPackageArchiveInstaller({ dataDir: input.dataDir, fetchUrl: input.fetch }),
     definitionChanges: input.definitionChanges,
   });
   const applicationListingService = new ApplicationListingService({
     list: new SignedList({
-      ...(input.listingSource ?? readApplicationListingSource()),
+      url: input.listingSource.url, publicKeyPem: input.listingSource.publicKeyPem,
       listField: "applications", readEntry: readApplicationListingEntry, logName: "APPLICATIONS_LISTING",
-    }, fetchUrl),
+    }, input.fetch),
     registry: input.registry,
     commands: packageCommandService,
   });
   return { packageCommandService, applicationListingService };
 };
+
+/** The running node's application packages: the published listing's address and key (or the developer's override, read once here) and the global fetch. */
+export const composeNodeApplicationPackages = (
+  input: Omit<Parameters<typeof composeApplicationPackages>[0], "listingSource" | "fetch">,
+) => composeApplicationPackages({ ...input, listingSource: readApplicationListingSource(), fetch: globalThis.fetch });

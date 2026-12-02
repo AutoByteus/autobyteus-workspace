@@ -37,6 +37,16 @@ describe('installApplicationPackageFile', () => {
       .rejects.toMatchObject({ code: 'APPLICATION_PACKAGE_REFUSED', applicationName: null })
   })
 
+  it('keeps the HTTP status, and reads the code of the node\'s request gate from its body', async () => {
+    vi.stubGlobal('fetch', answer(403, { error: 'NODE_ROUTE_NOT_PERMITTED', code: 'NODE_ROUTE_NOT_PERMITTED', message: 'This credential may not do that.' }))
+    await expect(installApplicationPackageFile('http://n:1', file, false))
+      .rejects.toMatchObject({ code: 'NODE_ROUTE_NOT_PERMITTED', status: 403, message: 'This credential may not do that.' })
+    vi.stubGlobal('fetch', answer(400, { code: 'APPLICATION_PACKAGE_REFUSED', message: 'The package holds two applications.' }))
+    await expect(installApplicationPackageFile('http://n:1', file, false)).rejects.toMatchObject({ status: 400 })
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed') }))
+    await expect(installApplicationPackageFile('http://n:1', file, false)).rejects.toMatchObject({ code: 'NODE_UNREACHABLE', status: null })
+  })
+
   it('names an answer without a body by its HTTP status, and an unreachable node by NODE_UNREACHABLE', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('Forbidden', { status: 403 })))
     await expect(installApplicationPackageFile('http://n:1', file, false)).rejects.toMatchObject({ code: 'HTTP_403', message: 'The node answered HTTP 403.' })

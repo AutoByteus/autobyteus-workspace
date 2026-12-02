@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { composeApplicationPackages } from "../../../src/compositions/application-packages-composition.js";
+import { composeApplicationPackages, composeNodeApplicationPackages } from "../../../src/compositions/application-packages-composition.js";
 import { ApplicationListingService } from "../../../src/application-packages/listing/application-listing-service.js";
 import { ApplicationPackageCommandService } from "../../../src/application-packages/services/application-package-command-service.js";
 import { TestListingWeb } from "../../helpers/application-listing-publisher.js";
@@ -16,16 +16,8 @@ let dataDir: string;
 beforeEach(async () => { dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "compose-packages-")); });
 afterEach(async () => { await fs.rm(dataDir, { recursive: true, force: true }); });
 
-const compose = (web: TestListingWeb, extra: object = {}) => composeApplicationPackages({
-  dataDir,
-  registry: { listListingPackageRecords: async () => [], findPackageRecord: async () => null } as never,
-  provider: {} as never,
-  catalogTransition: {} as never,
-  definitionChanges: {} as never,
-  listingSource: web.source,
-  fetch: web.fetch,
-  ...extra,
-});
+const inputs = { dataDir: "", registry: { listListingPackageRecords: async () => [], findPackageRecord: async () => null } as never, provider: {} as never, catalogTransition: {} as never, definitionChanges: {} as never };
+const compose = (web: TestListingWeb) => composeApplicationPackages({ ...inputs, dataDir, listingSource: web.source, fetch: web.fetch });
 
 describe("composeApplicationPackages", () => {
   it("builds the command service and a listing service that reads the given source with the given fetch", async () => {
@@ -41,17 +33,21 @@ describe("composeApplicationPackages", () => {
     expect(web.requested).toEqual([web.source.url, `${web.source.url}.sig`]);
   });
 
-  it("with no listing source in the call it reads the environment's, which fails closed without a key", async () => {
+  it("the running node's composition reads the listing's address and key from the environment once, which fails closed without a key", async () => {
     vi.stubEnv("AUTOBYTEUS_APPLICATIONS_LISTING_URL", "https://listing.test/applications-listing.json");
     vi.stubEnv("AUTOBYTEUS_APPLICATIONS_LISTING_PUBLIC_KEY", "");
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const web = new TestListingWeb();
+    web.publishListing([]);
+    vi.stubGlobal("fetch", web.fetch);
     try {
-      const web = new TestListingWeb();
-      web.publishListing([]);
-      const { applicationListingService } = compose(web, { listingSource: undefined });
+      const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({ ...inputs, dataDir });
+      expect(packageCommandService).toBeInstanceOf(ApplicationPackageCommandService);
       expect((await applicationListingService.view(true)).status).toBe("unverified");
+      expect(web.requested[0]).toBe("https://listing.test/applications-listing.json");
     } finally {
       vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
     }
   });
 });

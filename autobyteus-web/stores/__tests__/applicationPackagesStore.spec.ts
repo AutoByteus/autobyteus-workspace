@@ -140,12 +140,32 @@ describe('applicationPackagesStore (folder and file installs, Reload, Remove)', 
       expect(applicationStoreMock.invalidateApplications).not.toHaveBeenCalled()
     })
 
-    it('an HTTP 401 or 403 is notOwner', async () => {
-      fileClientMock.mockRejectedValueOnce(new ApplicationPackageFileError('HTTP_403', 'The node answered HTTP 403.'))
+    it('a refusal of the node\'s request gate is notOwner: the codes and statuses it really sends', async () => {
       const store = useApplicationPackagesStore()
-      await expect(store.installFile(file)).rejects.toBeInstanceOf(ApplicationPackageFileError)
-      expect(store.notOwner).toBe(true)
-      expect(store.error).toBe('')
+      const gate = [
+        ['NODE_ROUTE_NOT_PERMITTED', 403], ['NODE_CREDENTIAL_REVOKED', 403], ['NODE_CREDENTIAL_REQUIRED', 401], ['NODE_CREDENTIAL_INVALID', 401],
+      ] as const
+      for (const [code, status] of gate) {
+        store.notOwner = false
+        fileClientMock.mockRejectedValueOnce(new ApplicationPackageFileError(code, 'The gate\'s sentence.', null, status))
+        await expect(store.installFile(file)).rejects.toBeInstanceOf(ApplicationPackageFileError)
+        expect(store.notOwner, code).toBe(true)
+        expect(store.error, code).toBe('')
+      }
+    })
+
+    it('a refusal of the package itself, a busy application and an unreachable node are not notOwner', async () => {
+      const store = useApplicationPackagesStore()
+      for (const failure of [
+        new ApplicationPackageFileError('APPLICATION_PACKAGE_REFUSED', 'The package holds two applications.', null, 400),
+        new ApplicationPackageFileError('APPLICATION_BUSY', 'Another action on this application is running.', null, 409),
+        new ApplicationPackageFileError('NODE_UNREACHABLE', 'fetch failed'),
+      ]) {
+        fileClientMock.mockRejectedValueOnce(failure)
+        await expect(store.installFile(file)).rejects.toBe(failure)
+        expect(store.notOwner, failure.code).toBe(false)
+        expect(store.error, failure.code).toBe(failure.message)
+      }
     })
   })
 })

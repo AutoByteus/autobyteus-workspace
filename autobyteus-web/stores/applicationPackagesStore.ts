@@ -133,7 +133,7 @@ export const useApplicationPackagesStore = defineStore('applicationPackages', ()
       await refreshDependentCatalogs()
       return installed
     } catch (err: any) {
-      if (err instanceof ApplicationPackageFileError && (err.code === 'HTTP_401' || err.code === 'HTTP_403')) {
+      if (isOwnerRefusal(err)) {
         notOwner.value = true
       } else if (!(err instanceof ApplicationPackageFileError && err.code === 'APPLICATION_ALREADY_INSTALLED')) {
         error.value = err.message
