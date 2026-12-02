@@ -1,0 +1,53 @@
+== python: ownership tests on the base launcher
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('destroy', '--all'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('stop', '--all'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('update', '--all'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('workspace', 'apply', '--all'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('reset', '--image', 'autobyteus/test', '--tag', 'v1'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('destroy', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('stop', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('update', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('workspace', 'apply', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('access-code', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('logs', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('new-container', '--image', 'autobyteus/test', '--tag', 'v1'))
+ERROR: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest)
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('destroy', '--all'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('stop', '--all'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('update', '--all'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('workspace', 'apply', '--all'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('reset', '--image', 'autobyteus/test', '--tag', 'v1'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('destroy', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('stop', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('update', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('workspace', 'apply', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('access-code', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('logs', '--name', 'autobyteus-server-0'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('new-container', '--image', 'autobyteus/test', '--tag', 'v1'))
+ERROR: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest)
+ERROR: test_ac012c_the_default_state_upgrades_its_nodes_as_before_and_labels_them (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest)
+ERROR: test_ac012d_an_existing_node_of_another_state_keeps_its_name_and_volumes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest)
+FAIL: test_a_container_of_another_state_with_this_state_s_node_name_is_refused (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest)
+FAIL: test_a_node_never_mounts_volumes_another_state_owns (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest)
+FAIL: test_ac012a_a_temporary_state_never_touches_the_default_state_nodes (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='temporary', args=('upgrade', '--all'))
+FAIL: test_ac012b_a_scratch_home_without_override_is_not_the_default_state (scripts.tests.test_public_docker_launcher_state_ownership.PublicDockerLauncherStateOwnershipTest) (state='scratch-home', args=('upgrade', '--all'))
+Ran 7 tests in 9.497s
+FAILED (failures=4, errors=28)
+== pwsh smoke on the base launcher
+FAIL  new-container prints the access code
+FAIL  new-container with 1 existing node(s) creates autobyteus-server-s1d4e5f0fc0-1
+FAIL  new-container with 2 existing node(s) creates autobyteus-server-s1d4e5f0fc0-2
+FAIL  access-code prints a new code
+FAIL  access-code prints its validity
+FAIL  the line before the code says where to paste it
+FAIL  an older node is asked to update it
+SKIP  step 4 (Get-NetIPConfiguration) runs on Windows only
+FAIL  temporary state: 'upgrade --all' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'destroy --all' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'stop --all' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'reset --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'destroy --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'workspace apply --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'access-code --name autobyteus-server-0' leaves the default state's three nodes and volumes alone
+FAIL  temporary state: 'new-container --image autobyteus/test --tag v1' leaves the default state's three nodes and volumes alone
+FAIL  new-container in a temporary state creates autobyteus-server-s1d4e5f0fc0-0 and its volumes

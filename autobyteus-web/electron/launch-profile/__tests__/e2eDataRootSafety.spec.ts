@@ -1,10 +1,12 @@
 import * as fs from 'fs'
-import * as os from 'os'
+import os from 'os'
 import * as path from 'path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   getResolvedSafeE2EDataRootPath,
   projectCanonicalPathWithoutMutation,
+  protectedProductionPaths,
+  resolveAccountHome,
   resolveExistingSafeE2EDataRoot,
 } from '../e2eDataRootSafety'
 
@@ -78,5 +80,36 @@ describe('E2E data-root safety', () => {
       selectedPath: protectedChild,
       protectedPaths: [production],
     })).toThrow('overlaps protected production path')
+  })
+})
+
+// autobyteus-623 REQ-007/REQ-008: the one per-platform list of production folders, and the account home it is used with.
+describe('protectedProductionPaths', () => {
+  it('lists the app folder and each platform\'s application and log folders under the given home', () => {
+    expect(protectedProductionPaths('/h', 'darwin')).toEqual([path.join('/h', '.autobyteus'),
+      path.join('/h', 'Library', 'Application Support', 'autobyteus'), path.join('/h', 'Library', 'Application Support', 'AutoByteus'),
+      path.join('/h', 'Library', 'Logs', 'AutoByteus')])
+    expect(protectedProductionPaths('/h', 'linux')).toEqual([path.join('/h', '.autobyteus'),
+      path.join('/h', '.config', 'autobyteus'), path.join('/h', '.config', 'AutoByteus')])
+    expect(protectedProductionPaths('/h', 'linux', { XDG_CONFIG_HOME: '/cfg' })).toEqual([path.join('/h', '.autobyteus'),
+      path.join('/cfg', 'autobyteus'), path.join('/cfg', 'AutoByteus')])
+    expect(protectedProductionPaths('/h', 'win32')).toEqual([path.join('/h', '.autobyteus'),
+      path.join('/h', 'AppData', 'Roaming', 'autobyteus'), path.join('/h', 'AppData', 'Roaming', 'AutoByteus')])
+  })
+})
+
+describe('resolveAccountHome', () => {
+  afterEach(() => { vi.restoreAllMocks() })
+
+  it('takes the home from the OS account record, not HOME', () => {
+    vi.spyOn(os, 'userInfo').mockReturnValue({ homedir: '/made-up/account-home' } as os.UserInfo<string>)
+    vi.spyOn(os, 'homedir').mockReturnValue('/made-up/scratch-home')
+    expect(resolveAccountHome()).toBe('/made-up/account-home')
+  })
+
+  it('uses HOME\'s folder when the OS has no record for the user', () => {
+    vi.spyOn(os, 'userInfo').mockImplementation(() => { throw new Error('no passwd entry') })
+    vi.spyOn(os, 'homedir').mockReturnValue('/made-up/scratch-home')
+    expect(resolveAccountHome()).toBe('/made-up/scratch-home')
   })
 })

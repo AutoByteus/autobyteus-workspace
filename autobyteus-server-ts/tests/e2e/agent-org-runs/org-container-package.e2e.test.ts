@@ -106,7 +106,7 @@ const orgMember = (memberName: string, ref: string, refType: "agent" | "agent_te
 /** One built server on a data root (restartable on the same root), its GraphQL and its output. */
 const startServer = async (root: string, label: string, outputs: string[]) => {
   const env: NodeJS.ProcessEnv = { PATH: process.env.PATH ?? "", HOME: path.join(root, "home"), TMPDIR: process.env.TMPDIR ?? os.tmpdir(),
-    USER: process.env.USER ?? "tester", DATABASE_URL: `file:${path.join(root, "db", "production.db")}`, ANTIGRAVITY_CLI_COMMAND: cli,
+    USER: process.env.USER ?? "tester", ANTIGRAVITY_CLI_COMMAND: cli,
     AGY_FAKE_CASE: "linked_skills", LMSTUDIO_HOSTS: "http://127.0.0.1:1" };
   const child = spawn(process.execPath, [path.join(serverDir, "dist", "app.js"), "--data-dir", root, "--host", "127.0.0.1", "--port", "0"],
     { cwd: serverDir, env: { ...env, ...builtServerLaunchEnvironment() }, stdio: ["ignore", "pipe", "pipe"] });
@@ -685,7 +685,7 @@ suite("A pre-change Org run converted at startup opens and its Team unit follows
     await server.stop();
     const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
     expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(path.join(root, "db", "test.db"));
     for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
     db.close();
     // The released Org tree v1 (hand-built in the shape the release wrote; tests/fixtures/app-data-migrations/released-org-tree-v1-fixtures.ts),
@@ -760,7 +760,7 @@ suite("A released Org with cross-node files is converted at startup with its sto
     await server.stop();
     const neverRan = recorded.slice(recorded.indexOf(AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID));
     expect(neverRan).toEqual(expect.arrayContaining([AGENT_ORG_UNITS_OWN_RUNS_V1_MIGRATION_ID, ...ORG_UNITS_FOLLOW_UPS.map((followUp) => followUp.id)]));
-    const db = new DatabaseSync(path.join(root, "db", "production.db"));
+    const db = new DatabaseSync(path.join(root, "db", "test.db"));
     for (const id of neverRan) db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);
     db.close();
     const old = await writeBeta7CrossNodeOrg(root, memory);

@@ -22,6 +22,29 @@ The server must execute these steps in order:
 9. Log migration failures/warnings, then bootstrap built-in agents, construct the
    application, and start transports/background tasks.
 
+### The data folder decides the state locations (autobyteus-623)
+
+In step 3 `AppConfig` derives the server's state locations from its data folder
+(`--data-dir`, or the server folder when none is given), and from nothing else:
+
+- the SQLite database is `<data folder>/db/<name>.db`, `name` being
+  `development` when `APP_ENV=development`, `test` when `APP_ENV=test`, and
+  `production` otherwise;
+- memory is `<data folder>/memory`, published to the agent library as
+  `AUTOBYTEUS_MEMORY_DIR` by assignment, so an inherited value never wins;
+- logs are `<data folder>/logs`.
+
+`DATABASE_URL`, `DB_TYPE`, `AUTOBYTEUS_MEMORY_DIR` and `AUTOBYTEUS_LOG_DIR` are
+not inputs, from the environment or the data folder's `.env`. Old
+`DATABASE_URL`, `DB_TYPE` and `AUTOBYTEUS_LOG_DIR` lines are removed from the
+`.env` at startup (`retiredLocationSettingNames`, the file only; a process value
+is neither read nor deleted). Steps 5 and 6 bind Prisma and the migration child
+to this location explicitly. So a server started from a shell that carries
+another server's `DATABASE_URL` (an agent shell of the desktop app) still opens
+its own data folder's database. Launchers pass `--data-dir` and real settings
+only. `AUTOBYTEUS_TEMP_WORKSPACE_DIR` stays a setting: it is where agents work,
+not the server's own state.
+
 ## Why This Exists
 
 - `AppConfig` determines `.env` location and derived paths.

@@ -1,0 +1,132 @@
+TAP version 13
+# Subtest: maps each host platform to its own build script, never the all-platform one
+ok 1 - maps each host platform to its own build script, never the all-platform one
+  ---
+  duration_ms: 0.485292
+  type: 'test'
+  ...
+# Subtest: refuses a platform without a build script and names it
+ok 2 - refuses a platform without a build script and names it
+  ---
+  duration_ms: 0.211708
+  type: 'test'
+  ...
+# Subtest: every mapped script exists in package.json
+ok 3 - every mapped script exists in package.json
+  ---
+  duration_ms: 3.499042
+  type: 'test'
+  ...
+# Subtest: builds with the script of the requested platform before preparing the launch
+ok 4 - builds with the script of the requested platform before preparing the launch
+  ---
+  duration_ms: 326.630541
+  type: 'test'
+  ...
+# Subtest: skips the build when build is false
+ok 5 - skips the build when build is false
+  ---
+  duration_ms: 1.232834
+  type: 'test'
+  ...
+# Subtest: refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+not ok 6 - refuses a data root under the account home's app folder while HOME is a scratch folder; accepts a fresh one
+  ---
+  duration_ms: 158.056709
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/scripts/electron-e2e/__tests__/electronE2ELaunchPreparation.node-test.mjs:78:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'rejects'
+  stack: |-
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/scripts/electron-e2e/__tests__/electronE2ELaunchPreparation.node-test.mjs:93:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623)
+not ok 7 - isolated launch environment: the Electron main gets only the baseline, the vault selector, extras and the launch values (autobyteus-623)
+  ---
+  duration_ms: 1.742167
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/scripts/electron-launch/__tests__/launchEnvironment.node-test.mjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   AUTOBYTEUS_DATA_DIR: '/home/tester/.autobyteus/server-data',
+        AUTOBYTEUS_E2E_FIXTURE_ID: 'fixture-1',
+        AUTOBYTEUS_ELECTRON_DATA_ROOT: '/tmp/autobyteus-e2e-test',
+        AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e',
+        AUTOBYTEUS_ELECTRON_SERVER_PORT: '31001',
+        AUTOBYTEUS_TEST_VAULT: '/caller/test-vault',
+        CLAUDE_CONFIG_DIR: '/caller/claude-config',
+        CODEX_HOME: '/caller/codex-home',
+    +   DATABASE_URL: 'file:/home/tester/.autobyteus/server-data/db/production.db',
+    +   ENABLE_X: 'true',
+        HOME: '/home/tester',
+        LC_ALL: 'en_US.UTF-8',
+    +   NODE_OPTIONS: '--require caller-hook',
+    +   NPM_CONFIG_USERCONFIG: '/caller/npmrc',
+    +   OPENAI_API_KEY: 'non-secret-openai-sentinel',
+        PATH: '/fixture/bin'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    PATH: '/fixture/bin'
+    HOME: '/home/tester'
+    LC_ALL: 'en_US.UTF-8'
+    CODEX_HOME: '/caller/codex-home'
+    CLAUDE_CONFIG_DIR: '/caller/claude-config'
+    AUTOBYTEUS_TEST_VAULT: '/caller/test-vault'
+    AUTOBYTEUS_E2E_FIXTURE_ID: 'fixture-1'
+    AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e'
+    AUTOBYTEUS_ELECTRON_SERVER_PORT: '31001'
+    AUTOBYTEUS_ELECTRON_DATA_ROOT: '/tmp/autobyteus-e2e-test'
+  actual:
+    PATH: '/fixture/bin'
+    HOME: '/home/tester'
+    LC_ALL: 'en_US.UTF-8'
+    CODEX_HOME: '/caller/codex-home'
+    CLAUDE_CONFIG_DIR: '/caller/claude-config'
+    AUTOBYTEUS_TEST_VAULT: '/caller/test-vault'
+    NODE_OPTIONS: '--require caller-hook'
+    DATABASE_URL: 'file:/home/tester/.autobyteus/server-data/db/production.db'
+    AUTOBYTEUS_DATA_DIR: '/home/tester/.autobyteus/server-data'
+    ENABLE_X: 'true'
+    OPENAI_API_KEY: 'non-secret-openai-sentinel'
+    NPM_CONFIG_USERCONFIG: '/caller/npmrc'
+    AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE: 'e2e'
+    AUTOBYTEUS_ELECTRON_SERVER_PORT: '31001'
+    AUTOBYTEUS_ELECTRON_DATA_ROOT: '/tmp/autobyteus-e2e-test'
+    AUTOBYTEUS_E2E_FIXTURE_ID: 'fixture-1'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-623-test-data-isolation/autobyteus-web/scripts/electron-launch/__tests__/launchEnvironment.node-test.mjs:37:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: the test update feed reaches the app only through an explicit launch opt-in
+ok 8 - the test update feed reaches the app only through an explicit launch opt-in
+  ---
+  duration_ms: 0.145958
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 6
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 546.279958

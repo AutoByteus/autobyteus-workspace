@@ -1,0 +1,25 @@
+# IMP-E3-1-01 Remove/Unpair reports what happened (autobyteus-685 E3-1, SR-018)
+## red: HEAD's product files, the new and changed specs (load averages: 42.29 36.76 31.57)
+× removal outcomes (autobyteus-685 E3-1) > PEER_NOT_FOUND on either removal step is done (the other node removed this node first, on being told) 6ms
+× removal outcomes (autobyteus-685 E3-1) > in the desktop app a remove ends with the revocation step: revoked (or no credential held) is done 1ms
+× removal outcomes (autobyteus-685 E3-1) > a refused revocation fails its step with the node's words; an unanswered one is PEER_UNREACHABLE; the list entry is gone either way 1ms
+× NodeChangeDialog > removal outcomes (autobyteus-685 E3-1) > a refusal there says "refused" with the node's reason, never "could not be reached" 18ms
+× NodeChangeDialog > removal outcomes (autobyteus-685 E3-1) > the revocation is a step with its outcome: done, or failed with the node's words 23ms
+× NodeChangeDialog > removal outcomes (autobyteus-685 E3-1) > zh-CN: the refusal summary and the revocation step 36ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+Tests  6 failed | 26 passed (32)
+× NodeConnectService (design DS-003) > a removed node's revocation, 204: revoked; the credential is forgotten here either way 5ms
+× NodeConnectService (design DS-003) > a removed node's revocation, 404: nothing left there, revoked; the credential is forgotten here either way 1ms
+× NodeConnectService (design DS-003) > a removed node's revocation, 401: the credential was no longer valid there, revoked; the credential is forgotten here either way 1ms
+× NodeConnectService (design DS-003) > a removed node's revocation, 500: refused, with the node's code and words; the credential is forgotten here either way 1ms
+× NodeConnectService (design DS-003) > a removed node's revocation, no answer: unreachable, with its reason; the credential is forgotten here either way 1ms
+× NodeConnectService (design DS-003) > a removed node this desktop held no credential for: noCredential, nothing sent 0ms
+× a removal answers the new list and the revocation, awaited, after the list change is saved 7ms
+× without the node-access service there was no credential to revoke 4ms
+× a change that removes nothing answers the list only 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+Tests  9 failed | 9 passed (18)
+
+## green: with E3-1
+Tests  32 passed (32)
+Tests  18 passed (18)

@@ -1,0 +1,331 @@
+{
+  "startedAt": "2026-12-02T09:44:36.022Z",
+  "platform": "darwin-arm64",
+  "scenarios": {
+    "LC-001": {
+      "id": "LC-001",
+      "title": "Start from an agent-like shell: JSON, readiness, loopback-only, isolated server env, no production files",
+      "startedAt": "2026-12-02T09:44:36.600Z",
+      "details": {
+        "instance": {
+          "instanceId": "iso-56776-fbb2",
+          "pid": 3571,
+          "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+          "backendUrl": "http://127.0.0.1:56778",
+          "graphqlUrl": "http://127.0.0.1:56778/graphql",
+          "controlEndpoint": "http://127.0.0.1:56776",
+          "controlPort": 56776,
+          "serverPort": 56778,
+          "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ",
+          "ownsDataRoot": true,
+          "keepDataRoot": false,
+          "testUpdateFeedUrl": null,
+          "databaseUrl": "file:/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ/server-data/db/production.db",
+          "logPath": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-app/iso-56776-fbb2.log"
+        },
+        "readySeconds": 10.917,
+        "isolation": {
+          "processCount": 5,
+          "listeners": [
+            "127.0.0.1:56776",
+            "127.0.0.1:56825",
+            "127.0.0.1:56874",
+            "127.0.0.1:56875",
+            "*:56778"
+          ],
+          "droppedChecked": [
+            "AUTOBYTEUS_DATA_DIR",
+            "AUTOBYTEUS_MEMORY_DIR",
+            "AUTOBYTEUS_AGENT_PACKAGE_ROOTS",
+            "AUTOBYTEUS_SKILLS_PATHS",
+            "AUTOBYTEUS_SERVER_HOST",
+            "DB_NAME",
+            "APP_ENV",
+            "OPENAI_API_KEY",
+            "AUTOBYTEUS_PROBE_CALLER_SENTINEL"
+          ],
+          "openFileCount": 299,
+          "productionOpen": []
+        }
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:44:48.231Z"
+    },
+    "LC-002": {
+      "id": "LC-002",
+      "title": "Second concurrent instance, list, and control-port conflict",
+      "startedAt": "2026-12-02T09:44:48.231Z",
+      "details": {
+        "instanceB": {
+          "instanceId": "iso-56777-2eb2",
+          "pid": 4878,
+          "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+          "backendUrl": "http://127.0.0.1:56900",
+          "graphqlUrl": "http://127.0.0.1:56900/graphql",
+          "controlEndpoint": "http://127.0.0.1:56777",
+          "controlPort": 56777,
+          "serverPort": 56900,
+          "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-j6iYxX",
+          "ownsDataRoot": true,
+          "keepDataRoot": false,
+          "testUpdateFeedUrl": null,
+          "databaseUrl": "file:/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-j6iYxX/server-data/db/production.db",
+          "logPath": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-app/iso-56777-2eb2.log"
+        },
+        "listed": {
+          "instances": [
+            {
+              "instanceId": "iso-56776-fbb2",
+              "pid": 3571,
+              "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+              "backendUrl": "http://127.0.0.1:56778",
+              "graphqlUrl": "http://127.0.0.1:56778/graphql",
+              "controlEndpoint": "http://127.0.0.1:56776",
+              "controlPort": 56776,
+              "serverPort": 56778,
+              "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ",
+              "ownsDataRoot": true,
+              "keepDataRoot": false,
+              "testUpdateFeedUrl": null,
+              "databaseUrl": "file:/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ/server-data/db/production.db",
+              "logPath": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-app/iso-56776-fbb2.log",
+              "startedAt": "2026-12-02T09:44:36.654Z",
+              "running": true
+            },
+            {
+              "instanceId": "iso-56777-2eb2",
+              "pid": 4878,
+              "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+              "backendUrl": "http://127.0.0.1:56900",
+              "graphqlUrl": "http://127.0.0.1:56900/graphql",
+              "controlEndpoint": "http://127.0.0.1:56777",
+              "controlPort": 56777,
+              "serverPort": 56900,
+              "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-j6iYxX",
+              "ownsDataRoot": true,
+              "keepDataRoot": false,
+              "testUpdateFeedUrl": null,
+              "databaseUrl": "file:/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-j6iYxX/server-data/db/production.db",
+              "logPath": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-app/iso-56777-2eb2.log",
+              "startedAt": "2026-12-02T09:44:48.343Z",
+              "running": true
+            }
+          ]
+        },
+        "conflict": {
+          "code": "CONTROL_PORT_IN_USE",
+          "message": "Control port 56776 is used by isolated instance iso-56776-fbb2; omit --control-port to use a free port, or pass another port",
+          "details": {
+            "instanceId": "iso-56776-fbb2"
+          }
+        }
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:44:51.937Z"
+    },
+    "LC-003": {
+      "id": "LC-003",
+      "title": "Restart keeps id, ports, root and flags; new tab id; still isolated",
+      "startedAt": "2026-12-02T09:44:51.937Z",
+      "details": {
+        "tabBefore": "0CD9261D4CBDA2C08393D90140EAA086",
+        "tabAfter": "1FEEA9D282F20D98F97B4ABF3DE22B97",
+        "restarted": {
+          "instanceId": "iso-56776-fbb2",
+          "pid": 5806,
+          "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+          "backendUrl": "http://127.0.0.1:56778",
+          "graphqlUrl": "http://127.0.0.1:56778/graphql",
+          "controlEndpoint": "http://127.0.0.1:56776",
+          "controlPort": 56776,
+          "serverPort": 56778,
+          "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ",
+          "ownsDataRoot": true,
+          "keepDataRoot": false,
+          "testUpdateFeedUrl": null,
+          "databaseUrl": "file:/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ/server-data/db/production.db",
+          "logPath": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-app/iso-56776-fbb2.log"
+        },
+        "isolation": {
+          "processCount": 5,
+          "listeners": [
+            "127.0.0.1:56996",
+            "127.0.0.1:56776",
+            "127.0.0.1:57032",
+            "127.0.0.1:57033",
+            "*:56778"
+          ],
+          "droppedChecked": [
+            "AUTOBYTEUS_DATA_DIR",
+            "AUTOBYTEUS_MEMORY_DIR",
+            "AUTOBYTEUS_AGENT_PACKAGE_ROOTS",
+            "AUTOBYTEUS_SKILLS_PATHS",
+            "AUTOBYTEUS_SERVER_HOST",
+            "DB_NAME",
+            "APP_ENV",
+            "OPENAI_API_KEY",
+            "AUTOBYTEUS_PROBE_CALLER_SENTINEL"
+          ],
+          "openFileCount": 292,
+          "productionOpen": []
+        }
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:45:06.143Z"
+    },
+    "LC-004": {
+      "id": "LC-004",
+      "title": "Stop ends the whole group, frees ports, removes the owned root; others keep running",
+      "startedAt": "2026-12-02T09:45:06.143Z",
+      "details": {
+        "stopped": {
+          "instanceId": "iso-56777-2eb2",
+          "wasRunning": true,
+          "forced": true,
+          "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-j6iYxX",
+          "dataRootRemoved": true,
+          "controlPortReleased": true,
+          "serverPortReleased": true,
+          "logPath": null
+        }
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:45:16.437Z"
+    },
+    "LC-005": {
+      "id": "LC-005",
+      "title": "Dead-process stop after the app was ended outside the lifecycle",
+      "startedAt": "2026-12-02T09:45:16.437Z",
+      "details": {
+        "listed": {
+          "instances": [
+            {
+              "instanceId": "iso-56776-fbb2",
+              "pid": 5806,
+              "executablePath": "/private/tmp/623-api/clone/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus",
+              "backendUrl": "http://127.0.0.1:56778",
+              "graphqlUrl": "http://127.0.0.1:56778/graphql",
+              "controlEndpoint": "http://127.0.0.1:56776",
+              "controlPort": 56776,
+              "serverPort": 56778,
+              "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ",
+              "ownsDataRoot": true,
+              "keepDataRoot": false,
+              "testUpdateFeedUrl": null,
+              "databaseUrl": "file:/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ/server-data/db/production.db",
+              "logPath": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-app/iso-56776-fbb2.log",
+              "startedAt": "2026-12-02T09:45:02.171Z",
+              "running": false
+            }
+          ]
+        },
+        "stopped": {
+          "instanceId": "iso-56776-fbb2",
+          "wasRunning": false,
+          "forced": false,
+          "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-5B4ZcQ",
+          "dataRootRemoved": true,
+          "controlPortReleased": true,
+          "serverPortReleased": true,
+          "logPath": null
+        }
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:45:16.851Z"
+    },
+    "LC-006": {
+      "id": "LC-006",
+      "title": "Refusals launch nothing: unknown id, missing marker, packed AppImage, invalid data root",
+      "startedAt": "2026-12-02T09:45:16.851Z",
+      "details": {
+        "notFound": {
+          "code": "INSTANCE_NOT_FOUND",
+          "message": "No isolated instance with id iso-1-dead"
+        },
+        "unsupported": {
+          "code": "APP_ISOLATION_UNSUPPORTED",
+          "message": "/private/tmp/abiso-Uj52DK/fake-apps/Unmarked.app/Contents/MacOS/AutoByteus does not support isolated launches (no isolated-launch.json in /private/tmp/abiso-Uj52DK/fake-apps/Unmarked.app/Contents/Resources). Builds before isolated-launch support would pass your production settings to the instance. Use --from-worktree or --build, or update the installed app to a release with isolated-launch support.",
+          "details": {
+            "executablePath": "/private/tmp/abiso-Uj52DK/fake-apps/Unmarked.app/Contents/MacOS/AutoByteus"
+          }
+        }
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:45:17.627Z"
+    },
+    "LC-007": {
+      "id": "LC-007",
+      "title": "Concurrent starts without --control-port get distinct loopback-only control ports",
+      "startedAt": "2026-12-02T09:45:17.627Z",
+      "details": {
+        "perInstance": [
+          {
+            "instanceId": "iso-57115-da15",
+            "controlPort": 57115,
+            "serverPort": 57118,
+            "tabId": "BCFB2C4F0812E99DE2A72DF5CCFB0ED6"
+          },
+          {
+            "instanceId": "iso-57116-ad9d",
+            "controlPort": 57116,
+            "serverPort": 57119,
+            "tabId": "AFF598FD08554385F70BB1A470A3015F"
+          },
+          {
+            "instanceId": "iso-57117-d2d7",
+            "controlPort": 57117,
+            "serverPort": 57120,
+            "tabId": "E25E01FC19D3E4226D398971FCB3D8A5"
+          }
+        ],
+        "stops": [
+          {
+            "instanceId": "iso-57115-da15",
+            "wasRunning": true,
+            "forced": true,
+            "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-IDM8cp",
+            "dataRootRemoved": true,
+            "controlPortReleased": true,
+            "serverPortReleased": true,
+            "logPath": null
+          },
+          {
+            "instanceId": "iso-57116-ad9d",
+            "wasRunning": true,
+            "forced": true,
+            "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-H7tLrm",
+            "dataRootRemoved": true,
+            "controlPortReleased": true,
+            "serverPortReleased": true,
+            "logPath": null
+          },
+          {
+            "instanceId": "iso-57117-d2d7",
+            "wasRunning": true,
+            "forced": true,
+            "dataRoot": "/private/tmp/abiso-Uj52DK/autobyteus-isolated-root-bw7XNN",
+            "dataRootRemoved": true,
+            "controlPortReleased": true,
+            "serverPortReleased": true,
+            "logPath": null
+          }
+        ]
+      },
+      "result": "pass",
+      "completedAt": "2026-12-02T09:45:53.849Z"
+    }
+  },
+  "failures": [],
+  "runRoot": "/private/tmp/abiso-Uj52DK",
+  "productionBefore": {
+    "productionListenerPids": [
+      "91210"
+    ]
+  },
+  "productionAfter": {
+    "productionListenerPids": [
+      "91210"
+    ]
+  },
+  "completedAt": "2026-12-02T09:45:54.427Z"
+}

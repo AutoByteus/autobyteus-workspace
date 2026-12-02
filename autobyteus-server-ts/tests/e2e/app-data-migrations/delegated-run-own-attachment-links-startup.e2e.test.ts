@@ -249,7 +249,7 @@ suite("Delegated runs' stored attachment links become their own links at the fir
     // (`migrationsFrom`) would also mark every later migration as never run, over data this build already wrote in their
     // shape, which no install holds (TESTING.md; autobyteus-546 A10).
     const deleteRows = (ids: string[]) => {
-      const db = new DatabaseSync(path.join(root, "db", "production.db"));
+      const db = new DatabaseSync(path.join(root, "db", "test.db"));
       for (const id of ids) {
         expect(db.prepare("SELECT status FROM app_data_migration_records WHERE migration_id = ?").get(id), `${id} ran on the fresh install`).toBeTruthy();
         db.prepare("DELETE FROM app_data_migration_records WHERE migration_id = ?").run(id);

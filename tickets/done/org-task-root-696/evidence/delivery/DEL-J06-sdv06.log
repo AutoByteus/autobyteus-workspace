@@ -1,0 +1,7 @@
+# DEL-J06 SDV-06 under env -i: a worker opens from its Task's card, Agent/Team/Org delegator x agent/Team worker x Workspace panel/Projects page
+tree: 1b1d6aed5e
+load at start: 16:21  up 22:45, 10 users, load averages: 39.54 51.62 43.73
+command: env -i PATH=<the shell's PATH> HOME=/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/tmp.vS9VVPnSHE TMPDIR=/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/ bash -c cd /Users/normy/autobyteus_org/autobyteus-worktrees/org-task-root-696-delivery/autobyteus-web && node tests/e2e/stopped-delegator-views-probe.mjs --output-dir <scratch>/sdv06-out --cases SDV-06 --browser-executable '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+
+Stopped delegator views probe: Pass. Evidence: <scratch>/sdv06-out/evidence.json
+exit 0

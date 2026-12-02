@@ -36,6 +36,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { omitEmptyToolResultFields } from "autobyteus-ts/tools/tool-result-json.js";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
+import { useMigratedTestDatabase } from "../../helpers/migrated-test-database.js";
 import { initializeRuntimeLoggerBootstrap } from "../../../src/logging/runtime-logger-bootstrap.js";
 import type { LoggingConfig } from "../../../src/config/logging-config.js";
 import { AGENT_TOOLS_MCP_SERVER_NAME } from "../../../src/agent-tools/mcp/agent-tool-mcp-session.js";
@@ -136,6 +137,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
   const responses: string[] = [];
   const workspace = path.join(fake.dataDir, "workspace");
   let fastify: FastifyInstance;
+  let restoreSharedDatabase: (() => Promise<void>) | undefined;
   let baseUrl: URL;
   let stub: ReturnType<typeof installProviderStub>;
   let restoreStreams: () => void;
@@ -192,6 +194,8 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
     fs.writeFileSync(path.join(fake.dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     appConfigProvider.config.setCustomAppDataDir(fake.dataDir);
     if (!appConfigProvider.config.isInitialized()) appConfigProvider.config.initialize();
+    // The vault opens this data folder's own database (autobyteus-623): a migrated copy, Prisma bound to it.
+    restoreSharedDatabase = await useMigratedTestDatabase(appConfigProvider.config.getOperationalDatabaseLocation());
     initializeRuntimeLoggerBootstrap({ logsDir: path.join(fake.dataDir, "logs"), loggingConfig: LOGGING });
     // The server's vault, as server startup opens it (provider keys are saved and read through it).
     await resetSecretVaultRuntimeForTests();
@@ -205,6 +209,7 @@ describe("list_available_agent_runtimes / availableAgentRuntimes e2e (real studi
   afterAll(async () => {
     await fastify?.close();
     await resetSecretVaultRuntimeForTests();
+    await restoreSharedDatabase?.();
     stub?.restore();
     restoreStreams?.();
     await new Promise((resolve) => setTimeout(resolve, 500));

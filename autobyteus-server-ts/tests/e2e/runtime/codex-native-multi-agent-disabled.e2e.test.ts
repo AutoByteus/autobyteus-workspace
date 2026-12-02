@@ -60,7 +60,7 @@ enabled = false
 `);
     await fs.writeFile(path.join(root, ".env"), "APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n");
     const env: NodeJS.ProcessEnv = { PATH: process.env.PATH, HOME: home, CODEX_HOME: codexHome, TMPDIR: root, LANG: "en_US.UTF-8", APP_ENV: "test",
-      DATABASE_URL: `file:${path.join(root, "test.db")}`, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(root, "temp_workspace"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
+      DATABASE_URL: `file:${path.join(root, "db", "test.db")}`, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(root, "temp_workspace"), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: "",
       CODEX_APP_SERVER_COMMAND: process.env.CODEX_NATIVE_POLICY_BINARY || "codex", CODEX_APP_SERVER_SANDBOX: "read-only",
       // The fixture child composes the node and calls it; it attaches this launch owner credential itself.
       ...builtServerLaunchEnvironment() };

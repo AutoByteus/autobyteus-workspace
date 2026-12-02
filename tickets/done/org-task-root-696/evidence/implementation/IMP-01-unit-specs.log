@@ -1,0 +1,13 @@
+# IMP-01 unit specs and typecheck at the fix (load averages: 54.70 51.76 57.93)
+## listed-top-run.test.ts (new) and the projects unit specs (task-root-view.test.ts awaits the async builder)
+Test Files  32 passed (32)
+Tests  308 passed (308)
+## server typecheck (earlier this round, same source)
+[typecheck] production errors: 0; test-file errors: 969 in 298 files (baseline 969 in 298 files)
+[typecheck] PASS
+## listed-top-run.test.ts alone
+✓ listedTopRunOf (autobyteus-696) > a worker an Org's agent unit delegated is listed in the Org's view 2ms
+✓ listedTopRunOf (autobyteus-696) > so is one its Team unit delegated, and one at any depth below a unit 0ms
+✓ listedTopRunOf (autobyteus-696) > an Agent or Team delegator's top is unchanged 0ms
+✓ listedTopRunOf (autobyteus-696) > an Org run's own top stays the Org run 0ms
+Tests  4 passed (4)

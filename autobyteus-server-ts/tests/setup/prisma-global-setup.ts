@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { getTestDatabasePath, getTestDatabaseUrl } from "./prisma-test-config.js";
+import { ensureTestDataDir, getTestDatabasePath, getTestDatabaseUrl } from "./prisma-test-config.js";
 
 export default async (): Promise<void> => {
+  ensureTestDataDir();
   const databasePath = getTestDatabasePath();
   // Prisma migrate reset expects the SQLite file to exist in this environment.
   fs.closeSync(fs.openSync(databasePath, "a"));

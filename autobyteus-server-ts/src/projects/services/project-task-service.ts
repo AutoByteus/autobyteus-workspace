@@ -253,13 +253,13 @@ export class ProjectTaskService implements TaskExecutionResourcePort {
   /** Every Task with no Project ("Temp tasks"), latest change first, each with its root. */
   async listTasksWithoutProject(): Promise<TaskWithoutProjectView[]> {
     await this.resources.load();
-    return (await this.adHocTasks.list()).sort(compareTasks).map((task) => this.views.taskWithoutProject(task));
+    return Promise.all((await this.adHocTasks.list()).sort(compareTasks).map((task) => this.views.taskWithoutProject(task)));
   }
   /** The current view of one Task for the change feed; null when it no longer exists. */
   async readTaskChangeView(location: TaskLocation): Promise<TaskChangeView | null> {
     if (location.projectId === null) {
       const task = await this.adHocTasks.read(location.taskId);
-      return task ? { kind: "no_project", task: this.views.taskWithoutProject(task) } : null;
+      return task ? { kind: "no_project", task: await this.views.taskWithoutProject(task) } : null;
     }
     const projectId = location.projectId;
     const task = await this.store.readTask(projectId, location.taskId)

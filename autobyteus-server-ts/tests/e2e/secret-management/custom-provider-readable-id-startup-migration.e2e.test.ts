@@ -12,14 +12,14 @@ import {
   materializeTestRuntime,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   serverRoot,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
 
 type RunningTestServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
-type DatabaseLocation = ReturnType<typeof resolveTestDatabaseLocation>;
+type DatabaseLocation = ReturnType<typeof testRuntimeDatabase>;
 
 type MigrationStatus = {
   migrationId: string;
@@ -98,7 +98,7 @@ const ownedFixtures = new Set<http.Server>();
 const makeTarget = (label: string) => {
   const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const runtimeRoot = path.join(testRuntimeRoot, `${label}-${suffix}`);
-  const database = resolveTestDatabaseLocation(`file:./db/${label}-${suffix}.db`);
+  const database = testRuntimeDatabase(runtimeRoot);
   ownedTargets.push({ runtimeRoot, database });
   return { runtimeRoot, database };
 };
@@ -223,7 +223,6 @@ const materializeOwnedRuntime = async (
   const port = await reserveLoopbackPort();
   materializeTestRuntime({
     runtimeRoot,
-    databaseUrlOverride: database.databaseUrl,
     serverUrlOverride: `http://127.0.0.1:${port}`,
   });
 };
@@ -467,7 +466,7 @@ afterEach(async () => {
   }
   for (const fixture of [...ownedFixtures]) await closeFixture(fixture);
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -574,7 +573,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
     const first = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(first);
 
@@ -616,7 +614,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
     const second = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(second);
     expect(statusFor(await migrationStatuses(second.serverUrl), READABLE_MIGRATION_ID))
@@ -643,7 +640,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
     const server = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(server);
 
@@ -751,7 +747,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
     ownedServers.delete(server);
     const restarted = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(restarted);
     const restartedReady = await waitForReadyProvider(restarted.serverUrl, READABLE_ID);
@@ -806,7 +801,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
     const server = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(server);
 
@@ -862,7 +856,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
     const held = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(held);
     expect((await fetch(`${held.serverUrl}/rest/health`)).status).toBe(200);
@@ -887,7 +880,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
     const recovered = await startBuiltTestServer({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
     });
     ownedServers.add(recovered);
     expect(statusFor(await migrationStatuses(recovered.serverUrl), READABLE_MIGRATION_ID))
@@ -914,7 +906,6 @@ describe('custom-provider readable identity actual startup lifecycle', () => {
 
       const server = await startBuiltTestServer({
         runtimeRoot: target.runtimeRoot,
-        databaseUrlOverride: target.database.databaseUrl,
       });
       ownedServers.add(server);
       expect((await fetch(`${server.serverUrl}/rest/health`)).status).toBe(200);

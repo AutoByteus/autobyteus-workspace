@@ -1,0 +1,20 @@
+# DEL-H03 electron specs E3 touches (removal revocation, connect service, server environment) plus the whole electron node-access folder
+load at start:  9:45  up 16:10, 10 users, load averages: 77.09 53.76 41.54
+command: pnpm -C autobyteus-web exec vitest run --config ./electron/vitest.config.ts electron/application/__tests__/ElectronNodeRemovalRevocation.spec.ts electron/nodeAccess electron/server/__tests__/platformServerEnvironment.spec.ts --maxWorkers=2
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/followups-685-delivery-e3/autobyteus-web/electron
+
+Downloading Electron binary...
+ ✓ nodeAccess/__tests__/nodeConnectService.spec.ts (15 tests) 13ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 19ms
+ ✓ nodeAccess/__tests__/nodeCredentialAttacher.spec.ts (4 tests) 3ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ nodeAccess/__tests__/nodeCredentialStore.spec.ts (3 tests) 7ms
+
+ Test Files  5 passed (5)
+      Tests  29 passed (29)
+   Start at  09:45:54
+   Duration  2.08s (transform 242ms, setup 0ms, collect 437ms, tests 47ms, environment 0ms, prepare 225ms)
+
+exit 0

@@ -1,0 +1,7 @@
+at e17fe407b7 (my checkout)
+start 12:48:40 { 57.50 56.85 58.06 }
+end 12:48:50 exit 0
+ ✓ tests/unit/projects/task-root-view.test.ts (6 tests) 87ms
+ ✓ tests/unit/agent-collaboration/delegation/listed-top-run.test.ts (4 tests) 3ms
+ Test Files  2 passed (2)
+      Tests  10 passed (10)

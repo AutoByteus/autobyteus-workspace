@@ -10,7 +10,7 @@ import {
   materializeTestRuntime,
   removeOwnedTestRuntime,
   reserveLoopbackPort,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   serverRoot,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -92,7 +92,7 @@ process.exit(0);
 describe('autobyteus-ts environment key source (built packages)', () => {
   let root: string;
   let vaultDirectory: string;
-  const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof resolveTestDatabaseLocation> }> = [];
+  const owned: Array<{ runtimeRoot: string; database: ReturnType<typeof testRuntimeDatabase> }> = [];
 
   beforeAll(() => {
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'environment-key-source-e2e-')));
@@ -104,7 +104,7 @@ describe('autobyteus-ts environment key source (built packages)', () => {
   });
 
   afterAll(async () => {
-    for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    for (const target of owned) await removeOwnedTestRuntime(target.runtimeRoot);
     fs.rmSync(root, { recursive: true, force: true });
   });
 
@@ -129,13 +129,12 @@ describe('autobyteus-ts environment key source (built packages)', () => {
     const suffix = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const target = {
       runtimeRoot: path.join(testRuntimeRoot, `environment-key-source-${suffix}`),
-      database: resolveTestDatabaseLocation(`file:./db/environment-key-source-${suffix}.db`),
+      database: testRuntimeDatabase(path.join(testRuntimeRoot, `environment-key-source-${suffix}`)),
     };
     owned.push(target);
     const port = await reserveLoopbackPort();
     materializeTestRuntime({
       runtimeRoot: target.runtimeRoot,
-      databaseUrlOverride: target.database.databaseUrl,
       serverUrlOverride: `http://127.0.0.1:${port}`,
     });
     const { result, output } = runChild(

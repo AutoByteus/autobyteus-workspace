@@ -10,7 +10,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { attachToBrowserContext, attachToProbeProcess, withNodeCredential } from './fixtures/probe-node-access.mjs';
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
@@ -67,13 +67,10 @@ try {
   owned = await fs.mkdtemp(path.join(os.tmpdir(), 'github-skills-web-'));
   const data = path.join(owned, 'data'); await fs.mkdir(path.join(data, 'db'), { recursive: true });
   const port = await freePort(), webPort = await freePort(); backendUrl = `http://127.0.0.1:${port}`;
-  const database = pathToFileURL(path.join(data, 'db', 'test.db')).href;
   const providerRecord = path.join(owned, 'provider.jsonl');
   await fs.mkdir(path.join(owned, 'home'));
-  const backendEnv = { HOME: path.join(owned, 'home'), CODEX_APP_SERVER_COMMAND: process.execPath, CODEX_APP_SERVER_ARGS_JSON: JSON.stringify([path.join(web, 'tests/e2e/fixtures/skill-codex-app-server.mjs')]), SKILL_SOURCE_PROVIDER_RECORD: providerRecord, APP_ENV: 'development', DB_TYPE: 'sqlite', DATABASE_URL: database, AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: `http://127.0.0.1:${webPort}`, AUTOBYTEUS_MEMORY_DIR: path.join(data, 'memory'), AUTOBYTEUS_LOG_DIR: path.join(data, 'logs'), AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'workspaces'), CODEX_HOME: path.join(owned, 'codex') };
-  await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nDB_TYPE=sqlite\nDATABASE_URL=${database}\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
-  const migrate = start('pnpm', ['exec', 'prisma', 'migrate', 'deploy', '--schema', './prisma/schema.prisma'], server, backendEnv, 'migrate');
-  await new Promise((resolve, reject) => { migrate.once('error', reject); migrate.once('close', code => code === 0 ? resolve() : reject(new Error('migration failed'))); });
+  const backendEnv = { HOME: path.join(owned, 'home'), CODEX_APP_SERVER_COMMAND: process.execPath, CODEX_APP_SERVER_ARGS_JSON: JSON.stringify([path.join(web, 'tests/e2e/fixtures/skill-codex-app-server.mjs')]), SKILL_SOURCE_PROVIDER_RECORD: providerRecord, APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: `http://127.0.0.1:${webPort}`, AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(data, 'workspaces'), CODEX_HOME: path.join(owned, 'codex') };
+  await fs.writeFile(path.join(data, '.env'), `APP_ENV=development\nAUTOBYTEUS_SERVER_HOST=${backendUrl}\n`);
   const archives = {};
   for (const version of [1, 2]) {
     const wrapper = path.join(owned, 'v' + version, 'wrapper');

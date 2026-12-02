@@ -20,7 +20,7 @@ import { resetSecretVaultRuntimeForTests } from '../../../src/secret-management/
 import {
   createSanitizedTestEnvironment,
   removeOwnedTestRuntime,
-  resolveTestDatabaseLocation,
+  testRuntimeDatabase,
   startBuiltTestServer,
   testRuntimeRoot,
 } from '../../../../test-support/live-e2e/test-runtime-bootstrap.mjs';
@@ -184,7 +184,6 @@ const readOwnedFiles = async (root: string): Promise<Buffer[]> => {
 
 const exerciseQwenRoutesInFreshProcess = async (input: {
   runtimeRoot: string;
-  databaseUrl: string;
 }): Promise<string> => {
   const script = `
     const runtimeRoot = process.argv[1];
@@ -236,8 +235,8 @@ const exerciseQwenRoutesInFreshProcess = async (input: {
     cwd: process.cwd(),
     env: createSanitizedTestEnvironment({
       APP_ENV: 'test',
-      DB_TYPE: 'sqlite',
-      DATABASE_URL: input.databaseUrl,
+      // repository_prisma's own input in this in-process script: the runtime's database, which its config derives too.
+      DATABASE_URL: testRuntimeDatabase(input.runtimeRoot).databaseUrl,
       AUTOBYTEUS_SERVER_HOST: 'http://127.0.0.1:1',
       ...serverEnvironment,
     }),
@@ -256,7 +255,7 @@ const exerciseQwenRoutesInFreshProcess = async (input: {
 const runningServers = new Set<RunningTestServer>();
 const ownedTargets: Array<{
   runtimeRoot: string;
-  database: ReturnType<typeof resolveTestDatabaseLocation>;
+  database: ReturnType<typeof testRuntimeDatabase>;
 }> = [];
 const ownedHttpServers = new Set<http.Server>();
 
@@ -272,7 +271,7 @@ afterEach(async () => {
   await resetSecretVaultRuntimeForTests();
   appConfigProvider.resetForTests();
   for (const target of ownedTargets.splice(0)) {
-    await removeOwnedTestRuntime(target.runtimeRoot, target.database);
+    await removeOwnedTestRuntime(target.runtimeRoot);
   }
 });
 
@@ -280,7 +279,7 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
   it('commits one probed pair durably, compensates failures, restarts, and routes every exact Qwen model', async () => {
     const suffix = `${process.pid}-${Date.now()}-${randomUUID()}`;
     const runtimeRoot = path.join(testRuntimeRoot, `qwen-configuration-${suffix}`);
-    const database = resolveTestDatabaseLocation(`file:./db/qwen-configuration-${suffix}.db`);
+    const database = testRuntimeDatabase(runtimeRoot);
     ownedTargets.push({ runtimeRoot, database });
 
     const noPriorFailureKey = `qwen-e2e-${randomUUID()}`;
@@ -355,7 +354,6 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
     try {
       const firstServer = await startBuiltTestServer({
         runtimeRoot,
-        databaseUrlOverride: database.databaseUrl,
         environment: serverEnvironment,
       });
       runningServers.add(firstServer);
@@ -465,7 +463,6 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
 
       const secondServer = await startBuiltTestServer({
         runtimeRoot,
-        databaseUrlOverride: database.databaseUrl,
         environment: serverEnvironment,
       });
       runningServers.add(secondServer);
@@ -486,7 +483,6 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
 
       const routeProbeOutput = await exerciseQwenRoutesInFreshProcess({
         runtimeRoot,
-        databaseUrl: database.databaseUrl,
       });
       expect(chatRequests).toEqual([
         { authorization: `Bearer ${durableKey}`, model: 'qwen3.8-max', path: '/compatible-mode/v1/chat/completions' },
@@ -513,7 +509,6 @@ describe('Qwen configuration GraphQL lifecycle E2E', () => {
       );
       const keyOnlyServer = await startBuiltTestServer({
         runtimeRoot,
-        databaseUrlOverride: database.databaseUrl,
         environment: serverEnvironment,
       });
       runningServers.add(keyOnlyServer);

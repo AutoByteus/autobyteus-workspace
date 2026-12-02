@@ -28,6 +28,8 @@ export const useNodeCollaborationConnector = (): NodeCollaborationConnector => {
     list: {
       rename: (entryId, name) => useNodeStore().renameNode(entryId, name),
       remove: (entryId) => useNodeStore().removeRemoteNode(entryId),
+      // The desktop app keeps this app's credential for each node and revokes it on removal (autobyteus-685 E3-1).
+      revokesAccess: () => Boolean(window.electronAPI?.upsertNodeRegistry),
     },
     there: (windowAddress) => createNodeCollaborationApi(windowAddress),
   })

@@ -52,7 +52,7 @@
         </div>
 
         <p v-if="plan.phase === 'failed'" class="mt-4 text-sm text-slate-700" role="status" data-testid="node-change-partial">
-          {{ removeLeftThere ? t(k('dialog.removeFailedThere'), { name: plan.target.name }) : t(k('dialog.partial')) }}
+          {{ partialText }}
         </p>
         <p v-else-if="plan.kind === 'disconnect'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.offNote'), { name: plan.target.name }) }}</p>
         <p v-else-if="plan.kind === 'remove'" class="mt-4 text-sm text-slate-600">{{ t(k('dialog.removeNote')) }}</p>
@@ -114,7 +114,7 @@ const confirmClass = computed(() => `inline-flex justify-center rounded-md borde
 interface Line { step: NodeChangeStep; status: NodeChangeStepStatus; error?: NodeChangeStep['error'] }
 
 const SIDE: Partial<Record<NodeChangeStep['id'], 'here' | 'there' | 'both'>> = {
-  removeHere: 'here', removeThere: 'there', pair: 'both',
+  removeHere: 'here', removeThere: 'there', revokeAccess: 'there', pair: 'both',
 }
 
 const lines = computed<Line[]>(() => (plan.value?.steps ?? []).map((step) => ({ step, status: step.status, error: step.error })))
@@ -137,6 +137,7 @@ const stepText = (step: NodeChangeStep): string => {
     case 'removeHere': return t(k('step.unregisterHere'), { node })
     case 'removeThere': return t(k('step.unregisterThere'), { node })
     case 'removeFromList': return t(k('step.removeFromList'), { node })
+    case 'revokeAccess': return t(k('step.revokeAccess'), { node })
     default: return ''
   }
 }
@@ -151,8 +152,17 @@ const errorOf = (line: Line): string => {
   return failureText(t, line.error!, { node: p.target.name, name: line.step.name })
 }
 
-const removeLeftThere = computed(() => plan.value?.kind === 'remove'
-  && plan.value.steps.some((step) => step.id === 'removeThere' && step.status === 'failed'))
+/**
+ * The summary of a failed run. A removal left on the other node says why, by the failure's kind (autobyteus-685 E3-1):
+ * "could not be reached" only when that node gave no answer; a refusal with its reason.
+ */
+const partialText = computed(() => {
+  const p = plan.value!
+  const leftThere = p.kind === 'remove' ? p.steps.find((step) => step.id === 'removeThere' && step.status === 'failed') : undefined
+  if (!leftThere) return t(k('dialog.partial'))
+  if (!leftThere.error || leftThere.error.code === 'PEER_UNREACHABLE') return t(k('dialog.removeFailedThere'), { name: p.target.name })
+  return t(k('dialog.removeRefusedThere'), { name: p.target.name, reason: leftThere.error.message })
+})
 
 const inConfirm = computed(() => plan.value?.phase === 'confirm')
 const mark = (status: NodeChangeStepStatus): string => inConfirm.value && status !== 'failed' ? '•'
