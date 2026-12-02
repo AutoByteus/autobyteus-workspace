@@ -208,11 +208,11 @@ Load rule: RS, MS and MH were started back to back at loads 63, 50 and 47 (a sli
 | APIB-R2-W02 | `agent-org-draft-retention` | 003-A Pass; 003-B Fail (F-API-7) | first run (no file-change assertion yet): 003-A … E all Pass, the harness failing on the unanswered run-kind file-change reads that revealed F-API-7 |
 | APIB-R2-W03 | `interrupt-result-presentation` | Pass (5/5; five member-stream connections) | baseline fix: `GetExtensions` answered (autobyteus-516, in the base) |
 | APIB-R2-W04 | `delegated-team-default-collapse`, `internal-agents`, `model-routing-decisions`, `projects-left-navigation`, `remote-run-title`, `remote-runs-in-tree`, `standalone-messages` | Pass each | scripted AGY or LM Studio stand-in, real stacks |
-| APIB-R2-W05 | `person-avatar` | first: Fail (a Team member's turn end waited for on the Team stream); restated to the member's status, rerun queued | |
+| APIB-R2-W05 | `person-avatar` | first: Fail (a Team member's turn end waited for on the Team stream); restated to the member's status (running, then idle on the Team stream): Pass | |
 | APIB-R2-W06 | `response-blocks` | first: RB-002 Fail (expected an earlier page in a one-turn window); restated to C-5 (the whole running turn in the window, no earlier page), rerun queued | 4/5 passed |
 | APIB-R2-W07 | `stopped-delegator-views` | SDV-01 … 05, 07 Pass; SDV-06 Fail for the Org delegator (its Task row's root never openable; Agent and Team delegators open on all four paths); alone: the same | fails the same way on the base `fd23fe4326` (a base worktree, built): not this ticket's; urgent follow-up FU-003, told to the Solution Designer |
 
-| APIB-R2-W08 | `task-closure-tree` | BR-002 … 004, 006 … 016 Pass; BR-001 Fail (the root's "Team" tab not found after Task A's closure); BR-005 needs BR-001 | BR-001 … 003 queued alone and on the base |
+| APIB-R2-W08 | `task-closure-tree` | BR-002 … 004, 006 … 016 Pass; BR-001 Fail (the root's "Team" tab not found after Task A's closure); BR-005 needs BR-001 | BR-001 is the Agent root: its tab is "Messages" since autobyteus-565 DEC-003 (in the base), the probe still looked for "Team"; baseline fix in the probe; BR-001 … 005 rerun queued |
 | APIB-R2-W09 | `chat-entry-live` | the cases that need no model Pass (C01 … C03, C05, C11 … C13, C21); the model cases time out | its default runtime is the signed-in Codex CLI (live, DEC-017 scope); run here with a throwaway HOME, so no model answered; not a finding |
 
 Not run (DEC-017, live providers): `agy-actual-solution-designer-skill-org-probe`, `agy-process-restart-focus-continuation-probe` (real AGY), `chat-draft-rows-live-probe` and `chat-entry-live-probe`'s model cases (real Codex by default), `cross-scope-agent-mentions-live-probe` (real Claude by default): rewritten (history read only), not run. `native-video-node`: serves the native phone apps (simulator or device), not run here.
@@ -230,4 +230,5 @@ Prior findings F-API-2 … F-API-5: fixed (APIB-R2-01 … 08).
 
 - Result: `Fail` (F-API-6, F-API-7). Next: `/code_reviewer` (failure-origin review), sent while the rest of the web probes, the phone probe and DEC-017's live suites run; their results follow in this report.
 - Server: every IMP-18 suite and the whole server E2E pass on `dc76ec37c6` (live gates aside).
-- Follow-ups: FU-003 (urgent; SDV-06 fails on the base), told to the Solution Designer.
+- Follow-ups: FU-003 (urgent; SDV-06 fails on the base), told to the Solution Designer. It is now its own Task, autobyteus-696; its base worktree (`autobyteus-worktrees/base-688-sdv06-check`) and log are kept until the PM closes 696.
+- DEC-019 (merge hold): Part B is validated as planned; its merge waits for the stable v1.5.15; delivery reports to the Solution Designer and does not merge.
