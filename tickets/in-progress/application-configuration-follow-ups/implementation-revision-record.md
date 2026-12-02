@@ -9,6 +9,7 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 | IR-001 | Architecture reviewer, `design-review-report.md` ARCH-REV-001 (Pass), Round A initial implementation | N/A (notes N-1, N-2, N-3 applied) | `Initial Baseline` | SR-001, SR-002; ARCH-REV-001; CRR `N/A`; API-REV `N/A`; DR `N/A` | Round A (REQ-001…REQ-007) implemented; checks IMP-01…IMP-11; routed to Code Review (Medium / High) |
 | IR-002 | Code reviewer, `code-review-report.md` CRR-001 (Fail, Local Fix) | CR-001, CR-002 | `Local Fix` | CRR-001; SR/ARCH-REV unchanged | Desktop log redacts the page token; descriptor type defined once; checks IMP-12…IMP-14; back to Code Review |
 | IR-003 | Architecture reviewer, `design-review-report.md` ARCH-REV-003 (Pass), Round B initial implementation | N/A (notes N-B1, N-B2, N-B3 and the host-order, clean-up-position and no-secret notes applied) | `Initial Baseline` (Round B) | SR-004, SR-005; ARCH-REV-002, ARCH-REV-003; CRR `N/A`; API-REV `N/A`; DR `N/A` | Round B (REQ-008…REQ-010, AC-009…AC-013) implemented; REQ-011/AC-014 closed by decision (FU-006), nothing built; checks IMP-15…IMP-20; routed to Code Review (Medium / High) |
+| IR-004 | Code reviewer, `code-review-report.md` CRR-004 (Fail, Local Fix) | CR-003, CR-004 | `Local Fix` | CRR-004; SR-005 / ARCH-REV-003 unchanged | Unused exports removed; project state read once per action; checks IMP-21, IMP-22; back to Code Review |
 
 ## Revision Entries
 
@@ -70,3 +71,21 @@ The current code and `implementation-handoff.md` remain authoritative. This reco
 - Local validation and result: Checks Run IMP-15…IMP-20 in the handoff.
 - Next recipient or routing: `/code_reviewer` (architectural risk High), per `get_handoff_rules`.
 - Remaining limitations or risks: see "Known Risks" in the handoff.
+
+### IR-004 — Local Fix for CRR-004 (CR-003, CR-004)
+
+- Triggering role, report path, and round: Code reviewer, `code-review-report.md`, CRR-004 (commit `55d78eb765`).
+- Triggering finding IDs: CR-003, CR-004.
+- Classification: `Local Fix`.
+- Prior authoritative result: IR-003 (code `c675225437`).
+- Current authoritative result: IR-003 plus the fixes below, commit `c68b3b2a75`; `task_size` Medium and `architectural_risk` High rechecked and unchanged.
+- Related revision IDs: SR-005, ARCH-REV-003 (unchanged); CRR-004. API/E2E, delivery: N/A.
+- Why recorded: an unused export pair and a doubled read of the user's config; no design or behavior change.
+- Approved behavior or requirement IDs affected: BEH-005 (the target resolver as the one owner of the standalone paths).
+- Implementation delta:
+  - CR-003: `autobyteus-server-ts/src/index.ts` no longer exports `StandaloneDataDirBusyError` or `ApplicationConfigurationVaultError`. The classes stay where they are used; the devkit keeps importing only `ApplicationConfigurationChangeError` and `openStandaloneApplicationConfiguration`.
+  - CR-004: `resolveStandaloneApplicationTarget` is now synchronous and takes `state: ApplicationDevelopmentProjectState`; it reads nothing. `start` resolves the state once (it replaces its own `loadApplicationDevkitConfig` call) and takes `standalone.enabled`, the port and the target from it; each dev rebuild passes the state it already resolved; `config` resolves the state once (still inside the stderr window, since the state loads the server module) and imports the resolver statically. The devkit CLI test's project config appends one mark per evaluation, and tests 1 and 2 assert one evaluation per `config` run and per `start`.
+- Changed files or areas: `autobyteus-server-ts/src/index.ts`; `autobyteus-application-devkit/src/{standalone/standalone-application-target.ts, commands/start.ts, commands/config.ts, development/standalone-development-session.ts}`; `autobyteus-application-devkit/tests/application-config-command.test.mjs`.
+- Local validation and result: IMP-21 (both typechecks at baseline 969 / 85; devkit build; no use of the removed exports; one state read per action), IMP-22 (devkit 28/28, incl. the read-count assertions; server `tests/architecture` + standalone host unit 17 files / 93 tests).
+- Next recipient or routing: `/code_reviewer` (Targeted Delta Review).
+- Remaining limitations or risks: as in `implementation-handoff.md`.
