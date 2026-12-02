@@ -177,3 +177,4 @@ None (new findings)
 - Material score or classification changes: Runtime Correctness is below 9.2 until they are fixed.
 - Recommended recipient: `/implementation_engineer`; non-blocking design-text note to `/solution_designer` (DEC-016 in the design spec's "A member's open")
 - Remaining risks or uncertainty: other member-open callers (Org, delegated, Team open) must use the same success point.
+- Process note: API-REV-003 was an interim report ("my remaining runs continue"). The founder's rule, which arrived after this round via the Solution Designer, has a reviewer send such a report back. The two findings are confirmed in code and stand. From now on, an interim API/E2E report is returned to `/api_e2e_engineer` without a failure-origin review.
