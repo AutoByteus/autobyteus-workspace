@@ -12,6 +12,7 @@
 | API-REV-006 | Code reviewer, CRR-012 Pass (IR-010 merge, IR-011), round 5 of Part B | IR-010, IR-011, CRR-011, CRR-012, DEC-020 | Pass | Fail (F-API-10, F-API-11, intermittent) |
 | API-REV-007 | Code reviewer, CRR-013 (failure-origin review of API-REV-006), round 6 of Part B | CRR-013 | Fail (F-API-10, F-API-11) | Fail (F-API-10: path found; F-API-11 resolved) |
 | API-REV-008 | Code reviewer, CRR-015 Pass (IR-012), round 7 of Part B | IR-012, CRR-014, CRR-015 | Fail (F-API-10) | Pass |
+| API-REV-009 | Code reviewer, CRR-017 Pass (merge `649ed9c482`), round 8 of Part B | IMP-28, CRR-016, CRR-017 | Pass | Pass |
 
 ## Revision Entries
 
@@ -115,3 +116,7 @@ None.
 | F-API-10 | DCR-002 + LRL-002 four times (loads 18 … 79), console recorded | Pass 4/4; no sequence gap |
 
 - Membership-change Team cases (server and web): Pass. No test change.
+
+### API-REV-009 — Part B round 8: the second base refresh; Pass
+
+- Trigger: CRR-017 (merge `649ed9c482`). Reran what the three hand resolutions touch: LRL-001, message-sender-upgrade's gate (v1.5.15-beta.4 base app), the AGY delegated gate (701's version). All Pass. No test change.

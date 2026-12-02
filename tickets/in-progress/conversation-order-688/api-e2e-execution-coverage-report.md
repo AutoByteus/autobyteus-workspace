@@ -479,3 +479,28 @@ DEC-009 (CR-688-09): **DEC-020** (the Solution Designer's evidence decision): `A
 - F-API-10 is fixed on `20e6791725`. Every finding F-API-2 … F-API-11 is closed. Open outside this ticket: FU-003 (autobyteus-696), FU-004, FU-005 (all urgent, sent).
 - Accepted untested scope: DEC-020 (DEC-009's rendered check); the live probes outside DEC-017; `native-video-node`.
 - No test change this round; every run started from my worktree; no background task left running.
+
+---
+
+# Part B — API/E2E round 8 (API-REV-009)
+
+## Round
+
+- Trigger: CRR-017 Pass (review `177305ab05`): the second base refresh, merge `649ed9c482` (`origin/personal` `f50a80e57e` into Part B); implementation's documents `634b1d67b6`, IMP-28.
+- Tree: my worktree, branch reset to `649ed9c482`, my round 7 report (`cddae3bbdd`, not on the branch) cherry-picked. Fresh frozen install (the lockfile changed), server prebuild + build, `nuxt prepare`, `test:integration:prepare` (the base changed `integration-test-prerequisites.mjs`: it ran and reported the prerequisites present).
+- Base merged since the prior round: Yes. The plan used is CRR-017's: rerun only what the three hand resolutions touch; the base changed no Part B source; IMP-28 covers the whole-tree checks; everything else stands.
+
+## Cases (round 8; start loads in `evidence/API-B8/APIB-R8-run-summary.txt`)
+
+| Case ID | Boundary | Result | Evidence |
+| --- | --- | --- | --- |
+| APIB-R8-01 | LRL-001 (the base's `ownTeam` filter with Part B's MemberStream and file-change operations) | Pass (load 26) | `APIB-R8-lrl001.log` |
+| APIB-R8-02 | `message-sender-upgrade` UP-001, UP-002 (Part B's history read plus the base's `builtFileSetting`), with `MESSAGE_SENDER_UPGRADE_BASE_APP` = a `v1.5.15-beta.4` build made from its own temporary worktree (removed after) | Pass 2/2 (load 31) | `APIB-R8-upgrade.log`, `message-sender-upgrade.json` |
+| APIB-R8-03 | the live AGY delegated background-task gate, autobyteus-701's version (a standalone Claude delegator in api-key mode on the test vault with a throwaway config; a catalog AGY worker on the host `agy` login) | Pass 1/1 (load 29, 4.5 min) | `APIB-R8-agy-delegated.log`, `ac-002-*.json` |
+
+APIB-R8-03 is the gate FU-004 named: 701 reworked its scenario (no delegation to one's own Team member), and it passes on this tree.
+
+## Latest Authoritative Result (round 8)
+
+- Result: `Pass`. Next: `/code_reviewer`.
+- No test change this round; the report commit only. Every run started from my worktree; no background task left running; the temporary release worktree is removed.

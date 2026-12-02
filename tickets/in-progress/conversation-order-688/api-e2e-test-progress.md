@@ -87,3 +87,10 @@
 | --- | --- | --- | --- | --- |
 | 1 | — | Setup | Done | branch reset; server rebuilt |
 | 2 | APIB-R7-01 … 04 | Completed | Pass | F-API-10 fixed; membership and Team-stream cases |
+
+## Part B round 8 (API-REV-009), my worktree on `649ed9c482`
+
+| Order | Case ID | Event | Result | Note |
+| --- | --- | --- | --- | --- |
+| 1 | — | Setup | Done | reset; round 7 report cherry-picked; frozen install; builds; integration prerequisites |
+| 2 | APIB-R8-01 … 03 | Completed | Pass | LRL-001; upgrade UP-001/002; AGY delegated gate (701) |
