@@ -23,7 +23,7 @@ const context = (kind: "owner" | "phone") => ({
 describe("ApplicationPackageResolver owner gate", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it("refuses a phone credential on every operation, before any service is reached", async () => {
+  it("NAS-61 refuses a phone credential on every operation, before any service is reached", async () => {
     const resolver = new ApplicationPackageResolver();
     const phone = context("phone");
     const refused = { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } };
@@ -35,7 +35,7 @@ describe("ApplicationPackageResolver owner gate", () => {
     for (const service of [...Object.values(queries), ...Object.values(commands)]) expect(service).not.toHaveBeenCalled();
   });
 
-  it("lets the owner through to the services", async () => {
+  it("NAS-60 lets the owner through to the services", async () => {
     const resolver = new ApplicationPackageResolver();
     const owner = context("owner");
     await expect(resolver.applicationPackages(owner)).resolves.toEqual([]);

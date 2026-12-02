@@ -20,7 +20,7 @@ const context = (kind: "owner" | "phone") => ({
 describe("ApplicationListingResolver", () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it("refuses a phone credential on every operation, before the listing service is reached", async () => {
+  it("NAS-61 refuses a phone credential on every operation, before the listing service is reached", async () => {
     const resolver = new ApplicationListingResolver();
     const refused = { extensions: { code: "NODE_ROUTE_NOT_PERMITTED" } };
     await expect(resolver.applicationListing(true, context("phone"))).rejects.toMatchObject(refused);
@@ -29,7 +29,7 @@ describe("ApplicationListingResolver", () => {
     for (const operation of Object.values(service)) expect(operation).not.toHaveBeenCalled();
   });
 
-  it("answers the owner the view with an upper-case status and plain items", async () => {
+  it("NAS-60 answers the owner the view with an upper-case status and plain items", async () => {
     service.view.mockResolvedValueOnce({
       status: "unreachable",
       items: [{ listingId: "acme/todo", name: "Todo", description: null, publisher: null, version: null, icon: null, translations: null,

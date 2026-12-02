@@ -36,7 +36,7 @@ describe("POST /rest/application-package-files", () => {
   const post = (url: string, headers: Record<string, string>, payload: Buffer | string = Buffer.from("bytes")) =>
     app.inject({ method: "POST", url: `/rest/application-package-files${url}`, headers, payload });
 
-  it("is an owner action: a phone credential and no credential are refused before the command service", async () => {
+  it("NAS-61 is an owner action: a phone credential and no credential are refused before the command service", async () => {
     const access = routeAccessFor({ method: "POST", route: "/rest/application-package-files", isWebSocketUpgrade: false });
     expect(access.kind === "clients" ? [...access.permitted] : access.kind).toEqual(["owner"]);
     expect((await post("?fileName=todo.tar.gz", phone)).statusCode).toBe(403);
@@ -44,7 +44,7 @@ describe("POST /rest/application-package-files", () => {
     expect(installPackageFile).not.toHaveBeenCalled();
   });
 
-  it("passes the bytes, the file name and replace to the command service and answers its result", async () => {
+  it("NAS-60 passes the bytes, the file name and replace to the command service and answers its result", async () => {
     installPackageFile.mockResolvedValue({ packageId: "application-file:todo", applicationName: "Todo List", replaced: false });
     const response = await post("?fileName=todo-0.3.0.tar.gz&replace=true", owner, Buffer.from("the file"));
     expect(response.statusCode).toBe(200);
