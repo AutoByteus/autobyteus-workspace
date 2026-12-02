@@ -377,7 +377,7 @@ It is the same error, made readable, with no new branch. The 2 s limit stays: `p
   - In `tickets/done/autobyteus-661-private-network/requirements-doc.md` REQ-014, add a dated clarification line: "Clarified 2026-12-02 (autobyteus-685): applies to listening services; WireGuard's UDP transport (magicsock) is inherent and accepts only authenticated peer packets." Do not rewrite the original text. This is a record clarification asked by the Task, not a project rule file.
 
 - **E2-6 (SR-016).** Add `AUTOBYTEUS_LIVE_STRICT` to `TEST_ENVIRONMENT_ALLOWLIST` (`tests/setup/test-environment-isolation.ts:35`), which makes TESTING.md's existing sentence true for the server's live suites, with no rule change. Correct the `requireLiveClaudeKey` comment to match.
-- **E2-5 (SR-015).** In the registry-order test, derive the synthetic dates from the newest entry of `RELEASED`: for the "later" entries, the day after and two days after; for "dated earlier", the day before. Keep every assertion. Test code only.
+- **E2-5 (SR-015, refined SR-017).** In the registry-order test, the rule cases call `orderProblems` with a synthetic released list defined in the test (for example `["20200101_a", "20200102_b"]`) and synthetic new entries dated relative to it. Only a case that checks the real registry against the real file reads `released-migration-order.json`. Every assertion stays. Test code only.
 
 ### Change Scope
 

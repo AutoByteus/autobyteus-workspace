@@ -4,6 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
+| SR-017 | The PM's scope check (2026-12-02) | SR-016 | E2-5 refined (a synthetic released list). E2 kept small. The Remove/Unpair false failure and "Server version unknown" form **Round E3** (product, designed next). FU-D2-1 named for the final list | `requirements-doc.md`, `design-spec.md`, `investigation-notes.md` |
 | SR-016 | Round E delivery's FU-E1 (2026-12-02) | SR-015 | REQ-E2-6 / AC-E2-7 in Round E2: the test setup lets `AUTOBYTEUS_LIVE_STRICT` through; the helper comment corrected | `requirements-doc.md`, `design-spec.md` |
 | SR-015 | API/E2E: a base unit test fails since beta.7 (2026-12-02) | SR-014 | REQ-E2-5 / AC-E2-6 in Round E2: the registry-order test derives its synthetic dates from the newest released entry | `requirements-doc.md`, `design-spec.md` |
 | SR-014 | API/E2E reproduces FU-A4 (API-F03) (2026-12-02) | SR-013 | REQ-E4's outcome: direct peer requests without keep-alive, owned by `PeerConnector`; AC-E10. E-4's branch 3 withdrawn. Round E stays Medium / Low | `requirements-doc.md`, `design-spec.md` |
@@ -142,3 +143,10 @@
 
 - FU-E1: the server test setup strips `AUTOBYTEUS_LIVE_STRICT`, so TESTING.md's "turns them into failures" did not hold there, and Round E's helper comment claimed it did.
 - **Decision:** make the code match the existing rule (allow the variable through and fix the comment) instead of proposing a rule change. It is test infrastructure only, and in Round E2.
+
+### SR-017 — Scope check: E2 stays small; Round E3 for two product items
+
+- **E2-5 refined at the PM's request:** the rule cases use a synthetic released list, so they are independent of the real migrations' dates.
+- **E2 contains:** E2-1 (661 FU-04), E2-2 (661 FU-11), E2-3 (661 FU-15), E2-4 (the Private Network docs paragraph and the REQ-014 note), E2-5 (the order test) and E2-6 (FU-E1). FU-C1 was delivered in Round E (E-6).
+- **Round E3, product, designed next:** the Remove/Unpair false failure (Task comment 2026-12-02 08:55) and "Server version unknown" for a desktop-app node (06:55). Both are product code, so they are not in the quick test-and-docs round that turns `personal` green.
+- **FU-D2-1** stays on the final follow-up list. It reverses autobyteus-540 D-8 (a peer input-state read), so it is its own design, and the PM files it as its own Task unless the founder wants it here.
