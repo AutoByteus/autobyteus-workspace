@@ -17,6 +17,7 @@
 | CRR-011 | [code-review-report.md](code-review-report.md) (§ Round 9) | Complete review after the merge of origin/personal (IR-010) from `/implementation_engineer` | Pass | Fail (9.2; 5 Local Fix) | CR-688-05…CR-688-09 |
 | CRR-012 | [code-review-report.md](code-review-report.md) (§ Round 10) | Recheck of IR-011 (`012a434a38`) from `/implementation_engineer` | Fail | Pass (9.4/10) | CR-688-05…CR-688-09 resolved |
 | CRR-013 | [code-review-report.md](code-review-report.md) (§ Round 11) | Failure-origin review of API-REV-006 from `/api_e2e_engineer` | Pass | Fail (API/E2E Local Fix) | F-API-10, F-API-11 |
+| CRR-014 | [code-review-report.md](code-review-report.md) (§ Round 12) | F-API-10's path and F-API-11's rerun (API-REV-007) from `/api_e2e_engineer` | Fail | Fail (Local Fix) | F-API-10 open; F-API-11 resolved |
 
 ## Revision Entries
 
@@ -418,3 +419,30 @@ None (new findings)
 - Remaining risks or uncertainty:
   - F-API-10's cause is open.
   - A rebuilt member view is briefly empty until the member stream's first snapshot (a note).
+
+### CRR-014 — F-API-10 classified from its recorded path (API-REV-007)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 12)
+- Review entry point and round: API/E2E Failure-Origin Review, round 12
+- Review scope: the Org and Team root view numbering and their sessions at `012a434a38`, compared with the base `fd23fe4326`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, `evidence/API-B6/F-API-10-*`; DCR-002, SDD-15
+- Relevant implementation revision IDs: IR-007…IR-011 (C-6 view rules from step 3c, `809acffadb`)
+- Relevant API/E2E revision IDs: API-REV-007
+- Prior authoritative result: Fail (CRR-013, API/E2E-owned)
+- Current authoritative result: Fail, implementation-owned
+- What changed in the review result and why:
+  - F-API-10's path is a frame gap. The C-6 view rules number `lifecycle`, `composition_changed` (Org) and `MEMBERSHIP` (Team), which the sessions never send. A frame forwarded before the in-band snapshot (for example during `whileRestoring`) shows a gap, and the web fails closed, rejecting the restoring send.
+  - F-API-11 was test timing and passes with the bounded wait.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| F-API-11 | Open (API/E2E) | Resolved | `ce2d0b4bce` | send-delivery 17/17 at load 51 |
+| F-API-10 | Open (evidence) | Open, `Local Fix` | — | console timeline; `agent-org-run-event.ts:16-17`; projector `:54-56`; `org-view-session.ts:84-98, 200` |
+
+- New or remaining finding IDs: F-API-10
+- Material score or classification changes: Runtime Correctness is below 9.2 until it is fixed.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty: the same race is older than this ticket; this ticket fixes it in its own view rules.

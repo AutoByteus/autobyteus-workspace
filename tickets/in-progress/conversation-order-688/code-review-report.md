@@ -16,12 +16,12 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md) (IR-002…IR-005)
 - Relevant Implementation Revision IDs: IR-002, IR-003, IR-004, IR-005
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-013`
-- Current Review Round: 11 (round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
+- Current Code Review Revision ID: `CRR-014`
+- Current Review Round: 12 (round 12: F-API-10 classified, CRR-014; round 11: failure-origin review of API-REV-006, CRR-013; round 10: recheck of IR-011, CRR-012; round 9: complete review after the merge, CRR-011; round 8: recheck of IR-009, CRR-008; round 7: failure-origin review of API-REV-004, CRR-007; round 6: recheck of IR-008, CRR-006; round 5: failure-origin review of API-REV-003, CRR-005; round 4: recheck of IR-007, CRR-004; round 3: failure-origin review of API-REV-002, CRR-003; round 1: CRR-001; Part A was Medium/Low, direct route, no code review)
 - Review Scope: `Full Review` of Part B
 - Trigger: `/implementation_engineer`, Part B steps 1-4 complete, `Large`/`High`
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 11
+- Latest Authoritative Round: 12
 - Failure-origin / delivery fields: N/A
 
 **Reviewed:** `642e79df6c..3678427655`, Part B's commits `f35b649a9a` (step 1), `43164556c7` (2), `7d562acff6`/`4deb95fa7e`/`809acffadb` (3), `5c67c7cab3`/`15378ad45d` (4a/4b; with the SD's `1fb1abd65d`, which carried 4a's deletions). That is 508 files, of which 196 are source files (+2,064 / −5,760 lines). The worktree has no uncommitted changes.
@@ -720,17 +720,48 @@ The server is unchanged since IMP-22.
 - **Required action (API/E2E):** wait for the message, `until(after.count >= 1)` with a bounded timeout, as the other cases do for stream content. If it still fails after the wait, it returns here as a product finding.
 - **Note, not a finding:** between the Team rebuild and the member stream's first snapshot, the rebuilt member view is empty for that interval. The design does not require the earlier view to be kept across a rebuild (DEC-016 covers a selection), and the conversation is complete once the snapshot comes.
 
+## Round 12 — Classification of F-API-10 with its path (API-REV-007), and F-API-11's rerun
+
+- Trigger: `/api_e2e_engineer`, API-REV-007 on `012a434a38`. The round is finished, and nothing of API/E2E's is running. Evidence: `evidence/API-B6/F-API-10-path.txt`, `-console-timeline.log`, `-run-backend-tail.log` on `codex/conversation-order-688-api-e2e`.
+- **F-API-11: resolved as test timing.** With SDD-15's bounded wait, the full send-delivery run passes 17/17 at load 51.
+
+| Finding | Origin | Classification | Owner |
+| --- | --- | --- | --- |
+| F-API-10 | Implementation: the C-6 root view rules number events their sessions never send | `Local Fix` | `/implementation_engineer` |
+
+### F-API-10 — A frame gap on the Org root stream at a stopped Org's restore rejects the restoring send
+
+- **Path (API/E2E's timeline):**
+  - The stopped Org's stored snapshot arrives at base 40.
+  - At 20:59:21.360 the page sends the `SEND_MESSAGE` that restores the Org.
+  - At 21.604 the page reports "Expected change sequence 41, received 42". The web's `failClosed` path (`agentOrgExecutionContext.ts:218` → `agentOrgStreamingService.ts:345-358`) then calls `rejectAll`, which gives the "unknown" notice and closes the socket.
+  - The stream reopens at base 50. The send never runs.
+- **Mechanism (confirmed in code):**
+  - The Org's `RunViewStream` numbers every event that passes `isAgentOrgViewEvent` (`agent-org-run-event.ts:16-17`): all non-presentation kinds, plus members' status and usage.
+  - Two of those kinds are never sent. `projectAgentOrgExecutionEvent` returns null for `lifecycle` and `composition_changed` (`agent-org-execution-view-projector.ts:54-56`). The session handles `composition_changed` with an asynchronous `switchMode()` and skips the frame (`org-view-session.ts:200`); a `lifecycle` event is dropped, since the session sends its own unnumbered `ROOT_LIFECYCLE` only at a snapshot.
+  - At a restore, `whileRestoring` defers the mode switch while the restoring send is in flight (`org-view-session.ts:84-98`). The stored-mode subscription keeps forwarding the next numbered frames, such as the manager's `AGENT_STATUS`, after the dropped one. The page sees 42 after 40 and fails closed.
+  - It is intermittent because it depends on whether a sent frame comes before the in-band snapshot.
+- **The Team view has the same hazard.** `isTeamRunViewEvent` numbers the `MEMBERSHIP` event (`team-run-event.ts:53-54`). The projector returns null for it (`team-execution-view-projector.ts:71-72`), and the session re-enters live asynchronously (`team-view-session.ts:191-194`) while later frames still flow.
+- **Scope (the three questions):**
+  - The base already numbered these kinds and projected them to null, so the race is older than this ticket.
+  - But the rules that decide which events a view numbers, `isAgentOrgViewEvent` and `isTeamRunViewEvent`, are this ticket's C-6 code, documented as "the events a view numbers and sends". The fix belongs in them and in the sessions this ticket's design describes, and it is small. So it is this ticket's.
+- **Fix expected:**
+  - A view numbers only events for which it sends a frame. `lifecycle`, `composition_changed` and `MEMBERSHIP` leave the view rules.
+  - The sessions learn of them through the stream's unnumbered `observe` (C-6's own path for readers of every event) and answer with their in-band snapshot, as now.
+  - Specs:
+    - a stopped Org restored by a send keeps a contiguous sequence from the stored snapshot to the in-band live snapshot;
+    - a Team membership change followed at once by a member status keeps it contiguous.
+  - API/E2E then reruns DCR-002 + LRL-002 under load.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (round 11, failure-origin review of API-REV-006)
+- Review Decision: `Fail` (round 12, failure-origin classification of F-API-10)
 - Review Entry Point: `API/E2E Failure-Origin Review`
-- Supported Product Scenario Gate: `Pass` (an Org agent's send after a resume; a Team recovery after refused reads)
-- Material-Premise Gate:
-  - F-API-11: `Pass` (test timing).
-  - F-API-10: the suggested IR-011 premise is refuted; the cause is not established from the evidence.
-- Score Summary: N/A for a failure-origin round. The source score stands at round 10 (9.4).
-- Failure Origin: API/E2E execution and test code, `Local Fix` (F-API-10 evidence, F-API-11 wait)
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes:
-  - F-API-10 comes back here once the page console shows which path rejected the send.
-  - The server's Org mode-switch failure ("AgentOrg status identity mismatch") is the lead to check alongside it.
+- Supported Product Scenario Gate: `Pass` (a person messages an agent of a stopped Org, which restores it)
+- Material-Premise Gate: `Pass` (the path is recorded; the mechanism is confirmed in code)
+- Score Summary: N/A for a failure-origin round. Runtime Correctness is below 9.2 until F-API-10 is fixed; the other categories stand at round 10.
+- Failure Origin:
+  - F-API-10: implementation, `Local Fix`.
+  - F-API-11: test timing, fixed by API/E2E.
+- Recommended Recipient: `/implementation_engineer`
+- Notes: the branch owner first cherry-picks API/E2E's `61e2317c00`, `30cd4287ed`, `3bf14ecfd5`, `ce2d0b4bce` and `220d1853fd`, in that order.
