@@ -236,7 +236,7 @@ INTER_AGENT_MESSAGE { …today's fields…, turn_id }        // an agent's input
 | `SEGMENT_*`, batches | the run list's activity time: `dispatchAgentStreamMessage` → `applyRunNavigationEffect` (`agentStreamMessageProjector.ts:230-246`; `runHistoryNavigationPatches.ts:116-118`, Team row) | the node's `last_activity_at` on `/ws/run-status` (C-8) |
 | `TOOL_*` | the approval target fallback (`TeamStreamingService.ts:435`, `TeamToolApprovalTargetTracker.ts`); browser focus on `open_tab` (`agentStreamMessageProjector.ts:123-125`); the run list's time | removed: the member view knows its run (tracker deleted); browser focus follows the shown agent only (DEC-009); C-8 |
 | `TURN_*`, `ASSISTANT_COMPLETE`, `SYSTEM_TASK_NOTIFICATION`, `INTER_AGENT_MESSAGE`, `COMPACTION_*`, `SYSTEM_INSTRUCTIONS_SUPPLIED`, `ERROR` (member, from its `AgentRun`) | the run list's time only | C-8 |
-| `ERROR` of a member's **failed start** (published by the root's activation handle while no `AgentRun` exists: `configured-agent-execution-handle.ts:371-379`, `readiness_failure`) | the member's conversation: one error card per failed start (SR-075 F-41 rule 2) | **the member's own stream** (DEC-018, SR-020). While the member has no bound `AgentRun`, its stream relays the root's conversation events for that member, live only as before; the follower path of F-API-3 binds it. Once an `AgentRun` is bound, the run is the only source. Not stored, as today. |
+| `ERROR` of a member's **failed start** (published by the root's activation handle while no `AgentRun` exists: `configured-agent-execution-handle.ts:371-379`, `readiness_failure`) | the member's conversation: one error card per failed start (SR-075 F-41 rule 2) | **the member's own stream** (DEC-018, SR-020). While the member has no bound `AgentRun`, its stream relays the root's `readiness_failure` `ERROR` for that member, unnumbered (the web already takes unnumbered frames, `AgentStreamingService.ts:320`), live only as before; the follower path of F-API-3 binds it (ARCH-REV-004 N-3). Specs, for each root kind: a restored member that fails; a fail-then-success retry. Once an `AgentRun` is bound, the run is the only source. Not stored, as today. |
 | `AGENT_INPUT_STATE` | the member's pending tray only | the member's own stream |
 | `FILE_CHANGE` | the Artifacts tab, which reads only the shown run (`ArtifactsTab.vue:45`; `MobileArtifacts.vue:48`) | the member's own stream, plus the file-change read at open (AR-005) |
 | `BACKGROUND_TASK_UPDATED` | the background task store, per run (`backgroundTaskHandler.ts:13`); row counts come from `/ws/run-status` | the member's own stream |
@@ -413,7 +413,7 @@ Part A's invariant test is the acceptance test of every step, tightened to full 
 - Memory order and display order still differ for a preface notice; one rule in one converter is the honest answer.
 - A huge newest turn makes a large first screen (DEC-004; measured later).
 - Two server times per event (DEC-003).
-- A member's failed-start error card is live only. A reopen does not show it, as today (DEC-018).
+- A member's failed-start error card is live only. A reopen does not show it, and neither does the in-band snapshot of a later successful start (DEC-018; ARCH-REV-004 N-4).
 
 ### Task Size And Architectural Risk (Part B)
 
