@@ -106,7 +106,7 @@ The current code and `implementation-handoff.md` are authoritative; this record 
 - Triggering finding IDs: N/A (REQ-013, REQ-014, AC-011, AC-012 added upstream; DEC-010…013).
 - Classification: implementation of a revised design (task_size Large, architectural_risk High, unchanged).
 - Prior authoritative result: IR-004 (`a28445e787`; CRR-004 Pass; API-REV-001 Pass on it, `f1f229d24d`).
-- Current authoritative result: the IR-005 commit after `f1f229d24d` (handoff → Commits).
+- Current authoritative result: `294ded8254` (after `f1f229d24d`).
 - Related solution revision IDs: SR-005, SR-006, SR-007. Related architecture-review revision IDs: ARCH-REV-006, 007, 008. Related code-review revision IDs: CRR-004 (prior). API/E2E: API-REV-001 (prior). Delivery: N/A.
 - Why recorded: INC-4 (623's API/E2E recreated the founder's Docker nodes through the launcher's union of state files and every labelled container).
 - Approved behavior or requirement IDs affected: REQ-013, REQ-014; AC-011, AC-012 (a)–(d); REQ-008 (account home from the OS record); DEC-010, DEC-012.
